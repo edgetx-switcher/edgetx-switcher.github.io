@@ -63,3 +63,4 @@ Developers: [DEVELOPMENT.md](DEVELOPMENT.md) (repository layout, tests, building
 Free software under the [GNU General Public License v3.0 or later](LICENSE). Third-party parts: [THIRD_PARTY.md](THIRD_PARTY.md).
 
 EdgeTX Switcher is an independent project, **not affiliated with nor endorsed by the EdgeTX project**. EdgeTX, RadioMaster, Jumper, FlySky, HelloRadioSky and other names belong to their owners and are used only to say what the software works with.
+
