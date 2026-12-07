@@ -1,0 +1,142 @@
+# ==============================================================================
+#  EdgeTX Switcher - instelling van de knoppen SW1..SW6 per pagina (voorbeeld)
+#  Het bestand moet precies zo heten als het model:  /SCRIPTS/SWPAGE/<modelnaam>.txt
+#  Kopieer dit bestand daarheen, hernoem het, pas het aan. Na een wijziging: zender opnieuw starten.
+#  Alles na een "#" is commentaar. Trefwoorden en waarden blijven in het Engels.
+# ==============================================================================
+
+[GENERAL]
+LANGUAGE     = NL
+# Taal van de meldingen: EN (standaard) FR ES DE IT PT NL PL RU JA KO ZH AR ID
+# RU, JA, KO, ZH: getoond met een EdgeTX-firmware in dezelfde taal.
+# AR: geen enkele EdgeTX-firmware heeft een Arabisch lettertype, de meldingen blijven Engels op de zender.
+
+# Paginawissel: namen van schakelaars zoals de zender ze toont; trims: <stick>- en <stick>+ (Ail- = T1 naar links).
+# Tot 6 schakelaars per richting, gescheiden door komma's (bijv. PAGE_PREV = Ail-, L25).
+# AUTO: horizontale trim van de rechterstick, ongeacht taal en mode van de zender.
+# Trims kunnen ook naar hun plaats op de zender heten: T1- T1+ (rechts horizontaal) ... T4- T4+ (links horizontaal).
+# Without these lines, the arrows of the Footer menu (below) turn the pages. A trim used here no longer
+# trims its stick: on a plane or a glider, keep the Footer arrows. To use the trim, remove the # :
+# PAGE_PREV    = Ail-
+# PAGE_NEXT    = Ail+
+
+# Alleen de functieknoppen SW1 tot SW6 (type 2POS). Optionele regel, bijv. zender met 4 knoppen:
+#   BUTTONS = SW1 SW2 SW3 SW4 - -
+
+SOUND_DIR     = /SOUNDS/nl/
+MUTE          = SC-             # geen aankondiging als SC in het midden staat (leeg: altijd aankondigen)
+ANNOUNCE_PAGE = YES             # zegt het paginanummer bij het bladeren (YES / NO)
+ANNOUNCE_DELAY = 0.6            # seconden voor de aankondiging van een knop (alleen de laatste knop van een groep wordt aangekondigd)
+ANNOUNCE_PAGE_DELAY = 0.3       # idem voor het paginanummer (0 = direct)
+
+# Aanzetten: MEMORY = elke knop neemt de door zijn uitgangen bewaarde stand over; DEFAULT = elke groep start op zijn DEFAULT-knop
+STARTUP      = MEMORY
+LED_OFF      = BLACK            # LED-kleur van een inactieve knop
+
+# Vergrendeling tijdens de vlucht: armed EN slot (knop LOCK) dicht -> SW1..SW6 zonder effect, touchscreen uit,
+# LOCK_TEXT midden op het scherm. Disarmen ontgrendelt altijd.
+LOCK_ARMED   = CH5 > 50         # armed als kanaal 5 boven 50 % komt
+# In het model: Logische schakelaars: L60 "Sticky", V1 en V2 op "---", "Vasthouden" uitgevinkt;
+# Speciale functies: L60 > "No Touch" > aangevinkt
+LOCK_TOUCH   = L60
+#LOCK_TEXT   = LOCKED           # getoonde tekst, maximaal 16 tekens, zonder accenten (zeer groot lettertype). Standaard: tekst van de taal
+
+HIGHLIGHT = FRAME               # actieve knop: FILL, FRAME of NONE
+INDICATOR_STYLE = FILL          # groepsindicator: FILL of FRAME
+GROUP_INDICATOR_MAIN = ON       # indicatoren van pagina's met GROUP_INDICATOR = MAIN: ON of OFF
+SHADOW       = YES              # zwarte schaduw onder witte teksten
+#EMPTY_TEXT  = EMPTY            # tekst van ongebruikte knoppen (lege waarde: leeg vak). Standaard: tekst van de taal
+
+
+# ==============================================================================
+#  Eén sectie [PAGE] per pagina (maximaal 15), in weergavevolgorde.
+#  NAME = naam   TITLE = YES/NO   MAX_COLUMNS = knoppen per rij (maximaal 2 rijen)   GROUP_INDICATOR = ON/OFF/MAIN
+#
+#  SWn = aankondiging, tekst, uitgangen, kleur ON, kleur OFF, opties
+#    uitgangen: L22 (logische schakelaar "Sticky")  GV3=100  GV3=100/0 (ON/OFF)  - (geen)
+#    kleuren: RED GREEN BLUE ORANGE AMBER YELLOW CYAN PURPLE MAGENTA PINK WHITE BLACK RM_BLUE of RRGGBB
+#    opties: DEFAULT  SOUND_OFF=xxx  MUTE  BLINK=ACTIVE / INACTIVE / NO [0.7/0.3]  TEXT_OFF=xxx  LOCK
+#  GROUP = SW1 SW2 SW3 : RADIO (altijd één actief) of EXCLUSIVE (hooguit één); opeenvolgende knoppen.
+#  Pictogrammen: £P£NAAM£P£ in plaats van de tekst; NAAM_ON = gevuld, NAAM_OFF = omtrek:
+#    ARROW_L ARROW_R ARROW_U ARROW_D PREV NEXT PLAY PAUSE SQUARE CIRCLE TRIANGLE STAR
+#    PLUS MINUS CROSS CHECK PARAM BOLT BATTERY POWER SOUND MUTE WARNING HOME LOCK UNLOCK FLAG MENU
+# ==============================================================================
+
+[PAGE]
+MAX_COLUMNS = 6
+NAME   = GAZ+PID
+GROUP  = SW1 SW2 SW3 : RADIO
+GROUP  = SW4 SW5 SW6 : RADIO
+SW1 = pcent_1,  PWR1,  GV1=60  GV2=-40, RED,    -
+SW2 = pcent_2,  PWR2,  GV1=80  GV2=-20, ORANGE, -
+SW3 = pcent_3,  PWR3,  GV1=100 GV2=0,   GREEN,  -
+SW4 = fm-1,     PID1,  L10,  RED,    -
+SW5 = fm-2,     PID2,  L11,  AMBER,  -
+SW6 = fm-3,     PID3,  L12,  GREEN,  -
+
+[PAGE]
+NAME   = LEDS
+GROUP  = SW1 SW2 SW3 SW4 : RADIO
+# Nog geen uitgang ("-"): vervang "-" door een vrije logische schakelaar (bijv. L22) om iets aan te sturen.
+SW1 = l2_on,    L2_ON,    -,  GREEN,  -
+SW2 = bl2_on,   BL2_ON,   -,  AMBER,  -
+SW3 = l2_off,   L2_OFF,   -,  RED,    -
+SW4 = Roll_L2,  ROLL_L2,  -,  YELLOW, -
+SW5 = bip_of,   BIP_OF,   -,  RED,    -,  TEXT_OFF=bip_on , BLINK=ACTIVE
+SW6 = audio_of, AUDIO_OF, -,  RED,    -,  TEXT_OFF=audio_on , BLINK=ACTIVE
+
+
+# ==============================================================================
+#  [STATUS]: statustabel onderaan, op alle pagina's. CELLS = 1..12, MAX_COLUMNS = vakken per rij.
+#  Sn = CHn
+#  Sn = waarde in %, aankondiging, tekst, weergave (FILL / FRAME / NONE), kleur, BLINK=YES / NO / 0.7/0.3
+# ==============================================================================
+
+[STATUS]
+S1 = CH5                                        # armen
+S1 = 0,    disarm,   DISARMED, NONE
+S1 = 100,  armed,    ARMED,    FRAME,  RED , BLINK=YES
+
+S2 = CH7                                        # turtle mode
+S2 = 0,    tortue_d, TORT_OFF, NONE
+S2 = 100,  tortue_a, TORTUE,   FILL,  RED , BLINK=YES
+
+S3 = CH8                                        # buzzer
+S3 = 0,    -,        BUZZ_OFF, NONE
+S3 = 100,  buzact,   BUZZER,   FILL,  YELLOW , BLINK=YES
+
+S4 = CH6                                        # vliegmodus
+S4 = -100, mdv_angl, ANGLE,    FRAME, GREEN
+S4 = 0,    mdv_horz, HORIZON,  FRAME, AMBER
+S4 = 100,  mdv_acro, ACRO,     FRAME, RED
+
+S5 = CH11                                       # air mode
+S5 = 100,  airmon,   AIRM_ON,  FILL,  RED
+S5 = -100, airmoff,  AIRM_OFF, FRAME, GREEN
+
+S6 = CH12                                       # pit mode
+S6 = 0,    pitmodof, 25mW,     NONE
+S6 = 100,  pitmodon, PIT_ON,   FRAME, BLUE , BLINK=YES
+
+
+# ==============================================================================
+#  [FOOTER_MENU]: onderaan getoond in plaats van de statustabel ZOLANG SWITCH actief is (SF_ = SF omlaag,
+#  type Wissel). SW1..SW6 sturen dan het menu. Knipperende statusalarmen verschijnen eroverheen.
+#  Geen groepen. Losse knop: elke druk schakelt hem om. GROUP = SWn : MOMENTARY = puls van MOMENTARY_TIME;
+#  speciale uitgangen PAGE_PREV / PAGE_NEXT. Optie LOCK: het slot van de vergrendeling tijdens de vlucht.
+#  SWITCH: tot 6 schakelaars, gescheiden door komma's, elk toont het menu (bijv. SWITCH = SF_, T3-, T3+).
+# ==============================================================================
+
+[FOOTER_MENU]
+SWITCH         = SF_
+MAX_COLUMNS    = 6
+MOMENTARY_TIME = 0.3
+GROUP = SW1 : MOMENTARY
+GROUP = SW4 : MOMENTARY
+GROUP = SW6 : MOMENTARY
+SW1 = prev,   £P£ARROW_L_ON£P£, PAGE_PREV, YELLOW, GREEN, TEXT_OFF=£P£ARROW_L_OFF£P£, MUTE
+# Instellingen: puls bij elke druk (nog geen uitgang: vervang "-" door L.. of GV..)
+SW4 = param,  £P£PARAM_ON£P£,   -,         YELLOW, WHITE, TEXT_OFF=£P£PARAM_OFF£P£, MUTE, POPUP=Settings: EdgeTX Switcher Config editor on a PC
+# Slot (optie LOCK): dicht (inactief, blauw) bij elke start, open (actief, oranje) na een druk.
+SW5 = unlock, £P£UNLOCK£P£,     -,         ORANGE, BLUE,  TEXT_OFF=£P£LOCK£P£, MUTE, LOCK
+SW6 = next,   £P£ARROW_R_ON£P£, PAGE_NEXT, YELLOW, GREEN, TEXT_OFF=£P£ARROW_R_OFF£P£, MUTE

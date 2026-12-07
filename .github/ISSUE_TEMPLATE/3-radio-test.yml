@@ -1,0 +1,42 @@
+name: 📻 Test on a radio / Essai sur une radio
+description: Tell how EdgeTX Switcher works on your radio (especially radios not tried yet) / Dire comment EdgeTX Switcher marche sur votre radio (surtout celles pas encore essayées)
+labels: ["radio test"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Thank you!** Reports on radios marked "Planned, not tried yet" or "Experimental" in the manual help every pilot. Always test on the ground, propellers removed. Please write in English or French.
+        **Merci !** Les essais sur les radios « Prévue, pas encore essayée » ou « Expérimentale » du manuel aident tous les pilotes. Essayez toujours au sol, hélices retirées. Écrivez en français ou en anglais.
+  - type: input
+    id: radio
+    attributes:
+      label: Radio, EdgeTX version / Radio, version d'EdgeTX
+      placeholder: "RadioMaster TX16S MK II, EdgeTX 2.12.5"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: EdgeTX Switcher version / Version d'EdgeTX Switcher
+      placeholder: "0.7.1"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: What works / Ce qui marche
+      description: Tick what you tried and what works. / Cochez ce que vous avez essayé et qui marche.
+      options:
+        - label: Screen and layout look right / Écran et mise en page corrects
+        - label: Buttons SW1–SW6 and their LEDs / Boutons SW1–SW6 et leurs LEDs
+        - label: Turning pages / Changement de page
+        - label: Footer menu / Menu Footer
+        - label: Voice announcements / Annonces vocales
+        - label: In-flight lock / Verrouillage en vol
+        - label: Touch mode / Mode tactile
+        - label: 6-position selector (SIXPOS) / Sélecteur 6 positions (SIXPOS)
+        - label: Editor wrote the model (.yml) correctly / L'éditeur a bien écrit le modèle (.yml)
+  - type: textarea
+    id: notes
+    attributes:
+      label: What does not work, remarks, photos / Ce qui ne marche pas, remarques, photos

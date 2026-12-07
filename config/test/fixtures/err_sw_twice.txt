@@ -1,0 +1,6 @@
+[GENERAL]
+LANGUAGE = EN
+[PAGE]
+NAME = A
+SW1 = a, A, L1, RED, -
+SW1 = b, B, L2, RED, -

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 User manual / Manuel d'utilisation
+    url: https://github.com/edgetx-switcher/edgetx-switcher.github.io/blob/main/widget/docs/EN/MANUAL.md
+    about: "Installation, settings file, messages and troubleshooting. Français : widget/docs/FR/MANUAL.md"
+  - name: 📖 Editor manual / Manuel de l'éditeur
+    url: https://github.com/edgetx-switcher/edgetx-switcher.github.io/blob/main/widget/docs/EN/EDITOR.md
+    about: "Installing and using EdgeTX Switcher Config. Français : widget/docs/FR/EDITOR.md"
+  - name: 🔐 Security problem / Problème de sécurité
+    url: https://github.com/edgetx-switcher/edgetx-switcher.github.io/security/advisories/new
+    about: Private report, seen only by the maintainer / Signalement privé, vu seulement par le mainteneur

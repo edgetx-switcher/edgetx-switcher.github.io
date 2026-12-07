@@ -1,0 +1,541 @@
+# EdgeTX Switcher Config — Manuel de l'éditeur
+
+Version 0.7.4
+
+**Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre le fichier de paramétrage d'un modèle, vous le modifiez d'un clic, et il l'enregistre sur la carte SD ou dans votre copie de la carte. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
+
+**Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.** L'éditeur fonctionne entièrement sans connexion, même en mode avion.
+
+**Sommaire**
+
+1. [En bref](#en-bref)
+2. [Installer l'éditeur](#installer-léditeur)
+3. [Premiers pas](#premiers-pas)
+4. [Le mode SIMULATION](#le-mode-simulation)
+5. [Le mode EDITION](#le-mode-edition)
+6. [Les annonces](#les-annonces)
+7. [Le mode tactile et la barre du haut](#le-mode-tactile-et-la-barre-du-haut)
+8. [Radios à sélecteur 6 positions](#radios-à-sélecteur-6-positions)
+9. [Vérifier](#vérifier)
+10. [Exporter : sauvegarder, copier sur la radio](#exporter--sauvegarder-copier-sur-la-radio)
+11. [Ouvrir ou importer](#ouvrir-ou-importer)
+12. [Le modèle EdgeTX](#le-modèle-edgetx)
+13. [Les profils prêts à l'emploi](#les-profils-prêts-à-lemploi)
+14. [L'historique](#lhistorique)
+15. [Le journal](#le-journal)
+16. [Les réglages de l'outil](#les-réglages-de-loutil)
+17. [Raccourcis clavier](#raccourcis-clavier)
+18. [Mettre à jour, désinstaller](#mettre-à-jour-désinstaller)
+19. [Questions fréquentes](#questions-fréquentes)
+20. [Signaler un problème](#signaler-un-problème)
+21. [Historique des versions](#historique-des-versions)
+
+## En bref
+
+| | |
+| --- | --- |
+| 👀 **Vous voyez le résultat** | L'aperçu reproduit l'écran de la radio au pixel près, avec les mêmes polices et la même mise en page. |
+| 🎮 **Vous l'essayez avant de voler** | En mode SIMULATION, les boutons, les pages, le menu Footer, le verrouillage et le mode tactile réagissent comme sur la radio, annonces vocales comprises. |
+| ✅ **Vous enregistrez sans erreur** | Le fichier est contrôlé exactement comme sur la radio, avec les mêmes messages. Le modèle EdgeTX est contrôlé aussi. |
+| 💾 **Vous écrivez au bon endroit** | « Sauvegarder » écrit le fichier là où il a été ouvert ; « Sauvegarder une copie sous… » met à jour la radio ou une autre copie de la carte, après confirmation. |
+| 🧩 **Le modèle est complété** | Boutons SW1 à SW6, inters logiques, fonctions spéciales et trims des pages sont réglés pour vous, sans toucher à ce que vous avez réglé à la main. |
+| 🕒 **Vous ne perdez rien** | Chaque ouverture et chaque enregistrement gardent une version datée ; un journal garde chaque message. |
+| 📝 **Votre fichier reste le vôtre** | Seules les lignes modifiées changent ; vos commentaires sont conservés. |
+
+L'éditeur est facultatif : le fichier de paramétrage reste un simple texte, modifiable avec n'importe quel éditeur de texte. Tout fonctionne en local, sur votre appareil.
+
+## Installer l'éditeur
+
+> 🔒 **Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.**
+> L'éditeur s'installe une fois, puis il fonctionne sans connexion, même en mode avion.
+
+Deux façons de l'installer, au choix :
+
+| | |
+| --- | --- |
+| 🌐 **Par la page de l'éditeur** (le plus simple) | Une adresse Internet sert **une seule fois**, pour récupérer l'éditeur, comme un téléchargement. Ensuite, il s'ouvre depuis son icône, sans Internet. Vos fichiers ne passent jamais par Internet. |
+| 📦 **Par le fichier zip** (100 % hors ligne) | Pour ne jamais passer par une adresse Internet : vous téléchargez `EdgeTX-Switcher-Config-App.zip` une fois, et tout se passe ensuite sur votre ordinateur. |
+
+**Adresse de l'éditeur :** [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)  
+100 % hors ligne : `EdgeTX-Switcher-Config-App.zip` sur la [page de téléchargement](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
+
+**Quel appareil avez-vous ?** Suivez la partie qui le concerne, juste en dessous.
+
+| Appareil | Partie à suivre |
+| --- | --- |
+| 🤖 Téléphone ou tablette **Android** | « Téléphone ou tablette Android » |
+| 📱 **iPhone** ou **iPad** | « iPhone ou iPad » |
+| 🪟 Ordinateur **Windows**, 🍎 **Mac** ou 🐧 **Linux** | « Ordinateur : par la page de l'éditeur » ou « Ordinateur : 100 % hors ligne » |
+
+Navigateur conseillé : **Google Chrome** ou **Microsoft Edge**. Ce sont les seuls qui écrivent directement sur la carte SD de la radio. Les autres fonctionnent aussi, mais les fichiers enregistrés arrivent dans le dossier Téléchargements.
+
+Les noms des menus peuvent changer un peu selon la version du navigateur.
+
+### Téléphone ou tablette Android
+
+1. Ouvrez **Chrome** et tapez l'adresse de l'éditeur.
+   ➜ L'éditeur s'affiche.
+2. Touchez le menu **⋮** (trois points, en haut à droite).
+3. Touchez **Installer l'application** (ou **Ajouter à l'écran d'accueil**), puis **Installer**.
+   ➜ L'icône **Switcher Config** apparaît sur l'écran d'accueil.
+
+![Installer l'éditeur sur Android](img/install_android.jpg)
+
+C'est fini. Ouvrez désormais l'éditeur en touchant son icône : il s'ouvre en plein écran et fonctionne sans Internet.
+
+Sur téléphone, les fichiers enregistrés arrivent dans le dossier **Téléchargements**. Copiez-les ensuite dans le dossier `/SCRIPTS/SWPAGE/` de la carte SD de la radio.
+
+**Sans adresse Internet :** copiez `index.html` sur le téléphone, par exemple dans Téléchargements, puis ouvrez-le avec Chrome depuis le gestionnaire de fichiers.
+
+**Plus de place pour l'écran de la radio :**
+- le bouton **⛶ Plein écran**, dans la barre du haut, cache la barre d'adresse du navigateur et celle du téléphone ; le même bouton (ou le geste Retour) en sort ;
+- la barre du haut et les onglets **Réglages · Footer · État** s'effacent quand vous faites défiler la page vers le bas, et reviennent dès que vous remontez ;
+- la barre ne garde que les boutons d'action : le nom du fichier se lit dans l'aperçu de l'écran, la langue et le journal sont dans les réglages de l'outil ⚙️ ; un point orange sur **Exporter** signale des modifications non enregistrées.
+
+![L'éditeur sur un téléphone](img/editor_phone.jpg)
+
+### iPhone ou iPad
+
+1. Ouvrez **Safari** et tapez l'adresse de l'éditeur.
+   ➜ L'éditeur s'affiche.
+2. Touchez le bouton **Partager** (un carré avec une flèche vers le haut).
+3. Touchez **Sur l'écran d'accueil**, puis **Ajouter**.
+   ➜ L'icône **Switcher Config** apparaît sur l'écran d'accueil.
+
+![Installer l'éditeur sur iPhone ou iPad](img/install_iphone.jpg)
+
+C'est fini. Ouvrez désormais l'éditeur en touchant son icône.
+
+Sur iPhone et iPad, l'éditeur ne peut pas écrire directement sur la carte SD : les fichiers enregistrés arrivent dans l'application **Fichiers** (dossier Téléchargements). Copiez-les ensuite dans le dossier `/SCRIPTS/SWPAGE/` de la carte SD de la radio, par exemple avec un ordinateur.
+
+Sur iPhone et iPad, seule la page de l'éditeur est possible : ces appareils n'ouvrent pas l'éditeur depuis un fichier. Cette façon de faire n'a pas encore été essayée sur un vrai iPhone ou iPad ; si quelque chose ne fonctionne pas, signalez-le.
+
+### Ordinateur : par la page de l'éditeur
+
+1. Ouvrez **Chrome** ou **Edge** et tapez l'adresse de l'éditeur.
+   ➜ L'éditeur s'affiche.
+2. Cliquez sur **Installer l'application**, en haut de l'éditeur, ou sur la petite icône d'installation à droite de la barre d'adresse.
+3. Confirmez avec **Installer**.
+   ➜ L'éditeur s'ouvre dans sa propre fenêtre, et son icône apparaît dans le menu Démarrer, le Dock ou sur le bureau.
+
+![Installer l'éditeur sur un ordinateur](img/install_desktop.jpg)
+
+C'est fini. Ouvrez désormais l'éditeur depuis son icône, avec ou sans Internet. Il se souvient de vos réglages, de votre dossier de carte SD et de vos destinations.
+
+Sur Mac, Safari permet aussi l'installation (menu **Fichier** > **Ajouter au Dock**), mais seuls Chrome et Edge écrivent directement sur la carte SD.
+
+### Ordinateur : 100 % hors ligne
+
+1. **Extrayez** `EdgeTX-Switcher-Config-App.zip` :
+   - **Windows** : clic droit sur le fichier zip > **Extraire tout…**, puis ouvrez le nouveau dossier ;
+   - **Mac** : double-cliquez sur le fichier zip : un dossier apparaît à côté.
+2. **Lancez l'éditeur :**
+   - **Windows** : double-cliquez sur **Start EdgeTX Switcher Config (Windows).bat**.
+     Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**. Ce message apparaît parce que le fichier est gratuit et n'est pas signé par une société ; il ne fait que lancer l'éditeur sur cet ordinateur.
+   - **Mac** : faites un clic droit sur **Start EdgeTX Switcher Config (Mac).command**, puis **Ouvrir** (la première fois seulement). Si le Mac refuse quand même, ouvrez **Réglages Système** > **Confidentialité et sécurité**, puis cliquez sur **Ouvrir quand même**. Python 3 est nécessaire : s'il manque, la fenêtre l'indique ; utilisez alors la page de l'éditeur.
+   - **Linux** : lancez `start-linux.sh` (Python 3 nécessaire).
+   ➜ Une petite fenêtre noire s'ouvre : laissez-la ouverte. L'éditeur s'ouvre ensuite dans Chrome ou Edge.
+3. Cliquez sur **Installer l'application**, en haut de l'éditeur, puis sur **Installer**.
+   ➜ L'éditeur s'ouvre dans sa propre fenêtre, et son icône apparaît dans le menu Démarrer, le Dock ou sur le bureau.
+
+![L'avertissement de Windows au premier lancement](img/install_smartscreen.jpg)
+
+C'est fini. Ouvrez désormais l'éditeur depuis son icône : il n'a plus besoin de la fenêtre noire. Le petit serveur du lanceur n'est joignable que depuis cet ordinateur.
+
+### Vérifier que rien ne passe par Internet
+
+Après l'installation, coupez le Wi-Fi (ou passez en mode avion), puis ouvrez l'éditeur depuis son icône : il fonctionne normalement. L'éditeur n'utilise aucun service en ligne : pas de statistiques, pas de publicité, pas de compte. Le site qui héberge la page de l'éditeur voit seulement qu'elle a été ouverte, comme n'importe quelle page ; il ne voit jamais vos fichiers.
+
+### Sans rien installer
+
+Sur un ordinateur, un double-clic sur `index.html` ouvre l'éditeur dans le navigateur. C'est pratique pour un essai. Dans ce cas, le dossier de la carte SD doit être choisi à chaque ouverture.
+
+### Si l'installation ne marche pas
+
+- **Je ne vois pas « Installer l'application ».** Utilisez Chrome ou Edge (Safari sur iPhone et iPad). Sur Android, cherchez dans le menu **⋮**. L'éditeur est peut-être déjà installé : cherchez son icône.
+- **Le fichier .bat indique qu'il faut extraire le zip.** Le zip n'a pas été extrait : clic droit sur le fichier zip > **Extraire tout…**, puis lancez le fichier .bat depuis le nouveau dossier.
+- **J'ai fermé la fenêtre noire.** L'application installée fonctionne sans elle. Avant l'installation, relancez simplement le lanceur.
+- **Le lanceur indique que le port est déjà pris.** Un autre logiciel utilise le port 8765. Fermez-le, puis relancez le lanceur.
+
+## Premiers pas
+
+À l'ouverture, l'éditeur propose quatre points de départ.
+
+| Choix | Pour |
+| --- | --- |
+| 📂 **Ouvrir mon fichier** | Modifier le paramétrage d'un modèle. Avec un dossier de structure, la liste montre les modèles de la carte avec leur fichier, et ceux qui n'en ont pas encore. |
+| ⭐ **Partir de l'exemple** | Démarrer avec l'exemple commenté : cinq pages, un menu Footer et un tableau d'état. |
+| 🧩 **Partir d'un profil** | Choisir un profil prêt à l'emploi : quad, tinywhoop, avion, planeur, hélicoptère, voiture… |
+| ➕ **Nouveau fichier** | Partir d'une page de six boutons seuls. |
+
+![L'accueil de l'éditeur](img/editor_home.jpg)
+
+Vous pouvez aussi déposer un fichier `.txt` sur la page. Au premier lancement, une courte visite guidée présente l'écran ; elle peut être revue depuis les réglages de l'outil.
+
+Pour atteindre la carte SD, branchez la radio en USB et choisissez le mode **Stockage USB** sur la radio : la carte apparaît comme une clé USB.
+
+**Le dossier de structure.** Dans les réglages de l'outil (⚙️), choisissez le dossier de votre carte SD ou de sa copie sur l'ordinateur, par exemple celle d'EdgeTX Companion. L'éditeur y trouve vos modèles, vos sons et vos fonds d'écran, et y enregistre directement. Il vérifie que le dossier choisi est bien la racine d'une carte EdgeTX (fichier `edgetx.sdcard.version`, dossiers `MODELS`, `SCRIPTS`…) ; sinon, il le signale, et **Utiliser quand même** le prend tel quel.
+
+**L'écran de travail** se lit de gauche à droite :
+
+- à gauche, les **pages** en miniature, et les boutons **Réglages généraux**, **Menu Footer**, **Tableau d'état** (et **Barre du haut** en mode tactile) ;
+- au centre, les **touches** de la radio et l'**écran** de la radio ;
+- à droite, les **réglages** de l'élément choisi.
+
+En haut, choisissez votre **radio** : l'aperçu prend la taille de son écran, et les touches prennent la forme de celles de la radio.
+
+Chaque réglage a une aide d'une phrase derrière un petit **?**, avec un lien vers la partie du manuel. Les **grands caractères** et l'affichage permanent des aides se règlent dans les réglages de l'outil.
+
+## Le mode SIMULATION
+
+Le fichier s'ouvre en mode **SIMULATION** (en vert). L'écran réagit comme celui de la radio : essayez votre paramétrage avant de le copier.
+
+![Le mode SIMULATION](img/editor_simulation.jpg)
+
+| Pour… | Faites… |
+| --- | --- |
+| Appuyer sur un bouton | Cliquez sur sa touche ou sur sa case, ou tapez 1 à 6 au clavier. |
+| Changer de page | Cliquez sur les flèches sous l'écran, ou utilisez ← et → au clavier. |
+| Afficher le menu Footer | Activez l'interrupteur **Footer**. |
+| Entendre les annonces | Activez l'interrupteur **Audio**. |
+| Essayer le verrouillage en vol | Activez l'interrupteur **Armé**. Si le cadenas est fermé, VERROUILLE s'affiche et les boutons sont bloqués ; si seuls des trims tournent les pages, les flèches ne les tournent plus. |
+| Faire varier le tableau d'état | Faites glisser les voies sous l'écran. |
+| Repartir de l'état de départ | Cliquez sur **Remettre à zéro**. |
+
+Sous chaque touche s'affiche le texte de sa case, comme sur la radio.
+
+Cliquez sur **EDITION** (en rouge) pour modifier le paramétrage.
+
+## Le mode EDITION
+
+En mode **EDITION** (en rouge), cliquez sur ce que vous voulez modifier : ses réglages s'ouvrent à droite. L'aperçu suit chaque changement. Sur l'écran et les touches, le pointeur de la souris est un crayon en EDITION et une main en SIMULATION.
+
+![Le mode EDITION : réglages du bouton SW2](img/editor_edit.jpg)
+
+### Les pages
+
+Cliquez sur une page dans la colonne de gauche. À droite, vous réglez son nom, son titre, le nombre de boutons par ligne, ses témoins de groupe et son son. Les boutons **Avant**, **Après**, **Dupliquer** et **Supprimer** déplacent, copient ou retirent la page.
+
+**À la souris**, faites glisser une miniature sur une autre :
+
+- les deux pages s'encadrent de rouge, reliées par une flèche ⇄ ; au relâcher, l'éditeur propose de les **intervertir** ou de **seulement déplacer** la page ;
+- avec **Ctrl** (Option sur Mac), un **+** apparaît : au relâcher, l'éditeur propose de **dupliquer** la page après la page visée.
+
+Une copie de page ne reprend pas les sorties des boutons (inters logiques, variables globales), qui agiraient deux fois : réglez-les sur la copie.
+
+**Reprendre des pages…**, sous la liste, copie des pages d'un autre paramétrage (un fichier du dossier de structure ou un autre fichier). Cochez les pages : elles arrivent à la fin des vôtres. Une option reprend aussi ses réglages généraux, son menu Footer et son tableau d'état. Les sorties prennent des numéros libres ici et dans le modèle EdgeTX ; les numéros changés sont indiqués.
+
+### Les boutons
+
+Cliquez sur une touche ou sur une case de l'écran. Vous réglez :
+
+- le **texte affiché**, ou un **pictogramme** ;
+- l'**annonce**, à écouter avec ▶ (voir [Les annonces](#les-annonces)) ;
+- **ce que commande le bouton** : un inter logique ou une variable globale. Le numéro proposé est libre dans le paramétrage et dans le modèle EdgeTX ;
+- les **couleurs** quand il est actif et quand il est inactif ;
+- le **clignotement**, le texte quand il est éteint et l'état au démarrage ;
+- une **fenêtre d'information** : un texte affiché au-dessus de tout à chaque appui, pendant que le bouton agit, avec en petit le numéro de version d'EdgeTX Switcher. Sa durée se règle dans les réglages généraux (3 s par défaut). En SIMULATION, elle s'affiche comme sur la radio. Dans le fichier livré, la roue dentée du menu Footer en a une : c'est le moyen simple de voir sur la radio la version installée.
+
+Pour commander la même fonction depuis deux endroits (deux pages, ou une page et le menu Footer), donnez à deux boutons hors groupe exactement les mêmes sorties : ils deviennent des **boutons liés** et partagent un seul état, en SIMULATION comme sur la radio.
+
+### Les groupes
+
+Au-dessus de l'écran, les touches d'un même groupe sont réunies dans une **bulle**. Deux façons de former un groupe :
+
+- **les poignées** : au survol de la rangée, ou quand la bulle est choisie, une fine poignée apparaît de chaque côté. Étirez-la pour ajouter ou retirer un bouton voisin ;
+- **l'appui long** sur une touche : un anneau se remplit autour d'elle. Une fois fermé, touchez les touches voisines pour les ajouter au groupe ou les en retirer. Une **coche verte** marque la touche de départ : touchez-la, ou appuyez sur Entrée, pour valider. Échap annule tout le regroupement en cours.
+
+Le type du groupe, RADIO ou EXCLUSIVE, se choisit dans ses réglages.
+
+### Menu Footer, tableau d'état et réglages généraux
+
+Les boutons en haut de la colonne de gauche ouvrent :
+
+- **Menu Footer** : ses boutons, les commandes qui l'affichent et la durée des impulsions ;
+- **Tableau d'état** : ses cases, les voies surveillées et le texte de chaque valeur ;
+- **Réglages généraux** : la langue, les commandes qui tournent les pages, les annonces, les couleurs, le verrouillage en vol, le mode tactile et le sélecteur 6 positions.
+
+Un lien **Valeur par défaut** remet un réglage à sa valeur d'origine.
+
+### Copier un bouton ou une case
+
+Un bouton se copie vers une autre touche, sur la même page, sur une autre page ou dans le menu Footer. Une case du tableau d'état se copie vers une autre case.
+
+1. **Appui long** sur la touche, ou sur le bouton ou la case dans l'écran : un anneau rouge se remplit.
+2. **Glissez** sans lever le doigt : la source est encadrée en rouge et une flèche rouge suit le geste. La cible est encadrée en pointillés rouges, avec son nom.
+3. Pour une autre page, restez un instant sur sa vignette : elle s'ouvre. Pour le menu Footer, restez un instant sur son bouton en haut de la colonne.
+4. **Relâchez** sur la cible : la copie s'affiche avec ses valeurs (texte, annonce, couleurs), modifiables. La cible peut être vide ou déjà remplie : ce sont les nouvelles valeurs qui s'appliquent.
+5. **Entrée** ou **Copier** valide ; **Échap** ou **Annuler** abandonne.
+
+Dans la fenêtre de copie, rien ne se tape sous forme de code :
+- **le texte** se tape, ou se remplace par un pictogramme avec **Pictogramme…** ;
+- **les couleurs** se choisissent dans la palette ;
+- **ce que commande le bouton** est vide au départ. Ajoutez les sorties avec **+ Inter logique** ou **+ Variable globale** (un numéro libre est proposé), ou cliquez sur **Reprendre celles du bouton copié**. Sans sortie, le bouton ne commande rien.
+
+La copie garde autant que possible le type du bouton copié :
+- dans le menu Footer, la touche cible **prend le type du bouton copié** : temporaire (MOMENTARY) ou non ;
+- une page n'a pas de bouton temporaire : un bouton temporaire copié sur une page y devient un bouton normal ;
+- une option impossible à cet endroit est retirée, et la fenêtre le dit (par exemple TEXT_OFF sur une touche d'un groupe) ;
+- le **cadenas** (option LOCK) passe sur la touche cible quand elle peut le porter (bouton seul) : il est retiré du bouton d'origine, car il n'y a qu'un cadenas. Sinon, il reste sur le bouton d'origine.
+
+**Copier** n'est grisé que pour une copie vraiment impossible, par exemple deux boutons d'un même groupe avec les mêmes sorties. Le problème s'affiche en rouge.
+
+Sur une touche d'une page, relâcher sans glisser après l'anneau lance le regroupement (voir « Les groupes »).
+
+### Annuler une modification
+
+Les boutons **Annuler** et **Rétablir**, en haut, reviennent en arrière ou en avant, modification par modification.
+
+## Les annonces
+
+Sous le champ **Annonce** d'un bouton, l'éditeur indique l'état du fichier son dans le dossier de structure :
+
+- ✓ et son format, quand la radio le lit ;
+- ⚠ quand il manque dans le dossier de structure ;
+- ⚠ quand la radio ne lit pas son format, avec un lien **Convertir…**.
+
+La radio lit les fichiers WAV mono, en PCM 16 bits à 8, 16 ou 32 kHz, ou en A-law ou µ-law à 8 kHz.
+
+**Choisir un son…** ouvre un fichier de l'ordinateur : WAV, MP3, M4A ou tout format que le navigateur sait lire.
+
+1. Si la radio ne lit pas ce format, le son est converti en WAV mono 16 bits à 32 kHz. Écoutez le résultat avant de le copier.
+2. Le nom proposé est nettoyé : lettres sans accent, chiffres, `_` et `-`. Le chemin complet ne dépasse pas 42 caractères.
+3. **Copier dans /SOUNDS/…** écrit le fichier dans le dossier des annonces de la structure, puis le relit. Un fichier existant n'est jamais remplacé sans votre accord.
+
+Si le navigateur ne peut pas écrire dans le dossier de structure, le son est téléchargé : copiez-le vous-même.
+
+## Le mode tactile et la barre du haut
+
+Dans **Réglages généraux > Mode tactile**, activez le toucher des cases (`TOUCH = ON`) et, si vous le souhaitez, les trims dessinés par le widget (`TRIMS = ON`). Le mode tactile est proposé pour les radios à écran tactile.
+
+L'entrée **Barre du haut** apparaît alors dans la colonne de gauche :
+
+- une jauge montre la place occupée sur la largeur de la barre ;
+- chaque zone a sa largeur (− et +), sa place (← et →) et ses réglages ;
+- **Ajouter une zone** en place une nouvelle : page, heure, état radio, valeur, minuteur, texte, état d'un inter ;
+- **Importer depuis le modèle (.yml)** reprend la barre réelle d'un modèle EdgeTX (`.yml`). Les widgets que la barre ne sait pas reproduire deviennent des zones de texte, signalées.
+
+En SIMULATION, l'aperçu montre la vue du mode tactile ; un clic sur une zone « état d'un inter » change son état, un clic sur la zone de page tourne la page.
+
+## Radios à sélecteur 6 positions
+
+> ⚠️ **Expérimental** : ce mode n'a pas encore été essayé sur une vraie radio.
+
+Pour les TX16S MK II et MK I, T16 et T18, choisissez la radio **TX16S MK II / MK I, T16 / T18 (6POS)**. Dans **Réglages généraux > Sélecteur 6 positions**, activez **Les 6 positions sont les boutons** :
+
+- la source du sélecteur est `6POS` en général ;
+- l'inter « appliquer la position » est facultatif, par exemple `SH_` ;
+- chaque page n'a qu'un groupe RADIO, sans menu Footer ni cadenas ; l'éditeur signale tout écart.
+
+En SIMULATION, les touches représentent les six positions. Choisir la position déjà en place ne fait rien, comme sur la radio. La LED de la position est allumée en blanc, un repère jaune montre la position quand ce n'est pas le bouton actif, et le bouton **Appliquer la position** simule l'inter `SIXPOS_APPLY`.
+
+Les profils tiennent compte de ce sélecteur : un groupe de choix par page, sans bouton seul.
+
+## Vérifier
+
+En haut, l'indicateur ✅ confirme que le fichier sera accepté par la radio. Sinon, il indique le nombre d'erreurs : cliquez dessus pour les voir. Les messages sont ceux de la radio, dans la langue du fichier. Les points « à vérifier » n'empêchent pas d'enregistrer.
+
+Avec un dossier de structure, le panneau montre aussi l'état du **modèle EdgeTX** qui utilise le fichier :
+
+- prêt, ou le nombre de réglages qui seront complétés à la sauvegarde ;
+- les réglages faits à la main qui gênent, sur le bouton concerné, par exemple un inter logique réglé en AND ;
+- les ressources du modèle : inters logiques utilisés sur 64, variables globales utilisées, avec une alerte à l'approche des limites.
+
+## Exporter : sauvegarder, copier sur la radio
+
+Le bouton **Exporter** propose deux choix. Rien n'est écrit sans votre confirmation : la liste des fichiers concernés s'affiche d'abord, avec leur état (nouveau, identique, modifié).
+
+**Pendant une lecture ou une écriture**, une fenêtre reste au premier plan (aussi pour Ouvrir, Importer et la copie d'une annonce) :
+- en lecture, elle indique que rien n'est écrit ;
+- en écriture, un bandeau rouge rappelle **« Ne débranchez pas la radio et ne fermez pas cette page. »** ; le fichier en cours et son numéro s'affichent, avec une barre de progression ; le reste de l'outil est bloqué ;
+- à la fin, le résultat reste affiché jusqu'à **OK** (ou Entrée) : nombre de fichiers écrits et relus, dossier des sauvegardes, et le rappel d'éjecter la radio avant de la débrancher. En cas d'échec, la même fenêtre le dit : les fichiers déjà écrits ont été remis dans leur état d'origine.
+
+![La fenêtre d'écriture sur la radio](img/editor_busy.jpg)
+
+![Le menu Exporter](img/editor_export.jpg)
+
+### Sauvegarder (Ctrl+S)
+
+Écrit le fichier là où il a été ouvert, puis le relit pour vérification. Si rien n'a changé, rien n'est écrit. Quand le fichier vient du dossier de structure, le modèle EdgeTX de la structure est complété en même temps (voir [Le modèle EdgeTX](#le-modèle-edgetx)). La version remplacée reste dans l'historique.
+
+### Sauvegarder une copie sous… (Ctrl+Maj+S)
+
+Met à jour une autre arborescence : **la radio branchée en USB** (mode Stockage USB) ou une autre copie de la carte. Choisissez sa racine.
+
+- **Contrôle du dossier.** Si vous choisissez un sous-dossier (par exemple `SCRIPTS`) ou le dossier du dessus, l'éditeur indique lequel prendre. Un dossier non reconnu peut être utilisé quand même : il est pris comme racine. Un dossier nommé `SWPAGE` reçoit le fichier directement.
+- **La confirmation** indique la version d'EdgeTX de la destination, et prévient si elle diffère de celle de votre structure. Elle liste :
+  - le fichier de paramétrage ;
+  - les modèles de la destination qui l'utilisent, avec les réglages à compléter ;
+  - l'**installation ou la mise à jour d'EdgeTX Switcher**, quand le script manque ou est plus ancien ;
+  - les **annonces** utilisées qui manquent sur la destination ou y sont différentes.
+- **Fichier modifié sur la destination** depuis la dernière copie (par la radio ou un autre outil) : il est signalé.
+- **Sauvegardes** : avant d'écrire, les fichiers remplacés sont rangés dans une archive `.zip` du dossier `/SCRIPTS/SWPAGE/BACKUP/` de la destination. Les 5 dernières archives sont gardées.
+- **Écriture sûre** : chaque fichier est relu après écriture ; en cas d'échec, les fichiers déjà écrits sont remis dans leur état d'origine.
+- **Vous restez sur votre arborescence** : après une copie sur la radio, « Sauvegarder » écrit toujours là où le fichier a été ouvert.
+
+![La confirmation d'une copie sur la radio](img/editor_copy.jpg)
+
+Les **radios et structures récentes** (5) sont listées sous les deux choix, pour y revenir en un clic. Le crayon les renomme (par exemple « TX15 »), la croix les oublie.
+
+Ensuite, éjectez la carte et **redémarrez la radio** ou sélectionnez de nouveau le modèle.
+
+**Sans écriture dans un dossier** (téléphone, Firefox) : la copie est téléchargée. Placez-la dans `/SCRIPTS/SWPAGE/` de la carte SD, sous le nom exact du modèle.
+
+> ⚠️ Après chaque modification, essayez chaque bouton sur la radio, hélices retirées.
+
+## Ouvrir ou importer
+
+Le bouton **Ouvrir · Importer** propose deux actions bien distinctes :
+
+| Action | Effet |
+| --- | --- |
+| 📂 **Ouvrir un autre fichier** (cadre bleu) | **Change le fichier de travail** : le fichier choisi remplace celui à l'écran, et « Sauvegarder » écrira à son emplacement. Le fichier précédent n'est pas modifié. |
+| 📥 **Importer dans le fichier ouvert** (cadre orange) | **Garde le fichier de travail** : son contenu est remplacé par celui de la source choisie. Rien n'est écrit avant « Sauvegarder », et la version actuelle reste dans l'historique. |
+
+Pour importer :
+
+- **Relire là où il a été ouvert** : reprend la version du fichier d'origine, par exemple modifiée par un autre outil ;
+- **Importer depuis…** : prend la version de la radio branchée en USB ou d'une autre structure. Elle remplace votre contenu, qui reste dans l'historique, et le fichier reste lié à son emplacement d'origine : « Sauvegarder » l'y écrira ;
+- les **radios et structures récentes**, les mêmes que pour l'export.
+
+L'éditeur indique d'abord le nombre de lignes qui diffèrent, et prévient si les deux versions ont changé depuis le dernier échange.
+
+## Le modèle EdgeTX
+
+Le fichier du modèle (`/MODELS/*.yml`) contient des réglages dont EdgeTX Switcher a besoin. L'éditeur les complète, dans les modèles qui portent le nom du fichier :
+
+| Réglage | Ce qui est écrit |
+| --- | --- |
+| Boutons SW1 à SW6 | 2POS, sans groupe, couleurs pilotées par le script (Allow Lua override). |
+| Inters logiques des sorties | Créés s'ils manquent : Bistable, Persistant. |
+| Inter logique du verrouillage (`LOCK_TOUCH`) | Créé s'il manque : Bistable, non persistant. |
+| Fonctions spéciales | « Lancer le script swpage » et « Non tactile » pendant le verrouillage, si elles manquent. |
+| Trims qui tournent les pages | Désactivés dans les modes de vol, pour ne plus décaler le manche. La confirmation le signale en orange : un trim désactivé ne trime plus son manche. Sans conséquence sur un drone FPV ; sur un avion, un planeur ou un hélicoptère, choisissez plutôt les flèches du menu Footer. |
+
+**Règles :**
+
+- seuls ces réglages changent ; le reste du fichier reste exactement tel quel ;
+- un réglage fait à la main n'est jamais modifié : un inter logique utilisé autrement, par exemple, est signalé et laissé tel quel ;
+- le fichier est relu après modification ; au moindre doute, il n'est pas écrit ;
+- seuls les modèles des versions 2.10 à 2.12 d'EdgeTX sont écrits ; les autres sont laissés tels quels, avec un message.
+
+> ⚠️ **Avec EdgeTX Companion** : écrire sur la radio une ancienne copie du modèle efface ces réglages. Relisez d'abord la radio dans Companion.
+
+## Les profils prêts à l'emploi
+
+**Partir d'un profil** (accueil, ou **Nouveau**) propose 15 profils : quad Betaflight, tinywhoop, cinewhoop, longue portée GPS, avion et aile volante INAV, drone ArduPilot (6 modes de vol), avion RC classique, planeur, hélicoptère, voiture, bateau, crawler, drone de prise de vues, et un profil vide.
+
+![Les profils](img/editor_profiles.jpg)
+
+Quelques questions suivent : le nom (ou un modèle de la carte), la voie d'armement pour le verrouillage et son sens. Les pages et les boutons sont alors créés :
+
+- chaque **groupe de choix** (par exemple ANGLE, HORIZON, ACRO) pilote une **variable globale**, avec une valeur par bouton ;
+- chaque **bouton seul** (par exemple BEEPER) pilote un **inter logique** ;
+- les numéros évitent ceux qu'utilise déjà le modèle de la carte.
+
+Un récapitulatif liste les sorties à relier. Dans EdgeTX, envoyez chacune sur une voie : un mixage de source GVn (poids 100 %) pour une variable globale, un mixage MAX activé par Ln pour un inter logique. Réglez ensuite les plages dans Betaflight, INAV ou ArduPilot.
+
+Aucun profil ne place l'armement ou la coupure moteur sur un bouton de l'écran : ils restent sur des inters physiques.
+
+## L'historique
+
+L'éditeur garde une version datée de votre fichier à chaque ouverture, chaque enregistrement et chaque import. Le bouton **Historique** les affiche.
+
+![L'historique d'un fichier](img/editor_history.jpg)
+
+- Jusqu'à **100 versions** par fichier sont gardées, et aucune n'est supprimée avant un an.
+- **Charger** rouvre une version ; **Télécharger** la récupère en fichier.
+- Un travail non enregistré est gardé en brouillon : il vous est proposé à l'ouverture suivante.
+
+L'historique est conservé sur l'appareil, dans le navigateur ou l'application utilisés.
+
+### Changer d'appareil
+
+Chaque appareil, et chaque façon d'ouvrir l'éditeur, garde ses propres réglages et son propre historique. Pour les transporter :
+
+1. sur l'ancien appareil : **Historique > Exporter l'historique**, et **Réglages de l'outil > Exporter** ;
+2. sur le nouveau : importez ces deux fichiers, puis choisissez de nouveau le dossier de la carte SD.
+
+Vos fichiers de modèles ne sont pas concernés : ils restent sur la carte SD.
+
+## Le journal
+
+Le petit bouton 📄, en haut à droite, ouvre le **journal** : chaque message de l'éditeur, chaque question avec la réponse choisie, et les fichiers ouverts, datés et en lecture seule. Les échecs sont en couleur. Les 1 000 dernières lignes sont gardées sur l'appareil ; **Copier** les met dans le presse-papiers, **Vider le journal** les efface après confirmation.
+
+![Le journal](img/editor_journal.jpg)
+
+## Les réglages de l'outil
+
+La roue dentée ⚙️, en haut à droite, ouvre les réglages de l'éditeur. Ils ne changent rien au fichier de la radio. En bas, ils indiquent la version de l'éditeur et celle d'EdgeTX Switcher qu'il installe ; le même texte s'affiche en survolant le nom de l'outil, en haut à gauche, et dans le journal. Dessous : l'adresse de la page officielle et **Signaler un problème** (voir [Signaler un problème](#signaler-un-problème)).
+
+| Réglage | Rôle |
+| --- | --- |
+| 🌐 **Langue** | Langue de l'éditeur (aussi par le menu FR / EN en haut à droite). La langue des messages de la radio se règle dans les réglages généraux du fichier. |
+| 👓 **Confort** | Grands caractères, aides toujours visibles, revoir la visite guidée, liste des raccourcis clavier. |
+| 🔘 **Forme des boutons sous l'écran** | Chaque forme est montrée par son dessin : ronds, carrés, rectangles, rectangles verticaux ou flèches. L'option **Espace au centre** laisse un petit espace entre les deux moitiés de la rangée (3 et 3 boutons, ou 2 et 2 sur une radio à 4 boutons), pour toutes les formes. L'exemple montre le résultat. |
+| 💾 **Répertoire de la structure** | Le dossier de votre carte SD, ou de sa copie. Facultatif, mais nécessaire pour les modèles, les annonces et l'enregistrement direct. |
+| 🔊 **Annonces vocales** | Active les annonces en SIMULATION et règle leur volume. |
+| 🖼️ **Fond d'écran de l'aperçu** | Affiche l'image de fond de votre radio, pour juger la lisibilité des textes. |
+| 📤 **Sauvegarder ces réglages** | Exporte ou importe les réglages de l'outil, pour un autre appareil. |
+
+## Raccourcis clavier
+
+| Touche | Action |
+| --- | --- |
+| Ctrl+S | Sauvegarder |
+| Ctrl+Maj+S | Sauvegarder une copie sous… |
+| Ctrl+O | Ouvrir un autre fichier |
+| Ctrl+I | Ouvrir · Importer |
+| Ctrl+Z / Ctrl+Y | Annuler / rétablir |
+| Ctrl+, | Réglages de l'outil |
+| E / S | Mode EDITION / SIMULATION |
+| PageUp / PageDown | Page précédente / suivante |
+| 1 … 6 | EDITION : choisir SW1 à SW6 ; SIMULATION : appuyer |
+| ← → | SIMULATION : page précédente / suivante |
+| F | SIMULATION : afficher le menu Footer |
+| V | Ouvrir la vérification |
+| H | Historique |
+| Entrée | Valider le regroupement en cours |
+| Échap | Fermer, désélectionner, annuler le regroupement en cours |
+| ? | Liste des raccourcis |
+
+Sur Mac, Ctrl correspond à la touche ⌘.
+
+## Mettre à jour, désinstaller
+
+**Mettre à jour l'application.** Installée depuis la page de l'éditeur, elle se met à jour toute seule, lors d'une ouverture avec Internet. Les nouvelles versions sont sur la [page de téléchargement](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest). Installée depuis le fichier zip : remplacez `index.html` dans le dossier de l'application par la nouvelle version, lancez une fois le lanceur, puis ouvrez l'application. Vos réglages et votre historique sont conservés.
+
+**Désinstaller.** Dans l'application, ouvrez le menu ⋮ puis **Désinstaller** (sur téléphone : appui long sur l'icône, puis **Désinstaller** ou **Supprimer**). Si vous aviez utilisé le fichier zip, supprimez aussi son dossier. Les fichiers de vos modèles sur la radio ne sont pas touchés.
+
+## Questions fréquentes
+
+**Faut-il une connexion Internet ?** Non. L'éditeur fonctionne entièrement sur votre appareil. Le script EdgeTX Switcher installé par l'éditeur est celui qu'il contient.
+
+
+**Mon fichier n'apparaît pas sur la radio.** Vérifiez qu'il est dans `/SCRIPTS/SWPAGE/`, qu'il porte le nom exact du modèle, puis redémarrez la radio.
+
+**« Sauvegarder » est grisé.** Le fichier n'a pas d'emplacement modifiable (exemple, historique, ou navigateur qui ne le permet pas) : utilisez « Sauvegarder une copie sous… ».
+
+**Mon dossier n'est pas reconnu.** Choisissez la racine de la carte, celle qui contient `MODELS` et `SCRIPTS`. Sur la radio branchée en USB, c'est le lecteur lui-même. Un autre dossier peut être utilisé quand même.
+
+**Où sont les anciennes versions remplacées sur la radio ?** Dans `/SCRIPTS/SWPAGE/BACKUP/` de la carte, en archives `.zip` (les 5 dernières).
+
+**L'historique a disparu.** Il est propre à chaque navigateur et à chaque façon d'ouvrir l'éditeur. Ouvrez l'éditeur comme d'habitude, ou importez un historique exporté.
+
+**Puis-je encore modifier le fichier à la main ?** Oui. L'éditeur conserve vos commentaires et ne réécrit que les lignes modifiées. Le [manuel d'utilisation](MANUAL.md) décrit chaque ligne du fichier.
+
+## Signaler un problème
+
+Les problèmes, questions et idées s'écrivent sur la page du projet, sur GitHub : [github.com/edgetx-switcher/edgetx-switcher.github.io/issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues). Un compte GitHub gratuit est nécessaire. Écrivez en **français ou en anglais**.
+
+1. Dans l'éditeur, ouvrez la roue dentée ⚙️, puis **Signaler un problème**.
+2. Appuyez sur **Copier les informations** : les numéros de version, le navigateur et le journal sont copiés. Ils contiennent les noms de vos fichiers et de vos modèles, rien d'autre.
+3. Appuyez sur **Ouvrir GitHub**, choisissez le type de signalement, décrivez ce que vous avez fait, ce que vous attendiez et ce qui s'est passé, puis collez les informations.
+
+L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vous publiez. Les signalements sont publics : n'y mettez rien de personnel. Joindre votre fichier de paramétrage (`/SCRIPTS/SWPAGE/<modèle>.txt`) ou une photo de l'écran aide souvent.
+
+## Historique des versions
+
+| Version | Apports |
+| --- | --- |
+| 0.7.4 | Première version publiée : EdgeTX Switcher Config, l'éditeur d'EdgeTX Switcher. |

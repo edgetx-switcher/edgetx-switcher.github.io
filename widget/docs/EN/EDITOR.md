@@ -1,0 +1,541 @@
+# EdgeTX Switcher Config — Editor manual
+
+Version 0.7.4
+
+**Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the settings file of a model, you change it with a click, and it saves it on the SD card or in your copy of the card. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
+
+**Your files and settings never leave your device. Nothing is sent over the Internet.** The editor works entirely without a connection, even in airplane mode.
+
+**Contents**
+
+1. [At a glance](#at-a-glance)
+2. [Installing the editor](#installing-the-editor)
+3. [First steps](#first-steps)
+4. [SIMULATION mode](#simulation-mode)
+5. [EDIT mode](#edit-mode)
+6. [Announcements](#announcements)
+7. [Touch mode and the top bar](#touch-mode-and-the-top-bar)
+8. [Radios with a 6-position selector](#radios-with-a-6-position-selector)
+9. [Checking](#checking)
+10. [Export: saving, copying to the radio](#export-saving-copying-to-the-radio)
+11. [Open or import](#open-or-import)
+12. [The EdgeTX model](#the-edgetx-model)
+13. [Ready-made profiles](#ready-made-profiles)
+14. [History](#history)
+15. [The log](#the-log)
+16. [Tool settings](#tool-settings)
+17. [Keyboard shortcuts](#keyboard-shortcuts)
+18. [Updating, uninstalling](#updating-uninstalling)
+19. [Frequently asked questions](#frequently-asked-questions)
+20. [Reporting a problem](#reporting-a-problem)
+21. [Version history](#version-history)
+
+## At a glance
+
+| | |
+| --- | --- |
+| 👀 **You see the result** | The preview copies the radio screen pixel for pixel, with the same fonts and the same layout. |
+| 🎮 **You try it before flying** | In SIMULATION mode, the buttons, pages, Footer menu, lock and touch mode react as on the radio, voice announcements included. |
+| ✅ **You save without errors** | The file is checked exactly as on the radio, with the same messages. The EdgeTX model is checked too. |
+| 💾 **You write at the right place** | “Save” writes the file where it was opened; “Save a copy as…” updates the radio or another copy of the card, after confirmation. |
+| 🧩 **The model is completed** | Buttons SW1 to SW6, logical switches, special functions and page trims are set for you, without touching what you set by hand. |
+| 🕒 **You lose nothing** | Each opening and each save keeps a dated version; a log keeps every message. |
+| 📝 **Your file stays yours** | Only the changed lines change; your comments are kept. |
+
+The editor is optional: the settings file stays plain text, which any text editor can change. Everything works locally, on your device.
+
+## Installing the editor
+
+> 🔒 **Your files and settings never leave your device. Nothing is sent over the Internet.**
+> The editor is installed once, then it works without a connection, even in airplane mode.
+
+Two ways to install it, as you prefer:
+
+| | |
+| --- | --- |
+| 🌐 **From the editor page** (the simplest) | An Internet address is used **only once**, to get the editor, like a download. After that, it opens from its icon, without Internet. Your files never go over the Internet. |
+| 📦 **From the zip file** (100% offline) | To never use an Internet address: you download `EdgeTX-Switcher-Config-App.zip` once, and everything then happens on your computer. |
+
+**Editor address:** [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)  
+Fully offline: `EdgeTX-Switcher-Config-App.zip` on the [download page](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
+
+**Which device do you have?** Follow its part, just below.
+
+| Device | Part to follow |
+| --- | --- |
+| 🤖 **Android** phone or tablet | “Android phone or tablet” |
+| 📱 **iPhone** or **iPad** | “iPhone or iPad” |
+| 🪟 **Windows**, 🍎 **Mac** or 🐧 **Linux** computer | “Computer: from the editor page” or “Computer: 100% offline” |
+
+Recommended browser: **Google Chrome** or **Microsoft Edge**. They are the only ones that write directly to the radio's SD card. Other browsers work too, but saved files go to the Downloads folder.
+
+Menu names may differ slightly with the browser version.
+
+### Android phone or tablet
+
+1. Open **Chrome** and type the editor address.
+   ➜ The editor appears.
+2. Tap the **⋮** menu (three dots, top right).
+3. Tap **Install app** (or **Add to Home screen**), then **Install**.
+   ➜ The **Switcher Config** icon appears on the home screen.
+
+![Installing the editor on Android](img/install_android.jpg)
+
+That's it. From now on, open the editor by tapping its icon: it opens full screen and works without Internet.
+
+On a phone, saved files go to the **Downloads** folder. Then copy them to the `/SCRIPTS/SWPAGE/` folder of the radio's SD card.
+
+**Without an Internet address:** copy `index.html` to the phone, for example to Downloads, then open it with Chrome from the file manager.
+
+**More room for the radio screen:**
+- the **⛶ Full screen** button, in the top bar, hides the address bar of the browser and the phone's bar; the same button (or the Back gesture) leaves it;
+- the top bar and the **Settings · Footer · Status** tabs slide away when you scroll the page down, and come back as soon as you scroll up;
+- the bar keeps only the action buttons: the file name shows in the screen preview, the language and the journal are in the tool settings ⚙️; an orange dot on **Export** shows unsaved changes.
+
+![The editor on a phone](img/editor_phone.jpg)
+
+### iPhone or iPad
+
+1. Open **Safari** and type the editor address.
+   ➜ The editor appears.
+2. Tap the **Share** button (a square with an arrow pointing up).
+3. Tap **Add to Home Screen**, then **Add**.
+   ➜ The **Switcher Config** icon appears on the home screen.
+
+![Installing the editor on iPhone or iPad](img/install_iphone.jpg)
+
+That's it. From now on, open the editor by tapping its icon.
+
+On iPhone and iPad, the editor cannot write directly to the SD card: saved files go to the **Files** app (Downloads folder). Then copy them to the `/SCRIPTS/SWPAGE/` folder of the radio's SD card, for example with a computer.
+
+On iPhone and iPad, only the editor page works: these devices do not open the editor from a file. This has not yet been tried on a real iPhone or iPad; if something does not work, please report it.
+
+### Computer: from the editor page
+
+1. Open **Chrome** or **Edge** and type the editor address.
+   ➜ The editor appears.
+2. Click **Install the app**, at the top of the editor, or the small install icon at the right of the address bar.
+3. Confirm with **Install**.
+   ➜ The editor opens in its own window, and its icon appears in the Start menu, the Dock or on the desktop.
+
+![Installing the editor on a computer](img/install_desktop.jpg)
+
+That's it. From now on, open the editor from its icon, with or without Internet. It remembers your settings, your SD card folder and your destinations.
+
+On a Mac, Safari can install it too (**File** menu > **Add to Dock**), but only Chrome and Edge write directly to the SD card.
+
+### Computer: 100% offline
+
+1. **Extract** `EdgeTX-Switcher-Config-App.zip`:
+   - **Windows**: right-click the zip file > **Extract All…**, then open the new folder;
+   - **Mac**: double-click the zip file: a folder appears next to it.
+2. **Start the editor:**
+   - **Windows**: double-click **Start EdgeTX Switcher Config (Windows).bat**.
+     If Windows shows “Windows protected your PC”, click **More info**, then **Run anyway**. This message appears because the file is free and not signed by a company; it only starts the editor on this computer.
+   - **Mac**: right-click **Start EdgeTX Switcher Config (Mac).command**, then **Open** (the first time only). If the Mac still refuses, open **System Settings** > **Privacy & Security**, then click **Open Anyway**. Python 3 is needed: if it is missing, the window says so; then use the editor page.
+   - **Linux**: run `start-linux.sh` (Python 3 needed).
+   ➜ A small black window opens: leave it open. The editor then opens in Chrome or Edge.
+3. Click **Install the app**, at the top of the editor, then **Install**.
+   ➜ The editor opens in its own window, and its icon appears in the Start menu, the Dock or on the desktop.
+
+![The Windows warning on the first start](img/install_smartscreen.jpg)
+
+That's it. From now on, open the editor from its icon: it no longer needs the black window. The launcher's small server can only be reached from this computer.
+
+### Checking that nothing goes over the Internet
+
+After installing, turn off Wi-Fi (or switch to airplane mode), then open the editor from its icon: it works normally. The editor uses no online service: no statistics, no advertising, no account. The site that hosts the editor page only sees that the page was opened, like any page; it never sees your files.
+
+### Without installing anything
+
+On a computer, double-clicking `index.html` opens the editor in the browser. It is handy for a try. In that case, the SD card folder must be chosen each time.
+
+### If the installation does not work
+
+- **I don't see “Install the app”.** Use Chrome or Edge (Safari on iPhone and iPad). On Android, look in the **⋮** menu. The editor may already be installed: look for its icon.
+- **The .bat file says to extract the zip.** The zip was not extracted: right-click the zip file > **Extract All…**, then start the .bat file from the new folder.
+- **I closed the black window.** The installed app works without it. Before installing, simply start the launcher again.
+- **The launcher says the port is already taken.** Another program uses port 8765. Close it, then start the launcher again.
+
+## First steps
+
+At opening, the editor offers four starting points.
+
+| Choice | For |
+| --- | --- |
+| 📂 **Open my file** | Change the settings of a model. With a structure folder, the list shows the models of the card with their file, and those that have none yet. |
+| ⭐ **Start from the example** | Start with the commented example: five pages, a Footer menu and a status table. |
+| 🧩 **Start from a profile** | Choose a ready-made profile: quad, tinywhoop, plane, glider, helicopter, car… |
+| ➕ **New file** | Start from a page of six single buttons. |
+
+![The home screen of the editor](img/editor_home.jpg)
+
+You can also drop a `.txt` file on the page. At the first start, a short guided tour presents the screen; it can be shown again from the tool settings.
+
+To reach the SD card, plug the radio in by USB and choose **USB Storage** mode on the radio: the card appears as a USB stick.
+
+**The structure folder.** In the tool settings (⚙️), choose the folder of your SD card or of its copy on the computer, for example the one of EdgeTX Companion. The editor finds your models, sounds and backgrounds there, and saves there directly. It checks that the chosen folder is the root of an EdgeTX card (file `edgetx.sdcard.version`, folders `MODELS`, `SCRIPTS`…); if not, it says so, and **Use anyway** takes it as it is.
+
+**The working screen** reads from left to right:
+
+- on the left, the **pages** as thumbnails, and the buttons **General settings**, **Footer menu**, **Status table** (and **Top bar** in touch mode);
+- in the middle, the **keys** of the radio and the radio **screen**;
+- on the right, the **settings** of the chosen element.
+
+At the top, choose your **radio**: the preview takes the size of its screen, and the keys take the shape of those of the radio.
+
+Each setting has a one-sentence help behind a small **?**, with a link to the part of the manual. **Large text** and permanently shown help are set in the tool settings.
+
+## SIMULATION mode
+
+The file opens in **SIMULATION** mode (in green). The screen reacts like the radio screen: try your settings before copying them.
+
+![SIMULATION mode](img/editor_simulation.jpg)
+
+| To… | Do… |
+| --- | --- |
+| Press a button | Click its key or its cell, or type 1 to 6 on the keyboard. |
+| Change page | Click the arrows under the screen, or use ← and → on the keyboard. |
+| Show the Footer menu | Turn on the **Footer** switch. |
+| Hear the announcements | Turn on the **Audio** switch. |
+| Try the in-flight lock | Turn on the **Armed** switch. If the padlock is closed, LOCKED is shown and the buttons are locked; if only trims turn the pages, the arrows no longer turn them. |
+| Change the status table | Drag the channels under the screen. |
+| Go back to the starting state | Click **Reset**. |
+
+Under each key, the text of its cell is shown, as on the radio.
+
+Click **EDIT** (in red) to change the settings.
+
+## EDIT mode
+
+In **EDIT** mode (in red), click what you want to change: its settings open on the right. The preview follows each change. Over the screen and the keys, the mouse pointer is a pencil in EDIT and a hand in SIMULATION.
+
+![EDIT mode: settings of the button SW2](img/editor_edit.jpg)
+
+### Pages
+
+Click a page in the left column. On the right, you set its name, its title, the number of buttons per row, its group indicators and its sound. The buttons **Earlier**, **Later**, **Duplicate** and **Delete** move, copy or remove the page.
+
+**With the mouse**, drag a thumbnail onto another:
+
+- both pages are framed in red, linked by a ⇄ arrow; on release, the editor offers to **swap** them or to **only move** the page;
+- with **Ctrl** (Option on a Mac), a **+** appears: on release, the editor offers to **duplicate** the page after the target page.
+
+A copy of a page does not take the outputs of the buttons (logical switches, global variables), which would act twice: set them on the copy.
+
+**Take pages from…**, under the list, copies pages of another configuration (a file of the structure folder or another file). Tick the pages: they come after yours. An option also takes its general settings, its Footer menu and its status table. The outputs take numbers free here and in the EdgeTX model; the changed numbers are shown.
+
+### Buttons
+
+Click a key or a cell of the screen. You set:
+
+- the **displayed text**, or a **pictogram**;
+- the **announcement**, to hear with ▶ (see [Announcements](#announcements));
+- **what the button drives**: a logical switch or a global variable. The number offered is free in the settings and in the EdgeTX model;
+- the **colours** when it is on and when it is off;
+- **blinking**, the text when it is off and the state at power-on;
+- an **information window**: a text shown on top of everything on each press, while the button acts, with the EdgeTX Switcher version number in small. Its duration is set in the general settings (3 s by default). In SIMULATION, it shows as on the radio. In the shipped file, the gear of the Footer menu has one: it is the simple way to see the installed version on the radio.
+
+To drive the same function from two places (two pages, or a page and the Footer menu), give two buttons outside any group exactly the same outputs: they become **linked buttons** and share a single state, in SIMULATION as on the radio.
+
+### Groups
+
+Above the screen, the keys of a same group are gathered in a **bubble**. Two ways to make a group:
+
+- **the handles**: when the pointer is over the row, or when the bubble is chosen, a thin handle appears on each side. Stretch it to add or remove a neighbouring button;
+- **a long press** on a key: a ring fills around it. Once closed, touch the neighbouring keys to add them to the group or take them out. A **green check** marks the starting key: touch it, or press Enter, to confirm. Esc cancels the whole grouping in progress.
+
+The type of the group, RADIO or EXCLUSIVE, is chosen in its settings.
+
+### Footer menu, status table and general settings
+
+The buttons at the top of the left column open:
+
+- **Footer menu**: its buttons, the controls that show it and the length of the pulses;
+- **Status table**: its cells, the channels watched and the text of each value;
+- **General settings**: the language, the controls that turn pages, the announcements, the colours, the in-flight lock, touch mode and the 6-position selector.
+
+A **Default value** link puts a setting back to its original value.
+
+### Copying a button or a cell
+
+A button can be copied to another key, on the same page, on another page or in the Footer menu. A cell of the status table can be copied to another cell.
+
+1. **Long press** the key, or the button or the cell on the screen: a red ring fills.
+2. **Drag** without lifting your finger: the source is framed in red and a red arrow follows the gesture. The target is framed with red dashes, with its name.
+3. For another page, stay a moment on its thumbnail: it opens. For the Footer menu, stay a moment on its button at the top of the column.
+4. **Release** on the target: the copy is shown with its values (text, announcement, colours), which you can change. The target may be empty or already filled: the new values apply.
+5. **Enter** or **Copy** confirms; **Esc** or **Cancel** gives up.
+
+In the copy window, nothing is typed as code:
+- **the text** is typed, or replaced by a pictogram with **Pictogram…**;
+- **the colours** are chosen in the palette;
+- **what the button drives** starts empty. Add outputs with **+ Logical switch** or **+ Global variable** (a free number is offered), or click **Take those of the copied button**. Without an output, the button drives nothing.
+
+The copy keeps the type of the copied button as far as possible:
+- in the Footer menu, the target key **takes the type of the copied button**: momentary (MOMENTARY) or not;
+- a page has no momentary button: a momentary button copied onto a page becomes a normal button there;
+- an option that cannot apply there is left out, and the window says so (for example TEXT_OFF on a key of a group);
+- the **padlock** (LOCK option) moves to the target key when it can hold it (single button): it is removed from the original button, as there is only one padlock. Otherwise it stays on the original button.
+
+**Copy** is only greyed out for a copy that really cannot work, for example two buttons of the same group with the same outputs. The problem is shown in red.
+
+On a key of a page, releasing without dragging after the ring starts grouping (see “Groups”).
+
+### Undoing a change
+
+The **Undo** and **Redo** buttons, at the top, go back or forward, change by change.
+
+## Announcements
+
+Under the **Announcement** field of a button, the editor shows the state of the sound file in the structure folder:
+
+- ✓ and its format, when the radio reads it;
+- ⚠ when it is missing from the structure folder;
+- ⚠ when the radio does not read its format, with a **Convert…** link.
+
+The radio reads WAV files in mono, PCM 16 bits at 8, 16 or 32 kHz, or A-law or µ-law at 8 kHz.
+
+**Choose a sound…** opens a file of the computer: WAV, MP3, M4A or any format the browser can read.
+
+1. If the radio does not read this format, the sound is converted to WAV mono 16 bits at 32 kHz. Listen to the result before copying it.
+2. The name offered is cleaned: letters without accents, digits, `_` and `-`. The full path is 42 characters at most.
+3. **Copy into /SOUNDS/…** writes the file into the announcement folder of the structure, then reads it back. An existing file is never replaced without your agreement.
+
+If the browser cannot write in the structure folder, the sound is downloaded: copy it yourself.
+
+## Touch mode and the top bar
+
+In **General settings > Touch mode**, turn on touching the cells (`TOUCH = ON`) and, if you wish, the trims drawn by the widget (`TRIMS = ON`). Touch mode is offered for radios with a touch screen.
+
+The **Top bar** entry then appears in the left column:
+
+- a gauge shows the room used on the width of the bar;
+- each zone has its width (− and +), its place (← and →) and its settings;
+- **Add a zone** places a new one: page, time, radio state, value, timer, text, state of a switch;
+- **Import from the model (.yml)** takes over the real top bar of an EdgeTX model (`.yml`). Widgets the bar cannot reproduce become text zones, flagged.
+
+In SIMULATION, the preview shows the touch-mode view; a click on a “state of a switch” zone changes its state, a click on the page zone turns the page.
+
+## Radios with a 6-position selector
+
+> ⚠️ **Experimental**: this mode has not been tried on a real radio yet.
+
+For the TX16S MK II and MK I, T16 and T18, choose the radio **TX16S MK II / MK I, T16 / T18 (6POS)**. In **General settings > 6-position selector**, turn on **The 6 positions are the buttons**:
+
+- the source of the selector is usually `6POS`;
+- the “apply the position” switch is optional, for example `SH_`;
+- each page has only one RADIO group, without Footer menu or padlock; the editor flags any difference.
+
+In SIMULATION, the keys stand for the six positions. Choosing the position already in place does nothing, as on the radio. The LED of the position is lit in white, a yellow marker shows the position when it is not the active button, and the **Apply the position** button simulates the `SIXPOS_APPLY` switch.
+
+Profiles take this selector into account: one group of choices per page, no single button.
+
+## Checking
+
+At the top, the ✅ indicator confirms that the radio will accept the file. If not, it shows the number of errors: click it to see them. The messages are those of the radio, in the language of the file. Points “to check” do not prevent saving.
+
+With a structure folder, the panel also shows the state of the **EdgeTX model** that uses the file:
+
+- ready, or the number of settings that will be completed when saving;
+- settings made by hand that get in the way, on the button concerned, for example a logical switch set to AND;
+- the resources of the model: logical switches used out of 64, global variables used, with a warning near the limits.
+
+## Export: saving, copying to the radio
+
+The **Export** button offers two choices. Nothing is written without your confirmation: the list of the files concerned is shown first, with their state (new, identical, changed).
+
+**While files are read or written**, a window stays on top (also for Open, Import and copying an announcement):
+- when reading, it says that nothing is written;
+- when writing, a red band says **“Do not unplug the radio and do not close this page.”**; the file being written and its number are shown, with a progress bar; the rest of the tool is blocked;
+- at the end, the result stays until **OK** (or Enter): number of files written and read back, backup folder, and a reminder to eject the radio before unplugging it. On a failure, the same window says so: the files already written were put back as they were.
+
+![The window while writing to the radio](img/editor_busy.jpg)
+
+![The Export menu](img/editor_export.jpg)
+
+### Save (Ctrl+S)
+
+Writes the file where it was opened, then reads it back to check. If nothing changed, nothing is written. When the file comes from the structure folder, the EdgeTX model of the structure is completed at the same time (see [The EdgeTX model](#the-edgetx-model)). The replaced version stays in the history.
+
+### Save a copy as… (Ctrl+Shift+S)
+
+Updates another tree: **the radio plugged in by USB** (USB Storage mode) or another copy of the card. Choose its root.
+
+- **Folder check.** If you choose a subfolder (for example `SCRIPTS`) or the folder above, the editor says which one to take. A folder not recognised can be used anyway: it is taken as the root. A folder named `SWPAGE` receives the file directly.
+- **The confirmation** shows the EdgeTX version of the destination, and warns if it differs from the one of your structure. It lists:
+  - the settings file;
+  - the models of the destination that use it, with the settings to complete;
+  - the **installation or update of EdgeTX Switcher**, when the script is missing or older;
+  - the **announcements** used that are missing on the destination or different there.
+- **File changed on the destination** since the last copy (by the radio or another tool): it is flagged.
+- **Backups**: before writing, the replaced files are put into a `.zip` archive in the `/SCRIPTS/SWPAGE/BACKUP/` folder of the destination. The last 5 archives are kept.
+- **Safe writing**: each file is read back after writing; on a failure, the files already written are put back as they were.
+- **You stay on your tree**: after a copy to the radio, “Save” still writes where the file was opened.
+
+![The confirmation of a copy to the radio](img/editor_copy.jpg)
+
+The **recent radios and structures** (5) are listed under both choices, to go back to them with one click. The pencil renames them (for example “TX15”), the cross forgets them.
+
+Then eject the card and **restart the radio** or select the model again.
+
+**Without writing in a folder** (phone, Firefox): the copy is downloaded. Put it into `/SCRIPTS/SWPAGE/` of the SD card, under the exact name of the model.
+
+> ⚠️ After each change, try each button on the radio, propellers removed.
+
+## Open or import
+
+The **Open · Import** button offers two clearly separate actions:
+
+| Action | Effect |
+| --- | --- |
+| 📂 **Open another file** (blue frame) | **Changes the working file**: the chosen file replaces the one on the screen, and “Save” will write where it is. The previous file is not changed. |
+| 📥 **Import into the open file** (orange frame) | **Keeps the working file**: its content is replaced by that of the chosen source. Nothing is written before “Save”, and the current version stays in the history. |
+
+To import:
+
+- **Read again where it was opened**: takes the version of the original file, changed by another tool for example;
+- **Import from…**: takes the version of the radio plugged in by USB or of another structure. It replaces your content, which stays in the history, and the file stays tied to where it was opened: “Save” writes it there;
+- the **recent radios and structures**, the same as for export.
+
+The editor first shows the number of lines that differ, and warns if both versions have changed since the last exchange.
+
+## The EdgeTX model
+
+The model file (`/MODELS/*.yml`) holds settings that EdgeTX Switcher needs. The editor completes them, in the models that carry the name of the file:
+
+| Setting | What is written |
+| --- | --- |
+| Buttons SW1 to SW6 | 2POS, no group, colours driven by the script (Allow Lua override). |
+| Logical switches of the outputs | Created if missing: Sticky, Persistent. |
+| Logical switch of the lock (`LOCK_TOUCH`) | Created if missing: Sticky, not persistent. |
+| Special functions | “Run the script swpage” and “No Touch” during the lock, if missing. |
+| Trims that turn pages | Disabled in the flight modes, so that they no longer offset the stick. The confirmation flags it in orange: a disabled trim no longer trims its stick. No consequence on an FPV drone; on a plane, a glider or a helicopter, choose the arrows of the Footer menu instead. |
+
+**Rules:**
+
+- only these settings change; the rest of the file stays exactly as it is;
+- a setting made by hand is never changed: a logical switch used otherwise, for example, is flagged and left as it is;
+- the file is read back after the change; at the slightest doubt, it is not written;
+- only models of EdgeTX versions 2.10 to 2.12 are written; the others are left as they are, with a message.
+
+> ⚠️ **With EdgeTX Companion**: writing an old copy of the model to the radio erases these settings. Read the radio in Companion first.
+
+## Ready-made profiles
+
+**Start from a profile** (home screen, or **New**) offers 15 profiles: Betaflight quad, tinywhoop, cinewhoop, GPS long range, INAV plane and flying wing, ArduPilot drone (6 flight modes), classic RC plane, glider, helicopter, car, boat, crawler, camera drone, and an empty profile.
+
+![The profiles](img/editor_profiles.jpg)
+
+A few questions follow: the name (or a model of the card), the arming channel for the lock and its direction. The pages and buttons are then created:
+
+- each **group of choices** (for example ANGLE, HORIZON, ACRO) drives a **global variable**, with one value per button;
+- each **single button** (for example BEEPER) drives a **logical switch**;
+- the numbers avoid those the model of the card already uses.
+
+A summary lists the outputs to connect. In EdgeTX, send each one to a channel: a mix with source GVn (weight 100 %) for a global variable, a MAX mix switched by Ln for a logical switch. Then set the ranges in Betaflight, INAV or ArduPilot.
+
+No profile puts arming or motor cut on a screen button: they stay on physical switches.
+
+## History
+
+The editor keeps a dated version of your file at each opening, each save and each import. The **History** button shows them.
+
+![The history of a file](img/editor_history.jpg)
+
+- Up to **100 versions** per file are kept, and none is deleted before one year.
+- **Load** reopens a version; **Download** gets it as a file.
+- Unsaved work is kept as a draft: it is offered at the next opening.
+
+The history is kept on the device, in the browser or app used.
+
+### Changing device
+
+Each device, and each way of opening the editor, keeps its own settings and history. To move them:
+
+1. on the old device: **History > Export history**, and **Tool settings > Export**;
+2. on the new one: import these two files, then choose the SD card folder again.
+
+Your model files are not concerned: they stay on the SD card.
+
+## The log
+
+The small 📄 button, top right, opens the **log**: every message of the editor, every question with the answer chosen, and the files opened, dated and read only. Failures are in colour. The last 1,000 lines are kept on the device; **Copy** puts them in the clipboard, **Clear the log** erases them after confirmation.
+
+![The log](img/editor_journal.jpg)
+
+## Tool settings
+
+The gear ⚙️, top right, opens the settings of the editor. They change nothing in the radio file. At the bottom, they show the version of the editor and the version of EdgeTX Switcher it installs; the same text shows when hovering the name of the tool, top left, and in the journal. Below them: the address of the official page and **Report a problem** (see [Reporting a problem](#reporting-a-problem)).
+
+| Setting | Role |
+| --- | --- |
+| 🌐 **Language** | Language of the editor (also from the FR / EN menu, top right). The language of the radio messages is set in the general settings of the file. |
+| 👓 **Comfort** | Large text, help always shown, show the guided tour again, list of keyboard shortcuts. |
+| 🔘 **Shape of the keys under the screen** | Each shape is shown by its drawing: round, square, rectangles, vertical rectangles or arrows. The **Space in the middle** option leaves a small space between the two halves of the row (3 and 3 buttons, or 2 and 2 on a radio with 4 buttons), for every shape. The example shows the result. |
+| 💾 **Structure folder** | The folder of your SD card, or of its copy. Optional, but needed for the models, the announcements and direct saving. |
+| 🔊 **Voice announcements** | Turns the announcements on in SIMULATION and sets their volume. |
+| 🖼️ **Preview background** | Shows the background image of your radio, to judge how readable the texts are. |
+| 📤 **Saving these settings** | Exports or imports the tool settings, for another device. |
+
+## Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| Ctrl+S | Save |
+| Ctrl+Shift+S | Save a copy as… |
+| Ctrl+O | Open another file |
+| Ctrl+I | Open · Import |
+| Ctrl+Z / Ctrl+Y | Undo / redo |
+| Ctrl+, | Tool settings |
+| E / S | EDIT / SIMULATION mode |
+| PageUp / PageDown | Previous / next page |
+| 1 … 6 | EDIT: choose SW1 to SW6; SIMULATION: press |
+| ← → | SIMULATION: previous / next page |
+| F | SIMULATION: show the Footer menu |
+| V | Open the check |
+| H | History |
+| Enter | Confirm the grouping in progress |
+| Esc | Close, deselect, cancel the grouping in progress |
+| ? | List of shortcuts |
+
+On a Mac, Ctrl is the ⌘ key.
+
+## Updating, uninstalling
+
+**Updating the app.** Installed from the editor page, it updates by itself when opened with Internet. New versions are on the [download page](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest). Installed from the zip file: replace `index.html` in the app folder with the new version, start the launcher once, then open the app. Your settings and history are kept.
+
+**Uninstalling.** In the app, open the ⋮ menu then **Uninstall** (on a phone: long press on the icon, then **Uninstall** or **Remove**). If you used the zip file, also delete its folder. Your model files on the radio are not touched.
+
+## Frequently asked questions
+
+**Is an Internet connection needed?** No. The editor works entirely on your device. The EdgeTX Switcher script installed by the editor is the one it carries.
+
+
+**My file does not appear on the radio.** Check that it is in `/SCRIPTS/SWPAGE/`, that it has the exact name of the model, then restart the radio.
+
+**“Save” is greyed out.** The file has no place that can be written (example, history, or a browser that does not allow it): use “Save a copy as…”.
+
+**My folder is not recognised.** Choose the root of the card, the one that holds `MODELS` and `SCRIPTS`. On the radio plugged in by USB, it is the drive itself. Another folder can be used anyway.
+
+**Where are the old versions replaced on the radio?** In `/SCRIPTS/SWPAGE/BACKUP/` on the card, as `.zip` archives (the last 5).
+
+**The history has gone.** It belongs to each browser and each way of opening the editor. Open the editor as usual, or import an exported history.
+
+**Can I still change the file by hand?** Yes. The editor keeps your comments and only rewrites the changed lines. The [user manual](MANUAL.md) describes each line of the file.
+
+## Reporting a problem
+
+Problems, questions and ideas are written on the project page, on GitHub: [github.com/edgetx-switcher/edgetx-switcher.github.io/issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues). A free GitHub account is needed. Please write in **English or French**.
+
+1. In the editor, open the gear ⚙️, then **Report a problem**.
+2. Press **Copy the information**: the version numbers, the browser and the log are copied. They contain the names of your files and models, nothing else.
+3. Press **Open GitHub**, choose the kind of report, describe what you did, what you expected and what happened, then paste the information.
+
+Nothing is ever sent by the editor itself: you choose what you publish. Reports are public, so leave out anything personal. Adding your settings file (`/SCRIPTS/SWPAGE/<model>.txt`) or a screen photo often helps.
+
+## Version history
+
+| Version | Changes |
+| --- | --- |
+| 0.7.4 | First published version: EdgeTX Switcher Config, the editor of EdgeTX Switcher. |

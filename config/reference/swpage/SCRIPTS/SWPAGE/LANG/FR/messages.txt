@@ -1,0 +1,163 @@
+# EdgeTX Switcher - Français (FR)
+# KEY = text. %1..%9: values inserted by the tool. \n: new line. Keep the keys unchanged.
+
+DEF_EMPTY = VIDE
+DEF_LOCK = VERROUILLE
+DEF_STATUS = DEFAUT
+OR2 = %1 ou %2
+OR3 = %1, %2 ou %3
+LINE = ligne %1 : 
+COMMA_LINE = , ligne %1 : 
+PAGE_NAMED = page %1 (%2)
+PAGE_NUM = page %1
+REF_PICTO = le pictogramme %1
+REF_TEXT = le texte %1
+STATUS_REF = [STATUS] (CELLS = %1, MAX_COLUMNS = %2)
+BAD_VALUE = %1 = %2 (lu : %3)
+BAD_LANGUAGE = LANGUAGE = EN, FR, ES, DE, IT, PT, NL, PL, RU, JA, KO, ZH, AR ou ID (lu : %1)
+BLINK_STATUS = BLINK = YES, NO, ou durées allumé/éteint en secondes de 0.1 à 10 (ex. BLINK=0.7/0.3)
+BLINK_NO_DURATION = BLINK=NO ne prend pas de durée
+BLINK_ZERO = BLINK=%1 : durée nulle (durées avec un POINT : 0.5, pas 0,5 ; fixe : BLINK=NO)
+BLINK_BUTTON = bouton : BLINK=ACTIVE (actif), BLINK=INACTIVE (inactif) ou BLINK=NO, avec ou sans durées (ex. BLINK=ACTIVE 0.7/0.3)
+BLINK_INACTIVE_OFF = BLINK=INACTIVE fait clignoter la couleur OFF : la donner en 5e champ
+SCREEN_UNSUPPORTED = écran %1 x %2 non pris en charge
+PIC_ONLY_CODE = pictogramme : le texte ne doit contenir que son code (lu : %1)
+PIC_UNKNOWN = pictogramme inconnu : %1 (voir la liste dans la documentation)
+BTN_FORMAT =  (format : SWn = annonce, texte, sorties, couleur ON, couleur OFF, options)
+BTN_TOO_MANY_FIELDS = trop de champs (%1 au plus)
+BTN_BAD_SOUND = nom d'annonce non compris : %1
+BTN_FIELD2_TEXT = le 2e champ est le texte affiché, pas une sortie : %1
+NAV_OUT_ONCE = PAGE_PREV ou PAGE_NEXT : une seule fois par bouton
+BTN_MAX_OUTS = %1 sorties au plus par bouton
+LS_RANGE = inter logique hors limites : %1
+BTN_BAD_OUT = sortie non comprise : %1
+GV_RANGE = variable globale hors limites : %1
+GV_VALUE_RANGE = valeur hors limites (-1024..1024) : %1
+BTN_BAD_ON_COLOR = couleur ON inconnue : %1
+BTN_EXTRA_COLOR = couleur en trop : %1
+BTN_BAD_OPTION = couleur ou option inconnue : %1
+BTN_UNKNOWN_OPTION = option inconnue : %1
+LABEL_TOO_LONG = texte affiché de plus de %1 caractères : %2
+TEXT_TOO_LONG = texte de plus de %1 caractères : %2
+FTR_BTN_TYPE = [FOOTER_MENU] : type de bouton
+GROUP_TYPE = type de groupe
+GROUP_UNKNOWN_BTN = bouton inconnu dans le groupe : %1
+GROUP_CONSECUTIVE = les boutons d'un groupe doivent se suivre (ex. SW2 SW3 SW4)
+GROUP_EMPTY = groupe vide
+FTR_NO_GROUP = [FOOTER_MENU] : pas de groupe de plusieurs boutons (une ligne GROUP par bouton, ex. GROUP = SW1 : MOMENTARY)
+INT_RANGE = %1 = nombre entier de %2 à %3 (lu : %4)
+BUTTONS_ABSENT_END = BUTTONS : les boutons absents (-) doivent être en fin de ligne (ex. BUTTONS = SW1 SW2 SW3 SW4 - -)
+BUTTONS_REFUSED = BUTTONS : %1 refusé, seuls les boutons de fonction SW1 à SW6 (ou - pour un bouton absent) sont acceptés
+BUTTONS_COUNT = BUTTONS : %1 boutons attendus, séparés par un espace ("-" pour un bouton absent)
+BUTTONS_ONE = BUTTONS : au moins un bouton
+TWICE = %1 : %2 est cité deux fois
+MAX_CHARS = %1 : %2 caractères maximum
+UNKNOWN_COLOR = couleur inconnue : %1
+LOCK_ARMED_SYNTAX = LOCK_ARMED = voie, > ou <, seuil en % de -100 à 100 (ex. LOCK_ARMED = CH5 > 50)
+LOCK_TOUCH_SYNTAX = LOCK_TOUCH = inter logique de L1 à L64 (ex. LOCK_TOUCH = L60)
+LOCK_TEXT_LEN = LOCK_TEXT : 1 à %1 caractères
+DELAY_RANGE = %1 entre 0 et 5 secondes (avec un point : 0.6)
+UNKNOWN_PARAM = paramètre inconnu : %1
+CELL_RANGE = cases S1 à S%1 : %2
+CH_RANGE = voie hors limites : %1
+CELL_CH_TWICE = S%1 : voie définie deux fois
+CELL_CH_FIRST = S%1 : indiquer d'abord la voie (ex. S%1 = CH5)
+CELL_TOO_MANY_FIELDS = trop de champs (valeur, annonce, texte, affichage, couleur, BLINK=)
+CELL_BAD_VALUE = valeur de voie non comprise (-150..150) : %1
+CELL_DISPLAY = affichage
+CELL_COLOR_MISSING = couleur manquante après %1
+CELL_FIELD6 = 6e champ non compris (BLINK=...) : %1
+CELL_BLINK_NONE = BLINK sans effet avec l'affichage NONE
+CELL_MAX_VALUES = %1 valeurs maximum par case
+LINE_TOO_LONG = ligne de plus de %1 caractères
+ONE_SECTION = une seule section %1
+UNKNOWN_SECTION = section inconnue [%1]
+LINE_NOT_UNDERSTOOD = ligne non comprise
+SW_TWICE = SW%1 défini deux fois
+FTR_SWITCH_EMPTY = SWITCH : inter qui affiche le menu Footer (ex. SWITCH = SF_)
+MOMENTARY_TIME_RANGE = MOMENTARY_TIME entre 0.1 et 5 secondes (avec un point : 0.3)
+GROUP_SW_UNDEFINED = SW%1 du groupe n'est pas défini dans cette section
+GROUP_SW_TWICE = SW%1 est déjà dans un groupe
+TEXT_OFF_SINGLE = TEXT_OFF est réservé aux boutons seuls
+PAGE_SOUND_PATH = chemin du son de la page trop long pour la radio (%1 caractères maximum) : %2
+TITLE_NEEDS_NAME = TITLE = YES demande un nom de page (NAME = ...)
+NAV_OUT_MOMENTARY = PAGE_PREV / PAGE_NEXT en sortie : seulement pour un bouton MOMENTARY du [FOOTER_MENU]
+LOCK_SINGLE = LOCK est réservé à un bouton seul (ni groupe, ni MOMENTARY)
+LOCK_NO_OUT = LOCK : le cadenas n'a pas de sortie (il est toujours fermé au démarrage)
+LOCK_NO_DEFAULT = LOCK : DEFAULT non permis (le cadenas est toujours fermé au démarrage)
+MOM_NO_DEFAULT = DEFAULT sans objet pour un bouton MOMENTARY (toujours inactif au repos)
+MOM_NO_BLINK = BLINK non permis pour un bouton MOMENTARY
+SOUND_PATH = chemin du son trop long pour la radio (%1 caractères maximum) : %2
+LS_USED = L%1 est déjà utilisé par un autre bouton
+LINK_RULE = %1 est déjà utilisé par un autre bouton : pour le partager, les boutons doivent être hors groupe et avoir exactement les mêmes sorties
+LINK_MOM = boutons liés (mêmes sorties) : tous MOMENTARY, ou aucun
+POPUP_TOO_LONG = POPUP : %1 caractères au plus
+POPUP_TIME_RANGE = POPUP_TIME : de 0.5 à 10 secondes
+W_NO_NAV = Plusieurs pages, mais rien pour les tourner : ajoutez les flèches du menu Footer, ou PAGE_PREV et PAGE_NEXT
+GLOBAL_NAME = GLOBAL ne peut pas être un nom d'annonce : définissez le bouton dans sa page
+GV_USED = GV%1 est déjà utilisée par un autre bouton ou groupe
+GV_TWO_VALUES = GV%1 doit avoir deux valeurs ON/OFF (ex. GV%1=100/0)
+GV_SAME_OFF = GV%1 : la valeur OFF doit être la même pour tout le groupe
+GROUP_SAME_OUTS = deux boutons du même groupe ont exactement les mêmes sorties
+LOCK_ONE = un seul bouton avec l'option LOCK
+LOCK_NEEDS_ARMED = l'option LOCK demande LOCK_ARMED dans [GENERAL] (ex. LOCK_ARMED = CH5 > 50)
+LOCK_NO_BUTTON = LOCK_ARMED : aucun bouton n'a l'option LOCK (le cadenas)
+LOCK_TOUCH_NEEDS = LOCK_TOUCH demande LOCK_ARMED et un bouton avec l'option LOCK
+LOCK_TOUCH_USED = LOCK_TOUCH : L%1 est déjà utilisé par un bouton
+COUNTER_USED = PAGE_COUNTER_GV : GV%1 est déjà utilisée par un bouton
+CELL_BEYOND = S%1 dépasse le nombre de cases du tableau d'état (CELLS = %2)
+SW_NOT_FOUND = %1 : inter introuvable sur cette radio : %2
+SW_UNAVAILABLE = %1 : inter indisponible (désactivé ou non configuré dans la radio ou le modèle) : %2
+COUNTER_NO_GV = PAGE_COUNTER_GV : GV%1 n'existe pas sur cette radio
+GV_NOT_ON_RADIO = GV%1 n'existe pas sur cette radio
+BUTTONS_NO_SW = BUTTONS : cette radio n'a pas de bouton SW%1
+RADIO_NO_SW = cette radio n'a pas de bouton SW%1 : EdgeTX Switcher ne fonctionne qu'avec les boutons de fonction SW1 à SW6 (s'il en manque, voir BUTTONS dans [GENERAL])
+SW_DISABLED = bouton SW%1 désactivé dans le modèle : régler son type (Configuration > Inters paramétrables)
+SW_NEEDS_TOGGLE = bouton SW%1 : régler son type sur Toggle (Configuration > Inters paramétrables), cette radio ne laisse pas le script piloter les LEDs
+SW_NO_BUTTON = SW%1 n'a pas de bouton sur cette radio (voir BUTTONS dans [GENERAL])
+NAV_MAX = %1 : %2 inters au plus
+NAV_EMPTY = %1 : indiquer au moins un inter, ou AUTO
+NAV_NO_TRIM = PAGE_PREV / PAGE_NEXT : trim du manche droit introuvable sur cette radio, écrire le nom des deux trims (ex. PAGE_PREV = Ail-)
+NAV_AUTO_DUP = %1 : AUTO désigne un inter déjà cité (%2)
+NAV_BOTH = PAGE_PREV et PAGE_NEXT : le même inter dans les deux listes (%1)
+LOCK_TOUCH_STICKY = LOCK_TOUCH : L%1 doit être un inter logique de type Bistable (Inters logiques du modèle)
+LOCK_TOUCH_PERSIST = LOCK_TOUCH : L%1 : décocher Persistant (la radio ne doit jamais démarrer verrouillée)
+LOCK_NO_GETVALUE = LOCK_ARMED : lecture des voies impossible sur ce firmware
+FTR_SWITCH_CFS = %1 : %2 est un bouton de fonction, il ne peut pas afficher le menu Footer (ex. SWITCH = SF_)
+FTR_SWITCH_MOMENTARY = %1 : %2 doit être un inter momentané (type Toggle dans le matériel de la radio), ou un trim
+FTR_SWITCH_NAV = %1 : %2 sert déjà à tourner les pages (PAGE_PREV / PAGE_NEXT)
+STATUS_ROWS = %1 : %2 lignes de cases ne tiennent pas sur cet écran (%3 x %4) : moins de cases ou plus de cases par ligne
+STATUS_NARROW = %1 : cases trop étroites (%2 px) sur cet écran : moins de cases par ligne
+STATUS_TEXT_WIDE = texte %1 trop large pour la case S%2 sur cet écran, même en petite police : texte plus court ou moins de cases par ligne
+CELLS_NARROW = cases trop étroites (%1 px)
+LABEL_NO_FIT = %1 (SW%2) ne tient pas dans sa case, même en petite police
+NO_BUTTON = %1 : aucun bouton
+COLS_ROWS = MAX_COLUMNS = %1 donne %2 lignes de boutons, 2 au plus : MAX_COLUMNS = %3 au moins avec %4 boutons
+ROWS_NO_FIT = %1 : les lignes de boutons ne tiennent pas sur cet écran
+PAGE_NO_FIT = %1 : %2 (MAX_COLUMNS = %3) : texte plus court ou MAX_COLUMNS plus petit
+FILE_MISSING = Fichier absent : %1
+FILE_TOO_BIG = fichier de plus de %1 Ko : le raccourcir (retirer des commentaires)
+FILE_NOT_TEXT = le fichier n'est pas un texte simple : l'enregistrer en UTF-8 ou ANSI
+NO_PAGE = aucune section [PAGE]
+COLOR_SCREEN = écran couleur nécessaire
+FTR_OVERLAP = [FOOTER_MENU] : ses %1 lignes recouvriraient les boutons de la %2 sur cet écran : MAX_COLUMNS plus grand dans [FOOTER_MENU] (une seule ligne)
+W_ENGINE_STOPPED = moteur arrêté.\nFonctions spéciales du modèle : ON > Script Lua > swpage > Actif
+W_ENGINE_ERROR = erreur du moteur :
+W_CONFIG_CHANGED = paramétrage modifié : redémarrer la radio
+W_LAYOUT_1X1 = écran en disposition 1 x 1 exigé, avec la barre de titre, sans curseurs ni trims (zone %1 x %2, attendue %3 x %4)
+TOPBAR_TYPE = ZONE = PAGE, TIME, RADIO, VALUE, TIMER, TEXT ou SWITCH (lu : %1)
+TOPBAR_FORMAT = ZONE = %1 : champs non compris, par exemple ZONE = %2
+TOPBAR_WIDTH = ZONE : largeur de 1 à %1 unités (lu : %2)
+TOPBAR_FULL = [TOPBAR] : %1 unités au plus sur cet écran (total des largeurs : %2)
+TOPBAR_TEXT = ZONE = %1 : texte de %2 caractères au plus
+W_TOUCH_ON = Tactile activé
+W_TOUCH_OFF = Tactile désactivé
+W_TOUCH_HINT = Appui long : tactile
+SIXPOS_SYNTAX = SIXPOS = source du sélecteur 6 positions, sans espace (ex. SIXPOS = 6POS)
+SIXPOS_UNKNOWN = SIXPOS : « %1 » inconnu sur cette radio (ni source, ni positions %11 à %16)
+SIX_APPLY_NEEDS = SIXPOS_APPLY demande SIXPOS
+SIX_FOOTER = SIXPOS : pas de [FOOTER_MENU] (les 6 positions sont les boutons)
+SIX_BUTTONS = SIXPOS : BUTTONS inutile (les 6 positions sont les boutons)
+SIX_LOCK = SIXPOS : pas de verrouillage (LOCK_ARMED demande un cadenas, impossible en 6 positions)
+SIX_RADIO = SIXPOS : chaque bouton fait partie du groupe RADIO de la page
+SIX_ONE_GROUP = SIXPOS : un seul groupe RADIO par page

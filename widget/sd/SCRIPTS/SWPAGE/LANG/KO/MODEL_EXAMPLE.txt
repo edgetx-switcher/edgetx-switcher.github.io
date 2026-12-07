@@ -1,0 +1,142 @@
+# ==============================================================================
+#  EdgeTX Switcher - 페이지별 SW1..SW6 버튼 설정 (예제)
+#  파일 이름은 모델 이름과 정확히 같아야 합니다:  /SCRIPTS/SWPAGE/<모델 이름>.txt
+#  이 파일을 그곳에 복사하고 이름을 바꾸고 수정하세요. 변경 후: 송신기 재시작.
+#  "#" 뒤는 모두 주석입니다. 키워드와 값은 영어로 둡니다.
+# ==============================================================================
+
+[GENERAL]
+LANGUAGE     = KO
+# 메시지 언어: EN (기본) FR ES DE IT PT NL PL RU JA KO ZH AR ID
+# RU, JA, KO, ZH: 같은 언어의 EdgeTX 펌웨어에서 표시됩니다.
+# AR: 아랍어 글꼴이 있는 EdgeTX 펌웨어가 없어 송신기에서는 영어로 표시됩니다.
+
+# 페이지 전환: 송신기에 표시되는 스위치 이름; 트림: <스틱>- 와 <스틱>+ (Ail- = T1 왼쪽).
+# 방향당 최대 6 스위치, 쉼표로 구분 (예 PAGE_PREV = Ail-, L25).
+# AUTO: 오른쪽 스틱의 수평 트림 (송신기 언어와 모드에 관계없이).
+# 트림은 송신기 위치로도 지정할 수 있습니다: T1- T1+ (오른쪽 수평) ... T4- T4+ (왼쪽 수평).
+# Without these lines, the arrows of the Footer menu (below) turn the pages. A trim used here no longer
+# trims its stick: on a plane or a glider, keep the Footer arrows. To use the trim, remove the # :
+# PAGE_PREV    = Ail-
+# PAGE_NEXT    = Ail+
+
+# 기능 버튼 SW1 ~ SW6 만 (2POS 유형). 선택 줄, 예 버튼 4 개 송신기:
+#   BUTTONS = SW1 SW2 SW3 SW4 - -
+
+SOUND_DIR     = /SOUNDS/ko/
+MUTE          = SC-             # SC 가 가운데일 때 음성 없음 (비우면: 항상 안내)
+ANNOUNCE_PAGE = YES             # 페이지 전환 시 페이지 번호 안내 (YES / NO)
+ANNOUNCE_DELAY = 0.6            # 버튼 안내 전 대기 초 (그룹의 마지막 버튼만 안내)
+ANNOUNCE_PAGE_DELAY = 0.3       # 페이지 번호도 동일 (0 = 즉시)
+
+# 전원 켤 때: MEMORY = 각 버튼이 출력에 저장된 상태로 복귀; DEFAULT = 각 그룹이 DEFAULT 버튼으로 시작
+STARTUP      = MEMORY
+LED_OFF      = BLACK            # 비활성 버튼의 LED 색상
+
+# 비행 중 잠금: 시동 상태 그리고 자물쇠 (LOCK 버튼) 닫힘 -> SW1..SW6 무시, 터치스크린 꺼짐,
+# 화면 가운데 LOCK_TEXT. 시동 해제 시 항상 잠금 해제.
+LOCK_ARMED   = CH5 > 50         # 채널 5 가 50 % 를 넘으면 시동 상태
+# 모델 설정: 논리 스위치: L60 "Sticky", V1 과 V2 는 "---", "값 유지" 해제;
+# 특수 기능: L60 > "터치 비활성화" > 체크
+LOCK_TOUCH   = L60
+#LOCK_TEXT   = LOCKED           # 표시 텍스트, 최대 16 자, 영문/숫자만 (매우 큰 글꼴). 기본: 언어 텍스트
+
+HIGHLIGHT = FRAME               # 활성 버튼: FILL, FRAME 또는 NONE
+INDICATOR_STYLE = FILL          # 그룹 표시: FILL 또는 FRAME
+GROUP_INDICATOR_MAIN = ON       # GROUP_INDICATOR = MAIN 페이지의 그룹 표시: ON 또는 OFF
+SHADOW       = YES              # 흰색 텍스트 아래 검은 그림자
+#EMPTY_TEXT  = EMPTY            # 사용하지 않는 버튼의 텍스트 (빈 값: 빈 칸). 기본: 언어 텍스트
+
+
+# ==============================================================================
+#  페이지마다 [PAGE] 섹션 하나 (최대 15), 표시 순서대로.
+#  NAME = 이름   TITLE = YES/NO   MAX_COLUMNS = 한 줄의 버튼 수 (최대 2 줄)   GROUP_INDICATOR = ON/OFF/MAIN
+#
+#  SWn = 사운드, 텍스트, 출력, ON 색상, OFF 색상, 옵션
+#    출력: L22 (논리 스위치 "Sticky")  GV3=100  GV3=100/0 (ON/OFF)  - (없음)
+#    색상: RED GREEN BLUE ORANGE AMBER YELLOW CYAN PURPLE MAGENTA PINK WHITE BLACK RM_BLUE 또는 RRGGBB
+#    옵션: DEFAULT  SOUND_OFF=xxx  MUTE  BLINK=ACTIVE / INACTIVE / NO [0.7/0.3]  TEXT_OFF=xxx  LOCK
+#  GROUP = SW1 SW2 SW3 : RADIO (항상 하나 활성) 또는 EXCLUSIVE (최대 하나); 연속된 버튼.
+#  아이콘: 텍스트 대신 £P£NAME£P£; NAME_ON = 채움, NAME_OFF = 윤곽:
+#    ARROW_L ARROW_R ARROW_U ARROW_D PREV NEXT PLAY PAUSE SQUARE CIRCLE TRIANGLE STAR
+#    PLUS MINUS CROSS CHECK PARAM BOLT BATTERY POWER SOUND MUTE WARNING HOME LOCK UNLOCK FLAG MENU
+# ==============================================================================
+
+[PAGE]
+MAX_COLUMNS = 6
+NAME   = GAZ+PID
+GROUP  = SW1 SW2 SW3 : RADIO
+GROUP  = SW4 SW5 SW6 : RADIO
+SW1 = pcent_1,  PWR1,  GV1=60  GV2=-40, RED,    -
+SW2 = pcent_2,  PWR2,  GV1=80  GV2=-20, ORANGE, -
+SW3 = pcent_3,  PWR3,  GV1=100 GV2=0,   GREEN,  -
+SW4 = fm-1,     PID1,  L10,  RED,    -
+SW5 = fm-2,     PID2,  L11,  AMBER,  -
+SW6 = fm-3,     PID3,  L12,  GREEN,  -
+
+[PAGE]
+NAME   = LEDS
+GROUP  = SW1 SW2 SW3 SW4 : RADIO
+# 아직 출력 없음 ("-"): 무언가를 제어하려면 "-" 를 빈 논리 스위치 (예 L22) 로 바꾸세요.
+SW1 = l2_on,    L2_ON,    -,  GREEN,  -
+SW2 = bl2_on,   BL2_ON,   -,  AMBER,  -
+SW3 = l2_off,   L2_OFF,   -,  RED,    -
+SW4 = Roll_L2,  ROLL_L2,  -,  YELLOW, -
+SW5 = bip_of,   BIP_OF,   -,  RED,    -,  TEXT_OFF=bip_on , BLINK=ACTIVE
+SW6 = audio_of, AUDIO_OF, -,  RED,    -,  TEXT_OFF=audio_on , BLINK=ACTIVE
+
+
+# ==============================================================================
+#  [STATUS]: 모든 페이지 아래쪽의 상태 표. CELLS = 1..12, MAX_COLUMNS = 한 줄의 칸 수.
+#  Sn = CHn
+#  Sn = 값 (%), 사운드, 텍스트, 표시 (FILL / FRAME / NONE), 색상, BLINK=YES / NO / 0.7/0.3
+# ==============================================================================
+
+[STATUS]
+S1 = CH5                                        # 시동
+S1 = 0,    disarm,   DISARMED, NONE
+S1 = 100,  armed,    ARMED,    FRAME,  RED , BLINK=YES
+
+S2 = CH7                                        # 터틀 모드
+S2 = 0,    tortue_d, TORT_OFF, NONE
+S2 = 100,  tortue_a, TORTUE,   FILL,  RED , BLINK=YES
+
+S3 = CH8                                        # 부저
+S3 = 0,    -,        BUZZ_OFF, NONE
+S3 = 100,  buzact,   BUZZER,   FILL,  YELLOW , BLINK=YES
+
+S4 = CH6                                        # 비행 모드
+S4 = -100, mdv_angl, ANGLE,    FRAME, GREEN
+S4 = 0,    mdv_horz, HORIZON,  FRAME, AMBER
+S4 = 100,  mdv_acro, ACRO,     FRAME, RED
+
+S5 = CH11                                       # 에어 모드
+S5 = 100,  airmon,   AIRM_ON,  FILL,  RED
+S5 = -100, airmoff,  AIRM_OFF, FRAME, GREEN
+
+S6 = CH12                                       # 피트 모드
+S6 = 0,    pitmodof, 25mW,     NONE
+S6 = 100,  pitmodon, PIT_ON,   FRAME, BLUE , BLINK=YES
+
+
+# ==============================================================================
+#  [FOOTER_MENU]: SWITCH 가 켜져 있는 동안 상태 표 대신 아래쪽에 표시 (SF_ = SF 아래,
+#  토글 유형). 그동안 SW1..SW6 은 메뉴를 제어. 깜박이는 상태 경보는 그 위에 표시.
+#  그룹 없음. 단일 버튼: 누를 때마다 켜기/끄기. GROUP = SWn : MOMENTARY = MOMENTARY_TIME 펄스;
+#  특수 출력 PAGE_PREV / PAGE_NEXT. LOCK 옵션: 비행 중 잠금의 자물쇠.
+#  SWITCH: 쉼표로 구분해 최대 6 스위치, 어느 것이든 메뉴 표시 (예 SWITCH = SF_, T3-, T3+).
+# ==============================================================================
+
+[FOOTER_MENU]
+SWITCH         = SF_
+MAX_COLUMNS    = 6
+MOMENTARY_TIME = 0.3
+GROUP = SW1 : MOMENTARY
+GROUP = SW4 : MOMENTARY
+GROUP = SW6 : MOMENTARY
+SW1 = prev,   £P£ARROW_L_ON£P£, PAGE_PREV, YELLOW, GREEN, TEXT_OFF=£P£ARROW_L_OFF£P£, MUTE
+# 설정: 누를 때마다 펄스 (아직 출력 없음: "-" 를 L.. 또는 GV.. 로 교체)
+SW4 = param,  £P£PARAM_ON£P£,   -,         YELLOW, WHITE, TEXT_OFF=£P£PARAM_OFF£P£, MUTE, POPUP=Settings: EdgeTX Switcher Config editor on a PC
+# 자물쇠 (LOCK 옵션): 시작할 때마다 닫힘 (비활성, 파랑), 누르면 열림 (활성, 주황).
+SW5 = unlock, £P£UNLOCK£P£,     -,         ORANGE, BLUE,  TEXT_OFF=£P£LOCK£P£, MUTE, LOCK
+SW6 = next,   £P£ARROW_R_ON£P£, PAGE_NEXT, YELLOW, GREEN, TEXT_OFF=£P£ARROW_R_OFF£P£, MUTE

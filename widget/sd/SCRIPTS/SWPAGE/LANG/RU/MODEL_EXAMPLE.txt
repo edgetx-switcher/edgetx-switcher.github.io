@@ -1,0 +1,142 @@
+# ==============================================================================
+#  EdgeTX Switcher - настройка кнопок SW1..SW6 по страницам (пример)
+#  Имя файла должно точно совпадать с именем модели:  /SCRIPTS/SWPAGE/<имя модели>.txt
+#  Скопируйте туда этот файл, переименуйте, измените. После изменения: перезапустите аппаратуру.
+#  Всё после "#" - комментарий. Ключевые слова и значения остаются на английском.
+# ==============================================================================
+
+[GENERAL]
+LANGUAGE     = RU
+# Язык сообщений: EN (по умолчанию) FR ES DE IT PT NL PL RU JA KO ZH AR ID
+# RU, JA, KO, ZH: отображаются с прошивкой EdgeTX на том же языке.
+# AR: ни в одной прошивке EdgeTX нет арабского шрифта, сообщения на аппаратуре остаются на английском.
+
+# Смена страницы: имена переключателей как их показывает аппаратура; триммеры: <стик>- и <стик>+ (Ail- = T1 влево).
+# До 6 переключателей на направление, через запятую (напр. PAGE_PREV = Ail-, L25).
+# AUTO: горизонтальный триммер правого стика, при любом языке аппаратуры и моде.
+# Триммеры можно называть и по месту на аппаратуре: T1- T1+ (правый горизонтальный) ... T4- T4+ (левый горизонтальный).
+# Without these lines, the arrows of the Footer menu (below) turn the pages. A trim used here no longer
+# trims its stick: on a plane or a glider, keep the Footer arrows. To use the trim, remove the # :
+# PAGE_PREV    = Ail-
+# PAGE_NEXT    = Ail+
+
+# Только функциональные кнопки SW1..SW6 (тип 2POS). Необязательная строка, напр. аппаратура с 4 кнопками:
+#   BUTTONS = SW1 SW2 SW3 SW4 - -
+
+SOUND_DIR     = /SOUNDS/ru/
+MUTE          = SC-             # без голосового сообщения, когда SC в середине (пусто: всегда)
+ANNOUNCE_PAGE = YES             # произносит номер страницы при смене (YES / NO)
+ANNOUNCE_DELAY = 0.6            # секунды до сообщения кнопки (объявляется только последняя кнопка группы)
+ANNOUNCE_PAGE_DELAY = 0.3       # то же для номера страницы (0 = сразу)
+
+# Включение: MEMORY = каждая кнопка берёт состояние, сохранённое её выходами; DEFAULT = каждая группа начинает с кнопки DEFAULT
+STARTUP      = MEMORY
+LED_OFF      = BLACK            # цвет LED неактивной кнопки
+
+# Блокировка в полёте: армирован И замок (кнопка LOCK) закрыт -> SW1..SW6 не действуют, сенсор выключен,
+# LOCK_TEXT в центре экрана. Дизарм всегда снимает блокировку.
+LOCK_ARMED   = CH5 > 50         # армирован, когда канал 5 выше 50 %
+# В модели: Лог. переключатели: L60 "Sticky", V1 и V2 "---", "Пост" снят;
+# Спец. функции: L60 > "Сенсор вык" > отмечено
+LOCK_TOUCH   = L60
+#LOCK_TEXT   = LOCKED           # выводимый текст, не более 16 символов, только латиница (очень крупный шрифт). По умолчанию: текст языка
+
+HIGHLIGHT = FRAME               # активная кнопка: FILL, FRAME или NONE
+INDICATOR_STYLE = FILL          # индикатор группы: FILL или FRAME
+GROUP_INDICATOR_MAIN = ON       # индикаторы страниц с GROUP_INDICATOR = MAIN: ON или OFF
+SHADOW       = YES              # чёрная тень под белым текстом
+#EMPTY_TEXT  = EMPTY            # текст неиспользуемых кнопок (пустое значение: пустая ячейка). По умолчанию: текст языка
+
+
+# ==============================================================================
+#  Одна секция [PAGE] на страницу (не более 15), в порядке показа.
+#  NAME = имя   TITLE = YES/NO   MAX_COLUMNS = кнопок в ряду (не более 2 рядов)   GROUP_INDICATOR = ON/OFF/MAIN
+#
+#  SWn = звук, текст, выходы, цвет ON, цвет OFF, опции
+#    выходы: L22 (лог. переключатель "Sticky")  GV3=100  GV3=100/0 (ON/OFF)  - (нет)
+#    цвета: RED GREEN BLUE ORANGE AMBER YELLOW CYAN PURPLE MAGENTA PINK WHITE BLACK RM_BLUE или RRGGBB
+#    опции: DEFAULT  SOUND_OFF=xxx  MUTE  BLINK=ACTIVE / INACTIVE / NO [0.7/0.3]  TEXT_OFF=xxx  LOCK
+#  GROUP = SW1 SW2 SW3 : RADIO (всегда одна активна) или EXCLUSIVE (не более одной); кнопки подряд.
+#  Пиктограммы: £P£ИМЯ£P£ вместо текста; ИМЯ_ON = заливка, ИМЯ_OFF = контур:
+#    ARROW_L ARROW_R ARROW_U ARROW_D PREV NEXT PLAY PAUSE SQUARE CIRCLE TRIANGLE STAR
+#    PLUS MINUS CROSS CHECK PARAM BOLT BATTERY POWER SOUND MUTE WARNING HOME LOCK UNLOCK FLAG MENU
+# ==============================================================================
+
+[PAGE]
+MAX_COLUMNS = 6
+NAME   = GAZ+PID
+GROUP  = SW1 SW2 SW3 : RADIO
+GROUP  = SW4 SW5 SW6 : RADIO
+SW1 = pcent_1,  PWR1,  GV1=60  GV2=-40, RED,    -
+SW2 = pcent_2,  PWR2,  GV1=80  GV2=-20, ORANGE, -
+SW3 = pcent_3,  PWR3,  GV1=100 GV2=0,   GREEN,  -
+SW4 = fm-1,     PID1,  L10,  RED,    -
+SW5 = fm-2,     PID2,  L11,  AMBER,  -
+SW6 = fm-3,     PID3,  L12,  GREEN,  -
+
+[PAGE]
+NAME   = LEDS
+GROUP  = SW1 SW2 SW3 SW4 : RADIO
+# Пока без выхода ("-"): замените "-" свободным лог. переключателем (напр. L22), чтобы чем-то управлять.
+SW1 = l2_on,    L2_ON,    -,  GREEN,  -
+SW2 = bl2_on,   BL2_ON,   -,  AMBER,  -
+SW3 = l2_off,   L2_OFF,   -,  RED,    -
+SW4 = Roll_L2,  ROLL_L2,  -,  YELLOW, -
+SW5 = bip_of,   BIP_OF,   -,  RED,    -,  TEXT_OFF=bip_on , BLINK=ACTIVE
+SW6 = audio_of, AUDIO_OF, -,  RED,    -,  TEXT_OFF=audio_on , BLINK=ACTIVE
+
+
+# ==============================================================================
+#  [STATUS]: таблица статуса внизу, на всех страницах. CELLS = 1..12, MAX_COLUMNS = ячеек в ряду.
+#  Sn = CHn
+#  Sn = значение в %, звук, текст, вид (FILL / FRAME / NONE), цвет, BLINK=YES / NO / 0.7/0.3
+# ==============================================================================
+
+[STATUS]
+S1 = CH5                                        # армирование
+S1 = 0,    disarm,   DISARMED, NONE
+S1 = 100,  armed,    ARMED,    FRAME,  RED , BLINK=YES
+
+S2 = CH7                                        # режим черепахи
+S2 = 0,    tortue_d, TORT_OFF, NONE
+S2 = 100,  tortue_a, TORTUE,   FILL,  RED , BLINK=YES
+
+S3 = CH8                                        # пищалка
+S3 = 0,    -,        BUZZ_OFF, NONE
+S3 = 100,  buzact,   BUZZER,   FILL,  YELLOW , BLINK=YES
+
+S4 = CH6                                        # режим полёта
+S4 = -100, mdv_angl, ANGLE,    FRAME, GREEN
+S4 = 0,    mdv_horz, HORIZON,  FRAME, AMBER
+S4 = 100,  mdv_acro, ACRO,     FRAME, RED
+
+S5 = CH11                                       # air mode
+S5 = 100,  airmon,   AIRM_ON,  FILL,  RED
+S5 = -100, airmoff,  AIRM_OFF, FRAME, GREEN
+
+S6 = CH12                                       # pit mode
+S6 = 0,    pitmodof, 25mW,     NONE
+S6 = 100,  pitmodon, PIT_ON,   FRAME, BLUE , BLINK=YES
+
+
+# ==============================================================================
+#  [FOOTER_MENU]: показывается внизу вместо таблицы статуса, ПОКА SWITCH активен (SF_ = SF вниз,
+#  тип тумбл). SW1..SW6 тогда управляют меню. Мигающие тревоги статуса видны поверх.
+#  Без групп. Одиночная кнопка: каждое нажатие переключает. GROUP = SWn : MOMENTARY = импульс MOMENTARY_TIME;
+#  спец. выходы PAGE_PREV / PAGE_NEXT. Опция LOCK: замок блокировки в полёте.
+#  SWITCH: до 6 переключателей через запятую, любой показывает меню (напр. SWITCH = SF_, T3-, T3+).
+# ==============================================================================
+
+[FOOTER_MENU]
+SWITCH         = SF_
+MAX_COLUMNS    = 6
+MOMENTARY_TIME = 0.3
+GROUP = SW1 : MOMENTARY
+GROUP = SW4 : MOMENTARY
+GROUP = SW6 : MOMENTARY
+SW1 = prev,   £P£ARROW_L_ON£P£, PAGE_PREV, YELLOW, GREEN, TEXT_OFF=£P£ARROW_L_OFF£P£, MUTE
+# Настройки: импульс при каждом нажатии (пока без выхода: замените "-" на L.. или GV..)
+SW4 = param,  £P£PARAM_ON£P£,   -,         YELLOW, WHITE, TEXT_OFF=£P£PARAM_OFF£P£, MUTE, POPUP=Settings: EdgeTX Switcher Config editor on a PC
+# Замок (опция LOCK): закрыт (неактивен, синий) при каждом запуске, открыт (активен, оранжевый) после нажатия.
+SW5 = unlock, £P£UNLOCK£P£,     -,         ORANGE, BLUE,  TEXT_OFF=£P£LOCK£P£, MUTE, LOCK
+SW6 = next,   £P£ARROW_R_ON£P£, PAGE_NEXT, YELLOW, GREEN, TEXT_OFF=£P£ARROW_R_OFF£P£, MUTE

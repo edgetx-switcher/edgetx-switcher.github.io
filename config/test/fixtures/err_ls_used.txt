@@ -1,0 +1,7 @@
+[GENERAL]
+LANGUAGE = DE
+[PAGE]
+NAME = A
+SW1 = a, A, L1, RED, -
+[FOOTER_MENU]
+SW2 = b, B, L1 L2, RED, -

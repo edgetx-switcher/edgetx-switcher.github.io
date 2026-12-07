@@ -1,0 +1,142 @@
+# ==============================================================================
+#  EdgeTX Switcher - ページごとの SW1..SW6 ボタン設定 (例)
+#  ファイル名はモデル名と完全に同じにしてください:  /SCRIPTS/SWPAGE/<モデル名>.txt
+#  このファイルをそこへコピーし, 名前を変えて編集します. 変更後: 送信機を再起動.
+#  "#" 以降はコメントです. キーワードと値は英語のままです.
+# ==============================================================================
+
+[GENERAL]
+LANGUAGE     = JA
+# メッセージの言語: EN (既定) FR ES DE IT PT NL PL RU JA KO ZH AR ID
+# RU, JA, KO, ZH: 同じ言語の EdgeTX ファームウェアで表示されます.
+# AR: アラビア語フォントを持つ EdgeTX ファームウェアはないため, 送信機では英語のままです.
+
+# ページ切り替え: 送信機に表示されるスイッチ名; トリム: <スティック>- と <スティック>+ (Ail- = T1 を左へ).
+# 方向ごとに最大 6 スイッチ, カンマ区切り (例 PAGE_PREV = Ail-, L25).
+# AUTO: 右スティックの水平トリム (送信機の言語やモードに関係なく).
+# トリムは送信機上の位置でも指定できます: T1- T1+ (右の水平) ... T4- T4+ (左の水平).
+# Without these lines, the arrows of the Footer menu (below) turn the pages. A trim used here no longer
+# trims its stick: on a plane or a glider, keep the Footer arrows. To use the trim, remove the # :
+# PAGE_PREV    = Ail-
+# PAGE_NEXT    = Ail+
+
+# ファンクションボタン SW1 から SW6 のみ (2POS タイプ). 任意の行, 例 4 ボタンの送信機:
+#   BUTTONS = SW1 SW2 SW3 SW4 - -
+
+SOUND_DIR     = /SOUNDS/jp/
+MUTE          = SC-             # SC が中央のときは音声なし (空: 常に読み上げ)
+ANNOUNCE_PAGE = YES             # ページ切り替え時にページ番号を読み上げ (YES / NO)
+ANNOUNCE_DELAY = 0.6            # ボタンの読み上げまでの秒数 (グループの最後のボタンのみ読み上げ)
+ANNOUNCE_PAGE_DELAY = 0.3       # ページ番号も同様 (0 = すぐ)
+
+# 電源オン時: MEMORY = 各ボタンは出力に保存された状態に戻る; DEFAULT = 各グループは DEFAULT ボタンから開始
+STARTUP      = MEMORY
+LED_OFF      = BLACK            # 非アクティブなボタンの LED 色
+
+# 飛行中ロック: アーム中 かつ 南京錠 (LOCK ボタン) が閉 -> SW1..SW6 は無効, タッチ画面オフ,
+# 画面中央に LOCK_TEXT. ディスアームで必ず解除.
+LOCK_ARMED   = CH5 > 50         # チャンネル 5 が 50 % を超えるとアーム
+# モデル設定: 論理スイッチ: L60 "Sticky", V1 と V2 は "---", "持続設定" はオフ;
+# スペシャルファンクション: L60 > "非タッチ" > オン
+LOCK_TOUCH   = L60
+#LOCK_TEXT   = LOCKED           # 表示テキスト, 最大 16 文字, 英数字のみ (特大フォント). 既定: 言語のテキスト
+
+HIGHLIGHT = FRAME               # アクティブなボタン: FILL, FRAME または NONE
+INDICATOR_STYLE = FILL          # グループ表示: FILL または FRAME
+GROUP_INDICATOR_MAIN = ON       # GROUP_INDICATOR = MAIN のページのグループ表示: ON または OFF
+SHADOW       = YES              # 白いテキストの下に黒い影
+#EMPTY_TEXT  = EMPTY            # 未使用ボタンのテキスト (空の値: 空のセル). 既定: 言語のテキスト
+
+
+# ==============================================================================
+#  1 ページに 1 つの [PAGE] セクション (最大 15), 表示順.
+#  NAME = 名前   TITLE = YES/NO   MAX_COLUMNS = 1 行のボタン数 (最大 2 行)   GROUP_INDICATOR = ON/OFF/MAIN
+#
+#  SWn = サウンド, テキスト, 出力, ON 色, OFF 色, オプション
+#    出力: L22 (論理スイッチ "Sticky")  GV3=100  GV3=100/0 (ON/OFF)  - (なし)
+#    色: RED GREEN BLUE ORANGE AMBER YELLOW CYAN PURPLE MAGENTA PINK WHITE BLACK RM_BLUE または RRGGBB
+#    オプション: DEFAULT  SOUND_OFF=xxx  MUTE  BLINK=ACTIVE / INACTIVE / NO [0.7/0.3]  TEXT_OFF=xxx  LOCK
+#  GROUP = SW1 SW2 SW3 : RADIO (常に 1 つアクティブ) または EXCLUSIVE (最大 1 つ); 連続したボタン.
+#  アイコン: テキストの代わりに £P£NAME£P£; NAME_ON = 塗りつぶし, NAME_OFF = 輪郭:
+#    ARROW_L ARROW_R ARROW_U ARROW_D PREV NEXT PLAY PAUSE SQUARE CIRCLE TRIANGLE STAR
+#    PLUS MINUS CROSS CHECK PARAM BOLT BATTERY POWER SOUND MUTE WARNING HOME LOCK UNLOCK FLAG MENU
+# ==============================================================================
+
+[PAGE]
+MAX_COLUMNS = 6
+NAME   = GAZ+PID
+GROUP  = SW1 SW2 SW3 : RADIO
+GROUP  = SW4 SW5 SW6 : RADIO
+SW1 = pcent_1,  PWR1,  GV1=60  GV2=-40, RED,    -
+SW2 = pcent_2,  PWR2,  GV1=80  GV2=-20, ORANGE, -
+SW3 = pcent_3,  PWR3,  GV1=100 GV2=0,   GREEN,  -
+SW4 = fm-1,     PID1,  L10,  RED,    -
+SW5 = fm-2,     PID2,  L11,  AMBER,  -
+SW6 = fm-3,     PID3,  L12,  GREEN,  -
+
+[PAGE]
+NAME   = LEDS
+GROUP  = SW1 SW2 SW3 SW4 : RADIO
+# まだ出力なし ("-"): 何かを操作するには "-" を空いている論理スイッチ (例 L22) に置き換え.
+SW1 = l2_on,    L2_ON,    -,  GREEN,  -
+SW2 = bl2_on,   BL2_ON,   -,  AMBER,  -
+SW3 = l2_off,   L2_OFF,   -,  RED,    -
+SW4 = Roll_L2,  ROLL_L2,  -,  YELLOW, -
+SW5 = bip_of,   BIP_OF,   -,  RED,    -,  TEXT_OFF=bip_on , BLINK=ACTIVE
+SW6 = audio_of, AUDIO_OF, -,  RED,    -,  TEXT_OFF=audio_on , BLINK=ACTIVE
+
+
+# ==============================================================================
+#  [STATUS]: 全ページ下部のステータス表. CELLS = 1..12, MAX_COLUMNS = 1 行のセル数.
+#  Sn = CHn
+#  Sn = 値 (%), サウンド, テキスト, 表示 (FILL / FRAME / NONE), 色, BLINK=YES / NO / 0.7/0.3
+# ==============================================================================
+
+[STATUS]
+S1 = CH5                                        # アーム
+S1 = 0,    disarm,   DISARMED, NONE
+S1 = 100,  armed,    ARMED,    FRAME,  RED , BLINK=YES
+
+S2 = CH7                                        # タートルモード
+S2 = 0,    tortue_d, TORT_OFF, NONE
+S2 = 100,  tortue_a, TORTUE,   FILL,  RED , BLINK=YES
+
+S3 = CH8                                        # ブザー
+S3 = 0,    -,        BUZZ_OFF, NONE
+S3 = 100,  buzact,   BUZZER,   FILL,  YELLOW , BLINK=YES
+
+S4 = CH6                                        # フライトモード
+S4 = -100, mdv_angl, ANGLE,    FRAME, GREEN
+S4 = 0,    mdv_horz, HORIZON,  FRAME, AMBER
+S4 = 100,  mdv_acro, ACRO,     FRAME, RED
+
+S5 = CH11                                       # エアモード
+S5 = 100,  airmon,   AIRM_ON,  FILL,  RED
+S5 = -100, airmoff,  AIRM_OFF, FRAME, GREEN
+
+S6 = CH12                                       # ピットモード
+S6 = 0,    pitmodof, 25mW,     NONE
+S6 = 100,  pitmodon, PIT_ON,   FRAME, BLUE , BLINK=YES
+
+
+# ==============================================================================
+#  [FOOTER_MENU]: SWITCH がオンの間, ステータス表の代わりに下部に表示 (SF_ = SF 下,
+#  トグルタイプ). その間 SW1..SW6 はメニューを操作. 点滅するステータス警告は上に表示.
+#  グループなし. 単独ボタン: 押すたびにオン/オフ. GROUP = SWn : MOMENTARY = MOMENTARY_TIME のパルス;
+#  特殊出力 PAGE_PREV / PAGE_NEXT. LOCK オプション: 飛行中ロックの南京錠.
+#  SWITCH: カンマ区切りで最大 6 スイッチ, どれでもメニューを表示 (例 SWITCH = SF_, T3-, T3+).
+# ==============================================================================
+
+[FOOTER_MENU]
+SWITCH         = SF_
+MAX_COLUMNS    = 6
+MOMENTARY_TIME = 0.3
+GROUP = SW1 : MOMENTARY
+GROUP = SW4 : MOMENTARY
+GROUP = SW6 : MOMENTARY
+SW1 = prev,   £P£ARROW_L_ON£P£, PAGE_PREV, YELLOW, GREEN, TEXT_OFF=£P£ARROW_L_OFF£P£, MUTE
+# 設定: 押すたびにパルス (まだ出力なし: "-" を L.. または GV.. に置き換え)
+SW4 = param,  £P£PARAM_ON£P£,   -,         YELLOW, WHITE, TEXT_OFF=£P£PARAM_OFF£P£, MUTE, POPUP=Settings: EdgeTX Switcher Config editor on a PC
+# 南京錠 (LOCK オプション): 起動時は常に閉 (非アクティブ, 青), 押すと開 (アクティブ, オレンジ).
+SW5 = unlock, £P£UNLOCK£P£,     -,         ORANGE, BLUE,  TEXT_OFF=£P£LOCK£P£, MUTE, LOCK
+SW6 = next,   £P£ARROW_R_ON£P£, PAGE_NEXT, YELLOW, GREEN, TEXT_OFF=£P£ARROW_R_OFF£P£, MUTE

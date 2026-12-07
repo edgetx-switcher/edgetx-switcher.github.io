@@ -1,0 +1,163 @@
+# EdgeTX Switcher - 한국어 (KO)
+# KEY = text. %1..%9: values inserted by the tool. \n: new line. Keep the keys unchanged.
+
+DEF_EMPTY = EMPTY
+DEF_LOCK = LOCKED
+DEF_STATUS = DEFAULT
+OR2 = %1 또는 %2
+OR3 = %1, %2 또는 %3
+LINE = %1 행: 
+COMMA_LINE = , %1 행: 
+PAGE_NAMED = 페이지 %1 (%2)
+PAGE_NUM = 페이지 %1
+REF_PICTO = ICON %1
+REF_TEXT = 텍스트 %1
+STATUS_REF = [STATUS] (CELLS = %1, MAX_COLUMNS = %2)
+BAD_VALUE = %1 = %2 (읽음: %3)
+BAD_LANGUAGE = LANGUAGE = EN, FR, ES, DE, IT, PT, NL, PL, RU, JA, KO, ZH, AR 또는 ID (읽음: %1)
+BLINK_STATUS = BLINK = YES, NO, 또는 0.1 ~ 10 초 켜기/끄기 시간 (예 BLINK=0.7/0.3)
+BLINK_NO_DURATION = BLINK=NO 에는 시간 없음
+BLINK_ZERO = BLINK=%1: 시간 0 (시간은 점: 0.5; 고정: BLINK=NO)
+BLINK_BUTTON = 버튼: BLINK=ACTIVE, BLINK=INACTIVE 또는 BLINK=NO, 시간 선택 (예 BLINK=ACTIVE 0.7/0.3)
+BLINK_INACTIVE_OFF = BLINK=INACTIVE 는 OFF 색상으로 BLINK: 5 번째에 설정
+SCREEN_UNSUPPORTED = 화면 %1 x %2 지원 안 됨
+PIC_ONLY_CODE = ICON: 텍스트는 코드만 (읽음: %1)
+PIC_UNKNOWN = 알 수 없는 ICON: %1
+BTN_FORMAT =  (SWn = 사운드, 텍스트, 출력, ON 색상, OFF 색상, 옵션)
+BTN_TOO_MANY_FIELDS = 항목이 너무 많음 (최대 %1)
+BTN_BAD_SOUND = 알 수 없는 사운드: %1
+BTN_FIELD2_TEXT = 2 번째는 표시 텍스트, 출력 아님: %1
+NAV_OUT_ONCE = PAGE_PREV 또는 PAGE_NEXT: 1 / 버튼
+BTN_MAX_OUTS = 최대 %1 출력
+LS_RANGE = 범위 외 로직 스위치: %1
+BTN_BAD_OUT = 알 수 없는 출력: %1
+GV_RANGE = 범위 외 전역 변수: %1
+GV_VALUE_RANGE = 범위 외 값 (-1024..1024): %1
+BTN_BAD_ON_COLOR = 알 수 없는 ON 색상: %1
+BTN_EXTRA_COLOR = 색상이 너무 많음: %1
+BTN_BAD_OPTION = 알 수 없는 색상 또는 옵션: %1
+BTN_UNKNOWN_OPTION = 알 수 없는 옵션: %1
+LABEL_TOO_LONG = 표시 텍스트가 %1 자 초과: %2
+TEXT_TOO_LONG = 텍스트가 %1 자 초과: %2
+FTR_BTN_TYPE = [FOOTER_MENU]: 버튼 유형
+GROUP_TYPE = 그룹 유형
+GROUP_UNKNOWN_BTN = 그룹의 알 수 없는 버튼: %1
+GROUP_CONSECUTIVE = 그룹 버튼은 연속이어야 함 (예 SW2 SW3 SW4)
+GROUP_EMPTY = 빈 그룹
+FTR_NO_GROUP = [FOOTER_MENU]: 여러 버튼 그룹 불가 (예 GROUP = SW1 : MOMENTARY)
+INT_RANGE = %1 = %2 ~ %3 정수 (읽음: %4)
+BUTTONS_ABSENT_END = BUTTONS: 없는 버튼 (-) 은 행 끝에 (예 BUTTONS = SW1 SW2 SW3 SW4 - -)
+BUTTONS_REFUSED = BUTTONS: %1 불가, SW1 ~ SW6 (또는 -) 만
+BUTTONS_COUNT = BUTTONS: 버튼 %1 개, 공백으로 구분 ("-" 는 없음)
+BUTTONS_ONE = BUTTONS: 최소 1 버튼
+TWICE = %1: %2 가 2 번 있음
+MAX_CHARS = %1: 최대 %2 자
+UNKNOWN_COLOR = 알 수 없는 색상: %1
+LOCK_ARMED_SYNTAX = LOCK_ARMED = 채널, > 또는 <, -100 ~ 100 % (예 LOCK_ARMED = CH5 > 50)
+LOCK_TOUCH_SYNTAX = LOCK_TOUCH = L1 ~ L64 로직 스위치 (예 LOCK_TOUCH = L60)
+LOCK_TEXT_LEN = LOCK_TEXT: 1 ~ %1 자
+DELAY_RANGE = %1 은 0 ~ 5 초 (점: 0.6)
+UNKNOWN_PARAM = 알 수 없는 파라미터: %1
+CELL_RANGE = S1 ~ S%1: %2
+CH_RANGE = 범위 외 채널: %1
+CELL_CH_TWICE = S%1: 채널이 2 번 있음
+CELL_CH_FIRST = S%1: 먼저 채널 설정 (예 S%1 = CH5)
+CELL_TOO_MANY_FIELDS = 항목이 너무 많음 (값, 사운드, 텍스트, 표시, 색상, BLINK=)
+CELL_BAD_VALUE = 알 수 없는 채널 값 (-150..150): %1
+CELL_DISPLAY = 표시
+CELL_COLOR_MISSING = %1 뒤에 색상 없음
+CELL_FIELD6 = 6 번째 알 수 없음 (BLINK=...): %1
+CELL_BLINK_NONE = 표시 NONE 에서 BLINK 효과 없음
+CELL_MAX_VALUES = 최대 %1 값
+LINE_TOO_LONG = 행이 %1 자 초과
+ONE_SECTION = 섹션 %1 은 1 개만
+UNKNOWN_SECTION = 알 수 없는 섹션 [%1]
+LINE_NOT_UNDERSTOOD = 알 수 없는 행
+SW_TWICE = SW%1 이 2 번 있음
+FTR_SWITCH_EMPTY = SWITCH: Footer 메뉴 표시 스위치 (예 SWITCH = SF_)
+MOMENTARY_TIME_RANGE = MOMENTARY_TIME 은 0.1 ~ 5 초 (점: 0.3)
+GROUP_SW_UNDEFINED = 그룹의 SW%1 이 이 섹션에 없음
+GROUP_SW_TWICE = SW%1 은 이미 그룹에 있음
+TEXT_OFF_SINGLE = TEXT_OFF 는 단일 버튼만
+PAGE_SOUND_PATH = 페이지 사운드 경로가 너무 길이 (최대 %1 자): %2
+TITLE_NEEDS_NAME = TITLE = YES 에는 페이지 이름 필요 (NAME = ...)
+NAV_OUT_MOMENTARY = PAGE_PREV / PAGE_NEXT 출력: [FOOTER_MENU] 의 MOMENTARY 버튼만
+LOCK_SINGLE = LOCK 은 단일 버튼만 (그룹, MOMENTARY 불가)
+LOCK_NO_OUT = LOCK: 출력 불가
+LOCK_NO_DEFAULT = LOCK: DEFAULT 불가
+MOM_NO_DEFAULT = MOMENTARY 버튼에 DEFAULT 불필요
+MOM_NO_BLINK = MOMENTARY 버튼에 BLINK 불가
+SOUND_PATH = 사운드 경로가 너무 길이 (최대 %1 자): %2
+LS_USED = L%1 은 다른 버튼에서 사용 중
+LINK_RULE = %1 is already used by another button: to share it, the buttons must be outside any group and have exactly the same outputs
+LINK_MOM = linked buttons (same outputs): all MOMENTARY, or none
+POPUP_TOO_LONG = POPUP: %1 characters at most
+POPUP_TIME_RANGE = POPUP_TIME: 0.5 to 10 seconds
+W_NO_NAV = Several pages, but nothing to turn them: add the arrows of the Footer menu, or PAGE_PREV and PAGE_NEXT
+GLOBAL_NAME = GLOBAL cannot be an announcement name: define the button in its page
+GV_USED = GV%1 은 다른 버튼 또는 그룹에서 사용 중
+GV_TWO_VALUES = GV%1 은 ON/OFF 두 값 필요 (예 GV%1=100/0)
+GV_SAME_OFF = GV%1: OFF 값은 그룹 전체가 같아야 함
+GROUP_SAME_OUTS = 같은 그룹의 두 버튼이 같은 출력
+LOCK_ONE = LOCK 옵션 버튼은 1 개만
+LOCK_NEEDS_ARMED = LOCK 에는 [GENERAL] 의 LOCK_ARMED 필요 (예 LOCK_ARMED = CH5 > 50)
+LOCK_NO_BUTTON = LOCK_ARMED: LOCK 옵션 버튼 없음
+LOCK_TOUCH_NEEDS = LOCK_TOUCH 에는 LOCK_ARMED 와 LOCK 버튼 필요
+LOCK_TOUCH_USED = LOCK_TOUCH: L%1 은 버튼에서 사용 중
+COUNTER_USED = PAGE_COUNTER_GV: GV%1 은 버튼에서 사용 중
+CELL_BEYOND = S%1 이 CELLS = %2 초과
+SW_NOT_FOUND = %1: 스위치 없음: %2
+SW_UNAVAILABLE = %1: 스위치 사용 불가: %2
+COUNTER_NO_GV = PAGE_COUNTER_GV: GV%1 없음
+GV_NOT_ON_RADIO = GV%1 없음
+BUTTONS_NO_SW = BUTTONS: SW%1 버튼 없음
+RADIO_NO_SW = SW%1 버튼 없음: EdgeTX Switcher 는 SW1 ~ SW6 만 ([GENERAL] 의 BUTTONS)
+SW_DISABLED = SW%1 버튼 비활성: 유형 설정 (사용자 설정 스위치)
+SW_NEEDS_TOGGLE = SW%1 버튼: 유형을 토글로 (사용자 설정 스위치)
+SW_NO_BUTTON = SW%1 버튼 없음 ([GENERAL] 의 BUTTONS)
+NAV_MAX = %1: 최대 %2 스위치
+NAV_EMPTY = %1: 스위치 또는 AUTO 설정
+NAV_NO_TRIM = PAGE_PREV / PAGE_NEXT: 트림 없음, 두 트림 이름 설정 (예 PAGE_PREV = Ail-)
+NAV_AUTO_DUP = %1: AUTO 스위치 중복 (%2)
+NAV_BOTH = PAGE_PREV 와 PAGE_NEXT: 같은 스위치 (%1)
+LOCK_TOUCH_STICKY = LOCK_TOUCH: L%1 은 Sticky 로직 스위치
+LOCK_TOUCH_PERSIST = LOCK_TOUCH: L%1: 값 유지 끄기
+LOCK_NO_GETVALUE = LOCK_ARMED: 이 펌웨어에서 채널 읽기 불가
+FTR_SWITCH_CFS = %1: %2 는 Footer 메뉴에 사용 불가 (예 SWITCH = SF_)
+FTR_SWITCH_MOMENTARY = %1: %2 는 토글 유형 스위치 또는 트림
+FTR_SWITCH_NAV = %1: %2 는 페이지 전환에 사용 중 (PAGE_PREV / PAGE_NEXT)
+STATUS_ROWS = %1: %2 행이 화면 (%3 x %4) 에 안 표시 안 됨
+STATUS_NARROW = %1: 셀이 너무 작 (%2 px)
+STATUS_TEXT_WIDE = 텍스트 %1 가 S%2 에 안 표시 안 됨
+CELLS_NARROW = 셀이 너무 작 (%1 px)
+LABEL_NO_FIT = %1 (SW%2) 가 셀에 안 표시 안 됨
+NO_BUTTON = %1: 버튼 없음
+COLS_ROWS = MAX_COLUMNS = %1 은 %2 행, 최대 2: %4 버튼에 MAX_COLUMNS = %3 이상
+ROWS_NO_FIT = %1: 버튼이 화면에 안 표시 안 됨
+PAGE_NO_FIT = %1: %2 (MAX_COLUMNS = %3): 텍스트를 작게 또는 MAX_COLUMNS 를 작게
+FILE_MISSING = 파일 없음: %1
+FILE_TOO_BIG = 파일이 %1 KB 초과
+FILE_NOT_TEXT = 텍스트 파일 아님: UTF-8 로 저장
+NO_PAGE = [PAGE] 섹션 없음
+COLOR_SCREEN = 컬러 화면 필요
+FTR_OVERLAP = [FOOTER_MENU]: %1 행이 %2 의 버튼을 가림: [FOOTER_MENU] 의 MAX_COLUMNS 를 크게
+W_ENGINE_STOPPED = 스크립트 정지.\n특수 기능: ON > Lua 스크립트 > swpage > ON
+W_ENGINE_ERROR = 스크립트 오류:
+W_CONFIG_CHANGED = 설정 변경됨: 재시작
+W_LAYOUT_1X1 = 레이아웃 1 x 1 필요 (%1 x %2, 필요 %3 x %4)
+TOPBAR_TYPE = ZONE = PAGE, TIME, RADIO, VALUE, TIMER, TEXT 또는 SWITCH (%1)
+TOPBAR_FORMAT = ZONE = %1: 예 ZONE = %2
+TOPBAR_WIDTH = ZONE: 1 - %1 (%2)
+TOPBAR_FULL = [TOPBAR]: 최대 %1 (%2)
+TOPBAR_TEXT = ZONE = %1: 최대 %2
+W_TOUCH_ON = 터치 ON
+W_TOUCH_OFF = 터치 OFF
+W_TOUCH_HINT = 길게 누르기: 터치
+SIXPOS_SYNTAX = SIXPOS = source of the 6-position selector, no space (e.g. SIXPOS = 6POS)
+SIXPOS_UNKNOWN = SIXPOS: "%1" unknown on this radio (neither a source nor positions %11 to %16)
+SIX_APPLY_NEEDS = SIXPOS_APPLY needs SIXPOS
+SIX_FOOTER = SIXPOS: no [FOOTER_MENU] (the 6 positions are the buttons)
+SIX_BUTTONS = SIXPOS: BUTTONS not needed (the 6 positions are the buttons)
+SIX_LOCK = SIXPOS: no lock (LOCK_ARMED needs a padlock, impossible with 6 positions)
+SIX_RADIO = SIXPOS: every button belongs to the RADIO group of the page
+SIX_ONE_GROUP = SIXPOS: only one RADIO group per page

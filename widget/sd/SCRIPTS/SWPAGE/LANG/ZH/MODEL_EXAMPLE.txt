@@ -1,0 +1,142 @@
+# ==============================================================================
+#  EdgeTX Switcher - 按页面设置 SW1..SW6 按键 (示例)
+#  文件名必须与模型名完全相同:  /SCRIPTS/SWPAGE/<模型名>.txt
+#  将此文件复制到该处, 改名并修改. 修改后: 重启遥控器.
+#  "#" 之后的内容都是注释. 关键字和取值保持英文.
+# ==============================================================================
+
+[GENERAL]
+LANGUAGE     = ZH
+# 信息语言: EN (默认) FR ES DE IT PT NL PL RU JA KO ZH AR ID
+# RU, JA, KO, ZH: 需使用同语言的 EdgeTX 固件显示.
+# AR: 没有任何 EdgeTX 固件带阿拉伯文字体, 遥控器上信息保持英文.
+
+# 翻页: 开关名称与遥控器显示一致; 微调: <摇杆>- 和 <摇杆>+ (Ail- = T1 向左).
+# 每个方向最多 6 个开关, 用逗号分隔 (例 PAGE_PREV = Ail-, L25).
+# AUTO: 右摇杆的水平微调 (与遥控器语言和模式无关).
+# 微调也可按其在遥控器上的位置命名: T1- T1+ (右水平) ... T4- T4+ (左水平).
+# Without these lines, the arrows of the Footer menu (below) turn the pages. A trim used here no longer
+# trims its stick: on a plane or a glider, keep the Footer arrows. To use the trim, remove the # :
+# PAGE_PREV    = Ail-
+# PAGE_NEXT    = Ail+
+
+# 只支持功能按键 SW1 到 SW6 (2POS 类型). 可选行, 例如只有 4 个按键的遥控器:
+#   BUTTONS = SW1 SW2 SW3 SW4 - -
+
+SOUND_DIR     = /SOUNDS/cn/
+MUTE          = SC-             # SC 在中间时不播报 (留空: 总是播报)
+ANNOUNCE_PAGE = YES             # 翻页时播报页码 (YES / NO)
+ANNOUNCE_DELAY = 0.6            # 按键播报前等待的秒数 (一组中只播报最后一个按键)
+ANNOUNCE_PAGE_DELAY = 0.3       # 页码同理 (0 = 立即)
+
+# 开机: MEMORY = 每个按键恢复其输出保存的状态; DEFAULT = 每组从其 DEFAULT 按键开始
+STARTUP      = MEMORY
+LED_OFF      = BLACK            # 未激活按键的 LED 颜色
+
+# 飞行锁定: 已解锁电机 且 锁 (LOCK 按键) 关闭 -> SW1..SW6 无效, 触摸屏关闭,
+# 屏幕中央显示 LOCK_TEXT. 上锁电机后总是解除锁定.
+LOCK_ARMED   = CH5 > 50         # 通道 5 超过 50 % 时为已解锁电机
+# 在模型中: 逻辑开关: L60 "Sticky", V1 和 V2 为 "---", 取消 "关机保持";
+# 特殊功能: L60 > "禁用触摸" > 勾选
+LOCK_TOUCH   = L60
+#LOCK_TEXT   = LOCKED           # 显示的文字, 最多 16 个字符, 只用英文字母 (特大字体). 默认: 语言文字
+
+HIGHLIGHT = FRAME               # 激活的按键: FILL, FRAME 或 NONE
+INDICATOR_STYLE = FILL          # 组指示: FILL 或 FRAME
+GROUP_INDICATOR_MAIN = ON       # GROUP_INDICATOR = MAIN 页面的组指示: ON 或 OFF
+SHADOW       = YES              # 白色文字下的黑色阴影
+#EMPTY_TEXT  = EMPTY            # 未使用按键的文字 (空值: 空格子). 默认: 语言文字
+
+
+# ==============================================================================
+#  每页一个 [PAGE] 段 (最多 15 个), 按显示顺序.
+#  NAME = 名称   TITLE = YES/NO   MAX_COLUMNS = 每行按键数 (最多 2 行)   GROUP_INDICATOR = ON/OFF/MAIN
+#
+#  SWn = 声音, 文字, 输出, ON 颜色, OFF 颜色, 选项
+#    输出: L22 (逻辑开关 "Sticky")  GV3=100  GV3=100/0 (ON/OFF)  - (无)
+#    颜色: RED GREEN BLUE ORANGE AMBER YELLOW CYAN PURPLE MAGENTA PINK WHITE BLACK RM_BLUE 或 RRGGBB
+#    选项: DEFAULT  SOUND_OFF=xxx  MUTE  BLINK=ACTIVE / INACTIVE / NO [0.7/0.3]  TEXT_OFF=xxx  LOCK
+#  GROUP = SW1 SW2 SW3 : RADIO (总有一个激活) 或 EXCLUSIVE (最多一个); 按键须连续.
+#  图标: 用 £P£NAME£P£ 代替文字; NAME_ON = 实心, NAME_OFF = 轮廓:
+#    ARROW_L ARROW_R ARROW_U ARROW_D PREV NEXT PLAY PAUSE SQUARE CIRCLE TRIANGLE STAR
+#    PLUS MINUS CROSS CHECK PARAM BOLT BATTERY POWER SOUND MUTE WARNING HOME LOCK UNLOCK FLAG MENU
+# ==============================================================================
+
+[PAGE]
+MAX_COLUMNS = 6
+NAME   = GAZ+PID
+GROUP  = SW1 SW2 SW3 : RADIO
+GROUP  = SW4 SW5 SW6 : RADIO
+SW1 = pcent_1,  PWR1,  GV1=60  GV2=-40, RED,    -
+SW2 = pcent_2,  PWR2,  GV1=80  GV2=-20, ORANGE, -
+SW3 = pcent_3,  PWR3,  GV1=100 GV2=0,   GREEN,  -
+SW4 = fm-1,     PID1,  L10,  RED,    -
+SW5 = fm-2,     PID2,  L11,  AMBER,  -
+SW6 = fm-3,     PID3,  L12,  GREEN,  -
+
+[PAGE]
+NAME   = LEDS
+GROUP  = SW1 SW2 SW3 SW4 : RADIO
+# 暂无输出 ("-"): 要控制某物, 将 "-" 换成空闲的逻辑开关 (例 L22).
+SW1 = l2_on,    L2_ON,    -,  GREEN,  -
+SW2 = bl2_on,   BL2_ON,   -,  AMBER,  -
+SW3 = l2_off,   L2_OFF,   -,  RED,    -
+SW4 = Roll_L2,  ROLL_L2,  -,  YELLOW, -
+SW5 = bip_of,   BIP_OF,   -,  RED,    -,  TEXT_OFF=bip_on , BLINK=ACTIVE
+SW6 = audio_of, AUDIO_OF, -,  RED,    -,  TEXT_OFF=audio_on , BLINK=ACTIVE
+
+
+# ==============================================================================
+#  [STATUS]: 所有页面底部的状态表. CELLS = 1..12, MAX_COLUMNS = 每行格子数.
+#  Sn = CHn
+#  Sn = 值 (%), 声音, 文字, 显示 (FILL / FRAME / NONE), 颜色, BLINK=YES / NO / 0.7/0.3
+# ==============================================================================
+
+[STATUS]
+S1 = CH5                                        # 解锁电机
+S1 = 0,    disarm,   DISARMED, NONE
+S1 = 100,  armed,    ARMED,    FRAME,  RED , BLINK=YES
+
+S2 = CH7                                        # 乌龟模式
+S2 = 0,    tortue_d, TORT_OFF, NONE
+S2 = 100,  tortue_a, TORTUE,   FILL,  RED , BLINK=YES
+
+S3 = CH8                                        # 蜂鸣器
+S3 = 0,    -,        BUZZ_OFF, NONE
+S3 = 100,  buzact,   BUZZER,   FILL,  YELLOW , BLINK=YES
+
+S4 = CH6                                        # 飞行模式
+S4 = -100, mdv_angl, ANGLE,    FRAME, GREEN
+S4 = 0,    mdv_horz, HORIZON,  FRAME, AMBER
+S4 = 100,  mdv_acro, ACRO,     FRAME, RED
+
+S5 = CH11                                       # Air 模式
+S5 = 100,  airmon,   AIRM_ON,  FILL,  RED
+S5 = -100, airmoff,  AIRM_OFF, FRAME, GREEN
+
+S6 = CH12                                       # Pit 模式
+S6 = 0,    pitmodof, 25mW,     NONE
+S6 = 100,  pitmodon, PIT_ON,   FRAME, BLUE , BLINK=YES
+
+
+# ==============================================================================
+#  [FOOTER_MENU]: 当 SWITCH 激活时, 代替状态表显示在底部 (SF_ = SF 向下,
+#  回弹类型). 此时 SW1..SW6 控制菜单. 闪烁的状态警报仍显示在上面.
+#  没有组. 单个按键: 每按一次切换. GROUP = SWn : MOMENTARY = MOMENTARY_TIME 的脉冲;
+#  特殊输出 PAGE_PREV / PAGE_NEXT. LOCK 选项: 飞行锁定的锁.
+#  SWITCH: 最多 6 个开关, 用逗号分隔, 任一开关显示菜单 (例 SWITCH = SF_, T3-, T3+).
+# ==============================================================================
+
+[FOOTER_MENU]
+SWITCH         = SF_
+MAX_COLUMNS    = 6
+MOMENTARY_TIME = 0.3
+GROUP = SW1 : MOMENTARY
+GROUP = SW4 : MOMENTARY
+GROUP = SW6 : MOMENTARY
+SW1 = prev,   £P£ARROW_L_ON£P£, PAGE_PREV, YELLOW, GREEN, TEXT_OFF=£P£ARROW_L_OFF£P£, MUTE
+# 设置: 每按一次一个脉冲 (暂无输出: 将 "-" 换成 L.. 或 GV..)
+SW4 = param,  £P£PARAM_ON£P£,   -,         YELLOW, WHITE, TEXT_OFF=£P£PARAM_OFF£P£, MUTE, POPUP=Settings: EdgeTX Switcher Config editor on a PC
+# 锁 (LOCK 选项): 每次启动时关闭 (未激活, 蓝色), 按下后打开 (激活, 橙色).
+SW5 = unlock, £P£UNLOCK£P£,     -,         ORANGE, BLUE,  TEXT_OFF=£P£LOCK£P£, MUTE, LOCK
+SW6 = next,   £P£ARROW_R_ON£P£, PAGE_NEXT, YELLOW, GREEN, TEXT_OFF=£P£ARROW_R_OFF£P£, MUTE

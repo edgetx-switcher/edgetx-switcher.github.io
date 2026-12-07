@@ -1,0 +1,163 @@
+# EdgeTX Switcher - Русский (RU)
+# KEY = text. %1..%9: values inserted by the tool. \n: new line. Keep the keys unchanged.
+
+DEF_EMPTY = EMPTY
+DEF_LOCK = LOCKED
+DEF_STATUS = DEFAULT
+OR2 = %1 или %2
+OR3 = %1, %2 или %3
+LINE = строка %1: 
+COMMA_LINE = , строка %1: 
+PAGE_NAMED = страница %1 (%2)
+PAGE_NUM = страница %1
+REF_PICTO = пиктограмма %1
+REF_TEXT = текст %1
+STATUS_REF = [STATUS] (CELLS = %1, MAX_COLUMNS = %2)
+BAD_VALUE = %1 = %2 (прочитано: %3)
+BAD_LANGUAGE = LANGUAGE = EN, FR, ES, DE, IT, PT, NL, PL, RU, JA, KO, ZH, AR или ID (прочитано: %1)
+BLINK_STATUS = BLINK = YES, NO или время вкл/выкл в секундах от 0.1 до 10 (напр. BLINK=0.7/0.3)
+BLINK_NO_DURATION = BLINK=NO без времени
+BLINK_ZERO = BLINK=%1: нулевое время (время с ТОЧКОЙ: 0.5, не 0,5; постоянно: BLINK=NO)
+BLINK_BUTTON = кнопка: BLINK=ACTIVE (активна), BLINK=INACTIVE (неактивна) или BLINK=NO, со временем или без (напр. BLINK=ACTIVE 0.7/0.3)
+BLINK_INACTIVE_OFF = BLINK=INACTIVE мигает цветом OFF: укажите его в 5-м поле
+SCREEN_UNSUPPORTED = экран %1 x %2 не поддерживается
+PIC_ONLY_CODE = пиктограмма: текст должен содержать только её код (прочитано: %1)
+PIC_UNKNOWN = неизвестная пиктограмма: %1 (см. список в документации)
+BTN_FORMAT =  (формат: SWn = звук, текст, выходы, цвет ON, цвет OFF, опции)
+BTN_TOO_MANY_FIELDS = слишком много полей (максимум %1)
+BTN_BAD_SOUND = имя звука не понято: %1
+BTN_FIELD2_TEXT = 2-е поле это текст на экране, а не выход: %1
+NAV_OUT_ONCE = PAGE_PREV или PAGE_NEXT: только один раз на кнопку
+BTN_MAX_OUTS = максимум %1 выходов на кнопку
+LS_RANGE = лог. переключатель вне диапазона: %1
+BTN_BAD_OUT = выход не понят: %1
+GV_RANGE = глоб. переменная вне диапазона: %1
+GV_VALUE_RANGE = значение вне диапазона (-1024..1024): %1
+BTN_BAD_ON_COLOR = неизвестный цвет ON: %1
+BTN_EXTRA_COLOR = лишний цвет: %1
+BTN_BAD_OPTION = неизвестный цвет или опция: %1
+BTN_UNKNOWN_OPTION = неизвестная опция: %1
+LABEL_TOO_LONG = текст на экране длиннее %1 символов: %2
+TEXT_TOO_LONG = текст длиннее %1 символов: %2
+FTR_BTN_TYPE = [FOOTER_MENU]: тип кнопки
+GROUP_TYPE = тип группы
+GROUP_UNKNOWN_BTN = неизвестная кнопка в группе: %1
+GROUP_CONSECUTIVE = кнопки группы должны идти подряд (напр. SW2 SW3 SW4)
+GROUP_EMPTY = пустая группа
+FTR_NO_GROUP = [FOOTER_MENU]: нет групп из нескольких кнопок (одна строка GROUP на кнопку, напр. GROUP = SW1 : MOMENTARY)
+INT_RANGE = %1 = целое число от %2 до %3 (прочитано: %4)
+BUTTONS_ABSENT_END = BUTTONS: отсутствующие кнопки (-) должны быть в конце строки (напр. BUTTONS = SW1 SW2 SW3 SW4 - -)
+BUTTONS_REFUSED = BUTTONS: %1 отклонено, разрешены только функц. кнопки SW1..SW6 (или - для отсутствующей)
+BUTTONS_COUNT = BUTTONS: ожидается %1 кнопок через пробел ("-" для отсутствующей)
+BUTTONS_ONE = BUTTONS: хотя бы одна кнопка
+TWICE = %1: %2 указан дважды
+MAX_CHARS = %1: максимум %2 символов
+UNKNOWN_COLOR = неизвестный цвет: %1
+LOCK_ARMED_SYNTAX = LOCK_ARMED = канал, > или <, порог в % от -100 до 100 (напр. LOCK_ARMED = CH5 > 50)
+LOCK_TOUCH_SYNTAX = LOCK_TOUCH = лог. переключатель от L1 до L64 (напр. LOCK_TOUCH = L60)
+LOCK_TEXT_LEN = LOCK_TEXT: от 1 до %1 символов
+DELAY_RANGE = %1 от 0 до 5 секунд (с точкой: 0.6)
+UNKNOWN_PARAM = неизвестный параметр: %1
+CELL_RANGE = ячейки S1..S%1: %2
+CH_RANGE = канал вне диапазона: %1
+CELL_CH_TWICE = S%1: канал задан дважды
+CELL_CH_FIRST = S%1: сначала укажите канал (напр. S%1 = CH5)
+CELL_TOO_MANY_FIELDS = слишком много полей (значение, звук, текст, вид, цвет, BLINK=)
+CELL_BAD_VALUE = значение канала не понято (-150..150): %1
+CELL_DISPLAY = вид
+CELL_COLOR_MISSING = нет цвета после %1
+CELL_FIELD6 = 6-е поле не понято (BLINK=...): %1
+CELL_BLINK_NONE = BLINK не действует с видом NONE
+CELL_MAX_VALUES = максимум %1 значений на ячейку
+LINE_TOO_LONG = строка длиннее %1 символов
+ONE_SECTION = только одна секция %1
+UNKNOWN_SECTION = неизвестная секция [%1]
+LINE_NOT_UNDERSTOOD = строка не понята
+SW_TWICE = SW%1 задан дважды
+FTR_SWITCH_EMPTY = SWITCH: переключатель, показывающий меню Footer (напр. SWITCH = SF_)
+MOMENTARY_TIME_RANGE = MOMENTARY_TIME от 0.1 до 5 секунд (с точкой: 0.3)
+GROUP_SW_UNDEFINED = SW%1 из группы не задан в этой секции
+GROUP_SW_TWICE = SW%1 уже в группе
+TEXT_OFF_SINGLE = TEXT_OFF только для одиночных кнопок
+PAGE_SOUND_PATH = путь звука страницы слишком длинный (максимум %1 символов): %2
+TITLE_NEEDS_NAME = TITLE = YES требует имя страницы (NAME = ...)
+NAV_OUT_MOMENTARY = PAGE_PREV / PAGE_NEXT как выход: только для кнопки MOMENTARY в [FOOTER_MENU]
+LOCK_SINGLE = LOCK только для одиночной кнопки (не группа, не MOMENTARY)
+LOCK_NO_OUT = LOCK: у замка нет выходов (при включении всегда закрыт)
+LOCK_NO_DEFAULT = LOCK: DEFAULT запрещён (замок при включении всегда закрыт)
+MOM_NO_DEFAULT = DEFAULT не имеет смысла для кнопки MOMENTARY (в покое всегда неактивна)
+MOM_NO_BLINK = BLINK запрещён для кнопки MOMENTARY
+SOUND_PATH = путь звука слишком длинный (максимум %1 символов): %2
+LS_USED = L%1 уже используется другой кнопкой
+LINK_RULE = %1 is already used by another button: to share it, the buttons must be outside any group and have exactly the same outputs
+LINK_MOM = linked buttons (same outputs): all MOMENTARY, or none
+POPUP_TOO_LONG = POPUP: %1 characters at most
+POPUP_TIME_RANGE = POPUP_TIME: 0.5 to 10 seconds
+W_NO_NAV = Several pages, but nothing to turn them: add the arrows of the Footer menu, or PAGE_PREV and PAGE_NEXT
+GLOBAL_NAME = GLOBAL cannot be an announcement name: define the button in its page
+GV_USED = GV%1 уже используется другой кнопкой или группой
+GV_TWO_VALUES = GV%1 требует два значения ON/OFF (напр. GV%1=100/0)
+GV_SAME_OFF = GV%1: значение OFF должно быть одинаковым для всей группы
+GROUP_SAME_OUTS = две кнопки одной группы имеют одинаковые выходы
+LOCK_ONE = только одна кнопка с опцией LOCK
+LOCK_NEEDS_ARMED = опция LOCK требует LOCK_ARMED в [GENERAL] (напр. LOCK_ARMED = CH5 > 50)
+LOCK_NO_BUTTON = LOCK_ARMED: нет кнопки с опцией LOCK (замок)
+LOCK_TOUCH_NEEDS = LOCK_TOUCH требует LOCK_ARMED и кнопку с опцией LOCK
+LOCK_TOUCH_USED = LOCK_TOUCH: L%1 уже используется кнопкой
+COUNTER_USED = PAGE_COUNTER_GV: GV%1 уже используется кнопкой
+CELL_BEYOND = S%1 больше числа ячеек таблицы статуса (CELLS = %2)
+SW_NOT_FOUND = %1: переключатель не найден на этой аппаратуре: %2
+SW_UNAVAILABLE = %1: переключатель недоступен (выключен или не настроен в аппаратуре или модели): %2
+COUNTER_NO_GV = PAGE_COUNTER_GV: GV%1 нет на этой аппаратуре
+GV_NOT_ON_RADIO = GV%1 нет на этой аппаратуре
+BUTTONS_NO_SW = BUTTONS: на этой аппаратуре нет кнопки SW%1
+RADIO_NO_SW = на этой аппаратуре нет кнопки SW%1: EdgeTX Switcher работает только с функц. кнопками SW1..SW6 (если их меньше, см. BUTTONS в [GENERAL])
+SW_DISABLED = кнопка SW%1 выключена в модели: задайте её тип (Настр тумблеры)
+SW_NEEDS_TOGGLE = кнопка SW%1: задайте тип тумбл (Настр тумблеры), эта аппаратура не даёт скрипту управлять LED
+SW_NO_BUTTON = у SW%1 нет кнопки на этой аппаратуре (см. BUTTONS в [GENERAL])
+NAV_MAX = %1: максимум %2 переключателя
+NAV_EMPTY = %1: укажите хотя бы один переключатель или AUTO
+NAV_NO_TRIM = PAGE_PREV / PAGE_NEXT: триммер правого стика не найден, укажите имена обоих триммеров (напр. PAGE_PREV = Ail-)
+NAV_AUTO_DUP = %1: AUTO указывает уже названный переключатель (%2)
+NAV_BOTH = PAGE_PREV и PAGE_NEXT: один переключатель в обоих списках (%1)
+LOCK_TOUCH_STICKY = LOCK_TOUCH: L%1 должен быть лог. переключателем типа Sticky (лог. переключатели модели)
+LOCK_TOUCH_PERSIST = LOCK_TOUCH: L%1: снимите Пост (аппаратура не должна включаться заблокированной)
+LOCK_NO_GETVALUE = LOCK_ARMED: эта прошивка не даёт читать каналы
+FTR_SWITCH_CFS = %1: %2 это функц. кнопка, она не может показывать меню Footer (напр. SWITCH = SF_)
+FTR_SWITCH_MOMENTARY = %1: %2 должен быть кнопкой без фиксации (тип тумбл в оборудовании аппаратуры) или триммером
+FTR_SWITCH_NAV = %1: %2 уже листает страницы (PAGE_PREV / PAGE_NEXT)
+STATUS_ROWS = %1: %2 рядов ячеек не помещаются на экран (%3 x %4): меньше ячеек или больше ячеек в ряду
+STATUS_NARROW = %1: ячейки слишком узкие (%2 px) на этом экране: меньше ячеек в ряду
+STATUS_TEXT_WIDE = текст %1 слишком широкий для ячейки S%2 на этом экране, даже мелким шрифтом: короче текст или меньше ячеек в ряду
+CELLS_NARROW = ячейки слишком узкие (%1 px)
+LABEL_NO_FIT = %1 (SW%2) не помещается в ячейку, даже мелким шрифтом
+NO_BUTTON = %1: нет кнопок
+COLS_ROWS = MAX_COLUMNS = %1 даёт %2 ряда кнопок, максимум 2: MAX_COLUMNS = %3 минимум при %4 кнопках
+ROWS_NO_FIT = %1: ряды кнопок не помещаются на этот экран
+PAGE_NO_FIT = %1: %2 (MAX_COLUMNS = %3): короче текст или меньше MAX_COLUMNS
+FILE_MISSING = Нет файла: %1
+FILE_TOO_BIG = файл больше %1 KB: сократите его (удалите комментарии)
+FILE_NOT_TEXT = файл не является простым текстом: сохраните в UTF-8 или ANSI
+NO_PAGE = нет секции [PAGE]
+COLOR_SCREEN = нужен цветной экран
+FTR_OVERLAP = [FOOTER_MENU]: его %1 ряда закроют кнопки %2 на этом экране: больше MAX_COLUMNS в [FOOTER_MENU] (один ряд)
+W_ENGINE_STOPPED = скрипт остановлен.\nСпец. функции модели: ON > Lua скрипт > swpage > Вкл
+W_ENGINE_ERROR = ошибка скрипта:
+W_CONFIG_CHANGED = настройки изменены: перезапустите аппаратуру
+W_LAYOUT_1X1 = нужен экран с макетом 1 x 1, с заголовком, без слайдеров и триммеров (зона %1 x %2, нужно %3 x %4)
+TOPBAR_TYPE = ZONE = PAGE, TIME, RADIO, VALUE, TIMER, TEXT или SWITCH (прочитано: %1)
+TOPBAR_FORMAT = ZONE = %1: поля не поняты, например ZONE = %2
+TOPBAR_WIDTH = ZONE: ширина от 1 до %1 (прочитано: %2)
+TOPBAR_FULL = [TOPBAR]: не более %1 на этом экране (общая ширина: %2)
+TOPBAR_TEXT = ZONE = %1: текст не длиннее %2 символов
+W_TOUCH_ON = Сенсор вкл
+W_TOUCH_OFF = Сенсор выкл
+W_TOUCH_HINT = Долгое нажатие: сенсор
+SIXPOS_SYNTAX = SIXPOS = source of the 6-position selector, no space (e.g. SIXPOS = 6POS)
+SIXPOS_UNKNOWN = SIXPOS: "%1" unknown on this radio (neither a source nor positions %11 to %16)
+SIX_APPLY_NEEDS = SIXPOS_APPLY needs SIXPOS
+SIX_FOOTER = SIXPOS: no [FOOTER_MENU] (the 6 positions are the buttons)
+SIX_BUTTONS = SIXPOS: BUTTONS not needed (the 6 positions are the buttons)
+SIX_LOCK = SIXPOS: no lock (LOCK_ARMED needs a padlock, impossible with 6 positions)
+SIX_RADIO = SIXPOS: every button belongs to the RADIO group of the page
+SIX_ONE_GROUP = SIXPOS: only one RADIO group per page

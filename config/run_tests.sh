@@ -1,0 +1,64 @@
+#!/bin/sh
+# Runs every test of the editor workshop. Exit code 0 only if no suite fails.
+ROOT=$(cd "$(dirname "$0")" && pwd)
+cd "$ROOT" || exit 1
+pass=0; fail=0; skip=0; failed=""
+run() {
+  name=$1; shift
+  printf '%-15s ' "$name"
+  if out=$("$@" 2>&1); then
+    echo "OK      $(printf '%s\n' "$out" | grep -v '^\s*$' | tail -n 1)"; pass=$((pass + 1))
+  else
+    echo "ECHEC"; printf '%s\n' "$out" | tail -n 20 | sed 's/^/    /'; fail=$((fail + 1)); failed="$failed $name"
+  fi
+}
+skipped() { printf '%-15s ignore  (%s)\n' "$1" "$2"; skip=$((skip + 1)); }
+
+echo "Atelier EdgeTX Switcher Config $(cat VERSION) - widget de reference $(sed -n 's/^M\.VERSION *= *"\(.*\)".*/\1/p' reference/swpage/SCRIPTS/SWPAGE/swlib.lua)"
+run build sh tools/make_app.sh
+run unit node test/test.js
+run roundtrip node test/roundtrip.js
+run fuzz node test/fuzz.js
+run loader node test/loader.js
+run regroup node test/regroup.js
+run global node test/global_removed.js
+run model node test/model.js
+run profiles node test/profiles.js
+if python3 -c "import lupa" 2>/dev/null; then run widget_lua python3 test/widget_lua.py
+else skipped widget_lua "module lupa absent : sh install.sh"; fi
+if python3 - <<'PY' 2>/dev/null
+import sys; sys.path.insert(0, 'test')
+from paths import launch_args
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p: p.chromium.launch(**launch_args()).close()
+PY
+then
+  run ui python3 test/ui.py
+  run ui2 python3 test/ui2.py
+  run ui3 python3 test/ui3.py
+  run ui4 python3 test/ui4.py
+  run ui5 python3 test/ui5.py
+  run ui6 python3 test/ui6.py
+  run ui7 python3 test/ui7.py
+  run ui8 python3 test/ui8.py
+  run ui9 python3 test/ui9.py
+  run ui10 python3 test/ui10.py
+  run ui11 python3 test/ui11.py
+  run ui12 python3 test/ui12.py
+  run ui13 python3 test/ui13.py
+  run ui14 python3 test/ui14.py
+  run ui15 python3 test/ui15.py
+  run ui16 python3 test/ui16.py
+  run ui17 python3 test/ui17.py
+  run ui18 python3 test/ui18.py
+  run app_pwa python3 test/app_pwa.py
+  run app_clean python3 test/app_clean.py
+else
+  for s in ui ui2 ui3 ui4 ui5 ui6 ui7 ui8 ui9 ui10 ui11 ui12 ui13 ui14 ui15 ui16 ui17 ui18 app_pwa app_clean; do skipped $s "Playwright ou navigateur absent : sh install.sh"; done
+fi
+echo "-----"
+echo "$pass suite(s) OK, $fail echec(s), $skip ignoree(s)${failed:+ - echecs :$failed}"
+echo "Resultats : dist/index.html, dist/EdgeTX-Switcher-Config-App.zip ; copies d'ecran des essais : shots/"
+# on GitHub (CI set), a skipped suite counts as a failure: nothing may pass untested
+if [ -n "$CI" ] && [ "$skip" -gt 0 ]; then echo "CI: $skip suite(s) skipped = failure"; exit 1; fi
+[ "$fail" -eq 0 ]

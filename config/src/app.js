@@ -1,0 +1,3435 @@
+{
+const U = SWP;
+const PROJECT_SITE = 'https://edgetx-switcher.github.io/';
+const PROJECT_REPO = 'https://github.com/edgetx-switcher/edgetx-switcher.github.io';
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function h(tag, a, ...kids){
+  const e = document.createElement(tag);
+  if (a) for (const k in a){
+    const v = a[k]; if (v === undefined || v === null || v === false) continue;
+    if (k === 'on') for (const ev in v) e.addEventListener(ev, v[ev]);
+    else if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k === 'svg') e.insertAdjacentHTML('beforeend', v);
+    else if (k === 'style') e.style.cssText = v;
+    else if (k in e && k !== 'list' && typeof v !== 'string') e[k] = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat(9)) if (k !== null && k !== undefined && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return e;
+}
+/* ---------- language ---------- */
+let L = 'fr';
+try { let p = localStorage.getItem('etxm.lang'); try { p = JSON.parse(p); } catch (e) {} if (p !== 'fr' && p !== 'en') p = ''; L = p || ((navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en'); } catch (e) {}
+const t = (k, v) => { let s = UI_TEXT[L] && typeof UI_TEXT[L][k] === 'string' ? UI_TEXT[L][k] : typeof UI_TEXT.en[k] === 'string' ? UI_TEXT.en[k] : k; if (v) for (const x in v) s = s.split('{' + x + '}').join(String(v[x])); return s; };
+U.setLang(L);
+const icon = (n, v) => ICONS.svg(n, v);
+const SVG = {
+  log:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg>',
+  edit:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>',
+  open:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 6h6l2 2h10v11H3z"/></svg>',
+  xport:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>',
+  mport:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>',
+  save:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 3h11l3 3v15H5zM8 3v6h7V3M8 21v-7h8v7"/></svg>',
+  full:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>',
+  unfull:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>',
+  close:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>',
+  hist:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>',
+  undo:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+  redo:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg>',
+  plus:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>',
+  file:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 2h8l5 5v15H6zM14 2v5h5M9 13h7M9 17h7"/></svg>',
+  gear:ICONS.svg('PARAM','OFF'), ok:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5 9-10"/></svg>',
+  warn:ICONS.svg('WARNING','ON'), x:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>',
+  topbar:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 4h18v16H3z"/><path fill="currentColor" d="M3 4h18v5H3z"/></svg>',
+  table:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 5h18v14H3zM3 12h18M9 5v14M15 5v14"/></svg>',
+  footer:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 4h18v16H3z"/><path fill="currentColor" d="M5 14h4v4H5zM10 14h4v4h-4zM15 14h4v4h-4z"/></svg>',
+  trash:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg>',
+  copy:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M8 8h12v12H8zM4 16V4h12"/></svg>',
+  up:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg>',
+  down:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg>'
+};
+
+/* ---------- text measure (canvas) ---------- */
+const mctx = document.createElement('canvas').getContext('2d');
+const mcache = new Map();
+function measure(txt, px, bold){
+  const k = px + '|' + bold + '|' + txt; let w = mcache.get(k);
+  if (w === undefined){ mctx.font = U.FONT(px, bold); w = mctx.measureText(txt).width; if (mcache.size > 5000) mcache.clear(); mcache.set(k, w); }
+  return w;
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { mcache.clear(); refresh(); });
+
+/* ---------- storage: history (IndexedDB) + prefs/draft (localStorage) ---------- */
+const DAY = 864e5, KEEP_N = 100, KEEP_MS = 365 * DAY;
+const Store = {
+  db:null, ok:false, mem:[], seq:1,
+  async init(){
+    try {
+      this.db = await new Promise((res, rej) => {
+        const r = indexedDB.open('edgetx-switcher-config', 1);
+        r.onupgradeneeded = () => { const db = r.result;
+          if (!db.objectStoreNames.contains('versions')){ const s = db.createObjectStore('versions', {keyPath:'id', autoIncrement:true}); s.createIndex('file', 'file'); }
+          if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv'); };
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked'));
+        setTimeout(() => rej(new Error('timeout')), 4000);
+      });
+      this.ok = true;
+      await this.migrate();
+    } catch (e) { this.ok = false; }
+  },
+  /* history and settings saved under the former internal name of the tool: copied once, the old base is kept */
+  async migrate(){
+    try {
+      if (await this.kvReq('readonly', s => s.get('migrated'))) return;
+      const old = await new Promise((res) => {
+        let created = false;
+        const r = indexedDB.open('edgetx-menu-editor');
+        r.onupgradeneeded = () => { created = true; try { r.transaction.abort(); } catch (e) {} };
+        r.onsuccess = () => res(created ? null : r.result); r.onerror = () => res(null); r.onblocked = () => res(null);
+        setTimeout(() => res(null), 3000);
+      });
+      if (old){
+        const read = (name) => new Promise((res) => { try { if (!old.objectStoreNames.contains(name)){ res([]); return; } const tx = old.transaction(name, 'readonly'), st = tx.objectStore(name), out = [];
+          const c = st.openCursor(); c.onsuccess = () => { const x = c.result; if (x){ out.push([x.key, x.value]); x.continue(); } else res(out); }; c.onerror = () => res(out); } catch (e) { res([]); } });
+        const vs = await read('versions'), kv = await read('kv');
+        for (const [, v] of vs) await this.req('readwrite', s => s.put(v));
+        for (const [k, v] of kv) await this.kvReq('readwrite', s => s.put(v, k));
+        old.close();
+      }
+      await this.kvReq('readwrite', s => s.put(1, 'migrated'));
+    } catch (e) {}
+  },
+  req(mode, fn){ return new Promise((res, rej) => { try { const tx = this.db.transaction('versions', mode); const r = fn(tx.objectStore('versions')); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); } catch (e) { rej(e); } }); },
+  async all(){ if (!this.ok) return this.mem.slice(); return await this.req('readonly', s => s.getAll()) || []; },
+  async list(file){ const k = file.toLowerCase(); return (await this.all()).filter(v => v.file === k).sort((a, b) => b.ts - a.ts); },
+  async add(rec){ rec.file = rec.file.toLowerCase(); if (!this.ok){ rec.id = this.seq++; this.mem.push(rec); return rec.id; } return await this.req('readwrite', s => s.add(rec)); },
+  async del(id){ if (!this.ok){ this.mem = this.mem.filter(v => v.id !== id); return; } await this.req('readwrite', s => s.delete(id)); },
+  kvMem:{},
+  kvReq(mode, fn){ return new Promise((res, rej) => { try { const tx = this.db.transaction('kv', mode); const r = fn(tx.objectStore('kv')); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); } catch (e) { rej(e); } }); },
+  async kvGet(k){ if (!this.ok) return this.kvMem[k]; try { const v = await this.kvReq('readonly', s => s.get(k)); return v === undefined ? this.kvMem[k] : v; } catch (e) { return this.kvMem[k]; } },
+  async kvSet(k, v){ this.kvMem[k] = v; if (!this.ok) return; try { if (v === undefined || v === null) await this.kvReq('readwrite', s => s.delete(k)); else await this.kvReq('readwrite', s => s.put(v, k)); } catch (e) {} }
+};
+/* retention: at most 100 versions per file, but never delete a version younger than one year */
+async function purge(file){
+  const list = (await Store.list(file)).sort((a, b) => a.ts - b.ts);
+  let n = list.length; const cutoff = Date.now() - KEEP_MS;
+  for (const v of list){ if (n <= KEEP_N || v.ts >= cutoff) break; await Store.del(v.id); n--; }
+}
+async function purgeAll(){ try { const files = [...new Set((await Store.all()).map(v => v.file))]; for (const f of files) await purge(f); } catch (e) {} }
+async function addVersion(kind, text){
+  try {
+    const list = await Store.list(S.file);
+    if (list.length && list[0].text === text && kind !== 'restored') return false;
+    await Store.add({file:S.file, name:S.file, ts:Date.now(), kind, text, bytes:U.utf8len(text)});
+    await purge(S.file); return true;
+  } catch (e) { return false; }
+}
+const ls = {get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k){ try { localStorage.removeItem(k); } catch (e) {} }};
+
+/* ---------- tool settings (kept on this device; exportable) ---------- */
+const P = Object.assign({shape:'auto', sounds:true, volume:0.8, bgMode:'none', bgPath:'', structName:'', radio:ls.get('etxm.radio', 'TX15')}, ls.get('etxm.prefs', {}));
+const hadPrefs = ls.get('etxm.prefs', null) !== null;
+/* 0.9.2: the shape is chosen freely (no more "like the radio"); the space in the middle is a separate option, on by default */
+if (!['round', 'square', 'rect', 'vrect', 'arrow'].includes(P.shape)) P.shape = 'round';
+if (P.gapMid === undefined) P.gapMid = true;
+delete P.shapeAuto;
+const savePrefs = () => { P.ts = Date.now(); ls.set('etxm.prefs', P); };
+
+/* ---------- the user's SD card structure (copy used by EdgeTX Companion, or the card itself) ---------- */
+const Struct = {
+  kind:null, name:'', root:null, files:null, dirs:new Map(), pending:null, count:0,
+  ok(){ return !!(this.kind && (this.files || this.root)); },
+  canPick(){ return !!(window.showDirectoryPicker && window.self === window.top); },
+  async useHandle(h, save){ this.kind = 'handle'; this.root = h; this.name = h.name; this.files = null; this.dirs = new Map(); this.pending = null; P.structName = h.name; savePrefs(); if (save) await Store.kvSet('dir', h); },
+  useFiles(list){
+    const m = new Map(); let root = '';
+    for (const f of list){ const parts = (f.webkitRelativePath || f.name).split('/'); root = root || parts[0]; m.set('/' + parts.slice(1).join('/').toLowerCase(), f); }
+    this.kind = 'files'; this.files = m; this.root = null; this.name = root; this.count = m.size; this.pending = null; P.structName = root; savePrefs();
+  },
+  async restore(){ try { const h = await Store.kvGet('dir'); if (h && h.kind === 'directory'){ this.pending = h; this.name = h.name; const perm = h.queryPermission ? await h.queryPermission({mode:'readwrite'}) : 'denied'; if (perm === 'granted') await this.useHandle(h, false); } } catch (e) {} },
+  async reconnect(){ const h = this.pending; if (!h) return false; try { const perm = await h.requestPermission({mode:'readwrite'}); if (perm === 'granted'){ await this.useHandle(h, false); return true; } } catch (e) {} return false; },
+  async forget(){ this.kind = null; this.root = null; this.files = null; this.name = ''; this.pending = null; P.structName = ''; savePrefs(); await Store.kvSet('dir', null); },
+  async entries(dirHandle){
+    let m = this.dirs.get(dirHandle); if (m) return m;
+    m = new Map(); try { for await (const [n, hd] of dirHandle.entries()) m.set(n.toLowerCase(), hd); } catch (e) {}
+    this.dirs.set(dirHandle, m); return m;
+  },
+  async handleOf(path){            /* FAT is case-insensitive: so is this lookup */
+    if (this.kind !== 'handle') return null;
+    let d = this.root; const parts = path.split('/').filter(Boolean);
+    for (let i = 0; i < parts.length; i++){ const m = await this.entries(d); const hd = m.get(parts[i].toLowerCase()); if (!hd) return null; if (i === parts.length - 1) return hd; if (hd.kind !== 'directory') return null; d = hd; }
+    return d;
+  },
+  async file(path){
+    if (!this.ok()) return null;
+    if (this.files) return this.files.get('/' + path.split('/').filter(Boolean).join('/').toLowerCase()) || null;
+    const hd = await this.handleOf(path); if (!hd || hd.kind !== 'file') return null;
+    try { return await hd.getFile(); } catch (e) { return null; }
+  },
+  async list(dir, re){
+    const out = [];
+    if (this.files){ const pre = '/' + dir.split('/').filter(Boolean).join('/').toLowerCase() + '/'; for (const [k, f] of this.files) if (k.startsWith(pre) && re.test(k)) out.push({path:k, name:(f.webkitRelativePath || f.name).split('/').slice(1).join('/')}); return out; }
+    if (this.kind !== 'handle') return out;
+    const walk = async (hd, base, depth) => { const m = await this.entries(hd); for (const [n, h2] of m){ const pth = base + '/' + h2.name; if (h2.kind === 'directory' && depth < 3) await walk(h2, pth, depth + 1); else if (h2.kind === 'file' && re.test(n)) out.push({path:pth.toLowerCase(), name:pth.slice(1), hd:h2}); } };
+    const d = await this.handleOf(dir); if (d && d.kind === 'directory') await walk(d, '/' + dir.split('/').filter(Boolean).join('/'), 0);
+    return out;
+  }
+};
+
+/* ---------- announcements: the engine's queue (last press of a group wins, after the set delay) ---------- */
+function decodeWav(ab, ctx){
+  const v = new DataView(ab); if (v.byteLength < 44 || v.getUint32(0) !== 0x52494646 || v.getUint32(8) !== 0x57415645) return null;
+  let p = 12, fmt = null, data = null;
+  while (p + 8 <= v.byteLength){ const id = v.getUint32(p), sz = v.getUint32(p + 4, true); if (id === 0x666d7420) fmt = p + 8; else if (id === 0x64617461){ data = [p + 8, Math.min(sz, v.byteLength - p - 8)]; break; } p += 8 + sz + (sz & 1); }
+  if (!fmt || !data) return null;
+  let tag = v.getUint16(fmt, true); const ch = v.getUint16(fmt + 2, true), rate = v.getUint32(fmt + 4, true), bits = v.getUint16(fmt + 14, true);
+  if (tag === 0xFFFE) tag = v.getUint16(fmt + 24, true);
+  const bps = Math.max(1, bits >> 3), frames = Math.floor(data[1] / (bps * ch)); if (!frames || !ch) return null;
+  const alaw = x => { x ^= 0x55; let t = (x & 15) << 4; const seg = (x & 0x70) >> 4; t = seg === 0 ? t + 8 : seg === 1 ? t + 0x108 : (t + 0x108) << (seg - 1); return ((x & 0x80) ? t : -t) / 32768; };
+  const ulaw = x => { x = ~x & 0xFF; let t = ((x & 15) << 3) + 0x84; t <<= (x & 0x70) >> 4; return ((x & 0x80) ? 0x84 - t : t - 0x84) / 32768; };
+  const rd = (o) => {
+    if (tag === 6) return alaw(v.getUint8(o)); if (tag === 7) return ulaw(v.getUint8(o));
+    if (tag === 3) return bits === 64 ? v.getFloat64(o, true) : v.getFloat32(o, true);
+    if (bits === 8) return (v.getUint8(o) - 128) / 128; if (bits === 16) return v.getInt16(o, true) / 32768;
+    if (bits === 24){ let x = v.getUint8(o) | (v.getUint8(o + 1) << 8) | (v.getInt8(o + 2) << 16); return x / 8388608; }
+    if (bits === 32) return v.getInt32(o, true) / 2147483648; return 0;
+  };
+  if (![1, 3, 6, 7].includes(tag)) return null;
+  let buf; try { buf = ctx.createBuffer(ch, frames, rate); } catch (e) { return null; }
+  for (let c2 = 0; c2 < ch; c2++){ const out = buf.getChannelData(c2); for (let i = 0; i < frames; i++) out[i] = rd(data[0] + (i * ch + c2) * bps); }
+  return buf;
+}
+const Snd = {
+  ctx:null, queue:[], busy:false, cache:new Map(), told:new Set(), cur:null,
+  ready(){ const AC = window.AudioContext || window.webkitAudioContext; if (!this.ctx && AC) try { this.ctx = new AC(); } catch (e) {} if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return !!this.ctx; },
+  async buffer(path){
+    if (this.cache.has(path)) return this.cache.get(path);
+    const f = await Struct.file(path); let b = null;
+    if (f){ const ab = await f.arrayBuffer(); b = decodeWav(ab, this.ctx); if (!b) try { b = await this.ctx.decodeAudioData(ab.slice(0)); } catch (e) { b = null; } }
+    this.cache.set(path, b); return b;
+  },
+  play(item){ if (!P.sounds || !this.ready()) return; this.queue.push(item); this.pump(); },
+  stop(){ this.queue = []; try { if (this.cur) this.cur.stop(); } catch (e) {} },
+  async pump(){
+    if (this.busy) return; const it = this.queue.shift(); if (!it) return; this.busy = true;
+    const done = () => { this.busy = false; this.cur = null; this.pump(); };
+    try {
+      if (!Struct.ok()){ if (!this.told.has('nostruct')){ this.told.add('nostruct'); toast(t('sndNoStruct')); } return done(); }
+      const b = await this.buffer(it.path);
+      if (!b){
+        if (it.num !== undefined && 'speechSynthesis' in window){ const u = new SpeechSynthesisUtterance(String(it.num)); u.lang = it.lang || 'fr'; u.volume = P.volume; u.onend = done; u.onerror = done; if (!this.told.has(it.path)){ this.told.add(it.path); toast(t('sndNumSynth', {path:it.path})); } speechSynthesis.speak(u); return; }
+        if (!this.told.has(it.path)){ this.told.add(it.path); toast(t('sndMissing', {path:it.path})); }
+        return done();
+      }
+      const src = this.ctx.createBufferSource(), g = this.ctx.createGain(); g.gain.value = P.volume; src.buffer = b; src.connect(g); g.connect(this.ctx.destination);
+      src.onended = done; this.cur = src; src.start();
+    } catch (e) { done(); }
+  }
+};
+const pend = new Map(); let pendT = 0;
+function say(key, path, num, delay){
+  if (!path && num === undefined) return;
+  pend.set(key, {path, num, at:Date.now() + delay * 1000});
+  if (!pendT) pendT = setInterval(() => {
+    const now = Date.now();
+    for (const [k, e] of pend) if (now >= e.at){ pend.delete(k); if (!S.muted) Snd.play(e.path ? {path:e.path} : {path:numPath(e.num), num:e.num, lang:voiceLang()}); }
+    if (!pend.size){ clearInterval(pendT); pendT = 0; }
+  }, 30);
+}
+const delayOf = (k, d) => { const v = U.gval(S.cfg, k); return U.isNum(v) ? +v : d; };
+const voiceDir = () => { const m = /^\/SOUNDS\/([^/]+)\//i.exec(U.soundDir(S.cfg)); return m ? m[1] : (U.LANG_DIR[U.lang(S.cfg)] || 'en'); };
+const voiceLang = () => ({jp:'ja', cn:'zh', cz:'cs', se:'sv'}[voiceDir()] || voiceDir());
+const numPath = (n) => '/SOUNDS/' + voiceDir() + '/SYSTEM/' + String(n).padStart(4, '0') + '.wav';
+const sndPath = (name) => name ? U.soundDir(S.cfg) + name + '.wav' : null;
+const spOf = (b) => (b.opts || []).some(o => o.k === 'MUTE' && o.v === undefined) ? null : sndPath(b.ann);
+const spOffOf = (b) => { const o = (b.opts || []).find(x => x.k === 'SOUND_OFF'); return o && o.v ? sndPath(o.v) : null; };
+/* ---------- announcement files: what the radio reads, conversion, names ---------- */
+/* WAV header: format, channels, rate, bits, length; null when the file is not a WAV */
+function wavInfo(ab){
+  const v = new DataView(ab); if (v.byteLength < 12 || v.getUint32(0) !== 0x52494646 || v.getUint32(8) !== 0x57415645) return null;
+  let p = 12, fmt = null, data = 0;
+  while (p + 8 <= v.byteLength){ const id = v.getUint32(p), sz = v.getUint32(p + 4, true); if (id === 0x666d7420) fmt = p + 8; else if (id === 0x64617461){ data = Math.min(sz, v.byteLength - p - 8); break; } p += 8 + sz + (sz & 1); }
+  if (!fmt || fmt + 16 > v.byteLength) return null;
+  let tag = v.getUint16(fmt, true); const ch = v.getUint16(fmt + 2, true), rate = v.getUint32(fmt + 4, true), bits = v.getUint16(fmt + 14, true);
+  if (tag === 0xFFFE && fmt + 26 <= v.byteLength) tag = v.getUint16(fmt + 24, true);
+  return {tag, ch, rate, bits, secs:rate ? data / (Math.max(1, bits >> 3) * Math.max(1, ch) * rate) : 0};
+}
+/* what EdgeTX plays: mono, PCM 16 bits at 8, 16 or 32 kHz, or A-law / µ-law at 8 kHz */
+const SND_RATES = [8000, 16000, 32000];
+const wavOk = w => !!w && w.ch === 1 && ((w.tag === 1 && w.bits === 16 && SND_RATES.includes(w.rate)) || ((w.tag === 6 || w.tag === 7) && w.rate === 8000));
+function wavDesc(w){
+  if (!w) return t('sndNotWav');
+  const f = w.tag === 1 ? 'PCM ' + w.bits + ' bits' : w.tag === 3 ? t('sndFloat') : w.tag === 6 ? 'A-law' : w.tag === 7 ? 'µ-law' : t('sndCodec', {n:w.tag});
+  return 'WAV ' + (w.ch === 1 ? 'mono' : w.ch === 2 ? t('sndStereo') : w.ch + ' ' + t('sndCh')) + ', ' + f + ', ' + (w.rate / 1000).toLocaleString(L === 'fr' ? 'fr-FR' : 'en') + ' kHz' + (w.secs ? ', ' + w.secs.toFixed(1).replace('.', L === 'fr' ? ',' : '.') + ' s' : '');
+}
+function encodeWav(samples, rate){
+  const n = samples.length, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(samples[i]));
+  const k = peak > 1 ? 1 / peak : 1;                       /* never clipped */
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-32768, Math.min(32767, Math.round(samples[i] * k * 32767))), true);
+  return b;
+}
+/* any audio the browser can read -> WAV mono 16 bits 32 kHz (the radio's own rate) */
+async function toRadioWav(ab){
+  const AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!AC || !OAC) throw new Error('Web Audio');
+  const ctx = new AC(); let buf;
+  try { buf = await ctx.decodeAudioData(ab.slice(0)); } finally { try { ctx.close(); } catch (e) {} }
+  const rate = 32000, off = new OAC(1, Math.max(1, Math.ceil(buf.duration * rate)), rate), src = off.createBufferSource();
+  src.buffer = buf; src.connect(off.destination); src.start();
+  return encodeWav((await off.startRendering()).getChannelData(0), rate);
+}
+function playBytes(ab){ if (!Snd.ready()) return; const b = decodeWav(ab.slice(0), Snd.ctx); if (!b) return; Snd.stop(); const src = Snd.ctx.createBufferSource(), g = Snd.ctx.createGain(); g.gain.value = P.volume; src.buffer = b; src.connect(g); g.connect(Snd.ctx.destination); src.start(); Snd.cur = src; }
+const sndMaxName = () => Math.max(1, 42 - U.soundDir(S.cfg).length - 4);
+const sndClean = (n) => String(n || '').replace(/\.[^.]*$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_\-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, sndMaxName()) || 'son';
+/* all the sound files the configuration uses */
+function soundsUsed(){
+  const c = S.cfg, out = new Set(), add = (n) => { if (n && n !== '-') out.add(sndPath(n)); };
+  for (const sec of [...c.pages, c.footer].filter(Boolean)){
+    for (const b of Object.values(sec.btn || {})) if (b && b.kind === 'def'){ const p = spOf(b); if (p) out.add(p); const q = spOffOf(b); if (q) out.add(q); }
+    if (sec.kv && sec.kv.SOUND) add(String(sec.kv.SOUND.v).trim());
+  }
+  if (c.status && c.status.cells) for (const cell of Object.values(c.status.cells)) for (const v of cell.vals || []) add(v.ann);
+  return [...out].filter(Boolean);
+}
+/* choose a sound for a button: check, convert if needed, name, copy into the announcement folder of the structure */
+async function pickSound(setName, current, fromStruct){
+  if (!Struct.ok()){ toast(t('sndPickNoStruct')); return; }
+  let file = fromStruct;
+  if (!file){ file = await new Promise(res => { const inp = h('input', {type:'file', accept:'audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac', hidden:true, on:{change:() => res(inp.files[0] || null)}}); document.body.append(inp); inp.click(); setTimeout(() => inp.remove(), 60000); }); }
+  if (!file) return;
+  let ab = await file.arrayBuffer(); const w = wavInfo(ab), conv = !wavOk(w);
+  if (conv){
+    try { ab = await toRadioWav(ab); }
+    catch (e){ await dialog(t('sndTitle'), h('p', {text:t('sndUnread', {file:file.name})})); return; }
+  }
+  const dir = U.soundDir(S.cfg), inp = h('input', {class:'in mono', value:fromStruct ? current : sndClean(file.name), maxlength:sndMaxName(), 'aria-label':t('sndName')});
+  const pathL = h('div', {class:'help'}), exist = h('p', {class:'hint warn', hidden:true}), canWrite = Struct.kind === 'handle';
+  const upd = async () => {
+    const v = inp.value.trim(), p = dir + v + '.wav', bad = !v || !U.soundNameOk(v) || /[^A-Za-z0-9_\-.]/.test(v);
+    pathL.textContent = t('sndPath', {path:p, n:p.length}) + (bad ? ' ' + t('sndNameBad') : '');
+    pathL.classList.toggle('err', bad || p.length > 42);
+    const f = !bad && await Struct.file(p); exist.hidden = !f || !!fromStruct; exist.replaceChildren(f ? t('sndExists', {file:v + '.wav'}) : '');
+  };
+  inp.addEventListener('input', upd); await upd();
+  const body = [h('p', {text:t('sndChosen', {file:file.name, fmt:wavDesc(w)})}),
+    conv ? h('p', {class:'hint warn', text:t('sndConv')}) : h('p', {class:'hint', text:t('sndFmtOk')}),
+    h('div', {class:'row'}, h('button', {class:'btn small', svg:ICONS.svg('PLAY', 'ON'), on:{click:(e) => { e.preventDefault(); playBytes(ab); }}}, ' ' + t('sndListen'))),
+    h('div', {class:'f'}, h('label', {text:t('sndName')}), inp, pathL), exist,
+    canWrite ? null : h('p', {class:'hint warn', text:t('sndReadOnly')})];
+  const r = await dialog(fromStruct ? t('sndConvTitle') : t('sndTitle'), body, [{l:t('cancel'), v:null}, {l:canWrite ? t('sndCopy', {dir}) : t('sndDownload'), v:() => inp.value.trim(), pri:true}]);
+  if (!r) return;
+  const p = dir + r + '.wav';
+  if (!U.soundNameOk(r) || /[^A-Za-z0-9_\-.]/.test(r) || p.length > 42){ toast(t('sndNameBad')); return pickSound(setName, current, fromStruct); }
+  const bytes = new Uint8Array(ab);
+  if (!canWrite){ const a = h('a', {href:URL.createObjectURL(new Blob([bytes], {type:'audio/wav'})), download:r + '.wav'}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast(t('sndDl', {file:r + '.wav', dir})); setName(r); return; }
+  const old = await Struct.file(p);
+  if (old && !fromStruct && !(await dialog(t('sndTitle'), h('p', {text:t('sndReplaceQ', {path:p})}), [{l:t('cancel'), v:false}, {l:t('sndReplace'), v:true, pri:true}]))) return;
+  Busy.open(t('bzWrite', {name:Struct.name}), 'write'); Busy.total(1); Busy.step(p);
+  try { if (!(await grant(Struct.root))) throw new Error(t('exPerm', {name:Struct.name})); await Fsx.write(Struct.root, p, bytes); }
+  catch (e){ await Busy.fail([t('exFail', {e:e.message || e})]); return; }
+  Struct.dirs = new Map(); Snd.cache.delete(p); Snd.told.delete(p);
+  setName(r); await Busy.done([t('sndDone', {path:p})]);
+}
+/* the state of a sound file, in a few words, under the field */
+async function sndStatus(el, name){
+  if (!name || !Struct.ok()){ el.textContent = ''; return; }
+  const p = sndPath(name), f = await Struct.file(p);
+  if (!f){ el.className = 'help warn'; el.textContent = t('sndMissingHere', {dir:Struct.name}); return; }
+  const w = wavInfo(await f.arrayBuffer());
+  el.className = 'help ' + (wavOk(w) ? 'ok' : 'warn');
+  el.replaceChildren(wavOk(w) ? '✓ ' + wavDesc(w) : '⚠ ' + t('sndBadFmt', {fmt:wavDesc(w)}), wavOk(w) || Struct.kind !== 'handle' ? '' : h('button', {class:'reset', text:t('sndFix'), on:{click:() => pickSound(() => { refresh('all'); }, name, f)}}));
+}
+async function preview(path){ Snd.stop(); if (!Struct.ok()){ toast(t('sndNoStruct')); return; } Snd.told.delete(path); Snd.play({path}); }
+
+/* ---------- state ---------- */
+const S = {cfg:null, file:'', handle:null, dirty:false, view:'page', page:0, sel:null, radio:P.radio, muted:false, mode:'test', footerShow:false, armed:false,
+  sim:null, undo:[], redo:[], lastKey:'', lastT:0, issues:[], bg:null, compare:false, encNote:''};
+const radioDef = () => U.RADIOS.find(r => r.id === S.radio) || U.RADIOS[0];
+const scr = () => radioDef().scr;
+const env = () => ({measure, screen:scr(), gvMax:radioDef().gv});
+const modelName = () => S.file.replace(/\.txt$/i, '');
+
+/* ---------- section helpers ---------- */
+function curSec(){ const c = S.cfg; if (!c) return null; if (S.view === 'footer') return c.footer; return c.pages[S.page] || null; }
+const isFooterView = () => S.view === 'footer';
+function secByRef(ref){ const c = S.cfg; return ref.kind === 'footer' ? c.footer : c.pages[ref.i]; }
+function curRef(){ return S.view === 'footer' ? {kind:'footer'} : {kind:'page', i:S.page}; }
+const opt = (b, k) => (b.opts || []).find(o => o.k === k);
+function setOpt(b, k, v){ b.opts = b.opts || []; const i = b.opts.findIndex(o => o.k === k); if (v === null || v === undefined || v === false || v === ''){ if (i >= 0) b.opts.splice(i, 1); return; } const o = v === true ? {k} : {k, v}; if (i >= 0) b.opts[i] = o; else b.opts.push(o); }
+function kvSet(sec, key, v){ if (v === null || v === undefined || String(v).trim() === ''){ delete sec.kv[key]; return; } if (sec.kv[key]) sec.kv[key].v = String(v); else sec.kv[key] = {v:String(v), pre:[], cm:''}; }
+const kvGet = (sec, key) => sec && sec.kv[key] ? String(sec.kv[key].v).trim() : '';
+
+/* role changes keep outputs valid (GV one value in RADIO, two values elsewhere) */
+function adaptRoles(sec, isF, before){
+  const msgs = [];
+  for (let n = 1; n <= 6; n++){
+    const b = sec.btn[n]; if (!b || b.kind !== 'def') continue;
+    const r0 = before[n], r1 = U.btnRole(sec, n, isF); if (r0 === r1) continue;
+    b.outs = b.outs.map(o => { const m = /^GV(\d+)=(-?\d+)(?:\/(-?\d+))?$/.exec(o); if (!m) return o; if (r1 === 'RADIO') return 'GV' + m[1] + '=' + m[2]; return m[3] !== undefined ? o : 'GV' + m[1] + '=' + m[2] + '/0'; });
+    if ((r1 === 'RADIO' || r1 === 'EXCLUSIVE') && opt(b, 'TEXT_OFF')){ setOpt(b, 'TEXT_OFF', null); msgs.push(t('textOffRemoved', {n})); }
+    if (r1 === 'MOMENTARY' && (opt(b, 'DEFAULT') || opt(b, 'BLINK'))){ setOpt(b, 'DEFAULT', null); setOpt(b, 'BLINK', null); msgs.push(t('optRemoved')); }
+  }
+  if (msgs.length) toast(msgs.join(' '), true);
+}
+const roles = (sec, isF) => { const r = {}; for (let n = 1; n <= 6; n++) r[n] = U.btnRole(sec, n, isF); return r; };
+/* stretch / shrink a bubble from [s0,e0] to [s,e] */
+function regroup(sec, s0, e0, s, e){
+  const before = roles(sec, false);
+  const old = sec.groups.find(g => !g.bad && Math.min(...g.sws) === s0 && Math.max(...g.sws) === e0);
+  const type = old && old.sws.length > 1 ? old.type : 'RADIO';
+  sec.groups = sec.groups.filter(g => g !== old);
+  for (const g of sec.groups){
+    if (g.bad) continue;
+    const had = g.sws.length;
+    g.sws = g.sws.filter(n => n < s || n > e);
+    if (had > 1 && g.sws.length === 1) g.sws = [];
+  }
+  sec.groups = sec.groups.filter(g => g.bad || g.sws.length);
+  if (e > s){
+    if (old){ old.sws = range(s, e); old.type = type; sec.groups.push(old); } else sec.groups.push({sws:range(s, e), type, pre:[], cm:''});
+    for (const n of range(s, e)){ const b = sec.btn[n]; if (!b || b.kind !== 'def') sec.btn[n] = U.newBtn(n); }
+  } else if (old && old.sws.length === 1) sec.groups.push(old);
+  sec.groups.sort((a, b) => (a.sws[0] || 0) - (b.sws[0] || 0));
+  adaptRoles(sec, false, before);
+}
+function removeFromGroup(sec, n, isF){
+  const gi = U.groupOf(sec, n); if (gi < 0) return;
+  const g = sec.groups[gi];
+  if (isF || g.sws.length < 2){ sec.groups.splice(gi, 1); return; }
+  const a = Math.min(...g.sws), b = Math.max(...g.sws), type = g.type;
+  if (n === a) regroup(sec, a, b, a + 1, b);
+  else if (n === b) regroup(sec, a, b, a, b - 1);
+  else { regroup(sec, a, b, a, n - 1); if (b > n + 1){ regroup(sec, n + 1, n + 1, n + 1, b); const ng = sec.groups.find(x => Math.min(...x.sws) === n + 1); if (ng) ng.type = type; } }
+}
+/* does a change keep every page on the screen ? (the radio's own layout decides) */
+function layoutOk(mutate, scope){
+  const cp = JSON.parse(JSON.stringify(S.cfg)); mutate(cp);
+  const r = RADIO.load(U.serialize(cp), radioDef(), scr());
+  if (!(r.err && r.err.layout)) return true;
+  const cur = radioOf(scr());
+  if (cur.err && cur.err.layout && cur.err.msg === r.err.msg) return true;   /* already the case: do not block typing */
+  return false;
+}
+const range = (a, b) => { const r = []; for (let i = a; i <= b; i++) r.push(i); return r; };
+/* bubbles of a section: contiguous ranges */
+function bubbles(sec, n, isF){
+  const out = []; let i = 1;
+  while (i <= n){
+    const gi = U.groupOf(sec, i); const g = gi >= 0 ? sec.groups[gi] : null;
+    if (g && !g.bad && g.sws.length > 1 && !isF){ const a = Math.min(...g.sws), b = Math.max(...g.sws); if (a === i && b <= n){ out.push({s:a, e:b, gi, type:g.type}); i = b + 1; continue; } }
+    out.push({s:i, e:i, gi, type:g ? g.type : ''}); i++;
+  }
+  return out;
+}
+
+/* ---------- change / undo ---------- */
+function snapshot(){ return JSON.stringify(S.cfg); }
+function change(fn, o){
+  o = o || {};
+  const now = Date.now();
+  if (!(o.key && o.key === S.lastKey && (o.merge || now - S.lastT < 1500))){ S.undo.push(snapshot()); if (S.undo.length > 200) S.undo.shift(); S.redo = []; }
+  S.lastKey = o.key || ''; S.lastT = now;
+  fn(S.cfg);
+  S.dirty = true;
+  if (o.resetSim) simReset();
+  refresh(o.keepInsp ? 'keep' : 'all');
+  saveDraftSoon();
+}
+function undo(){ if (!S.undo.length) return; S.redo.push(snapshot()); S.cfg = JSON.parse(S.undo.pop()); S.lastKey = ''; S.dirty = true; fixView(); simEnsure(); refresh('all'); saveDraftSoon(); }
+function redo(){ if (!S.redo.length) return; S.undo.push(snapshot()); S.cfg = JSON.parse(S.redo.pop()); S.lastKey = ''; S.dirty = true; fixView(); simEnsure(); refresh('all'); saveDraftSoon(); }
+function fixView(){
+  const c = S.cfg;
+  if (S.page >= c.pages.length) S.page = Math.max(0, c.pages.length - 1);
+  if (S.view === 'footer' && !c.footer && S.sel) S.sel = null;
+}
+let draftT = 0;
+function saveDraftSoon(){ clearTimeout(draftT); draftT = setTimeout(() => { if (S.cfg && S.dirty) ls.set('etxm.draft', {file:S.file, text:U.serialize(S.cfg), ts:Date.now()}); }, 600); }
+
+/* ---------- simulation ---------- */
+function defAct(sec, isF){
+  const act = {};
+  if (!sec) return act;
+  const inMulti = {};
+  if (!isF) for (const g of sec.groups){ if (g.bad || g.sws.length < 2) continue;
+    g.sws.forEach(n => inMulti[n] = 1);
+    const d = g.sws.find(n => sec.btn[n] && sec.btn[n].kind === 'def' && opt(sec.btn[n], 'DEFAULT'));
+    if (g.type === 'EXCLUSIVE'){ if (d) act[d] = 1; } else act[d || Math.min(...g.sws)] = 1; }
+  for (let n = 1; n <= 6; n++){ const b = sec.btn[n]; if (!inMulti[n] && b && b.kind === 'def' && opt(b, 'DEFAULT') && !opt(b, 'LOCK')) act[n] = 1; }
+  return act;
+}
+function simReset(){
+  const c = S.cfg; S.sim = {secs:{}, st:{}, now:Date.now()};
+  c.pages.forEach((p, i) => S.sim.secs['p' + i] = {act:defAct(p, false)});
+  if (c.footer) S.sim.secs.footer = {act:defAct(c.footer, true), until:{}};
+  /* linked buttons: active at start if one of them is (DEFAULT) */
+  const all = c.pages.map((p, i) => ({sec:p, key:'p' + i, isF:false})); if (c.footer) all.push({sec:c.footer, key:'footer', isF:true});
+  for (const x of all) for (let k = 1; k <= 6; k++){ const b = x.sec.btn[k];
+    if (b && b.kind === 'def' && S.sim.secs[x.key].act[k] && U.btnRole(x.sec, k, x.isF) === 'SINGLE') linkFollow(b, 'SINGLE', S.sim.secs[x.key], k); }
+  if (c.status) for (const [k, cell] of Object.entries(c.status.cells)) if (cell.vals[0] && U.isNum(cell.vals[0].v)) S.sim.st[k] = +cell.vals[0].v;
+  const a = armSpec(), ks = armCells(a);
+  if (ks.length && S.sim.st[ks[0]] !== undefined) S.armed = armedAt(a, S.sim.st[ks[0]]);
+}
+function simEnsure(){
+  if (!S.sim) return simReset();
+  const c = S.cfg;
+  const norm = (sec, st) => { if (!sec || !st) return; for (const g of sec.groups){ if (g.bad || g.sws.length < 2 || g.type !== 'RADIO') continue; const on = g.sws.filter(n => st.act[n]); if (on.length === 1) continue; for (const n of g.sws) st.act[n] = 0; const d = g.sws.find(n => sec.btn[n] && sec.btn[n].kind === 'def' && opt(sec.btn[n], 'DEFAULT')); st.act[on[0] || d || Math.min(...g.sws)] = 1; } };
+  c.pages.forEach((p, i) => norm(p, S.sim.secs['p' + i]));
+  c.pages.forEach((p, i) => { if (!S.sim.secs['p' + i]) S.sim.secs['p' + i] = {act:defAct(p, false)}; });
+  if (c.footer && !S.sim.secs.footer) S.sim.secs.footer = {act:defAct(c.footer, true), until:{}};
+}
+function lockBtn(){
+  const c = S.cfg, list = [];
+  const scan = (sec, key) => { if (!sec) return; for (let n = 1; n <= 6; n++){ const b = sec.btn[n]; if (b && b.kind === 'def' && opt(b, 'LOCK')) list.push({sec, key, n}); } };
+  scan(c.footer, 'footer'); c.pages.forEach((p, i) => scan(p, 'p' + i));
+  return list[0] || null;
+}
+function isLocked(){
+  if (!S.armed) return false;
+  const lb = lockBtn(); if (!lb || !U.gval(S.cfg, 'LOCK_ARMED')) return false;
+  const st = S.sim.secs[lb.key]; return !(st && st.act && st.act[lb.n]);
+}
+/* arming channel (LOCK_ARMED = CHn > thr | CHn < thr): the "Armed" switch and the status cells of that
+   channel always agree, as on the radio where the lock follows the channel value */
+function armSpec(){
+  const m = /^CH\s*(\d+)\s*([<>])\s*(-?\d+(?:\.\d+)?)$/i.exec(U.gval(S.cfg, 'LOCK_ARMED') || '');
+  return m ? {ch:+m[1], gt:m[2] === '>', thr:+m[3]} : null;
+}
+const armedAt = (a, x) => a.gt ? x > a.thr : x < a.thr;
+function armCells(a){
+  const st = S.cfg.status; if (!a || !st) return [];
+  return Object.keys(st.cells).map(Number).filter(k => { const c = st.cells[k]; return c.ch === a.ch && c.vals.length; });
+}
+/* channel value for "armed" (full travel in the armed direction) or "disarmed" */
+function armValue(cell, a, on){
+  const vals = cell.vals.map(q => +q.v).filter(v => isFinite(v) && armedAt(a, v) === on);
+  if (vals.length){
+    if (on) return a.gt ? Math.max(...vals) : Math.min(...vals);
+    const v0 = +cell.vals[0].v; if (vals.includes(v0)) return v0;
+    return a.gt ? Math.min(...vals) : Math.max(...vals);
+  }
+  if (on) return a.gt ? (a.thr < 100 ? 100 : 150) : (a.thr > -100 ? -100 : -150);
+  return a.gt ? (a.thr >= -100 ? -100 : -150) : (a.thr <= 100 ? 100 : 150);
+}
+/* "Armed" switch -> channel: the status cells of the arming channel move, with their announcement */
+function setArmed(on){
+  S.armed = on; simEnsure();
+  const a = armSpec(), c = S.cfg;
+  for (const k of armCells(a)){
+    const cell = c.status.cells[k], old = S.sim.st[k] !== undefined ? S.sim.st[k] : +cell.vals[0].v;
+    if (armedAt(a, old) === on) continue;
+    const x = armValue(cell, a, on); S.sim.st[k] = x;
+    const sv = U.nearestVal(cell, x);
+    if (sv && sv !== U.nearestVal(cell, old)){ const p = sv.ann && sv.ann !== '-' ? sndPath(sv.ann) : null; if (p) say('st' + k, p, undefined, 0.25); }
+  }
+  refresh('stage');
+}
+/* channel -> "Armed" switch, when a status cell of the arming channel is moved */
+function armFromChannel(k, x){
+  const a = armSpec(); if (!a || !armCells(a).includes(k)) return;
+  const on = armedAt(a, x); if (on === S.armed) return;
+  S.armed = on; const tg = $('#armTog'); if (tg) tg.checked = on;
+}
+
+/* 6-position selector: the physical position (in the simulation) and its marker */
+function isSix(){ const v = S.cfg ? U.up(U.gval(S.cfg, 'SIXPOS') || '') : ''; return !!v && v !== 'OFF' && v !== 'NONE'; }
+function sixApply(){ simEnsure(); if (!S.sim.six){ toast(t('sixNoPos')); return; } press(S.sim.six, false, 'apply'); }
+function press(n, isF, via){
+  const c = S.cfg; simEnsure();
+  if (isLocked()){ toast(t('lockedToast')); return; }
+  /* with the 6-position selector, a button is pressed by moving to a new position: the current one does nothing */
+  if (isSix() && !isF && via !== 'touch' && via !== 'apply'){
+    if (S.sim.six === n){ toast(t('sixSame', {n})); return; }
+    S.sim.six = n;
+  }
+  const sec0 = isF ? c.footer : c.pages[S.page];
+  if (!sec0) return;
+  const e = U.effBtn(c, sec0, n, isF); if (!e) return;
+  const sec = e.sec, key = isF ? 'footer' : 'p' + S.page;
+  const st = S.sim.secs[key] || (S.sim.secs[key] = {act:{}, until:{}});
+  const role = U.btnRole(sec, n, isF);
+  const gi = U.groupOf(sec, n), g = gi >= 0 ? sec.groups[gi] : null;
+  const dl = delayOf('ANNOUNCE_DELAY', 0.6), sp = spOf(e.b), spOff = spOffOf(e.b);
+  const bKey = key + ':b' + n, gKey = key + ':g' + gi;
+  /* information window (POPUP=): shown over everything for POPUP_TIME seconds, as on the radio */
+  const pop = opt(e.b, 'POPUP');
+  if (pop && pop.v){ const pt = U.isNum(U.gval(c, 'POPUP_TIME')) ? +U.gval(c, 'POPUP_TIME') : 3; S.sim.pop = {txt:pop.v, until:Date.now() + pt * 1000}; animate(true); }
+  if (role === 'RADIO'){ for (const x of g.sws) st.act[x] = 0; st.act[n] = 1; say(gKey, sp, undefined, dl); }
+  else if (role === 'EXCLUSIVE'){ const was = st.act[n]; for (const x of g.sws) st.act[x] = 0; st.act[n] = was ? 0 : 1; say(gKey, was ? spOff : sp, undefined, dl); }
+  else if (role === 'MOMENTARY'){
+    const mt = U.isNum(kvGet(c.footer, 'MOMENTARY_TIME')) ? +kvGet(c.footer, 'MOMENTARY_TIME') : 0.3;
+    st.until = st.until || {}; const wasOn = st.until[n] > Date.now(); st.until[n] = Date.now() + mt * 1000;
+    if (e.b.outs.includes('PAGE_NEXT')) turnPage(1); if (e.b.outs.includes('PAGE_PREV')) turnPage(-1);
+    say(bKey, sp, undefined, dl);
+    if (spOff){ clearTimeout(st['t' + n]); st['t' + n] = setTimeout(() => { if (!(st.until[n] > Date.now())) say(bKey, spOff, undefined, dl); }, mt * 1000 + 20); }
+    void wasOn; animate(true);
+  } else { st.act[n] = st.act[n] ? 0 : 1; say(bKey, st.act[n] ? sp : spOff, undefined, dl); }
+  if (role === 'SINGLE' || role === 'MOMENTARY') linkFollow(e.b, role, st, n);
+  refresh('stage');
+}
+/* linked buttons (same outputs, outside any group, on any page or in the Footer menu): one shared state */
+const lsigOf = (b) => (b.outs || []).filter(o => /^(L\d{1,2}|GV\d{1,2}=)/.test(o)).map(o => o.replace(/^L0*(\d+)$/, 'L$1').replace(/^GV0*(\d+)=/, 'GV$1=')).sort().join(';');
+function linkFollow(b, role, st, n){
+  const sig = lsigOf(b); if (!sig) return;
+  const c = S.cfg, secs = c.pages.map((p, i) => ({sec:p, key:'p' + i, isF:false}));
+  if (c.footer) secs.push({sec:c.footer, key:'footer', isF:true});
+  for (const x of secs) for (let k = 1; k <= 6; k++){
+    const o = x.sec.btn[k]; if (!o || o === b || o.kind !== 'def' || U.btnRole(x.sec, k, x.isF) !== role || lsigOf(o) !== sig) continue;
+    const s2 = S.sim.secs[x.key] || (S.sim.secs[x.key] = {act:{}, until:{}});
+    if (role === 'MOMENTARY'){ s2.until = s2.until || {}; s2.until[k] = st.until[n]; }
+    else s2.act[k] = st.act[n];
+  }
+}
+/* SIMULATION arrows and keys = the PAGE_PREV / PAGE_NEXT switches. Locked, the trims among them are ignored by
+   the radio: if only trims turn the pages (AUTO, T1-…, Ail-…), the arrows do nothing either. */
+const TRIM_RE = /^(AUTO|T[1-8][-+]|(RUD|ELE|THR|AIL)[-+])$/i;
+function navTrimsOnly(d){
+  const v = U.gval(S.cfg, d > 0 ? 'PAGE_NEXT' : 'PAGE_PREV');
+  const list = v == null || !String(v).trim() ? ['AUTO'] : String(v).split(/[,\s]+/).filter(Boolean);
+  return list.every(x => TRIM_RE.test(x));
+}
+function navPage(d){
+  if (S.mode === 'test' && isLocked() && !U.gval(S.cfg, 'PAGE_COUNTER_GV') && navTrimsOnly(d)){ toast(t('lockedTrims')); return; }
+  turnPage(d);
+}
+function turnPage(d){
+  const n = S.cfg.pages.length; if (!n) return; S.page = (S.page + d + n) % n;
+  if (S.mode === 'test' && n > 1){
+    const pg = S.cfg.pages[S.page], snd = kvGet(pg, 'SOUND');
+    if (snd) say('pages', sndPath(snd), undefined, delayOf('ANNOUNCE_PAGE_DELAY', 0.3));
+    else if (U.up(U.gval(S.cfg, 'ANNOUNCE_PAGE')) !== 'NO') say('pages', null, S.page + 1, delayOf('ANNOUNCE_PAGE_DELAY', 0.3));
+  }
+  if (S.view !== 'footer' && S.view !== 'page') S.view = 'page'; if (S.view === 'page') S.sel = null; refresh(S.view === 'page' ? 'all' : 'stage');
+}
+
+function setMode(m){ if (!S.cfg || S.mode === m) return; S.mode = m; if (m === 'test') S.sel = null; refresh('all'); }
+/* PageUp / PageDown: next page in both modes (in SIMULATION it turns the page like the radio) */
+function stepPage(d){
+  const n = S.cfg.pages.length; if (!n) return;
+  if (S.mode === 'test'){ navPage(d); return; }
+  S.view = 'page'; S.footerShow = false; S.page = (S.page + d + n) % n; S.sel = null; refresh('all');
+}
+
+/* ---------- comfort: large text ---------- */
+function applyComfort(){ document.documentElement.toggleAttribute('data-big', !!P.big); if (S.cfg) setTimeout(() => refresh('all'), 30); }
+
+/* ---------- keyboard shortcuts ---------- */
+function showKeys(){
+  const rows = [['Ctrl+S', t('kExport')], ['Ctrl+Shift+S', t('kExportAs')], ['Ctrl+I', t('kImport')], ['Ctrl+O', t('kOpen')], ['Ctrl+Z / Ctrl+Y', t('kUndo')], ['Ctrl+,', t('kTool')],
+    ['E / S', t('kMode')], ['PageUp / PageDown', t('kPage')], ['1 … 6', t('kKeys')], ['← →', t('kArrows')], ['F', t('kFooter')], ['V', t('kCheck')], ['H', t('kHist')], ['Esc', t('kEsc')], ['?', t('kHelp')]];
+  dialog(t('keysTitle'), [h('table', {class:'keys'}, rows.map(r => h('tr', null, h('td', null, ...r[0].split(' / ').flatMap((k, i) => [i ? ' / ' : null, h('span', {class:'kbd', text:k})]).filter(Boolean)), h('td', {text:r[1]})))),
+    h('p', {class:'hint', text:t('keysMac')})], [{l:t('close'), v:null, pri:true}], {nolog:true});
+}
+
+/* ---------- guided tour: three steps, the first time the editor is shown ---------- */
+const Tour = {on:false, i:0, steps:[], el:null};
+function startTour(force){
+  if (Tour.on || !S.cfg) return;
+  if (!force && ls.get('etxm.tourDone', false)) return;
+  Tour.steps = [{sel:'#navlist', box:['#menus', '#navlist'], title:t('tour1t'), text:t('tour1')}, {sel:'#stageMain', title:t('tour2t'), text:t('tour2')}, {sel:'#bCheck', box:['#bCheck', '#bOpen', '#bSave', '#bHist'], title:t('tour3t'), text:t('tour3')}];
+  Tour.on = true; Tour.i = 0;
+  const spot = h('div', {class:'tspot'}), bub = h('div', {class:'tbub', role:'dialog', 'aria-modal':'true'});
+  Tour.el = h('div', {class:'tour'}, spot, bub); document.body.append(Tour.el);
+  const end = () => { Tour.on = false; ls.set('etxm.tourDone', true); document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', place); Tour.el.remove(); Tour.el = null; };
+  const onKey = (e) => { if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); end(); } else if (e.key === 'Enter' || e.key === 'ArrowRight'){ e.preventDefault(); e.stopPropagation(); next(); } else if (e.key === 'ArrowLeft'){ e.preventDefault(); e.stopPropagation(); if (Tour.i){ Tour.i--; show(); } } };
+  const next = () => { if (Tour.i >= Tour.steps.length - 1) end(); else { Tour.i++; show(); } };
+  function rectOf(st){
+    const els = (st.box || [st.sel]).map(q => $(q)).filter(x => x && !x.hidden && x.getClientRects().length);
+    if (!els.length) return null;
+    const rs = els.map(x => x.getBoundingClientRect());
+    return {left:Math.min(...rs.map(r => r.left)), top:Math.min(...rs.map(r => r.top)), right:Math.max(...rs.map(r => r.right)), bottom:Math.max(...rs.map(r => r.bottom))};
+  }
+  function place(){
+    const st = Tour.steps[Tour.i], r = rectOf(st), W = window.innerWidth, H = window.innerHeight, pad = 8;
+    if (!r){ spot.style.cssText = 'left:50%;top:50%;width:0;height:0'; bub.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%)'; return; }
+    spot.style.cssText = `left:${r.left - pad}px;top:${r.top - pad}px;width:${r.right - r.left + 2 * pad}px;height:${r.bottom - r.top + 2 * pad}px`;
+    const bw = Math.min(380, W - 24), bh = bub.offsetHeight || 200;
+    let x, y;
+    if (r.right + pad + 16 + bw < W) { x = r.right + pad + 16; y = Math.max(12, Math.min(H - bh - 12, r.top)); }
+    else if (r.left - pad - 16 - bw > 0) { x = r.left - pad - 16 - bw; y = Math.max(12, Math.min(H - bh - 12, r.top)); }
+    else if (r.bottom + pad + 16 + bh < H) { x = Math.max(12, Math.min(W - bw - 12, r.left)); y = r.bottom + pad + 16; }
+    else { x = Math.max(12, Math.min(W - bw - 12, r.left)); y = Math.max(12, r.top - pad - 16 - bh); }
+    bub.style.cssText = `left:${x}px;top:${y}px;width:${bw}px`;
+  }
+  function show(){
+    const st = Tour.steps[Tour.i], last = Tour.i === Tour.steps.length - 1;
+    const tgt = $(st.sel); if (tgt && tgt.scrollIntoView) try { tgt.scrollIntoView({block:'nearest'}); } catch (e) {}
+    const nx = h('button', {class:'btn pri small', text:last ? t('tourEnd') : t('tourNext'), on:{click:next}});
+    bub.replaceChildren(h('div', {class:'tstep', text:t('tourStep', {i:Tour.i + 1, n:Tour.steps.length})}), h('h3', {text:st.title}), h('p', {text:st.text}),
+      h('div', {class:'row'}, last ? null : h('button', {class:'btn small ghost', text:t('tourSkip'), on:{click:end}}), h('span', {style:'flex:1'}), Tour.i ? h('button', {class:'btn small', text:t('tourPrev'), on:{click:() => { Tour.i--; show(); }}}) : null, nx));
+    bub.setAttribute('aria-label', st.title);
+    place(); requestAnimationFrame(place); setTimeout(() => nx.focus(), 30);
+  }
+  document.addEventListener('keydown', onKey, true); window.addEventListener('resize', place);
+  show();
+}
+
+/* ---------- toast & dialogs ---------- */
+let toastT = 0;
+/* ---------- journal: every message and every question, dated, kept on this device (1000 lines) ---------- */
+const LOG_MAX = 1000;
+function logAdd(kind, text){
+  text = String(text || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim(); if (!text) return;
+  const l = ls.get('etxm.log', []); l.push([Date.now(), kind, text.slice(0, 2000)]);
+  ls.set('etxm.log', l.length > LOG_MAX ? l.slice(l.length - LOG_MAX) : l);
+}
+const logStamp = ts => { const d = new Date(ts), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); };
+function logText(){ return ls.get('etxm.log', []).map(([ts, k, x]) => logStamp(ts) + '  ' + (k === 'err' ? '[!] ' : '') + x.replace(/\n/g, '\n                     ')).join('\n'); }
+function reportInfo(){
+  const l = ls.get('etxm.log', []).slice(-150);
+  return ['EdgeTX Switcher Config ' + APP_VERSION + ' · EdgeTX Switcher ' + SWPKG.version,
+    'Browser: ' + navigator.userAgent, 'Screen: ' + screen.width + '×' + screen.height + ' · window ' + innerWidth + '×' + innerHeight,
+    'Language: ' + (navigator.language || '?') + ' · radio: ' + (P.radio || '?') + ' · installed: ' + (matchMedia('(display-mode: standalone)').matches ? 'yes' : 'no') + ' · ' + location.protocol,
+    '', '--- log (' + l.length + ' lines) ---',
+    l.map(([ts, k, x]) => logStamp(ts) + '  ' + (k === 'err' ? '[!] ' : '') + x.replace(/\n/g, '\n                     ')).join('\n')].join('\n');
+}
+async function reportProblem(){
+  const r = await dialog(t('reportTitle'), [h('p', {text:t('reportHelp1')}), h('p', {class:'help', text:t('reportHelp2')}), h('p', {class:'help', text:t('reportHelp3')})],
+    [{l:t('reportCopy'), v:'copy'}, {l:t('reportOpen'), v:'open'}, {l:t('close'), v:null, pri:true}], {nolog:true});
+  if (r === 'copy'){ try { await navigator.clipboard.writeText(reportInfo()); toast(t('reportCopied')); } catch (e) { toast(t('logCopyFail')); } return reportProblem(); }
+  if (r === 'open'){ window.open(PROJECT_REPO + '/issues/new/choose', '_blank', 'noopener'); }
+}
+async function openLog(){
+  const pre = h('pre', {class:'logbox', tabindex:'0', 'aria-label':t('logTitle')});
+  const fill = () => { const l = ls.get('etxm.log', []); pre.replaceChildren(...(l.length ? l.map(([ts, k, x]) => h('div', {class:k === 'err' ? 'le' : k === 'warn' ? 'lw' : ''}, h('span', {class:'lt', text:logStamp(ts) + '  '}), x)) : [h('span', {class:'lt', text:t('logEmpty')})])); };
+  fill();
+  const r = await dialog(t('logTitle'), (close) => { setTimeout(() => { pre.scrollTop = pre.scrollHeight; const d = pre.closest('.dlg'); if (d) d.classList.add('wide'); }, 0); return [h('p', {class:'help', text:t('logHelp', {n:LOG_MAX})}), pre]; },
+    [{l:t('logClear'), v:'clear'}, {l:t('logCopy'), v:'copy'}, {l:t('close'), v:null, pri:true}], {nolog:true});
+  if (r === 'copy'){ try { await navigator.clipboard.writeText(logText()); toast(t('logCopied')); } catch (e) { toast(t('logCopyFail')); } return openLog(); }
+  if (r === 'clear'){
+    if (await dialog(t('logClear'), h('p', {text:t('logClearQ')}), [{l:t('cancel'), v:false}, {l:t('logClear'), v:true, pri:true}], {nolog:true})){ ls.set('etxm.log', []); toast(t('logCleared')); }
+    return openLog();
+  }
+}
+function toast(m, withUndo){
+  logAdd('info', m);
+  const el = $('#toast'); el.replaceChildren(h('span', {text:m}));
+  if (withUndo) el.append(h('button', {text:t('undo'), on:{click:() => { undo(); el.classList.remove('show'); }}}));
+  el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), withUndo ? 7000 : 3500);
+}
+function dialog(title, body, buttons, opt){
+  return new Promise(res => {
+    const m = $('#modal');
+    const close = (v, label) => {
+      if (!(opt && opt.nolog)){ let txt = ''; try { txt = d.querySelector('.dbody').innerText; } catch (e) {} logAdd(/échou|interromp|fail|stopp|erreur|error|refus/i.test(title + ' ' + txt) ? 'err' : 'dlg', title + (txt ? '\n' + txt.slice(0, 1500) : '') + '\n→ ' + (label || t('logClosed'))); }
+      m.classList.remove('open'); m.replaceChildren(); document.removeEventListener('keydown', onKey); res(v);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') close(null); };
+    const foot = h('footer', null, (buttons || [{l:t('ok'), v:true, pri:true}]).map(b => h('button', {class:'btn' + (b.pri ? ' pri' : '') + (b.danger ? ' danger' : ''), text:b.l, on:{click:() => close(typeof b.v === 'function' ? b.v() : b.v, b.l)}})));
+    const d = h('div', {class:'dlg', role:'dialog', 'aria-modal':'true', 'aria-label':title}, h('header', {text:title}), h('div', {class:'dbody'}, typeof body === 'function' ? body(close) : body), foot);
+    m.replaceChildren(d); m.classList.add('open'); document.addEventListener('keydown', onKey);
+    m.onclick = (e) => { if (e.target === m) close(null); };
+    const f = d.querySelector('input,select,textarea') || foot.querySelector('.pri'); if (f) setTimeout(() => f.focus(), 30);
+  });
+}
+/* ---------- copy in progress: a window that stays until the copy is over ----------
+   reading: a status, nothing to answer; writing: a clear warning, the file being written, then the result,
+   which stays until the user closes it (OK, Enter, Escape) */
+const Busy = {
+  on:false, state:'', el:null, t0:0, i:0, n:0, cur:'', title:'', kind:'',
+  open(title, kind){
+    if (this.on && this.state === 'run' && this.kind === 'read' && kind === 'read'){ this.title = title; this.i = 0; this.n = 0; this.paint(); return; }
+    if (!this.el){ this.el = h('div', {id:'busy', class:'busy', role:'alertdialog', 'aria-modal':'true'}); document.body.append(this.el); }
+    Object.assign(this, {on:true, state:'run', t0:Date.now(), i:0, n:0, cur:'', title, kind});
+    this.paint(); this.el.classList.add('open');
+    try { document.activeElement && document.activeElement.blur && document.activeElement.blur(); } catch (e) {}
+  },
+  total(n){ if (!this.on) return; this.n = n; this.i = 0; this.paint(); },
+  step(label){ if (!this.on || this.state !== 'run') return; this.i++; this.cur = label; this.paint(); },
+  paint(){
+    const w = this.kind === 'write', det = this.n > 0, pc = det ? Math.min(100, Math.round(100 * Math.max(0, this.i - 1) / this.n)) : 0;
+    this.el.className = 'busy open ' + (w ? 'write' : 'read');
+    this.el.replaceChildren(h('div', {class:'bzbox'},
+      h('div', {class:'bzhead'}, h('span', {class:'bzspin', 'aria-hidden':'true'}), h('b', {text:this.title})),
+      w ? h('p', {class:'bzwarn', text:t('bzWarn')}) : h('p', {class:'bznote', text:t('bzReadNote')}),
+      h('div', {class:'bzbar' + (det ? '' : ' ind'), role:'progressbar', 'aria-valuemin':0, 'aria-valuemax':this.n || 0, 'aria-valuenow':det ? this.i : 0}, h('i', {style:det ? 'width:' + pc + '%' : ''})),
+      h('p', {class:'bzcur', 'aria-live':'polite', text:det ? t('bzProg', {i:Math.max(1, this.i), n:this.n, file:this.cur}) : this.cur || ' '})));
+  },
+  /* a short reading: kept on screen a moment so that it does not flicker */
+  async close(){ if (!this.on) return; const d = 350 - (Date.now() - this.t0); if (d > 0) await new Promise(r => setTimeout(r, d)); this.on = false; this.state = ''; this.el.classList.remove('open'); this.el.replaceChildren(); },
+  /* the end of a write: the result stays until the user closes it */
+  end(ok, lines){
+    this.state = ok ? 'done' : 'fail';
+    logAdd(ok ? 'info' : 'err', this.title + '\n' + lines.filter(Boolean).join('\n'));
+    return new Promise(res => {
+      const fin = () => { document.removeEventListener('keydown', key, true); this.on = false; this.state = ''; this.el.classList.remove('open'); this.el.replaceChildren(); res(); };
+      const key = (e) => { if (e.key === 'Enter' || e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); fin(); } };
+      const okb = h('button', {class:'btn pri', id:'busyOk', text:t('ok'), on:{click:fin}});
+      this.el.className = 'busy open ' + (ok ? 'done' : 'fail');
+      this.el.replaceChildren(h('div', {class:'bzbox'},
+        h('div', {class:'bzhead'}, h('span', {class:'bzmark', 'aria-hidden':'true', text:ok ? '✓' : '✕'}), h('b', {text:ok ? t('bzDoneH') : t('bzFailH')})),
+        lines.filter(Boolean).map(x => h('p', {text:x})),
+        ok ? h('p', {class:'bzeject', text:t('bzEject')}) : null,
+        h('div', {class:'bzfoot'}, okb)));
+      document.addEventListener('keydown', key, true); setTimeout(() => okb.focus(), 30);
+    });
+  },
+  done(lines){ return this.end(true, lines); },
+  fail(lines){ return this.end(false, lines); }
+};
+async function confirmLoseChanges(){ if (!S.cfg || !S.dirty) return true; return !!(await dialog(t('confirmClose'), h('p', {text:t('unsavedQ')}), [{l:t('cancel'), v:false}, {l:t('continue'), v:true, pri:true}])); }
+
+/* ---------- files ---------- */
+function decode(buf){
+  const b = new Uint8Array(buf);
+  if (b[0] === 0xFF && b[1] === 0xFE){ S.encNote = t('utf16'); return new TextDecoder('utf-16le').decode(b.subarray(2)); }
+  if (b[0] === 0xFE && b[1] === 0xFF){ S.encNote = t('utf16'); return new TextDecoder('utf-16be').decode(b.subarray(2)); }
+  try { return new TextDecoder('utf-8', {fatal:true}).decode(b); }
+  catch (e){ S.encNote = t('ansi'); return new TextDecoder('windows-1252').decode(b); }
+}
+async function loadText(text, file, handle, kind){
+  S.encNote = S.encNote || '';
+  S.cfg = U.parse(text); S.file = file; S.handle = handle || null; S.dirty = false;
+  S.undo = []; S.redo = []; S.view = 'page'; S.page = 0; S.sel = null; S.mode = 'test'; S.footerShow = false; S.armed = false;
+  simReset(); ls.del('etxm.draft');
+  ls.set('etxm.last', {file, path:S.srcPath || '', ts:Date.now()}); S.originPath = S.srcPath || ''; S.srcPath = '';
+  if (handle && handle.kind === 'file') Store.kvSet('lastFile', handle); else Store.kvSet('lastFile', null);
+  if (kind) await addVersion(kind, U.serialize(S.cfg));
+  if (kind === 'opened' || kind === 'imported') syncSet(file, text);
+  logAdd('info', t('logOpen', {file:(S.originPath && Struct.ok() ? Struct.name + S.originPath : file)}));
+  showApp(); refresh('all');
+  if (S.encNote){ toast(S.encNote); S.encNote = ''; }
+}
+/* reopen the last model: from the structure folder, else its own file, else its latest saved version */
+async function resumeLast(gesture){
+  const L = ls.get('etxm.last', null); if (!L || !L.file) return false;
+  try {
+    if (gesture && !Struct.ok() && Struct.pending){ if (await Struct.reconnect()){ Snd.cache.clear(); applyBg(); } }
+    if (Struct.ok()){
+      const path = L.path || '/SCRIPTS/SWPAGE/' + L.file;
+      const f = await Struct.file(path);
+      if (f){ const hd = Struct.kind === 'handle' ? await Struct.handleOf(path) : null; S.srcPath = path; await loadText(decode(await f.arrayBuffer()), f.name, hd, 'opened'); return true; }
+    }
+    const hd = await Store.kvGet('lastFile');
+    if (hd && hd.kind === 'file' && hd.name === L.file && hd.queryPermission){
+      let p = await hd.queryPermission({mode:'readwrite'});
+      if (p !== 'granted' && gesture) p = await hd.requestPermission({mode:'readwrite'});
+      if (p === 'granted'){ const f = await hd.getFile(); await loadText(decode(await f.arrayBuffer()), f.name, hd, 'opened'); return true; }
+    }
+    if (gesture){ const v = (await Store.list(L.file))[0]; if (v){ await loadText(v.text, L.file, null, null); toast(t('resumedHist')); return true; } }
+  } catch (e) {}
+  return false;
+}
+async function closeFile(){
+  if (!(await confirmLoseChanges())) return;
+  const L = ls.get('etxm.last', null); if (L){ L.closed = true; ls.set('etxm.last', L); }
+  ls.del('etxm.draft'); try { Snd.stop(); } catch (e) {}
+  S.cfg = null; S.file = ''; S.handle = null; S.dirty = false; S.undo = []; S.redo = [];
+  showWelcome();
+}
+async function openFile(){
+  if (!(await confirmLoseChanges())) return;
+  if (Struct.ok()){
+    Busy.open(t('bzRead', {name:Struct.name}), 'read'); Busy.step('/SCRIPTS/SWPAGE');
+    let list = [], models = [];
+    try { list = (await Struct.list('/SCRIPTS/SWPAGE', /\.txt$/i)).filter(x => /^\/scripts\/swpage\/[^/]+\.txt$/.test(x.path)); models = await structModels(); }
+    finally { await Busy.close(); }
+    /* the models of the card first (with their file, or a new one), then the files no model uses */
+    const byFile = new Map(list.map(x => [x.name.split('/').pop().toLowerCase(), x]));
+    const used = new Set();
+    const mItems = models.map(m => { const f = U.modelFile(m.name), x = byFile.get(f.toLowerCase()); if (x) used.add(f.toLowerCase()); return {m, f, x}; });
+    const rest = list.filter(x => !used.has(x.name.split('/').pop().toLowerCase()));
+    if (list.length || models.length){
+      const r = await dialog(t('openStruct', {name:Struct.name}), (close) => h('div', {class:'recent'},
+        models.length ? h('div', {class:'xrech', text:t('openModels')}) : null,
+        mItems.map(it => h('button', {class:'omodel', on:{click:() => close({model:it})}}, h('b', {text:it.m.name || it.m.file}),
+          h('small', {text:it.m.file + ' · ' + (it.x ? it.f : t('openNoCfg', {file:it.f}))}))),
+        rest.length ? h('div', {class:'xrech', text:t('openFiles')}) : null,
+        rest.map(x => h('button', {on:{click:() => close({file:x})}}, h('b', {text:x.name.split('/').pop()}), h('small', {text:x.name.replace(/[^/]+$/, '')})))),
+        [{l:t('otherFile'), v:'other'}, {l:t('cancel'), v:null}], {nolog:true});
+      if (r && r.file) return openStructFile(r.file);
+      if (r && r.model){ if (r.model.x) return openStructFile(r.model.x); return newForModel(r.model.m, r.model.f); }
+      if (r !== 'other') return;
+    }
+  }
+  if (window.showOpenFilePicker && window.self === window.top){
+    try {
+      const [hd] = await window.showOpenFilePicker({types:[{description:'EdgeTX Switcher', accept:{'text/plain':['.txt']}}], multiple:false});
+      const f = await hd.getFile(); await loadText(decode(await f.arrayBuffer()), f.name, hd, 'opened'); return;
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  $('#fileIn').value = ''; $('#fileIn').click();
+}
+/* models of the structure folder: name (from the file header) and file */
+async function structModels(){
+  const out = [];
+  for (const f of await Struct.list('/MODELS', /\.ya?ml$/i)){
+    if (/\/(deleted|trash)\//i.test(f.path) || /\/labels\.ya?ml$/i.test(f.path)) continue;
+    Busy.step(f.path);
+    try { const file = f.hd ? await f.hd.getFile() : await Struct.file(f.path); if (!file) continue;
+      const head = await file.slice(0, 800).text(); if (!/^semver:|^header:/m.test(head)) continue;
+      const m = /^header:[ \t]*\r?\n(?:[ \t]+.*\r?\n)*?[ \t]+name:[ \t]*"?([^"\r\n]*)"?/m.exec(head);
+      out.push({name:m ? m[1] : '', file:f.name.split('/').pop(), path:'/' + f.name.replace(/^\/+/, '')}); } catch (e) {}
+  }
+  return out.sort((a, b) => a.file.localeCompare(b.file, undefined, {numeric:true}));
+}
+/* a model of the card without a file yet: a new configuration, saved next to the others */
+async function newForModel(m, file){
+  const c = U.newCfg(); c.general.kv.LANGUAGE = {v:L === 'fr' ? 'FR' : 'EN', pre:[], cm:''};
+  S.srcPath = '/SCRIPTS/SWPAGE/' + file;
+  await loadText(U.serialize(c), file, null, null); S.mode = 'edit'; S.dirty = true; refresh('all');
+  toast(t('newForModel', {name:m.name || m.file, file}));
+}
+async function openStructFile(x){
+  Busy.open(t('bzRead', {name:Struct.name}), 'read'); Busy.step(x.path);
+  let f, text;
+  try { f = await Struct.file(x.path); if (f) text = decode(await f.arrayBuffer()); }
+  catch (e){ await Busy.close(); dialog(t('open'), h('p', {text:t('openErr', {e:e.message || e})})); return; }
+  await Busy.close(); if (!f) return;
+  try { S.srcPath = x.name ? '/' + x.name.replace(/^\/+/, '') : x.path; await loadText(text, f.name, x.hd || null, 'opened'); }
+  catch (e){ dialog(t('open'), h('p', {text:t('openErr', {e:e.message || e})})); }
+}
+async function openFromInput(f){
+  if (!f) return;
+  if (S.importNext){ S.importNext = false; if (S.cfg){ try { await importText(decode(await f.arrayBuffer()), f.name, null, null); } catch (e){ dialog(t('impTitle'), h('p', {text:t('impReadErr', {e:e.message || e})})); } return; } }
+  try { await loadText(decode(await f.arrayBuffer()), f.name, null, 'opened'); }
+  catch (e){ dialog(t('open'), h('p', {text:t('openErr', {e:e.message || e})})); }
+}
+async function newFile(){
+  if (!(await confirmLoseChanges())) return;
+  const inp = h('input', {class:'in', value:'MonModele', 'aria-label':t('nameQ')});
+  const r = await dialog(t('newQ'), [h('div', {class:'f'}, h('label', {text:t('nameQ')}), inp, h('div', {class:'help', text:t('nameHelp')}))],
+    [{l:t('cancel'), v:null}, {l:t('wProfile') + '…', v:'profile'}, {l:t('create'), v:() => inp.value, pri:true}]);
+  if (r === null || r === undefined) return;
+  if (r === 'profile') return openProfiles(true);
+  const name = U.modelFile(r.replace(/\.txt$/i, ''));
+  const c = U.newCfg(); c.general.kv.LANGUAGE = {v:L === 'fr' ? 'FR' : 'EN', pre:[], cm:''};
+  await loadText(U.serialize(c), name, null, null); S.mode = 'edit'; S.dirty = true; refresh('all');
+}
+/* ---------- ready-made profiles ---------- */
+const FPV_PROFILES = ['quad', 'whoop', 'cine', 'lr', 'inavplane', 'inavwing', 'ardu', 'drone'];
+async function openProfiles(asked){
+  if (!asked && !(await confirmLoseChanges())) return;
+  const pf = await dialog(t('pfTitle'), (close) => { setTimeout(() => { const d = $('#modal .dlg'); if (d) d.classList.add('wide'); }, 0); return [h('p', {class:'help', text:t('pfLead')}),
+    h('div', {class:'pfgrid'}, PROFILES.LIST.map(p => h('button', {class:'pfcard', 'data-pf':p.id, on:{click:() => close(p.id)}},
+      h('b', {text:p[L === 'fr' ? 'fr' : 'en']}), h('small', {text:p.pages.map(x => x[0]).join(' · ')})))),
+    h('p', {class:'hint', text:t('pfSafety')})]; }, [{l:t('cancel'), v:null}], {nolog:true});
+  if (!pf) return;
+  const P0 = PROFILES.LIST.find(p => p.id === pf);
+  /* questions: name, model of the card, arming channel */
+  const models = Struct.ok() ? await structModels() : [];
+  const short = P0[L === 'fr' ? 'fr' : 'en'].split(/[ (:]/)[0];
+  const name = h('input', {class:'in', value:short, 'aria-label':t('nameQ')});
+  const msel = models.length ? h('select', {class:'sel', 'aria-label':t('pfModel'), on:{change:(e) => { if (e.target.value) name.value = e.target.value; }}}, h('option', {value:'', text:'—'}), models.map(m => h('option', {value:m.name, text:m.name + ' (' + m.file + ')'}))) : null;
+  const arm = h('select', {class:'sel', id:'pfArm', 'aria-label':t('pfArm')}, h('option', {value:'', text:t('pfArmNone')}), Array.from({length:12}, (_, i) => 'CH' + (i + 5)).map(c => h('option', {value:c, text:c, selected:FPV_PROFILES.includes(pf) && c === 'CH5'})));
+  const dir = h('select', {class:'sel', 'aria-label':t('pfDir')}, h('option', {value:'>', text:'> 50 %'}), h('option', {value:'<', text:'< -50 %'}));
+  const r = await dialog(P0[L === 'fr' ? 'fr' : 'en'], [
+    h('div', {class:'f'}, h('label', {text:t('nameQ')}), name, h('div', {class:'help', text:t('nameHelp')})),
+    msel ? h('div', {class:'f'}, h('label', {text:t('pfModel')}), msel) : null,
+    radioDef().six ? h('p', {class:'hint', text:t('pfSix')}) : h('div', {class:'f'}, h('label', {text:t('pfArm')}), h('div', {class:'row'}, arm, dir), h('div', {class:'help', text:t('pfArmHelp')}))],
+    [{l:t('cancel'), v:null}, {l:t('create'), v:() => ({name:name.value.trim() || short, arm:arm.value, dir:dir.value}), pri:true}]);
+  if (!r) return;
+  const file = U.modelFile(r.name);
+  /* what the EdgeTX model of the card already uses */
+  const avoidLs = new Set(), avoidGv = new Set();
+  const m = models.find(x => U.modelFile(x.name).toLowerCase() === file.toLowerCase());
+  if (m && typeof MODEL !== 'undefined'){ try { const f = await Struct.file(m.path); if (f){ const txt = await f.text(); for (const k of Object.keys(MODEL.read(txt).ls)) avoidLs.add(+k + 1); for (const x of txt.matchAll(/gv\((\d+)\)/gi)) avoidGv.add(+x[1] + 1); } } catch (e) {} }
+  const rd = radioDef();
+  const out = PROFILES.build(pf, {lang:L === 'fr' ? 'FR' : 'EN', uiLang:L, name:r.name, arm:r.arm, armDir:r.dir, avoidLs, avoidGv, gvMax:rd.gv, nb:rd.four ? 4 : 6, six:!!rd.six}, U, SAMPLES[L] || SAMPLES.en);
+  /* placed in the structure folder when there is one (Save creates it there) */
+  let hd = null;
+  if (Struct.kind === 'handle'){ S.srcPath = '/SCRIPTS/SWPAGE/' + file; try { hd = await Struct.handleOf(S.srcPath); } catch (e) {} }
+  await loadText(out.text, file, hd || null, null); S.mode = 'edit'; S.dirty = true; refresh('all');
+  logAdd('info', t('pfLog', {name:out.name, file}));
+  const vt = (o) => o.kind === 'GV' ? o.vals.join(' · ') : t('pfOnOff', {v:o.vals[0]});
+  await dialog(t('pfSumTitle', {file}), [h('p', {text:t('pfSumLead')}),
+    h('ul', {class:'xplan'}, out.outs.map(o => h('li', {class:'xrow'}, h('code', {text:o.kind === 'GV' ? 'GV' + o.n : 'L' + o.n}), h('span', {text:o.page + ' : ' + vt(o)})))),
+    h('p', {class:'hint', text:t('pfSumHint')}), out.dropped && out.dropped.length ? h('p', {class:'hint warn', text:t('pfDropped', {list:out.dropped.join(', ')})}) : null, hd ? h('p', {class:'hint warn', text:t('pfExists', {file})}) : null,
+    Struct.kind === 'handle' && m ? h('p', {class:'hint', text:t('pfSumModel', {name:m.name})}) : null]);
+}
+async function openSample(){ if (!(await confirmLoseChanges())) return; await loadText(SAMPLES[L] || SAMPLES.en, L === 'fr' ? 'Exemple.txt' : 'Example.txt', null, null); }
+
+let dl = null; /* claude downloads capability, when this page runs as a published artifact */
+async function writeOut(text, name, asNew, aside){
+  const isJson = /\.json$/i.test(name);
+  const types = [isJson ? {description:'JSON', accept:{'application/json':['.json']}} : {description:'EdgeTX Switcher', accept:{'text/plain':['.txt']}}];
+  if (S.handle && !asNew){
+    try {
+      if (S.handle.queryPermission && (await S.handle.queryPermission({mode:'readwrite'})) !== 'granted'){ if ((await S.handle.requestPermission({mode:'readwrite'})) !== 'granted') throw new Error('permission'); }
+      const w = await S.handle.createWritable(); await w.write(new Blob([text], {type:'text/plain'})); await w.close();
+      const back = decode(await (await S.handle.getFile()).arrayBuffer());
+      if (back !== text) throw new Error('read-back mismatch');
+      return {how:'handle', name:S.handle.name};
+    } catch (e) { if (e && e.message === 'read-back mismatch') throw e; }
+  }
+  if (window.showSaveFilePicker && window.self === window.top){
+    try {
+      const hd = await window.showSaveFilePicker({suggestedName:name, types});
+      const w = await hd.createWritable(); await w.write(new Blob([text], {type:'text/plain'})); await w.close();
+      const back = decode(await (await hd.getFile()).arrayBuffer()); if (back !== text) throw new Error('read-back mismatch');
+      if (!isJson && !aside){ S.handle = hd; if (hd.name && hd.name !== S.file) S.file = hd.name; }
+      return {how:'handle', name:hd.name, hd};
+    } catch (e) { if (e && e.name === 'AbortError') return {how:'abort'}; if (e && e.message === 'read-back mismatch') throw e; }
+  }
+  if (dl){
+    try { await dl.save({filename:name, data:text}); return {how:'download', name}; }
+    catch (e){ if (e && e.code === 'declined') return {how:'abort'}; throw new Error(e && (e.message || e.code) || 'download'); }
+  }
+  const a = h('a', {href:URL.createObjectURL(new Blob([text], {type:'text/plain;charset=utf-8'})), download:name});
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  return {how:'download', name};
+}
+/* the text to write, or null when the check blocks it (errors) */
+async function readyText(){
+  if (!S.cfg) return null;
+  validateNow();
+  const errs = S.issues.filter(i => i.sev === 'error');
+  const text = U.serialize(S.cfg);
+  if (errs.length){
+    const r = await dialog(t('save'), h('p', {text:t('saveBlocked', {n:errs.length})}), [{l:t('keepDraft'), v:'draft'}, {l:t('seeErrors'), v:'see', pri:true}]);
+    if (r === 'draft'){ await addVersion('draft', text); toast(t('vDraft') + ' ✓'); }
+    if (r === 'see') openIssues();
+    return null;
+  }
+  if (U.semantic(U.parse(text)) !== U.semantic(S.cfg)){ dialog(t('save'), h('p', {text:t('guardFail')})); return null; }
+  return text;
+}
+
+/* ---------- SD tree (the radio in USB storage mode, or a copy on the computer) ---------- */
+const ROOT_DIRS = ['models', 'radio', 'scripts', 'sounds', 'widgets', 'themes', 'images', 'logs', 'screenshots', 'firmware', 'eeprom', 'crossfire', 'templates'];
+const TREE_DIRS = ['models', 'radio', 'scripts', 'sounds', 'widgets', 'themes', 'images', 'logs', 'screenshots', 'firmware', 'crossfire', 'templates', 'eeprom', 'backup', 'swpage', 'functions', 'mixes', 'telemetry', 'tools', 'lang'];
+const enc8 = s => new TextEncoder().encode(s);
+const dec8 = b => new TextDecoder().decode(b);
+const sameBytes = (a, b) => { if (!a || !b || a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+const CRC = (() => { const tb = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tb[n] = c >>> 0; } return tb; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+const hashBytes = b => crc32(b).toString(16) + ':' + b.length;
+const Fsx = {   /* folders seen without case (FAT), as the radio does */
+  async kids(dh){ const m = new Map(); for await (const [n, x] of dh.entries()) m.set(n.toLowerCase(), x); return m; },
+  async get(dh, path, mk){
+    const parts = path.split('/').filter(Boolean); let d = dh;
+    for (let i = 0; i < parts.length; i++){
+      const last = i === parts.length - 1, x = (await this.kids(d)).get(parts[i].toLowerCase());
+      if (!x){
+        if (!mk) return null;
+        if (last) return mk === 'dir' ? d.getDirectoryHandle(parts[i], {create:true}) : d.getFileHandle(parts[i], {create:true});
+        d = await d.getDirectoryHandle(parts[i], {create:true}); continue;
+      }
+      if (last) return x;
+      if (x.kind !== 'directory') return null;
+      d = x;
+    }
+    return d;
+  },
+  async read(dh, path){ const f = await this.get(dh, path); if (!f || f.kind !== 'file') return null; return new Uint8Array(await (await f.getFile()).arrayBuffer()); },
+  /* write, read back, compare */
+  async write(dh, path, bytes){
+    const f = await this.get(dh, path, 'file'); const w = await f.createWritable(); await w.write(new Blob([bytes])); await w.close();
+    if (!sameBytes(new Uint8Array(await (await f.getFile()).arrayBuffer()), bytes)) throw new Error(t('exReadBack', {file:path}));
+  },
+  async remove(dh, path){
+    const parts = path.split('/').filter(Boolean), name = parts.pop(), d = parts.length ? await this.get(dh, parts.join('/')) : dh;
+    if (!d || d.kind !== 'directory') return; const x = (await this.kids(d)).get(name.toLowerCase()); if (x) await d.removeEntry(x.name);
+  }
+};
+/* is this folder the root of an EdgeTX SD card? if not, say where the user went wrong */
+async function treeCheck(dh){
+  let m; try { m = await Fsx.kids(dh); } catch (e) { return {ok:false, why:'perm'}; }
+  const isDir = n => !!(m.get(n) && m.get(n).kind === 'directory');
+  /* a root: the version file of the SD card, or at least two EdgeTX folders among which MODELS, SCRIPTS or RADIO */
+  const looksRoot = (k, dir) => (k.get('edgetx.sdcard.version') && k.get('edgetx.sdcard.version').kind === 'file') || (['models', 'scripts', 'radio'].some(n => dir(n)) && ROOT_DIRS.filter(n => dir(n)).length >= 2);
+  if (looksRoot(m, isDir)){
+    let ver = ''; try { const b = await Fsx.read(dh, 'edgetx.sdcard.version'); if (b) ver = dec8(b).trim().split(/\s+/)[0] || ''; } catch (e) {}
+    return {ok:true, ver, models:isDir('models')};
+  }
+  const nm = String(dh.name).toLowerCase();
+  if (nm === 'swpage') return {ok:false, why:'swpage', name:dh.name};
+  if (TREE_DIRS.includes(nm)) return {ok:false, why:'sub', name:dh.name};
+  for (const [, x] of m) if (x.kind === 'directory'){ try { const k = await Fsx.kids(x); if (looksRoot(k, n => !!(k.get(n) && k.get(n).kind === 'directory'))) return {ok:false, why:'parent', name:x.name}; } catch (e) {} }
+  return {ok:false, why:'not'};
+}
+async function structVer(){ try { const f = Struct.ok() ? await Struct.file('/edgetx.sdcard.version') : null; return f ? (await f.text()).trim().split(/\s+/)[0] || '' : ''; } catch (e) { return ''; } }
+const verCmp = (a, b) => { const x = String(a).split('.').map(n => parseInt(n, 10) || 0), y = String(b).split('.').map(n => parseInt(n, 10) || 0); for (let i = 0; i < 3; i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+async function swInstalled(dh){ const b = await Fsx.read(dh, '/SCRIPTS/SWPAGE/swlib.lua'); if (!b) return null; const m = /M\.VERSION\s*=\s*"([^"]+)"/.exec(dec8(b)); return m ? m[1] : '?'; }
+/* the EdgeTX Switcher script carried by this editor (src/pkg.js) */
+let pkgCache = null;
+async function swPackage(){
+  if (pkgCache) return pkgCache;
+  if (typeof SWPKG === 'undefined' || !window.DecompressionStream) return null;
+  try {
+    const bin = Uint8Array.from(atob(SWPKG.gz), c => c.charCodeAt(0));
+    pkgCache = JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  } catch (e) { return null; }
+  return pkgCache;
+}
+/* zip archive (deflate when the browser can, else stored) */
+async function zipMake(list){
+  const d = new Date(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const parts = [], cen = []; let off = 0;
+  for (const f of list){
+    const name = enc8(f.name.replace(/^\/+/, '')), crc = crc32(f.data); let body = f.data, method = 0;
+    if (window.CompressionStream){ try { const z = new Uint8Array(await new Response(new Blob([f.data]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); if (z.length < f.data.length){ body = z; method = 8; } } catch (e) {} }
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, method, true); lh.setUint16(10, tm, true); lh.setUint16(12, dt, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, body.length, true); lh.setUint32(22, f.data.length, true); lh.setUint16(26, name.length, true);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, method, true); ch.setUint16(12, tm, true); ch.setUint16(14, dt, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, body.length, true); ch.setUint32(24, f.data.length, true); ch.setUint16(28, name.length, true); ch.setUint32(42, off, true);
+    parts.push(new Uint8Array(lh.buffer), name, body); cen.push(new Uint8Array(ch.buffer), name);
+    off += 30 + name.length + body.length;
+  }
+  const csz = cen.reduce((s, x) => s + x.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, list.length, true); end.setUint16(10, list.length, true); end.setUint32(12, csz, true); end.setUint32(16, off, true);
+  const all = [...parts, ...cen, new Uint8Array(end.buffer)], out = new Uint8Array(all.reduce((s, x) => s + x.length, 0)); let p = 0;
+  for (const x of all){ out.set(x, p); p += x.length; }
+  return out;
+}
+const BACKUP_DIR = '/SCRIPTS/SWPAGE/BACKUP', BACKUP_KEEP = 5;
+const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()); };
+async function rotateBackups(dh, base, bdir){
+  const d = await Fsx.get(dh, bdir || BACKUP_DIR); if (!d || d.kind !== 'directory') return;
+  const re = new RegExp('^' + base.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '_\\d{8}-\\d{6}\\.zip$');
+  const mine = [...(await Fsx.kids(d)).entries()].filter(([n, x]) => x.kind === 'file' && re.test(n)).map(([n, x]) => x.name).sort().reverse();
+  for (const n of mine.slice(BACKUP_KEEP)) await d.removeEntry(n);
+}
+/* what writing these files would do on a tree */
+async function planOn(dh, files, key){
+  const sync = (ls.get('etxm.dsync', {})[key]) || {}, rows = [];
+  for (const f of files){
+    Busy.step(f.path);
+    const old = await Fsx.read(dh, f.path); let st = 'new', n = 0;
+    if (old){ if (sameBytes(old, f.data)) st = 'same'; else { st = 'changed'; if (f.text) n = diffLines(dec8(old), dec8(f.data)); } }
+    const k = f.path.toLowerCase();
+    rows.push(Object.assign({}, f, {old, st, n, elsewhere:!!(old && st !== 'same' && sync[k] && sync[k] !== hashBytes(old))}));
+  }
+  return rows;
+}
+/* write: the replaced files first go to a zip in BACKUP (5 kept); each file is read back; on a failure, the files
+   already written are put back as they were */
+async function applyPlan(dh, rows, base, bdir, noZip){
+  bdir = bdir || BACKUP_DIR;
+  /* noZip: the file of the editor is in the history already; only a replaced model file is zipped */
+  const todo = rows.filter(r => r.st !== 'same'), repl = todo.filter(r => r.old && (!noZip || r.model)); let zip = '';
+  if (!todo.length) return {n:0, zip};
+  Busy.total(todo.length + (repl.length ? 1 : 0));
+  if (repl.length){
+    zip = bdir + '/' + base + '_' + stamp() + '.zip';
+    Busy.step(t('bzZip', {zip}));
+    await Fsx.write(dh, zip, await zipMake(repl.map(r => ({name:r.path, data:r.old}))));
+    await rotateBackups(dh, base, bdir);
+  }
+  const done = [];
+  try { for (const r of todo){ done.push(r); Busy.step(r.path); await Fsx.write(dh, r.path, r.data); } }
+  catch (e){
+    Busy.total(done.length);
+    for (const r of done.reverse()){ Busy.step(t('bzRestore', {file:r.path})); try { if (r.old) await Fsx.write(dh, r.path, r.old); else await Fsx.remove(dh, r.path); } catch (e2) {} }
+    throw e;
+  }
+  return {n:todo.length, zip};
+}
+function dsyncSet(key, rows){ const m = ls.get('etxm.dsync', {}), s = m[key] || (m[key] = {}); for (const r of rows) s[r.path.toLowerCase()] = hashBytes(r.data); ls.set('etxm.dsync', m); }
+async function grant(hd){ try { if (!hd.queryPermission) return true; if ((await hd.queryPermission({mode:'readwrite'})) === 'granted') return true; return (await hd.requestPermission({mode:'readwrite'})) === 'granted'; } catch (e) { return false; } }
+/* name shown for a folder: the root of a drive is called "\" or "E:\" by Windows */
+const isDriveRoot = n => !n || /^([A-Za-z]:)?[\\/]?$/.test(n);
+const dirName = hd => isDriveRoot(hd && hd.name) ? t('drvRoot') : hd.name;
+const destName = d => d.label || (isDriveRoot(d.name) ? t('drvRoot') : d.name);
+/* remembered destinations (5), newest first */
+async function destList(){ try { return (await Store.kvGet('dests')) || []; } catch (e) { return []; } }
+async function destRemember(hd, ver, chk){
+  let l = await destList(), d = null;
+  for (const x of l){ try { if (x.hd && await x.hd.isSameEntry(hd)){ d = x; break; } } catch (e) {} }
+  if (!d) d = {id:Math.random().toString(36).slice(2, 10), hd};
+  Object.assign(d, {hd, name:hd.name, ver:ver || '', ts:Date.now(), forced:!!(chk && chk.forced), direct:!!(chk && chk.direct)});
+  l = [d, ...l.filter(x => x !== d)].slice(0, 5); await Store.kvSet('dests', l); return d;
+}
+async function destRename(d, label){ const l = await destList(), x = l.find(y => y.id === d.id); if (x){ x.label = label; await Store.kvSet('dests', l); } }
+async function destForget(d){ const l = (await destList()).filter(x => x.id !== d.id); await Store.kvSet('dests', l); }
+/* where the open file came from, when it is a file of the structure folder */
+async function originTree(){
+  if (!S.originPath || Struct.kind !== 'handle' || !Struct.root) return null;
+  if (!S.handle){ const hd = await Struct.handleOf(S.originPath); return hd ? null : {dh:Struct.root, path:S.originPath, create:true}; }
+  try { const hd = await Struct.handleOf(S.originPath); if (hd && await hd.isSameEntry(S.handle)) return {dh:Struct.root, path:S.originPath}; } catch (e) {}
+  return null;
+}
+/* the EdgeTX models of a tree that use the open file: what they need, as rows to write */
+async function modelRows(dh, text, treeKey){
+  const rows = [];
+  if (typeof MODEL === 'undefined') return rows;
+  const d = await Fsx.get(dh, 'MODELS'); if (!d || d.kind !== 'directory') return rows;
+  let radioYml = ''; try { const b = await Fsx.read(dh, '/RADIO/radio.yml'); if (b) radioYml = dec8(b); } catch (e) {}
+  const cfg = U.parse(text), own = ls.get('etxm.own', {});
+  for (const [n, x] of await Fsx.kids(d)){
+    if (x.kind !== 'file' || !/\.ya?ml$/.test(n)) continue;
+    Busy.step('/MODELS/' + x.name);
+    let b; try { b = new Uint8Array(await (await x.getFile()).arrayBuffer()); } catch (e) { continue; }
+    if (b.length > 600000) continue;
+    const ytxt = dec8(b), info = MODEL.read(ytxt);
+    if (!info.ok || U.modelFile(info.name).toLowerCase() !== S.file.toLowerCase()) continue;
+    const path = '/MODELS/' + x.name, okey = treeKey + '|' + path.toLowerCase();
+    const p = MODEL.plan(cfg, U, ytxt, {radioYml, owned:own[okey] || {ls:[], cf:[]}});
+    let out = ytxt;
+    if (p.changes.length){ out = MODEL.apply(ytxt, p.changes); if (!MODEL.verify(ytxt, out, p.changes)){ p.issues.push({sev:'error', id:'verifyFail'}); p.changes = []; out = ytxt; } }
+    rows.push({path, data:p.changes.length ? enc8(out) : b, text:true, old:b, st:p.changes.length ? 'changed' : 'same', n:p.changes.length, elsewhere:false, model:{changes:p.changes, issues:p.issues, okey, name:info.name}});
+  }
+  return rows;
+}
+/* what the editor created in a model: the only things it may change again later */
+function ownRecord(rows){
+  const own = ls.get('etxm.own', {});
+  for (const r of rows) if (r.model && r.st !== 'same'){
+    const o = own[r.model.okey] || (own[r.model.okey] = {ls:[], cf:[]});
+    for (const c of r.model.changes) if (c.own){ if (c.own.ls && !o.ls.includes(c.own.ls)) o.ls.push(c.own.ls); if (c.own.cf !== undefined && !o.cf.includes(c.own.cf)) o.cf.push(c.own.cf); }
+  }
+  ls.set('etxm.own', own);
+}
+/* SW1..SW6 set the same way: one line */
+function mergeSw(list){
+  const out = [], seen = {};
+  for (const c of list){
+    if (c.id !== 'sw'){ out.push(c); continue; }
+    const k = c.add ? 'a' : 'm';
+    if (seen[k]){ seen[k].sw += ', ' + c.sw; continue; }
+    seen[k] = Object.assign({}, c); out.push(seen[k]);
+  }
+  return out;
+}
+const STICK_N = () => [t('stRud'), t('stEle'), t('stThr'), t('stAil')];
+function modelChangeText(c){
+  if (c.id === 'sw') return t(c.add ? 'mcSwAdd' : 'mcSw', {sw:c.sw});
+  if (c.id === 'lsAdd') return t(c.role === 'lock' ? 'mcLsLock' : 'mcLsOut', {n:c.n});
+  if (c.id === 'lsPersist') return t(c.role === 'lock' ? 'mcPersistOff' : 'mcPersistOn', {n:c.n});
+  if (c.id === 'cfScript') return t('mcScript', {i:c.cf + 1});
+  if (c.id === 'cfTouch') return t('mcTouch', {i:c.cf + 1, n:c.n});
+  if (c.id === 'trim') return t('mcTrim', {s:STICK_N()[c.stick], fm:c.fm});
+  return c.id;
+}
+function modelIssueText(i){
+  if (i.id === 'version') return t('miVersion', {v:i.v, list:MODEL.SUPPORTED.join(', ')});
+  if (i.id === 'lsOther') return t(i.role === 'lock' ? 'miLsOtherLock' : 'miLsOther', {n:i.n, f:i.func});
+  if (i.id === 'lsPersistHand') return t(i.persist === '1' ? 'miPersistOn' : 'miPersistOff', {n:i.n});
+  if (i.id === 'cfScriptOff') return t('miScriptOff', {i:i.i});
+  if (i.id === 'trimMode') return t('miTrimMode', {v:i.v});
+  return t('mi_' + i.id);
+}
+function rowLine(r){
+  if (r.model){
+    const m = r.model;
+    /* a trim switched off to turn pages no longer trims its stick: said plainly before writing */
+    const tr = [...new Set(m.changes.filter(c => c.id === 'trim').map(c => STICK_N()[c.stick]))];
+    return h('li', {class:'xrow st-' + r.st + (m.issues.some(i => i.sev === 'error') ? ' warn' : '')}, h('code', {text:r.path}), h('span', {class:'xst', text:r.st === 'same' ? t('stModelOk') : t('stModel', {n:r.n})}),
+      m.changes.length || m.issues.length ? h('ul', {class:'xsub'}, mergeSw(m.changes).map(c => h('li', {text:modelChangeText(c)})), m.issues.map(i => h('li', {class:'mi ' + i.sev, text:modelIssueText(i)})), tr.length ? h('li', {class:'mi warn trimwarn', text:t('trimWarn', {s:tr.join(', ')})}) : null) : null);
+  }
+  const st = r.st === 'new' ? t('stNew') : r.st === 'same' ? t('stSame') : r.n ? t('stChanged', {n:r.n}) : t('stReplaced');
+  return h('li', {class:'xrow st-' + r.st + (r.elsewhere ? ' warn' : '')}, h('code', {text:r.path}), h('span', {class:'xst', text:st}), r.elsewhere ? h('small', {text:t('stElsewhere')}) : null);
+}
+
+/* ---------- Export: Save (where the files were opened) / Save a copy as (another tree) ---------- */
+async function exportMenu(){
+  if (!S.cfg) return;
+  const fsa = Struct.canPick(), dests = fsa ? await destList() : [], org = await originTree();
+  const where = org ? Struct.name + org.path : S.handle ? S.handle.name : '', canSave = !!(S.handle || org);
+  const r = await dialog(t('exMenu'), (close) => h('div', {class:'xmenu'},
+    h('button', {class:'xopt', id:'xSave', disabled:!canSave, on:{click:() => close('save')}}, h('span', {class:'xic', svg:SVG.save}),
+      h('span', {class:'xtx'}, h('b', {text:t('exSave')}), h('small', {text:canSave ? t('exSaveSub', {where}) : t('exSaveNo')})), h('kbd', {text:'Ctrl+S'})),
+    h('button', {class:'xopt', id:'xCopy', on:{click:() => close('copy')}}, h('span', {class:'xic', svg:SVG.open}),
+      h('span', {class:'xtx'}, h('b', {text:t('exCopy')}), h('small', {text:fsa ? t('exCopySub') : t('exCopySubDl')})), h('kbd', {text:'Ctrl+Maj+S'.replace('Maj', L === 'fr' ? 'Maj' : 'Shift')})),
+    dests.length ? h('div', {class:'xrec'}, h('div', {class:'xrech', text:t('exRecent')}),
+      dests.map(d => h('div', {class:'xdrow'},
+        h('button', {class:'xdest', on:{click:() => close({dest:d})}}, h('b', {text:destName(d)}), h('small', {text:(d.ver ? 'EdgeTX ' + d.ver + ' · ' : '') + t('exLast', {date:fmtDate(d.ts)})})),
+        h('button', {class:'xforget', title:t('exRename'), 'aria-label':t('exRename') + ' : ' + destName(d), svg:SVG.edit, on:{click:(e) => { e.stopPropagation(); close({rename:d}); }}}),
+        h('button', {class:'xforget', title:t('exForget'), 'aria-label':t('exForget') + ' : ' + destName(d), svg:SVG.close, on:{click:async (e) => { e.stopPropagation(); const row = e.currentTarget.closest('.xdrow'), rec = row.parentElement; await destForget(d); row.remove(); if (!rec.querySelector('.xdrow')) rec.remove(); }}})))) : null),
+    [{l:t('cancel'), v:null}], {nolog:true});
+  if (r === 'save') return saveHere();
+  if (r === 'copy') return saveCopy(null);
+  if (r && r.dest) return saveCopy(r.dest);
+  if (r && r.rename){
+    const inp = h('input', {class:'in', value:destName(r.rename), maxlength:40, 'aria-label':t('exRename')});
+    const v = await dialog(t('exRename'), [h('div', {class:'f'}, h('label', {text:t('exRenameQ')}), inp)], [{l:t('cancel'), v:null}, {l:t('ok'), v:() => inp.value.trim(), pri:true}]);
+    if (v !== null && v !== undefined) await destRename(r.rename, v);
+    return exportMenu();
+  }
+}
+/* Save: write the open file where it was opened, after confirmation */
+async function saveHere(){
+  const org = await originTree();
+  if (!S.handle && !org) return exportMenu();
+  const text = await readyText(); if (text === null) return;
+  const name = S.handle ? S.handle.name || S.file : S.file, where = org ? Struct.name + org.path : name;
+  Busy.open(t('bzRead', {name:org ? Struct.name : name}), 'read'); Busy.step(org ? org.path : name);
+  let now, mrows;
+  try { now = S.handle ? await readHandle(S.handle) : null; mrows = org ? await modelRows(Struct.root, text, 'struct:' + Struct.name) : []; }
+  finally { await Busy.close(); }
+  if (now === text && !mrows.some(r => r.st !== 'same')){ syncSet(S.file, text); S.dirty = false; ls.del('etxm.draft'); refresh('top'); toast(t('exUpToDate', {file:name})); return; }
+  const elsewhere = now !== null && syncChanged(S.file, now);
+  const row = {path:org ? org.path : name, data:enc8(text), text:true, old:now === null ? null : enc8(now), st:now === null ? 'new' : now === text ? 'same' : 'changed', n:now === null || now === text ? 0 : diffLines(now, text), elsewhere};
+  const body = [h('p', {text:t('exSaveConf', {where})}), h('ul', {class:'xplan'}, rowLine(row), mrows.map(rowLine)),
+    org && !mrows.length ? h('p', {class:'hint warn', text:t('exNoModel', {file:S.file, name:Struct.name})}) : null,
+    mrows.some(r => r.st !== 'same') ? h('p', {class:'hint', text:t('exModelNote') + ' ' + t('exModelZip', {zip:BACKUP_DIR + '/'})}) : null,
+    h('p', {class:'hint', text:t('exSaveHist')}),
+    elsewhere ? h('p', {class:'hint warn', text:t('expChanged', {file:name}) + ' ' + t('expAnywayNote')}) : null];
+  const r = await dialog(elsewhere ? t('expChangedTitle') : t('exSave'), body, elsewhere ? [{l:t('cancel'), v:null}, {l:t('expImportFirst'), v:'import'}, {l:t('expAnyway'), v:'go', pri:true}] : [{l:t('cancel'), v:null}, {l:t('exWrite'), v:'go', pri:true}]);
+  if (r === 'import'){ await importText(now, name, S.handle); return; }
+  if (r !== 'go') return;
+  if (elsewhere) await addVersion('replaced', now);
+  Busy.open(t('bzWrite', {name:where}), 'write');
+  let res = {n:1, zip:''};
+  try {
+    if (org){ if (!(await grant(Struct.root))) throw new Error(t('exPerm', {name:Struct.name})); res = await applyPlan(Struct.root, [row].concat(mrows), S.file.replace(/\.txt$/i, ''), null, true); ownRecord(mrows); Struct.dirs = new Map(); chSrc.key = ''; if (!S.handle){ S.handle = await Struct.handleOf(org.path); chSrc.key = ''; } }
+    else {
+      Busy.total(1); Busy.step(name);
+      const w = await writeOut(text, S.file, false);
+      if (w.how !== 'handle'){ await Busy.close(); toast(t('saveDeclined')); return; }
+    }
+  } catch (e){
+    if (!org && now !== null){ Busy.step(t('bzRestore', {file:name})); try { const w = await S.handle.createWritable(); await w.write(new Blob([now], {type:'text/plain'})); await w.close(); } catch (e2) {} }
+    await Busy.fail([t('exFail', {e:e.message || e})]); return;
+  }
+  await addVersion('saved', text); syncSet(S.file, text);
+  S.dirty = false; ls.del('etxm.draft'); refresh('top');
+  await Busy.done([t('exSaved', {file:name}), res.n > 1 ? t('bzFiles', {n:res.n}) : '', res.zip ? t('exBackupDone', {dir:res.zip.replace(/\/[^/]+$/, '')}) : '']);
+}
+/* a remembered tree (checked again), or one the user picks */
+async function getTree(dest, title){
+  let hd = dest && dest.hd, chk = null;
+  if (hd){
+    if (!(await grant(hd))){ dialog(title, h('p', {text:t('exPerm', {name:dirName(hd)})})); return null; }
+    /* the reading window opens here; the caller goes on reading in it, then closes it */
+    Busy.open(t('bzRead', {name:destName(dest)}), 'read'); Busy.step(dirName(hd));
+    chk = await treeCheck(hd);
+    if (!chk.ok && dest.forced) chk = {ok:true, ver:'', forced:true, direct:!!dest.direct};
+    if (!chk.ok) hd = null;
+  }
+  if (!hd){ await Busy.close(); const p = await pickTree(false); if (!p) return null; hd = p.hd; chk = p.chk; }
+  return {hd, chk};
+}
+/* ---------- Import: read the file again where it was opened, or take the version of the radio / another structure ---------- */
+/* one button, two different actions, never mixed up: "Open" changes the working file (where saving goes);
+   "Import" keeps the working file and replaces its content with the version of a source */
+async function openMenu(){
+  if (!S.cfg) return openFile();
+  const fsa = Struct.canPick(), dests = fsa ? await destList() : [], org = await originTree();
+  const canHere = !!(S.handle || Struct.ok());
+  const where = org && !org.create ? Struct.name + org.path : S.handle ? S.handle.name : Struct.ok() ? Struct.name + '/SCRIPTS/SWPAGE/' + S.file : S.file;
+  const r = await dialog(t('oiTitle'), (close) => h('div', {class:'xmenu'},
+    h('section', {class:'oicard open'},
+      h('div', {class:'oihead'}, h('span', {class:'xic', svg:SVG.open}), h('div', null, h('b', {text:t('oiOpenH')}), h('span', {class:'oibadge', text:t('oiOpenB')}))),
+      h('p', {class:'oisub', text:t('oiOpenSub', {file:S.file})}),
+      h('button', {class:'xopt', id:'oOpen', on:{click:() => close('open')}}, h('span', {class:'xic', svg:SVG.open}),
+        h('span', {class:'xtx'}, h('b', {text:t('oiOpenGo')}), h('small', {text:Struct.ok() ? t('oiOpenGoSub', {name:Struct.name}) : t('oiOpenGoFile')})))),
+    h('section', {class:'oicard imp'},
+      h('div', {class:'oihead'}, h('span', {class:'xic', svg:SVG.mport}), h('div', null, h('b', {text:t('oiImpH', {file:S.file})}), h('span', {class:'oibadge', text:t('oiImpB')}))),
+      h('p', {class:'oisub', text:t('oiImpSub', {file:S.file, where})}),
+      h('button', {class:'xopt', id:'iHere', disabled:!canHere, on:{click:() => close('here')}}, h('span', {class:'xic', svg:SVG.mport}),
+        h('span', {class:'xtx'}, h('b', {text:t('impHere')}), h('small', {text:canHere ? t('impHereSub', {where}) : t('impHereNo')}))),
+      h('button', {class:'xopt', id:'iFrom', on:{click:() => close('from')}}, h('span', {class:'xic', svg:SVG.mport}),
+        h('span', {class:'xtx'}, h('b', {text:t('impFrom')}), h('small', {text:fsa ? t('impFromSub', {file:S.file}) : t('impFromSubFile')}))),
+      dests.length ? h('div', {class:'xrec'}, h('div', {class:'xrech', text:t('oiImpRecent')}),
+        dests.map(d => h('div', {class:'xdrow'}, h('button', {class:'xdest', on:{click:() => close({dest:d})}}, h('b', {text:destName(d)}), h('small', {text:(d.ver ? 'EdgeTX ' + d.ver + ' · ' : '') + t('exLast', {date:fmtDate(d.ts)})}))))) : null)),
+    [{l:t('cancel'), v:null}], {nolog:true});
+  if (r === 'open') return openFile();
+  if (r === 'here') return importNow();
+  if (r === 'from') return fsa ? importFrom(null) : importFromFile();
+  if (r && r.dest) return importFrom(r.dest);
+}
+async function importMenu(){
+  if (!S.cfg) return;
+  const fsa = Struct.canPick(), dests = fsa ? await destList() : [], org = await originTree();
+  const canHere = !!(S.handle || Struct.ok());
+  const where = org && !org.create ? Struct.name + org.path : S.handle ? S.handle.name : Struct.ok() ? Struct.name + '/SCRIPTS/SWPAGE/' + S.file : '';
+  const r = await dialog(t('impMenu'), (close) => h('div', {class:'xmenu'},
+    h('button', {class:'xopt', id:'iHere', disabled:!canHere, on:{click:() => close('here')}}, h('span', {class:'xic', svg:SVG.mport}),
+      h('span', {class:'xtx'}, h('b', {text:t('impHere')}), h('small', {text:canHere ? t('impHereSub', {where}) : t('impHereNo')}))),
+    h('button', {class:'xopt', id:'iFrom', on:{click:() => close('from')}}, h('span', {class:'xic', svg:SVG.open}),
+      h('span', {class:'xtx'}, h('b', {text:t('impFrom')}), h('small', {text:fsa ? t('impFromSub', {file:S.file}) : t('impFromSubFile')}))),
+    dests.length ? h('div', {class:'xrec'}, h('div', {class:'xrech', text:t('exRecent')}),
+      dests.map(d => h('div', {class:'xdrow'}, h('button', {class:'xdest', on:{click:() => close({dest:d})}}, h('b', {text:destName(d)}), h('small', {text:(d.ver ? 'EdgeTX ' + d.ver + ' · ' : '') + t('exLast', {date:fmtDate(d.ts)})}))))) : null),
+    [{l:t('cancel'), v:null}], {nolog:true});
+  if (r === 'here') return importNow();
+  if (r === 'from') return fsa ? importFrom(null) : importFromFile();
+  if (r && r.dest) return importFrom(r.dest);
+}
+/* the version of another tree (radio in USB storage mode, another structure): it replaces the content, the file
+   stays tied to where it was opened ("Save" writes there) */
+async function importFrom(dest){
+  const tr = await getTree(dest, t('impTitle')); if (!tr) return;
+  const {hd, chk} = tr, d = await destRemember(hd, chk.ver, chk), dname = destName(d);
+  const path = (chk.direct ? '' : '/SCRIPTS/SWPAGE') + '/' + S.file;
+  Busy.open(t('bzRead', {name:dname}), 'read'); Busy.step(path);
+  let b = null; try { b = await Fsx.read(hd, path); } catch (e) {}
+  let same = false; try { const f = b && await Fsx.get(hd, path); same = !!(S.handle && f && await f.isSameEntry(S.handle)); } catch (e) {}
+  await Busy.close();
+  if (!b){ await dialog(t('impTitle'), h('p', {text:t('impNone', {file:S.file, name:dname, path})})); return; }
+  dsyncSet(d.id, [{path, data:b}]);
+  const text = decode(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+  if (same) return importText(text, S.file, S.handle, null);
+  return importForeign(text, dname);
+}
+async function importFromFile(){
+  const f = await new Promise(res => { const inp = h('input', {type:'file', accept:'.txt', hidden:true, on:{change:() => res(inp.files[0] || null)}}); document.body.append(inp); inp.click(); setTimeout(() => inp.remove(), 60000); });
+  if (f) return importForeign(decode(await f.arrayBuffer()), f.name);
+}
+async function importForeign(text, from){
+  const local = U.serialize(S.cfg);
+  if (text === local){ toast(t('impSameFrom', {name:from})); return; }
+  const org = await originTree(), where = org ? Struct.name + org.path : S.handle ? S.handle.name : S.file;
+  const body = [h('p', {text:t('impDiffFrom', {file:S.file, name:from, n:diffLines(local, text)})})];
+  if (S.dirty) body.push(h('p', {text:t('impDirty')}));
+  body.push(h('p', {class:'hint', text:t('impKeepFrom', {where})}));
+  if (!(await dialog(t('impTitle'), body, [{l:t('cancel'), v:null}, {l:t('impGo'), v:true, pri:true}]))) return;
+  await addVersion('beforeImport', local);
+  S.undo.push(snapshot()); S.redo = [];
+  const keep = {view:S.view, page:S.page};
+  S.cfg = U.parse(text); S.dirty = true; S.sel = null; simReset();
+  if (keep.view === 'page' && keep.page >= S.cfg.pages.length) S.page = 0;
+  await addVersion('imported', text);
+  refresh('all'); saveDraftSoon();
+  toast(t('impDoneFrom', {file:S.file, name:from}));
+}
+/* ask for the root of an EdgeTX tree, until the user picks one or gives up */
+async function pickTree(forStruct){
+  pickTree.asked = false;
+  for (;;){
+    let hd; try { hd = await window.showDirectoryPicker({id:'etxdest', mode:'readwrite'}); } catch (e) { return null; }
+    if (!(await grant(hd))){ pickTree.asked = true; await dialog(t('trTitle'), h('p', {text:t('exPerm', {name:dirName(hd)})})); return null; }
+    Busy.open(t('bzRead', {name:dirName(hd)}), 'read'); Busy.step(dirName(hd));
+    const chk = await treeCheck(hd);
+    if (chk.ok && !forStruct) return {hd, chk};
+    /* the SWPAGE folder itself: the file goes straight into it */
+    if (chk.why === 'swpage' && !forStruct) return {hd, chk:{ok:true, ver:'', direct:true, forced:true}};
+    await Busy.close();
+    if (chk.ok) return {hd, chk};
+    const msg = chk.why === 'sub' || chk.why === 'swpage' ? t('trSub', {name:chk.name}) : chk.why === 'parent' ? t('trParent', {name:chk.name}) : chk.why === 'perm' ? t('exPerm', {name:dirName(hd)}) : t('trNot', {name:dirName(hd)});
+    pickTree.asked = true;
+    const mistake = chk.why !== 'not';
+    const r = await dialog(t('trTitle'), [h('p', {text:msg}), h('p', {class:'hint', text:t('trWhat')}), chk.why !== 'perm' ? h('p', {class:'hint', text:forStruct ? t('trAnywayStruct') : t('trAnyway')}) : null],
+      [{l:t('cancel'), v:null}, {l:t('trPickAgain'), v:'again', pri:mistake}].concat(chk.why !== 'perm' ? [{l:t('trUseAnyway'), v:'force', pri:!mistake}] : []));
+    if (r === 'force') return {hd, chk:{ok:true, ver:'', forced:true}};
+    if (r !== 'again') return null;
+  }
+}
+/* Save a copy as: pick the root of an EdgeTX tree (radio in USB storage mode, or another copy); the open file
+   and its place stay as they are */
+async function saveCopy(dest){
+  const text = await readyText(); if (text === null) return;
+  if (!Struct.canPick()) return downloadCopy(text);
+  const tr = await getTree(dest, t('exCopy')); if (!tr) return;
+  const {hd, chk} = tr;
+  const d = await destRemember(hd, chk.ver, chk), dname = destName(d);
+  const base = chk.direct ? '' : '/SCRIPTS/SWPAGE', bdir = base + '/BACKUP', cfgPath = base + '/' + S.file;
+  Busy.open(t('bzRead', {name:dname}), 'read');
+  let rows, inst, pkg, offer, prow, sv, sameTree = false, srows = [];
+  try {
+  rows = (await planOn(hd, [{path:cfgPath, data:enc8(text), text:true}], d.id)).concat(chk.direct ? [] : await modelRows(hd, text, 'dest:' + d.id));
+  /* the script itself: install, update, or leave a newer one alone */
+  Busy.step('/SCRIPTS/SWPAGE/swlib.lua');
+  inst = await swInstalled(hd); pkg = await swPackage();
+  offer = !pkg || chk.direct ? null : inst === null ? 'install' : (inst === '?' || verCmp(inst, SWPKG.version) < 0) ? 'update' : verCmp(inst, SWPKG.version) > 0 ? 'replace' : null;
+  prow = offer ? await planOn(hd, Object.entries(pkg).map(([p, s]) => ({path:p, data:enc8(s), text:true, pkg:true})), d.id) : [];
+  sv = await structVer();
+  /* announcement files of the structure that the destination lacks or has in another version */
+  try { sameTree = !!(Struct.root && await Struct.root.isSameEntry(hd)); } catch (e) {}
+  if (Struct.ok() && !chk.direct && !sameTree){
+    const files = [];
+    for (const p of soundsUsed()){ const f = await Struct.file(p); if (f && f.size < 4000000) files.push({path:p, data:new Uint8Array(await f.arrayBuffer())}); }
+    srows = (await planOn(hd, files, d.id)).filter(x => x.st !== 'same');
+  }
+  } catch (e){ await Busy.close(); dialog(t('exCopy'), h('p', {text:t('impReadErr', {e:e.message || e})})); return; }
+  await Busy.close();
+  const used = chk.direct || !chk.models || rows.some(r => r.model);
+  const count = st => prow.filter(r => r.st === st).length;
+  const cb = offer ? h('input', {type:'checkbox', class:'tog', id:'xinst', checked:!chk.forced && offer !== 'replace'}) : null;
+  const scb = srows.length ? h('input', {type:'checkbox', class:'tog', id:'xsnd', checked:true}) : null;
+  const scount = st => srows.filter(x => x.st === st).length;
+  const body = [
+    h('p', {text:chk.direct ? t('exDirect', {name:dirName(hd)}) : chk.forced ? t('exForced', {name:dirName(hd)}) : chk.ver ? t('exEdgetx', {v:chk.ver}) : t('exEdgetxUnknown')}),
+    sv && chk.ver && sv !== chk.ver ? h('p', {class:'hint warn', text:t('exVerDiff', {a:sv, b:chk.ver, s:Struct.name, d:dname})}) : null,
+    h('ul', {class:'xplan'}, rows.map(rowLine)),
+    offer ? h('div', {class:'xinst'}, h('label', {class:'togrow'}, cb, h('span', {text:offer === 'install' ? t('inDo', {v:SWPKG.version}) : offer === 'replace' ? t('inRepl', {a:inst, v:SWPKG.version}) : t('inUpd', {a:inst, v:SWPKG.version})})),
+      h('details', null, h('summary', {text:t('inFiles', {n:prow.length, a:count('new'), b:count('changed'), c:count('same')})}), h('ul', {class:'xplan small'}, prow.map(rowLine)))) : null,
+    srows.length ? h('div', {class:'xinst'}, h('label', {class:'togrow'}, scb, h('span', {text:t('sndCopyAll', {a:scount('new'), b:scount('changed')})})),
+      h('details', null, h('summary', {text:t('sndCopyList', {n:srows.length})}), h('ul', {class:'xplan small'}, srows.map(rowLine)))) : null,
+    !offer && inst && pkg && verCmp(inst, SWPKG.version) > 0 ? h('p', {class:'hint', text:t('inNewer', {a:inst})}) : null,
+    !offer && !inst && !pkg && !chk.direct ? h('p', {class:'hint warn', text:t('inNone')}) : null,
+    !used ? h('p', {class:'hint warn', text:t('exNoModel', {file:S.file, name:dname})}) : null,
+    rows.some(r => r.model && r.st !== 'same') ? h('p', {class:'hint', text:t('exModelNote')}) : null,
+    h('p', {class:'hint', id:'xbak', text:t('exBackup', {zip:bdir + '/', n:BACKUP_KEEP})}),
+    rows.some(r => r.elsewhere) ? h('p', {class:'hint warn', text:t('exElsewhere')}) : null];
+  const r = await dialog(t('exConfTitle', {name:dname}), body, [{l:t('cancel'), v:null}, {l:t('exWrite'), v:() => ({inst:!!(cb && cb.checked), snd:!!(scb && scb.checked)}), pri:true}]);
+  if (!r) return;
+  const all = rows.concat(r.inst ? prow : [], r.snd ? srows : []);
+  if (!all.some(x => x.st !== 'same')){ dsyncSet(d.id, all.filter(x => !x.model)); toast(t('exAllSame', {name:dname})); return; }
+  let res;
+  Busy.open(t('bzWrite', {name:dname}), 'write');
+  try { res = await applyPlan(hd, all, S.file.replace(/\.txt$/i, ''), bdir); }
+  catch (e){ await Busy.fail([t('exFail', {e:e.message || e})]); return; }
+  dsyncSet(d.id, all.filter(x => !x.model)); ownRecord(all);
+  if (Struct.root){ try { if (await Struct.root.isSameEntry(hd)){ Struct.dirs = new Map(); chSrc.key = ''; } } catch (e) {} }
+  /* the copy landed on the open file itself (same tree): it is saved */
+  let same = false; try { const f = S.handle && await Fsx.get(hd, cfgPath); same = !!(f && await f.isSameEntry(S.handle)); } catch (e) {}
+  if (same){ await addVersion('saved', text); syncSet(S.file, text); S.dirty = false; ls.del('etxm.draft'); refresh('top'); }
+  await Busy.done([t('exDone', {name:dname, n:res.n}), res.zip ? t('exBackupDone', {dir:res.zip.replace(/\/[^/]+$/, '')}) : '']);
+}
+/* browsers that cannot write in a folder: the copy is downloaded */
+async function downloadCopy(text){
+  let res;
+  try { res = await writeOut(text, S.file, true, true); }
+  catch (e){ dialog(t('save'), h('p', {text:t('saveFailed', {e:e.message || e})})); return; }
+  if (res.how === 'abort'){ toast(t('saveDeclined')); return; }
+  await addVersion('saved', text);
+  toast(t('dlStarted', {file:res.name}));
+  await dialog(t('afterSave'), [h('p', {text:t('afterSaveText', {file:S.file})}), h('p', {class:'hint', text:t('afterSaveName')})], [{l:t('ok'), v:true, pri:true}]);
+}
+
+/* ---------- import: read the file again from where it came (SD card, folder) ---------- */
+/* last text exchanged with the source, per file (hash), to tell who changed since */
+function hashText(s){ let x = 0x811c9dc5; for (let i = 0; i < s.length; i++){ x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(16) + ':' + s.length; }
+function syncSet(file, text){ const m = ls.get('etxm.sync', {}); m[String(file).toLowerCase()] = hashText(text); ls.set('etxm.sync', m); }
+function syncGet(file){ return ls.get('etxm.sync', {})[String(file).toLowerCase()] || ''; }
+function syncChanged(file, text){ const k = syncGet(file); return !!k && hashText(text) !== k; }
+async function readHandle(hd){
+  try {
+    if (hd.queryPermission && (await hd.queryPermission({mode:'read'})) !== 'granted'){ if ((await hd.requestPermission({mode:'read'})) !== 'granted') return null; }
+    return decode(await (await hd.getFile()).arrayBuffer());
+  } catch (e) { return null; }
+}
+/* how many lines differ (lines present on one side only, counted once per occurrence) */
+function diffLines(a, b){
+  const m = new Map(); for (const l of a.split(/\r?\n/)) m.set(l, (m.get(l) || 0) + 1);
+  let only = 0; for (const l of b.split(/\r?\n/)){ const n = m.get(l) || 0; if (n) m.set(l, n - 1); else only++; }
+  let rest = 0; for (const n of m.values()) rest += n;
+  return Math.max(only, rest);
+}
+async function importNow(){
+  if (!S.cfg) return;
+  let src = null;
+  Busy.open(t('bzRead', {name:S.handle ? S.handle.name || S.file : Struct.ok() ? Struct.name : S.file}), 'read');
+  try {
+    if (S.handle){ Busy.step(S.handle.name || S.file); const text = await readHandle(S.handle); if (text !== null) src = {text, name:S.handle.name || S.file, hd:S.handle}; }
+    if (!src && Struct.ok()){
+      const last = ls.get('etxm.last', null);
+      const path = last && last.file === S.file && last.path ? last.path : '/SCRIPTS/SWPAGE/' + S.file;
+      Busy.step(path);
+      try { const f = await Struct.file(path); if (f){ src = {text:decode(await f.arrayBuffer()), name:f.name, hd:Struct.kind === 'handle' ? await Struct.handleOf(path) : null, path}; } }
+      catch (e){ await Busy.close(); dialog(t('impTitle'), h('p', {text:t('impReadErr', {e:e.message || e})})); return; }
+    }
+  } finally { await Busy.close(); }
+  if (!src){
+    toast(t('impNoSrc'));
+    if (window.showOpenFilePicker && window.self === window.top){
+      try { const [hd] = await window.showOpenFilePicker({types:[{description:'EdgeTX Switcher', accept:{'text/plain':['.txt']}}], multiple:false}); const f = await hd.getFile(); src = {text:decode(await f.arrayBuffer()), name:f.name, hd}; }
+      catch (e){ return; }
+    } else { S.importNext = true; $('#fileIn').value = ''; $('#fileIn').click(); return; }
+  }
+  await importText(src.text, src.name, src.hd, src.path);
+}
+async function importText(text, name, hd, path){
+  const local = U.serialize(S.cfg);
+  if (text === local && name.toLowerCase() === String(S.file).toLowerCase()){ syncSet(S.file, text); toast(t('impSame')); return; }
+  const both = syncChanged(S.file, text) && syncChanged(S.file, local);
+  const body = [h('p', {text:t('impDiff', {file:name, n:diffLines(local, text)})})];
+  if (both) body.push(h('p', {class:'banner', text:t('impBoth')}));
+  else if (S.dirty) body.push(h('p', {text:t('impDirty')}));
+  body.push(h('p', {class:'hint', text:t('impKeep')}));
+  const r = await dialog(t('impTitle'), body, [{l:t('cancel'), v:null}, {l:t('impGo'), v:true, pri:true}]);
+  if (!r) return;
+  await addVersion('beforeImport', local);
+  const keep = {view:S.view, page:S.page};
+  if (path) S.srcPath = path;
+  await loadText(text, name, hd || null, 'imported');
+  if (keep.view !== 'text' && (keep.view !== 'page' || keep.page < S.cfg.pages.length)){ S.view = keep.view; S.page = keep.view === 'page' ? keep.page : 0; refresh('all'); }
+  toast(t('impDone', {file:name}));
+}
+
+/* ---------- listen buttons ---------- */
+const playBtn = (getPath) => h('button', {class:'btn small ghost', svg:ICONS.svg('PLAY', 'ON'), title:t('listen'), 'aria-label':t('listen'), on:{click:(e) => { e.preventDefault(); const pth = getPath(); if (pth) preview(pth); }}});
+
+/* ---------- keys drawn like those of the radio: shape and gap (automatic), or the shape chosen ---------- */
+const SHAPES = ['round', 'square', 'rect', 'vrect', 'arrow'];
+/* example row of the tool settings: the six keys with the shape and, for "Like the radio", the real gap */
+function shapeDemo(){
+  const g = keyGap(6);
+  return h('div', {id:'shapeDemo', class:'strip shape-' + keyShape() + (g ? ' gap' + g : ''), style:'margin:0;max-width:26rem;pointer-events:none'}, h('div', {class:'grid', style:'--n:6'},
+    h('div', {class:'bub bs1 be2', style:'grid-column:1 / span 2'}),
+    [['ARM', '#f00'], ['TURTLE', ''], ['BEEPER', '#ff0'], ['LED', ''], ['VTX', '#0c0'], ['OSD', '']].map(([x, c], i) => h('span', {class:'key c' + (i + 1) + (i < 3 ? ' pl' : ' pr'), style:'grid-column:' + (i + 1)}, h('span', {class:'cap'}, h('span', {class:'led', style:c ? '--led:' + c + ';--glow:' + c + '8' : ''})), h('span', {class:'kt', text:x})))));
+}
+/* the shapes are chosen by their drawing (no words to read or translate); the name stays for screen readers */
+const SHAPE_SVG = {
+  round:'<circle cx="20" cy="14" r="11"/>',
+  square:'<rect x="9" y="3" width="22" height="22" rx="3"/>',
+  rect:'<rect x="4" y="6" width="32" height="16" rx="4"/>',
+  vrect:'<rect x="13" y="1" width="14" height="26" rx="3"/>',
+  arrow:'<path d="M3 14 L14 3 L37 3 L37 25 L14 25 Z"/>'};
+function shapePick(){
+  const box = h('div', {class:'seg shapepick', role:'radiogroup', 'aria-label':t('toolShape')});
+  const paint = () => box.replaceChildren(...SHAPES.map(v => h('button', {class:v === keyShape() ? 'on' : '', role:'radio', 'aria-checked':String(v === keyShape()), 'aria-label':t('shape_' + v), title:t('shape_' + v), 'data-shape':v,
+    svg:'<svg viewBox="0 0 40 28" width="40" height="28" aria-hidden="true"><g fill="currentColor" fill-opacity=".9" stroke="currentColor" stroke-width="1.5">' + SHAPE_SVG[v] + '</g></svg>',
+    on:{click:() => { if (v === keyShape()) return; P.shape = v; savePrefs(); paint(); const d = $('#shapeDemo'); if (d) d.replaceWith(shapeDemo()); if (S.cfg) renderStrip(); }}})));
+  paint(); return box;
+}
+const keyShape = () => SHAPES.includes(P.shape) ? P.shape : 'round';
+/* "space in the middle": between 3 + 3 keys, or 2 + 2 on a radio with 4 buttons; any shape */
+const keyGap = (n) => P.gapMid !== false && n >= 4 && n % 2 === 0 ? n / 2 : 0;
+/* ---------- background of the preview (tool setting) ---------- */
+async function applyBg(){
+  let img = null;
+  try {
+    let blob = null;
+    if (P.bgMode === 'file') blob = await Store.kvGet('bg');
+    else if (P.bgMode === 'struct' && P.bgPath) blob = await Struct.file(P.bgPath);
+    if (blob){ img = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = URL.createObjectURL(blob); }); }
+  } catch (e) {}
+  S.bg = img; if (S.cfg) refresh('all');
+}
+
+/* ---------- tool settings dialog ---------- */
+async function openTool(){
+  HREF = 'tool';
+  const box = h('div', {class:'dbody', style:'padding:0'});
+  const dirIn = h('input', {type:'file', hidden:true, webkitdirectory:true, multiple:true, on:{change:async (e) => { if (e.target.files.length){ Struct.useFiles(e.target.files); Snd.cache.clear(); await applyBg(); draw(); toast(t('structOk', {name:Struct.name, n:Struct.count})); } }}});
+  const imgIn = h('input', {type:'file', accept:'image/*', hidden:true, on:{change:async (e) => { const f = e.target.files[0]; if (!f) return; await Store.kvSet('bg', f); P.bgMode = 'file'; savePrefs(); await applyBg(); draw(); }}});
+  const impIn = h('input', {type:'file', accept:'.json', hidden:true, on:{change:async (e) => { const f = e.target.files[0]; if (!f) return; try { await importTool(JSON.parse(await f.text())); toast(t('toolImported')); draw(); } catch (err) { toast(String(err.message || err)); } }}});
+  const sect = (title, ...kids) => h('section', {class:'card'}, h('h2', {text:title}), h('div', {class:'body'}, kids));
+  const cmpBox = h('div', {class:'compare', id:'compare'});
+  const draw = async () => {
+    const images = Struct.ok() ? (await Struct.list('/THEMES', /\.(png|jpe?g|bmp)$/i)).concat(await Struct.list('/IMAGES', /\.(png|jpe?g|bmp)$/i)) : [];
+    const structLine = Struct.ok() ? t('structOn', {name:Struct.name}) + (Struct.kind === 'handle' ? ' ' + t('structRemembered') : ' ' + t('structSession'))
+      : Struct.pending ? t('structPending', {name:Struct.pending.name}) : t('structOff');
+    box.replaceChildren(
+      sect(t('toolLang'), seg([{v:'fr', l:'Français'}, {v:'en', l:'English'}], L, (v) => { setUiLang(v); openTool(); })),
+      sect(t('toolComfort'),
+        tog(t('bigText'), P.big, (on) => { P.big = on; savePrefs(); applyComfort(); }, t('bigTextHelp')),
+        tog(t('helpAll'), P.helpAll, (on) => { P.helpAll = on; savePrefs(); if (S.cfg) refresh('all'); draw(); }, t('helpAllHelp')),
+        h('div', {class:'row'}, h('button', {class:'btn small', text:t('tourAgain'), on:{click:() => { $('#modal').classList.remove('open'); setTimeout(() => startTour(true), 120); }}}),
+          h('button', {class:'btn small', text:t('keysTitle'), on:{click:() => { $('#modal').classList.remove('open'); setTimeout(showKeys, 120); }}}))),
+      sect(t('toolShape'), shapePick(),
+        tog(t('gapMid'), P.gapMid !== false, (on) => { P.gapMid = on; savePrefs(); const d = $('#shapeDemo'); if (d) d.replaceWith(shapeDemo()); if (S.cfg) renderStrip(); }, t('gapMidHelp')),
+        shapeDemo()),
+      sect(t('toolStruct'), h('p', {class:'help', text:t('toolStructHelp')}), h('p', null, h('b', {text:structLine})), h('p', {class:'help', text:fsaInfo()}),
+        h('div', {class:'row'},
+          h('button', {class:'btn small pri', text:t('structPick'), on:{click:async () => {
+            if (Struct.canPick()){ try { const p = await pickTree(true); if (!p){ if (pickTree.asked) openTool(); return; } await Struct.useHandle(p.hd, true); Snd.cache.clear(); await applyBg(); if (pickTree.asked) openTool(); else draw(); toast(t('structOk', {name:Struct.name, n:'…'})); } catch (e) {} }
+            else dirIn.click(); }}}),
+          Struct.pending && !Struct.ok() ? h('button', {class:'btn small', text:t('structReconnect', {name:Struct.pending.name}), on:{click:async () => { if (await Struct.reconnect()){ Snd.cache.clear(); await applyBg(); draw(); } }}}) : null,
+          Struct.ok() || Struct.pending ? h('button', {class:'btn small danger', text:t('structForget'), on:{click:async () => { await Struct.forget(); Snd.cache.clear(); await applyBg(); draw(); }}}) : null),
+        h('p', {class:'help', text:Struct.canPick() ? t('structNoteFsa') : t('structNoteInput')})),
+      sect(t('toolSound'), tog(t('soundOn'), P.sounds, (on) => { P.sounds = on; savePrefs(); if (!on) Snd.stop(); }),
+        field(t('volume'), h('input', {type:'range', min:0, max:1, step:0.05, value:P.volume, style:'accent-color:var(--pri)', on:{change:(e) => { P.volume = +e.target.value; savePrefs(); }}})),
+        h('div', {class:'row'}, h('button', {class:'btn small', svg:ICONS.svg('PLAY', 'ON'), on:{click:() => preview(S.cfg ? numPath(1) : '/SOUNDS/fr/SYSTEM/0001.wav')}}, t('soundTest'))),
+        h('p', {class:'help', text:t('soundHelp')})),
+      sect(t('toolBg'), seg([{v:'none', l:t('bgNoneL')}, {v:'file', l:t('bgFile')}, {v:'struct', l:t('bgStruct'), disabled:!Struct.ok() && P.bgMode !== 'struct'}], P.bgMode, async (v) => {
+          if (v === 'file'){ imgIn.click(); return; } P.bgMode = v; savePrefs(); await applyBg(); draw(); }),
+        P.bgMode === 'struct' ? h('select', {class:'sel', on:{change:async (e) => { P.bgPath = e.target.value; savePrefs(); await applyBg(); }}}, h('option', {value:'', text:'—'}),
+          images.map(im => h('option', {value:im.path, selected:im.path === P.bgPath, text:im.name}))) : null,
+        P.bgMode === 'struct' && Struct.ok() && !images.length ? h('p', {class:'help', text:t('bgNoImage')}) : null,
+        P.bgMode === 'file' ? h('button', {class:'btn small', text:t('bgChange'), on:{click:() => imgIn.click()}}) : null,
+        h('p', {class:'help', text:t('bgHelp')})),
+      S.cfg ? sect(t('fileText'), h('p', {class:'help', text:t('fileTextTool')}), h('button', {class:'btn small', svg:SVG.file, on:{click:() => { document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); S.view = 'text'; S.sel = null; S.footerShow = false; refresh('all'); }}}, t('fileTextOpen'))) : '',
+      sect(t('toolRadio'), h('select', {class:'sel', 'aria-label':t('radioLabel'), on:{change:(e) => { S.radio = P.radio = e.target.value; savePrefs(); mcache.clear(); if (S.cfg) refresh('all'); draw().then(() => drawCompare(cmpBox)); }}}, U.RADIOS.map(r => h('option', {value:r.id, selected:r.id === P.radio, text:r.name + ' · ' + r.scr.replace('x', '×')}))),
+        S.cfg ? h('p', {class:'help', text:t('compareHelp')}) : null, cmpBox),
+      sect(t('toolBackup'), h('p', {class:'help', text:t('toolBackupHelp')}),
+        h('div', {class:'row'}, h('button', {class:'btn small', text:t('toolExport'), on:{click:exportTool}}), h('button', {class:'btn small', text:t('toolImport'), on:{click:async () => { if (window.showOpenFilePicker && window.self === window.top){ if (await pickToolFile()) draw(); } else impIn.click(); }}}))),
+      h('p', {class:'help privacy', id:'privacyNote', text:t('privacy')}),
+      h('p', {class:'aboutver', id:'aboutVer'}, t('aboutVer', {v:APP_VERSION, w:SWPKG.version}), ' · ', h('button', {class:'linkbtn', text:t('logTitle'), on:{click:() => { document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); setTimeout(openLog, 50); }}})),
+      h('p', {class:'aboutver', id:'projLinks'}, t('officialPage') + ' ', h('a', {href:PROJECT_SITE, target:'_blank', rel:'noopener noreferrer', text:PROJECT_SITE.replace(/^https:\/\//, '').replace(/\/$/, '')}), ' · ', h('button', {class:'linkbtn', id:'bReport', text:t('reportBtn'), on:{click:() => { document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); setTimeout(reportProblem, 50); }}})),
+      dirIn, imgIn, impIn);
+  };
+  await draw();
+  setTimeout(() => drawCompare(cmpBox), 30);
+  dialog(t('toolTitle'), box, [{l:t('close'), v:null, pri:true}], {nolog:true});
+}
+async function exportTool(){
+  const data = {app:'edgetx-switcher-config', kind:'settings', v:1, lang:L, prefs:Object.assign({}, P)};
+  if (P.bgMode === 'file'){ const b = await Store.kvGet('bg'); if (b) data.bg = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); }); }
+  try { const r = await writeOut(JSON.stringify(data, null, 1), 'edgetx-switcher-reglages.json', true, true); if (r && r.hd) await Store.kvSet('toolFile', r.hd); } catch (e) {}
+}
+/* the exported settings file, remembered (Chrome/Edge) so it can be read again in one click */
+async function readToolFile(gesture){
+  try {
+    const hd = await Store.kvGet('toolFile'); if (!hd || hd.kind !== 'file' || !hd.queryPermission) return null;
+    let p = await hd.queryPermission({mode:'read'}); if (p !== 'granted' && gesture) p = await hd.requestPermission({mode:'read'});
+    if (p !== 'granted') return null;
+    return JSON.parse(await (await hd.getFile()).text());
+  } catch (e) { return null; }
+}
+async function pickToolFile(){
+  if (window.showOpenFilePicker && window.self === window.top){
+    try {
+      const [hd] = await window.showOpenFilePicker({types:[{description:'JSON', accept:{'application/json':['.json']}}]});
+      const d = JSON.parse(await (await hd.getFile()).text()); await importTool(d); await Store.kvSet('toolFile', hd); toast(t('toolImported')); return true;
+    } catch (e) { if (e && e.name !== 'AbortError') toast(String(e.message || e)); return false; }
+  }
+  const inp = h('input', {type:'file', accept:'.json', hidden:true}); document.body.append(inp);
+  return new Promise(res => { inp.onchange = async () => { const f = inp.files[0]; inp.remove(); if (!f){ res(false); return; } try { await importTool(JSON.parse(await f.text())); toast(t('toolImported')); res(true); } catch (e) { toast(String(e.message || e)); res(false); } }; inp.click(); });
+}
+async function reimportTool(){ const d = await readToolFile(true); if (d){ try { await importTool(d); toast(t('toolImported')); } catch (e) { toast(String(e.message || e)); } return; } await pickToolFile(); }
+/* structure folder, then tool settings (when the exported file is newer), then the last model */
+async function resumeAll(){
+  if (Struct.pending && !Struct.ok()){ if (await Struct.reconnect()){ Snd.cache.clear(); await applyBg(); } }
+  const d = await readToolFile(true);
+  if (d && /^edgetx-(switcher-config|menu-editor)$/.test(d.app || '') && ((d.prefs && d.prefs.ts) || 1) > (P.ts || 0)){ try { await importTool(d); } catch (e) {} }
+  if (!(await resumeLast(true))) { toast(t('resumeFail')); showWelcome(); }
+}
+async function importTool(d){
+  if (!d || !/^edgetx-(switcher-config|menu-editor)$/.test(d.app || '') || d.kind !== 'settings') throw new Error(t('toolBadFile'));
+  const allowed = ['shape', 'sounds', 'volume', 'bgMode', 'bgPath', 'radio', 'swNames', 'ts'];
+  for (const k of allowed) if (d.prefs && d.prefs[k] !== undefined) P[k] = d.prefs[k];
+  if (d.bg && /^data:image\//.test(d.bg)){ const blob = await (await fetch(d.bg)).blob().catch(() => null); if (blob) await Store.kvSet('bg', blob); }
+  S.radio = P.radio; savePrefs();
+  if (d.lang === 'fr' || d.lang === 'en') setUiLang(d.lang);
+  await applyBg(); if (S.cfg) refresh('all');
+}
+function setUiLang(v){ L = v; ls.set('etxm.lang', L); U.setLang(L); buildChrome(); if (S.cfg) refresh('all'); else showWelcome(); }
+
+/* ---------- history ---------- */
+const fmtDate = ts => new Date(ts).toLocaleString(L === 'fr' ? 'fr-FR' : undefined, {dateStyle:'medium', timeStyle:'short'});
+async function openHistory(file){
+  file = file || S.file;
+  const list = await Store.list(file);
+  const files = [...new Set((await Store.all()).map(v => v.name || v.file))].filter(f => f.toLowerCase() !== file.toLowerCase());
+  const kindL = {opened:t('vOpened'), saved:t('vSaved'), draft:t('vDraft'), restored:t('vRestored'), beforeImport:t('vBeforeImport'), imported:t('vImported'), replaced:t('vReplaced')};
+  const body = [h('p', {class:'hint', text:t('histRule')})];
+  if (!Store.ok) body.push(h('div', {class:'banner', text:t('storageOff')}));
+  if (!list.length) body.push(h('p', {text:t('histEmpty')}));
+  body.push(h('div', {class:'vlist'}, list.map((v, i) => h('div', {class:'ver'},
+    h('div', null, h('b', null, fmtDate(v.ts), h('span', {class:'tag', text:kindL[v.kind] || v.kind})), h('small', {text:(v.bytes || v.text.length) + ' o · ' + (i === 0 ? '★ ' : '') + U.parse(v.text).pages.length + ' page(s)'})),
+    h('div', {class:'row'},
+      h('button', {class:'btn small', text:t('load'), on:{click:async () => {
+        if (!(await confirmLoseChanges())) return; $('#modal').classList.remove('open');
+        const name = v.name || S.file; await loadText(v.text, name, S.handle && S.handle.name === name ? S.handle : null, null);
+        S.dirty = true; refresh('top'); toast(t('loadedVersion', {date:fmtDate(v.ts)}));
+      }}}),
+      h('button', {class:'btn small', text:t('download'), on:{click:async () => { try { await writeOut(v.text, (v.name || S.file), true, true); } catch (e) {} }}})
+    )))));
+  if (files.length) body.push(h('div', {class:'f'}, h('div', {class:'lab', text:t('otherFiles')}), h('div', {class:'chips'}, files.map(f => h('button', {class:'btn small', text:f, on:{click:() => { $('#modal').classList.remove('open'); setTimeout(() => openHistory(f), 50); }}})))));
+  const imp = h('input', {type:'file', accept:'.json', hidden:true, on:{change:async (e) => { const f = e.target.files[0]; if (!f) return; try { const arr = JSON.parse(await f.text()); let n = 0; const have = new Set((await Store.all()).map(v => v.file + v.ts)); for (const v of arr) if (v && v.text && v.file && v.ts && !have.has(String(v.file).toLowerCase() + v.ts)){ await Store.add({file:v.file, name:v.name || v.file, ts:+v.ts, kind:v.kind || 'saved', text:String(v.text), bytes:U.utf8len(String(v.text))}); n++; } await purgeAll(); toast(t('importDone', {n})); $('#modal').classList.remove('open'); } catch (err) { toast(String(err.message || err)); } }}});
+  body.push(imp);
+  dialog(t('histTitle', {file}), body, [
+    {l:t('importAll'), v:() => { imp.click(); return null; }},
+    {l:t('exportAll'), v:async () => { const all = await Store.all(); await writeOut(JSON.stringify(all.map(({id, ...r}) => r), null, 1), 'edgetx-switcher-history-' + new Date().toISOString().slice(0, 10) + '.json', true, true).catch(() => {}); }},
+    {l:t('close'), v:null, pri:true}], {nolog:true});
+}
+
+/* ---------- validation & refresh ---------- */
+/* the text that would be written, and what the radio makes of it (ported swlib.lua), per screen size */
+function radioOf(scrKey){
+  if (!S.rcache || S.rcache.text !== S.text || S.rcache.radio !== S.radio) S.rcache = {text:S.text, radio:S.radio, by:{}};
+  return S.rcache.by[scrKey] || (S.rcache.by[scrKey] = RADIO.load(S.text, radioDef(), scrKey));
+}
+function whereOfLine(ln){ const w = ln && S.lmap && S.lmap.lines[ln - 1]; return w ? Object.assign({}, w) : {view:'text', line:ln}; }
+function validateNow(){
+  if (!S.cfg){ S.issues = []; return; }
+  const map = {}; S.text = U.serialize(S.cfg, map); S.lmap = map;
+  const list = U.validate(S.cfg, {gvMax:radioDef().gv, touch:radioDef().touch, units:RADIO.topbarUnits(+scr().split('x')[0])});
+  const r = radioOf(scr());
+  if (r.err) list.unshift({sev:'error', radio:true, code:'radio', where:whereOfLine(r.err.ln), msg:r.err.msg});
+  S.model = null;
+  if (chSrc.ytxt && typeof MODEL !== 'undefined' && chSrc.key === Struct.name + '|' + Struct.ok() + '|' + S.file){
+    try {
+      const own = ls.get('etxm.own', {})['struct:' + Struct.name + '|' + chSrc.ypath.toLowerCase()] || {ls:[], cf:[]};
+      const p = MODEL.plan(S.cfg, U, chSrc.ytxt, {radioYml:chSrc.radio, owned:own});
+      S.model = {name:chSrc.yname, path:chSrc.ypath, pending:p.changes.length, changes:p.changes, issues:p.issues.length};
+      for (const i of p.issues) list.push({sev:'warn', model:true, code:'model_' + i.id, where:modelWhere(i), msg:modelIssueText(i)});
+      /* resources: what the model has plus what this configuration adds */
+      const mr = modelRes(), cr = cfgRes(), lsAll = new Set([...(mr ? mr.ls : []), ...cr.ls]), gvAll = new Set([...(mr ? mr.gv : []), ...cr.gv]), gmax = radioDef().gv;
+      S.model.res = {ls:lsAll.size, lsc:cr.ls.size, gv:gvAll.size, gvc:cr.gv.size, gmax};
+      if (lsAll.size > 56) list.push({sev:'warn', model:true, code:'model_lsLow', where:{view:'general'}, msg:t('mLsLow', {n:lsAll.size})});
+      if (gvAll.size >= gmax) list.push({sev:'warn', model:true, code:'model_gvLow', where:{view:'general'}, msg:t('mGvLow', {n:gvAll.size, max:gmax})});
+    } catch (e) {}
+  }
+  S.issues = list;
+}
+/* where a problem of the model shows in the editor: the button that uses the logical switch, else the settings */
+function modelWhere(i){
+  if (i.n && i.role !== 'lock'){
+    const has = (sec) => { for (let n = 1; n <= 6; n++){ const b = sec && sec.btn[n]; if (b && b.kind === 'def' && (b.outs || []).includes('L' + i.n)) return n; } return 0; };
+    for (let p = 0; p < S.cfg.pages.length; p++){ const n = has(S.cfg.pages[p]); if (n) return {view:'page', page:p, sw:n}; }
+    const n = has(S.cfg.footer); if (n) return {view:'footer', sw:n};
+  }
+  return {view:'general'};
+}
+const issuesFor = (pred) => S.issues.filter(pred);
+function refresh(what){
+  if (!S.cfg) return;
+  simEnsure();
+  loadChSrc();
+  validateNow();
+  renderTop();
+  layoutCols();
+  drawMain();
+  if (what === 'stage') { renderStrip(); renderSim(); document.querySelectorAll('#navlist canvas.thumb').forEach((cv, i) => drawThumb(cv, i)); return; }
+  showViewPanes(); renderNav(); renderStrip(); renderSim(); renderStageBar();
+  if (what === 'top') return;
+  if (what !== 'keep') renderInsp(); else renderInspIssues();
+  if ($('#drawer').classList.contains('open')) renderIssues();
+}
+
+/* ---------- top bar ---------- */
+function renderTop(){
+  const el = $('#fname'); if (document.activeElement !== el) el.value = S.file;
+  try { const cs = getComputedStyle(el), m = (renderTop.cv = renderTop.cv || document.createElement('canvas')).getContext('2d'); m.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    el.style.width = Math.ceil(Math.min(420, Math.max(60, m.measureText(el.value || '').width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 6))) + 'px'; } catch (e) {}
+  const rn = $('#radioName'); if (rn){ rn.textContent = (U.RADIOS.find(r => r.id === S.radio) || {name:''}).name.split(' /')[0] + ' · ' + scr().replace('x', '×'); rn.title = t('toolRadio'); }
+  $('#dirty').hidden = !S.dirty; document.body.classList.toggle('isdirty', !!S.dirty);
+  const e = S.issues.filter(i => i.sev === 'error').length, w = S.issues.filter(i => i.sev === 'warn').length;
+  const b = $('#bCheck');
+  b.className = 'check ' + (e ? 'err' : w ? 'warn' : 'ok');
+  const full = e ? t('nErr', {n:e}) : w ? t('nWarn', {n:w}) : t('ready');
+  b.innerHTML = (e ? SVG.x : w ? SVG.warn : SVG.ok) + (e || w ? '<span class="cnt">' + (e || w) + '</span>' : '');
+  b.title = full + ' — ' + t('checkTip'); b.setAttribute('aria-label', full);
+  $('#bUndo').disabled = !S.undo.length; $('#bRedo').disabled = !S.redo.length;
+  const xt = (Struct.canPick() ? t('exportTip') : t('exportTipDl')); $('#bSave').title = xt; $('#bSave').setAttribute('aria-label', xt);
+  const bx = $('#bSave'); bx.disabled = false; bx.classList.toggle('blocked', !!e);
+}
+
+/* ---------- nav ---------- */
+function issueDot(pred){ const l = S.issues.filter(pred); return l.some(i => i.sev === 'error') ? h('span', {class:'dot err'}) : l.length ? h('span', {class:'dot warn'}) : null; }
+/* pages: drag a thumbnail onto another to swap them, with Ctrl (Option on a Mac) to duplicate; confirmed on release */
+const pd = {from:-1, to:-1, copy:false};
+function pdOverlay(){ let o = $('#pdov'); if (!o){ o = h('div', {id:'pdov', 'aria-hidden':'true'}); document.body.append(o); } return o; }
+function pdShow(to, copy){
+  if (to === pd.to && copy === pd.copy) return;
+  pd.to = to; pd.copy = copy;
+  const items = [...document.querySelectorAll('#navlist .navitem.page')];
+  items.forEach((x, k) => { x.classList.toggle('droptgt', k === to && (copy || k !== pd.from)); x.classList.toggle('dropcopy', k === to && copy); });
+  const o = pdOverlay(); o.replaceChildren();
+  const a = items[pd.from], b = items[to]; if (!a || !b) return;
+  const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+  const badge = (x, y, txt, cls) => h('span', {class:'pdbadge ' + cls, style:'left:' + x + 'px;top:' + y + 'px', text:txt});
+  if (to === pd.from){ o.append(badge(rb.right - 16, rb.top + 16, '+', 'plus')); return; }
+  const x1 = ra.left + ra.width / 2, y1 = ra.top + ra.height / 2, x2 = rb.left + rb.width / 2, y2 = rb.top + rb.height / 2;
+  const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1, k = Math.min(90, d * .35);
+  const cx = (x1 + x2) / 2 - dy / d * k, cy = (y1 + y2) / 2 + dx / d * k, mx = (x1 + 2 * cx + x2) / 4, my = (y1 + 2 * cy + y2) / 4;
+  const path = 'M' + x1 + ',' + y1 + ' Q' + cx + ',' + cy + ' ' + x2 + ',' + y2;
+  const mk = '<marker id="pdar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#E11D48"/></marker>';
+  o.insertAdjacentHTML('beforeend', '<svg class="pdsvg" width="100%" height="100%"><defs>' + mk + '</defs><path d="' + path + '" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".85"/><path d="' + path + '" fill="none" stroke="#E11D48" stroke-width="5" stroke-linecap="round"' + (copy ? '' : ' marker-start="url(#pdar)"') + ' marker-end="url(#pdar)"/></svg>');
+  o.append(badge(mx, my, copy ? '+' : '⇄', copy ? 'plus' : 'swap'));
+}
+function pdEnd(){ pd.from = -1; pd.to = -1; pd.copy = false; const o = $('#pdov'); if (o) o.replaceChildren(); document.querySelectorAll('#navlist .navitem.page').forEach(x => x.classList.remove('dragsrc', 'droptgt', 'dropcopy')); }
+const pageLabel = i => { const n = kvGet(S.cfg.pages[i], 'NAME') || '—'; return t('page').toLowerCase() + ' ' + (i + 1) + (L === 'fr' ? ' « ' + n + ' »' : ' “' + n + '”'); };
+async function pageDrop(from, to, copy){
+  if (copy){
+    if (S.cfg.pages.length >= 15){ toast(t('pgFull')); return; }
+    const r = await dialog(t('pgDupT'), [h('p', {text:t('pgDupQ', {a:pageLabel(from), b:pageLabel(to)})}), h('p', {class:'hint', text:t('pgDupNote')})], [{l:t('cancel'), v:null}, {l:t('duplicate'), v:'dup', pri:true}]);
+    if (r === 'dup') dupPage(from, to + 1);
+    return;
+  }
+  if (from === to) return;
+  const r = await dialog(t('pgSwapT'), h('p', {text:t('pgSwapQ', {a:pageLabel(from), b:pageLabel(to)})}),
+    [{l:t('cancel'), v:null}, {l:t('pgMoveOnly', {n:to + 1}), v:'move'}, {l:t('pgSwap'), v:'swap', pri:true}]);
+  if (r === 'swap'){ change(c => { const p = c.pages[from]; c.pages[from] = c.pages[to]; c.pages[to] = p; }, {resetSim:true}); S.page = to; S.view = 'page'; refresh('all'); toast(t('pgSwapped', {a:from + 1, b:to + 1})); }
+  if (r === 'move') movePage(from, to);
+}
+/* copy of a page, placed at "at"; its outputs are left empty (they would act twice) */
+function dupPage(i, at){
+  if (S.cfg.pages.length >= 15) return;
+  change(cc => { const cp = JSON.parse(JSON.stringify(cc.pages[i])); for (const b of Object.values(cp.btn)) if (b.kind === 'def') b.outs = []; if (cp.kv.NAME) cp.kv.NAME.v = (cp.kv.NAME.v + ' 2').slice(0, 50); cp.pre = ['']; cc.pages.splice(at, 0, cp); }, {resetSim:true});
+  S.page = at; S.view = 'page'; S.sel = null; refresh('all');
+}
+function renderNav(){
+  const c = S.cfg, nav = $('#navlist'); nav.replaceChildren();
+  /* small menu bar, always visible: general settings, footer menu, status table */
+  const chip = (view, label, svg, pred, short) => h('button', {class:'mchip' + (S.view === view ? ' on' : ''), 'data-view':view, 'aria-pressed':String(S.view === view), title:label,
+    on:{click:() => { S.view = view; S.sel = null; if (view === 'footer') S.footerShow = true; else if (S.footerShow) S.footerShow = false; refresh('all'); }}, svg:svg}, h('span', {class:'ml', text:label}), h('span', {class:'ms', text:short}), issueDot(pred));
+  const menus = [chip('general', t('general'), SVG.gear, i => i.where.view === 'general', t('generalShort')), chip('footer', t('footer'), SVG.footer, i => i.where.view === 'footer', t('footerShort')), chip('status', t('status'), SVG.table, i => i.where.view === 'status', t('statusShort'))];
+  if (U.up(U.gval(c, 'TOUCH')) === 'ON' || c.topbar) menus.push(chip('topbar', t('topbar'), SVG.topbar, i => i.where.view === 'topbar', t('topbarShort')));
+  $('#menus').replaceChildren(...menus); $('#menus').style.setProperty('--m', menus.length); $('#menus').classList.toggle('four', menus.length === 4);
+  const pg = h('div', {class:'pagegrid'}); nav.append(pg);
+  c.pages.forEach((p, i) => {
+    const cv = h('canvas', {class:'thumb', width:240, height:160});
+    const b = h('button', {class:'navitem page' + (S.page === i ? ' on' : ''), 'aria-current':S.page === i ? 'page' : null, draggable:'true', 'aria-label':t('page') + ' ' + (i + 1), title:t('pgDragTip'),
+      on:{click:() => { S.view = 'page'; S.page = i; S.sel = null; S.footerShow = false; refresh('all'); },
+        dragstart:(e) => { pd.from = i; pd.to = -1; pd.copy = false; b.classList.add('dragsrc'); e.dataTransfer.effectAllowed = 'copyMove'; try { e.dataTransfer.setData('text/plain', String(i)); } catch (x) {} },
+        dragover:(e) => { if (pd.from < 0) return; e.preventDefault(); const copy = e.ctrlKey || e.altKey; e.dataTransfer.dropEffect = copy ? 'copy' : 'move'; pdShow(copy || i !== pd.from ? i : -1, copy); },
+        drop:(e) => { e.preventDefault(); const {from, to, copy} = pd; pdEnd(); if (from >= 0 && to >= 0) pageDrop(from, to, copy); },
+        dragend:() => pdEnd()}},
+      h('span', {class:'pname'}, h('span', {class:'pnum'}, h('b', {text:String(i + 1)}), h('small', {text:'/' + c.pages.length})), h('span', {class:'ptitle', text:kvGet(p, 'NAME') || '—'}), issueDot(x => x.where.view === 'page' && x.where.page === i)), cv);
+    pg.append(b);
+    drawThumb(cv, i);
+  });
+  if (c.pages.length < 15){
+    pg.append(h('button', {class:'navitem addpage', svg:SVG.plus, on:{click:addPage}}, h('span', {text:t('addPage')})));
+    pg.append(h('button', {class:'navitem addpage reuse', id:'bReuse', svg:SVG.copy, title:t('reuseTip'), on:{click:reusePages}}, h('span', {text:t('reuse')})));
+  }
+}
+function movePage(from, to){
+  change(c => { const [p] = c.pages.splice(from, 1); c.pages.splice(to, 0, p); }, {resetSim:true});
+  S.page = to; S.view = 'page'; refresh('all');
+}
+/* ---------- pages of another configuration: picked, added at the end, outputs renumbered ---------- */
+async function reusePages(){
+  /* where from: the files of the structure folder, or a file of the computer */
+  let src = null;
+  const files = Struct.ok() ? (await Struct.list('/SCRIPTS/SWPAGE', /\.txt$/i)).filter(x => /^\/scripts\/swpage\/[^/]+\.txt$/.test(x.path) && x.name.split('/').pop().toLowerCase() !== S.file.toLowerCase()) : [];
+  const pick = await dialog(t('reuseTitle'), (close) => [h('p', {class:'help', text:t('reuseLead')}),
+    files.length ? h('div', {class:'recent'}, files.map(x => h('button', {on:{click:() => close({file:x})}}, h('b', {text:x.name.split('/').pop()}), h('small', {text:Struct.name + '/' + x.name})))) : h('p', {class:'hint', text:t('reuseNoStruct')})],
+    [{l:t('cancel'), v:null}, {l:t('otherFile'), v:'other'}], {nolog:true});
+  if (!pick) return;
+  if (pick === 'other'){
+    const f = await new Promise(res => { const inp = h('input', {type:'file', accept:'.txt', hidden:true, on:{change:() => res(inp.files[0] || null)}}); document.body.append(inp); inp.click(); setTimeout(() => inp.remove(), 60000); });
+    if (!f) return; src = {name:f.name, text:decode(await f.arrayBuffer())};
+  } else { const f = await Struct.file(pick.file.path); if (!f) return; src = {name:pick.file.name.split('/').pop(), text:decode(await f.arrayBuffer())}; }
+  let other; try { other = U.parse(src.text); } catch (e) { other = null; }
+  if (!other || !other.pages.length){ dialog(t('reuseTitle'), h('p', {text:t('reuseNone', {file:src.name})})); return; }
+  /* which pages */
+  const room = 15 - S.cfg.pages.length;
+  const boxes = other.pages.map((p, i) => h('input', {type:'checkbox', checked:i < room, 'data-i':i}));
+  const all = h('input', {type:'checkbox', id:'reuseAll'});
+  const btnTxt = (p) => Object.keys(p.btn).sort().map(n => p.btn[n] && p.btn[n].kind === 'def' ? (p.btn[n].txt || p.btn[n].ann) : '').filter(Boolean).join(' · ');
+  const r = await dialog(t('reuseFrom', {file:src.name}), [h('p', {class:'help', text:t('reuseRoom', {n:room})}),
+    h('div', {class:'reuselist'}, other.pages.map((p, i) => h('label', {class:'togrow'}, boxes[i], h('span', null, h('b', {text:(i + 1) + '. ' + (kvGet(p, 'NAME') || '—')}), h('small', {text:' ' + btnTxt(p)}))))),
+    h('label', {class:'togrow'}, all, h('span', {text:t('reuseAllCfg')})),
+    h('p', {class:'hint', text:t('reuseRenum')})],
+    [{l:t('cancel'), v:null}, {l:t('reuseGo'), v:() => ({pages:boxes.filter(b => b.checked).map(b => +b.dataset.i), all:all.checked}), pri:true}]);
+  if (!r || (!r.pages.length && !r.all)) return;
+  if (r.pages.length > room){ toast(t('reuseTooMany', {n:room})); return; }
+  /* outputs: the same number in the copied pages keeps one new number, free here and in the EdgeTX model */
+  const cr = cfgRes(), mr = modelRes() || {ls:new Set(), gv:new Set()};
+  const usedL = new Set([...cr.ls, ...mr.ls]), usedG = new Set([...cr.gv, ...mr.gv]), gmax = radioDef().gv;
+  const mapL = new Map(), mapG = new Map(), notes = [];
+  const newL = (n) => { if (!mapL.has(n)){ let k = usedL.has(n) ? 0 : n; if (!k) for (let i = 20; i <= 64 && !k; i++) if (!usedL.has(i)) k = i; if (!k) for (let i = 1; i < 20 && !k; i++) if (!usedL.has(i)) k = i; usedL.add(k || n); mapL.set(n, k || n); if (k && k !== n) notes.push('L' + n + ' → L' + k); } return mapL.get(n); };
+  const newG = (n) => { if (!mapG.has(n)){ let k = usedG.has(n) ? 0 : n; if (!k) for (let i = 1; i <= gmax && !k; i++) if (!usedG.has(i)) k = i; usedG.add(k || n); mapG.set(n, k || n); if (k && k !== n) notes.push('GV' + n + ' → GV' + k); else if (!k) notes.push(t('reuseGvFull', {n})); } return mapG.get(n); };
+  const copies = r.pages.map(i => { const p = JSON.parse(JSON.stringify(other.pages[i])); p.pre = ['']; for (const b of Object.values(p.btn)) if (b && b.kind === 'def') b.outs = (b.outs || []).map(o => { let m = /^L(\d+)$/.exec(o); if (m) return 'L' + String(newL(+m[1])).padStart(2, '0'); m = /^GV(\d+)(=.*)$/.exec(o); if (m) return 'GV' + newG(+m[1]) + m[2]; return o; }); return p; });
+  const first = S.cfg.pages.length;
+  change(c => {
+    c.pages.push(...copies);
+    if (r.all){ c.general = JSON.parse(JSON.stringify(other.general)); if (other.footer) c.footer = JSON.parse(JSON.stringify(other.footer)); c.status = other.status ? JSON.parse(JSON.stringify(other.status)) : null; }
+  }, {resetSim:true});
+  if (copies.length){ S.view = 'page'; S.page = first; refresh('all'); }
+  const msg = t('reuseDone', {n:copies.length, file:src.name}) + (r.all ? ' ' + t('reuseDoneAll') : '') + (notes.length ? ' ' + t('reuseNotes', {list:notes.join(', ')}) : '');
+  if (notes.length) await dialog(t('reuseTitle'), h('p', {text:msg})); else toast(msg);
+}
+function addPage(){
+  if (S.cfg.pages.length >= 15) return;
+  change(c => { const p = U.newPage('PAGE ' + (c.pages.length + 1), 6); for (let n = U.nButtons(c) + 1; n <= 6; n++) delete p.btn[n]; c.pages.splice(S.view === 'page' ? S.page + 1 : c.pages.length, 0, p); }, {resetSim:true});
+  S.page = S.view === 'page' ? S.page + 1 : S.cfg.pages.length - 1; S.view = 'page'; S.sel = null; refresh('all');
+}
+/* paints the radio screen (native pixels) : top bar, theme background, then the widget exactly as SwPage draws it */
+function maskOf(sec, pageIdx, isF, nb){
+  let m = 0;
+  for (let i = 1; i <= nb; i++){
+    const e = U.effBtn(S.cfg, sec, i, isF); if (!e) continue;
+    const key = isF ? 'footer' : 'p' + pageIdx;
+    const st = S.sim && S.sim.secs[key]; if (!st) continue;
+    const on = U.btnRole(e.sec, i, isF) === 'MOMENTARY' ? !!(st.until && st.until[i] > Date.now()) : !!(st.act && st.act[i]);
+    if (on) m += 1 << (i - 1);
+  }
+  return m;
+}
+function paint(ctx, scrKey, pageIdx, o){
+  o = o || {};
+  const [W, H, tb] = RADIO.screen(scrKey), HH = H + tb;
+  ctx.imageSmoothingEnabled = true;
+  if (S.bg && S.bg.complete && S.bg.naturalWidth){ const r = Math.max(W / S.bg.naturalWidth, HH / S.bg.naturalHeight); ctx.drawImage(S.bg, (W - S.bg.naturalWidth * r) / 2, (HH - S.bg.naturalHeight * r) / 2, S.bg.naturalWidth * r, S.bg.naturalHeight * r); }
+  else { const g = ctx.createLinearGradient(0, 0, W, HH); g.addColorStop(0, '#2B3542'); g.addColorStop(1, '#11161D'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, HH); }
+  const fx = RADIO.fontsFor(scrKey), lcd = RADIO.Lcd(ctx, fx);
+  const r0 = radioOf(scrKey);
+  if (r0.G && !r0.err){
+    /* touch mode: the widget draws the top bar and the trims itself (EdgeTX "App mode" view) */
+    const cfg = r0.cfg, page = Math.max(1, Math.min(pageIdx + 1, cfg.pages.length));
+    const nb = cfg.nbtn, sec = S.cfg.pages[page - 1], fOn = !!(o.footer && cfg.ftr);
+    const chan = (i, cell) => { const v = S.sim && S.sim.st[i]; return v === undefined ? (cell.vals[0] ? cell.vals[0].v : 0) : v; };
+    const hits = RADIO.renderApp(ctx, r0, {page, mask:maskOf(sec, page - 1, false, nb), ftrOn:fOn, ftrMask:fOn ? maskOf(S.cfg.footer, page - 1, true, nb) : 0,
+      lock:o.lock, t:Math.floor((o.t || 0) / 10), chan, popup:o.popup || null, full:S.mode === 'test' && !o.lock, screenW:W, zoneOn:(i) => !(S.sim && S.sim.zoneOff && S.sim.zoneOff[i])});
+    if (o.sel){
+      ctx.strokeStyle = '#FFB020'; ctx.lineWidth = 2; ctx.setLineDash([5, 3]);
+      for (const hh of hits){
+        const isSel = (o.sel.kind === 'btn' && hh.kind === 'btn' && hh.n === o.sel.n && !!hh.footer === !!o.sel.footer) || (o.sel.kind === 'st' && hh.kind === 'st' && hh.n === o.sel.n) ||
+                      (o.sel.kind === 'grp' && hh.kind === 'btn' && !hh.footer && o.sel.sws.includes(hh.n)) || (o.sel.kind === 'zone' && hh.kind === 'zone' && hh.n === o.sel.n);
+        if (isSel) ctx.strokeRect(hh.x - 1, hh.y - 1, hh.w + 2, hh.h + 2);
+      }
+      ctx.setLineDash([]);
+    }
+    return hits;
+  }
+  /* top bar (theme) with the SwPgNum indicator */
+  ctx.fillStyle = 'rgba(12,63,102,0.92)'; ctx.fillRect(0, 0, W, tb);
+  const name = modelName(); lcd.drawText(Math.round(tb * 0.25), Math.round((tb - fx.F[5].lh) / 2), name, 5, 'rgb(255,255,255)');
+  const r = radioOf(scrKey);
+  const pg = (r.cfg ? (Math.min(pageIdx, r.cfg.pages.length - 1) + 1) + '/' + r.cfg.pages.length : 'ERR');
+  const [pw] = fx.sizeText(pg, 5); lcd.drawText(W - pw - Math.round(tb * 0.3), Math.round((tb - fx.F[5].lh) / 2), pg, 5, 'rgb(255,255,255)');
+  if (o.modeLabel){
+    const test = S.mode === 'test', txt = test ? t('modeSim') : t('modeEdit');
+    const x0 = Math.round(tb * 0.25) + fx.sizeText(name, 5)[0] + 8, x1 = W - pw - Math.round(tb * 0.3) - 8;
+    if (test || Math.floor(Date.now() / 500) % 2 === 0){
+      for (const fi of [3, 5, 7]){ const [tw, th] = fx.sizeText(txt, fi); if (tw <= x1 - x0 && th <= tb){ const x = Math.round((x0 + x1 - tw) / 2), y = Math.round((tb - th) / 2);
+        lcd.drawText(x + 1, y + 1, txt, fi, 'rgb(0,0,0)'); lcd.drawText(x, y, txt, fi, test ? 'rgb(0,255,0)' : 'rgb(255,0,0)'); break; } }
+    }
+  }
+  ctx.save(); ctx.translate(0, tb);
+  ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+  let hits = [];
+  if (r.err){
+    RADIO.message(ctx, scrKey, 'SwPage - ' + RADIO.T(U.lang(S.cfg), 'W_ENGINE_ERROR') + '\n/SCRIPTS/SWPAGE/' + S.file + ' - ' + r.err.msg);
+  } else {
+    const cfg = r.cfg, page = Math.max(1, Math.min(pageIdx + 1, cfg.pages.length));
+    const nb = cfg.nbtn, sec = S.cfg.pages[page - 1];
+    const fOn = !!(o.footer && cfg.ftr);
+    const chan = (i, cell) => { const v = S.sim && S.sim.st[i]; return v === undefined ? (cell.vals[0] ? cell.vals[0].v : 0) : v; };
+    hits = RADIO.render(ctx, r, {page, mask:maskOf(sec, page - 1, false, nb), ftrOn:fOn, ftrMask:fOn ? maskOf(S.cfg.footer, page - 1, true, nb) : 0,
+      lock:o.lock, t:Math.floor((o.t || 0) / 10), chan, popup:o.popup || null});
+    if (o.sel){
+      ctx.strokeStyle = '#FFB020'; ctx.lineWidth = 2; ctx.setLineDash([5, 3]);
+      for (const hh of hits){
+        const isSel = (o.sel.kind === 'btn' && hh.kind === 'btn' && hh.n === o.sel.n && !!hh.footer === !!o.sel.footer) || (o.sel.kind === 'st' && hh.kind === 'st' && hh.n === o.sel.n) ||
+                      (o.sel.kind === 'grp' && hh.kind === 'btn' && !hh.footer && o.sel.sws.includes(hh.n));
+        if (isSel) ctx.strokeRect(hh.x - 1, hh.y - 1, hh.w + 2, hh.h + 2);
+      }
+      ctx.setLineDash([]);
+    }
+  }
+  ctx.restore();
+  return hits.map(hh => Object.assign(hh, {y:hh.y + tb})).concat([{kind:'top', x:0, y:0, w:W, h:tb}]);
+}
+function drawThumb(cv, i){
+  const [W, H, tb] = RADIO.screen(scr()); const HH = H + tb;
+  const off = document.createElement('canvas'); off.width = W; off.height = HH;
+  paint(off.getContext('2d'), scr(), i, {});
+  const tw = Math.min(W, Math.max(240, Math.round((cv.clientWidth || 240) * (window.devicePixelRatio || 1))));
+  cv.width = tw; cv.height = Math.round(tw * H / W);           /* the widget zone only: the system top bar is left out */
+  const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(off, 0, tb, W, H, 0, 0, cv.width, cv.height);
+}
+
+/* ---------- stage ---------- */
+let hits = [], mainF = null;
+function renderStageBar(){
+  const bar = $('#stagebar'); bar.replaceChildren();
+  const seg = h('div', {class:'seg modeseg', role:'group'},
+    h('button', {class:'m-edit' + (S.mode === 'edit' ? ' on' : ''), text:t('edit'), 'aria-pressed':String(S.mode === 'edit'), on:{click:() => { S.mode = 'edit'; refresh('all'); }}}),
+    h('button', {class:'m-sim' + (S.mode === 'test' ? ' on' : ''), text:t('test'), 'aria-pressed':String(S.mode === 'test'), on:{click:() => { S.mode = 'test'; S.sel = null; refresh('all'); }}}));
+  bar.append(seg);
+  if (S.cfg.footer){ bar.append(h('label', {class:'togrow'}, h('input', {type:'checkbox', class:'tog', checked:S.footerShow, on:{change:(e) => { S.footerShow = e.target.checked; if (S.mode === 'edit'){ if (!S.footerShow && S.view === 'footer'){ S.view = 'page'; S.sel = null; } else if (S.footerShow && S.view === 'page'){ S.view = 'footer'; S.sel = null; } } refresh('all'); }}}), h('span', {text:t('footerShort')}))); }
+  if (S.mode === 'test' && U.gval(S.cfg, 'MUTE')) bar.append(h('label', {class:'togrow'}, h('input', {type:'checkbox', class:'tog', checked:!S.muted, title:t('simMute', {sw:U.gval(S.cfg, 'MUTE')}), on:{change:(e) => { S.muted = !e.target.checked; if (S.muted) Snd.stop(); }}}), h('span', {text:t('audio')})));
+  if (U.gval(S.cfg, 'LOCK_ARMED')) bar.append(h('label', {class:'togrow'}, h('input', {type:'checkbox', class:'tog', id:'armTog', checked:S.armed, on:{change:(e) => setArmed(e.target.checked)}}), h('span', {text:t('armedShort')})));
+  $('#radio').classList.toggle('test', S.mode === 'test');
+  $('#stage').classList.toggle('test', S.mode === 'test');
+  $('#caption').textContent = S.mode === 'test' ? t('captionTest') : t('captionEdit');
+}
+function selForDraw(){
+  const s = S.sel; if (!s || S.mode === 'test') return null;
+  if (s.kind === 'btn') return {kind:'btn', n:s.n, footer:S.view === 'footer'};
+  if (s.kind === 'grp'){ const sec = curSec(); const g = sec && sec.groups[s.gi]; return g ? {kind:'grp', sws:g.sws} : null; }
+  if (s.kind === 'st') return {kind:'st', n:s.n};
+  if (s.kind === 'zone') return {kind:'zone', n:s.n};
+  return null;
+}
+function needsAnim(){
+  const c = S.cfg; if (!c) return false;
+  if (S.sim && S.sim.pop && S.sim.pop.until > Date.now() - 300) return true;
+  const all = [...c.pages, c.footer].filter(Boolean);
+  if (all.some(sec => Object.values(sec.btn).some(b => b.kind === 'def' && opt(b, 'BLINK') && !/^NO/.test(opt(b, 'BLINK').v || '')))) return true;
+  if (c.status && Object.values(c.status.cells).some(cell => cell.vals.some(v => v.blink && v.blink !== 'NO'))) return true;
+  const f = S.sim && S.sim.secs.footer; if (f && f.until && Object.values(f.until).some(x => x > Date.now())) return true;
+  return false;
+}
+let animT = 0;
+let lastPh = -1;
+function animate(force){
+  if (animT) return; if (!force && !needsAnim() && S.mode !== 'edit') return;
+  animT = setInterval(() => {
+    if (!S.cfg || $('#app').hidden){ clearInterval(animT); animT = 0; return; }
+    const anim = needsAnim(), ph = Math.floor(Date.now() / 500) % 2;
+    if (!anim && S.mode !== 'edit'){ clearInterval(animT); animT = 0; drawMain(); renderStrip(); return; }
+    if (anim || ph !== lastPh){ lastPh = ph; drawMain(); }
+  }, 100);
+}
+function screenCssW(){
+  const [W, H, tb] = RADIO.screen(scr()), HH = H + tb;
+  return Math.min((window.innerHeight * (window.innerWidth < 1000 ? 0.5 : 0.56)) * W / HH, W * 3);
+}
+function layoutCols(){
+  const app = $('#app'); if (!app) return;
+  const vw = window.innerWidth;
+  if (vw < 1000){ app.style.removeProperty('--navw'); return; }
+  const insp = vw < 1250 ? 336 : 400, navMin = vw < 1250 ? 216 : 248;
+  const pad = 2 * 26 + 2 * 19 + 8;                 /* radio bezel + stage padding */
+  const stageMin = Math.max(560, screenCssW() + pad);
+  const spare = vw - insp - navMin - stageMin;
+  const ratio = vw >= 1600 ? 0.8 : vw >= 1300 ? 0.6 : 0.4;   /* small screens: priority to the radio screen */
+  app.style.setProperty('--navw', Math.round(navMin + Math.max(0, spare) * ratio) + 'px');
+}
+function drawMain(){
+  const cv = $('#scr'); if (!cv || !S.cfg) return;
+  const [W, H, tb] = RADIO.screen(scr()), HH = H + tb;
+  const box = $('#radio').parentElement.getBoundingClientRect();
+  const pad = parseFloat(getComputedStyle($('#radio')).paddingLeft) * 2 || 40;
+  const maxW = Math.max(220, Math.min(box.width - pad - 4, screenCssW()));
+  const k = maxW / W;
+  if (cv.width !== W || cv.height !== HH){ cv.width = W; cv.height = HH; }
+  cv.style.width = Math.round(W * k) + 'px'; cv.style.height = Math.round(HH * k) + 'px'; cv.style.imageRendering = k >= 1 ? 'pixelated' : 'auto';
+  const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (S.sim) S.sim.now = Date.now();
+  hits = paint(ctx, scr(), S.page, {footer:S.footerShow || S.view === 'footer', lock:isLocked(), t:performance.now(), sel:selForDraw(), modeLabel:true,
+    popup:S.mode === 'test' && S.sim && S.sim.pop && S.sim.pop.until > Date.now() ? S.sim.pop.txt : null});
+  cv._k = k;
+  /* 6 positions: yellow marker on the physical position when it is not the active button */
+  if (isSix() && S.mode === 'test' && S.sim && S.sim.six && !isLocked() && !(S.footerShow || S.view === 'footer')){
+    const hb = hits.find(x => x.kind === 'btn' && !x.footer && x.n === S.sim.six);
+    if (hb && !(maskOf(S.cfg.pages[S.page], S.page, false, 6) & (1 << (S.sim.six - 1)))){
+      const r = Math.max(3, Math.floor(Math.min(hb.w, hb.h) * 0.09)), x = hb.x + hb.w - r - 4, y = hb.y + r + 4;
+      ctx.beginPath(); ctx.arc(x, y, r + 1, 0, 7); ctx.fillStyle = '#000'; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = '#FFC400'; ctx.fill();
+    }
+  }
+  const sw = Math.max(300, Math.round(W * k) + pad) + 'px'; for (const id of ['#strip', '#simbar']){ const el = $(id); if (el) el.style.maxWidth = sw; }
+  animate();
+}
+function onCanvasClick(e){
+  if (Date.now() - cp.swallow < 500) return;
+  const cv = $('#scr'), rect = cv.getBoundingClientRect(), k = cv._k || 1;
+  const x = (e.clientX - rect.left) / k, y = (e.clientY - rect.top) / k;
+  const hit = hits.slice().reverse().find(hh => x >= hh.x && x <= hh.x + hh.w && y >= hh.y && y <= hh.y + hh.h);
+  if (!hit) return;
+  if (S.mode === 'test'){
+    if (hit.kind === 'btn') press(hit.n, !!hit.footer, U.up(U.gval(S.cfg, 'TOUCH') || '') === 'ON' ? 'touch' : undefined);
+    if (hit.kind === 'top') turnPage(x > rect.width / k / 2 ? 1 : -1);
+    if (hit.kind === 'zone'){
+      const z = S.cfg.topbar && S.cfg.topbar.zones[hit.n], ty = z ? U.up(z.f[0]) : 'PAGE';
+      if (ty === 'SWITCH'){ S.sim.zoneOff = S.sim.zoneOff || {}; S.sim.zoneOff[hit.n] = !S.sim.zoneOff[hit.n]; drawMain(); }
+      else if (ty === 'PAGE'){ if (isLocked()) toast(t('lockedTouch')); else turnPage(1); }
+    }
+    return;
+  }
+  if (hit.kind === 'btn'){ if (hit.footer) S.view = 'footer'; else if (S.view !== 'page'){ S.view = 'page'; S.footerShow = false; } S.sel = {kind:'btn', n:hit.n}; }
+  else if (hit.kind === 'ind'){ S.view = 'page'; const sec = curSec(); const gi = sec ? U.groupOf(sec, hit.mem[0]) : -1; S.sel = gi >= 0 ? {kind:'grp', gi} : {kind:'btn', n:hit.mem[0]}; }
+  else if (hit.kind === 'st'){ S.view = 'status'; S.sel = {kind:'st', n:hit.n}; }
+  else if (hit.kind === 'title'){ S.view = 'page'; S.sel = null; setTimeout(() => { const n = $('#f-name'); if (n) n.focus(); }, 30); }
+  else if (hit.kind === 'top'){ S.view = 'general'; S.sel = null; }
+  else if (hit.kind === 'zone'){ S.view = 'topbar'; S.sel = S.cfg.topbar && S.cfg.topbar.zones[hit.n] ? {kind:'zone', n:hit.n} : null; }
+  refresh('all');
+}
+function drawCompare(box){
+  if (!box || !box.isConnected || !S.cfg) return;
+  const keys = ['480x320', '480x272', '320x240', '800x480'];
+  if (box.children.length !== keys.length) box.replaceChildren(...keys.map(k => h('figure', {title:t('radioLabel'), on:{click:() => { if (k === scr()) return; const r = U.RADIOS.find(x => x.scr === k); if (!r) return; S.radio = P.radio = r.id; savePrefs(); mcache.clear(); refresh('all'); const sel = box.parentElement.querySelector('select'); if (sel) sel.value = r.id; drawCompare(box); }}}, h('canvas', {'data-s':k}), h('figcaption'))));
+  for (const fig of box.children){
+    const cv = fig.querySelector('canvas'), k = cv.dataset.s, [W, H, tb] = RADIO.screen(k);
+    cv.width = W; cv.height = H + tb;
+    paint(cv.getContext('2d'), k, S.page, {footer:S.footerShow || S.view === 'footer', lock:isLocked(), t:0});
+    fig.classList.toggle('on', k === scr());
+    const r = radioOf(k);
+    fig.querySelector('figcaption').textContent = k.replace('x', ' × ') + ' — ' + U.RADIOS.filter(x => x.scr === k).map(x => x.name.split(' /')[0]).join(', ') + (r.err ? ' — ⚠ ' + r.err.msg : '');
+  }
+}
+
+/* ---------- strip of physical keys with stretchable bubbles ---------- */
+function actOf(e, n, isF){
+  const st = S.sim && S.sim.secs[isF ? 'footer' : 'p' + S.page];
+  return U.btnRole(e.sec, n, isF) === 'MOMENTARY' ? !!(st && st.until && st.until[n] > Date.now()) : !!(st && st.act && st.act[n]);
+}
+function ledOf(sec, n, isF){
+  const c = S.cfg, e = U.effBtn(c, sec, n, isF); if (!e) return null;
+  const act = actOf(e, n, isF);
+  const col = act ? (e.b.on || 'GREEN') : (e.b.off || U.gval(c, 'LED_OFF'));
+  const hex = U.colorHex(col, '#105C98');
+  return (U.up(col) === 'BLACK' || U.up(col) === 'OFF') ? null : hex;
+}
+function renderStrip(){
+  const box = $('#strip'); const help = $('#striphelp');
+  const showFor = ['page', 'footer'].includes(S.view) || (S.mode === 'test');
+  const c = S.cfg;
+  if (!showFor){ box.replaceChildren(); help.textContent = ''; return; }
+  const isF = S.view === 'footer' || (S.mode === 'test' && S.footerShow);
+  const sec = isF ? c.footer : c.pages[S.page];
+  if (!sec){ box.replaceChildren(); help.textContent = ''; return; }
+  const n = U.nButtons(c), map = U.buttonsMap(c).filter(x => x !== '-');
+  const grid = h('div', {class:'grid', style:'--n:' + n});
+  const editing = S.mode === 'edit';
+  const bubs = bubbles(sec, n, isF);
+  /* long-press grouping: active only on the page where it started */
+  if (S.gp && (!editing || isF || S.view !== 'page' || S.gp.page !== S.page)) S.gp = null;
+  const gpBu = S.gp ? bubs.find(b => b.s <= S.gp.anchor && S.gp.anchor <= b.e) : null;
+  for (const bu of bubs){
+    const multi = bu.e > bu.s;
+    const selB = S.sel && ((S.sel.kind === 'grp' && sec.groups[S.sel.gi] && Math.min(...sec.groups[S.sel.gi].sws) === bu.s) || (S.sel.kind === 'btn' && S.sel.n >= bu.s && S.sel.n <= bu.e));
+    const role = U.btnRole(sec, bu.s, isF);
+    const el = h('div', {class:'bub' + (multi ? ' grp' : '') + (multi && bu.type === 'EXCLUSIVE' ? ' excl' : '') + (role === 'MOMENTARY' ? ' mom' : '') + (selB ? ' on' : '') + ' bs' + bu.s + ' be' + bu.e, style:'grid-column:' + bu.s + ' / span ' + (bu.e - bu.s + 1),
+      title:multi ? t('groupCard', {a:bu.s, b:bu.e}) + ' · ' + (bu.type === 'EXCLUSIVE' ? t('grpExcl') : t('grpRadio')) : '',
+      on:{click:(e) => { if (!editing || e.target.closest('.key,.hd')) return; if (multi){ S.sel = {kind:'grp', gi:bu.gi}; refresh('all'); } }}});
+    if (editing && !isF){
+      if (bu.s > 1) el.append(handle('l', sec, bu));
+      if (bu.e < n) el.append(handle('r', sec, bu));
+    }
+    grid.append(el);
+  }
+  for (let i = 1; i <= n; i++){
+    const e = U.effBtn(c, sec, i, isF);
+    const toff = e && opt(e.b, 'TEXT_OFF');
+    const label = e ? (toff && toff.v && !actOf(e, i, isF) ? toff.v : (e.b.txt || e.b.ann)) : (isF ? '' : U.emptyText(c));
+    const p = U.picto(label);
+    const led = isSix() && !isF ? (S.mode === 'test' && S.sim && S.sim.six === i ? '#FFFFFF' : null) : ledOf(sec, i, isF);
+    const gpCls = gpBu ? (i >= gpBu.s && i <= gpBu.e ? ' gpin' : (i === gpBu.s - 1 || i === gpBu.e + 1) ? ' gpcand' : '') + (i === S.gp.anchor ? ' gpanchor' : '') : '';
+    const isAnchor = !!(gpBu && i === S.gp.anchor);
+    const k = h('button', {class:'key c' + i + (i <= Math.ceil(n / 2) ? ' pl' : ' pr') + (e ? '' : ' unused') + (S.sel && S.sel.kind === 'btn' && S.sel.n === i && editing ? ' on' : '') + gpCls, style:'grid-column:' + i,
+      'aria-label':isAnchor ? t('gpOk') + ' (SW' + i + ')' : 'SW' + i + ' ' + (label || ''), title:isAnchor ? t('gpOk') : null,
+      on:{click:(ev) => { if (lp.swallow === i){ lp.swallow = 0; ev.preventDefault(); return; } if (editing && S.gp){ gpTap(i); return; } if (editing){ S.sel = {kind:'btn', n:i}; refresh('all'); } else press(i, isF); },
+        pointerdown:(ev) => { if (editing && !S.gp) cpStart(ev, {type:'btn', ref:isF ? {kind:'footer'} : {kind:'page', i:S.page}, n:i}, null, ev.currentTarget); }}},
+      h('span', {class:'cap'}, h('span', {class:'led', style:led ? '--led:' + led + ';--glow:' + led + '88' : ''}),
+        /* grouping by long press: the green check sits inside the starting key, never between two keys */
+        isAnchor ? h('span', {class:'gpok', svg:SVG.ok, 'aria-hidden':'true'}) : null),
+      h('span', {class:'kt', svg:p && p.ok ? icon(p.name, p.variant) : null, text:p && p.ok ? null : (U.up(label) || '·')}));
+    grid.append(k, h('span', {class:'kn c' + i, style:'grid-column:' + i, text:'SW' + i + (map[i - 1] !== 'SW' + i ? ' → ' + map[i - 1] : '')}));
+  }
+  /* narrow columns (phone, vertical keys): the handles go under the row of keys */
+  const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const narrow = (box.clientWidth || (box.parentElement && box.parentElement.clientWidth) || 800) / n < 4.6 * remPx;
+  box.className = 'strip shape-' + keyShape() + (narrow ? ' narrow' : '') + (gpBu ? ' gp' : '') + (keyGap(n) ? ' gap' + keyGap(n) : '');
+  box.replaceChildren(grid);
+  help.textContent = gpBu ? t('gpHelp') : editing ? (isF ? t('stripHelpF') : t('stripHelp')) : '';
+}
+/* long press on a key (EDIT mode, pages): then touch the neighbouring keys to add them to its group or take them out */
+const lp = {timer:0, swallow:0};
+function gpStart(n){ S.gp = {anchor:n, page:S.page, snap:snapshot(), undoLen:S.undo.length, dirty:S.dirty, key:'gp' + Date.now()}; S.sel = {kind:'btn', n}; try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {} refresh('all'); }
+function gpEnd(){ if (!S.gp) return; S.gp = null; refresh('all'); }
+/* Esc: the grouping not yet confirmed is undone as a whole; Enter (or the green check) confirms it */
+function gpCancel(){
+  const g = S.gp; if (!g) return; S.gp = null;
+  if (S.undo.length > g.undoLen || JSON.stringify(S.cfg) !== g.snap){
+    S.cfg = JSON.parse(g.snap); S.undo.length = Math.min(S.undo.length, g.undoLen); S.lastKey = ''; S.dirty = g.dirty;
+    fixView(); simEnsure(); saveDraftSoon(); toast(t('gpCancelled'));
+  }
+  refresh('all');
+}
+function gpConfirm(){
+  const g = S.gp; if (!g) return; const sec = curSec(), n = U.nButtons(S.cfg);
+  const bu = bubbles(sec, n, false).find(b => b.s <= g.anchor && g.anchor <= b.e);
+  gpEnd(); if (bu) selectRange(bu.s, bu.e);
+}
+function gpTap(k){
+  const sec = curSec(), n = U.nButtons(S.cfg), a = S.gp.anchor;
+  const bu = bubbles(sec, n, false).find(b => b.s <= a && a <= b.e); if (!bu){ gpEnd(); return; }
+  let s = bu.s, e = bu.e;
+  if (k === a){ gpEnd(); selectRange(bu.s, bu.e); return; }
+  if (k === e + 1) e = k; else if (k === s - 1) s = k;
+  else if (k === e && e > s) e = k - 1; else if (k === s && e > s) s = k + 1;
+  else { toast(k > s && k < e ? t('gpMiddle') : t('gpFar')); return; }
+  change(() => regroup(curSec(), bu.s, bu.e, s, e), {key:S.gp.key, merge:true});
+  S.sel = {kind:'btn', n:a}; refresh('all');
+}
+function handle(side, sec, bu){
+  const el = h('span', {class:'hd ' + side, role:'slider', tabindex:'0', 'aria-label':(side === 'l' ? '← ' : '→ ') + 'SW' + bu.s + '–SW' + bu.e,
+    on:{keydown:(e) => {
+      const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (!d) return; e.preventDefault();
+      const n = U.nButtons(S.cfg); let s = bu.s, en = bu.e;
+      if (side === 'l') s = Math.max(1, Math.min(en, s + d)); else en = Math.min(n, Math.max(s, en + d));
+      if (s === bu.s && en === bu.e) return;
+      change(() => regroup(curSec(), bu.s, bu.e, s, en)); selectRange(s, en);
+      setTimeout(() => { const hs = $('#strip').querySelectorAll('.hd.' + side); for (const x of hs) if (x.getAttribute('aria-label').includes('SW' + s + '–SW' + en)) x.focus(); }, 0);
+    }, pointerdown:(e) => startDrag(e, side, bu)}});
+  return el;
+}
+function selectRange(s, e){ const sec = curSec(); if (e > s){ const gi = sec.groups.findIndex(g => Math.min(...g.sws) === s); S.sel = gi >= 0 ? {kind:'grp', gi} : null; } else S.sel = {kind:'btn', n:s}; refresh('all'); }
+function startDrag(e, side, bu){
+  e.preventDefault(); e.stopPropagation();
+  const grid = $('#strip .grid'); const rect = grid.getBoundingClientRect(); const n = U.nButtons(S.cfg);
+  const target = e.currentTarget; try { target.setPointerCapture(e.pointerId); } catch (x) {}
+  let cur = {s:bu.s, e:bu.e};
+  const key = 'drag' + Date.now();
+  const move = (ev) => {
+    const r = ($('#strip .grid') || grid).getBoundingClientRect(); if (!r.width) return;
+    const idx = Math.max(1, Math.min(n, Math.floor((ev.clientX - r.left) / (r.width / n)) + 1));
+    let s = cur.s, en = cur.e;
+    if (side === 'l') s = Math.min(en, idx); else en = Math.max(s, idx);
+    if (s === cur.s && en === cur.e) return;
+    const from = cur; cur = {s, e:en};
+    change(() => regroup(curSec(), from.s, from.e, s, en), {key, keepInsp:true});
+  };
+  const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); selectRange(cur.s, cur.e); };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+}
+
+/* ---------- copy a button or a status cell: long press (ring), drag (red frames and arrow), release, check, confirm ----------
+   Sources and targets: the keys under the screen (a page or the Footer menu), the buttons and the status cells drawn on the
+   screen. Held over a page thumbnail or the Footer menu chip, the view changes, so a button goes to another page. */
+const cp = {timer:0, src:null, armed:false, active:false, tgt:null, hov:null, hovT:0, x:0, y:0, ring:null, key:null, swallow:0, off:null};
+const refSame = (a, b) => a.kind === b.kind && (a.kind === 'footer' || a.i === b.i);
+const secIn = (cc, ref) => ref.kind === 'footer' ? cc.footer : cc.pages[ref.i];
+const stripRef = () => (S.view === 'footer' || (S.mode === 'test' && S.footerShow)) ? {kind:'footer'} : {kind:'page', i:S.page};
+function cpLabel(x){
+  if (x.type === 'cell') return t('cpCell', {n:x.n});
+  if (x.ref.kind === 'footer') return t('cpFtrBtn', {n:x.n});
+  const nm = kvGet(S.cfg.pages[x.ref.i], 'NAME') || '—';
+  return t('cpPageBtn', {n:x.n, p:x.ref.i + 1, name:nm});
+}
+/* what is under the finger / the mouse */
+function cpHitAt(x, y){
+  const el = document.elementFromPoint(x, y); if (!el) return null;
+  const key = el.closest('#strip .key');
+  if (key){ const m = /\bc(\d)\b/.exec(key.className); if (m) return {type:'btn', ref:stripRef(), n:+m[1], rect:key.getBoundingClientRect()}; }
+  const pg = el.closest('#navlist .navitem.page'); if (pg) return {type:'page', i:[...document.querySelectorAll('#navlist .navitem.page')].indexOf(pg), rect:pg.getBoundingClientRect()};
+  const chip = el.closest('.mchip[data-view=footer]'); if (chip) return {type:'footer', rect:chip.getBoundingClientRect()};
+  if (el.id === 'scr'){
+    const cv = el, r = cv.getBoundingClientRect(), k = cv._k || 1, cx = (x - r.left) / k, cy = (y - r.top) / k;
+    const hh = hits.slice().reverse().find(q => (q.kind === 'btn' || q.kind === 'st') && cx >= q.x && cx <= q.x + q.w && cy >= q.y && cy <= q.y + q.h);
+    if (hh){ const rect = {left:r.left + hh.x * k, top:r.top + hh.y * k, width:hh.w * k, height:hh.h * k}; rect.right = rect.left + rect.width; rect.bottom = rect.top + rect.height;
+      if (hh.kind === 'st') return {type:'cell', n:hh.n, rect};
+      return {type:'btn', ref:hh.footer ? {kind:'footer'} : {kind:'page', i:S.page}, n:hh.n, rect}; }
+  }
+  return null;
+}
+/* where the source is on the screen now (it may be on another page than the one shown) */
+function cpSrcRect(){
+  const s = cp.src;
+  if (s.type === 'btn'){
+    if (refSame(s.ref, stripRef()) && ['page', 'footer'].includes(S.view)){ const k = document.querySelector('#strip .key.c' + s.n); if (k) return k.getBoundingClientRect(); }
+    if (s.ref.kind === 'page'){ const t2 = document.querySelectorAll('#navlist .navitem.page')[s.ref.i]; if (t2) return t2.getBoundingClientRect(); }
+    else { const ch = document.querySelector('.mchip[data-view=footer]'); if (ch) return ch.getBoundingClientRect(); }
+  }
+  return cp.srcRect;
+}
+function cpRing(rect){
+  const d = h('div', {class:'cpring', style:'left:' + (rect.left - 5) + 'px;top:' + (rect.top - 5) + 'px;width:' + (rect.width + 10) + 'px;height:' + (rect.height + 10) + 'px'});
+  document.body.append(d); return d;
+}
+function cpStart(ev, src, rect, keyEl){
+  if (S.mode !== 'edit' || S.gp || (ev.button !== undefined && ev.button > 0)) return;
+  cpReset();
+  const x0 = ev.clientX, y0 = ev.clientY;
+  cp.src = src; cp.srcRect = rect || (keyEl && keyEl.getBoundingClientRect()); cp.x = x0; cp.y = y0; cp.key = keyEl || null;
+  if (keyEl) keyEl.classList.add('lping'); else if (cp.srcRect) cp.ring = cpRing(cp.srcRect);
+  cp.timer = setTimeout(() => {
+    cp.armed = true; if (cp.key) cp.key.classList.remove('lping'); if (cp.ring) cp.ring.classList.add('done');
+    try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+    if (keyEl){ lp.swallow = src.n; setTimeout(() => { if (lp.swallow === src.n) lp.swallow = 0; }, 1500); }
+    toast(src.type === 'cell' ? t('cpHintCell') : (src.ref.kind === 'page' && keyEl ? t('cpHintGrp') : t('cpHintBtn')));
+  }, 650);
+  const mv = (e) => {
+    const d = Math.hypot(e.clientX - x0, e.clientY - y0);
+    if (!cp.armed){ if (d > 10) off(true); return; }
+    if (!cp.active && d > 10){ cp.active = true; document.body.classList.add('cpdrag'); }
+    if (cp.active){ e.preventDefault(); cpMove(e.clientX, e.clientY); }
+  };
+  const up = () => {
+    const armed = cp.armed, active = cp.active; off(false);
+    if (active){ cp.swallow = Date.now(); const s = cp.src, tg = cp.tgt; cpReset(); if (tg) cpConfirm(s, tg); else toast(t('cpNone')); return; }
+    if (armed){ cp.swallow = Date.now(); const s = cp.src; cpReset(); if (s.type === 'btn' && s.ref.kind === 'page' && keyEl) gpStart(s.n); return; }
+    cpReset();
+  };
+  const key = (e) => { if (e.key === 'Escape' && (cp.armed || cp.active)){ e.preventDefault(); e.stopPropagation(); off(false); cpReset(); toast(t('cpCancelled')); } };
+  const off = (reset) => { clearTimeout(cp.timer); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); window.removeEventListener('keydown', key, true); if (reset) cpReset(); };
+  const cancel = () => { off(true); };
+  window.addEventListener('pointermove', mv, {passive:false}); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', cancel); window.addEventListener('keydown', key, true);
+  cp.off = off;
+}
+function cpMove(x, y){
+  cp.x = x; cp.y = y;
+  const hit = cpHitAt(x, y);
+  /* held over a page thumbnail or the Footer chip: that view opens (the button can go to another page) */
+  const hk = hit && (hit.type === 'page' ? 'p' + hit.i : hit.type === 'footer' ? 'f' : '');
+  if (hk && cp.src.type === 'btn'){
+    const here = hit.type === 'page' ? (S.view === 'page' && S.page === hit.i) : S.view === 'footer';
+    if (!here && cp.hov !== hk){ cp.hov = hk; clearTimeout(cp.hovT); cp.hovT = setTimeout(() => {
+      if (hit.type === 'page'){ S.view = 'page'; S.page = hit.i; S.footerShow = false; } else { if (!S.cfg.footer) return; S.view = 'footer'; }
+      S.sel = null; refresh('all'); cpDraw(); }, 600); }
+  } else { cp.hov = null; clearTimeout(cp.hovT); }
+  const ok = hit && hit.type === cp.src.type && !(hit.type === 'btn' ? (refSame(hit.ref, cp.src.ref) && hit.n === cp.src.n) : hit.n === cp.src.n);
+  cp.tgt = ok ? hit : null;
+  cpDraw();
+}
+function cpDraw(){
+  const o = pdOverlay(); o.replaceChildren();
+  const sr = cpSrcRect(); if (!sr) return;
+  const frame = (r, cls) => h('div', {class:'cpframe ' + cls, style:'left:' + (r.left - 6) + 'px;top:' + (r.top - 6) + 'px;width:' + (r.width + 12) + 'px;height:' + (r.height + 12) + 'px'});
+  o.append(frame(sr, 'src'));
+  let x2 = cp.x, y2 = cp.y;
+  if (cp.tgt){ const r = cp.tgt.rect; o.append(frame(r, 'tgt')); x2 = r.left + r.width / 2; y2 = r.top + r.height / 2; }
+  const x1 = sr.left + sr.width / 2, y1 = sr.top + sr.height / 2;
+  const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1, k = Math.min(70, d * .3);
+  const cx = (x1 + x2) / 2 - dy / d * k, cy = (y1 + y2) / 2 + dx / d * k, mx = (x1 + 2 * cx + x2) / 4, my = (y1 + 2 * cy + y2) / 4;
+  const path = 'M' + x1 + ',' + y1 + ' Q' + cx + ',' + cy + ' ' + x2 + ',' + y2;
+  const mk = '<marker id="cpar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#E11D48"/></marker>';
+  if (d > 14) o.insertAdjacentHTML('beforeend', '<svg class="pdsvg" width="100%" height="100%"><defs>' + mk + '</defs><path d="' + path + '" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".85"/><path d="' + path + '" fill="none" stroke="#E11D48" stroke-width="5" stroke-linecap="round" marker-end="url(#cpar)"/></svg>');
+  o.append(h('span', {class:'pdbadge plus', style:'left:' + (d > 14 ? mx : x1) + 'px;top:' + (d > 14 ? my : y1) + 'px', svg:SVG.copy}));
+  if (cp.tgt) o.append(h('span', {class:'cplabel', style:'left:' + x2 + 'px;top:' + (cp.tgt.rect.bottom + 10) + 'px', text:cpLabel(cp.tgt)}));
+}
+function cpReset(){
+  clearTimeout(cp.timer); clearTimeout(cp.hovT);
+  if (cp.key) cp.key.classList.remove('lping'); if (cp.ring) cp.ring.remove();
+  Object.assign(cp, {timer:0, src:null, armed:false, active:false, tgt:null, hov:null, hovT:0, ring:null, key:null, off:null});
+  document.body.classList.remove('cpdrag'); const o = $('#pdov'); if (o) o.replaceChildren();
+}
+/* errors that the change brings (those already in the file do not block the copy) */
+function cpNewErrors(cc){
+  const env = {gvMax:radioDef().gv, touch:radioDef().touch, units:RADIO.topbarUnits(+scr().split('x')[0])};
+  const key = (e) => (e.code || '') + '|' + e.msg;
+  const base = new Set(U.validate(S.cfg, env).filter(e => e.sev === 'error').map(key));
+  const out = U.validate(cc, env).filter(e => e.sev === 'error' && !base.has(key(e))).map(e => e.msg);
+  const r0 = RADIO.load(U.serialize(S.cfg), radioDef(), scr()), r1 = RADIO.load(U.serialize(cc), radioDef(), scr());
+  /* the radio's own check: shown only when the editor found nothing (it says the same thing otherwise) */
+  if (!out.length && r1.err && !(r0.err && r0.err.msg === r1.err.msg)) out.push(r1.err.msg);
+  return [...new Set(out)];
+}
+async function cpConfirm(src, tgt){
+  if (src.type === 'cell') return cpConfirmCell(src, tgt);
+  const c = S.cfg, sb = secIn(c, src.ref) && secIn(c, src.ref).btn[src.n];
+  if (!sb || sb.kind !== 'def'){ toast(t('cpSrcEmpty')); return; }
+  const tsec = secIn(c, tgt.ref); if (!tsec) return;
+  const old = tsec.btn[tgt.n];
+  /* the outputs start empty: the user types the new ones, or leaves none */
+  const F = {ann:sb.ann || '', txt:sb.txt || '', outs:[], on:sb.on || '', off:sb.off || ''};
+  const srcOuts = (sb.outs || []).join(' ');
+  /* the target takes the type of the source: temporary (MOMENTARY) or not, in the Footer menu;
+     a page has no temporary button: a temporary source becomes a normal button there */
+  const srcMom = src.ref.kind === 'footer' && U.btnRole(secIn(c, src.ref), src.n, true) === 'MOMENTARY';
+  const tgtMom = tgt.ref.kind === 'footer' && U.btnRole(tsec, tgt.n, true) === 'MOMENTARY';
+  const typeNote = tgt.ref.kind === 'footer' ? (srcMom && !tgtMom ? t('cpBecomeMom') : !srcMom && tgtMom ? t('cpBecomeSingle') : '') : srcMom ? t('cpMomPage') : '';
+  const setType = (cc) => {
+    if (tgt.ref.kind !== 'footer' || srcMom === tgtMom) return;
+    const fs = cc.footer; fs.groups = fs.groups.filter(g => !g.sws.includes(tgt.n));
+    if (srcMom) fs.groups.push({sws:[tgt.n], type:'MOMENTARY', pre:[], cm:''});
+    fs.groups.sort((a, b) => a.sws[0] - b.sws[0]);
+  };
+  /* built with these options; lockMove: the padlock leaves the source for the target (there is only one) */
+  const build = (opts, lockMove) => {
+    const cc = JSON.parse(JSON.stringify(c));
+    const nb = Object.assign({}, old ? {ord:old.ord, pre:old.pre || [], cm:old.kind === 'def' ? (old.cm || '') : ''} : {pre:[], cm:''},
+      {kind:'def', ann:F.ann.trim(), txt:F.txt.trim(), outs:F.outs.slice(), on:F.on.trim().toUpperCase(), off:F.off.trim().toUpperCase(),
+        opts:JSON.parse(JSON.stringify(opts)), nf:sb.nf});
+    secIn(cc, tgt.ref).btn[tgt.n] = nb; setType(cc);
+    if (lockMove){ const s2 = secIn(cc, src.ref).btn[src.n]; if (s2 && s2 !== nb) s2.opts = (s2.opts || []).filter(o => o.k !== 'LOCK'); }
+    return cc;
+  };
+  /* the copy fits the place it goes to: an option the target cannot take (DEFAULT or BLINK on a temporary button,
+     TEXT_OFF or LOCK in a group...) is left out, and the padlock moves from the source to the target */
+  const fit = () => {
+    let opts = JSON.parse(JSON.stringify(sb.opts || [])), lockMove = opts.some(o => o.k === 'LOCK') && !(src.ref.kind === tgt.ref.kind && src.ref.i === tgt.ref.i && src.n === tgt.n);
+    let cc = build(opts, lockMove), errs = cpNewErrors(cc), dropped = [];
+    for (let again = true; again && errs.length;){
+      again = false;
+      for (const o of opts){
+        const o2 = opts.filter(x => x !== o), m2 = lockMove && o.k !== 'LOCK', c2 = build(o2, m2), e2 = cpNewErrors(c2);
+        if (e2.length < errs.length){ opts = o2; lockMove = m2; cc = c2; errs = e2; dropped.push(o.k); again = true; break; }
+      }
+    }
+    return {cc, errs, dropped, lockMove};
+  };
+  let errs = [], cand = null, onEnter = null;
+  const r = await dialog(t('cpTitleBtn'), (close) => {
+    /* Enter validates from anywhere in the window (after a click in the palette or the pictograms too) */
+    onEnter = (e) => { if (e.key !== 'Enter' || e.defaultPrevented) return; const tg = e.target; if (tg && tg.tagName === 'INPUT') return; if (tg && tg.closest && tg.closest('#modal footer')) return; e.preventDefault(); if (!errs.length) close('go'); };
+    document.addEventListener('keydown', onEnter);
+    const errBox = h('div', {class:'cperr'}), fitBox = h('ul', {class:'cpfit'});
+    const fld = (k, label, ph) => { const inp = h('input', {id:'cp_' + k, value:F[k], placeholder:ph || '', spellcheck:'false', on:{input:(e) => { F[k] = e.target.value; check(); }, keydown:(e) => { if (e.key === 'Enter'){ e.preventDefault(); if (!errs.length) close('go'); } }}});
+      return h('label', {class:'f cpf'}, h('span', {text:label}), inp); };
+    const check = () => {
+      const f = fit(); cand = f.cc; errs = f.errs;
+      fitBox.replaceChildren(...(typeNote ? [h('li', {text:typeNote})] : []), ...(f.lockMove ? [h('li', {text:t('cpLockMoved', {b:cpLabel(src)})})] : []), ...f.dropped.map(k => h('li', {text:t('cpOptDrop', {o:k})})));
+      fitBox.hidden = !fitBox.childElementCount;
+      errBox.replaceChildren(...(errs.length ? [h('b', {text:t('cpErr')}), h('ul', null, errs.map(m => h('li', {text:m})))] : [h('span', {class:'ok', text:t('cpOk')})]));
+      const go = document.querySelector('#modal footer .btn.pri'); if (go) go.disabled = !!errs.length;
+    };
+    setTimeout(check, 0);
+    /* the text: words, or a pictogram chosen in its picker (nobody types the £P£ code) */
+    const txtBox = h('div', {class:'f cpf cptxt'}), pick = h('div', {class:'cppick', hidden:true});
+    let variant = 'ON';
+    const drawPick = () => {
+      const p0 = U.picto(F.txt); if (p0) variant = p0.variant;
+      const vs = seg([{v:'ON', l:t('filled')}, {v:'OFF', l:t('outline')}], variant, (v) => { variant = v; drawPick(); });
+      pick.replaceChildren(h('div', {class:'row'}, h('b', {text:t('pictoTitle')}), vs),
+        h('div', {class:'pickgrid'}, U.PICTOS.map(n => h('button', {type:'button', class:p0 && p0.name === n ? 'on' : '', svg:icon(n, variant), 'aria-label':n,
+          on:{click:() => { F.txt = '£P£' + n + (variant === 'OFF' ? '_OFF' : '') + '£P£'; pick.hidden = true; drawTxt(); check(); }}}, n))));
+    };
+    const drawTxt = () => {
+      const p0 = U.picto(F.txt);
+      const pb = h('button', {type:'button', class:'btn small', svg:ICONS.svg('STAR', 'OFF'), on:{click:() => { pick.hidden = !pick.hidden; if (!pick.hidden) drawPick(); }}}, t('picto'));
+      txtBox.replaceChildren(h('span', {text:t('text')}), p0
+        ? h('div', {class:'row'}, h('span', {class:'chip', svg:icon(p0.name, p0.variant)}, ' ' + p0.name + (p0.variant === 'OFF' ? ' (' + t('outline') + ')' : '')),
+            h('button', {type:'button', class:'btn small', text:t('removePicto'), on:{click:() => { F.txt = ''; drawTxt(); check(); }}}), pb)
+        : h('div', {class:'row'}, h('input', {id:'cpTxt', value:F.txt, maxlength:8, spellcheck:'false', autocapitalize:'characters',
+            on:{input:(e) => { const v = e.target.value.toUpperCase(); if (v !== e.target.value) e.target.value = v; F.txt = v; check(); }, keydown:(e) => { if (e.key === 'Enter'){ e.preventDefault(); if (!errs.length) close('go'); } }}}), pb));
+    };
+    drawTxt();
+    /* what the button drives: rows with their own fields and add buttons, as in the editor (nothing typed as code) */
+    const tRole = tgt.ref.kind === 'footer' ? (srcMom ? 'MOMENTARY' : 'SINGLE') : U.btnRole(tsec, tgt.n, false), two = tRole !== 'RADIO';
+    const outBox = h('div', {class:'f cpf cpouts'});
+    const nextL = () => { let n = freeL(); const inF = new Set(F.outs.map(o => (/^L(\d+)$/.exec(o) || [])[1]).filter(Boolean).map(Number)); while (inF.has(n) && n < 64) n++; return 'L' + String(n).padStart(2, '0'); };
+    const nextGV = () => { let n = freeGV(); const inF = new Set(F.outs.map(o => (/^GV(\d+)=/.exec(o) || [])[1]).filter(Boolean).map(Number)); while (inF.has(n) && n < 15) n++; return 'GV' + n + '=100' + (two ? '/0' : ''); };
+    const fitGV = (o) => { const m = /^GV(\d+)=(-?\d+)(?:\/(-?\d+))?$/.exec(o); return m ? 'GV' + m[1] + '=' + m[2] + (two ? '/' + (m[3] !== undefined ? m[3] : '0') : '') : o; };
+    const drawOuts = () => {
+      const num = (v, min, max, aria, set) => h('input', {class:'in tiny', type:'number', min, max, value:v, 'aria-label':aria, on:{change:(e) => { set(Math.round(Math.min(max, Math.max(min, +e.target.value || 0)))); drawOuts(); check(); }}});
+      const rows = F.outs.map((o, i) => {
+        let m, what, ctl;
+        const set = (v) => { F.outs[i] = v; };
+        if ((m = /^L(\d+)$/.exec(o))){ what = t('lsw'); ctl = h('div', {class:'row'}, h('b', {text:'L'}), num(+m[1], 1, 64, t('lsw'), (v) => set('L' + String(Math.max(1, v)).padStart(2, '0')))); }
+        else if ((m = /^GV(\d+)=(-?\d+)(?:\/(-?\d+))?$/.exec(o))){
+          what = t('gv'); const g = +m[1], a = +m[2], z = m[3] !== undefined ? +m[3] : 0;
+          const mk = (g2, a2, z2) => 'GV' + Math.max(1, g2) + '=' + a2 + (two ? '/' + z2 : '');
+          ctl = h('div', {class:'row'}, h('b', {text:'GV'}), num(g, 1, 15, 'GV', (v) => set(mk(v, a, z))), h('b', {text:'='}), num(a, -1024, 1024, t('whenOn'), (v) => set(mk(g, v, z))),
+            two ? [h('span', {text:'/'}), num(z, -1024, 1024, t('whenOff'), (v) => set(mk(g, a, v)))] : null);
+        }
+        else if (o === 'PAGE_PREV' || o === 'PAGE_NEXT'){ what = '⇆'; ctl = h('span', {text:o === 'PAGE_PREV' ? t('pagePrev') : t('pageNext')}); }
+        else { what = '?'; ctl = h('span', {class:'mono', text:o}); }
+        return h('div', {class:'outrow'}, h('span', {class:'what', text:what}), ctl, h('button', {type:'button', class:'btn small ghost', svg:SVG.x, 'aria-label':t('remove'), on:{click:() => { F.outs.splice(i, 1); drawOuts(); check(); }}}));
+      });
+      const add = (id, label, v) => h('button', {type:'button', id, class:'btn small', svg:SVG.plus, on:{click:() => { F.outs.push(v()); drawOuts(); check(); }}}, label);
+      const take = (sb.outs || []).filter(o => tRole === 'MOMENTARY' || (o !== 'PAGE_PREV' && o !== 'PAGE_NEXT')).map(fitGV);
+      outBox.replaceChildren(h('span', {text:t('outs')}),
+        ...(rows.length ? rows : [h('div', {class:'help', text:t('noOut')})]),
+        h('div', {class:'row'}, add('cpAddL', t('addL'), nextL), add('cpAddGV', t('addGV'), nextGV),
+          tRole === 'MOMENTARY' && !F.outs.includes('PAGE_PREV') ? add('cpAddPrev', t('addPrev'), () => 'PAGE_PREV') : null,
+          tRole === 'MOMENTARY' && !F.outs.includes('PAGE_NEXT') ? add('cpAddNext', t('addNext'), () => 'PAGE_NEXT') : null,
+          take.length ? h('button', {type:'button', id:'cpTake', class:'btn small ghost', on:{click:() => { F.outs = take.slice(); drawOuts(); check(); }}}, t('cpTake')) : null),
+        h('p', {class:'hint', text:srcOuts ? t('cpSrcOuts', {v:srcOuts}) : t('cpSrcNoOuts')}));
+    };
+    drawOuts();
+    /* the colours: chosen in the palette, as in the editor */
+    const colBox = (k, label, none) => { const box = h('div', {class:'f cpf cpcol'}); const draw = () => box.replaceChildren(h('span', {text:label}), colorPick(F[k], none, (v) => { F[k] = v; draw(); check(); }, label)); draw(); return box; };
+    return [h('p', {class:'cpfromto'}, h('b', {text:cpLabel(src)}), h('span', {class:'cparrow', text:' → '}), h('b', {text:cpLabel(tgt)})),
+      h('p', {class:'hint', text:old && old.kind === 'def' ? t('cpReplace', {what:U.picto(old.txt) ? U.picto(old.txt).name : old.txt || old.ann || ''}) : t('cpEmptyT')}),
+      h('div', {class:'cpgrid'}, txtBox, fld('ann', t('ann'))), pick, outBox,
+      colBox('on', t('colorOn'), false), colBox('off', t('colorOff'), true),
+      fitBox, errBox, h('p', {class:'hint', text:t('cpKeys')})];
+  }, [{l:t('cancel'), v:null}, {l:t('cpGo'), v:'go', pri:true}], {nolog:true});
+  document.removeEventListener('keydown', onEnter);
+  if (r !== 'go') return;
+  const fz = fit(); cand = fz.cc; if (fz.errs.length){ toast(t('cpErr')); return; }
+  change(cc => { secIn(cc, tgt.ref).btn[tgt.n] = secIn(cand, tgt.ref).btn[tgt.n]; setType(cc); if (fz.lockMove){ const s2 = secIn(cc, src.ref).btn[src.n]; if (s2) s2.opts = (s2.opts || []).filter(o => o.k !== 'LOCK'); } }, {resetSim:true});
+  if (tgt.ref.kind === 'footer') S.view = 'footer'; else { S.view = 'page'; S.page = tgt.ref.i; S.footerShow = false; }
+  S.sel = {kind:'btn', n:tgt.n}; refresh('all'); toast(t('cpDone', {b:cpLabel(tgt)}));
+}
+const unstamp = (o) => { if (Array.isArray(o)) return o.map(unstamp); if (o && typeof o === 'object'){ const r = {}; for (const [k, v] of Object.entries(o)) if (!['raw', 'sig0', 'sk', 'line', 'rawLine', 'ord', 'cm0'].includes(k)) r[k] = unstamp(v); return r; } return o; };
+async function cpConfirmCell(src, tgt){
+  const c = S.cfg, cells = c.status && c.status.cells, sc = cells && cells[src.n];
+  if (!sc || sc.ch === undefined){ toast(t('cpSrcEmptyCell')); return; }
+  const old = cells[tgt.n]; let ch = String(sc.ch);
+  const build = () => { const cc = JSON.parse(JSON.stringify(c)); const nc = unstamp(sc); nc.ch = +ch || sc.ch; nc.pre = old ? (old.pre || []) : []; nc.cm = old ? (old.cm || '') : ''; cc.status.cells[tgt.n] = nc; return cc; };
+  let errs = [], cand = null;
+  const r = await dialog(t('cpTitleCell'), (close) => {
+    const errBox = h('div', {class:'cperr'});
+    const check = () => { cand = build(); errs = (+ch >= 1 && +ch <= 32) ? cpNewErrors(cand) : [t('cpChBad')];
+      errBox.replaceChildren(...(errs.length ? [h('b', {text:t('cpErr')}), h('ul', null, errs.map(m => h('li', {text:m})))] : [h('span', {class:'ok', text:t('cpOk')})]));
+      const go = document.querySelector('#modal footer .btn.pri'); if (go) go.disabled = !!errs.length; };
+    setTimeout(check, 0);
+    const inp = h('input', {value:ch, inputmode:'numeric', on:{input:(e) => { ch = e.target.value.replace(/\D/g, ''); check(); }, keydown:(e) => { if (e.key === 'Enter'){ e.preventDefault(); if (!errs.length) close('go'); } }}});
+    return [h('p', {class:'cpfromto'}, h('b', {text:cpLabel(src)}), h('span', {class:'cparrow', text:' → '}), h('b', {text:cpLabel(tgt)})),
+      h('p', {class:'hint', text:old && old.ch !== undefined ? t('cpReplaceCell', {ch:old.ch}) : t('cpEmptyCell')}),
+      h('label', {class:'f cpf'}, h('span', {text:t('channel') + ' (CH)'}), inp), errBox, h('p', {class:'hint', text:t('cpKeys')})];
+  }, [{l:t('cancel'), v:null}, {l:t('cpGo'), v:'go', pri:true}], {nolog:true});
+  if (r !== 'go') return;
+  cand = build(); if (!(+ch >= 1 && +ch <= 32) || cpNewErrors(cand).length){ toast(t('cpErr')); return; }
+  change(cc => { cc.status.cells[tgt.n] = cand.status.cells[tgt.n]; }, {resetSim:true});
+  S.view = 'status'; S.sel = {kind:'st', n:tgt.n}; refresh('all'); toast(t('cellDone', {n:tgt.n}));
+}
+document.addEventListener('touchmove', (e) => { if (cp.armed || cp.active) e.preventDefault(); }, {passive:false});
+
+/* ---------- try-mode bar: status values ---------- */
+/* channel -> physical source, read from the model's EdgeTX YAML in the structure folder (MODELS/*.yml) */
+const chSrc = {key:'', map:null, busy:false, why:''};
+function ymlSources(text){
+  const unq = (v) => String(v || '').trim().replace(/^["']|["']$/g, '');
+  text = String(text).replace(/\r/g, '');
+  const block = (name) => { const m = new RegExp('^' + name + ':[ \\t]*$', 'm').exec(text); if (!m) return []; const out = []; let cur = null;
+    for (const ln of text.slice(m.index + m[0].length).split(/\r?\n/)){
+      if (/^\S/.test(ln)) break;
+      if (/^\s*-\s*$/.test(ln) || /^\s*-\s+\w/.test(ln)){ cur = {}; out.push(cur); }
+      const kv = /^\s*-?\s*(\w+):\s*(.*)$/.exec(ln); if (kv && cur) cur[kv[1]] = unq(kv[2]);
+    } return out; };
+  const nice = (raw, depth) => {
+    let v = unq(raw); if (!v) return '';
+    let m = /^I(\d+)$/i.exec(v); if (m && depth < 2){ const e = block('expoData').find(x => +x.chn === +m[1]); return e ? nice(e.srcRaw, depth + 1) : 'I' + (+m[1] + 1); }
+    if ((m = /^ls\((\d+)\)$/i.exec(v))) return 'L' + m[1];
+    if ((m = /^ch\((\d+)\)$/i.exec(v))) return 'CH' + m[1];
+    return v.toUpperCase().slice(0, 8);
+  };
+  const isSw = (v) => /^(S[A-Z]|SW\d+|FL\d+|P\d+|S\d+|6POS\d*)$/i.test(v);
+  const swBase = (v) => { const m = /^!?(S[A-Z]|SW\d+|L\d+|FL\d+)(\d|[↑↓-])?$/i.exec(unq(v)); return m ? m[1].toUpperCase() : ''; };
+  const per = {};
+  for (const mx of block('mixData')){
+    const ch = +mx.destCh + 1; if (!ch) continue;
+    const e = per[ch] = per[ch] || {sw:[], src:''};
+    const n = nice(mx.srcRaw, 0);
+    const add = (x) => { if (x && !e.sw.includes(x)) e.sw.push(x); };
+    if (isSw(n)) add(n); else { add(swBase(mx.swtch)); if (!e.src) e.src = n; }
+  }
+  const map = {};
+  const phys = (v) => /^(S[A-Z]|SW\d+|P\d+|S\d+|6POS\d*)$/.test(v);
+  for (const ch in per){ const e = per[ch]; const parts = e.sw.length ? e.sw : (e.src ? [e.src] : []); if (parts.length && parts.length <= 2 && parts.every(phys)) map[ch] = parts.join('+'); }
+  return map;
+}
+async function loadChSrc(){
+  const key = Struct.name + '|' + Struct.ok() + '|' + S.file;
+  if (chSrc.key === key || chSrc.busy) return;
+  chSrc.key = key; chSrc.map = null; chSrc.why = 'nostruct'; chSrc.ytxt = ''; chSrc.ypath = ''; chSrc.radio = '';
+  if (!Struct.ok() || !S.file) return;
+  chSrc.busy = true;
+  try {
+    try { const rf = await Struct.file('/RADIO/radio.yml'); if (rf && rf.size < 200000) chSrc.radio = await rf.text(); } catch (e) {}
+    const norm = (x) => String(x || '').toLowerCase().replace(/\.txt$/, '').replace(/[^a-z0-9]/g, '');
+    const want = norm(S.file), models = [];
+    for (const f of await Struct.list('/MODELS', /\.ya?ml$/i)){
+      if (/\/(deleted|trash)\//i.test(f.path) || /\/labels\.ya?ml$/i.test(f.path)) continue;
+      const file = f.hd ? await f.hd.getFile() : await Struct.file(f.path); if (!file || file.size > 600000) continue;
+      const txt = await file.text(); if (!/^(semver|header|mixData):/m.test(txt)) continue;
+      const m = /^header:[ \t]*\r?$[\s\S]*?^[ \t]+name:[ \t]*(.*?)[ \t]*\r?$/m.exec(txt);
+      const name = m ? m[1].replace(/^["']|["']$/g, '') : '';
+      models.push({name, txt});
+      if (name && (norm(U.modelFile(name)) === want || norm(name) === want)){ chSrc.map = ymlSources(txt); chSrc.why = ''; chSrc.ytxt = txt; chSrc.ypath = '/' + f.name.replace(/^\/+/, ''); chSrc.yname = name; break; }
+    }
+    if (!chSrc.map) chSrc.why = models.length ? 'nomatch' : 'nomodels';
+    chSrc.models = models.map(x => x.name).filter(Boolean).slice(0, 12);
+  } catch (e) { chSrc.why = 'err'; }
+  chSrc.busy = false;
+  if (S.cfg){ if (S.mode === 'test') renderSim(); refresh('top'); if ($('#drawer').classList.contains('open')) renderIssues(); }
+}
+function swManual(ch){ const m = (P.swNames || {})[String(S.file || '').toLowerCase()]; return m && m[ch] || ''; }
+function setSwManual(ch, v){
+  const k = String(S.file || '').toLowerCase(); P.swNames = P.swNames || {}; const m = P.swNames[k] = P.swNames[k] || {};
+  if (v) m[ch] = v; else delete m[ch]; if (!Object.keys(m).length) delete P.swNames[k]; savePrefs();
+}
+function swNameOf(ch){ return swManual(ch) || (chSrc.map && chSrc.map[ch]) || ''; }
+function stWhy(){
+  if (chSrc.why === 'nomatch') return t('stNoMatch', {file:S.file, list:(chSrc.models || []).join(', ') || '—'});
+  if (chSrc.why === 'nomodels') return t('stNoModels');
+  return t('stNoSrc');
+}
+function renderSim(){
+  const box = $('#simbar'); box.replaceChildren();
+  const c = S.cfg; if (S.mode !== 'test') return;
+  const arrow = (d) => {
+    const b = h('button', {class:'pgarrow', title:t(d < 0 ? 'arrowPrev' : 'arrowNext'), 'aria-label':t(d < 0 ? 'arrowPrev' : 'arrowNext'),
+      on:{click:() => { b.classList.add('act'); setTimeout(() => b.classList.remove('act'), 260); navPage(d); }}});
+    b.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="' + (d < 0 ? 'M3 16 L16 4 V11 H29 V21 H16 V28 Z' : 'M29 16 L16 4 V11 H3 V21 H16 V28 Z') + '"/></svg>';
+    return b;
+  };
+  const bar = h('div', {class:'simtop'}, arrow(-1), h('button', {class:'btn small', text:t('reset'), on:{click:() => { simReset(); toast(t('simReset')); refresh('stage'); }}}),
+    isSix() ? h('button', {class:'btn small', id:'sixApply', title:t('sixApplyTip'), text:t('sixApplyBtn', {sw:U.gval(S.cfg, 'SIXPOS_APPLY') || '—'}), on:{click:sixApply}}) : null, arrow(1));
+  box.append(bar);
+  if (!c.status) return;
+  loadChSrc();
+  const cols = Math.max(1, Math.min(12, parseInt(c.status.kv.MAX_COLUMNS && c.status.kv.MAX_COLUMNS.v, 10) || 3));
+  const grid = h('div', {class:'stgrid', style:'--c:' + cols});
+  let any = false;
+  for (const k of Object.keys(c.status.cells).map(Number).sort((a, b) => a - b)){
+    const cell = c.status.cells[k]; if (cell.ch === undefined || !cell.vals.length) continue;
+    any = true;
+    const v = S.sim.st[k] !== undefined ? S.sim.st[k] : 0;
+    let shown = U.nearestVal(cell, v);
+    const txtOf = (sv) => U.up(sv ? (sv.txt || sv.ann || 'DEFAUT') : '');
+    const lab = h('b', {text:txtOf(shown)});
+    const src = swNameOf(cell.ch);
+    const name = (src ? src + ' - ' : '') + 'CH' + cell.ch;
+    grid.append(h('div', {class:'stcell', style:'grid-column:' + ((k - 1) % cols + 1) + ';grid-row:' + (Math.floor((k - 1) / cols) + 1)},
+      h('label', {class:'simcell', title:src ? '' : stWhy()}, lab,
+        h('input', {type:'range', min:-150, max:150, step:1, value:v, 'aria-label':'ST' + k + ' ' + name, on:{input:(e) => {
+          let x = +e.target.value; const near = cell.vals.map(q => +q.v).find(q => Math.abs(q - x) <= 6); if (near !== undefined) x = near;
+          S.sim.st[k] = x; armFromChannel(k, x); const sv = U.nearestVal(cell, x); lab.textContent = txtOf(sv);
+          if (sv && sv !== shown){ shown = sv; const a = sv.ann && sv.ann !== '-' ? sndPath(sv.ann) : null; if (a) say('st' + k, a, undefined, 0.25); }
+          drawMain(); }}}), h('span', {class:'stsrc', text:name})),
+      h('span', {class:'stn', text:'ST' + k})));
+  }
+  if (any){ box.append(h('p', {class:'stcap', text:t('stCaption')})); box.append(grid); }
+}
+
+/* ---------- inspector building blocks ---------- */
+const card = (title, sub, ...body) => h('section', {class:'card'}, h('h2', null, title, sub ? h('span', {class:'sub', text:sub}) : null), h('div', {class:'body'}, body));
+/* help of a setting: one sentence behind a small "?", with the part of the manual to read (HREF: context of the card being built) */
+let HREF = '';
+let helpSeq = 0;
+function helpParts(help){
+  if (!help) return [null, null];
+  const id = 'hlp' + (++helpSeq), open = !!P.helpAll;
+  const box = h('div', {class:'help hbox', id, hidden:!open}, h('span', {text:help}), HREF ? h('span', {class:'mref', text:' ' + t('manRef', {part:t('man_' + HREF)})}) : null);
+  const q = h('button', {class:'qbtn', type:'button', text:'?', title:t('helpQ'), 'aria-label':t('helpQ'), 'aria-expanded':String(open), 'aria-controls':id,
+    on:{click:(e) => { e.preventDefault(); e.stopPropagation(); box.hidden = !box.hidden; q.setAttribute('aria-expanded', String(!box.hidden)); }}});
+  return [q, box];
+}
+const field = (label, control, help, extra) => { const [q, box] = helpParts(help); return h('div', {class:'f'}, h('div', {class:'lab'}, typeof label === 'string' ? h('label', {text:label, for:control && control.id || null}) : label, q, extra || null), control, box); };
+function seg(opts, val, onPick, label){
+  return h('div', {class:'seg', role:'radiogroup', 'aria-label':label || ''}, opts.map(o => h('button', {class:o.v === val ? 'on' : '', role:'radio', 'aria-checked':String(o.v === val), text:o.l, title:o.title || null, disabled:!!o.disabled, on:{click:() => { if (o.v !== val) onPick(o.v); }}})));
+}
+const tog = (label, checked, onChange, help) => { const [q, box] = helpParts(help); return h('div', {class:'f'}, h('div', {class:'togline'}, h('label', {class:'togrow'}, h('input', {type:'checkbox', class:'tog', checked:!!checked, on:{change:(e) => onChange(e.target.checked)}}), h('span', {text:label})), q), box); };
+function txt(value, o){
+  o = o || {};
+  const inp = h('input', {class:'in' + (o.mono ? ' mono' : '') + (o.size ? ' ' + o.size : ''), value:value || '', id:o.id || null, maxlength:o.max || null, placeholder:o.ph || '', spellcheck:'false', autocomplete:'off', autocapitalize:o.upper ? 'characters' : 'off', 'aria-label':o.aria || null, inputmode:o.inputmode || null});
+  let last = inp.value;
+  inp.addEventListener('input', () => {
+    let v = inp.value; if (o.upper){ const pos = inp.selectionStart; v = v.toUpperCase(); if (v !== inp.value){ inp.value = v; try { inp.setSelectionRange(pos, pos); } catch (e) {} } }
+    if (o.accept && !o.accept(v)){ inp.value = last; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); if (o.onReject) o.onReject(); return; }
+    last = v; if (o.onInput) o.onInput(v);
+  });
+  if (o.onChange) inp.addEventListener('change', () => o.onChange(inp.value));
+  return inp;
+}
+function colorPick(val, allowNone, onPick, label){
+  val = U.up(val || '');
+  const names = Object.keys(U.COLORS).filter(k => k !== 'OFF');
+  const wrap = h('div', {class:'sw', role:'radiogroup', 'aria-label':label || ''});
+  if (allowNone) wrap.append(h('button', {class:'none' + (!val ? ' on' : ''), title:t('colorOffNone'), 'aria-label':t('colorOffNone'), on:{click:() => onPick('')}}));
+  for (const k of names) wrap.append(h('button', {class:val === k || (k === 'BLACK' && val === 'OFF') ? 'on' : '', style:'background:#' + U.COLORS[k], title:(COLOR_NAMES[L] || COLOR_NAMES.en)[k] + ' (' + k + ')', 'aria-label':(COLOR_NAMES[L] || COLOR_NAMES.en)[k], on:{click:() => onPick(k)}}));
+  const isHex = /^[0-9A-F]{6}$/.test(val);
+  const ci = h('input', {type:'color', value:'#' + (isHex ? val : (U.COLORS[val] || '00FF00')), title:t('custom'), 'aria-label':t('custom'), on:{change:(e) => onPick(e.target.value.slice(1).toUpperCase())}});
+  wrap.append(h('span', {class:'custom'}, ci, isHex ? h('b', {text:val}) : h('span', {text:t('custom')})));
+  return wrap;
+}
+const swListUI = (items, onChange, o) => {
+  o = o || {};
+  const box = h('div', {class:'f'});
+  const isAuto = items.length === 1 && U.up(items[0]) === 'AUTO';
+  if (o.auto) box.append(h('label', {class:'togrow'}, h('input', {type:'checkbox', class:'tog', checked:isAuto, on:{change:(e) => onChange(e.target.checked ? ['AUTO'] : (o.min0 ? [] : [o.manual || 'Ail-']))}}), h('span', {text:t('auto')})));
+  if (!isAuto || !o.auto){
+    const chips = h('div', {class:'chips'}, items.map((s, i) => h('span', {class:'chip'}, s, h('button', {'aria-label':t('remove') + ' ' + s, svg:SVG.x, on:{click:() => { const n = items.slice(); n.splice(i, 1); onChange(n.length ? n : (o.min0 ? [] : items)); }}}))));
+    const inp = h('input', {class:'in short mono', list:'swnames', placeholder:'T1+', 'aria-label':t('addSw'), autocomplete:'off', spellcheck:'false', autocapitalize:'off'});
+    const add = () => { const v = inp.value.trim(); if (!v || items.length >= 6) return; if (items.some(x => U.up(x) === U.up(v))){ inp.value = ''; return; } onChange([...items.filter(x => U.up(x) !== 'AUTO'), v]); };
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter'){ e.preventDefault(); add(); } });
+    box.append(chips, h('div', {class:'row'}, inp, h('button', {class:'btn small', svg:SVG.plus, disabled:items.length >= 6, on:{click:add}}, t('addSw'))));
+  }
+  return box;
+};
+function stepper(v, lo, hi, onPick, label){
+  return h('div', {class:'row'}, h('button', {class:'btn small', text:'−', 'aria-label':'−', disabled:v <= lo, on:{click:() => onPick(v - 1)}}), h('b', {text:String(v), style:'min-width:2.2rem;text-align:center', 'aria-label':label || null}), h('button', {class:'btn small', text:'+', 'aria-label':'+', disabled:v >= hi, on:{click:() => onPick(v + 1)}}));
+}
+function issuesBox(pred){
+  const list = S.issues.filter(pred); if (!list.length) return null;
+  return h('div', {class:'issues-box'}, list.slice(0, 8).map(i => h('div', {class:'iss ' + i.sev, svg:i.sev === 'error' ? SVG.x : SVG.warn}, h('span', null, i.radio ? h('span', {class:'where', text:t('radioSays')}) : null, i.msg))));
+}
+function renderInspIssues(){
+  for (const box of document.querySelectorAll('.inspIssues')){ const p = box._pred; box.replaceChildren(); if (!p) continue; const b = issuesBox(p); if (b) box.append(b); }
+}
+function issuesSlot(pred){ const d = h('div', {class:'inspIssues'}); d._pred = pred; const b = issuesBox(pred); if (b) d.append(b); return d; }
+
+/* ---------- inspector ---------- */
+function renderInsp(){
+  const box = $('#insp'), c = S.cfg; box.replaceChildren();
+  const v = S.view;
+  HREF = v === 'general' ? 'general' : v === 'status' ? 'status' : v === 'footer' ? 'footer' : v === 'topbar' ? 'topbar' : 'page';
+  if (v === 'general') return box.append(...generalUI());
+  if (v === 'topbar') return box.append(...topbarUI());
+  if (v === 'status') return box.append(...statusUI());
+  if (v === 'text') return box.append(card(t('textCard'), null, h('p', {class:'help', text:t('fileTextHelp')})), issuesSlot(i => i.where.view === 'text'));
+  if (v === 'footer' && !c.footer) return box.append(footerCard());
+  if (v === 'page' && !c.pages[S.page]) return;
+  const sec = curSec();
+  const hasSel = S.sel && (S.sel.kind === 'btn' || (S.sel.kind === 'grp' && sec.groups[S.sel.gi]));
+  if (hasSel && S.sel.kind === 'grp'){ HREF = 'group'; box.append(groupCard(sec, S.sel.gi)); }
+  if (hasSel && S.sel.kind === 'btn'){
+    const gi = U.groupOf(sec, S.sel.n);
+    HREF = v === 'footer' ? 'footer' : 'button'; box.append(...[].concat(buttonCard(sec, S.sel.n)));
+    HREF = 'group'; if (gi >= 0 && sec.groups[gi].sws.length > 1 && v !== 'footer') box.append(groupCard(sec, gi, true));
+  }
+  HREF = v === 'footer' ? 'footer' : 'page';
+  const sc = v === 'footer' ? footerCard() : pageCard();
+  if (hasSel){ const h2 = sc.querySelector('h2'), sub = h2.querySelector('.sub'); const d = h('details', {class:'card'}, h('summary', {text:h2.firstChild.textContent + (sub && sub.textContent ? ' · ' + sub.textContent : '')}), sc.querySelector('.body')); box.append(d); }
+  else box.append(sc);
+  if (!hasSel) box.append(h('p', {class:'hint', text:t('pickSomething')}));
+}
+function pageCard(){
+  const c = S.cfg, i = S.page, p = c.pages[i], n = U.nButtons(c);
+  const cur = U.cols(p, 3);
+  const colOpts = [1, 2, 3, 4, 5, 6].filter(x => x <= n).map(x => {
+    let dis = Math.ceil(n / x) > 2, title = dis ? t('perRowHelp') : null;
+    if (!dis && x > cur && !layoutOk(cc => kvSet(cc.pages[i], 'MAX_COLUMNS', x), {page:i + 1})){ dis = true; title = t('noRoom'); }
+    return {v:x, l:String(x), disabled:dis && x !== cur, title};
+  });
+  const name = txt(kvGet(p, 'NAME'), {id:'f-name', max:50, onInput:(v) => change(cc => kvSet(cc.pages[i], 'NAME', v), {key:'pname' + i, keepInsp:true})});
+  const giv = U.up(kvGet(p, 'GROUP_INDICATOR') || 'MAIN');
+  return card(t('pageCard', {n:i + 1}), kvGet(p, 'NAME'),
+    field(t('pageName'), name, t('pageNameHelp')),
+    tog(t('showTitle'), U.up(kvGet(p, 'TITLE')) === 'YES', (on) => change(cc => kvSet(cc.pages[i], 'TITLE', on ? 'YES' : ''))),
+    field(t('perRow'), seg(colOpts, cur, (x) => change(cc => kvSet(cc.pages[i], 'MAX_COLUMNS', x === 3 && !cc.pages[i].kv.MAX_COLUMNS ? '' : x)), t('perRow')), t('perRowHelp')),
+    field(t('indicators'), seg([{v:'MAIN', l:t('indMain')}, {v:'ON', l:t('indOn')}, {v:'OFF', l:t('indOff')}], giv, (x) => change(cc => kvSet(cc.pages[i], 'GROUP_INDICATOR', x === 'MAIN' ? '' : x)), t('indicators'))),
+    field(t('pageSound'), h('div', {class:'row'}, playBtn(() => kvGet(S.cfg.pages[i], 'SOUND') ? sndPath(kvGet(S.cfg.pages[i], 'SOUND')) : numPath(i + 1)), txt(kvGet(p, 'SOUND'), {mono:true, ph:'page_vtx', onInput:(v) => change(cc => kvSet(cc.pages[i], 'SOUND', v.trim()), {key:'psnd' + i, keepInsp:true})})), t('pageSoundHelp')),
+    h('div', {class:'row'},
+      h('button', {class:'btn small', svg:SVG.up, disabled:i === 0, on:{click:() => movePage(i, i - 1)}}, t('moveLeft')),
+      h('button', {class:'btn small', svg:SVG.down, disabled:i === c.pages.length - 1, on:{click:() => movePage(i, i + 1)}}, t('moveRight')),
+      h('button', {class:'btn small', svg:SVG.copy, disabled:c.pages.length >= 15, on:{click:() => dupPage(i, i + 1)}}, t('duplicate')),
+      h('button', {class:'btn small danger', svg:SVG.trash, disabled:c.pages.length <= 1, on:{click:async () => { if (await dialog(t('delete'), h('p', {text:t('deletePageQ', {n:i + 1, name:kvGet(p, 'NAME')})}), [{l:t('cancel'), v:false}, {l:t('deleteOk'), v:true, pri:true}])){ change(cc => cc.pages.splice(i, 1), {resetSim:true}); S.page = Math.max(0, i - 1); S.sel = null; refresh('all'); } }}}, t('delete'))),
+    issuesSlot(x => x.where.view === 'page' && x.where.page === i && !x.where.sw));
+}
+function groupCard(sec, gi, compact){
+  const g = sec.groups[gi], a = Math.min(...g.sws), b = Math.max(...g.sws);
+  const setType = (ty) => change(cc => { const s = curSec(); const before = roles(s, false); s.groups[gi].type = ty; adaptRoles(s, false, before); });
+  const defN = g.sws.find(n => sec.btn[n] && sec.btn[n].kind === 'def' && opt(sec.btn[n], 'DEFAULT')) || 0;
+  const startOpts = [{v:0, l:g.type === 'EXCLUSIVE' ? t('startNone') : t('startFirst')}, ...g.sws.map(n => ({v:n, l:'SW' + n}))];
+  const body = [
+    field(t('kindF'), seg([{v:'RADIO', l:t('grpRadio')}, {v:'EXCLUSIVE', l:t('grpExcl')}], g.type, setType), g.type === 'EXCLUSIVE' ? t('grpExclHelp') : t('grpRadioHelp')),
+    field(t('startOn'), h('select', {class:'sel', on:{change:(e) => { const v = +e.target.value; change(() => { const s = curSec(); for (const n of s.groups[gi].sws){ const bb = s.btn[n]; if (bb && bb.kind === 'def') setOpt(bb, 'DEFAULT', n === v ? true : null); } }); }}}, startOpts.map(o => h('option', {value:o.v, selected:o.v === defN, text:o.l}))))
+  ];
+  if (!compact) body.push(h('div', {class:'row'}, g.sws.map(n => h('button', {class:'btn small', text:'SW' + n + ' · ' + U.up((sec.btn[n] && (sec.btn[n].txt || sec.btn[n].ann)) || ''), on:{click:() => { S.sel = {kind:'btn', n}; refresh('all'); }}}))));
+  body.push(h('button', {class:'btn small', text:t('split'), on:{click:() => { change(() => regroup(curSec(), a, b, a, a)); S.sel = {kind:'btn', n:a}; refresh('all'); }}}));
+  return card(t('groupCard', {a, b}), g.type === 'EXCLUSIVE' ? t('grpExcl') : t('grpRadio'), ...body, issuesSlot(x => x.where.group === gi && x.where.view === 'page' && x.where.page === S.page && x.code.startsWith('grp')));
+}
+/* resources of the EdgeTX model (structure folder): logical switches that exist, global variables that its
+   mixes, inputs or functions use. A new output avoids them, so nothing made by hand is taken over. */
+let mresCache = {txt:null, r:null};
+function modelRes(){
+  const txt = chSrc.ytxt; if (!txt || typeof MODEL === 'undefined') return null;
+  if (mresCache.txt === txt) return mresCache.r;
+  const y = MODEL.read(txt), ls = new Set(Object.keys(y.ls).map(k => +k + 1)), gv = new Set();
+  for (const m of txt.matchAll(/gv\((\d+)\)/gi)) gv.add(+m[1] + 1);
+  for (const m of txt.matchAll(/["\s,(]GV(\d+)\b/g)) gv.add(+m[1]);
+  mresCache = {txt, r:{ls, gv}}; return mresCache.r;
+}
+function cfgRes(){
+  const c = S.cfg, ls = new Set(), gv = new Set();
+  const scan = sec => { if (!sec) return; for (const b of Object.values(sec.btn)) if (b.kind === 'def') for (const o of b.outs){ let m = /^L(\d+)$/.exec(o); if (m) ls.add(+m[1]); m = /^GV(\d+)=/.exec(o); if (m) gv.add(+m[1]); } };
+  c.pages.forEach(scan); scan(c.footer);
+  const lt = (U.gval(c, 'LOCK_TOUCH') || '').replace(/^L0?/i, ''); if (lt) ls.add(+lt);
+  const pc = U.gval(c, 'PAGE_COUNTER_GV'); if (pc) gv.add(+pc);
+  return {ls, gv};
+}
+function freeL(){
+  const used = new Set(); const c = S.cfg;
+  const mr = modelRes(); if (mr) for (const n of mr.ls) used.add(n);
+  const scan = sec => { if (!sec) return; for (const b of Object.values(sec.btn)) if (b.kind === 'def') for (const o of b.outs){ const m = /^L(\d+)$/.exec(o); if (m) used.add(+m[1]); } };
+  c.pages.forEach(scan); scan(c.footer);
+  const lt = (U.gval(c, 'LOCK_TOUCH') || '').replace(/^L0?/i, ''); if (lt) used.add(+lt);
+  const own = cfgRes().ls;
+  let n = own.size ? Math.max(...own) + 1 : 20; while (used.has(n) && n < 64) n++;
+  if (used.has(n)) for (n = 1; n <= 64 && used.has(n); n++);
+  return Math.min(n, 64);
+}
+function freeGV(){
+  const used = new Set(); const c = S.cfg;
+  const scan = sec => { if (!sec) return; for (const b of Object.values(sec.btn)) if (b.kind === 'def') for (const o of b.outs){ const m = /^GV(\d+)=/.exec(o); if (m) used.add(+m[1]); } };
+  c.pages.forEach(scan); scan(c.footer);
+  const pc = U.gval(c, 'PAGE_COUNTER_GV'); if (pc) used.add(+pc);
+  const mine = new Set(used), mr = modelRes(); if (mr) for (const n of mr.gv) used.add(n);
+  for (let i = 1; i <= radioDef().gv; i++) if (!used.has(i)) return i;
+  for (let i = 1; i <= radioDef().gv; i++) if (!mine.has(i)) return i; return 1;
+}
+function buttonCard(sec, n){
+  const c = S.cfg, isF = S.view === 'footer', ref = curRef();
+  const S_ = () => secByRef(ref);
+  const raw = sec.btn[n];
+  const e = U.effBtn(c, sec, n, isF);
+  const role = U.btnRole(sec, n, isF);
+  const map = U.buttonsMap(c).filter(x => x !== '-');
+  const roleL = role === 'MOMENTARY' ? t('momentary') : role === 'SINGLE' ? t('single') : t('inGroup');
+  const sub = roleL + (map[n - 1] && map[n - 1] !== 'SW' + n ? ' · ' + t('phys', {p:map[n - 1]}) : '');
+  const out = [];
+  const where = x => x.where.sw === n && (isF ? x.where.view === 'footer' : x.where.view === 'page' && x.where.page === S.page);
+  /* usage */
+  const usage = e ? 'used' : 'unused';
+  const useOpts = [{v:'used', l:t('used')}, {v:'unused', l:t('unused')}];
+  out.push(field(t('use'), seg(useOpts, usage, (v) => change(() => {
+    const s = S_();
+    if (v === 'used'){ s.btn[n] = raw && raw.kind === 'def' ? raw : Object.assign(U.newBtn(n), {pre:raw && raw.pre || [], cm:''}); }
+    else { removeFromGroup(s, n, isF); delete s.btn[n]; }
+  }, {resetSim:true}))));
+  if (!e){ return card(t('btnCard', {n}), sub, ...out, issuesSlot(where)); }
+  const b = e.b;
+  const B = () => { const s = S_(); return s.btn[n]; };
+  /* footer type */
+  if (isF){
+    out.push(field(t('kindF'), seg([{v:'SINGLE', l:t('fSingle')}, {v:'MOMENTARY', l:t('fMom')}], role, (v) => change(() => {
+      const s = S_(); const before = roles(s, true);
+      s.groups = s.groups.filter(g => !g.sws.includes(n));
+      if (v === 'MOMENTARY') s.groups.push({sws:[n], type:'MOMENTARY', pre:[], cm:''});
+      s.groups.sort((a, bb) => a.sws[0] - bb.sws[0]); adaptRoles(s, true, before);
+      if (v !== 'MOMENTARY'){ const bb = s.btn[n]; bb.outs = bb.outs.filter(o => o !== 'PAGE_PREV' && o !== 'PAGE_NEXT'); }
+    })), role === 'MOMENTARY' ? t('fMomHelp') : t('fSingleHelp')));
+  }
+  /* text with fit check */
+  const fitsWith = (patch) => layoutOk(cc => { const s2 = ref.kind === 'footer' ? cc.footer : cc.pages[ref.i]; patch(s2.btn[n]); });
+  const p = U.picto(b.txt);
+  const noRoom = h('div', {class:'ferr', hidden:true, text:t('noRoom')});
+  const textIn = p ? null : txt(b.txt, {upper:true, max:8, ph:U.up(b.ann).slice(0, 8), aria:t('text'),
+    accept:(v) => { const ok = v.length < (B().txt || '').length || fitsWith(bb => bb.txt = v); noRoom.hidden = ok; return ok; },
+    onReject:() => { noRoom.hidden = false; },
+    onInput:(v) => change(() => { B().txt = v.trim(); }, {key:'txt' + n, keepInsp:true})});
+  out.push(field(t('text'), h('div', {class:'f'},
+    p ? h('div', {class:'row'}, h('span', {class:'chip', svg:icon(p.name, p.variant)}, ' ' + p.name + (p.variant === 'OFF' ? ' (' + t('outline') + ')' : '')), h('button', {class:'btn small', text:t('removePicto'), on:{click:() => change(() => { B().txt = ''; })}})) : textIn,
+    h('div', {class:'row'}, h('button', {class:'btn small', svg:ICONS.svg('STAR', 'OFF'), on:{click:() => pickPicto(b.txt, (v) => change(() => { B().txt = v; }))}}, t('picto'))), noRoom), t('textHelp')));
+  if (role === 'SINGLE' || role === 'MOMENTARY'){
+    const to = opt(b, 'TEXT_OFF'), tv = to ? to.v : '', tp = U.picto(tv);
+    out.push(field(t('textOff'), h('div', {class:'f'},
+      tp ? h('div', {class:'row'}, h('span', {class:'chip', svg:icon(tp.name, tp.variant)}, ' ' + tp.name), h('button', {class:'btn small', text:t('removePicto'), on:{click:() => change(() => setOpt(B(), 'TEXT_OFF', null))}})) :
+        txt(tv, {upper:true, max:8, aria:t('textOff'), accept:(v) => { const o0 = opt(B(), 'TEXT_OFF'); return v.length < (o0 && o0.v || '').length || fitsWith(bb => setOpt(bb, 'TEXT_OFF', v || null)); }, onReject:() => toast(t('noRoom')), onInput:(v) => change(() => setOpt(B(), 'TEXT_OFF', v.trim() || null), {key:'toff' + n, keepInsp:true})}),
+      h('div', {class:'row'}, h('button', {class:'btn small', svg:ICONS.svg('STAR', 'OFF'), on:{click:() => pickPicto(tv, (v) => change(() => setOpt(B(), 'TEXT_OFF', v || null)))}}, t('picto')))), t('textOffHelp')));
+  }
+  /* information window shown on each press (POPUP=) */
+  { const po = opt(b, 'POPUP');
+    out.push(field(t('popup'), txt(po ? po.v : '', {id:'inPopup', max:60, ph:t('popupPh'), aria:t('popup'),
+      onInput:(v) => change(() => setOpt(B(), 'POPUP', v.replace(/,/g, ' ').trim() || null), {key:'pop' + n, keepInsp:true})}), t('popupHelp'))); }
+  /* announcement */
+  const annIn = txt(b.ann, {mono:true, aria:t('ann'), onInput:(v) => { change(() => { B().ann = v.trim(); }, {key:'ann' + n, keepInsp:true}); annHelp.textContent = t('annHelp', {path:U.soundDir(S.cfg) + (v.trim() || '…') + '.wav'}); }});
+  const annHelp = h('div', {class:'help', text:t('annHelp', {path:U.soundDir(c) + (b.ann || '…') + '.wav'})});
+  const annSt = h('div', {class:'help'}); sndStatus(annSt, b.ann);
+  const annPick = h('button', {class:'btn small', id:'sndPick', disabled:!Struct.ok(), title:Struct.ok() ? t('sndPickTip') : t('sndPickNoStruct'), on:{click:() => pickSound((v) => { change(() => { B().ann = v; }); }, b.ann)}}, t('sndPick'));
+  out.push(h('div', {class:'f'}, h('div', {class:'lab'}, h('label', {text:t('ann')}), playBtn(() => sndPath(B().ann)), h('button', {class:'reset', text:t('fromText'), on:{click:() => { const v = (b.txt && !U.picto(b.txt) ? b.txt : 'sw' + n).toLowerCase().replace(/[\s=\/]/g, '_').replace(/[^\x21-\x7e]/g, ''); change(() => { B().ann = v; }); }}})), annIn, annHelp, annSt, h('div', {class:'row'}, annPick)));
+  /* outputs */
+  out.push(outputsUI(b, role, isF, B));
+  /* colours */
+  out.push(field(t('colorOn'), colorPick(b.on || 'GREEN', false, (v) => change(() => { B().on = v; }), t('colorOn'))));
+  out.push(field(t('colorOff'), colorPick(b.off, true, (v) => change(() => { B().off = v; }), t('colorOff'))));
+  /* behaviour */
+  const beh = [];
+  if (role !== 'MOMENTARY'){
+    if (role === 'SINGLE') beh.push(tog(t('isDefault'), !!opt(b, 'DEFAULT'), (on) => change(() => setOpt(B(), 'DEFAULT', on))));
+    const bo = opt(b, 'BLINK'), bv = bo ? bo.v : 'NO', mode = bv.split(' ')[0], nums = (bv.match(/\d+(?:\.\d+)?/g) || []);
+    const setBlink = (m, a1, a2) => change(() => setOpt(B(), 'BLINK', m === 'NO' ? null : (m + (a1 ? ' ' + a1 + (a2 ? '/' + a2 : '') : ''))), {key:'blink' + n});
+    beh.push(field(t('blink'), seg([{v:'NO', l:t('blinkNo')}, {v:'ACTIVE', l:t('blinkAct')}, {v:'INACTIVE', l:t('blinkIn')}], mode, (m) => setBlink(m, nums[0], nums[1]))));
+    if (mode !== 'NO'){
+      const on = h('input', {class:'in tiny', type:'number', min:0.1, max:10, step:0.1, value:nums[0] || 0.5, 'aria-label':t('blinkOn')});
+      const off = h('input', {class:'in tiny', type:'number', min:0.1, max:10, step:0.1, value:nums[1] || nums[0] || 0.5, 'aria-label':t('blinkOff')});
+      const upd = () => { const a = Math.min(10, Math.max(0.1, +on.value || 0.5)), z = Math.min(10, Math.max(0.1, +off.value || 0.5)); setBlink(mode, a === 0.5 && z === 0.5 ? '' : String(+a.toFixed(2)), a === z ? '' : String(+z.toFixed(2))); };
+      on.addEventListener('change', upd); off.addEventListener('change', upd);
+      beh.push(h('div', {class:'row'}, on, h('span', {text:t('blinkOn')}), off, h('span', {text:t('blinkOff')})));
+    }
+  }
+  beh.push(tog(t('mute'), !!opt(b, 'MUTE'), (on) => change(() => setOpt(B(), 'MUTE', on))));
+  const so = opt(b, 'SOUND_OFF');
+  beh.push(field(t('soundOff'), h('div', {class:'row'}, playBtn(() => { const o = opt(B(), 'SOUND_OFF'); return o && o.v ? sndPath(o.v) : null; }))));
+  beh.push(field('', txt(so ? so.v : '', {mono:true, onInput:(v) => change(() => setOpt(B(), 'SOUND_OFF', v.trim() || null), {key:'soff' + n, keepInsp:true})}), t('soundOffHelp')));
+  if (role === 'SINGLE') beh.push(tog(t('lock'), !!opt(b, 'LOCK'), (on) => change(() => { const bb = B(); setOpt(bb, 'LOCK', on); if (on){ bb.outs = []; setOpt(bb, 'DEFAULT', null); } }, {resetSim:true}), t('lockHelp')));
+  const known = ['DEFAULT', 'MUTE', 'LOCK', 'SOUND_OFF', 'TEXT_OFF', 'BLINK', 'POPUP'];
+  const xo = (b.opts || []).filter(o => !known.includes(o.k));
+  if (xo.length) beh.push(field(t('extraOpts'), h('div', {class:'chips'}, xo.map(o => h('span', {class:'chip'}, U.optStr(o), h('button', {svg:SVG.x, 'aria-label':t('remove'), on:{click:() => change(() => { const bb = B(); bb.opts = bb.opts.filter(x => x !== bb.opts.find(y => U.optStr(y) === U.optStr(o))); })}}))))));
+  beh.push(field(t('note'), txt((b.cm || '').replace(/^#\s?/, ''), {onInput:(v) => change(() => { B().cm = v.trim() ? '# ' + v.trim() : ''; }, {key:'cm' + n, keepInsp:true})}), t('noteHelp')));
+  const det = h('details', {class:'card', open:ls.get('etxm.behOpen', false)}, h('summary', {text:t('behaviour')}), h('div', {class:'body'}, beh));
+  det.addEventListener('toggle', () => ls.set('etxm.behOpen', det.open));
+  return [card(t('btnCard', {n}), sub, issuesSlot(where), ...out), det];
+}
+function outputsUI(b, role, isF, B){
+  const rows = b.outs.map((o, i) => {
+    let m, what, ctl;
+    const setO = (v) => change(() => { const bb = B(); bb.outs[i] = v; }, {key:'out' + i, keepInsp:true});
+    const del = h('button', {class:'btn small ghost', svg:SVG.x, 'aria-label':t('remove'), on:{click:() => change(() => { B().outs.splice(i, 1); })}});
+    if ((m = /^L(\d+)$/.exec(o))){
+      what = t('lsw');
+      ctl = h('div', {class:'row'}, h('b', {text:'L'}), h('input', {class:'in tiny', type:'number', min:1, max:64, value:+m[1], 'aria-label':t('lsw'), on:{change:(e) => setO('L' + String(Math.min(64, Math.max(1, +e.target.value || 1))).padStart(2, '0'))}}));
+    } else if ((m = /^GV(\d+)=(-?\d+)(?:\/(-?\d+))?$/.exec(o))){
+      what = t('gv');
+      const two = role !== 'RADIO';
+      const gvn = h('input', {class:'in tiny', type:'number', min:1, max:15, value:+m[1], 'aria-label':'GV'});
+      const a = h('input', {class:'in tiny', type:'number', min:-1024, max:1024, value:+m[2], 'aria-label':t('whenOn')});
+      const z = h('input', {class:'in tiny', type:'number', min:-1024, max:1024, value:m[3] !== undefined ? +m[3] : 0, 'aria-label':t('whenOff')});
+      const upd = () => setO('GV' + Math.min(15, Math.max(1, +gvn.value || 1)) + '=' + Math.round(Math.min(1024, Math.max(-1024, +a.value || 0))) + (two ? '/' + Math.round(Math.min(1024, Math.max(-1024, +z.value || 0))) : ''));
+      for (const x of [gvn, a, z]) x.addEventListener('change', upd);
+      ctl = h('div', {class:'row'}, h('b', {text:'GV'}), gvn, h('b', {text:'='}), a, h('span', {class:'help', text:two ? t('whenOn') : ''}), two ? [h('span', {text:'/'}), z, h('span', {class:'help', text:t('whenOff')})] : null);
+    } else if (o === 'PAGE_PREV' || o === 'PAGE_NEXT'){ what = '⇆'; ctl = h('span', {text:o === 'PAGE_PREV' ? t('pagePrev') : t('pageNext')}); }
+    else { what = '?'; ctl = txt(o, {mono:true, onChange:(v) => setO(U.up(v.trim()))}); }
+    return h('div', {class:'outrow'}, h('span', {class:'what', text:what}), ctl, del);
+  });
+  const add = h('div', {class:'row'},
+    h('button', {class:'btn small', svg:SVG.plus, on:{click:() => change(() => { B().outs.push('L' + String(freeL()).padStart(2, '0')); })}}, t('addL')),
+    h('button', {class:'btn small', svg:SVG.plus, on:{click:() => change(() => { B().outs.push('GV' + freeGV() + '=100' + (role === 'RADIO' ? '' : '/0')); })}}, t('addGV')),
+    isF && role === 'MOMENTARY' ? [!b.outs.includes('PAGE_PREV') ? h('button', {class:'btn small', svg:SVG.plus, on:{click:() => change(() => { B().outs.push('PAGE_PREV'); })}}, t('addPrev')) : null,
+      !b.outs.includes('PAGE_NEXT') ? h('button', {class:'btn small', svg:SVG.plus, on:{click:() => change(() => { B().outs.push('PAGE_NEXT'); })}}, t('addNext')) : null] : null);
+  return field(t('outs'), h('div', {class:'f'}, rows.length ? rows : h('div', {class:'help', text:t('noOut')}), b.outs.length < 16 && !opt(b, 'LOCK') ? add : null), t('outsHelp'));
+}
+function pickPicto(cur, onPick){
+  const p = U.picto(cur); let variant = p ? p.variant : 'ON';
+  const grid = h('div', {class:'pickgrid'});
+  const draw = () => { grid.replaceChildren(...U.PICTOS.map(n => h('button', {class:p && p.name === n ? 'on' : '', svg:icon(n, variant), 'aria-label':n, on:{click:() => { $('#modal').classList.remove('open'); onPick('£P£' + n + (variant === 'OFF' ? '_OFF' : '') + '£P£'); }}}, n))); };
+  const vs = seg([{v:'ON', l:t('filled')}, {v:'OFF', l:t('outline')}], variant, (v) => { variant = v; vs.replaceWith(vs2()); draw(); });
+  const vs2 = () => { const s = seg([{v:'ON', l:t('filled')}, {v:'OFF', l:t('outline')}], variant, (v) => { variant = v; s.replaceWith(vs2()); draw(); }); return s; };
+  draw();
+  dialog(t('pictoTitle'), [vs, grid], [{l:t('cancel'), v:null}]);
+}
+
+/* general settings */
+/* ---------- top bar of the touch mode ([TOPBAR]) ---------- */
+const ZONE_SRC = ['tx-voltage', 'RQly', 'TQly', '1RSS', 'RSNR', 'TPWR', 'RxBt', 'Curr', 'Capa', 'Bat%', 'Alt', 'GSpd', 'CH5', 'CH6'];
+function zoneLabel(z){ const ty = U.up(z.f[0]); return t('z_' + ty) + (ty === 'VALUE' && z.f[2] ? ' · ' + (z.f[3] || z.f[2]) : ty === 'TEXT' && z.f[2] ? ' · ' + z.f[2] : ty === 'SWITCH' && z.f[2] ? ' · ' + z.f[2] : ty === 'TIMER' ? ' ' + (z.f[2] || '1') : ''); }
+function topbarUnitsUsed(c){ return (c.topbar ? c.topbar.zones : []).reduce((n, z) => n + (U.isInt(z.f[1]) ? +z.f[1] : 0), 0); }
+function topbarUI(){
+  const c = S.cfg, out = [];
+  if (!c.topbar){
+    out.push(card(t('topbar'), null, h('p', {class:'help', text:t('tbNone')}),
+      h('div', {class:'row'}, h('button', {class:'btn pri small', text:t('tbCreate'), on:{click:() => { change(cc => { cc.topbar = U.newTopbar(); for (const ty of ['RADIO', 'PAGE', 'TIME']) cc.topbar.zones.push(U.newZone(ty)); }); refresh('all'); }}}),
+        h('button', {class:'btn small', text:t('tbImport'), on:{click:importTopbar}}))));
+    return out;
+  }
+  const zs = c.topbar.zones, max = RADIO.topbarUnits(+scr().split('x')[0]), used = topbarUnitsUsed(c);
+  const setZ = (i, fn) => change(cc => fn(cc.topbar.zones[i]), {key:'z' + i});
+  const meter = h('div', {class:'tbmeter', role:'img', 'aria-label':t('tbUnits', {n:used, max})},
+    zs.map((z, i) => h('button', {class:'tbseg' + (S.sel && S.sel.kind === 'zone' && S.sel.n === i ? ' on' : ''), style:'flex:' + (U.isInt(z.f[1]) ? +z.f[1] : 1), title:zoneLabel(z),
+      text:t('z_' + U.up(z.f[0])), on:{click:() => { S.sel = {kind:'zone', n:i}; refresh('all'); }}})),
+    used < max ? h('span', {class:'tbfree', style:'flex:' + (max - used)}) : null);
+  const rows = zs.map((z, i) => {
+    const w = U.isInt(z.f[1]) ? +z.f[1] : 1;
+    const sel = S.sel && S.sel.kind === 'zone' && S.sel.n === i;
+    return h('div', {class:'tbrow' + (sel ? ' on' : '')},
+      h('button', {class:'tbname', text:(i + 1) + '. ' + zoneLabel(z), on:{click:() => { S.sel = {kind:'zone', n:i}; refresh('all'); }}}),
+      h('div', {class:'stepper', role:'group', 'aria-label':t('tbWidth')},
+        h('button', {class:'btn small', text:'−', title:t('tbNarrower'), disabled:w <= 1, on:{click:() => setZ(i, zz => { zz.f[1] = String(w - 1); })}}),
+        h('span', {class:'stv', text:String(w)}),
+        h('button', {class:'btn small', text:'+', title:t('tbWider'), disabled:used >= max, on:{click:() => setZ(i, zz => { zz.f[1] = String(w + 1); })}})),
+      h('button', {class:'btn small ghost', text:'←', title:t('tbLeft'), disabled:i === 0, on:{click:() => { change(cc => { const a = cc.topbar.zones; [a[i - 1], a[i]] = [a[i], a[i - 1]]; }); S.sel = {kind:'zone', n:i - 1}; refresh('all'); }}}),
+      h('button', {class:'btn small ghost', text:'→', title:t('tbRight'), disabled:i === zs.length - 1, on:{click:() => { change(cc => { const a = cc.topbar.zones; [a[i + 1], a[i]] = [a[i], a[i + 1]]; }); S.sel = {kind:'zone', n:i + 1}; refresh('all'); }}}),
+      h('button', {class:'btn small ghost', text:'✕', title:t('tbRemove'), on:{click:() => { change(cc => { cc.topbar.zones.splice(i, 1); }); S.sel = null; refresh('all'); }}}));
+  });
+  const add = h('select', {class:'sel', 'aria-label':t('tbAdd'), disabled:used >= max || zs.length >= 8, on:{change:(e) => {
+    const ty = e.target.value; if (!ty) return;
+    const at = zs.length;
+    S.sel = {kind:'zone', n:at};
+    change(cc => { const z = U.newZone(ty); if (ty === 'SWITCH' && max - used < 2) z.f[1] = '1'; cc.topbar.zones.push(z); }); }}},
+    h('option', {value:'', text:'+ ' + t('tbAdd') + '…'}), U.ZTYPES.map(ty => h('option', {value:ty, text:t('z_' + ty)})));
+  out.push(card(t('topbar'), t('tbUnits', {n:used, max}), h('p', {class:'help', text:t('tbHelp')}), meter, ...rows,
+    h('div', {class:'row'}, add, h('button', {class:'btn small', text:t('tbImport'), title:t('tbImportTip'), on:{click:importTopbar}})),
+    issuesSlot(x => x.where.view === 'topbar' && x.where.zone === undefined)));
+  if (S.sel && S.sel.kind === 'zone' && zs[S.sel.n]) out.push(zoneCard(S.sel.n));
+  return out;
+}
+function zoneCard(i){
+  const z = S.cfg.topbar.zones[i], ty = U.up(z.f[0]);
+  const setF = (k, v) => change(cc => { const f = cc.topbar.zones[i].f; while (f.length <= k) f.push(''); f[k] = v; while (f.length > U.ZFIELDS[ty][0] && f[f.length - 1] === '') f.pop(); }, {key:'z' + i + '.' + k});
+  const body = [field(t('tbType'), h('select', {class:'sel', on:{change:(e) => change(cc => { const nz = U.newZone(e.target.value); nz.f[1] = cc.topbar.zones[i].f[1]; cc.topbar.zones[i].f = nz.f; })}},
+    U.ZTYPES.map(x => h('option', {value:x, selected:x === ty, text:t('z_' + x)}))), t('zh_' + ty))];
+  if (ty === 'VALUE'){
+    const dl = h('datalist', {id:'zsrc'}, ZONE_SRC.map(x => h('option', {value:x})));
+    body.push(field(t('tbSource'), h('div', null, txt(z.f[2], {mono:true, max:20, ph:'tx-voltage', onChange:(v) => setF(2, v.trim())}), dl), t('tbSourceHelp')));
+    body[body.length - 1].querySelector('input').setAttribute('list', 'zsrc');
+    body.push(field(t('tbLabel'), txt(z.f[3] || '', {max:12, ph:z.f[2] || '', onChange:(v) => setF(3, v.trim())})));
+  } else if (ty === 'TIMER'){
+    body.push(field(t('tbTimer'), seg([1, 2, 3].map(n => ({v:String(n), l:String(n)})), z.f[2] || '1', (v) => setF(2, v))));
+  } else if (ty === 'TEXT'){
+    body.push(field(t('tbText'), txt(z.f[2], {max:12, onChange:(v) => setF(2, v)})));
+    body.push(field(t('tbColor'), colorPick(z.f[3] || '', true, (v) => setF(3, v))));
+  } else if (ty === 'SWITCH'){
+    body.push(field(t('tbSwitch'), txt(z.f[2], {mono:true, ph:'!SC-', onChange:(v) => setF(2, v.trim())}), t('tbSwitchHelp')));
+    body.push(field(t('tbTextOn'), txt(z.f[3], {max:12, onChange:(v) => setF(3, v)})));
+    body.push(field(t('tbColorOn'), colorPick(z.f[4] === '-' ? '' : z.f[4], true, (v) => setF(4, v || '-'))));
+    body.push(field(t('tbTextOff'), txt(z.f[5], {max:12, onChange:(v) => setF(5, v)})));
+    body.push(field(t('tbColorOff'), colorPick(z.f[6] === '-' ? '' : z.f[6], true, (v) => setF(6, v || '-'))));
+  }
+  return card(t('tbZone', {n:i + 1}), t('z_' + ty), ...body, issuesSlot(x => x.where.view === 'topbar' && x.where.zone === i));
+}
+/* import the top bar of the EdgeTX model (.yml): widgets and widths, mapped to zones */
+function yamlLite(text){
+  /* enough YAML for EdgeTX model files: maps, scalars, sequences of maps; returns a nested object */
+  const root = {}, stack = [{ind:-1, obj:root}];
+  for (const raw of String(text).split(/\r?\n/)){
+    if (!raw.trim() || /^\s*#/.test(raw)) continue;
+    const ind = raw.length - raw.trimStart().length; let line = raw.trim();
+    while (stack.length > 1 && ind <= stack[stack.length - 1].ind) stack.pop();
+    let parent = stack[stack.length - 1].obj;
+    if (line === '-' || line.startsWith('- ')){
+      if (!Array.isArray(parent.__seq)) parent.__seq = [];
+      const item = {}; parent.__seq.push(item); stack.push({ind, obj:item}); line = line.slice(1).trim(); parent = item; if (!line) continue;
+    }
+    const m = /^("?[^":]+"?)\s*:\s*(.*)$/.exec(line); if (!m) continue;
+    const k = m[1].replace(/^"|"$/g, ''); let v = m[2].trim();
+    if (v === ''){ const o = {}; parent[k] = o; stack.push({ind, obj:o}); }
+    else parent[k] = v.replace(/^"(.*)"$/, '$1');
+  }
+  return root;
+}
+function mapTopbar(y){
+  const zones = (y.topbarData && y.topbarData.zones) || {}, widths = y.topbarWidgetWidth || {}, sensors = y.telemetrySensors || {};
+  const out = [], notes = [];
+  const keys = Object.keys(zones).filter(k => /^\d+$/.test(k)).sort((a, b) => a - b);
+  for (const k of keys){
+    const z = zones[k], name = z.widgetName || '', w = String(Math.max(1, +((widths[k] || {}).val) || 1));
+    const opt = (n) => { const o = z.widgetData && z.widgetData.options && z.widgetData.options[n]; return o && o.value ? o.value : {}; };
+    if (!name) continue;
+    if (name === 'Radio Info') out.push(['RADIO', w]);
+    else if (name === 'Date Time') out.push(['TIME', w]);
+    else if (name === 'SwPgNum') out.push(['PAGE', w]);
+    else if (name === 'Value'){
+      const src = String(opt(0).source || '');
+      let s = null, m;
+      if (src === 'TX_VOLTAGE') s = 'tx-voltage';
+      else if ((m = /^ch\((\d+)\)$/i.exec(src))) s = 'CH' + (+m[1] + 1);
+      else if ((m = /^tele\w*\((\d+)\)$/i.exec(src))) s = sensors[m[1]] && sensors[m[1]].label ? sensors[m[1]].label.replace(/^"|"$/g, '') : null;
+      if (s) out.push(['VALUE', w, s, s === 'tx-voltage' ? 'BAT' : s]); else { out.push(['TEXT', w, 'VALUE']); notes.push(t('tbImpSrc', {src:src || '?'})); }
+    }
+    else if (name === 'Timer') out.push(['TIMER', w, String(Math.min(3, (+opt(0).unsignedValue || 0) + 1))]);
+    else if (name === 'Text') out.push(['TEXT', w, String(opt(0).stringValue || 'TEXT').slice(0, 12)]);
+    else if (name === 'AudioSC') out.push(['SWITCH', w, '!SC-', 'AUDIO ON', '64D264', 'AUDIO OFF', 'FF6464']);
+    else { out.push(['TEXT', w, name.slice(0, 12)]); notes.push(t('tbImpOther', {name})); }
+  }
+  return {zones:out, notes};
+}
+async function importTopbar(){
+  const pick = await new Promise((res) => { const inp = h('input', {type:'file', accept:'.yml,.yaml', style:'display:none'}); inp.onchange = () => res(inp.files[0] || null); document.body.append(inp); inp.click(); setTimeout(() => inp.remove(), 60000); });
+  if (!pick) return;
+  let m;
+  try { m = mapTopbar(yamlLite(decode(await pick.arrayBuffer()))); } catch (e) { toast(t('tbImpBad')); return; }
+  if (!m.zones.length){ dialog(t('tbImport'), h('p', {text:t('tbImpEmpty', {file:pick.name})})); return; }
+  const max = RADIO.topbarUnits(+scr().split('x')[0]), used = m.zones.reduce((n, z) => n + +z[1], 0);
+  const list = h('ol', null, m.zones.map(f => h('li', {text:zoneLabel({f}) + ' — ' + t('tbW', {n:f[1]})})));
+  const body = [h('p', {text:t('tbImpFound', {file:pick.name, n:m.zones.length})}), list, ...m.notes.map(n => h('p', {class:'hint', text:n}))];
+  if (used > max) body.push(h('p', {class:'banner', text:t('zFullHint', {n:used, max})}));
+  if (S.cfg.topbar && S.cfg.topbar.zones.length) body.push(h('p', {class:'hint', text:t('tbImpReplace')}));
+  const r = await dialog(t('tbImport'), body, [{l:t('cancel'), v:null}, {l:t('impGo'), v:true, pri:true}]);
+  if (!r) return;
+  change(cc => { if (!cc.topbar) cc.topbar = U.newTopbar(); cc.topbar.zones = m.zones.map(f => ({f:f.slice(), pre:[], cm:''})); if (U.up(U.gval(cc, 'TOUCH')) !== 'ON') kvSet(cc.general, 'TOUCH', 'ON'); });
+  S.view = 'topbar'; S.sel = null; refresh('all');
+  toast(t('tbImpDone', {n:m.zones.length}));
+}
+function generalUI(){
+  const c = S.cfg, gsec = c.general;
+  const G = (k) => kvGet(gsec, k);
+  const setG = (k, v, o) => change(cc => kvSet(cc.general, k, v), Object.assign({key:'g' + k}, o || {}));
+  const reset = (k) => gsec.kv[k] ? h('button', {class:'reset', text:t('resetDefault'), on:{click:() => setG(k, '')}}) : null;
+  const F = (label, k, control, help) => field(label, control, help, reset(k));
+  const iss = (k) => issuesSlot(x => x.where.view === 'general' && x.where.key === k);
+  const lang = U.lang(c);
+  const out = [];
+  out.push(card(t('genLang'), null,
+    F(t('genLang'), 'LANGUAGE', h('select', {class:'sel', on:{change:(e) => setG('LANGUAGE', e.target.value)}}, U.LANGS.map(l => h('option', {value:l, selected:l === U.up(G('LANGUAGE') || 'EN'), text:LANG_NAMES[l] + ' (' + l + ')'}))), t('genLangHelp'))));
+  const pp = U.splitList(G('PAGE_PREV') || ''), pn = U.splitList(G('PAGE_NEXT') || '');
+  const counter = h('select', {class:'sel', on:{change:(e) => setG('PAGE_COUNTER_GV', e.target.value)}}, h('option', {value:'', text:'—'}), range(1, radioDef().gv).map(i => h('option', {value:i, selected:String(i) === G('PAGE_COUNTER_GV'), text:'GV' + i})));
+  out.push(card(t('genPages'), null,
+    F(t('prev'), 'PAGE_PREV', swListUI(pp, (l) => setG('PAGE_PREV', l.join(', ')), {auto:true, min0:true}), t('swHelpNav')), iss('PAGE_PREV'),
+    F(t('next'), 'PAGE_NEXT', swListUI(pn, (l) => setG('PAGE_NEXT', l.join(', ')), {auto:true, min0:true})), iss('PAGE_NEXT'),
+    F(t('counter'), 'PAGE_COUNTER_GV', counter, t('counterHelp'))));
+  const num = (k, lo, hi, step) => h('input', {class:'in short', type:'number', min:lo, max:hi, step, value:G(k) || U.GSPEC[k].def, on:{change:(e) => { const v = Math.min(hi, Math.max(lo, +e.target.value || 0)); setG(k, String(+v.toFixed(2))); }}});
+  out.push(card(t('genAnn'), null,
+    tog(t('annPage'), U.up(G('ANNOUNCE_PAGE') || 'YES') === 'YES', (on) => setG('ANNOUNCE_PAGE', on ? '' : 'NO')),
+    F(t('annDelay'), 'ANNOUNCE_DELAY', num('ANNOUNCE_DELAY', 0, 5, 0.1)), F(t('annPageDelay'), 'ANNOUNCE_PAGE_DELAY', num('ANNOUNCE_PAGE_DELAY', 0, 5, 0.1)), F(t('popupTime'), 'POPUP_TIME', num('POPUP_TIME', 0.5, 10, 0.5)),
+    F(t('muteSw'), 'MUTE', txt(G('MUTE'), {mono:true, ph:'SC-', onChange:(v) => setG('MUTE', v.trim())}), t('muteSwHelp')), iss('MUTE'),
+    F(t('soundDir'), 'SOUND_DIR', txt(G('SOUND_DIR'), {mono:true, ph:'/SOUNDS/' + (U.LANG_DIR[lang] || 'en') + '/', onChange:(v) => setG('SOUND_DIR', v.trim())}), t('soundDirHelp', {dir:'/SOUNDS/' + (U.LANG_DIR[lang] || 'en') + '/'}))));
+  out.push(card(t('genStart'), null, seg([{v:'MEMORY', l:t('stMem')}, {v:'DEFAULT', l:t('stDef')}], U.up(G('STARTUP') || 'MEMORY'), (v) => setG('STARTUP', v === 'MEMORY' && !gsec.kv.STARTUP ? '' : v))));
+  const et = h('input', {class:'in short', value:gsec.kv.EMPTY_TEXT ? G('EMPTY_TEXT') : '', placeholder:(U.LANG_TEXT[lang] || U.LANG_TEXT.EN).empty, maxlength:8, on:{change:(e) => setG('EMPTY_TEXT', e.target.value.toUpperCase().trim())}});
+  out.push(card(t('genLook'), null,
+    F(t('hl'), 'HIGHLIGHT', seg([{v:'FILL', l:t('hlFill')}, {v:'FRAME', l:t('hlFrame')}, {v:'NONE', l:t('hlNone')}], U.up(G('HIGHLIGHT') || 'FILL'), (v) => setG('HIGHLIGHT', v))),
+    F(t('indStyle'), 'INDICATOR_STYLE', seg([{v:'FILL', l:t('hlFill')}, {v:'FRAME', l:t('hlFrame')}], U.up(G('INDICATOR_STYLE') || 'FILL'), (v) => setG('INDICATOR_STYLE', v))),
+    tog(t('indMainL'), U.up(G('GROUP_INDICATOR_MAIN') || 'ON') !== 'OFF', (on) => setG('GROUP_INDICATOR_MAIN', on ? '' : 'OFF')),
+    tog(t('shadow'), U.up(G('SHADOW') || 'YES') !== 'NO', (on) => setG('SHADOW', on ? '' : 'NO')),
+    F(t('emptyText'), 'EMPTY_TEXT', et, t('emptyHelp', {d:(U.LANG_TEXT[lang] || U.LANG_TEXT.EN).empty})),
+    F(t('ledOff'), 'LED_OFF', colorPick(G('LED_OFF') || 'RM_BLUE', false, (v) => setG('LED_OFF', v)))));
+  /* touch mode */
+  const touchOn = U.up(G('TOUCH') || 'OFF') === 'ON', rdef = radioDef();
+  const tbody = [tog(t('touchL'), touchOn, (on) => change(cc => {
+      kvSet(cc.general, 'TOUCH', on ? 'ON' : '');
+      if (on && !cc.topbar){ cc.topbar = U.newTopbar(); for (const ty of ['RADIO', 'PAGE', 'TIME']) cc.topbar.zones.push(U.newZone(ty)); }
+    }, {key:'gTOUCH'}), t('touchHelp'))];
+  if (rdef.touch !== true) tbody.push(h('p', {class:'hint', text:rdef.touch === false ? t('touchNoneHint') : t('touchUnknownHint')}));
+  if (touchOn){
+    tbody.push(tog(t('trimsL'), U.up(G('TRIMS') || 'OFF') === 'ON', (on) => setG('TRIMS', on ? 'ON' : ''), t('trimsHelp')));
+    tbody.push(h('div', {class:'row'}, h('button', {class:'btn small', svg:SVG.topbar, text:t('tbEdit'), on:{click:() => { S.view = 'topbar'; S.sel = null; refresh('all'); }}})));
+    tbody.push(h('div', {class:'help', text:t('touchSetup')}));
+  }
+  out.push(card(t('genTouch'), null, ...tbody, iss('TOUCH'), iss('TRIMS')));
+  /* 6-position selector (TX16S MK II, T16, T18): the 6 positions are the buttons */
+  const sixOn = isSix();
+  if (rdef.six || sixOn){
+    const sbody = [tog(t('sixL'), sixOn, (on) => change(cc => {
+        kvSet(cc.general, 'SIXPOS', on ? '6POS' : '');
+        if (on){ delete cc.general.kv.BUTTONS; delete cc.general.kv.LOCK_ARMED; delete cc.general.kv.LOCK_TOUCH; delete cc.general.kv.LOCK_TEXT; }
+        else delete cc.general.kv.SIXPOS_APPLY;
+      }, {key:'gSIX'}), t('sixHelp'))];
+    if (sixOn){
+      sbody.push(F(t('sixSrc'), 'SIXPOS', txt(G('SIXPOS'), {mono:true, upper:true, max:20, onInput:(v) => setG('SIXPOS', v.trim() || '6POS')}), t('sixSrcHelp')));
+      sbody.push(F(t('sixApply'), 'SIXPOS_APPLY', txt(G('SIXPOS_APPLY'), {mono:true, ph:'SH_', onInput:(v) => setG('SIXPOS_APPLY', v.trim())}), t('sixApplyHelp')));
+      sbody.push(h('div', {class:'help', text:t('sixLimit')}));
+    }
+    out.push(card(t('genSix'), null, ...sbody, iss('SIXPOS'), iss('SIXPOS_APPLY')));
+  }
+  /* lock */
+  const armed = G('LOCK_ARMED');
+  const lockBody = [tog(t('lockOnL'), !!armed, (on) => change(cc => { if (on){ kvSet(cc.general, 'LOCK_ARMED', 'CH5 > 50'); if (!cc.general.kv.LOCK_TOUCH) kvSet(cc.general, 'LOCK_TOUCH', 'L60'); } else { kvSet(cc.general, 'LOCK_ARMED', ''); kvSet(cc.general, 'LOCK_TOUCH', ''); kvSet(cc.general, 'LOCK_TEXT', ''); } }))];
+  if (armed){
+    const m = /^CH\s*(\d+)\s*([<>])\s*(-?\d+(?:\.\d+)?)$/i.exec(armed) || [0, 5, '>', 50];
+    const ch = h('select', {class:'sel'}, range(1, 32).map(i => h('option', {value:i, selected:i === +m[1], text:'CH' + i})));
+    const op = h('select', {class:'sel'}, ['>', '<'].map(x => h('option', {value:x, selected:x === m[2], text:x})));
+    const th = h('input', {class:'in tiny', type:'number', min:-150, max:150, value:+m[3]});
+    const upd = () => setG('LOCK_ARMED', 'CH' + ch.value + ' ' + op.value + ' ' + Math.round(Math.min(150, Math.max(-150, +th.value || 0))));
+    for (const x of [ch, op, th]) x.addEventListener('change', upd);
+    lockBody.push(field(t('lockCond'), h('div', {class:'row'}, ch, op, th, h('span', {text:'%'}))));
+    const ltn = (G('LOCK_TOUCH') || '').replace(/^L0?/i, '');
+    lockBody.push(F(t('lockTouch'), 'LOCK_TOUCH', h('select', {class:'sel', on:{change:(e) => setG('LOCK_TOUCH', e.target.value ? 'L' + e.target.value : '')}}, h('option', {value:'', text:'—'}), range(1, 64).map(i => h('option', {value:i, selected:String(i) === ltn, text:'L' + String(i).padStart(2, '0')}))), t('lockTouchHelp')));
+    lockBody.push(F(t('lockText'), 'LOCK_TEXT', h('input', {class:'in', maxlength:16, value:gsec.kv.LOCK_TEXT ? G('LOCK_TEXT') : '', placeholder:(U.LANG_TEXT[lang] || U.LANG_TEXT.EN).lock, on:{change:(e) => setG('LOCK_TEXT', e.target.value.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7E]/g, '').trim())}}), t('lockTextHelp')));
+    const lb = lockBtn();
+    lockBody.push(h('p', {class:'hint', text:lb ? t('lockBtnAt', {w:(lb.key === 'footer' ? t('footer') : t('page') + ' ' + (+lb.key.slice(1) + 1)) + ' › SW' + lb.n}) : t('lockNeedBtn')}));
+  }
+  out.push(card(t('genLock'), null, ...lockBody, iss('LOCK_ARMED'), iss('LOCK_TOUCH'), iss('LOCK_TEXT')));
+  /* buttons order */
+  const bm = (G('BUTTONS') || 'SW1 SW2 SW3 SW4 SW5 SW6').split(/\s+/);
+  const setButtons = async (v) => {
+    const nb = v ? v.split(/\s+/).filter(x => x && x !== '-').length : 6;
+    const secs = (cc) => [cc.footer, ...cc.pages].filter(Boolean);
+    const hits = (cc) => { const o = []; for (const sec of secs(cc)) for (let n = nb + 1; n <= 6; n++){ const b = sec.btn[n]; if (b && b.kind !== 'none') o.push(n); } return o; };
+    const hl = hits(S.cfg);
+    const lockLeft = (cc) => secs(cc).some(sec => range(1, nb).some(n => { const b = sec.btn[n]; return b && b.kind === 'def' && opt(b, 'LOCK'); }));
+    const dropLock = hl.length && G('LOCK_ARMED') && !lockLeft(S.cfg);
+    if (hl.length){
+      const sws = [...new Set(hl)].sort().map(n => 'SW' + n).join(', ');
+      const r = await dialog(t('btnsDropQ', {n:nb}), [h('p', {text:t('btnsDropText', {sw:sws, k:hl.length})}), dropLock ? h('p', {text:t('btnsDropLock')}) : null].filter(Boolean), [{l:t('cancel'), v:null}, {l:t('btnsDropOk', {sw:sws}), v:'ok', pri:true}]);
+      if (r !== 'ok'){ refresh('all'); return; }
+    }
+    change(cc => {
+      kvSet(cc.general, 'BUTTONS', v);
+      for (const sec of secs(cc)){
+        for (let n = nb + 1; n <= 6; n++) if (sec.btn[n] && sec.btn[n].kind !== 'none') delete sec.btn[n];
+        sec.groups = sec.groups.filter(g => { if (g.bad) return true; g.sws = g.sws.filter(n => n <= nb); return g.sws.length > 0; });
+      }
+      if (dropLock) for (const k of ['LOCK_ARMED', 'LOCK_TOUCH', 'LOCK_TEXT']) if (cc.general.kv[k]) kvSet(cc.general, k, '');
+    }, {resetSim:true, key:'gBUTTONS'});
+  };
+  const presets = [{l:t('preset6'), v:''}, {l:t('preset4'), v:'SW1 SW2 SW3 SW4 - -'}, {l:t('presetSwap'), v:'SW4 SW5 SW6 SW1 SW2 SW3'}];
+  out.push(card(t('genBtns'), null,
+    h('div', {class:'row'}, presets.map(p => h('button', {class:'btn small', text:p.l, on:{click:() => setButtons(p.v)}}))),
+    h('div', {class:'row'}, range(0, 5).map(i => h('select', {class:'sel', 'aria-label':'#' + (i + 1), on:{change:(e) => { const a = bm.slice(); while (a.length < 6) a.push('-'); a[i] = e.target.value; setButtons(a.join(' ')); }}}, ['SW1', 'SW2', 'SW3', 'SW4', 'SW5', 'SW6', '-'].map(x => h('option', {value:x, selected:U.up(bm[i] || '-') === x, text:(i + 1) + ': ' + x}))))),
+    h('div', {class:'help', text:t('btnsHelp')}), iss('BUTTONS')));
+  if (gsec.unknown.length) out.push(unknownCard(gsec));
+  out.push(issuesSlot(x => x.where.view === 'general' && !x.where.key));
+  return out;
+}
+function unknownCard(sec){
+  return card(t('unknownLines'), null, h('p', {class:'help', text:t('unknownHelp')}),
+    sec.unknown.filter(u => !u.dupHeader).map(u => h('div', {class:'outrow'}, h('span', {class:'what', text:'?'}), h('code', {text:u.raw}), h('button', {class:'btn small ghost', svg:SVG.trash, 'aria-label':t('remove'), on:{click:() => change(() => { const i = sec.unknown.indexOf(u); if (i >= 0) sec.unknown.splice(i, 1); })}}))));
+}
+function footerCard(){
+  const c = S.cfg, f = c.footer;
+  const body = [tog(t('footerOn'), !!f, (on) => { change(cc => { cc.footer = on ? U.newFooter() : null; }, {resetSim:true}); S.footerShow = on; S.sel = null; refresh('all'); }, t('footerHelp'))];
+  if (f){
+    const sw = U.splitList(kvGet(f, 'SWITCH') || 'SF_');
+    body.push(field(t('fSwitch'), swListUI(sw, (l) => change(cc => kvSet(cc.footer, 'SWITCH', l.join(', '))), {min0:false}), t('fSwitchHelp')));
+    const n = U.nButtons(c), cur = U.cols(f, 3);
+    body.push(field(t('perRow'), seg([1, 2, 3, 4, 5, 6].filter(x => x <= n).map(x => ({v:x, l:String(x), disabled:Math.ceil(n / x) > 2})), cur, (x) => change(cc => kvSet(cc.footer, 'MAX_COLUMNS', x)))));
+    body.push(field(t('momTime'), h('input', {class:'in short', type:'number', min:0.1, max:5, step:0.1, value:kvGet(f, 'MOMENTARY_TIME') || 0.3, on:{change:(e) => change(cc => kvSet(cc.footer, 'MOMENTARY_TIME', String(+Math.min(5, Math.max(0.1, +e.target.value || 0.3)).toFixed(2))))}})));
+    if (f.unknown.length) body.push(unknownCard(f));
+    body.push(issuesSlot(x => x.where.view === 'footer' && !x.where.sw));
+  }
+  return card(t('footerCard'), null, ...body);
+}
+/* status table */
+function statusUI(){
+  const c = S.cfg, s = c.status, out = [];
+  const body = [tog(t('statusOn'), !!s, (on) => { change(cc => { if (on){ cc.status = U.newStatus(); kvSet(cc.status, 'CELLS', 3); kvSet(cc.status, 'MAX_COLUMNS', 3); cc.status.cells[1] = {ch:5, pre:[], cm:'', vals:[{v:'0', ann:'', txt:'DISARMED', disp:'NONE', color:'', blink:'', x:[], pre:[], cm:''}, {v:'100', ann:'', txt:'ARMED', disp:'FILL', color:'RED', blink:'YES', x:[], pre:[], cm:''}]}; } else cc.status = null; }, {resetSim:true}); S.sel = on ? {kind:'st', n:1} : null; refresh('all'); }, t('statusHelp'))];
+  if (s){
+    const cells = U.intIn(kvGet(s, 'CELLS'), 1, 12, 6), cl = U.intIn(kvGet(s, 'MAX_COLUMNS'), 1, 12, 3);
+    body.push(field(t('cells'), stepper(cells, 1, 12, (v) => change(cc => { kvSet(cc.status, 'CELLS', v); for (const k of Object.keys(cc.status.cells)) if (+k > v && !cc.status.cells[k].vals.length && cc.status.cells[k].ch === undefined) delete cc.status.cells[k]; }), t('cells'))));
+    body.push(field(t('cellsPerRow'), stepper(cl, 1, 12, (v) => change(cc => kvSet(cc.status, 'MAX_COLUMNS', v)), t('cellsPerRow'))));
+    const grid = h('div', {class:'cellgrid', style:'--c:' + Math.min(cl, 6)});
+    for (let k = 1; k <= Math.max(cells, ...Object.keys(s.cells).map(Number)); k++){
+      const cell = s.cells[k];
+      grid.append(h('button', {class:(S.sel && S.sel.kind === 'st' && S.sel.n === k ? 'on' : '') + (cell && cell.ch !== undefined ? '' : ' empty'), text:'ST' + k + (cell && cell.ch !== undefined ? ' · CH' + cell.ch : ''), on:{click:() => { S.sel = {kind:'st', n:k}; refresh('all'); }}}));
+    }
+    body.push(grid);
+    if (s.unknown.length) body.push(unknownCard(s));
+    body.push(issuesSlot(x => x.where.view === 'status' && !x.where.cell));
+  }
+  out.push(card(t('statusCard'), null, ...body));
+  if (s && S.sel && S.sel.kind === 'st') out.push(cellCard(S.sel.n));
+  return out;
+}
+function cellCard(n){
+  const c = S.cfg, s = c.status, cell = s.cells[n];
+  const C = () => S.cfg.status.cells[n];
+  const chSel = h('select', {class:'sel', on:{change:(e) => { const v = e.target.value; change(cc => { if (!v){ delete cc.status.cells[n]; return; } const ce = cc.status.cells[n] || (cc.status.cells[n] = {pre:[], cm:'', vals:[]}); ce.ch = +v; if (!ce.vals.length) ce.vals.push({v:'0', ann:'', txt:'CH' + v, disp:'NONE', color:'', blink:'', x:[], pre:[], cm:''}); for (const x of ce.vals) delete x.beforeCh; }, {resetSim:true}); }}},
+    h('option', {value:'', text:t('noChannel')}), range(1, 32).map(i => h('option', {value:i, selected:cell && cell.ch === i, text:'CH' + i})));
+  const body = [field(t('channel'), chSel)];
+  if (cell && cell.ch !== undefined){
+    const rows = cell.vals.map((v, i) => {
+      const V = () => C().vals[i];
+      const ch = (fn, key) => change(() => fn(V()), key ? {key:'st' + n + key + i, keepInsp:true} : undefined);
+      const val = h('input', {class:'in tiny', type:'number', min:-150, max:150, value:U.isNum(v.v) ? +v.v : 0, 'aria-label':t('value'), on:{change:(e) => ch(x => { x.v = String(Math.round(Math.min(150, Math.max(-150, +e.target.value || 0)))); })}});
+      const tx = txt(v.txt, {upper:true, max:8, aria:t('text'), ph:U.up(v.ann).slice(0, 8), onInput:(x) => ch(q => { q.txt = x.trim(); }, 't')});
+      const an = txt(v.ann, {mono:true, aria:t('ann'), ph:'-', onInput:(x) => ch(q => { q.ann = x.trim(); }, 'a')});
+      const bl = v.blink || 'NO';
+      const blinkSel = h('select', {class:'sel', 'aria-label':t('blink'), on:{change:(e) => ch(q => { q.blink = e.target.value === 'NO' ? '' : e.target.value; })}},
+        [['NO', t('blinkNo')], ['YES', t('blinkYes') + ' (0.5/0.5)'], ['0.7/0.3', '0.7/0.3'], ['0.3/0.3', '0.3/0.3'], ['1/1', '1/1']].concat(/^\d/.test(bl) && !['0.7/0.3', '0.3/0.3', '1/1'].includes(bl) ? [[bl, bl]] : []).map(([k, l]) => h('option', {value:k, selected:k === bl, text:l})));
+      return h('div', {class:'valrow'},
+        h('div', {class:'vhead'}, h('label', null, h('span', {text:t('value')}), val), h('button', {class:'btn small', text:t('showValue'), on:{click:() => { simEnsure(); S.sim.st[n] = +v.v; drawMain(); renderSim(); }}}), h('span', {class:'grow'}),
+          h('button', {class:'btn small ghost', svg:SVG.trash, 'aria-label':t('remove'), on:{click:() => change(() => { C().vals.splice(i, 1); })}})),
+        field(t('text'), tx), field(t('ann'), an),
+        field(t('disp'), seg([{v:'NONE', l:t('dNone')}, {v:'FRAME', l:t('dFrame')}, {v:'FILL', l:t('dFill')}], v.disp || 'NONE', (d) => ch(q => { q.disp = d; if (d !== 'NONE' && !q.color) q.color = 'RED'; if (d === 'NONE'){ q.blink = ''; } }))),
+        (v.disp === 'FILL' || v.disp === 'FRAME') ? field(t('colorOn'), colorPick(v.color, false, (col) => ch(q => { q.color = col; }))) : null,
+        (v.disp === 'FILL' || v.disp === 'FRAME') ? field(t('blink'), blinkSel) : null);
+    });
+    body.push(field(t('values'), h('div', {class:'vals'}, rows), t('valuesHelp')));
+    if (cell.vals.length < 12) body.push(h('button', {class:'btn small', svg:SVG.plus, on:{click:() => change(() => { const ce = C(); const used = ce.vals.map(x => +x.v); let nv = 100; for (const cand of [100, -100, 0, 50, -50, 150, -150]) if (!used.includes(cand)){ nv = cand; break; } ce.vals.push({v:String(nv), ann:'', txt:'', disp:'NONE', color:'', blink:'', x:[], pre:[], cm:''}); })}}, t('addValue')));
+    body.push(field(t('note'), txt((cell.cm || '').replace(/^#\s?/, ''), {onInput:(v) => change(() => { C().cm = v.trim() ? '# ' + v.trim() : ''; }, {key:'stcm' + n, keepInsp:true})}), t('noteHelp')));
+  }
+  if (cell && cell.ch !== undefined){
+    const chn = cell.ch, auto = chSrc.map && chSrc.map[chn] || '';
+    const inp = h('input', {class:'in swname', maxlength:2, value:swManual(chn), placeholder:auto.length <= 2 ? auto || '—' : '—', 'aria-label':t('swManual'), title:t('swManualHelp', {auto:auto || '—'}), spellcheck:'false', autocomplete:'off',
+      on:{input:(e) => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 2); e.target.value = v; e.target.classList.toggle('bad', v.length === 1); if (v.length !== 1){ setSwManual(chn, v); if (S.mode === 'test') renderSim(); } }}});
+    return h('section', {class:'card'}, h('h2', null, t('cellCard', {n}), h('span', {class:'swhead'}, inp, h('span', {class:'sub', text:'CH' + chn}))),
+      h('div', {class:'body'}, issuesSlot(x => x.where.view === 'status' && x.where.cell === n), ...body));
+  }
+  return card(t('cellCard', {n}), '', issuesSlot(x => x.where.view === 'status' && x.where.cell === n), ...body);
+}
+/* text view (center) */
+function renderTextView(){
+  const box = $('#textview'); if (!box) return;
+  const ta = h('textarea', {class:'in mono', spellcheck:'false', 'aria-label':t('fileText'), value:U.serialize(S.cfg)});
+  ta.value = U.serialize(S.cfg);
+  box.replaceChildren(h('div', {class:'row'},
+    h('button', {class:'btn pri', text:t('apply'), on:{click:() => { change(cc => { const nc = U.parse(ta.value); for (const k of Object.keys(cc)) delete cc[k]; Object.assign(cc, nc); }, {resetSim:true}); fixView(); refresh('all'); toast(S.issues.some(i => i.sev === 'error') ? t('applyErr') : '✓'); }}}),
+    h('button', {class:'btn', svg:SVG.copy, on:{click:async () => { try { await navigator.clipboard.writeText(ta.value); toast(t('copied')); } catch (e) { ta.select(); } }}}, t('copy')),
+    h('span', {class:'help', text:U.utf8len(ta.value) + ' / 32768 o'})), ta);
+}
+
+/* issues drawer */
+function whereLabel(w){
+  if (w.view === 'page') return t('page') + ' ' + (w.page + 1) + (S.cfg.pages[w.page] ? ' « ' + kvGet(S.cfg.pages[w.page], 'NAME') + ' »' : '') + (w.sw ? ' › SW' + w.sw : '');
+  if (w.view === 'status') return t('where_status') + (w.cell ? ' › S' + w.cell : '');
+  return t('where_' + w.view) + (w.sw ? ' › SW' + w.sw : '') + (w.key ? ' › ' + w.key : '');
+}
+function goTo(w){
+  S.view = w.view === 'text' ? 'text' : w.view; S.sel = null;
+  if (w.view === 'page'){ S.page = Math.max(0, w.page); S.footerShow = false; }
+  if (w.view === 'footer') S.footerShow = true;
+  if (w.sw) S.sel = {kind:'btn', n:w.sw}; else if (w.group !== undefined) S.sel = {kind:'grp', gi:w.group};
+  if (w.cell) S.sel = {kind:'st', n:w.cell};
+  S.mode = 'edit'; showViewPanes(); refresh('all');
+  if (window.innerWidth < 1000) setTimeout(() => $('#insp').scrollIntoView({behavior:'smooth'}), 60);
+}
+function renderIssues(){
+  const box = $('#drawerBody'); box.replaceChildren();
+  const errs = S.issues.filter(i => i.sev === 'error'), warns = S.issues.filter(i => i.sev === 'warn');
+  if (S.model) box.append(h('p', {class:'hint mstate', text:(S.model.pending ? t('mPending', {name:S.model.name, file:S.model.path, n:S.model.pending}) : S.model.issues ? t('mFound', {name:S.model.name, file:S.model.path}) : t('mReady', {name:S.model.name, file:S.model.path})) + (S.model.issues ? ' ' + t('mSee') : '')}));
+  if (S.model && S.model.res) box.append(h('p', {class:'help', text:t('mRes', S.model.res)}));
+  else if (Struct.ok() && chSrc.why === 'nomatch') box.append(h('p', {class:'hint', text:t('mNone', {file:S.file})}));
+  if (!S.issues.length) box.append(h('p', {class:'hint', text:t('noIssue')}));
+  const list = (arr, head) => { if (!arr.length) return; box.append(h('p', {class:'help', text:head})); for (const i of arr) box.append(h('button', {class:'iss ' + i.sev, svg:i.sev === 'error' ? SVG.x : SVG.warn, on:{click:() => { goTo(i.where); if (window.innerWidth < 900) closeIssues(); }}}, h('span', null, h('span', {class:'where', text:(i.radio ? t('radioSays') + ' ' : i.model ? t('modelSays') + ' ' : '') + whereLabel(i.where)}), i.msg))); };
+  list(errs, t('errorsBlock')); list(warns, t('warnsInfo'));
+}
+function openIssues(){ $('#drawer').classList.add('open'); renderIssues(); }
+function closeIssues(){ $('#drawer').classList.remove('open'); }
+
+/* ---------- views & welcome ---------- */
+function showViewPanes(){
+  const text = S.view === 'text';
+  $('#stageMain').hidden = text; $('#textview').hidden = !text;
+  if (text) renderTextView();
+}
+function showApp(){ setTimeout(() => startTour(false), 400); $('#welcome').hidden = true; $('#app').hidden = false; for (const id of ['#bSave', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = false; $('#fname').parentElement.hidden = false; showViewPanes(); }
+async function showWelcome(){
+  $('#app').hidden = true; $('#welcome').hidden = false;
+  for (const id of ['#bSave', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = true; $('#fname').parentElement.hidden = true;
+  const w = $('#welcome'); w.replaceChildren();
+  const draft = ls.get('etxm.draft', null);
+  const kids = [h('h1', {text:t('welcomeTitle')}), h('p', {class:'lead', text:t('welcomeLead')}), h('p', {class:'help privacy', id:'welcomePrivacy', text:t('privacy')})];
+  if (!Store.ok) kids.push(h('div', {class:'banner', text:t('storageOff')}));
+  const L = ls.get('etxm.last', null), needDir = Struct.pending && !Struct.ok();
+  if ((L && L.file) || needDir){
+    const acts = [];
+    if (L && L.file) acts.push(h('button', {class:'btn pri', text:t('resumeAll'), on:{click:resumeAll}}));
+    if (needDir) acts.push(h('button', {class:'btn', text:t('structReconnect', {name:Struct.pending.name}), on:{click:async () => { if (await Struct.reconnect()){ Snd.cache.clear(); await applyBg(); showWelcome(); } }}}));
+    acts.push(h('button', {class:'btn', text:t('toolReimport'), on:{click:async () => { await reimportTool(); showWelcome(); }}}));
+    if (L && L.file) acts.push(h('button', {class:'btn', text:t('resumeBtn', {file:L.file}), on:{click:async () => { if (!(await resumeLast(true))) toast(t('resumeFail')); }}}));
+    kids.push(h('div', {class:'card resume'}, h('h2', {text:t('resumeTitle')}), h('div', {class:'body'},
+      h('p', {text:(L && L.file ? t('resumeText', {file:L.file, date:fmtDate(L.ts)}) : '') + (needDir ? ' ' + t('resumeDir', {name:Struct.pending.name}) : '')}),
+      h('div', {class:'row'}, acts))));
+  }
+  if (draft && draft.text) kids.push(h('div', {class:'card'}, h('h2', {text:t('draftTitle')}), h('div', {class:'body'}, h('p', {text:t('draftText', {file:draft.file, date:fmtDate(draft.ts)})}),
+    h('div', {class:'row'}, h('button', {class:'btn pri', text:t('resume'), on:{click:async () => { await loadText(draft.text, draft.file, null, null); S.dirty = true; ls.set('etxm.draft', draft); refresh('all'); }}}), h('button', {class:'btn', text:t('discard'), on:{click:() => { ls.del('etxm.draft'); showWelcome(); }}})))));
+  kids.push(h('div', {class:'choices'},
+    h('button', {class:'choice pri', svg:SVG.open, on:{click:openFile}}, h('b', {text:t('wOpen')}), h('span', {text:t('wOpenSub')})),
+    h('button', {class:'choice', svg:ICONS.svg('STAR', 'OFF'), on:{click:openSample}}, h('b', {text:t('wSample')}), h('span', {text:t('wSampleSub')})),
+    h('button', {class:'choice', id:'wProfile', svg:SVG.copy, on:{click:() => openProfiles(false)}}, h('b', {text:t('wProfile')}), h('span', {text:t('wProfileSub')})),
+    h('button', {class:'choice', svg:SVG.plus, on:{click:newFile}}, h('b', {text:t('wNew')}), h('span', {text:t('wNewSub')}))));
+  kids.push(h('div', {class:'drop', text:t('drop')}));
+  kids.push(h('div', {class:'steps'}, [t('step1'), t('step2'), t('step3'), t('step4')].map(s => h('div', {text:s}))));
+  try {
+    const all = await Store.all(); const by = {};
+    for (const v of all){ if (!by[v.file] || by[v.file].ts < v.ts) by[v.file] = v; }
+    const rec = Object.values(by).sort((a, b) => b.ts - a.ts).slice(0, 8);
+    if (rec.length) kids.push(h('div', {class:'f'}, h('div', {class:'lab', text:t('recent')}), h('div', {class:'recent'}, rec.map(v => h('button', {on:{click:async () => { await loadText(v.text, v.name || v.file, null, null); }}}, h('b', {text:v.name || v.file}), h('small', {text:t('lastVersion', {date:fmtDate(v.ts)})}))))));
+  } catch (e) {}
+  w.append(h('div', {class:'welcome'}, kids));
+}
+
+/* ---------- static UI wiring ---------- */
+function buildChrome(){
+  document.documentElement.lang = L;
+  $('#brandName').textContent = t('appName'); $('#brandSub').textContent = t('appSub'); $('.brand').title = t('aboutVer', {v:APP_VERSION, w:SWPKG.version}); if (!window.__verLogged){ window.__verLogged = 1; logAdd('info', t('aboutVer', {v:APP_VERSION, w:SWPKG.version})); }
+  const set = (id, svg, label) => { const b = $(id); b.innerHTML = svg + '<span class="lbl">' + esc(label) + '</span>'; b.title = label; b.setAttribute('aria-label', label); };
+  set('#bOpen', SVG.open, t('openImp')); $('#bOpen').title = t('openImpTip') + ' (Ctrl+O / Ctrl+I)'; set('#bNew', SVG.plus, t('new')); set('#bSave', SVG.xport, t('exportBtn')); set('#bHist', SVG.hist, t('history'));
+  set('#bUndo', SVG.undo, t('undo')); set('#bRedo', SVG.redo, t('redo')); set('#bTool', SVG.gear, t('toolTitle')); set('#bLog', SVG.log, t('logTitle')); set('#bClose', SVG.close, t('closeFile')); set('#bInstall', SVG.plus, t('appInstall'));
+  $('#fname').setAttribute('aria-label', t('fileName'));
+  $('#drawerTitle').textContent = t('issuesTitle');
+  $('#uiLang').value = L;
+}
+function wire(){
+  $('#bOpen').onclick = () => S.cfg ? openMenu() : openFile(); $('#bNew').onclick = newFile; $('#bSave').onclick = exportMenu; $('#bHist').onclick = () => openHistory();
+  $('#bUndo').onclick = undo; $('#bRedo').onclick = redo; $('#bCheck').onclick = () => $('#drawer').classList.contains('open') ? closeIssues() : openIssues();
+  $('#drawerClose').onclick = closeIssues;
+  $('#fileIn').onchange = (e) => openFromInput(e.target.files[0]);
+  $('#fname').onchange = (e) => { let v = e.target.value.trim().replace(/[\\/:*?"<>|]/g, ''); if (!v) v = 'MonModele'; if (!/\.txt$/i.test(v)) v += '.txt'; if (v !== S.file){ S.file = v; S.handle = null; S.dirty = true; } refresh('all'); };
+  $('#uiLang').onchange = (e) => setUiLang(e.target.value);
+  $('#bTool').onclick = openTool; $('#bLog').onclick = openLog; $('#bClose').onclick = closeFile;
+  phoneSetup();
+  $('#scr').addEventListener('click', onCanvasClick);
+  $('#scr').addEventListener('pointerdown', (ev) => { if (S.mode !== 'edit' || !S.cfg) return; const hh = cpHitAt(ev.clientX, ev.clientY); if (hh && (hh.type === 'btn' || hh.type === 'cell')) cpStart(ev, hh.type === 'cell' ? {type:'cell', n:hh.n} : {type:'btn', ref:hh.ref, n:hh.n}, hh.rect, null); });
+  window.addEventListener('resize', () => { if (S.cfg){ layoutCols(); drawMain(); } });
+  if (window.ResizeObserver) new ResizeObserver(() => { if (S.cfg) drawMain(); }).observe($('#stageMain'));
+  document.addEventListener('keydown', (e) => {
+    const ae = document.activeElement;
+    /* a switch (checkbox) keeps the keyboard shortcuts: only text fields and lists take the keys */
+    const typing = !!ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && !(ae.tagName === 'INPUT' && /^(checkbox|radio|button)$/i.test(ae.type));
+    const mod = e.ctrlKey || e.metaKey;
+    if (Busy.on){ e.preventDefault(); return; }
+    if ($('#modal').classList.contains('open') || Tour.on) return;
+    if (mod && e.key.toLowerCase() === 's'){ e.preventDefault(); if (S.cfg){ if (e.shiftKey) saveCopy(null); else saveHere(); } return; }
+    if (mod && e.key.toLowerCase() === 'o'){ e.preventDefault(); openFile(); return; }
+    if (mod && e.key.toLowerCase() === 'i'){ e.preventDefault(); if (S.cfg) openMenu(); return; }
+    if (mod && e.key === ','){ e.preventDefault(); openTool(); return; }
+    if (typing) return;
+    if (e.key === '?' || e.key === 'F1'){ e.preventDefault(); showKeys(); return; }
+    if (!S.cfg) return;
+    if (mod && e.key.toLowerCase() === 'z'){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+    if (mod && e.key.toLowerCase() === 'y'){ e.preventDefault(); redo(); return; }
+    if (mod || e.altKey) return;
+    if (e.key.toLowerCase() === 'e' || e.key.toLowerCase() === 's'){ setMode(e.key.toLowerCase() === 'e' ? 'edit' : 'test'); return; }
+    if (e.key.toLowerCase() === 'v'){ $('#bCheck').click(); return; }
+    if (e.key.toLowerCase() === 'h'){ openHistory(); return; }
+    if (S.gp && e.key === 'Enter'){ e.preventDefault(); gpConfirm(); return; }
+    if (e.key === 'Escape'){ if (S.gp) gpCancel(); else if ($('#drawer').classList.contains('open')) closeIssues(); else if (S.sel){ S.sel = null; refresh('all'); } return; }
+    if (e.key === 'PageDown' || e.key === 'PageUp'){ e.preventDefault(); stepPage(e.key === 'PageDown' ? 1 : -1); return; }
+    if (S.mode === 'edit' && /^[1-6]$/.test(e.key) && ['page', 'footer'].includes(S.view)){ const n = +e.key; if (n <= U.nButtons(S.cfg)){ S.sel = {kind:'btn', n}; refresh('all'); } return; }
+    if (S.mode === 'test'){
+      if (/^[1-6]$/.test(e.key)){ press(+e.key, S.footerShow); }
+      else if (e.key === 'ArrowRight') navPage(1); else if (e.key === 'ArrowLeft') navPage(-1);
+      else if (e.key.toLowerCase() === 'f' && S.cfg.footer){ S.footerShow = !S.footerShow; refresh('all'); }
+    }
+  });
+  /* drag & drop of a file anywhere */
+  let dc = 0;
+  window.addEventListener('dragenter', (e) => { if (e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files')){ dc++; document.body.classList.add('dragging'); } });
+  window.addEventListener('dragleave', () => { dc = Math.max(0, dc - 1); if (!dc) document.body.classList.remove('dragging'); });
+  window.addEventListener('dragover', (e) => { if (e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files')) e.preventDefault(); });
+  window.addEventListener('drop', async (e) => { if (!e.dataTransfer || !e.dataTransfer.files.length) return; e.preventDefault(); dc = 0; document.body.classList.remove('dragging'); if (!(await confirmLoseChanges())) return; openFromInput(e.dataTransfer.files[0]); });
+  window.addEventListener('beforeunload', (e) => { if (Busy.on && Busy.state === 'run'){ e.preventDefault(); e.returnValue = ''; return; } if (S.dirty){ saveDraftNow(); e.preventDefault(); e.returnValue = ''; } });
+  /* switch names for suggestion lists */
+  const dlst = $('#swnames');
+  const names = ['AUTO', 'T1-', 'T1+', 'T2-', 'T2+', 'T3-', 'T3+', 'T4-', 'T4+', 'Ail-', 'Ail+', 'Ele-', 'Ele+', 'Thr-', 'Thr+', 'Rud-', 'Rud+', 'Prf-', 'Prf+', 'Dir-', 'Dir+', 'Gaz-', 'Gaz+'];
+  for (const s of 'ABCDEFGH') for (const p of ['^', '-', '_']) names.push('S' + s + p);
+  for (let i = 1; i <= 64; i++) names.push('L' + String(i).padStart(2, '0'));
+  dlst.replaceChildren(...names.map(n => h('option', {value:n})));
+}
+function saveDraftNow(){ if (S.cfg && S.dirty) ls.set('etxm.draft', {file:S.file, text:U.serialize(S.cfg), ts:Date.now()}); }
+
+/* can this page write straight into the user's files? (File System Access) */
+function fsaInfo(){
+  const why = !window.isSecureContext ? 'insecure' : window.self !== window.top ? 'frame' : !window.showDirectoryPicker ? 'browser' : '';
+  const m = /(Chrome|Edg|Firefox|Version)\/(\d+)/.exec(navigator.userAgent || ''); const br = m ? (m[1] === 'Edg' ? 'Edge' : m[1] === 'Version' ? 'Safari' : m[1]) + ' ' + m[2] : '?';
+  return why ? t('fsaNo', {why:t('fsaWhy_' + why), br, proto:location.protocol}) : t('fsaYes', {br});
+}
+/* ---------- phone: full screen (no address bar) and a top bar that slides away while scrolling ---------- */
+function phoneSetup(){
+  const b = $('#bFull'), standalone = () => matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+  const paint = () => { const on = !!document.fullscreenElement; b.innerHTML = (on ? SVG.unfull : SVG.full) + '<span class="lbl"></span>'; b.title = b.ariaLabel = t(on ? 'fullOff' : 'fullOn'); };
+  /* offered on touch screens, where the browser bars take room; not inside an installed app (no bars there) */
+  if (document.fullscreenEnabled && matchMedia('(pointer: coarse)').matches && !standalone()){
+    b.hidden = false; paint();
+    b.onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen({navigationUI:'hide'}); } catch (e) { toast(t('fullFail')); } };
+    document.addEventListener('fullscreenchange', paint);
+  }
+  /* the bar hides while scrolling down the page and comes back when scrolling up (narrow screens only) */
+  const app = $('#app'); let last = 0, acc = 0;
+  app.addEventListener('scroll', () => {
+    if (!matchMedia('(max-width:700px)').matches){ document.body.classList.remove('hidetop'); return; }
+    const y = app.scrollTop, d = y - last; last = y;
+    acc = (d > 0) === (acc > 0) ? acc + d : d;
+    if (y < 24 || acc < -40) document.body.classList.remove('hidetop');
+    else if (acc > 60 && y > 120) document.body.classList.add('hidetop');
+  }, {passive:true});
+}
+/* ---------- installable app: served from this computer (http://localhost, offline app) or from the official
+   https page, when its manifest sits beside index.html; a lone index.html (file, other page) is left as it is ---------- */
+let installEvt = null;
+async function appSetup(){
+  const local = location.protocol === 'http:' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  if (!local && location.protocol !== 'https:') return;
+  if (!local){ try { const r = await fetch('manifest.webmanifest', {method:'HEAD', cache:'no-store'}); if (!r.ok) return; } catch (e) { return; } }
+  document.head.append(h('link', {rel:'manifest', href:'manifest.webmanifest'}), h('link', {rel:'apple-touch-icon', href:'icon-192.png'}),
+    h('meta', {name:'apple-mobile-web-app-capable', content:'yes'}), h('meta', {name:'mobile-web-app-capable', content:'yes'}), h('meta', {name:'apple-mobile-web-app-title', content:'Switcher Config'}));
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; $('#bInstall').hidden = false; });
+  window.addEventListener('appinstalled', () => { installEvt = null; $('#bInstall').hidden = true; toast(t('appInstalled')); });
+  $('#bInstall').onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; $('#bInstall').hidden = true; };
+}
+
+/* ---------- start ---------- */
+(async () => {
+  buildChrome(); wire(); appSetup(); applyComfort();
+  await Store.init();
+  purgeAll();
+  await Struct.restore();
+  applyBg();
+  const L = ls.get('etxm.last', null), draft = ls.get('etxm.draft', null);
+  if (!(draft && draft.text) && L && L.file && !L.closed && await resumeLast(false)) {} else showWelcome();
+  try { if (window.claude && window.claude.use){ window.claude.use('downloads').then(d => { dl = d || null; }).catch(() => {}); } } catch (e) {}
+})();
+}

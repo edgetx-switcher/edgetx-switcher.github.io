@@ -1,0 +1,62 @@
+name: 🐞 Problem / Problème
+description: Something does not work as described / Quelque chose ne marche pas comme décrit
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please write in English or French. / Écrivez en français ou en anglais.**
+        Reports are public: leave out anything personal. / Les tickets sont publics : n'y mettez rien de personnel.
+        Before writing, please check the "Messages and troubleshooting" part of the manual. / Avant d'écrire, consultez la partie « Messages et dépannage » du manuel.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part? / Quelle partie ?
+      options:
+        - Radio script (EdgeTX Switcher) / Script de la radio
+        - Editor (EdgeTX Switcher Config) / Éditeur
+        - Both or not sure / Les deux ou je ne sais pas
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Que s'est-il passé ?
+      description: What you did, what you expected, what happened instead. / Ce que vous avez fait, ce que vous attendiez, ce qui s'est passé.
+      placeholder: |
+        1. ...
+        2. ...
+        Expected / Attendu : ...
+        Happened / Obtenu : ...
+    validations:
+      required: true
+  - type: input
+    id: radio
+    attributes:
+      label: Radio and EdgeTX version / Radio et version d'EdgeTX
+      placeholder: "RadioMaster TX15 MAX, EdgeTX 2.12.5"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: EdgeTX Switcher version / Version d'EdgeTX Switcher
+      description: Shown by the gear of the Footer menu in the shipped file, or in the editor ⚙️. / Affichée par la roue dentée du menu Footer du fichier livré, ou dans l'éditeur ⚙️.
+      placeholder: "0.7.1"
+  - type: textarea
+    id: info
+    attributes:
+      label: Editor information / Informations de l'éditeur
+      description: "In the editor: ⚙️ > Report a problem > Copy the information, then paste here. / Dans l'éditeur : ⚙️ > Signaler un problème > Copier les informations, puis collez ici."
+      render: text
+  - type: textarea
+    id: files
+    attributes:
+      label: Message, settings file, photos / Message, fichier de paramétrage, photos
+      description: The message shown by the radio, your file /SCRIPTS/SWPAGE/<model>.txt (drag it here), a photo of the screen. / Le message affiché par la radio, votre fichier /SCRIPTS/SWPAGE/<modèle>.txt (glissez-le ici), une photo de l'écran.
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Flight safety / Sécurité en vol
+      options:
+        - label: This problem could affect flight safety (a button, page or lock behaves differently from what the screen shows). / Ce problème peut toucher la sécurité en vol (un bouton, une page ou le verrouillage agit autrement que ce que montre l'écran).

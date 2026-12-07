@@ -1,0 +1,192 @@
+/* ===== MODEL: the EdgeTX model file (/MODELS/*.yml) seen from EdgeTX Switcher Config =====
+   Reads the settings the script depends on, works out what the model needs for the open configuration, and
+   applies those changes line by line: everything else in the file stays exactly as it was (order, spacing,
+   values). Never changes what the editor did not create, except the few settings the script itself requires
+   (SW1..SW6 type and LED colour control, trims used to turn pages), each listed before writing. ===== */
+const MODEL = (() => {
+'use strict';
+/* EdgeTX versions whose model format this editor writes */
+const SUPPORTED = ['2.10', '2.11', '2.12'];
+const IND = 3;                                       /* EdgeTX writes 3 spaces per level */
+const STICKS = {RUD:0, ELE:1, THR:2, AIL:3};
+const TRIMPOS = [[3, 3, 0, 0], [2, 1, 2, 1], [1, 2, 1, 2], [0, 0, 3, 3]];   /* Tn -> stick, by mode 1..4 (as swlib) */
+const TRIM_OFF = '31';
+/* order of the top-level keys in EdgeTX model files: a missing block goes at its usual place */
+const ORDER = ['semver', 'header', 'timers', 'telemetryProtocol', 'thrTrim', 'noGlobalFunctions', 'displayTrims', 'ignoreSensorIds', 'trimInc', 'disableThrottleWarning', 'displayChecklist', 'extendedLimits', 'extendedTrims', 'throttleReversed', 'enableCustomThrottleWarning', 'disableTelemetryWarning', 'showInstanceIds', 'checklistInteractive', 'customThrottleWarningPosition', 'beepANACenter', 'mixData', 'limitData', 'expoData', 'curves', 'points', 'logicalSw', 'customFn', 'swashR', 'flightModeData', 'thrTraceSrc', 'switchWarning', 'gvars', 'varioData', 'rssiSource', 'rfAlarms', 'thrTrimSw', 'potsWarnMode', 'jitterFilter', 'moduleData', 'failsafeChannels', 'trainerData', 'scriptsData', 'inputNames', 'potsWarnEnabled', 'potsWarnPosition', 'telemetrySensors', 'usbJoystickExtMode', 'screenData', 'topbarData', 'topbarWidgetWidth', 'view', 'modelRegistrationID', 'customSwitches', 'cfsGroupOn'];
+
+/* ---------- a tree over the lines: every key knows where its block starts and ends ---------- */
+function split(text){
+  const eol = /\r\n/.test(text) ? '\r\n' : '\n';
+  const L = String(text).split(/\r?\n/);
+  const last = L.length && L[L.length - 1] === '' ? L.pop() : null;
+  return {L, eol, endEol:last !== null};
+}
+function join(f){ return f.L.join(f.eol) + (f.endEol ? f.eol : ''); }
+function tree(L){
+  const root = {key:'', ind:-1, line:-1, end:L.length, kids:new Map(), val:null};
+  const stack = [root];
+  for (let i = 0; i < L.length; i++){
+    const raw = L[i]; if (!raw.trim() || /^\s*#/.test(raw)) continue;
+    const ind = raw.length - raw.trimStart().length, s = raw.trim();
+    while (stack.length > 1 && ind <= stack[stack.length - 1].ind){ stack.pop().end = i; }
+    if (s === '-' || s.startsWith('- ')){ const n = {key:'-', ind, line:i, end:L.length, kids:new Map(), val:null, seq:true}; const p = stack[stack.length - 1]; (p.items || (p.items = [])).push(n); stack.push(n); continue; }
+    const m = /^("[^"]*"|[^:]+?)\s*:(?:\s(.*))?$/.exec(s); if (!m) continue;
+    const key = m[1].replace(/^"|"$/g, ''), v = (m[2] || '').trim();
+    const n = {key, ind, line:i, end:L.length, kids:new Map(), val:v === '' ? null : v};
+    stack[stack.length - 1].kids.set(key, n);
+    if (v === '') stack.push(n);
+  }
+  while (stack.length > 1) stack.pop().end = L.length;
+  /* a block ends after its last non-empty line */
+  const fix = (n) => { for (const k of n.kids.values()) fix(k); if (n.items) n.items.forEach(fix); if (n.line >= 0){ let e = n.end; while (e - 1 > n.line && !L[e - 1].trim()) e--; n.end = e; } };
+  fix(root);
+  return root;
+}
+const unq = v => v == null ? null : String(v).replace(/^"(.*)"$/, '$1');
+function node(root, path){ let n = root; for (const k of path){ n = n && n.kids.get(String(k)); if (!n) return null; } return n; }
+function val(root, path){ const n = node(root, path); return n ? unq(n.val) : null; }
+
+/* ---------- reading ---------- */
+function read(text){
+  const f = split(text), r = tree(f.L), o = {semver:val(r, ['semver']) || '', name:val(r, ['header', 'name']) || '', ls:{}, cf:{}, csw:{}, fm:{}, ok:r.kids.size > 0};
+  const sub = (n) => { const x = {}; if (n) for (const [k, c] of n.kids) x[k] = c.kids.size ? sub(c) : unq(c.val); return x; };
+  const ls = node(r, ['logicalSw']); if (ls) for (const [k, c] of ls.kids) o.ls[+k] = sub(c);
+  const cf = node(r, ['customFn']); if (cf) for (const [k, c] of cf.kids) o.cf[+k] = sub(c);
+  const cs = node(r, ['customSwitches']); if (cs) for (const [k, c] of cs.kids) o.csw[k] = sub(c);
+  const fm = node(r, ['flightModeData']); if (fm) for (const [k, c] of fm.kids) o.fm[+k] = sub(c);
+  return o;
+}
+const minor = v => { const m = /^(\d+)\.(\d+)/.exec(String(v || '')); return m ? m[1] + '.' + m[2] : ''; };
+function supported(semver){ return SUPPORTED.includes(minor(semver)); }
+
+/* ---------- what the configuration needs ---------- */
+const up = s => String(s || '').trim().toUpperCase();
+function needs(cfg, U, radioYml){
+  const g = k => up(U.gval(cfg, k));
+  const six = up(U.gval(cfg, 'SIXPOS')), noSw = !!six && six !== 'OFF' && six !== 'NONE';   /* 6-position selector: no SW1..SW6 */
+  const sws = noSw ? [] : String(U.gval(cfg, 'BUTTONS') || 'SW1 SW2 SW3 SW4 SW5 SW6').split(/\s+/).filter(x => /^SW[1-6]$/i.test(x)).map(x => x.toUpperCase());
+  const ls = new Set();
+  const secs = [...cfg.pages, cfg.footer].filter(Boolean);
+  for (const sec of secs) for (const b of Object.values(sec.btn || {})) if (b && b.kind === 'def') for (const o of b.outs || []){ const m = /^L(\d{1,2})$/.exec(o); if (m) ls.add(+m[1]); }
+  const lock = /^L(\d{1,2})$/.exec(g('LOCK_TOUCH')), armed = !!g('LOCK_ARMED');
+  /* trims that turn the pages: they must not trim anything */
+  const trims = new Set(); let trimUnknown = '';
+  const mode = radioYml ? (parseInt(val(tree(split(radioYml).L), ['stickMode']), 10) + 1) : NaN;
+  for (const k of ['PAGE_PREV', 'PAGE_NEXT']){
+    const v = g(k) || 'AUTO';
+    for (const it of v.split(/\s+/).filter(Boolean)){
+      let m;
+      if (it === 'AUTO' || (m = /^T([1-4])[-+]$/.exec(it))){
+        const n = it === 'AUTO' ? 1 : +m[1];
+        if (mode >= 1 && mode <= 4) trims.add(TRIMPOS[n - 1][mode - 1]); else trimUnknown = it;
+      } else if ((m = /^(RUD|ELE|THR|AIL)[-+]$/.exec(it))) trims.add(STICKS[m[1]]);
+    }
+  }
+  return {sws, ls:[...ls].sort((a, b) => a - b), lock:lock && armed ? +lock[1] : 0, trims:[...trims].sort(), trimUnknown};
+}
+
+/* ---------- the plan: changes (each applied separately) and problems (nothing written for them) ---------- */
+/* owned = {ls:[1-based numbers], cf:[0-based indices]} : what this editor created in this model before */
+function plan(cfg, U, text, o){
+  o = o || {};
+  const y = read(text), nd = needs(cfg, U, o.radioYml), owned = o.owned || {ls:[], cf:[]};
+  const changes = [], issues = [];
+  if (!y.ok){ issues.push({sev:'error', id:'notModel'}); return {changes, issues, y, nd}; }
+  if (!supported(y.semver)){ issues.push({sev:'error', id:'version', v:y.semver || '?'}); return {changes, issues, y, nd}; }
+  /* SW1..SW6: 2POS, no EdgeTX group, LED colours driven by the script */
+  for (const sw of nd.sws){
+    const c = y.csw[sw], set = [];
+    if (!c) set.push(['name', '""'], ['type', '2POS'], ['group', '0'], ['start', 'START_PREVIOUS'], ['state', '0'], ['onColorLuaOverride', 'ON'], ['offColorLuaOverride', 'ON']);
+    else {
+      if (c.type !== '2POS') set.push(['type', '2POS']);
+      if (c.group !== undefined && c.group !== '0') set.push(['group', '0']);
+      if (c.onColorLuaOverride !== 'ON') set.push(['onColorLuaOverride', 'ON']);
+      if (c.offColorLuaOverride !== 'ON') set.push(['offColorLuaOverride', 'ON']);
+    }
+    if (set.length) changes.push({id:'sw', sw, add:!c, was:c ? {type:c.type, group:c.group} : null, set:set.map(([k, v]) => ({path:['customSwitches', sw, k], v}))});
+  }
+  /* logical switches: outputs (Sticky, persistent) and the lock (Sticky, not persistent) */
+  const lsWant = nd.ls.map(n => ({n, persist:'1', role:'out'})).concat(nd.lock ? [{n:nd.lock, persist:'0', role:'lock'}] : []);
+  for (const w of lsWant){
+    const i = w.n - 1, c = y.ls[i], mine = owned.ls.includes(w.n);
+    if (!c){
+      changes.push({id:'lsAdd', n:w.n, role:w.role, own:{ls:w.n}, set:[['func', 'FUNC_STICKY'], ['def', '"NONE,NONE"'], ['andsw', '"NONE"'], ['lsPersist', w.persist], ['lsState', '0'], ['delay', '0'], ['duration', '0']].map(([k, v]) => ({path:['logicalSw', String(i), k], v}))});
+      continue;
+    }
+    if (c.func !== 'FUNC_STICKY'){ issues.push({sev:'error', id:'lsOther', n:w.n, func:String(c.func || '').replace(/^FUNC_/, ''), role:w.role}); continue; }
+    if (c.lsPersist !== w.persist){
+      if (mine || w.role === 'lock') changes.push({id:'lsPersist', n:w.n, role:w.role, set:[{path:['logicalSw', String(i), 'lsPersist'], v:w.persist}]});
+      else issues.push({sev:'warn', id:'lsPersistHand', n:w.n, persist:w.persist});
+    }
+  }
+  /* special functions: start the script; cut the touch screen when locked */
+  const cfs = Object.entries(y.cf);
+  const free = () => { for (let i = 0; i < 64; i++) if (!y.cf[i] && !changes.some(c => c.cf === i)) return i; return -1; };
+  const hasScript = cfs.some(([, c]) => c.func === 'PLAY_SCRIPT' && /^swpage,/i.test(c.def || ''));
+  if (!hasScript){
+    const i = free(); if (i < 0) issues.push({sev:'error', id:'cfFull'});
+    else changes.push({id:'cfScript', cf:i, own:{cf:i}, set:[['swtch', '"ON"'], ['func', 'PLAY_SCRIPT'], ['def', '"swpage,1,On"']].map(([k, v]) => ({path:['customFn', String(i), k], v}))});
+  } else {
+    const off = cfs.find(([, c]) => c.func === 'PLAY_SCRIPT' && /^swpage,/i.test(c.def || '') && (c.swtch !== 'ON' || /,0$|,Off$/i.test(c.def || '')));
+    if (off) issues.push({sev:'warn', id:'cfScriptOff', i:+off[0] + 1});
+  }
+  if (nd.lock){
+    const want = 'L' + nd.lock;
+    if (!cfs.some(([, c]) => c.func === 'DISABLE_TOUCH' && c.swtch === want)){
+      const i = free(); if (i < 0) issues.push({sev:'error', id:'cfFull'});
+      else changes.push({id:'cfTouch', cf:i, n:nd.lock, own:{cf:i}, set:[['swtch', '"' + want + '"'], ['func', 'DISABLE_TOUCH'], ['def', '"1"']].map(([k, v]) => ({path:['customFn', String(i), k], v}))});
+    }
+  }
+  /* trims used to turn pages: off in every flight mode (they would trim the stick) */
+  if (nd.trimUnknown) issues.push({sev:'warn', id:'trimMode', v:nd.trimUnknown});
+  const fms = Object.keys(y.fm).length ? Object.keys(y.fm) : ['0'];
+  for (const s of nd.trims) for (const fm of fms){
+    const t = y.fm[fm] && y.fm[fm].trim && y.fm[fm].trim[s];
+    if (!t || t.mode !== TRIM_OFF) changes.push({id:'trim', stick:s, fm:+fm, set:[{path:['flightModeData', fm, 'trim', String(s), 'mode'], v:TRIM_OFF}].concat(t ? [] : [{path:['flightModeData', fm, 'trim', String(s), 'value'], v:'0', before:'mode'}])});
+  }
+  return {changes, issues, y, nd};
+}
+
+/* ---------- applying: set one value, creating the missing parents, keeping everything else ----------
+   As EdgeTX writes them: "key: " opens a block, "12:" / "SW1:" (an element) has no space after the colon */
+function setPath(f, path, v, before){
+  let r = tree(f.L), parent = r;
+  for (let d = 0; d < path.length; d++){
+    const k = String(path[d]), last = d === path.length - 1;
+    let n = parent.kids.get(k);
+    if (n){
+      if (last){ const raw = f.L[n.line], ind = raw.length - raw.trimStart().length; f.L[n.line] = ' '.repeat(ind) + raw.trim().replace(/:.*$/, ':') + ' ' + v; return; }
+      parent = n; continue;
+    }
+    /* insert the missing key (and the rest of the path) at its place among its siblings */
+    const ind = parent === r ? 0 : parent.ind + IND;
+    const lines = []; let ii = ind;
+    for (let e = d; e < path.length; e++){ const kk = String(path[e]); lines.push(' '.repeat(ii) + kk + ':' + (e === path.length - 1 ? ' ' + v : /^(\d+|[A-Z]+\d+)$/.test(kk) ? '' : ' ')); ii += IND; }
+    let at = parent === r ? f.L.length : parent.end;
+    if (parent === r){ const k0 = ORDER.indexOf(k); if (k0 >= 0){ const nxt = sibs0(parent).find(x => ORDER.indexOf(x.key) > k0); if (nxt) at = nxt.line; } }
+    const sibs = [...parent.kids.values()];
+    if (/^\d+$/.test(k)){ const nxt = sibs.find(s => /^\d+$/.test(s.key) && +s.key > +k); if (nxt) at = nxt.line; }
+    else if (before && last){ const b = parent.kids.get(before); if (b) at = b.line; }
+    if (parent === r){ while (at > 0 && !f.L[at - 1].trim()) at--; }
+    f.L.splice(at, 0, ...lines);
+    return;
+  }
+}
+const sibs0 = p => [...p.kids.values()].sort((a, b) => a.line - b.line);
+function apply(text, changes){
+  const f = split(text);
+  for (const c of changes) for (const s of c.set) setPath(f, s.path, s.v, s.before);
+  return join(f);
+}
+/* same text once re-read, apart from the changed values: a safety net before writing */
+function verify(before, after, changes){
+  const a = read(after);
+  if (!a.ok || a.semver !== read(before).semver || a.name !== read(before).name) return false;
+  const r = tree(split(after).L);
+  for (const c of changes) for (const s of c.set){ const n = node(r, s.path); if (!n || String(n.val) !== s.v) return false; }
+  return true;
+}
+const api = {read, plan, apply, verify, needs, supported, SUPPORTED, minor};
+if (typeof module !== 'undefined') module.exports = api;
+return api;
+})();

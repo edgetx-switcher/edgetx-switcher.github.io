@@ -1,0 +1,10 @@
+[GENERAL]
+LANGUAGE = FR
+[GLOBAL]
+SW6 = bip, BIP, L30, RED, -
+[PAGE]
+NAME = A
+GROUP = SW1 SW2 SW3 : RADIO
+SW1 = a, A, L1, RED, -
+SW2 = b, B, L2, RED, -
+SW3 = c, C, L3, RED, -

@@ -1,0 +1,33 @@
+# Lignes ajoutees en 0.9.0 : noms T1..T4 des trims, plusieurs inters pour le menu Footer
+NAV_T = {
+ 'EN': 'Trims can also be named by their place on the radio: T1- T1+ (right horizontal) ... T4- T4+ (left horizontal).',
+ 'FR': 'Les trims peuvent aussi se nommer par leur place sur la radio : T1- T1+ (horizontal droit) ... T4- T4+ (horizontal gauche).',
+ 'ES': 'Los trims también pueden nombrarse por su lugar en la emisora: T1- T1+ (horizontal derecho) ... T4- T4+ (horizontal izquierdo).',
+ 'DE': 'Trimmungen können auch nach ihrer Lage am Sender heißen: T1- T1+ (rechts waagrecht) ... T4- T4+ (links waagrecht).',
+ 'IT': 'I trim si possono indicare anche con la loro posizione sulla radio: T1- T1+ (orizzontale destro) ... T4- T4+ (orizzontale sinistro).',
+ 'PT': 'Os trims também podem ser nomeados pela posição no rádio: T1- T1+ (horizontal direito) ... T4- T4+ (horizontal esquerdo).',
+ 'NL': 'Trims kunnen ook naar hun plaats op de zender heten: T1- T1+ (rechts horizontaal) ... T4- T4+ (links horizontaal).',
+ 'PL': 'Trymy można też nazwać według miejsca na aparaturze: T1- T1+ (prawy poziomy) ... T4- T4+ (lewy poziomy).',
+ 'ID': 'Trim juga bisa disebut menurut letaknya di radio: T1- T1+ (horizontal kanan) ... T4- T4+ (horizontal kiri).',
+ 'RU': 'Триммеры можно называть и по месту на аппаратуре: T1- T1+ (правый горизонтальный) ... T4- T4+ (левый горизонтальный).',
+ 'JA': 'トリムは送信機上の位置でも指定できます: T1- T1+ (右の水平) ... T4- T4+ (左の水平).',
+ 'KO': '트림은 송신기 위치로도 지정할 수 있습니다: T1- T1+ (오른쪽 수평) ... T4- T4+ (왼쪽 수평).',
+ 'ZH': '微调也可按其在遥控器上的位置命名: T1- T1+ (右水平) ... T4- T4+ (左水平).',
+ 'AR': 'يمكن أيضًا تسمية التريم حسب موضعه على الجهاز: T1- T1+ (الأفقي الأيمن) ... T4- T4+ (الأفقي الأيسر).',
+}
+FTR_SW = {
+ 'EN': 'SWITCH: up to 6 switches separated by commas, any of them shows the menu (e.g. SWITCH = SF_, T3-, T3+).',
+ 'FR': "SWITCH : jusqu'à 6 inters séparés par une virgule, l'un ou l'autre affiche le menu (ex. SWITCH = SF_, T3-, T3+).",
+ 'ES': 'SWITCH: hasta 6 interruptores separados por comas, cualquiera muestra el menú (p. ej. SWITCH = SF_, T3-, T3+).',
+ 'DE': 'SWITCH: bis zu 6 Schalter, durch Komma getrennt, jeder zeigt das Menü (z. B. SWITCH = SF_, T3-, T3+).',
+ 'IT': 'SWITCH: fino a 6 interruttori separati da virgole, uno qualsiasi mostra il menu (es. SWITCH = SF_, T3-, T3+).',
+ 'PT': 'SWITCH: até 6 chaves separadas por vírgulas, qualquer uma mostra o menu (ex. SWITCH = SF_, T3-, T3+).',
+ 'NL': 'SWITCH: tot 6 schakelaars, gescheiden door komma\'s, elk toont het menu (bijv. SWITCH = SF_, T3-, T3+).',
+ 'PL': 'SWITCH: do 6 przełączników oddzielonych przecinkami, każdy pokazuje menu (np. SWITCH = SF_, T3-, T3+).',
+ 'ID': 'SWITCH: sampai 6 switch dipisahkan koma, salah satunya menampilkan menu (mis. SWITCH = SF_, T3-, T3+).',
+ 'RU': 'SWITCH: до 6 переключателей через запятую, любой показывает меню (напр. SWITCH = SF_, T3-, T3+).',
+ 'JA': 'SWITCH: カンマ区切りで最大 6 スイッチ, どれでもメニューを表示 (例 SWITCH = SF_, T3-, T3+).',
+ 'KO': 'SWITCH: 쉼표로 구분해 최대 6 스위치, 어느 것이든 메뉴 표시 (예 SWITCH = SF_, T3-, T3+).',
+ 'ZH': 'SWITCH: 最多 6 个开关, 用逗号分隔, 任一开关显示菜单 (例 SWITCH = SF_, T3-, T3+).',
+ 'AR': 'SWITCH: حتى 6 مفاتيح مفصولة بفواصل، أي منها يعرض القائمة (مثلاً SWITCH = SF_, T3-, T3+).',
+}

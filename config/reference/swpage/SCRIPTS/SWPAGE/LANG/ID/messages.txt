@@ -1,0 +1,163 @@
+# EdgeTX Switcher - Bahasa Indonesia / Bahasa Melayu (ID)
+# KEY = text. %1..%9: values inserted by the tool. \n: new line. Keep the keys unchanged.
+
+DEF_EMPTY = KOSONG
+DEF_LOCK = TERKUNCI
+DEF_STATUS = DEFAULT
+OR2 = %1 atau %2
+OR3 = %1, %2 atau %3
+LINE = baris %1: 
+COMMA_LINE = , baris %1: 
+PAGE_NAMED = halaman %1 (%2)
+PAGE_NUM = halaman %1
+REF_PICTO = piktogram %1
+REF_TEXT = teks %1
+STATUS_REF = [STATUS] (CELLS = %1, MAX_COLUMNS = %2)
+BAD_VALUE = %1 = %2 (terbaca: %3)
+BAD_LANGUAGE = LANGUAGE = EN, FR, ES, DE, IT, PT, NL, PL, RU, JA, KO, ZH, AR atau ID (terbaca: %1)
+BLINK_STATUS = BLINK = YES, NO, atau durasi nyala/mati dalam detik dari 0.1 sampai 10 (mis. BLINK=0.7/0.3)
+BLINK_NO_DURATION = BLINK=NO tidak memakai durasi
+BLINK_ZERO = BLINK=%1: durasi nol (durasi pakai TITIK: 0.5, bukan 0,5; tetap: BLINK=NO)
+BLINK_BUTTON = tombol: BLINK=ACTIVE (aktif), BLINK=INACTIVE (tidak aktif) atau BLINK=NO, dengan atau tanpa durasi (mis. BLINK=ACTIVE 0.7/0.3)
+BLINK_INACTIVE_OFF = BLINK=INACTIVE mengedipkan warna OFF: isi di kolom ke-5
+SCREEN_UNSUPPORTED = layar %1 x %2 tidak didukung
+PIC_ONLY_CODE = piktogram: teks hanya boleh berisi kodenya (terbaca: %1)
+PIC_UNKNOWN = piktogram tidak dikenal: %1 (lihat daftar di dokumentasi)
+BTN_FORMAT =  (format: SWn = pengumuman, teks, output, warna ON, warna OFF, opsi)
+BTN_TOO_MANY_FIELDS = terlalu banyak kolom (maksimal %1)
+BTN_BAD_SOUND = nama pengumuman tidak dipahami: %1
+BTN_FIELD2_TEXT = kolom ke-2 adalah teks yang ditampilkan, bukan output: %1
+NAV_OUT_ONCE = PAGE_PREV atau PAGE_NEXT: hanya sekali per tombol
+BTN_MAX_OUTS = maksimal %1 output per tombol
+LS_RANGE = logical switch di luar jangkauan: %1
+BTN_BAD_OUT = output tidak dipahami: %1
+GV_RANGE = variabel global di luar jangkauan: %1
+GV_VALUE_RANGE = nilai di luar jangkauan (-1024..1024): %1
+BTN_BAD_ON_COLOR = warna ON tidak dikenal: %1
+BTN_EXTRA_COLOR = warna berlebih: %1
+BTN_BAD_OPTION = warna atau opsi tidak dikenal: %1
+BTN_UNKNOWN_OPTION = opsi tidak dikenal: %1
+LABEL_TOO_LONG = teks yang ditampilkan lebih dari %1 karakter: %2
+TEXT_TOO_LONG = teks lebih dari %1 karakter: %2
+FTR_BTN_TYPE = [FOOTER_MENU]: jenis tombol
+GROUP_TYPE = jenis grup
+GROUP_UNKNOWN_BTN = tombol tidak dikenal di grup: %1
+GROUP_CONSECUTIVE = tombol dalam satu grup harus berurutan (mis. SW2 SW3 SW4)
+GROUP_EMPTY = grup kosong
+FTR_NO_GROUP = [FOOTER_MENU]: tidak ada grup beberapa tombol (satu baris GROUP per tombol, mis. GROUP = SW1 : MOMENTARY)
+INT_RANGE = %1 = bilangan bulat dari %2 sampai %3 (terbaca: %4)
+BUTTONS_ABSENT_END = BUTTONS: tombol yang tidak ada (-) harus di akhir baris (mis. BUTTONS = SW1 SW2 SW3 SW4 - -)
+BUTTONS_REFUSED = BUTTONS: %1 ditolak, hanya tombol fungsi SW1 sampai SW6 (atau - untuk tombol yang tidak ada) yang diterima
+BUTTONS_COUNT = BUTTONS: diharapkan %1 tombol, dipisahkan spasi ("-" untuk tombol yang tidak ada)
+BUTTONS_ONE = BUTTONS: minimal satu tombol
+TWICE = %1: %2 disebut dua kali
+MAX_CHARS = %1: maksimal %2 karakter
+UNKNOWN_COLOR = warna tidak dikenal: %1
+LOCK_ARMED_SYNTAX = LOCK_ARMED = channel, > atau <, ambang dalam % dari -100 sampai 100 (mis. LOCK_ARMED = CH5 > 50)
+LOCK_TOUCH_SYNTAX = LOCK_TOUCH = logical switch dari L1 sampai L64 (mis. LOCK_TOUCH = L60)
+LOCK_TEXT_LEN = LOCK_TEXT: 1 sampai %1 karakter
+DELAY_RANGE = %1 antara 0 dan 5 detik (pakai titik: 0.6)
+UNKNOWN_PARAM = parameter tidak dikenal: %1
+CELL_RANGE = sel S1 sampai S%1: %2
+CH_RANGE = channel di luar jangkauan: %1
+CELL_CH_TWICE = S%1: channel didefinisikan dua kali
+CELL_CH_FIRST = S%1: sebutkan channel lebih dulu (mis. S%1 = CH5)
+CELL_TOO_MANY_FIELDS = terlalu banyak kolom (nilai, pengumuman, teks, tampilan, warna, BLINK=)
+CELL_BAD_VALUE = nilai channel tidak dipahami (-150..150): %1
+CELL_DISPLAY = tampilan
+CELL_COLOR_MISSING = warna tidak ada setelah %1
+CELL_FIELD6 = kolom ke-6 tidak dipahami (BLINK=...): %1
+CELL_BLINK_NONE = BLINK tidak berpengaruh dengan tampilan NONE
+CELL_MAX_VALUES = maksimal %1 nilai per sel
+LINE_TOO_LONG = baris lebih dari %1 karakter
+ONE_SECTION = hanya satu bagian %1
+UNKNOWN_SECTION = bagian tidak dikenal [%1]
+LINE_NOT_UNDERSTOOD = baris tidak dipahami
+SW_TWICE = SW%1 didefinisikan dua kali
+FTR_SWITCH_EMPTY = SWITCH: switch yang menampilkan menu Footer (mis. SWITCH = SF_)
+MOMENTARY_TIME_RANGE = MOMENTARY_TIME antara 0.1 dan 5 detik (pakai titik: 0.3)
+GROUP_SW_UNDEFINED = SW%1 dari grup tidak didefinisikan di bagian ini
+GROUP_SW_TWICE = SW%1 sudah ada di sebuah grup
+TEXT_OFF_SINGLE = TEXT_OFF hanya untuk tombol tunggal
+PAGE_SOUND_PATH = path pengumuman halaman terlalu panjang untuk radio (maksimal %1 karakter): %2
+TITLE_NEEDS_NAME = TITLE = YES memerlukan nama halaman (NAME = ...)
+NAV_OUT_MOMENTARY = PAGE_PREV / PAGE_NEXT sebagai output: hanya untuk tombol MOMENTARY di [FOOTER_MENU]
+LOCK_SINGLE = LOCK hanya untuk tombol tunggal (bukan grup, bukan MOMENTARY)
+LOCK_NO_OUT = LOCK: gembok tidak punya output (selalu tertutup saat dinyalakan)
+LOCK_NO_DEFAULT = LOCK: DEFAULT tidak diizinkan (gembok selalu tertutup saat dinyalakan)
+MOM_NO_DEFAULT = DEFAULT tidak berarti untuk tombol MOMENTARY (selalu tidak aktif saat diam)
+MOM_NO_BLINK = BLINK tidak diizinkan untuk tombol MOMENTARY
+SOUND_PATH = path pengumuman terlalu panjang untuk radio (maksimal %1 karakter): %2
+LS_USED = L%1 sudah dipakai tombol lain
+LINK_RULE = %1 is already used by another button: to share it, the buttons must be outside any group and have exactly the same outputs
+LINK_MOM = linked buttons (same outputs): all MOMENTARY, or none
+POPUP_TOO_LONG = POPUP: %1 characters at most
+POPUP_TIME_RANGE = POPUP_TIME: 0.5 to 10 seconds
+W_NO_NAV = Several pages, but nothing to turn them: add the arrows of the Footer menu, or PAGE_PREV and PAGE_NEXT
+GLOBAL_NAME = GLOBAL cannot be an announcement name: define the button in its page
+GV_USED = GV%1 sudah dipakai tombol atau grup lain
+GV_TWO_VALUES = GV%1 harus punya dua nilai ON/OFF (mis. GV%1=100/0)
+GV_SAME_OFF = GV%1: nilai OFF harus sama untuk seluruh grup
+GROUP_SAME_OUTS = dua tombol dari grup yang sama punya output yang persis sama
+LOCK_ONE = hanya satu tombol dengan opsi LOCK
+LOCK_NEEDS_ARMED = opsi LOCK memerlukan LOCK_ARMED di [GENERAL] (mis. LOCK_ARMED = CH5 > 50)
+LOCK_NO_BUTTON = LOCK_ARMED: tidak ada tombol dengan opsi LOCK (gembok)
+LOCK_TOUCH_NEEDS = LOCK_TOUCH memerlukan LOCK_ARMED dan tombol dengan opsi LOCK
+LOCK_TOUCH_USED = LOCK_TOUCH: L%1 sudah dipakai sebuah tombol
+COUNTER_USED = PAGE_COUNTER_GV: GV%1 sudah dipakai sebuah tombol
+CELL_BEYOND = S%1 melebihi jumlah sel tabel status (CELLS = %2)
+SW_NOT_FOUND = %1: switch tidak ditemukan di radio ini: %2
+SW_UNAVAILABLE = %1: switch tidak tersedia (dinonaktifkan atau belum diatur di radio atau model): %2
+COUNTER_NO_GV = PAGE_COUNTER_GV: GV%1 tidak ada di radio ini
+GV_NOT_ON_RADIO = GV%1 tidak ada di radio ini
+BUTTONS_NO_SW = BUTTONS: radio ini tidak punya tombol SW%1
+RADIO_NO_SW = radio ini tidak punya tombol SW%1: EdgeTX Switcher hanya bekerja dengan tombol fungsi SW1 sampai SW6 (jika ada yang kurang, lihat BUTTONS di [GENERAL])
+SW_DISABLED = tombol SW%1 dinonaktifkan di model: atur jenisnya (Customizable switches)
+SW_NEEDS_TOGGLE = tombol SW%1: atur jenisnya ke Toggle (Customizable switches), radio ini tidak membiarkan script mengendalikan LED
+SW_NO_BUTTON = SW%1 tidak punya tombol di radio ini (lihat BUTTONS di [GENERAL])
+NAV_MAX = %1: maksimal %2 switch
+NAV_EMPTY = %1: sebutkan minimal satu switch, atau AUTO
+NAV_NO_TRIM = PAGE_PREV / PAGE_NEXT: trim stick kanan tidak ditemukan di radio ini, tulis nama kedua trim (mis. PAGE_PREV = Ail-)
+NAV_AUTO_DUP = %1: AUTO menunjuk switch yang sudah disebut (%2)
+NAV_BOTH = PAGE_PREV dan PAGE_NEXT: switch yang sama di kedua daftar (%1)
+LOCK_TOUCH_STICKY = LOCK_TOUCH: L%1 harus logical switch jenis Sticky (logical switch model)
+LOCK_TOUCH_PERSIST = LOCK_TOUCH: L%1: hapus centang Persistent (radio tidak boleh menyala dalam keadaan terkunci)
+LOCK_NO_GETVALUE = LOCK_ARMED: channel tidak bisa dibaca dengan firmware ini
+FTR_SWITCH_CFS = %1: %2 adalah tombol fungsi, tidak bisa menampilkan menu Footer (mis. SWITCH = SF_)
+FTR_SWITCH_MOMENTARY = %1: %2 harus switch momentary (jenis Toggle di hardware radio), atau trim
+FTR_SWITCH_NAV = %1: %2 sudah dipakai untuk berganti halaman (PAGE_PREV / PAGE_NEXT)
+STATUS_ROWS = %1: %2 baris sel tidak muat di layar ini (%3 x %4): kurangi sel atau tambah sel per baris
+STATUS_NARROW = %1: sel terlalu sempit (%2 px) di layar ini: kurangi sel per baris
+STATUS_TEXT_WIDE = teks %1 terlalu lebar untuk sel S%2 di layar ini, bahkan dengan font kecil: teks lebih pendek atau kurangi sel per baris
+CELLS_NARROW = sel terlalu sempit (%1 px)
+LABEL_NO_FIT = %1 (SW%2) tidak muat di selnya, bahkan dengan font kecil
+NO_BUTTON = %1: tidak ada tombol
+COLS_ROWS = MAX_COLUMNS = %1 menghasilkan %2 baris tombol, maksimal 2: MAX_COLUMNS = %3 minimal dengan %4 tombol
+ROWS_NO_FIT = %1: baris tombol tidak muat di layar ini
+PAGE_NO_FIT = %1: %2 (MAX_COLUMNS = %3): teks lebih pendek atau MAX_COLUMNS lebih kecil
+FILE_MISSING = File tidak ada: %1
+FILE_TOO_BIG = file lebih besar dari %1 KB: perpendek (hapus komentar)
+FILE_NOT_TEXT = file bukan teks biasa: simpan sebagai UTF-8 atau ANSI
+NO_PAGE = tidak ada bagian [PAGE]
+COLOR_SCREEN = perlu layar berwarna
+FTR_OVERLAP = [FOOTER_MENU]: %1 barisnya akan menutupi tombol %2 di layar ini: MAX_COLUMNS lebih besar di [FOOTER_MENU] (satu baris)
+W_ENGINE_STOPPED = mesin (script) berhenti.\nFungsi khusus model: ON > Lua Script > swpage > ON
+W_ENGINE_ERROR = kesalahan mesin (script):
+W_CONFIG_CHANGED = pengaturan berubah: nyalakan ulang radio
+W_LAYOUT_1X1 = perlu layar dengan tata letak 1 x 1, dengan bilah judul, tanpa slider dan trim (area %1 x %2, diharapkan %3 x %4)
+TOPBAR_TYPE = ZONE = PAGE, TIME, RADIO, VALUE, TIMER, TEXT atau SWITCH (terbaca: %1)
+TOPBAR_FORMAT = ZONE = %1: kolom tidak dipahami, contoh ZONE = %2
+TOPBAR_WIDTH = ZONE: lebar 1 sampai %1 unit (terbaca: %2)
+TOPBAR_FULL = [TOPBAR]: paling banyak %1 unit di layar ini (lebar total: %2)
+TOPBAR_TEXT = ZONE = %1: teks paling banyak %2 karakter
+W_TOUCH_ON = Sentuh aktif
+W_TOUCH_OFF = Sentuh nonaktif
+W_TOUCH_HINT = Tekan lama: sentuh
+SIXPOS_SYNTAX = SIXPOS = source of the 6-position selector, no space (e.g. SIXPOS = 6POS)
+SIXPOS_UNKNOWN = SIXPOS: "%1" unknown on this radio (neither a source nor positions %11 to %16)
+SIX_APPLY_NEEDS = SIXPOS_APPLY needs SIXPOS
+SIX_FOOTER = SIXPOS: no [FOOTER_MENU] (the 6 positions are the buttons)
+SIX_BUTTONS = SIXPOS: BUTTONS not needed (the 6 positions are the buttons)
+SIX_LOCK = SIXPOS: no lock (LOCK_ARMED needs a padlock, impossible with 6 positions)
+SIX_RADIO = SIXPOS: every button belongs to the RADIO group of the page
+SIX_ONE_GROUP = SIXPOS: only one RADIO group per page

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EdgeTX Switcher Config</title>
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5h5v5H3zM9.5 5h5v5h-5zM16 5h5v5h-5zM3 14h18v5H3z"/></svg></span><b id="brandName">EdgeTX Switcher</b><small id="brandSub"></small></div>
+  <div class="fname" hidden><input id="fname" autocomplete="off" spellcheck="false"><span id="dirty" class="dirty" hidden title="•"></span><span id="radioName" class="radioname"></span></div>
+  <nav class="acts">
+    <button id="bOpen" class="btn"></button>
+    <button id="bNew" class="btn ghost"></button>
+    <button id="bHist" class="btn ghost" hidden></button>
+    <button id="bUndo" class="btn ghost" hidden></button>
+    <button id="bRedo" class="btn ghost" hidden></button>
+    <button id="bCheck" class="check" hidden></button>
+    <button id="bSave" class="btn pri" hidden></button>
+    <button id="bClose" class="btn ghost" hidden></button>
+    <button id="bInstall" class="btn" hidden></button>
+    <button id="bFull" class="btn ghost" hidden></button>
+    <button id="bLog" class="btn ghost"></button>
+    <button id="bTool" class="btn ghost"></button>
+    <select id="uiLang" class="langsel" aria-label="Langue / Language"><option value="fr">FR</option><option value="en">EN</option></select>
+  </nav>
+</header>
+<main id="welcome" class="stage" style="height:calc(100dvh - var(--toph))" hidden></main>
+<div id="app" class="app" hidden>
+  <aside class="nav" id="nav"><div id="menus" class="menus" role="toolbar"></div><div id="navlist" class="navlist"></div></aside>
+  <section class="stage" id="stage">
+    <div id="stageMain">
+      <div class="stagebar" id="stagebar"></div>
+      <div class="strip" id="strip"></div>
+      <p class="striphelp" id="striphelp"></p>
+      <div id="radio" class="radio"><canvas id="scr" width="480" height="320" aria-label="Aperçu de l’écran"></canvas></div>
+      <p class="caption" id="caption"></p>
+      <div class="simbar" id="simbar"></div>
+    </div>
+    <div id="textview" class="textview" hidden></div>
+  </section>
+  <aside class="insp" id="insp" aria-live="polite"></aside>
+</div>
+<aside id="drawer" class="drawer" aria-label="Contrôle"><header><span id="drawerTitle"></span><span style="flex:1"></span><button id="drawerClose" class="btn small ghost" aria-label="×">×</button></header><div class="dbody" id="drawerBody"></div></aside>
+<div id="modal" class="modal"></div>
+<div id="toast" class="toast" role="status"></div>
+<input type="file" id="fileIn" accept=".txt,text/plain" hidden>
+<datalist id="swnames"></datalist>
+<script>
+/*JS*/
+</script>
+</body>
+</html>

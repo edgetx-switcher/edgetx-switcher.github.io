@@ -1,0 +1,50 @@
+# Development
+
+## Repository layout
+
+| Folder | Content |
+| --- | --- |
+| `widget/` | **EdgeTX Switcher**, the radio script (technical name SwPage). `sd/` = the SD card tree (engine `SCRIPTS/FUNCTIONS/swpage.lua`, library `SCRIPTS/SWPAGE/swlib.lua`, messages `SCRIPTS/SWPAGE/LANG/<code>/`, widgets `WIDGETS/SwPage/`, `WIDGETS/SwPgNum/`). `docs/` = manuals of both tools (`<LANG>/MANUAL.md`, `<LANG>/EDITOR.md`). `test/` = test bench simulating the radio. `tools/` = generators (languages, examples). `lvsim/` = the EdgeTX 2.12.5 LVGL drawing code compiled for Linux (pixel-exact screen rendering). Details (French): `widget/README_ATELIER.md`. |
+| `config/` | **EdgeTX Switcher Config**, the editor: one HTML file built from `src/` by `build.py`. `reference/swpage/` = the radio script the editor embeds and installs. `test/` = unit tests (Node), real `swlib.lua` run through Lua, interface tests in Chromium (Playwright) with a fake SD card. `tools/app_template/` = launchers of the offline app. Details (French): `config/README_ATELIER.md`. |
+| `tools/` | Repository checks (`check_repo.py`). |
+| `.github/` | Issue forms, pull request template, workflows. |
+
+## Requirements
+
+Linux or macOS (Windows through WSL), Python 3.10+, Node 18+, git.
+
+```
+pip install -r requirements-dev.txt
+python3 -m playwright install chromium      # browser for the interface tests (if Chrome is not installed)
+sh widget/tools/get_edgetx.sh               # EdgeTX 2.12.5 fonts and translation tables, ~30 MB, once
+```
+
+## Tests
+
+```
+python3 tools/check_repo.py    # versions, embedded script copy, addresses, no network calls (seconds)
+sh widget/run_tests.sh         # radio script: 11 suites, ~1.4 million checks (a few minutes)
+sh config/run_tests.sh         # editor: 30 suites (about 10 minutes)
+```
+
+The same tests run on GitHub for every push and pull request (`.github/workflows/tests.yml`). A suite skipped for a missing tool counts as a failure on GitHub.
+
+## Changing the radio script
+
+1. Change `widget/sd/…`, add tests in `widget/test/`, run `sh widget/run_tests.sh`.
+2. Bring the editor in line: same change in `config/src/core.js` / `config/src/radio.js` (`config/test/widget_lua.py` compares the verdicts of both).
+3. New version number `X.Y.Z`: `M.VERSION` in `swlib.lua`, title of `widget/paquet/README.md`, `FORMAT` in `config/src/core.js`, header of `config/src/radio.js`, the “Version” lines and history of the manuals.
+4. Copy it into the editor: `sh widget/make_package.sh X.Y.Z /tmp/pk && sh config/tools/sync_widget.sh /tmp/pk/EdgeTX-Switcher_vX.Y.Z.zip`.
+5. Run all tests and `python3 tools/check_repo.py`.
+
+## Changing the editor
+
+Change `config/src/`, run `sh config/run_tests.sh`. The version is in `config/VERSION` and in the “Version” lines of `widget/docs/*/EDITOR.md`. Manual screenshots: `python3 config/tools/docshots.py widget/docs`.
+
+## Version numbers
+
+Both tools have their own number. The last digit goes up for an ordinary change; the middle one for a large change. A published version is never rebuilt with the same number.
+
+## Releases
+
+Done by the maintainer from the Actions tab: workflow **Prepare a release** runs every test, builds `EdgeTX-Switcher_vX.Y.Z.zip` and `EdgeTX-Switcher-Config-App_vA.B.C.zip`, and creates a draft release with the notes of `RELEASE_NOTES.md`. Publishing the draft updates the editor page https://edgetx-switcher.github.io/ (workflow **Publish the editor page**).

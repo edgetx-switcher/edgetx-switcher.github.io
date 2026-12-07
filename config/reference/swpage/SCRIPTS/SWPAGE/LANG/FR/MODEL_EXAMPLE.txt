@@ -1,0 +1,156 @@
+# ==============================================================================
+#  EdgeTX Switcher - paramétrage des boutons SW1..SW6 par pages (exemple)
+#  Le fichier doit porter le nom exact du modèle :  /SCRIPTS/SWPAGE/<nom du modèle>.txt
+#  Copier ce fichier à cet endroit, le renommer, l'adapter. Après modification : redémarrer la radio.
+#  Tout ce qui suit un "#" est un commentaire. Les mots-clés et les valeurs restent en anglais.
+# ==============================================================================
+
+[GENERAL]
+LANGUAGE     = FR
+# Langue des messages : EN (par défaut) FR ES DE IT PT NL PL RU JA KO ZH AR ID
+# RU, JA, KO, ZH : affichés avec un firmware EdgeTX dans la même langue.
+# AR : aucun firmware EdgeTX n'a de police arabe, les messages restent en anglais sur la radio.
+
+# Changement de page : nom des inters tel que la radio les affiche ; trims : <manche>- et <manche>+ (Ail- = T1 à gauche).
+# Jusqu'à 6 inters par sens, séparés par une virgule (ex. PAGE_PREV = Ail-, L25).
+# AUTO : trim horizontal du manche droit, quels que soient la langue de la radio et le mode.
+# Les trims peuvent aussi se nommer par leur place sur la radio : T1- T1+ (horizontal droit) ... T4- T4+ (horizontal gauche).
+# Sans ces lignes, les flèches du menu Footer (plus bas) tournent les pages. Un trim utilisé ici ne trime
+# plus son manche : sur un avion ou un planeur, gardez les flèches du Footer. Pour utiliser le trim, retirez le # :
+# PAGE_PREV    = Ail-
+# PAGE_NEXT    = Ail+
+
+# Seulement les boutons de fonction SW1 à SW6 (type 2POS). Ligne facultative, ex. radio à 4 boutons :
+#   BUTTONS = SW1 SW2 SW3 SW4 - -
+
+SOUND_DIR     = /SOUNDS/fr/
+MUTE          = SC-             # pas d'annonce quand SC est au milieu (vide : toujours annoncer)
+ANNOUNCE_PAGE = YES             # dit le numéro de la page quand on la tourne (YES / NO)
+ANNOUNCE_DELAY = 0.6            # secondes avant l'annonce d'un bouton (seul le dernier bouton d'un groupe est annoncé)
+ANNOUNCE_PAGE_DELAY = 0.3       # idem pour le numéro de page (0 = immédiat)
+
+# Mise sous tension : MEMORY = chaque bouton reprend l'état mémorisé par ses sorties ; DEFAULT = chaque groupe repart sur son bouton DEFAULT
+STARTUP      = MEMORY
+LED_OFF      = BLACK            # couleur de LED d'un bouton inactif
+
+# Verrouillage en vol : armé ET cadenas (bouton LOCK) fermé -> SW1..SW6 sans effet, écran tactile coupé,
+# LOCK_TEXT au milieu de l'écran. Désarmer déverrouille toujours.
+LOCK_ARMED   = CH5 > 50         # armé quand la voie 5 dépasse 50 %
+# Dans le modèle : Inters logiques : L60 "Bistable", V1 et V2 à "---", "Persistant" décoché ;
+# Fonctions spéciales : L60 > "Non tactile" > coché
+LOCK_TOUCH   = L60
+#LOCK_TEXT   = LOCKED           # texte affiché, 16 caractères au plus, sans accent (très grande police). Par défaut : texte de la langue
+
+HIGHLIGHT = FRAME               # bouton actif : FILL, FRAME ou NONE
+INDICATOR_STYLE = FILL          # témoin de groupe : FILL ou FRAME
+GROUP_INDICATOR_MAIN = ON       # témoins des pages réglées GROUP_INDICATOR = MAIN : ON ou OFF
+SHADOW       = YES              # ombre noire sous les textes blancs
+#EMPTY_TEXT  = EMPTY            # texte des boutons inutilisés (valeur vide : case vide). Par défaut : texte de la langue
+
+# Mode tactile (radio à écran tactile, vue en disposition App mode) : appui long sur l'écran = toucher les cases.
+#TOUCH       = ON
+#TRIMS       = ON              # trims dessinés par le widget
+# Radio à sélecteur 6 positions (TX16S MK II, T16, T18) : les 6 positions sont les boutons.
+#SIXPOS       = 6POS
+#SIXPOS_APPLY = SH_
+# Barre du haut du mode tactile, de gauche à droite (6 unités de large sur 480 px) :
+#[TOPBAR]
+#ZONE = RADIO, 1
+#ZONE = VALUE, 1, tx-voltage, BAT
+#ZONE = SWITCH, 2, !SC-, AUDIO ON, 64D264, AUDIO OFF, FF6464
+#ZONE = PAGE, 1
+#ZONE = TIME, 1
+
+
+# ==============================================================================
+#  Une section [PAGE] par page (15 au plus), dans l'ordre d'affichage.
+#  NAME = nom   TITLE = YES/NO   MAX_COLUMNS = boutons par ligne (2 lignes au plus)   GROUP_INDICATOR = ON/OFF/MAIN
+#
+#  SWn = annonce, texte, sorties, couleur ON, couleur OFF, options
+#    sorties : L22 (inter logique "Bistable")  GV3=100  GV3=100/0 (ON/OFF)  - (aucune)
+#    couleurs : RED GREEN BLUE ORANGE AMBER YELLOW CYAN PURPLE MAGENTA PINK WHITE BLACK RM_BLUE ou RRGGBB
+#    options : DEFAULT  SOUND_OFF=xxx  MUTE  BLINK=ACTIVE / INACTIVE / NO [0.7/0.3]  TEXT_OFF=xxx  LOCK  POPUP=texte
+#  GROUP = SW1 SW2 SW3 : RADIO (toujours un actif) ou EXCLUSIVE (un au plus) ; boutons qui se suivent.
+#  Pictogrammes : £P£NOM£P£ à la place du texte ; NOM_ON = plein, NOM_OFF = contour :
+#    ARROW_L ARROW_R ARROW_U ARROW_D PREV NEXT PLAY PAUSE SQUARE CIRCLE TRIANGLE STAR
+#    PLUS MINUS CROSS CHECK PARAM BOLT BATTERY POWER SOUND MUTE WARNING HOME LOCK UNLOCK FLAG MENU
+# ==============================================================================
+
+[PAGE]
+MAX_COLUMNS = 6
+NAME   = GAZ+PID
+GROUP  = SW1 SW2 SW3 : RADIO
+GROUP  = SW4 SW5 SW6 : RADIO
+SW1 = pcent_1,  PWR1,  GV1=60  GV2=-40, RED,    -
+SW2 = pcent_2,  PWR2,  GV1=80  GV2=-20, ORANGE, -
+SW3 = pcent_3,  PWR3,  GV1=100 GV2=0,   GREEN,  -
+SW4 = fm-1,     PID1,  L10,  RED,    -
+SW5 = fm-2,     PID2,  L11,  AMBER,  -
+SW6 = fm-3,     PID3,  L12,  GREEN,  -
+
+[PAGE]
+NAME   = LEDS
+GROUP  = SW1 SW2 SW3 SW4 : RADIO
+# Pas encore de sortie ("-") : remplacer "-" par un inter logique libre (ex. L22) pour commander quelque chose.
+SW1 = l2_on,    L2_ON,    -,  GREEN,  -
+SW2 = bl2_on,   BL2_ON,   -,  AMBER,  -
+SW3 = l2_off,   L2_OFF,   -,  RED,    -
+SW4 = Roll_L2,  ROLL_L2,  -,  YELLOW, -
+SW5 = bip_of,   BIP_OF,   -,  RED,    -,  TEXT_OFF=bip_on , BLINK=ACTIVE
+SW6 = audio_of, AUDIO_OF, -,  RED,    -,  TEXT_OFF=audio_on , BLINK=ACTIVE
+
+
+# ==============================================================================
+#  [STATUS] : tableau d'état en bas, sur toutes les pages. CELLS = 1..12, MAX_COLUMNS = cases par ligne.
+#  Sn = CHn
+#  Sn = valeur en %, annonce, texte, affichage (FILL / FRAME / NONE), couleur, BLINK=YES / NO / 0.7/0.3
+# ==============================================================================
+
+[STATUS]
+S1 = CH5                                        # armement
+S1 = 0,    disarm,   DISARMED, NONE
+S1 = 100,  armed,    ARMED,    FRAME,  RED , BLINK=YES
+
+S2 = CH7                                        # mode tortue
+S2 = 0,    tortue_d, TORT_OFF, NONE
+S2 = 100,  tortue_a, TORTUE,   FILL,  RED , BLINK=YES
+
+S3 = CH8                                        # buzzer
+S3 = 0,    -,        BUZZ_OFF, NONE
+S3 = 100,  buzact,   BUZZER,   FILL,  YELLOW , BLINK=YES
+
+S4 = CH6                                        # mode de vol
+S4 = -100, mdv_angl, ANGLE,    FRAME, GREEN
+S4 = 0,    mdv_horz, HORIZON,  FRAME, AMBER
+S4 = 100,  mdv_acro, ACRO,     FRAME, RED
+
+S5 = CH11                                       # air mode
+S5 = 100,  airmon,   AIRM_ON,  FILL,  RED
+S5 = -100, airmoff,  AIRM_OFF, FRAME, GREEN
+
+S6 = CH12                                       # mode pit
+S6 = 0,    pitmodof, 25mW,     NONE
+S6 = 100,  pitmodon, PIT_ON,   FRAME, BLUE , BLINK=YES
+
+
+# ==============================================================================
+#  [FOOTER_MENU] : affiché en bas à la place du tableau d'état TANT QUE SWITCH est actif (SF_ = SF en bas,
+#  type Toggle). SW1..SW6 commandent alors le menu. Les alarmes clignotantes s'affichent par-dessus.
+#  Pas de groupe. Bouton seul : chaque appui l'active ou le désactive. GROUP = SWn : MOMENTARY = impulsion de MOMENTARY_TIME ;
+#  sorties spéciales PAGE_PREV / PAGE_NEXT. Option LOCK : le cadenas du verrouillage en vol.
+#  SWITCH : jusqu'à 6 inters séparés par une virgule, l'un ou l'autre affiche le menu (ex. SWITCH = SF_, T3-, T3+).
+# ==============================================================================
+
+[FOOTER_MENU]
+SWITCH         = SF_
+MAX_COLUMNS    = 6
+MOMENTARY_TIME = 0.3
+GROUP = SW1 : MOMENTARY
+GROUP = SW4 : MOMENTARY
+GROUP = SW6 : MOMENTARY
+SW1 = prev,   £P£ARROW_L_ON£P£, PAGE_PREV, YELLOW, GREEN, TEXT_OFF=£P£ARROW_L_OFF£P£, MUTE
+# Réglages : impulsion à chaque appui (pas encore de sortie : remplacer "-" par L.. ou GV..)
+SW4 = param,  £P£PARAM_ON£P£,   -,         YELLOW, WHITE, TEXT_OFF=£P£PARAM_OFF£P£, MUTE, POPUP=Réglages : éditeur EdgeTX Switcher Config sur PC
+# Cadenas (option LOCK) : fermé (inactif, bleu) à chaque démarrage, ouvert (actif, orange) quand on appuie.
+SW5 = unlock, £P£UNLOCK£P£,     -,         ORANGE, BLUE,  TEXT_OFF=£P£LOCK£P£, MUTE, LOCK
+SW6 = next,   £P£ARROW_R_ON£P£, PAGE_NEXT, YELLOW, GREEN, TEXT_OFF=£P£ARROW_R_OFF£P£, MUTE

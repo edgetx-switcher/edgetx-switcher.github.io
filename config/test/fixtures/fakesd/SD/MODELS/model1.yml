@@ -1,0 +1,47 @@
+semver: 2.12.5
+header: 
+   name: "TinyWhoop"
+   bitmap: ""
+   labels: ""
+timers: 
+   0: 
+      start: 0
+expoData: 
+   - 
+      srcRaw: Ail
+      chn: 0
+mixData: 
+   - 
+      weight: 100
+      destCh: 4
+      srcRaw: MAX
+      swtch: SE2
+      flightModes: 000000000
+   - 
+      weight: -100
+      destCh: 4
+      srcRaw: MAX
+      swtch: "!SE2"
+   - 
+      weight: 100
+      destCh: 6
+      srcRaw: SB
+   - 
+      weight: 100
+      destCh: 7
+      srcRaw: SC
+   - 
+      weight: 100
+      destCh: 5
+      srcRaw: SD
+   - 
+      weight: 100
+      destCh: 10
+      srcRaw: SA
+   - 
+      weight: 100
+      destCh: 11
+      srcRaw: ls(4)
+limitData: 
+   0: 
+      min: 0

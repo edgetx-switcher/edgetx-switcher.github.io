@@ -1,0 +1,142 @@
+# ==============================================================================
+#  EdgeTX Switcher - ustawienia przycisków SW1..SW6 według stron (przykład)
+#  Plik musi mieć dokładnie nazwę modelu:  /SCRIPTS/SWPAGE/<nazwa modelu>.txt
+#  Skopiuj tam ten plik, zmień nazwę, dostosuj. Po zmianie: uruchom ponownie aparaturę.
+#  Wszystko po "#" to komentarz. Słowa kluczowe i wartości pozostają po angielsku.
+# ==============================================================================
+
+[GENERAL]
+LANGUAGE     = PL
+# Język komunikatów: EN (domyślny) FR ES DE IT PT NL PL RU JA KO ZH AR ID
+# RU, JA, KO, ZH: wyświetlane z firmware EdgeTX w tym samym języku.
+# AR: żaden firmware EdgeTX nie ma czcionki arabskiej, komunikaty zostają po angielsku.
+
+# Zmiana strony: nazwy przełączników jak w aparaturze; trymy: <drążek>- i <drążek>+ (Ail- = T1 w lewo).
+# Do 6 przełączników na kierunek, oddzielonych przecinkami (np. PAGE_PREV = Ail-, L25).
+# AUTO: poziomy trym prawego drążka, niezależnie od języka aparatury i trybu.
+# Trymy można też nazwać według miejsca na aparaturze: T1- T1+ (prawy poziomy) ... T4- T4+ (lewy poziomy).
+# Without these lines, the arrows of the Footer menu (below) turn the pages. A trim used here no longer
+# trims its stick: on a plane or a glider, keep the Footer arrows. To use the trim, remove the # :
+# PAGE_PREV    = Ail-
+# PAGE_NEXT    = Ail+
+
+# Tylko przyciski funkcyjne SW1 do SW6 (typ 2POS). Wiersz opcjonalny, np. aparatura z 4 przyciskami:
+#   BUTTONS = SW1 SW2 SW3 SW4 - -
+
+SOUND_DIR     = /SOUNDS/pl/
+MUTE          = SC-             # brak komunikatu, gdy SC jest w środku (puste: zawsze)
+ANNOUNCE_PAGE = YES             # mówi numer strony przy zmianie (YES / NO)
+ANNOUNCE_DELAY = 0.6            # sekundy przed komunikatem przycisku (tylko ostatni przycisk grupy jest ogłaszany)
+ANNOUNCE_PAGE_DELAY = 0.3       # to samo dla numeru strony (0 = od razu)
+
+# Włączenie: MEMORY = każdy przycisk wraca do stanu zapisanego przez jego wyjścia; DEFAULT = każda grupa startuje od przycisku DEFAULT
+STARTUP      = MEMORY
+LED_OFF      = BLACK            # kolor LED nieaktywnego przycisku
+
+# Blokada w locie: uzbrojony I kłódka (przycisk LOCK) zamknięta -> SW1..SW6 bez efektu, ekran dotykowy wyłączony,
+# LOCK_TEXT na środku ekranu. Rozbrojenie zawsze odblokowuje.
+LOCK_ARMED   = CH5 > 50         # uzbrojony, gdy kanał 5 przekracza 50 %
+# W modelu: Przełączniki logiczne: L60 "Sticky", V1 i V2 na "---", "Dokładny" odznaczony;
+# Funkcje specjalne: L60 > "No Touch" > zaznaczone
+LOCK_TOUCH   = L60
+#LOCK_TEXT   = LOCKED           # wyświetlany tekst, maks. 16 znaków, bez polskich liter (bardzo duża czcionka). Domyślnie: tekst języka
+
+HIGHLIGHT = FRAME               # aktywny przycisk: FILL, FRAME lub NONE
+INDICATOR_STYLE = FILL          # wskaźnik grupy: FILL lub FRAME
+GROUP_INDICATOR_MAIN = ON       # wskaźniki stron z GROUP_INDICATOR = MAIN: ON lub OFF
+SHADOW       = YES              # czarny cień pod białymi tekstami
+#EMPTY_TEXT  = EMPTY            # tekst nieużywanych przycisków (pusta wartość: puste pole). Domyślnie: tekst języka
+
+
+# ==============================================================================
+#  Jedna sekcja [PAGE] na stronę (maks. 15), w kolejności wyświetlania.
+#  NAME = nazwa   TITLE = YES/NO   MAX_COLUMNS = przyciski w rzędzie (maks. 2 rzędy)   GROUP_INDICATOR = ON/OFF/MAIN
+#
+#  SWn = komunikat, tekst, wyjścia, kolor ON, kolor OFF, opcje
+#    wyjścia: L22 (przełącznik logiczny "Sticky")  GV3=100  GV3=100/0 (ON/OFF)  - (brak)
+#    kolory: RED GREEN BLUE ORANGE AMBER YELLOW CYAN PURPLE MAGENTA PINK WHITE BLACK RM_BLUE lub RRGGBB
+#    opcje: DEFAULT  SOUND_OFF=xxx  MUTE  BLINK=ACTIVE / INACTIVE / NO [0.7/0.3]  TEXT_OFF=xxx  LOCK
+#  GROUP = SW1 SW2 SW3 : RADIO (zawsze jeden aktywny) lub EXCLUSIVE (najwyżej jeden); przyciski po kolei.
+#  Piktogramy: £P£NAZWA£P£ zamiast tekstu; NAZWA_ON = pełny, NAZWA_OFF = kontur:
+#    ARROW_L ARROW_R ARROW_U ARROW_D PREV NEXT PLAY PAUSE SQUARE CIRCLE TRIANGLE STAR
+#    PLUS MINUS CROSS CHECK PARAM BOLT BATTERY POWER SOUND MUTE WARNING HOME LOCK UNLOCK FLAG MENU
+# ==============================================================================
+
+[PAGE]
+MAX_COLUMNS = 6
+NAME   = GAZ+PID
+GROUP  = SW1 SW2 SW3 : RADIO
+GROUP  = SW4 SW5 SW6 : RADIO
+SW1 = pcent_1,  PWR1,  GV1=60  GV2=-40, RED,    -
+SW2 = pcent_2,  PWR2,  GV1=80  GV2=-20, ORANGE, -
+SW3 = pcent_3,  PWR3,  GV1=100 GV2=0,   GREEN,  -
+SW4 = fm-1,     PID1,  L10,  RED,    -
+SW5 = fm-2,     PID2,  L11,  AMBER,  -
+SW6 = fm-3,     PID3,  L12,  GREEN,  -
+
+[PAGE]
+NAME   = LEDS
+GROUP  = SW1 SW2 SW3 SW4 : RADIO
+# Na razie bez wyjścia ("-"): zastąp "-" wolnym przełącznikiem logicznym (np. L22), aby coś sterować.
+SW1 = l2_on,    L2_ON,    -,  GREEN,  -
+SW2 = bl2_on,   BL2_ON,   -,  AMBER,  -
+SW3 = l2_off,   L2_OFF,   -,  RED,    -
+SW4 = Roll_L2,  ROLL_L2,  -,  YELLOW, -
+SW5 = bip_of,   BIP_OF,   -,  RED,    -,  TEXT_OFF=bip_on , BLINK=ACTIVE
+SW6 = audio_of, AUDIO_OF, -,  RED,    -,  TEXT_OFF=audio_on , BLINK=ACTIVE
+
+
+# ==============================================================================
+#  [STATUS]: tabela statusu na dole, na wszystkich stronach. CELLS = 1..12, MAX_COLUMNS = pola w rzędzie.
+#  Sn = CHn
+#  Sn = wartość w %, komunikat, tekst, wyświetlanie (FILL / FRAME / NONE), kolor, BLINK=YES / NO / 0.7/0.3
+# ==============================================================================
+
+[STATUS]
+S1 = CH5                                        # uzbrojenie
+S1 = 0,    disarm,   DISARMED, NONE
+S1 = 100,  armed,    ARMED,    FRAME,  RED , BLINK=YES
+
+S2 = CH7                                        # tryb żółwia
+S2 = 0,    tortue_d, TORT_OFF, NONE
+S2 = 100,  tortue_a, TORTUE,   FILL,  RED , BLINK=YES
+
+S3 = CH8                                        # buzzer
+S3 = 0,    -,        BUZZ_OFF, NONE
+S3 = 100,  buzact,   BUZZER,   FILL,  YELLOW , BLINK=YES
+
+S4 = CH6                                        # tryb lotu
+S4 = -100, mdv_angl, ANGLE,    FRAME, GREEN
+S4 = 0,    mdv_horz, HORIZON,  FRAME, AMBER
+S4 = 100,  mdv_acro, ACRO,     FRAME, RED
+
+S5 = CH11                                       # air mode
+S5 = 100,  airmon,   AIRM_ON,  FILL,  RED
+S5 = -100, airmoff,  AIRM_OFF, FRAME, GREEN
+
+S6 = CH12                                       # tryb pit
+S6 = 0,    pitmodof, 25mW,     NONE
+S6 = 100,  pitmodon, PIT_ON,   FRAME, BLUE , BLINK=YES
+
+
+# ==============================================================================
+#  [FOOTER_MENU]: wyświetlane na dole zamiast tabeli statusu, DOPÓKI SWITCH jest aktywny (SF_ = SF w dół,
+#  typ Chwil.). SW1..SW6 sterują wtedy menu. Migające alarmy statusu pojawiają się na wierzchu.
+#  Bez grup. Pojedynczy przycisk: każde naciśnięcie przełącza. GROUP = SWn : MOMENTARY = impuls MOMENTARY_TIME;
+#  wyjścia specjalne PAGE_PREV / PAGE_NEXT. Opcja LOCK: kłódka blokady w locie.
+#  SWITCH: do 6 przełączników oddzielonych przecinkami, każdy pokazuje menu (np. SWITCH = SF_, T3-, T3+).
+# ==============================================================================
+
+[FOOTER_MENU]
+SWITCH         = SF_
+MAX_COLUMNS    = 6
+MOMENTARY_TIME = 0.3
+GROUP = SW1 : MOMENTARY
+GROUP = SW4 : MOMENTARY
+GROUP = SW6 : MOMENTARY
+SW1 = prev,   £P£ARROW_L_ON£P£, PAGE_PREV, YELLOW, GREEN, TEXT_OFF=£P£ARROW_L_OFF£P£, MUTE
+# Ustawienia: impuls przy każdym naciśnięciu (na razie bez wyjścia: zastąp "-" przez L.. lub GV..)
+SW4 = param,  £P£PARAM_ON£P£,   -,         YELLOW, WHITE, TEXT_OFF=£P£PARAM_OFF£P£, MUTE, POPUP=Settings: EdgeTX Switcher Config editor on a PC
+# Kłódka (opcja LOCK): zamknięta (nieaktywna, niebieska) przy każdym starcie, otwarta (aktywna, pomarańczowa) po naciśnięciu.
+SW5 = unlock, £P£UNLOCK£P£,     -,         ORANGE, BLUE,  TEXT_OFF=£P£LOCK£P£, MUTE, LOCK
+SW6 = next,   £P£ARROW_R_ON£P£, PAGE_NEXT, YELLOW, GREEN, TEXT_OFF=£P£ARROW_R_OFF£P£, MUTE

@@ -1,0 +1,163 @@
+# EdgeTX Switcher - English (EN)
+# KEY = text. %1..%9: values inserted by the tool. \n: new line. Keep the keys unchanged.
+
+DEF_EMPTY = EMPTY
+DEF_LOCK = LOCKED
+DEF_STATUS = DEFAULT
+OR2 = %1 or %2
+OR3 = %1, %2 or %3
+LINE = line %1: 
+COMMA_LINE = , line %1: 
+PAGE_NAMED = page %1 (%2)
+PAGE_NUM = page %1
+REF_PICTO = pictogram %1
+REF_TEXT = text %1
+STATUS_REF = [STATUS] (CELLS = %1, MAX_COLUMNS = %2)
+BAD_VALUE = %1 = %2 (read: %3)
+BAD_LANGUAGE = LANGUAGE = EN, FR, ES, DE, IT, PT, NL, PL, RU, JA, KO, ZH, AR or ID (read: %1)
+BLINK_STATUS = BLINK = YES, NO, or on/off durations in seconds from 0.1 to 10 (e.g. BLINK=0.7/0.3)
+BLINK_NO_DURATION = BLINK=NO takes no duration
+BLINK_ZERO = BLINK=%1: zero duration (durations with a DOT: 0.5, not 0,5; steady: BLINK=NO)
+BLINK_BUTTON = button: BLINK=ACTIVE, BLINK=INACTIVE or BLINK=NO, with or without durations (e.g. BLINK=ACTIVE 0.7/0.3)
+BLINK_INACTIVE_OFF = BLINK=INACTIVE blinks the OFF colour: give it as the 5th field
+SCREEN_UNSUPPORTED = screen %1 x %2 not supported
+PIC_ONLY_CODE = pictogram: the text must contain only its code (read: %1)
+PIC_UNKNOWN = unknown pictogram: %1 (see the list in the documentation)
+BTN_FORMAT =  (format: SWn = sound, text, outputs, ON colour, OFF colour, options)
+BTN_TOO_MANY_FIELDS = too many fields (%1 at most)
+BTN_BAD_SOUND = sound name not understood: %1
+BTN_FIELD2_TEXT = the 2nd field is the displayed text, not an output: %1
+NAV_OUT_ONCE = PAGE_PREV or PAGE_NEXT: only once per button
+BTN_MAX_OUTS = %1 outputs at most per button
+LS_RANGE = logical switch out of range: %1
+BTN_BAD_OUT = output not understood: %1
+GV_RANGE = global variable out of range: %1
+GV_VALUE_RANGE = value out of range (-1024..1024): %1
+BTN_BAD_ON_COLOR = unknown ON colour: %1
+BTN_EXTRA_COLOR = one colour too many: %1
+BTN_BAD_OPTION = unknown colour or option: %1
+BTN_UNKNOWN_OPTION = unknown option: %1
+LABEL_TOO_LONG = displayed text longer than %1 characters: %2
+TEXT_TOO_LONG = text longer than %1 characters: %2
+FTR_BTN_TYPE = [FOOTER_MENU]: button type
+GROUP_TYPE = group type
+GROUP_UNKNOWN_BTN = unknown button in the group: %1
+GROUP_CONSECUTIVE = the buttons of a group must follow each other (e.g. SW2 SW3 SW4)
+GROUP_EMPTY = empty group
+FTR_NO_GROUP = [FOOTER_MENU]: no group of several buttons (one GROUP line per button, e.g. GROUP = SW1 : MOMENTARY)
+INT_RANGE = %1 = whole number from %2 to %3 (read: %4)
+BUTTONS_ABSENT_END = BUTTONS: missing buttons (-) must be at the end of the line (e.g. BUTTONS = SW1 SW2 SW3 SW4 - -)
+BUTTONS_REFUSED = BUTTONS: %1 refused, only the function buttons SW1 to SW6 (or - for a missing button) are accepted
+BUTTONS_COUNT = BUTTONS: %1 buttons expected, separated by a space ("-" for a missing button)
+BUTTONS_ONE = BUTTONS: at least one button
+TWICE = %1: %2 is given twice
+MAX_CHARS = %1: %2 characters at most
+UNKNOWN_COLOR = unknown colour: %1
+LOCK_ARMED_SYNTAX = LOCK_ARMED = channel, > or <, threshold in % from -100 to 100 (e.g. LOCK_ARMED = CH5 > 50)
+LOCK_TOUCH_SYNTAX = LOCK_TOUCH = logical switch from L1 to L64 (e.g. LOCK_TOUCH = L60)
+LOCK_TEXT_LEN = LOCK_TEXT: 1 to %1 characters
+DELAY_RANGE = %1 between 0 and 5 seconds (with a dot: 0.6)
+UNKNOWN_PARAM = unknown parameter: %1
+CELL_RANGE = cells S1 to S%1: %2
+CH_RANGE = channel out of range: %1
+CELL_CH_TWICE = S%1: channel defined twice
+CELL_CH_FIRST = S%1: give the channel first (e.g. S%1 = CH5)
+CELL_TOO_MANY_FIELDS = too many fields (value, sound, text, display, colour, BLINK=)
+CELL_BAD_VALUE = channel value not understood (-150..150): %1
+CELL_DISPLAY = display
+CELL_COLOR_MISSING = colour missing after %1
+CELL_FIELD6 = 6th field not understood (BLINK=...): %1
+CELL_BLINK_NONE = BLINK has no effect with the NONE display
+CELL_MAX_VALUES = %1 values at most per cell
+LINE_TOO_LONG = line longer than %1 characters
+ONE_SECTION = only one %1 section
+UNKNOWN_SECTION = unknown section [%1]
+LINE_NOT_UNDERSTOOD = line not understood
+SW_TWICE = SW%1 defined twice
+FTR_SWITCH_EMPTY = SWITCH: switch that shows the Footer menu (e.g. SWITCH = SF_)
+MOMENTARY_TIME_RANGE = MOMENTARY_TIME between 0.1 and 5 seconds (with a dot: 0.3)
+GROUP_SW_UNDEFINED = SW%1 of the group is not defined in this section
+GROUP_SW_TWICE = SW%1 is already in a group
+TEXT_OFF_SINGLE = TEXT_OFF is only for single buttons
+PAGE_SOUND_PATH = page sound path too long for the radio (%1 characters at most): %2
+TITLE_NEEDS_NAME = TITLE = YES needs a page name (NAME = ...)
+NAV_OUT_MOMENTARY = PAGE_PREV / PAGE_NEXT as output: only for a MOMENTARY button of [FOOTER_MENU]
+LOCK_SINGLE = LOCK is only for a single button (no group, no MOMENTARY)
+LOCK_NO_OUT = LOCK: the padlock has no output (it is always closed at power-on)
+LOCK_NO_DEFAULT = LOCK: DEFAULT not allowed (the padlock is always closed at power-on)
+MOM_NO_DEFAULT = DEFAULT is meaningless for a MOMENTARY button (always inactive at rest)
+MOM_NO_BLINK = BLINK not allowed for a MOMENTARY button
+SOUND_PATH = sound path too long for the radio (%1 characters at most): %2
+LS_USED = L%1 is already used by another button
+LINK_RULE = %1 is already used by another button: to share it, the buttons must be outside any group and have exactly the same outputs
+LINK_MOM = linked buttons (same outputs): all MOMENTARY, or none
+POPUP_TOO_LONG = POPUP: %1 characters at most
+POPUP_TIME_RANGE = POPUP_TIME: 0.5 to 10 seconds
+W_NO_NAV = Several pages, but nothing to turn them: add the arrows of the Footer menu, or PAGE_PREV and PAGE_NEXT
+GLOBAL_NAME = GLOBAL cannot be an announcement name: define the button in its page
+GV_USED = GV%1 is already used by another button or group
+GV_TWO_VALUES = GV%1 needs two ON/OFF values (e.g. GV%1=100/0)
+GV_SAME_OFF = GV%1: the OFF value must be the same for the whole group
+GROUP_SAME_OUTS = two buttons of the same group have exactly the same outputs
+LOCK_ONE = only one button with the LOCK option
+LOCK_NEEDS_ARMED = the LOCK option needs LOCK_ARMED in [GENERAL] (e.g. LOCK_ARMED = CH5 > 50)
+LOCK_NO_BUTTON = LOCK_ARMED: no button has the LOCK option (the padlock)
+LOCK_TOUCH_NEEDS = LOCK_TOUCH needs LOCK_ARMED and a button with the LOCK option
+LOCK_TOUCH_USED = LOCK_TOUCH: L%1 is already used by a button
+COUNTER_USED = PAGE_COUNTER_GV: GV%1 is already used by a button
+CELL_BEYOND = S%1 is beyond the number of status cells (CELLS = %2)
+SW_NOT_FOUND = %1: switch not found on this radio: %2
+SW_UNAVAILABLE = %1: switch unavailable (disabled or not configured in the radio or the model): %2
+COUNTER_NO_GV = PAGE_COUNTER_GV: GV%1 does not exist on this radio
+GV_NOT_ON_RADIO = GV%1 does not exist on this radio
+BUTTONS_NO_SW = BUTTONS: this radio has no SW%1 button
+RADIO_NO_SW = this radio has no SW%1 button: EdgeTX Switcher only works with the function buttons SW1 to SW6 (if some are missing, see BUTTONS in [GENERAL])
+SW_DISABLED = button SW%1 disabled in the model: set its type (Setup > Customizable switches)
+SW_NEEDS_TOGGLE = button SW%1: set its type to Toggle (Setup > Customizable switches), this radio does not let scripts drive the LEDs
+SW_NO_BUTTON = SW%1 has no button on this radio (see BUTTONS in [GENERAL])
+NAV_MAX = %1: %2 switches at most
+NAV_EMPTY = %1: give at least one switch, or AUTO
+NAV_NO_TRIM = PAGE_PREV / PAGE_NEXT: right stick trim not found on this radio, write the name of both trims (e.g. PAGE_PREV = Ail-)
+NAV_AUTO_DUP = %1: AUTO designates a switch already given (%2)
+NAV_BOTH = PAGE_PREV and PAGE_NEXT: the same switch in both lists (%1)
+LOCK_TOUCH_STICKY = LOCK_TOUCH: L%1 must be a logical switch of type Sticky (model Logical switches)
+LOCK_TOUCH_PERSIST = LOCK_TOUCH: L%1: uncheck Persistent (the radio must never start locked)
+LOCK_NO_GETVALUE = LOCK_ARMED: channels cannot be read on this firmware
+FTR_SWITCH_CFS = %1: %2 is a function button, it cannot show the Footer menu (e.g. SWITCH = SF_)
+FTR_SWITCH_MOMENTARY = %1: %2 must be a momentary switch (Toggle type in the radio hardware), or a trim
+FTR_SWITCH_NAV = %1: %2 already turns the pages (PAGE_PREV / PAGE_NEXT)
+STATUS_ROWS = %1: %2 rows of cells do not fit on this screen (%3 x %4): fewer cells or more cells per row
+STATUS_NARROW = %1: cells too narrow (%2 px) on this screen: fewer cells per row
+STATUS_TEXT_WIDE = text %1 too wide for cell S%2 on this screen, even in the small font: shorter text or fewer cells per row
+CELLS_NARROW = cells too narrow (%1 px)
+LABEL_NO_FIT = %1 (SW%2) does not fit in its cell, even in the small font
+NO_BUTTON = %1: no button
+COLS_ROWS = MAX_COLUMNS = %1 gives %2 rows of buttons, 2 at most: MAX_COLUMNS = %3 at least with %4 buttons
+ROWS_NO_FIT = %1: the rows of buttons do not fit on this screen
+PAGE_NO_FIT = %1: %2 (MAX_COLUMNS = %3): shorter text or smaller MAX_COLUMNS
+FILE_MISSING = File missing: %1
+FILE_TOO_BIG = file larger than %1 KB: shorten it (remove comments)
+FILE_NOT_TEXT = the file is not plain text: save it as UTF-8 or ANSI
+NO_PAGE = no [PAGE] section
+COLOR_SCREEN = colour screen required
+FTR_OVERLAP = [FOOTER_MENU]: its %1 rows would cover the buttons of %2 on this screen: larger MAX_COLUMNS in [FOOTER_MENU] (a single row)
+W_ENGINE_STOPPED = engine stopped.\nModel special functions: ON > Lua Script > swpage > On
+W_ENGINE_ERROR = engine error:
+W_CONFIG_CHANGED = configuration changed: restart the radio
+W_LAYOUT_1X1 = screen in 1 x 1 layout required, with the top bar, without sliders or trims (zone %1 x %2, expected %3 x %4)
+TOPBAR_TYPE = ZONE = PAGE, TIME, RADIO, VALUE, TIMER, TEXT or SWITCH (read: %1)
+TOPBAR_FORMAT = ZONE = %1: fields not understood, for example ZONE = %2
+TOPBAR_WIDTH = ZONE: width from 1 to %1 units (read: %2)
+TOPBAR_FULL = [TOPBAR]: %1 units at most on this screen (total width: %2)
+TOPBAR_TEXT = ZONE = %1: text of %2 characters at most
+W_TOUCH_ON = Touch on
+W_TOUCH_OFF = Touch off
+W_TOUCH_HINT = Long press: touch
+SIXPOS_SYNTAX = SIXPOS = source of the 6-position selector, no space (e.g. SIXPOS = 6POS)
+SIXPOS_UNKNOWN = SIXPOS: "%1" unknown on this radio (neither a source nor positions %11 to %16)
+SIX_APPLY_NEEDS = SIXPOS_APPLY needs SIXPOS
+SIX_FOOTER = SIXPOS: no [FOOTER_MENU] (the 6 positions are the buttons)
+SIX_BUTTONS = SIXPOS: BUTTONS not needed (the 6 positions are the buttons)
+SIX_LOCK = SIXPOS: no lock (LOCK_ARMED needs a padlock, impossible with 6 positions)
+SIX_RADIO = SIXPOS: every button belongs to the RADIO group of the page
+SIX_ONE_GROUP = SIXPOS: only one RADIO group per page

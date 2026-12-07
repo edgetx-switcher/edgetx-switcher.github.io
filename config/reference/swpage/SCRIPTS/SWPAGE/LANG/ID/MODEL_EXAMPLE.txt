@@ -1,0 +1,142 @@
+# ==============================================================================
+#  EdgeTX Switcher - pengaturan tombol SW1..SW6 per halaman (contoh)
+#  Nama file harus sama persis dengan nama model:  /SCRIPTS/SWPAGE/<nama model>.txt
+#  Salin file ini ke sana, ganti namanya, sesuaikan. Setelah diubah: nyalakan ulang radio.
+#  Semua setelah "#" adalah komentar. Kata kunci dan nilai tetap dalam bahasa Inggris.
+# ==============================================================================
+
+[GENERAL]
+LANGUAGE     = ID
+# Bahasa pesan: EN (default) FR ES DE IT PT NL PL RU JA KO ZH AR ID
+# RU, JA, KO, ZH: tampil dengan firmware EdgeTX berbahasa sama.
+# AR: tidak ada firmware EdgeTX dengan font Arab, pesan tetap berbahasa Inggris di radio.
+
+# Ganti halaman: nama switch seperti yang ditampilkan radio; trim: <stick>- dan <stick>+ (Ail- = T1 ke kiri).
+# Sampai 6 switch per arah, dipisahkan koma (mis. PAGE_PREV = Ail-, L25).
+# AUTO: trim horizontal stick kanan, apa pun bahasa radio dan mode-nya.
+# Trim juga bisa disebut menurut letaknya di radio: T1- T1+ (horizontal kanan) ... T4- T4+ (horizontal kiri).
+# Without these lines, the arrows of the Footer menu (below) turn the pages. A trim used here no longer
+# trims its stick: on a plane or a glider, keep the Footer arrows. To use the trim, remove the # :
+# PAGE_PREV    = Ail-
+# PAGE_NEXT    = Ail+
+
+# Hanya tombol fungsi SW1 sampai SW6 (jenis 2POS). Baris opsional, mis. radio dengan 4 tombol:
+#   BUTTONS = SW1 SW2 SW3 SW4 - -
+
+SOUND_DIR     = /SOUNDS/en/
+MUTE          = SC-             # tanpa pengumuman saat SC di tengah (kosong: selalu umumkan)
+ANNOUNCE_PAGE = YES             # mengucapkan nomor halaman saat berganti (YES / NO)
+ANNOUNCE_DELAY = 0.6            # detik sebelum pengumuman tombol (hanya tombol terakhir dari grup yang diumumkan)
+ANNOUNCE_PAGE_DELAY = 0.3       # sama untuk nomor halaman (0 = langsung)
+
+# Saat menyala: MEMORY = tiap tombol kembali ke status yang disimpan output-nya; DEFAULT = tiap grup mulai dari tombol DEFAULT
+STARTUP      = MEMORY
+LED_OFF      = BLACK            # warna LED tombol tidak aktif
+
+# Kunci saat terbang: armed DAN gembok (tombol LOCK) tertutup -> SW1..SW6 tidak berfungsi, layar sentuh mati,
+# LOCK_TEXT di tengah layar. Disarm selalu membuka kunci.
+LOCK_ARMED   = CH5 > 50         # armed saat channel 5 di atas 50 %
+# Di model: Logical switches: L60 "Sticky", V1 dan V2 "---", "Persistent" tidak dicentang;
+# Special functions: L60 > "No Touch" > dicentang
+LOCK_TOUCH   = L60
+#LOCK_TEXT   = LOCKED           # teks yang ditampilkan, maksimal 16 karakter, tanpa aksen (font sangat besar). Default: teks bahasa
+
+HIGHLIGHT = FRAME               # tombol aktif: FILL, FRAME atau NONE
+INDICATOR_STYLE = FILL          # indikator grup: FILL atau FRAME
+GROUP_INDICATOR_MAIN = ON       # indikator halaman dengan GROUP_INDICATOR = MAIN: ON atau OFF
+SHADOW       = YES              # bayangan hitam di bawah teks putih
+#EMPTY_TEXT  = EMPTY            # teks tombol yang tidak dipakai (nilai kosong: sel kosong). Default: teks bahasa
+
+
+# ==============================================================================
+#  Satu bagian [PAGE] per halaman (maksimal 15), sesuai urutan tampilan.
+#  NAME = nama   TITLE = YES/NO   MAX_COLUMNS = tombol per baris (maksimal 2 baris)   GROUP_INDICATOR = ON/OFF/MAIN
+#
+#  SWn = pengumuman, teks, output, warna ON, warna OFF, opsi
+#    output: L22 (logical switch "Sticky")  GV3=100  GV3=100/0 (ON/OFF)  - (tidak ada)
+#    warna: RED GREEN BLUE ORANGE AMBER YELLOW CYAN PURPLE MAGENTA PINK WHITE BLACK RM_BLUE atau RRGGBB
+#    opsi: DEFAULT  SOUND_OFF=xxx  MUTE  BLINK=ACTIVE / INACTIVE / NO [0.7/0.3]  TEXT_OFF=xxx  LOCK
+#  GROUP = SW1 SW2 SW3 : RADIO (selalu satu aktif) atau EXCLUSIVE (paling banyak satu); tombol berurutan.
+#  Piktogram: £P£NAMA£P£ sebagai pengganti teks; NAMA_ON = penuh, NAMA_OFF = garis tepi:
+#    ARROW_L ARROW_R ARROW_U ARROW_D PREV NEXT PLAY PAUSE SQUARE CIRCLE TRIANGLE STAR
+#    PLUS MINUS CROSS CHECK PARAM BOLT BATTERY POWER SOUND MUTE WARNING HOME LOCK UNLOCK FLAG MENU
+# ==============================================================================
+
+[PAGE]
+MAX_COLUMNS = 6
+NAME   = GAZ+PID
+GROUP  = SW1 SW2 SW3 : RADIO
+GROUP  = SW4 SW5 SW6 : RADIO
+SW1 = pcent_1,  PWR1,  GV1=60  GV2=-40, RED,    -
+SW2 = pcent_2,  PWR2,  GV1=80  GV2=-20, ORANGE, -
+SW3 = pcent_3,  PWR3,  GV1=100 GV2=0,   GREEN,  -
+SW4 = fm-1,     PID1,  L10,  RED,    -
+SW5 = fm-2,     PID2,  L11,  AMBER,  -
+SW6 = fm-3,     PID3,  L12,  GREEN,  -
+
+[PAGE]
+NAME   = LEDS
+GROUP  = SW1 SW2 SW3 SW4 : RADIO
+# Belum ada output ("-"): ganti "-" dengan logical switch bebas (mis. L22) untuk mengendalikan sesuatu.
+SW1 = l2_on,    L2_ON,    -,  GREEN,  -
+SW2 = bl2_on,   BL2_ON,   -,  AMBER,  -
+SW3 = l2_off,   L2_OFF,   -,  RED,    -
+SW4 = Roll_L2,  ROLL_L2,  -,  YELLOW, -
+SW5 = bip_of,   BIP_OF,   -,  RED,    -,  TEXT_OFF=bip_on , BLINK=ACTIVE
+SW6 = audio_of, AUDIO_OF, -,  RED,    -,  TEXT_OFF=audio_on , BLINK=ACTIVE
+
+
+# ==============================================================================
+#  [STATUS]: tabel status di bawah, di semua halaman. CELLS = 1..12, MAX_COLUMNS = sel per baris.
+#  Sn = CHn
+#  Sn = nilai dalam %, pengumuman, teks, tampilan (FILL / FRAME / NONE), warna, BLINK=YES / NO / 0.7/0.3
+# ==============================================================================
+
+[STATUS]
+S1 = CH5                                        # arming
+S1 = 0,    disarm,   DISARMED, NONE
+S1 = 100,  armed,    ARMED,    FRAME,  RED , BLINK=YES
+
+S2 = CH7                                        # turtle mode
+S2 = 0,    tortue_d, TORT_OFF, NONE
+S2 = 100,  tortue_a, TORTUE,   FILL,  RED , BLINK=YES
+
+S3 = CH8                                        # buzzer
+S3 = 0,    -,        BUZZ_OFF, NONE
+S3 = 100,  buzact,   BUZZER,   FILL,  YELLOW , BLINK=YES
+
+S4 = CH6                                        # flight mode
+S4 = -100, mdv_angl, ANGLE,    FRAME, GREEN
+S4 = 0,    mdv_horz, HORIZON,  FRAME, AMBER
+S4 = 100,  mdv_acro, ACRO,     FRAME, RED
+
+S5 = CH11                                       # air mode
+S5 = 100,  airmon,   AIRM_ON,  FILL,  RED
+S5 = -100, airmoff,  AIRM_OFF, FRAME, GREEN
+
+S6 = CH12                                       # pit mode
+S6 = 0,    pitmodof, 25mW,     NONE
+S6 = 100,  pitmodon, PIT_ON,   FRAME, BLUE , BLINK=YES
+
+
+# ==============================================================================
+#  [FOOTER_MENU]: tampil di bawah menggantikan tabel status SELAMA SWITCH aktif (SF_ = SF ke bawah,
+#  jenis Toggle). SW1..SW6 lalu mengendalikan menu. Alarm status yang berkedip tetap tampil di atasnya.
+#  Tanpa grup. Tombol tunggal: tiap tekan mengaktifkan atau menonaktifkan. GROUP = SWn : MOMENTARY = pulsa MOMENTARY_TIME;
+#  output khusus PAGE_PREV / PAGE_NEXT. Opsi LOCK: gembok kunci saat terbang.
+#  SWITCH: sampai 6 switch dipisahkan koma, salah satunya menampilkan menu (mis. SWITCH = SF_, T3-, T3+).
+# ==============================================================================
+
+[FOOTER_MENU]
+SWITCH         = SF_
+MAX_COLUMNS    = 6
+MOMENTARY_TIME = 0.3
+GROUP = SW1 : MOMENTARY
+GROUP = SW4 : MOMENTARY
+GROUP = SW6 : MOMENTARY
+SW1 = prev,   £P£ARROW_L_ON£P£, PAGE_PREV, YELLOW, GREEN, TEXT_OFF=£P£ARROW_L_OFF£P£, MUTE
+# Pengaturan: pulsa tiap tekan (belum ada output: ganti "-" dengan L.. atau GV..)
+SW4 = param,  £P£PARAM_ON£P£,   -,         YELLOW, WHITE, TEXT_OFF=£P£PARAM_OFF£P£, MUTE, POPUP=Settings: EdgeTX Switcher Config editor on a PC
+# Gembok (opsi LOCK): tertutup (tidak aktif, biru) tiap kali menyala, terbuka (aktif, oranye) saat ditekan.
+SW5 = unlock, £P£UNLOCK£P£,     -,         ORANGE, BLUE,  TEXT_OFF=£P£LOCK£P£, MUTE, LOCK
+SW6 = next,   £P£ARROW_R_ON£P£, PAGE_NEXT, YELLOW, GREEN, TEXT_OFF=£P£ARROW_R_OFF£P£, MUTE
