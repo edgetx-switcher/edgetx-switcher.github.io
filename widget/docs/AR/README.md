@@ -1,10 +1,32 @@
 # EdgeTX Switcher — العربية
 
-لم يُترجَم هذا الدليل إلى العربية بعد. يُرجى قراءته بالإنجليزية أو بالفرنسية:
+> تُرجم هذا الدليل السريع بمساعدة الذكاء الاصطناعي ولم يراجعه ناطق أصلي بالعربية. الأدلة الكاملة متوفرة بالإنجليزية والفرنسية وهي المرجع.
 
-- English: [User manual](../EN/MANUAL.md) · [Editor manual](../EN/EDITOR.md)
-- Français : [Manuel d'utilisation](../FR/MANUAL.md) · [Manuel de l'éditeur](../FR/EDITOR.md)
+عدة صفحات من الوظائف للأزرار المضيئة الستة SW1 إلى SW6 في جهاز التحكم الملوّن EdgeTX، ومحرّر مرئي (EdgeTX Switcher Config) لإعدادها من حاسوب أو هاتف أو لوحي. برنامج حر ومفتوح المصدر (GPL-3.0). جُرّب فعليًا على RadioMaster TX15 MAX (EdgeTX 2.12.5).
 
-رسائل جهاز التحكم متوفرة بالعربية (`LANGUAGE = AR`). تُكتب الأسئلة وبلاغات المشكلات بالإنجليزية أو بالفرنسية.
+🔒 **ملفاتك وإعداداتك لا تغادر جهازك أبدًا.** لا يُرسَل أي شيء عبر الإنترنت. يُستخدم عنوان المحرّر مرة واحدة فقط للحصول عليه، وبعدها يعمل دون اتصال: https://edgetx-switcher.github.io/
 
-*Translation not available yet. This folder will hold `MANUAL.md`, `EDITOR.md` and `img/` in this language.*
+## 1. التثبيت على جهاز التحكم
+
+1. نزّل `EdgeTX-Switcher_v<الإصدار>.zip` من [صفحة التنزيل](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
+2. فُكّ الضغط وانسخ المحتوى إلى الجذر في بطاقة SD الخاصة بجهاز التحكم (يندمج المجلدان `SCRIPTS` و`WIDGETS` تلقائيًا).
+3. اتبع الخطوات من ② إلى ⑥ في فصل «Install on the radio» (بالإنجليزية) أو «Installer sur la radio» (بالفرنسية) من الدليل الكامل، أو دع المحرّر يقوم بذلك عند توصيل الجهاز عبر USB. رسائل الجهاز متوفرة بهذه اللغة (`LANGUAGE = AR`).
+
+## 2. تثبيت المحرّر (مرة واحدة)
+
+افتح **https://edgetx-switcher.github.io/** واتبع خطوات جهازك:
+
+- **الحاسوب (Chrome أو Edge)**: أيقونة التثبيت على يمين شريط العنوان، أو قائمة المتصفح ← «تثبيت الصفحة كتطبيق».
+- **Android (Chrome)**: القائمة ⋮ ← «تثبيت التطبيق».
+- **iPhone وiPad (Safari)**: مشاركة ← «إضافة إلى الشاشة الرئيسية». قيد من Apple: لا يستطيع Safari الكتابة على بطاقة SD. ينزّل المحرّر الملفات عندها؛ انسخها إلى البطاقة بتطبيق «الملفات» أو من حاسوب.
+- **Mac (Safari 17 أو أحدث)**: قائمة ملف ← «إضافة إلى Dock».
+- لا يثبّت Firefox صفحات الويب: استخدم النسخة دون اتصال (`EdgeTX-Switcher-Config-App_v<الإصدار>.zip`) من [صفحة التنزيل](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
+
+## قبل الطيران
+
+⚠️ اختبر دائمًا على الأرض وبعد نزع المراوح. أبقِ التسليح (arming) على مفتاح مادي في جهاز التحكم. وضع المحدد ذي المواضع الستة تجريبي.
+
+## المساعدة
+
+- الأدلة الكاملة (المرجع): [English — دليل الاستخدام](../EN/MANUAL.md) · [English — دليل المحرّر](../EN/EDITOR.md) · [Français — Manuel d’utilisation](../FR/MANUAL.md) · [Français — Manuel de l’éditeur](../FR/EDITOR.md)
+- المشكلات والأفكار والتقارير عن أجهزة تحكم أخرى: صفحة [Issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues/new/choose) (اكتب بالإنجليزية أو بالفرنسية).

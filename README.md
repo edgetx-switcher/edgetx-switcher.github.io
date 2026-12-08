@@ -44,7 +44,7 @@ Requires **EdgeTX 2.12 or newer** on a colour radio with function buttons (Radio
 | English | [MANUAL.md](widget/docs/EN/MANUAL.md) | [EDITOR.md](widget/docs/EN/EDITOR.md) |
 | Français | [MANUAL.md](widget/docs/FR/MANUAL.md) | [EDITOR.md](widget/docs/FR/EDITOR.md) |
 
-Other languages: the radio messages already exist in 14 languages; the manuals are not translated yet ([documentation index](widget/docs/README.md)).
+Other languages: the radio messages exist in 14 languages, and a quick guide (what it is, privacy, installation on the radio and of the editor on each device, safety) exists in all 14. The complete manuals are in English and French; translations of them are welcome ([documentation index](widget/docs/README.md)).
 
 ## Reporting a problem, asking a question
 
@@ -63,4 +63,3 @@ Developers: [DEVELOPMENT.md](DEVELOPMENT.md) (repository layout, tests, building
 Free software under the [GNU General Public License v3.0 or later](LICENSE). Third-party parts: [THIRD_PARTY.md](THIRD_PARTY.md).
 
 EdgeTX Switcher is an independent project, **not affiliated with nor endorsed by the EdgeTX project**. EdgeTX, RadioMaster, Jumper, FlySky, HelloRadioSky and other names belong to their owners and are used only to say what the software works with.
-

@@ -1,10 +1,32 @@
 # EdgeTX Switcher — Italiano
 
-Il manuale non è ancora tradotto in italiano. Leggetelo in inglese o in francese:
+> Questa guida rapida è stata tradotta con l’aiuto dell’IA e non è stata rivista da un madrelingua. I manuali completi sono in inglese e in francese e fanno fede.
 
-- English: [User manual](../EN/MANUAL.md) · [Editor manual](../EN/EDITOR.md)
-- Français : [Manuel d'utilisation](../FR/MANUAL.md) · [Manuel de l'éditeur](../FR/EDITOR.md)
+Diverse pagine di funzioni per i sei pulsanti illuminati da SW1 a SW6 della vostra radio a colori EdgeTX, e un editor visuale (EdgeTX Switcher Config) per configurarle da computer, smartphone o tablet. Libero e open source (GPL-3.0). Provato davvero su una RadioMaster TX15 MAX (EdgeTX 2.12.5).
 
-I messaggi della radio esistono già in italiano (`LANGUAGE = IT`). Domande e segnalazioni di problemi si scrivono in inglese o in francese.
+🔒 **I vostri file e le vostre impostazioni non lasciano mai il vostro dispositivo.** Non viene inviato nulla su Internet. L’indirizzo dell’editor serve una sola volta per scaricarlo; poi funziona senza connessione: https://edgetx-switcher.github.io/
 
-*Translation not available yet. This folder will hold `MANUAL.md`, `EDITOR.md` and `img/` in this language.*
+## 1. Installare sulla radio
+
+1. Scaricate `EdgeTX-Switcher_v<versione>.zip` dalla [pagina di download](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
+2. Decomprimetelo e copiate il contenuto nella radice della scheda SD della radio (le cartelle `SCRIPTS` e `WIDGETS` si uniscono da sole).
+3. Seguite i passi da ② a ⑥ del capitolo «Install on the radio» (inglese) o «Installer sur la radio» (francese) del manuale completo, oppure lasciate fare all’editor con la radio collegata via USB. I messaggi della radio esistono in questa lingua (`LANGUAGE = IT`).
+
+## 2. Installare l’editor (una sola volta)
+
+Aprite **https://edgetx-switcher.github.io/** e seguite i passi del vostro dispositivo:
+
+- **Computer (Chrome o Edge)**: icona di installazione a destra della barra degli indirizzi, oppure menu del browser → «Installa pagina come app».
+- **Android (Chrome)**: menu ⋮ → «Installa app».
+- **iPhone e iPad (Safari)**: Condividi → «Aggiungi alla schermata Home». Limite di Apple: Safari non può scrivere sulla scheda SD. L’editor scarica allora i file; copiateli sulla scheda con l’app File o con un computer.
+- **Mac (Safari 17 o successivo)**: menu File → «Aggiungi al Dock».
+- Firefox non installa le pagine web: usate la versione offline (`EdgeTX-Switcher-Config-App_v<versione>.zip`) dalla [pagina di download](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
+
+## Prima di volare
+
+⚠️ Provate sempre a terra, senza eliche. Mantenete l’armo su un interruttore fisico della radio. La modalità con selettore a 6 posizioni è sperimentale.
+
+## Aiuto
+
+- Manuali completi (riferimento): [English — Manuale d’uso](../EN/MANUAL.md) · [English — Manuale dell’editor](../EN/EDITOR.md) · [Français — Manuel d’utilisation](../FR/MANUAL.md) · [Français — Manuel de l’éditeur](../FR/EDITOR.md)
+- Problemi, idee e rapporti su altre radio: pagina [Issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues/new/choose) (scrivete in inglese o in francese).

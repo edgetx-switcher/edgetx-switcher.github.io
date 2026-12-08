@@ -3274,6 +3274,22 @@ function showViewPanes(){
   if (text) renderTextView();
 }
 function showApp(){ setTimeout(() => startTour(false), 400); $('#welcome').hidden = true; $('#app').hidden = false; for (const id of ['#bSave', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = false; $('#fname').parentElement.hidden = false; showViewPanes(); }
+
+/* Installation help on the welcome screen: shown on the official https page when the app is not installed yet.
+   The browser's own install button only exists in Chrome/Edge, so every device gets its steps here. */
+function installHelp(){
+  const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+  if (standalone || !(location.protocol === 'https:' || location.hash === '#install')) return null;
+  const ua = navigator.userAgent || '', touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+  const me = /iPhone|iPad|iPod/.test(ua) || touchMac ? 'ios' : /Android/.test(ua) ? 'and' : /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg\//.test(ua) ? 'mac' : 'pc';
+  const row = (k, lines) => h('div', {class:'inst' + (k === me ? ' me' : ''), 'data-k':k}, h('b', {text:t('inst' + k[0].toUpperCase() + k.slice(1)) + (k === me ? ' · ' + t('instHere') : '')}), h('ol', {}, lines.map(x => h('li', {text:t(x)}))));
+  const rows = [['ios', ['instIos1', 'instIos2']], ['and', ['instAnd1', 'instAnd2']], ['pc', ['instPc1', 'instPc2']], ['mac', ['instMac1']]];
+  rows.sort((a, b) => (b[0] === me) - (a[0] === me));
+  const btn = installEvt ? h('button', {class:'btn pri', id:'wInstall', text:t('instBtn'), on:{click:() => $('#bInstall').click()}}) : null;
+  return h('details', {class:'card instcard', id:'instCard', open:true}, h('summary', {text:t('instTitle')}), h('div', {class:'body'},
+    h('p', {text:t('instIntro')}), btn, rows.map(r => row(r[0], r[1])),
+    h('p', {class:'help'}, t('instFx') + ' ', h('a', {href:PROJECT_REPO + '/releases/latest', target:'_blank', rel:'noopener noreferrer', text:t('instDl')}))));
+}
 async function showWelcome(){
   $('#app').hidden = true; $('#welcome').hidden = false;
   for (const id of ['#bSave', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = true; $('#fname').parentElement.hidden = true;
@@ -3301,6 +3317,7 @@ async function showWelcome(){
     h('button', {class:'choice', svg:SVG.plus, on:{click:newFile}}, h('b', {text:t('wNew')}), h('span', {text:t('wNewSub')}))));
   kids.push(h('div', {class:'drop', text:t('drop')}));
   kids.push(h('div', {class:'steps'}, [t('step1'), t('step2'), t('step3'), t('step4')].map(s => h('div', {text:s}))));
+  const inst = installHelp(); if (inst) kids.push(inst);
   try {
     const all = await Store.all(); const by = {};
     for (const v of all){ if (!by[v.file] || by[v.file].ts < v.ts) by[v.file] = v; }

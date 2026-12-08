@@ -44,7 +44,7 @@ Nécessite **EdgeTX 2.12 ou plus récent** sur une radio couleur à boutons de f
 | English | [MANUAL.md](widget/docs/EN/MANUAL.md) | [EDITOR.md](widget/docs/EN/EDITOR.md) |
 | Français | [MANUAL.md](widget/docs/FR/MANUAL.md) | [EDITOR.md](widget/docs/FR/EDITOR.md) |
 
-Autres langues : les messages de la radio existent déjà en 14 langues ; les manuels ne sont pas encore traduits ([index de la documentation](widget/docs/README.md)).
+Autres langues : les messages de la radio existent en 14 langues, et un guide rapide (de quoi il s’agit, confidentialité, installation sur la radio et de l’éditeur sur chaque appareil, sécurité) existe dans les 14. Les manuels complets sont en français et en anglais ; leurs traductions sont les bienvenues ([index de la documentation](widget/docs/README.md)).
 
 ## Signaler un problème, poser une question
 

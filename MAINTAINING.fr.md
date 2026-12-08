@@ -42,7 +42,7 @@ GitHub Desktop est le logiciel gratuit de GitHub qui envoie des fichiers sans ta
 
 ### 1.4 Copier les fichiers du projet
 
-1. Décompressez `edgetx-switcher.github.io_depot_v0.7.1_v0.7.4.zip` (clic droit > **Extraire tout**).
+1. Décompressez `edgetx-switcher.github.io_depot_v0.7.1_v0.7.5.zip` (clic droit > **Extraire tout**).
 2. Ouvrez le dossier extrait `edgetx-switcher.github.io` : vous voyez `.github`, `config`, `tools`, `widget`, `README.md`, `LICENSE`…
 3. Sélectionnez **tout son contenu** (Ctrl+A) et copiez-le (Ctrl+C).
 4. Collez-le (Ctrl+V) dans le dossier ouvert à l'étape 1.3.
@@ -83,9 +83,9 @@ Après l'envoi (1.5), l'onglet **Actions** montre la tâche **Tests** : un rond 
 
 1. Onglet **Actions**, à gauche **Prepare a release**, puis à droite **Run workflow** > **Run workflow** (bouton vert).
    ➜ Après 20 à 30 minutes, ✅ vert : tous les tests ont réussi et les deux fichiers zip sont fabriqués.
-2. Onglet **Code**, à droite **Releases** : une version marquée **Draft** (brouillon) est là. Cliquez sur le crayon ✏️.
-3. Relisez le texte (il vient de `RELEASE_NOTES.md`) et vérifiez que les deux zips sont en bas. Cochez **Set as the latest release**.
-4. Cliquez sur **Publish release**.
+2. Onglet **Code**, puis le lien **Releases** dans la colonne de droite (ou directement `https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases`). Un brouillon n'apparaît pas dans la colonne : ouvrez la page **Releases**. La version marquée **Draft** est là. Cliquez sur le crayon ✏️.
+3. Relisez le texte (il vient de `RELEASE_NOTES.md`) et vérifiez que les fichiers sont en bas (les deux zips et `index_v….html`). **Set as the latest release** doit être coché.
+4. Descendez tout en bas et cliquez sur **Publish release**. Si le bouton affiche **Update release**, la version est déjà publiée : ne cliquez pas.
    ➜ La tâche **Publish the editor page** démarre dans **Actions** (2 à 3 minutes).
 5. Ouvrez **https://edgetx-switcher.github.io/** : l'éditeur s'affiche, avec la promesse de confidentialité sur l'accueil.
 
@@ -116,10 +116,14 @@ Rien n'entre dans le projet sans que vous cliquiez sur **Merge**. Vérifiez dans
 
 En cas de doute, ne fusionnez pas : une proposition peut attendre.
 
+### Si la page affiche le README au lieu de l'éditeur
+
+Cela est arrivé à la toute première publication : GitHub n'a pas remplacé la page automatique du README, parce que la mise en ligne portait le même numéro de version du dépôt (le même « commit »). Il suffit qu'un nouvel envoi ait eu lieu (donc un nouveau numéro), puis de relancer à la main : **Actions > Publish the editor page > Run workflow**, branche `main`. Pour que `main` soit accepté, l'environnement **github-pages** (Settings > Environments) doit contenir une règle de branche `main` en plus de la règle `switcher-v*`. Pour savoir si l'éditeur est en ligne, ouvrez `https://edgetx-switcher.github.io/manifest.webmanifest` : du texte = en ligne, « 404 » = pas encore. Une fenêtre de navigation privée évite l'ancienne copie en cache. Pour les versions suivantes, chaque version a son propre numéro : le cas ne se reproduit pas.
+
 ## 6. Publier une nouvelle version
 
 1. Je vous livre le dépôt mis à jour (un zip) avec la liste des fichiers supprimés, s'il y en a.
-2. Dans le dossier du dépôt sur votre ordinateur, supprimez les fichiers de la liste, puis copiez-collez le contenu du zip par-dessus (**Remplacer les fichiers**).
+2. **D'abord**, dans GitHub Desktop, cliquez sur **Fetch origin** : si le bouton devient **Pull origin** (parce que vous avez modifié un fichier sur le site de GitHub), cliquez dessus. Ensuite, dans le dossier du dépôt sur votre ordinateur, supprimez les fichiers de la liste, puis copiez-collez le contenu du zip par-dessus (**Remplacer les fichiers**).
 3. GitHub Desktop montre les changements : **Summary** = le résumé que je vous donne, **Commit to main**, **Push origin**.
 4. Attendez ✅ vert dans **Actions > Tests**, puis refaites la [partie 3](#3-la-première-publication) (étapes 1 à 5).
 

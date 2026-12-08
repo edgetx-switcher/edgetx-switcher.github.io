@@ -514,3 +514,5 @@ body.cpdrag,body.cpdrag *{user-select:none;-webkit-user-select:none;cursor:copy!
 }
 #bFull .lbl{display:none}
 .linkbtn{border:0;background:none;color:var(--pri);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+
+.instcard .body{display:grid;gap:.6rem}.inst{border:1px solid var(--line);border-radius:12px;padding:.6rem .8rem;background:var(--panel)}.inst.me{border-color:var(--pri);box-shadow:0 0 0 2px color-mix(in srgb,var(--pri) 25%,transparent)}.inst ol{margin:.3rem 0 0 1.2rem;padding:0}.inst li{margin:.15rem 0}

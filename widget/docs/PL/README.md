@@ -1,10 +1,32 @@
 # EdgeTX Switcher — Polski
 
-Instrukcja nie jest jeszcze przetłumaczona na język polski. Proszę przeczytać ją po angielsku lub po francusku:
+> Ta krótka instrukcja została przetłumaczona z pomocą AI i nie była sprawdzona przez native speakera. Pełne instrukcje są po angielsku i francusku i to one są wiążące.
 
-- English: [User manual](../EN/MANUAL.md) · [Editor manual](../EN/EDITOR.md)
-- Français : [Manuel d'utilisation](../FR/MANUAL.md) · [Manuel de l'éditeur](../FR/EDITOR.md)
+Kilka stron funkcji dla sześciu podświetlanych przycisków SW1–SW6 kolorowej aparatury EdgeTX oraz graficzny edytor (EdgeTX Switcher Config) do ich ustawiania z komputera, telefonu lub tabletu. Wolne oprogramowanie o otwartym kodzie (GPL-3.0). Sprawdzone w praktyce na RadioMaster TX15 MAX (EdgeTX 2.12.5).
 
-Komunikaty aparatury są już dostępne po polsku (`LANGUAGE = PL`). Pytania i zgłoszenia problemów prosimy pisać po angielsku lub po francusku.
+🔒 **Twoje pliki i ustawienia nigdy nie opuszczają Twojego urządzenia.** Nic nie jest wysyłane przez Internet. Adres edytora służy tylko raz, do jego pobrania; potem działa bez połączenia: https://edgetx-switcher.github.io/
 
-*Translation not available yet. This folder will hold `MANUAL.md`, `EDITOR.md` and `img/` in this language.*
+## 1. Instalacja w aparaturze
+
+1. Pobierz `EdgeTX-Switcher_v<wersja>.zip` na [stronie pobierania](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
+2. Rozpakuj go i skopiuj zawartość do głównego katalogu karty SD aparatury (foldery `SCRIPTS` i `WIDGETS` połączą się same).
+3. Wykonaj kroki od ② do ⑥ z rozdziału „Install on the radio” (angielski) lub „Installer sur la radio” (francuski) pełnej instrukcji albo pozwól edytorowi zrobić to przy aparaturze podłączonej przez USB. Komunikaty aparatury istnieją w tym języku (`LANGUAGE = PL`).
+
+## 2. Instalacja edytora (jednorazowo)
+
+Otwórz **https://edgetx-switcher.github.io/** i wykonaj kroki dla swojego urządzenia:
+
+- **Komputer (Chrome lub Edge)**: ikona instalacji po prawej stronie paska adresu albo menu przeglądarki → „Zainstaluj stronę jako aplikację”.
+- **Android (Chrome)**: menu ⋮ → „Zainstaluj aplikację”.
+- **iPhone i iPad (Safari)**: Udostępnij → „Dodaj do ekranu początkowego”. Ograniczenie Apple: Safari nie może zapisywać na karcie SD. Edytor pobiera wtedy pliki; skopiuj je na kartę aplikacją Pliki lub z komputera.
+- **Mac (Safari 17 lub nowszy)**: menu Plik → „Dodaj do Docka”.
+- Firefox nie instaluje stron internetowych: użyj wersji offline (`EdgeTX-Switcher-Config-App_v<wersja>.zip`) ze [stronie pobierania](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
+
+## Przed lotem
+
+⚠️ Zawsze testuj na ziemi, bez śmigieł. Uzbrajanie zostaw na fizycznym przełączniku aparatury. Tryb przełącznika 6-pozycyjnego jest eksperymentalny.
+
+## Pomoc
+
+- Pełne instrukcje (wiążące): [English — Instrukcja użytkownika](../EN/MANUAL.md) · [English — Instrukcja edytora](../EN/EDITOR.md) · [Français — Manuel d’utilisation](../FR/MANUAL.md) · [Français — Manuel de l’éditeur](../FR/EDITOR.md)
+- Problemy, pomysły i raporty o innych aparaturach: strona [Issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues/new/choose) (pisz po angielsku lub francusku).

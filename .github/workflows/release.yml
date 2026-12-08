@@ -43,10 +43,11 @@ jobs:
           sh widget/make_package.sh "${{ steps.v.outputs.w }}" out
           sh config/tools/make_app.sh
           cp config/dist/EdgeTX-Switcher-Config-App.zip "out/EdgeTX-Switcher-Config-App_v${{ steps.v.outputs.e }}.zip"
+          cp config/dist/index.html "out/index_v${{ steps.v.outputs.e }}.html"
           ls -l out
       - name: Draft release
         run: |
           gh release create "${{ steps.v.outputs.tag }}" --draft --target "${{ github.sha }}" \
             --title "EdgeTX Switcher ${{ steps.v.outputs.w }} · EdgeTX Switcher Config ${{ steps.v.outputs.e }}" \
-            --notes-file RELEASE_NOTES.md out/*.zip
+            --notes-file RELEASE_NOTES.md out/*
           echo "Draft created: open the Releases page, read it, then press Publish release." >> "$GITHUB_STEP_SUMMARY"

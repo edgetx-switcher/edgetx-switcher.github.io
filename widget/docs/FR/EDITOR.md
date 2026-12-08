@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.7.4
+Version 0.7.5
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre le fichier de paramétrage d'un modèle, vous le modifiez d'un clic, et il l'enregistre sur la carte SD ou dans votre copie de la carte. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -48,6 +48,8 @@ L'éditeur est facultatif : le fichier de paramétrage reste un simple texte, mo
 
 > 🔒 **Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.**
 > L'éditeur s'installe une fois, puis il fonctionne sans connexion, même en mode avion.
+
+L'écran d'accueil de l'éditeur montre aussi ces étapes, celles de votre appareil en premier, tant que l'éditeur n'est pas installé.
 
 Deux façons de l'installer, au choix :
 
@@ -538,4 +540,5 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.7.5 | Aide à l'installation sur l'écran d'accueil (les étapes de chaque appareil), affichée tant que l'éditeur n'est pas installé. |
 | 0.7.4 | Première version publiée : EdgeTX Switcher Config, l'éditeur d'EdgeTX Switcher. |

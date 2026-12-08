@@ -1,10 +1,32 @@
 # EdgeTX Switcher — Bahasa Indonesia
 
-Panduan ini belum diterjemahkan ke bahasa Indonesia. Silakan baca dalam bahasa Inggris atau Prancis:
+> Panduan singkat ini diterjemahkan dengan bantuan AI dan belum diperiksa oleh penutur asli. Panduan lengkap tersedia dalam bahasa Inggris dan Prancis, dan itulah rujukannya.
 
-- English: [User manual](../EN/MANUAL.md) · [Editor manual](../EN/EDITOR.md)
-- Français : [Manuel d'utilisation](../FR/MANUAL.md) · [Manuel de l'éditeur](../FR/EDITOR.md)
+Beberapa halaman fungsi untuk enam tombol berlampu SW1 sampai SW6 pada transmitter warna EdgeTX Anda, dan editor visual (EdgeTX Switcher Config) untuk mengaturnya dari komputer, ponsel, atau tablet. Bebas dan sumber terbuka (GPL-3.0). Sudah diuji sungguhan pada RadioMaster TX15 MAX (EdgeTX 2.12.5).
 
-Pesan radio sudah tersedia dalam bahasa Indonesia (`LANGUAGE = ID`). Pertanyaan dan laporan masalah ditulis dalam bahasa Inggris atau Prancis.
+🔒 **File dan pengaturan Anda tidak pernah meninggalkan perangkat Anda.** Tidak ada yang dikirim lewat Internet. Alamat editor hanya dipakai sekali untuk mengambilnya; setelah itu editor berjalan tanpa koneksi: https://edgetx-switcher.github.io/
 
-*Translation not available yet. This folder will hold `MANUAL.md`, `EDITOR.md` and `img/` in this language.*
+## 1. Memasang di transmitter
+
+1. Unduh `EdgeTX-Switcher_v<versi>.zip` dari [halaman unduhan](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
+2. Ekstrak dan salin isinya ke direktori utama kartu SD transmitter (folder `SCRIPTS` dan `WIDGETS` akan bergabung sendiri).
+3. Ikuti langkah ② sampai ⑥ pada bab «Install on the radio» (Inggris) atau «Installer sur la radio» (Prancis) di panduan lengkap, atau biarkan editor melakukannya saat transmitter terhubung lewat USB. Pesan transmitter tersedia dalam bahasa ini (`LANGUAGE = ID`).
+
+## 2. Memasang editor (sekali saja)
+
+Buka **https://edgetx-switcher.github.io/** dan ikuti langkah untuk perangkat Anda:
+
+- **Komputer (Chrome atau Edge)**: ikon pasang di sisi kanan bilah alamat, atau menu peramban → «Instal halaman sebagai aplikasi».
+- **Android (Chrome)**: menu ⋮ → «Instal aplikasi».
+- **iPhone dan iPad (Safari)**: Bagikan → «Tambah ke Layar Utama». Batasan Apple: Safari tidak dapat menulis ke kartu SD. Editor lalu mengunduh file; salin ke kartu dengan aplikasi File atau komputer.
+- **Mac (Safari 17 atau lebih baru)**: menu File → «Tambahkan ke Dock».
+- Firefox tidak memasang halaman web: pakai versi offline (`EdgeTX-Switcher-Config-App_v<versi>.zip`) dari [halaman unduhan](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
+
+## Sebelum terbang
+
+⚠️ Selalu uji di darat, tanpa baling-baling. Biarkan arming pada saklar fisik transmitter. Mode selektor 6 posisi bersifat eksperimental.
+
+## Bantuan
+
+- Panduan lengkap (rujukan): [English — Panduan pengguna](../EN/MANUAL.md) · [English — Panduan editor](../EN/EDITOR.md) · [Français — Manuel d’utilisation](../FR/MANUAL.md) · [Français — Manuel de l’éditeur](../FR/EDITOR.md)
+- Masalah, ide, dan laporan untuk transmitter lain: halaman [Issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues/new/choose) (tulis dalam bahasa Inggris atau Prancis).
