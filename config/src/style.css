@@ -117,10 +117,12 @@ button{cursor:pointer}
 .bub .hd::before{content:"";width:5px;height:1.7rem;border-radius:3px;background:currentColor;box-shadow:0 0 0 2px var(--panel)}
 .bub .hd.l{left:-.25rem}.bub .hd.r{right:-.25rem}
 .strip .grid:hover .bub.grp .hd{opacity:.6;pointer-events:auto}
-.bub.on .hd,.bub .hd:hover,.bub .hd:focus-visible{opacity:1;pointer-events:auto}
+.bub.on .hd,.bub .hd:hover,.bub .hd:focus-visible,.strip .grid .bub.on .hd,.strip .grid:hover .bub.on .hd{opacity:1;pointer-events:auto}
 .bub .hd:hover::before,.bub .hd:focus-visible::before{width:7px;height:2.1rem}
 .bub .hd:focus-visible::before{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--sel)}
 .strip.narrow .bub .hd{top:auto;bottom:-1.55rem;height:1.6rem;width:2.4rem}
+/* under the row, the handle is tied to the edge of its bubble by a fine dotted line */
+.strip.narrow .bub .hd::after{content:"";position:absolute;left:50%;bottom:1rem;height:1.9rem;border-left:2px dashed currentColor;transform:translateX(-1px);pointer-events:none}
 .strip.narrow .bub .hd::before{width:1.4rem;height:5px}
 .strip.narrow .bub .hd.l{left:-.6rem}.strip.narrow .bub .hd.r{right:-.6rem}
 .strip.narrow .kn{margin-top:1.1rem}
@@ -281,7 +283,7 @@ body.dragging .drop,body.dragging .stage{outline:3px dashed var(--pri);outline-o
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:1250px){.app{grid-template-columns:var(--navw,13.5rem) minmax(0,1fr) 21rem}}
 @media (max-width:1000px){
- .app{display:block;height:calc(100dvh - var(--toph));overflow:auto}
+ .app{display:block;height:calc(100dvh - var(--toph));overflow:auto;overflow-anchor:none}
  .nav{display:contents}
  .menus{position:sticky;top:0;z-index:6;box-shadow:0 2px 6px rgba(0,0,0,.06)}
  .navlist{display:flex;gap:.5rem;overflow-x:auto;scroll-snap-type:x proximity;padding:.5rem;border-bottom:1px solid var(--line);background:var(--panel)}
@@ -321,6 +323,7 @@ body.dragging .drop,body.dragging .stage{outline:3px dashed var(--pri);outline-o
  .stcell .simcell b{text-align:left}
  .bub .hd{top:auto;bottom:-1.3rem;margin-top:0;width:2.6rem;height:1.9rem;border-radius:.6rem}
  .bub .hd.l{left:-.2rem}.bub .hd.r{right:-.2rem}
+ .bub .hd::after{content:"";position:absolute;left:50%;bottom:1.25rem;height:1.6rem;border-left:2px dashed currentColor;transform:translateX(-1px);pointer-events:none}
  .striphelp{margin-top:.6rem}
 }
 #bTool .lbl,#bLog .lbl{display:none}

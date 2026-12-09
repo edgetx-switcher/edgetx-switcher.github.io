@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.7.5
+Version 0.7.6
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre le fichier de paramétrage d'un modèle, vous le modifiez d'un clic, et il l'enregistre sur la carte SD ou dans votre copie de la carte. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -91,7 +91,7 @@ Sur téléphone, les fichiers enregistrés arrivent dans le dossier **Téléchar
 
 **Plus de place pour l'écran de la radio :**
 - le bouton **⛶ Plein écran**, dans la barre du haut, cache la barre d'adresse du navigateur et celle du téléphone ; le même bouton (ou le geste Retour) en sort ;
-- la barre du haut et les onglets **Réglages · Footer · État** s'effacent quand vous faites défiler la page vers le bas, et reviennent dès que vous remontez ;
+- la barre du haut et les onglets **Réglages · Footer · État** ne s'affichent que lorsque la page est tout en haut : ils s'effacent dès que vous la faites défiler de quelques points vers le bas, et reviennent quand vous remontez jusqu'en haut ;
 - la barre ne garde que les boutons d'action : le nom du fichier se lit dans l'aperçu de l'écran, la langue et le journal sont dans les réglages de l'outil ⚙️ ; un point orange sur **Exporter** signale des modifications non enregistrées.
 
 ![L'éditeur sur un téléphone](img/editor_phone.jpg)
@@ -218,10 +218,13 @@ En mode **EDITION** (en rouge), cliquez sur ce que vous voulez modifier : ses r�
 
 Cliquez sur une page dans la colonne de gauche. À droite, vous réglez son nom, son titre, le nombre de boutons par ligne, ses témoins de groupe et son son. Les boutons **Avant**, **Après**, **Dupliquer** et **Supprimer** déplacent, copient ou retirent la page.
 
-**À la souris**, faites glisser une miniature sur une autre :
+**À la souris ou au doigt**, faites glisser une miniature (au doigt : appui long, puis glisser) :
 
-- les deux pages s'encadrent de rouge, reliées par une flèche ⇄ ; au relâcher, l'éditeur propose de les **intervertir** ou de **seulement déplacer** la page ;
-- avec **Ctrl** (Option sur Mac), un **+** apparaît : au relâcher, l'éditeur propose de **dupliquer** la page après la page visée.
+- sur une autre page : les deux pages s'encadrent de rouge, reliées par une flèche ⇄ ; au relâcher, l'éditeur propose de les **intervertir**, de **seulement déplacer** la page ou de la **dupliquer** après la page visée ;
+- sur **Ajouter une page** : un **+** apparaît avec « Dupliquer à la fin » ; au relâcher, la page est copiée à la fin, sans question ;
+- avec **Ctrl** (Option sur Mac), un **+** apparaît : au relâcher, l'éditeur propose directement de **dupliquer** la page après la page visée.
+
+Quand le doigt ou la souris approche d'un bout de la liste des pages, elle défile toute seule, plus vite près du bord ; elle s'arrête dès que vous vous en éloignez. La liste reste à la même place quand vous modifiez quelque chose ou qu'une autre page s'ouvre.
 
 Une copie de page ne reprend pas les sorties des boutons (inters logiques, variables globales), qui agiraient deux fois : réglez-les sur la copie.
 
@@ -244,7 +247,7 @@ Pour commander la même fonction depuis deux endroits (deux pages, ou une page e
 
 Au-dessus de l'écran, les touches d'un même groupe sont réunies dans une **bulle**. Deux façons de former un groupe :
 
-- **les poignées** : au survol de la rangée, ou quand la bulle est choisie, une fine poignée apparaît de chaque côté. Étirez-la pour ajouter ou retirer un bouton voisin ;
+- **les poignées** : au survol de la rangée, ou quand la bulle est choisie (touchez une de ses touches), une fine poignée apparaît à chaque bout, y compris au bord de la rangée. Étirez-la vers l'extérieur pour ajouter un bouton voisin, vers l'intérieur pour en retirer un (par exemple, la poignée de droite d'un groupe SW4–SW6 tirée sur SW5 rend SW6 seul). Sur un téléphone, les poignées sont sous la rangée, reliées au bord de la bulle par un fin pointillé ;
 - **l'appui long** sur une touche : un anneau se remplit autour d'elle. Une fois fermé, touchez les touches voisines pour les ajouter au groupe ou les en retirer. Une **coche verte** marque la touche de départ : touchez-la, ou appuyez sur Entrée, pour valider. Échap annule tout le regroupement en cours.
 
 Le type du groupe, RADIO ou EXCLUSIVE, se choisit dans ses réglages.
@@ -265,7 +268,7 @@ Un bouton se copie vers une autre touche, sur la même page, sur une autre page 
 
 1. **Appui long** sur la touche, ou sur le bouton ou la case dans l'écran : un anneau rouge se remplit.
 2. **Glissez** sans lever le doigt : la source est encadrée en rouge et une flèche rouge suit le geste. La cible est encadrée en pointillés rouges, avec son nom.
-3. Pour une autre page, restez un instant sur sa vignette : elle s'ouvre. Pour le menu Footer, restez un instant sur son bouton en haut de la colonne.
+3. Pour une autre page, restez un instant sur sa vignette : elle s'ouvre (près d'un bout, la liste des pages défile toute seule). Pour le menu Footer, restez un instant sur son bouton en haut de la colonne.
 4. **Relâchez** sur la cible : la copie s'affiche avec ses valeurs (texte, annonce, couleurs), modifiables. La cible peut être vide ou déjà remplie : ce sont les nouvelles valeurs qui s'appliquent.
 5. **Entrée** ou **Copier** valide ; **Échap** ou **Annuler** abandonne.
 
@@ -540,5 +543,6 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.7.6 | Pages : dupliquer au relâcher ou sur « Ajouter une page », défilement automatique de la liste pendant un glisser, liste qui ne revient plus à la page 1. Poignées aux deux bouts des groupes (bord de la rangée compris), reliées à la bulle par un pointillé sur téléphone. Téléphone : barres du haut affichées seulement tout en haut de la page. |
 | 0.7.5 | Aide à l'installation sur l'écran d'accueil (les étapes de chaque appareil), affichée tant que l'éditeur n'est pas installé. |
 | 0.7.4 | Première version publiée : EdgeTX Switcher Config, l'éditeur d'EdgeTX Switcher. |

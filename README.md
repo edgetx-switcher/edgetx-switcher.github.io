@@ -58,6 +58,10 @@ Ideas, radio tests and translations are welcome. Please read [CONTRIBUTING.md](C
 
 Developers: [DEVELOPMENT.md](DEVELOPMENT.md) (repository layout, tests, building).
 
+## No warranty, use at your own risk
+
+EdgeTX Switcher and EdgeTX Switcher Config are free software provided **as is, without any warranty** (see section 15 of the [license](LICENSE)). You use them at your own risk. The flight controls are never handled by EdgeTX Switcher and stay independent of it, but the buttons can drive arming, flight modes, VTX power and more: **after every change, test on the ground, propellers removed, before flying.**
+
 ## License
 
 Free software under the [GNU General Public License v3.0 or later](LICENSE). Third-party parts: [THIRD_PARTY.md](THIRD_PARTY.md).

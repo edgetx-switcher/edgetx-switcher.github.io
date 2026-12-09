@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.7.5
+Version 0.7.6
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the settings file of a model, you change it with a click, and it saves it on the SD card or in your copy of the card. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -91,7 +91,7 @@ On a phone, saved files go to the **Downloads** folder. Then copy them to the `/
 
 **More room for the radio screen:**
 - the **⛶ Full screen** button, in the top bar, hides the address bar of the browser and the phone's bar; the same button (or the Back gesture) leaves it;
-- the top bar and the **Settings · Footer · Status** tabs slide away when you scroll the page down, and come back as soon as you scroll up;
+- the top bar and the **Settings · Footer · Status** tabs show only when the page is right at the top: they slide away as soon as you scroll a few pixels down, and come back when you scroll up to the top;
 - the bar keeps only the action buttons: the file name shows in the screen preview, the language and the journal are in the tool settings ⚙️; an orange dot on **Export** shows unsaved changes.
 
 ![The editor on a phone](img/editor_phone.jpg)
@@ -218,10 +218,13 @@ In **EDIT** mode (in red), click what you want to change: its settings open on t
 
 Click a page in the left column. On the right, you set its name, its title, the number of buttons per row, its group indicators and its sound. The buttons **Earlier**, **Later**, **Duplicate** and **Delete** move, copy or remove the page.
 
-**With the mouse**, drag a thumbnail onto another:
+**With the mouse or a finger**, drag a thumbnail (with a finger: long press, then drag):
 
-- both pages are framed in red, linked by a ⇄ arrow; on release, the editor offers to **swap** them or to **only move** the page;
-- with **Ctrl** (Option on a Mac), a **+** appears: on release, the editor offers to **duplicate** the page after the target page.
+- onto another page: both pages are framed in red, linked by a ⇄ arrow; on release, the editor offers to **swap** them, to **only move** the page, or to **duplicate** it after the target page;
+- onto **Add a page**: a **+** appears with “Duplicate at the end”; on release, the page is copied at the end, without a question;
+- with **Ctrl** (Option on a Mac), a **+** appears: on release, the editor offers at once to **duplicate** the page after the target page.
+
+When the finger or the mouse nears an end of the list of pages, the list scrolls by itself, faster near the edge; it stops as soon as you move away. The list stays where it is when you change something or another page opens.
 
 A copy of a page does not take the outputs of the buttons (logical switches, global variables), which would act twice: set them on the copy.
 
@@ -244,7 +247,7 @@ To drive the same function from two places (two pages, or a page and the Footer 
 
 Above the screen, the keys of a same group are gathered in a **bubble**. Two ways to make a group:
 
-- **the handles**: when the pointer is over the row, or when the bubble is chosen, a thin handle appears on each side. Stretch it to add or remove a neighbouring button;
+- **the handles**: when the pointer is over the row, or when the bubble is chosen (touch one of its keys), a thin handle appears at each end, the edge of the row included. Stretch it outwards to add a neighbouring button, inwards to remove one (for example, the right handle of a group SW4–SW6 pulled onto SW5 leaves SW6 alone). On a phone, the handles sit under the row, tied to the edge of the bubble by a fine dotted line;
 - **a long press** on a key: a ring fills around it. Once closed, touch the neighbouring keys to add them to the group or take them out. A **green check** marks the starting key: touch it, or press Enter, to confirm. Esc cancels the whole grouping in progress.
 
 The type of the group, RADIO or EXCLUSIVE, is chosen in its settings.
@@ -265,7 +268,7 @@ A button can be copied to another key, on the same page, on another page or in t
 
 1. **Long press** the key, or the button or the cell on the screen: a red ring fills.
 2. **Drag** without lifting your finger: the source is framed in red and a red arrow follows the gesture. The target is framed with red dashes, with its name.
-3. For another page, stay a moment on its thumbnail: it opens. For the Footer menu, stay a moment on its button at the top of the column.
+3. For another page, stay a moment on its thumbnail: it opens (near an end, the list of pages scrolls by itself). For the Footer menu, stay a moment on its button at the top of the column.
 4. **Release** on the target: the copy is shown with its values (text, announcement, colours), which you can change. The target may be empty or already filled: the new values apply.
 5. **Enter** or **Copy** confirms; **Esc** or **Cancel** gives up.
 
@@ -540,5 +543,6 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.7.6 | Pages: duplicate on release or onto “Add a page”, list of pages scrolling by itself while dragging, list no longer going back to page 1. Handles at both ends of groups (edge of the row included), tied to the bubble by a dotted line on a phone. Phone: top bars shown only at the very top of the page. |
 | 0.7.5 | Install help on the welcome screen (steps for each device), shown until the editor is installed. |
 | 0.7.4 | First published version: EdgeTX Switcher Config, the editor of EdgeTX Switcher. |

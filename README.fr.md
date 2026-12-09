@@ -58,6 +58,10 @@ Les idées, les essais sur d'autres radios et les traductions sont les bienvenus
 
 Développeurs : [DEVELOPMENT.md](DEVELOPMENT.md) (organisation du dépôt, tests, fabrication).
 
+## Sans garantie, à vos risques et périls
+
+EdgeTX Switcher et EdgeTX Switcher Config sont des logiciels libres fournis **tels quels, sans aucune garantie** (voir l'article 15 de la [licence](LICENSE)). Vous les utilisez à vos risques et périls. Les commandes de pilotage ne sont jamais gérées par EdgeTX Switcher et restent indépendantes de lui, mais les boutons peuvent commander l'armement, les modes de vol, la puissance du VTX et plus encore : **après chaque modification, essayez au sol, hélices retirées, avant de voler.**
+
 ## Licence
 
 Logiciel libre sous [licence publique générale GNU v3.0 ou ultérieure](LICENSE). Parties de tiers : [THIRD_PARTY.md](THIRD_PARTY.md).

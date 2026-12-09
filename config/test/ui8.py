@@ -206,7 +206,8 @@ async def main():
         await pg.screenshot(path=f'{SHOTS}/84_page_swap.png')
         await pg.evaluate('__drag(0, 2, false, "drop")'); await pg.wait_for_timeout(300)
         m = await modal()
-        check('Intervertir la page 1 « %s » et la page 3 « %s »' % (n0[0], n0[2]) in m, 'drop: swap asked [%s]' % m[:120])
+        check('Que faire de la page 1 « %s », déposée sur la page 3 « %s »' % (n0[0], n0[2]) in m, 'drop: choice asked [%s]' % m[:120])
+        check('Dupliquer après la page 3' in m and 'Seulement déplacer en position 3' in m and 'Intervertir' in m, 'drop: move, duplicate and swap offered')
         check(await pg.locator('#pdov .pdbadge').count() == 0, 'drop: signs removed')
         await pg.click('#modal >> text=Annuler'); await pg.wait_for_timeout(300)
         check(await names() == n0, 'cancel: pages unchanged')
@@ -226,6 +227,29 @@ async def main():
         await pg.click('#modal button.pri'); await pg.wait_for_timeout(400)
         n2 = await names()
         check(len(n2) == len(n0) + 1 and n2[4] == n0[1] + ' 2', 'duplicate placed after page 4: %r' % n2)
+        await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(300)
+        # without Ctrl: "Duplicate after page 3" offered on release
+        await pg.evaluate('__drag(0, 2)'); await pg.wait_for_timeout(300); await pg.click('#modal >> text=Dupliquer après la page 3'); await pg.wait_for_timeout(400)
+        n3 = await names()
+        check(len(n3) == len(n0) + 1 and n3[3] == n0[0] + ' 2' and n3[:3] == n0[:3], 'release: duplicate after page 3: %r' % n3)
+        await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(300)
+        # onto "Add a page": duplicated at the end at once, no question (the button is brought into view first, as a finger would see it)
+        await pg.evaluate("() => { const a = document.querySelector('#navlist .navitem.addpage:not(.reuse)'); a.scrollIntoView({block:'center'}); }"); await pg.wait_for_timeout(100)
+        await pg.evaluate('''(stage) => { const it = document.querySelectorAll('#navlist .navitem.page'), add = document.querySelector('#navlist .navitem.addpage:not(.reuse)'), dt = new DataTransfer();
+          const ev = (el, type) => { const r = el.getBoundingClientRect(); el.dispatchEvent(new DragEvent(type, {bubbles:true, cancelable:true, dataTransfer:dt, clientX:r.left + r.width / 2, clientY:r.top + r.height / 2})); };
+          if (stage !== 'drop'){ ev(it[0], 'dragstart'); ev(add, 'dragenter'); ev(add, 'dragover'); }
+          if (stage !== 'over'){ ev(add, 'drop'); ev(it[0], 'dragend'); } }''', 'over'); await pg.wait_for_timeout(150)
+        check(await pg.locator('#navlist .navitem.addpage.droptgt').count() == 1 and await pg.locator('#pdov .pdbadge').inner_text() == '+' and 'Dupliquer à la fin' in await pg.locator('#pdov').inner_text(), 'onto "Add a page": "+" sign and "Duplicate at the end"')
+        await pg.screenshot(path=f'{SHOTS}/85b_page_dup_end.png')
+        await pg.evaluate('''() => { const it = document.querySelectorAll('#navlist .navitem.page'), add = document.querySelector('#navlist .navitem.addpage:not(.reuse)'), dt = new DataTransfer();
+          add.dispatchEvent(new DragEvent('drop', {bubbles:true, cancelable:true, dataTransfer:dt})); it[0].dispatchEvent(new DragEvent('dragend', {bubbles:true, dataTransfer:dt})); }'''); await pg.wait_for_timeout(400)
+        check(await pg.locator('#modal').count() == 0 or not await pg.locator('#modal').is_visible(), 'onto "Add a page": no question')
+        n4 = await names()
+        check(len(n4) == len(n0) + 1 and n4[-1] == n0[0] + ' 2' and n4[:-1] == n0, 'onto "Add a page": copy at the end: %r' % n4)
+        await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(300)
+        check(await names() == n0, 'duplicate at the end undone')
+        await pg.evaluate('__drag(1, 3, true)'); await pg.wait_for_timeout(300); await pg.click('#modal button.pri'); await pg.wait_for_timeout(400)
+        check(await names() == n2, 'Ctrl duplicate again (state of the next steps)')
 
         # ---- 11. the EdgeTX model of the destination: completed, listed, verified ----
         bare = 'semver: 2.12.5\nheader: \n   name: "TinyWhoop"\n   labels: ""\nlogicalSw: \n   9:\n      func: FUNC_AND\n      def: "SA0,SB0"\n      andsw: "NONE"\n      lsPersist: 0\n      lsState: 0\n      delay: 0\n      duration: 0\nflightModeData: \n   0:\n      trim: \n         3:\n            value: 0\n            mode: 0\n      name: ""\nview: 0\n'

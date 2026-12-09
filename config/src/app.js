@@ -1777,16 +1777,44 @@ function renderTop(){
 
 /* ---------- nav ---------- */
 function issueDot(pred){ const l = S.issues.filter(pred); return l.some(i => i.sev === 'error') ? h('span', {class:'dot err'}) : l.length ? h('span', {class:'dot warn'}) : null; }
-/* pages: drag a thumbnail onto another to swap them, with Ctrl (Option on a Mac) to duplicate; confirmed on release */
+/* while dragging (a page, or a button to copy), the list of pages scrolls by itself when the finger or the mouse
+   nears one of its ends: faster closer to the edge, stops as soon as it moves away or the drag ends */
+const es = {x:0, y:0, raf:0, on:false};
+function edgeScroll(x, y){ es.x = x; es.y = y; if (!es.on){ es.on = true; const nav = $('#navlist'); if (nav) nav.style.scrollSnapType = 'none'; es.raf = requestAnimationFrame(edgeTick); } }
+/* snapping is off while dragging (it would pull the list back at each small step) */
+function edgeStop(){ if (!es.on) return; es.on = false; cancelAnimationFrame(es.raf); const nav = $('#navlist'); if (nav) nav.style.scrollSnapType = ''; }
+function edgeTick(){
+  if (!es.on) return;
+  const nav = $('#navlist');
+  if (nav){
+    const b = nav.getBoundingClientRect(), Z = Math.min(64, Math.max(36, b.width * .12));
+    const sp = (d) => d < Z ? Math.ceil((1 - Math.max(0, d) / Z) * 18) : 0;
+    if (nav.scrollWidth > nav.clientWidth + 2 && es.y >= b.top - 40 && es.y <= b.bottom + 40){
+      const v = sp(es.x - b.left) ? -sp(es.x - b.left) : sp(b.right - es.x); if (v){ nav.scrollLeft += v; edgeMoved(); }
+    } else if (nav.scrollHeight > nav.clientHeight + 2 && es.x >= b.left - 40 && es.x <= b.right + 40){
+      const v = sp(es.y - b.top) ? -sp(es.y - b.top) : sp(b.bottom - es.y); if (v){ nav.scrollTop += v; edgeMoved(); }
+    }
+  }
+  es.raf = requestAnimationFrame(edgeTick);
+}
+/* a page dragged anywhere: the list scrolls near its ends; away from the list, no target */
+document.addEventListener('dragover', (e) => { if (pd.from < 0) return; edgeScroll(e.clientX, e.clientY); if (!(e.target && e.target.closest && e.target.closest('#navlist .navitem'))) pdShow(-1, pd.copy); });
+/* the list moved under a still finger: what is under it now */
+function edgeMoved(){ if (cp.active) cpMove(es.x, es.y); else if (pd.from >= 0){ const el = document.elementFromPoint(es.x, es.y), it = el && el.closest('#navlist .navitem'); pdOver(it, pd.copy); } }
+
+/* pages: drag a thumbnail onto another to swap, move or duplicate it (a choice on release), with Ctrl (Option on a Mac)
+   to duplicate at once; onto "Add a page" to duplicate it at the end */
 const pd = {from:-1, to:-1, copy:false};
 function pdOverlay(){ let o = $('#pdov'); if (!o){ o = h('div', {id:'pdov', 'aria-hidden':'true'}); document.body.append(o); } return o; }
 function pdShow(to, copy){
   if (to === pd.to && copy === pd.copy) return;
   pd.to = to; pd.copy = copy;
-  const items = [...document.querySelectorAll('#navlist .navitem.page')];
+  const items = [...document.querySelectorAll('#navlist .navitem.page')], add = document.querySelector('#navlist .navitem.addpage:not(.reuse)');
   items.forEach((x, k) => { x.classList.toggle('droptgt', k === to && (copy || k !== pd.from)); x.classList.toggle('dropcopy', k === to && copy); });
+  if (add){ add.classList.toggle('droptgt', to === 'add'); add.classList.toggle('dropcopy', to === 'add'); }
   const o = pdOverlay(); o.replaceChildren();
-  const a = items[pd.from], b = items[to]; if (!a || !b) return;
+  const a = items[pd.from], b = to === 'add' ? add : items[to]; if (!a || !b) return;
+  if (to === 'add') copy = true;
   const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
   const badge = (x, y, txt, cls) => h('span', {class:'pdbadge ' + cls, style:'left:' + x + 'px;top:' + y + 'px', text:txt});
   if (to === pd.from){ o.append(badge(rb.right - 16, rb.top + 16, '+', 'plus')); return; }
@@ -1797,10 +1825,22 @@ function pdShow(to, copy){
   const mk = '<marker id="pdar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#E11D48"/></marker>';
   o.insertAdjacentHTML('beforeend', '<svg class="pdsvg" width="100%" height="100%"><defs>' + mk + '</defs><path d="' + path + '" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".85"/><path d="' + path + '" fill="none" stroke="#E11D48" stroke-width="5" stroke-linecap="round"' + (copy ? '' : ' marker-start="url(#pdar)"') + ' marker-end="url(#pdar)"/></svg>');
   o.append(badge(mx, my, copy ? '+' : '⇄', copy ? 'plus' : 'swap'));
+  if (to === 'add') o.append(h('span', {class:'cplabel', style:'left:' + x2 + 'px;top:' + (rb.bottom + 10) + 'px', text:t('pgDupEnd')}));
 }
-function pdEnd(){ pd.from = -1; pd.to = -1; pd.copy = false; const o = $('#pdov'); if (o) o.replaceChildren(); document.querySelectorAll('#navlist .navitem.page').forEach(x => x.classList.remove('dragsrc', 'droptgt', 'dropcopy')); }
+/* what the dragged page is over: another page, the page itself (with Ctrl), "Add a page", or nothing */
+function pdOver(it, copy){
+  if (!it){ pdShow(-1, copy); return; }
+  if (it.classList.contains('addpage')){ pdShow(it.classList.contains('reuse') ? -1 : 'add', true); return; }
+  const i = [...document.querySelectorAll('#navlist .navitem.page')].indexOf(it);
+  pdShow(i >= 0 && (copy || i !== pd.from) ? i : -1, copy);
+}
+function pdEnd(){ edgeStop(); pd.from = -1; pd.to = -1; pd.copy = false; const o = $('#pdov'); if (o) o.replaceChildren(); document.querySelectorAll('#navlist .navitem').forEach(x => x.classList.remove('dragsrc', 'droptgt', 'dropcopy')); }
 const pageLabel = i => { const n = kvGet(S.cfg.pages[i], 'NAME') || '—'; return t('page').toLowerCase() + ' ' + (i + 1) + (L === 'fr' ? ' « ' + n + ' »' : ' “' + n + '”'); };
 async function pageDrop(from, to, copy){
+  if (to === 'add'){
+    if (S.cfg.pages.length >= 15){ toast(t('pgFull')); return; }
+    dupPage(from, S.cfg.pages.length); toast(t('pgDupDone', {a:from + 1, b:S.cfg.pages.length}) + ' ' + t('pgDupNote')); return;
+  }
   if (copy){
     if (S.cfg.pages.length >= 15){ toast(t('pgFull')); return; }
     const r = await dialog(t('pgDupT'), [h('p', {text:t('pgDupQ', {a:pageLabel(from), b:pageLabel(to)})}), h('p', {class:'hint', text:t('pgDupNote')})], [{l:t('cancel'), v:null}, {l:t('duplicate'), v:'dup', pri:true}]);
@@ -1809,7 +1849,8 @@ async function pageDrop(from, to, copy){
   }
   if (from === to) return;
   const r = await dialog(t('pgSwapT'), h('p', {text:t('pgSwapQ', {a:pageLabel(from), b:pageLabel(to)})}),
-    [{l:t('cancel'), v:null}, {l:t('pgMoveOnly', {n:to + 1}), v:'move'}, {l:t('pgSwap'), v:'swap', pri:true}]);
+    [{l:t('cancel'), v:null}, {l:t('pgMoveOnly', {n:to + 1}), v:'move'}].concat(S.cfg.pages.length < 15 ? [{l:t('pgDupHere', {n:to + 1}), v:'dup'}] : [], [{l:t('pgSwap'), v:'swap', pri:true}]));
+  if (r === 'dup'){ dupPage(from, to + 1); toast(t('pgDupDone', {a:from + 1, b:to + 2}) + ' ' + t('pgDupNote')); return; }
   if (r === 'swap'){ change(c => { const p = c.pages[from]; c.pages[from] = c.pages[to]; c.pages[to] = p; }, {resetSim:true}); S.page = to; S.view = 'page'; refresh('all'); toast(t('pgSwapped', {a:from + 1, b:to + 1})); }
   if (r === 'move') movePage(from, to);
 }
@@ -1820,7 +1861,8 @@ function dupPage(i, at){
   S.page = at; S.view = 'page'; S.sel = null; refresh('all');
 }
 function renderNav(){
-  const c = S.cfg, nav = $('#navlist'); nav.replaceChildren();
+  /* the list is rebuilt at each change: its scroll position is kept (it never jumps back to page 1) */
+  const c = S.cfg, nav = $('#navlist'), sx = nav.scrollLeft, sy = nav.scrollTop; nav.replaceChildren();
   /* small menu bar, always visible: general settings, footer menu, status table */
   const chip = (view, label, svg, pred, short) => h('button', {class:'mchip' + (S.view === view ? ' on' : ''), 'data-view':view, 'aria-pressed':String(S.view === view), title:label,
     on:{click:() => { S.view = view; S.sel = null; if (view === 'footer') S.footerShow = true; else if (S.footerShow) S.footerShow = false; refresh('all'); }}, svg:svg}, h('span', {class:'ml', text:label}), h('span', {class:'ms', text:short}), issueDot(pred));
@@ -1833,7 +1875,7 @@ function renderNav(){
     const b = h('button', {class:'navitem page' + (S.page === i ? ' on' : ''), 'aria-current':S.page === i ? 'page' : null, draggable:'true', 'aria-label':t('page') + ' ' + (i + 1), title:t('pgDragTip'),
       on:{click:() => { S.view = 'page'; S.page = i; S.sel = null; S.footerShow = false; refresh('all'); },
         dragstart:(e) => { pd.from = i; pd.to = -1; pd.copy = false; b.classList.add('dragsrc'); e.dataTransfer.effectAllowed = 'copyMove'; try { e.dataTransfer.setData('text/plain', String(i)); } catch (x) {} },
-        dragover:(e) => { if (pd.from < 0) return; e.preventDefault(); const copy = e.ctrlKey || e.altKey; e.dataTransfer.dropEffect = copy ? 'copy' : 'move'; pdShow(copy || i !== pd.from ? i : -1, copy); },
+        dragover:(e) => { if (pd.from < 0) return; e.preventDefault(); const copy = e.ctrlKey || e.altKey; e.dataTransfer.dropEffect = copy ? 'copy' : 'move'; pdOver(b, copy); },
         drop:(e) => { e.preventDefault(); const {from, to, copy} = pd; pdEnd(); if (from >= 0 && to >= 0) pageDrop(from, to, copy); },
         dragend:() => pdEnd()}},
       h('span', {class:'pname'}, h('span', {class:'pnum'}, h('b', {text:String(i + 1)}), h('small', {text:'/' + c.pages.length})), h('span', {class:'ptitle', text:kvGet(p, 'NAME') || '—'}), issueDot(x => x.where.view === 'page' && x.where.page === i)), cv);
@@ -1841,9 +1883,20 @@ function renderNav(){
     drawThumb(cv, i);
   });
   if (c.pages.length < 15){
-    pg.append(h('button', {class:'navitem addpage', svg:SVG.plus, on:{click:addPage}}, h('span', {text:t('addPage')})));
+    pg.append(h('button', {class:'navitem addpage', svg:SVG.plus, title:t('addPageTip'), on:{click:addPage,
+      dragover:(e) => { if (pd.from < 0) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; pdOver(e.currentTarget, true); },
+      drop:(e) => { e.preventDefault(); const {from} = pd; pdEnd(); if (from >= 0) pageDrop(from, 'add', true); }}}, h('span', {text:t('addPage')})));
     pg.append(h('button', {class:'navitem addpage reuse', id:'bReuse', svg:SVG.copy, title:t('reuseTip'), on:{click:reusePages}}, h('span', {text:t('reuse')})));
   }
+  nav.scrollLeft = sx; nav.scrollTop = sy;
+  /* a page newly shown (added, duplicated, moved, chosen elsewhere) is brought into the list's view, never during a drag */
+  if (S.view === 'page' && renderNav.last !== S.page && !cp.active && pd.from < 0){
+    const it = nav.querySelectorAll('.navitem.page')[S.page];
+    if (it){ const r = it.getBoundingClientRect(), b = nav.getBoundingClientRect(), wide = nav.scrollWidth > nav.clientWidth + 2;
+      if (wide){ if (r.left < b.left) nav.scrollLeft += r.left - b.left - 8; else if (r.right > b.right) nav.scrollLeft += r.right - b.right + 8; }
+      else if (nav.scrollHeight > nav.clientHeight + 2){ if (r.top < b.top) nav.scrollTop += r.top - b.top - 8; else if (r.bottom > b.bottom) nav.scrollTop += r.bottom - b.bottom + 8; } }
+  }
+  renderNav.last = S.view === 'page' ? S.page : -1;
 }
 function movePage(from, to){
   change(c => { const [p] = c.pages.splice(from, 1); c.pages.splice(to, 0, p); }, {resetSim:true});
@@ -2140,8 +2193,10 @@ function renderStrip(){
       title:multi ? t('groupCard', {a:bu.s, b:bu.e}) + ' · ' + (bu.type === 'EXCLUSIVE' ? t('grpExcl') : t('grpRadio')) : '',
       on:{click:(e) => { if (!editing || e.target.closest('.key,.hd')) return; if (multi){ S.sel = {kind:'grp', gi:bu.gi}; refresh('all'); } }}});
     if (editing && !isF){
-      if (bu.s > 1) el.append(handle('l', sec, bu));
-      if (bu.e < n) el.append(handle('r', sec, bu));
+      /* a handle at each end of a group, edges of the row included (there it shrinks the group); a lone key gets
+         one only where it can grow */
+      if (bu.s > 1 || multi) el.append(handle('l', sec, bu));
+      if (bu.e < n || multi) el.append(handle('r', sec, bu));
     }
     grid.append(el);
   }
@@ -2168,7 +2223,7 @@ function renderStrip(){
   const narrow = (box.clientWidth || (box.parentElement && box.parentElement.clientWidth) || 800) / n < 4.6 * remPx;
   box.className = 'strip shape-' + keyShape() + (narrow ? ' narrow' : '') + (gpBu ? ' gp' : '') + (keyGap(n) ? ' gap' + keyGap(n) : '');
   box.replaceChildren(grid);
-  help.textContent = gpBu ? t('gpHelp') : editing ? (isF ? t('stripHelpF') : t('stripHelp')) : '';
+  help.textContent = gpBu ? t('gpHelp') : editing ? (isF ? t('stripHelpF') : t(matchMedia('(pointer: coarse)').matches ? 'stripHelpTouch' : 'stripHelp')) : '';
 }
 /* long press on a key (EDIT mode, pages): then touch the neighbouring keys to add them to its group or take them out */
 const lp = {timer:0, swallow:0};
@@ -2290,7 +2345,7 @@ function cpStart(ev, src, rect, keyEl){
     const d = Math.hypot(e.clientX - x0, e.clientY - y0);
     if (!cp.armed){ if (d > 10) off(true); return; }
     if (!cp.active && d > 10){ cp.active = true; document.body.classList.add('cpdrag'); }
-    if (cp.active){ e.preventDefault(); cpMove(e.clientX, e.clientY); }
+    if (cp.active){ e.preventDefault(); cpMove(e.clientX, e.clientY); edgeScroll(e.clientX, e.clientY); }
   };
   const up = () => {
     const armed = cp.armed, active = cp.active; off(false);
@@ -2299,7 +2354,7 @@ function cpStart(ev, src, rect, keyEl){
     cpReset();
   };
   const key = (e) => { if (e.key === 'Escape' && (cp.armed || cp.active)){ e.preventDefault(); e.stopPropagation(); off(false); cpReset(); toast(t('cpCancelled')); } };
-  const off = (reset) => { clearTimeout(cp.timer); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); window.removeEventListener('keydown', key, true); if (reset) cpReset(); };
+  const off = (reset) => { edgeStop(); clearTimeout(cp.timer); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); window.removeEventListener('keydown', key, true); if (reset) cpReset(); };
   const cancel = () => { off(true); };
   window.addEventListener('pointermove', mv, {passive:false}); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', cancel); window.addEventListener('keydown', key, true);
   cp.off = off;
@@ -3413,14 +3468,19 @@ function phoneSetup(){
     b.onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen({navigationUI:'hide'}); } catch (e) { toast(t('fullFail')); } };
     document.addEventListener('fullscreenchange', paint);
   }
-  /* the bar hides while scrolling down the page and comes back when scrolling up (narrow screens only) */
-  const app = $('#app'); let last = 0, acc = 0;
+  /* narrow screens: the two top bars (actions, menus) show only when the page is scrolled right to the top; they hide
+     as soon as it moves down a few pixels. A small margin keeps a slight bounce of the finger from making them blink;
+     a page too short to scroll keeps them */
+  const app = $('#app');
   app.addEventListener('scroll', () => {
-    if (!matchMedia('(max-width:700px)').matches){ document.body.classList.remove('hidetop'); return; }
-    const y = app.scrollTop, d = y - last; last = y;
-    acc = (d > 0) === (acc > 0) ? acc + d : d;
-    if (y < 24 || acc < -40) document.body.classList.remove('hidetop');
-    else if (acc > 60 && y > 120) document.body.classList.add('hidetop');
+    const body = document.body;
+    if (!matchMedia('(max-width:700px)').matches){ body.classList.remove('hidetop'); return; }
+    const y = app.scrollTop, hidden = body.classList.contains('hidetop');
+    if (y <= 2){ if (hidden) body.classList.remove('hidetop'); return; }
+    if (!hidden && y >= 6){
+      const room = app.scrollHeight - app.clientHeight, bars = ($('.top') || {}).offsetHeight + ($('#menus') || {}).offsetHeight;
+      if (room > (bars || 0) + 24) body.classList.add('hidetop');
+    }
   }, {passive:true});
 }
 /* ---------- installable app: served from this computer (http://localhost, offline app) or from the official

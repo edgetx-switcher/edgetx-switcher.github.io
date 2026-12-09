@@ -29,7 +29,7 @@ FAKE_TREES = r'''
   window.__b64 = (root, p) => { const f = __get(root, p); let s = ''; for (const b of f.data) s += String.fromCharCode(b); return btoa(s); };
   window.__pick = null;
   window.__drag = (a, b, ctrl, stage) => { const it = document.querySelectorAll('#navlist .navitem.page'), dt = new DataTransfer();
-    const ev = (el, type) => el.dispatchEvent(new DragEvent(type, {bubbles:true, cancelable:true, dataTransfer:dt, ctrlKey:!!ctrl}));
+    const ev = (el, type) => { const r = el.getBoundingClientRect(); el.dispatchEvent(new DragEvent(type, {bubbles:true, cancelable:true, dataTransfer:dt, ctrlKey:!!ctrl, clientX:r.left + r.width / 2, clientY:r.top + r.height / 2})); };
     if (stage !== 'drop'){ ev(it[a], 'dragstart'); ev(it[b], 'dragenter'); ev(it[b], 'dragover'); }
     if (stage !== 'over'){ ev(it[b], 'drop'); ev(it[a], 'dragend'); } };
   window.showDirectoryPicker = async () => { const x = window.__pick; if (!x) throw new DOMException('abort', 'AbortError'); return x; };
