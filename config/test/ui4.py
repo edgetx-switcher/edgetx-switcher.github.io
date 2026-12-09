@@ -1,8 +1,9 @@
 import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from paths import URL, TINY, FAKESD, SHOTS, launch_args, NO_TOUR
+from paths import TINY, FAKESD, SHOTS, launch_args, NO_TOUR, serve_dist
 async def main():
+  URL, srv = serve_dist()
   async with async_playwright() as p:
     b=await p.chromium.launch(**launch_args())
     ctx=await b.new_context(locale='fr-FR', viewport={'width':2560,'height':1300})

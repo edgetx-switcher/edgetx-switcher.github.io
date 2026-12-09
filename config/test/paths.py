@@ -18,3 +18,13 @@ def launch_args(extra=None):
 
 # the guided tour opens once, on the first visit: essays that do not test it skip it
 NO_TOUR = "try { localStorage.setItem('etxm.tourDone', 'true'); } catch (e) {}"
+
+def serve_dist():
+    """The built editor over http://127.0.0.1 (a free port), for essays that reload the page: Chromium can lose
+    localStorage for a moment after a reload of a file:// page, so what the tool remembers is not always seen."""
+    import http.server, threading, functools
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT / 'dist')))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return f'http://127.0.0.1:{srv.server_address[1]}/index.html', srv
