@@ -758,8 +758,10 @@ const q = (c) => { const r = c[0] & 0xF8, g = c[1] & 0xFC, b = c[2] & 0xF8; retu
 const BLACK = 'rgb(0,0,0)', WHITE = 'rgb(255,255,255)', RED = 'rgb(255,0,0)', LIGHTGREY = q([0xC0, 0xC0, 0xC0]);
 const DARKEN = 0.7, DASH = 4, DOTGAP = 3, PADY = 3;
 const POW = [0, 1, 2, 4, 8, 16, 32];
+/* glyphs drawn once and kept for the whole session (key: fonts, size, character, colour): every drawing of the
+   screen used to rebuild them, which made the preview slow on phones */
+const glyphCache = new Map();
 function Lcd(ctx, fx){
-  const glyphCache = new Map();
   const glyph = (fi, cp, col) => {
     const key = fx.dir + fi + '|' + cp + '|' + col; let g = glyphCache.get(key);
     if (g !== undefined) return g;

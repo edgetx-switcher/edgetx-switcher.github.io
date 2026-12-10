@@ -24,7 +24,7 @@ async def main():
         await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
         top = await pg.locator('header.top').bounding_box()
         check(top['height'] <= 56, 'one compact bar: %d px' % top['height'])
-        for sel in ('#bOpen', '#bNew', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bSave', '#bClose', '#bFull', '#bTool'):
+        for sel in ('#bOpen', '#bQuit', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bSave', '#bClose', '#bFull', '#bTool'):
             bb = await pg.locator(sel).bounding_box()
             check(bb and bb['x'] >= 0 and bb['x'] + bb['width'] <= 412 + 0.5 and bb['height'] >= 34, '%s visible and large enough to touch' % sel)
         check(await pg.locator('#bFull').get_attribute('title') == 'Plein écran (sans la barre d’adresse)', 'full-screen button offered on a touch screen')

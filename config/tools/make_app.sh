@@ -24,4 +24,6 @@ z.close()")
 # dist/site/: the same tool as a web page to publish (official https page): index.html, manifest, service worker, icons
 rm -rf dist/site && mkdir -p dist/site
 cp dist/index.html tools/app_template/manifest.webmanifest tools/app_template/sw.js tools/app_template/icon-*.png dist/site/
+# version.json: read by the tool only when its user asks for an update ("Check for an update")
+printf '{"editor":"%s"}\n' "$(cat VERSION | sed 's/^v//')" > dist/site/version.json
 echo "dist/EdgeTX-Switcher-Config-App.zip ready ($(ls "$APP" | wc -l) files)"

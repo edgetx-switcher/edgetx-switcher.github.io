@@ -80,7 +80,7 @@ async def run(docs, lang):
         await pg.click('#bLog'); await pg.wait_for_timeout(500)
         await shoot(pg, os.path.join(out, 'editor_journal.jpg'))
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        await pg.click('#bNew'); await pg.wait_for_timeout(300)
+        await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#oNew'); await pg.wait_for_timeout(300)
         if await pg.locator('#modal footer button.pri').count() and ('export' in (await pg.locator('#modal').inner_text()).lower()):
             await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(300)
         await pg.click('#modal footer button >> nth=1'); await pg.wait_for_timeout(500)

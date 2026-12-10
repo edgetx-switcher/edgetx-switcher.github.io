@@ -1,6 +1,6 @@
-## EdgeTX Switcher 0.7.1 · EdgeTX Switcher Config 0.7.6
+## EdgeTX Switcher 0.7.1 · EdgeTX Switcher Config 0.7.7
 
-**Editor 0.7.6: easier on a phone (pages, groups, more room for the screen). / Éditeur 0.7.6 : plus simple sur téléphone (pages, groupes, plus de place pour l'écran).**
+**Editor 0.7.7: faster and tidier on a phone, and an update check on request. / Éditeur 0.7.7 : plus rapide et plus net sur téléphone, et une recherche de mise à jour à la demande.**
 
 🔒 **Your files and settings never leave your device. Nothing is sent over the Internet.** The editor page is used once to get the editor; after that it works with no connection.
 🔒 **Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.** La page de l'éditeur ne sert qu'une fois, pour le récupérer ; ensuite il fonctionne sans connexion.
@@ -10,17 +10,18 @@
 | File / Fichier | For / Pour |
 | --- | --- |
 | `EdgeTX-Switcher_v0.7.1.zip` | **The radio script**: copy `SCRIPTS` and `WIDGETS` to the SD card. Manuals in `DOCS/`. / **Le script de la radio** : copiez `SCRIPTS` et `WIDGETS` sur la carte SD. Manuels dans `DOCS/`. |
-| `EdgeTX-Switcher-Config-App_v0.7.6.zip` | **The editor, 100 % offline** (Windows, Mac, Linux). / **L'éditeur, 100 % hors ligne** (Windows, Mac, Linux). |
-| `index_v0.7.6.html` | **The editor as a single file**, to open on Android or from any folder. / **L'éditeur en un seul fichier**, à ouvrir sur Android ou depuis n'importe quel dossier. |
+| `EdgeTX-Switcher-Config-App_v0.7.7.zip` | **The editor, 100 % offline** (Windows, Mac, Linux). / **L'éditeur, 100 % hors ligne** (Windows, Mac, Linux). |
+| `index_v0.7.7.html` | **The editor as a single file**, to open on Android or from any folder. / **L'éditeur en un seul fichier**, à ouvrir sur Android ou depuis n'importe quel dossier. |
 
 Or open the editor at / ou ouvrez l'éditeur à l'adresse **https://edgetx-switcher.github.io/** and install it / et installez-le.
 
 ### What's new / Nouveautés
 
-- Pages: a page dragged onto another can now be duplicated there (with a finger too), or dragged onto “Add a page” to duplicate it at the end; Ctrl (Option on a Mac) still duplicates at once. / Pages : une page glissée sur une autre peut maintenant y être dupliquée (au doigt aussi), ou glissée sur « Ajouter une page » pour la dupliquer à la fin ; Ctrl (Option sur Mac) duplique toujours directement.
-- While dragging a page or a button, the list of pages scrolls by itself near its ends, and it no longer jumps back to page 1. / Pendant le glisser d'une page ou d'un bouton, la liste des pages défile toute seule près de ses bouts, et ne revient plus à la page 1.
-- Groups: a handle at each end of a bubble, the edge of the row included (to make the last button single again); on a phone, the handles are tied to the bubble by a dotted line. / Groupes : une poignée à chaque bout d'une bulle, bord de la rangée compris (pour rendre le dernier bouton seul) ; sur téléphone, les poignées sont reliées à la bulle par un pointillé.
-- Phone: the two top bars show only when the page is right at the top. / Téléphone : les deux barres du haut ne s'affichent que lorsque la page est tout en haut.
+- Much faster preview and tool settings, also in large text: the screen letters are drawn once and kept, nothing is redrawn while the page scrolls. / Aperçu et réglages de l'outil bien plus rapides, aussi en grands caractères : les lettres de l'écran sont dessinées une fois et gardées, rien n'est redessiné pendant le défilement.
+- Phone: names of the Footer / Audio / Armed switches just above them; long help summed up in a few words and a **?**; the top bar fits even in large text; **New file** moves into the Open menu; a small pictogram to quit, with confirmation. / Téléphone : noms des interrupteurs Footer / Audio / Armé juste au-dessus d'eux ; longues aides résumées en quelques mots et un **?** ; la barre du haut tient même en grands caractères ; **Nouveau fichier** passe dans le menu Ouvrir ; petit pictogramme pour quitter, avec confirmation.
+- EDIT mode: the keys and their bubbles also show under the general settings and the status table; touching one opens its page. / Mode EDITION : les touches et leurs bulles s'affichent aussi sous les réglages généraux et le tableau d'état ; en toucher une ouvre sa page.
+- Tool settings: tidier layout, help behind a **?**, and **Check for an update**: only when pressed, the editor reads the number of the latest version on its official page (nothing is sent). / Réglages de l'outil : mise en page aérée, aides derrière un **?**, et **Rechercher une mise à jour** : seulement à l'appui, l'éditeur lit le numéro de la dernière version sur sa page officielle (rien n'est envoyé).
+- Android: the last file opens without a question; access to the SD card folder is asked once, at the first real need (Chrome on Android asks again at each opening). / Android : le dernier fichier s'ouvre sans question ; l'accès au dossier de la carte SD est demandé une fois, au premier vrai besoin (Chrome sur Android le redemande à chaque ouverture).
 - The script and its manuals are unchanged (0.7.1). / Le script et ses manuels ne changent pas (0.7.1).
 
 ### Highlights / Points forts

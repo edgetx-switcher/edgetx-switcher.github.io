@@ -124,7 +124,7 @@ async def main():
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
 
         # ---- 6. ready-made profile: questions, outputs that avoid the model, file created in the structure ----
-        await pg.click('#bNew'); await pg.wait_for_timeout(300)
+        await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#oNew'); await pg.wait_for_timeout(300)
         if 'exportées' in (await modal()):
             await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(400)
         await pg.click('#modal footer >> text=Partir d’un profil…'); await pg.wait_for_timeout(400)

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.7.6
+Version 0.7.7
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the settings file of a model, you change it with a click, and it saves it on the SD card or in your copy of the card. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -23,12 +23,13 @@ Version 0.7.6
 13. [Ready-made profiles](#ready-made-profiles)
 14. [History](#history)
 15. [The log](#the-log)
-16. [Tool settings](#tool-settings)
-17. [Keyboard shortcuts](#keyboard-shortcuts)
-18. [Updating, uninstalling](#updating-uninstalling)
-19. [Frequently asked questions](#frequently-asked-questions)
-20. [Reporting a problem](#reporting-a-problem)
-21. [Version history](#version-history)
+16. [Quitting](#quitting)
+17. [Tool settings](#tool-settings)
+18. [Keyboard shortcuts](#keyboard-shortcuts)
+19. [Updating, uninstalling](#updating-uninstalling)
+20. [Frequently asked questions](#frequently-asked-questions)
+21. [Reporting a problem](#reporting-a-problem)
+22. [Version history](#version-history)
 
 ## At a glance
 
@@ -92,7 +93,10 @@ On a phone, saved files go to the **Downloads** folder. Then copy them to the `/
 **More room for the radio screen:**
 - the **⛶ Full screen** button, in the top bar, hides the address bar of the browser and the phone's bar; the same button (or the Back gesture) leaves it;
 - the top bar and the **Settings · Footer · Status** tabs show only when the page is right at the top: they slide away as soon as you scroll a few pixels down, and come back when you scroll up to the top;
-- the bar keeps only the action buttons: the file name shows in the screen preview, the language and the journal are in the tool settings ⚙️; an orange dot on **Export** shows unsaved changes.
+- the bar keeps only the action buttons, which share its width, even in large text: the file name shows in the screen preview, the language and the journal are in the tool settings ⚙️; an orange dot on **Export** shows unsaved changes;
+- long help texts are summed up in a few words followed by a **?**: touch it to read the whole help.
+
+**SD card access on Android.** Chrome on Android asks again for access to the SD card folder each time the editor is opened: this is a security rule of the browser, which the editor cannot lift. So the last file opens without a question, from the copy kept on the phone, and access is asked only once, at the first real need: an announcement to play in SIMULATION, **Export**, **Open · Import**.
 
 ![The editor on a phone](img/editor_phone.jpg)
 
@@ -172,7 +176,7 @@ At opening, the editor offers four starting points.
 
 ![The home screen of the editor](img/editor_home.jpg)
 
-You can also drop a `.txt` file on the page. At the first start, a short guided tour presents the screen; it can be shown again from the tool settings.
+Later, **New file** is also in the **Open · Import** menu of the top bar. You can also drop a `.txt` file on the page. At the first start, a short guided tour presents the screen; it can be shown again from the tool settings.
 
 To reach the SD card, plug the radio in by USB and choose **USB Storage** mode on the radio: the card appears as a USB stick.
 
@@ -198,7 +202,7 @@ The file opens in **SIMULATION** mode (in green). The screen reacts like the rad
 | --- | --- |
 | Press a button | Click its key or its cell, or type 1 to 6 on the keyboard. |
 | Change page | Click the arrows under the screen, or use ← and → on the keyboard. |
-| Show the Footer menu | Turn on the **Footer** switch. |
+| Show the Footer menu | Turn on the **Footer** switch (the name of each switch is written just above it). |
 | Hear the announcements | Turn on the **Audio** switch. |
 | Try the in-flight lock | Turn on the **Armed** switch. If the padlock is closed, LOCKED is shown and the buttons are locked; if only trims turn the pages, the arrows no longer turn them. |
 | Change the status table | Drag the channels under the screen. |
@@ -259,6 +263,8 @@ The buttons at the top of the left column open:
 - **Footer menu**: its buttons, the controls that show it and the length of the pulses;
 - **Status table**: its cells, the channels watched and the text of each value;
 - **General settings**: the language, the controls that turn pages, the announcements, the colours, the in-flight lock, touch mode and the 6-position selector.
+
+In the general settings and the status table, the keys of the current page stay shown with their bubbles, as for the Footer menu. Touch one to edit it: its page opens, with that key chosen.
 
 A **Default value** link puts a setting back to its original value.
 
@@ -394,7 +400,7 @@ The **Open · Import** button offers two clearly separate actions:
 
 | Action | Effect |
 | --- | --- |
-| 📂 **Open another file** (blue frame) | **Changes the working file**: the chosen file replaces the one on the screen, and “Save” will write where it is. The previous file is not changed. |
+| 📂 **Open another file** (blue frame) | **Changes the working file**: the chosen file replaces the one on the screen, and “Save” will write where it is. The previous file is not changed. The same frame offers **New file** (empty, sample or profile). |
 | 📥 **Import into the open file** (orange frame) | **Keeps the working file**: its content is replaced by that of the chosen source. Nothing is written before “Save”, and the current version stays in the history. |
 
 To import:
@@ -469,9 +475,13 @@ The small 📄 button, top right, opens the **log**: every message of the editor
 
 ![The log](img/editor_journal.jpg)
 
+## Quitting
+
+The small exit pictogram, at the far right of the top bar, closes the editor after a confirmation. Your work stays on the device: the file is offered next time, and changes not yet exported are kept as a draft. If the browser does not let the page close itself (an ordinary tab), a message says so: close the tab or use the phone's Back button. The ✕ next to it only closes the file.
+
 ## Tool settings
 
-The gear ⚙️, top right, opens the settings of the editor. They change nothing in the radio file. At the bottom, they show the version of the editor and the version of EdgeTX Switcher it installs; the same text shows when hovering the name of the tool, top left, and in the journal. Below them: the address of the official page and **Report a problem** (see [Reporting a problem](#reporting-a-problem)).
+The gear ⚙️, top right, opens the settings of the editor. They change nothing in the radio file. The help of each part is behind the **?** next to its title. At the bottom, they show the version of the editor and the version of EdgeTX Switcher it installs; the same text shows when hovering the name of the tool, top left, and in the journal. Below them: the address of the official page and **Report a problem** (see [Reporting a problem](#reporting-a-problem)).
 
 | Setting | Role |
 | --- | --- |
@@ -481,7 +491,9 @@ The gear ⚙️, top right, opens the settings of the editor. They change nothin
 | 💾 **Structure folder** | The folder of your SD card, or of its copy. Optional, but needed for the models, the announcements and direct saving. |
 | 🔊 **Voice announcements** | Turns the announcements on in SIMULATION and sets their volume. |
 | 🖼️ **Preview background** | Shows the background image of your radio, to judge how readable the texts are. |
+| 📐 **Radio and screen sizes** | The radio of the preview. **See the preview on every screen size** shows the page on the four EdgeTX screen sizes (drawn only when you open it). |
 | 📤 **Saving these settings** | Exports or imports the tool settings, for another device. |
+| 🔄 **Tool version** | **Check for an update**: only when you press this button, the editor asks its official page for the number of the latest version; nothing else is sent. If a newer version exists, **Update now** installs it and restarts the editor (your work in progress is kept). An offline copy (zip) points to the download page. |
 
 ## Keyboard shortcuts
 
@@ -508,7 +520,7 @@ On a Mac, Ctrl is the ⌘ key.
 
 ## Updating, uninstalling
 
-**Updating the app.** Installed from the editor page, it updates by itself when opened with Internet. New versions are on the [download page](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest). Installed from the zip file: replace `index.html` in the app folder with the new version, start the launcher once, then open the app. Your settings and history are kept.
+**Updating the app.** Installed from the editor page, it updates by itself when opened with Internet; to check at once, use **Check for an update** in the tool settings. New versions are on the [download page](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest). Installed from the zip file: replace `index.html` in the app folder with the new version, start the launcher once, then open the app. Your settings and history are kept.
 
 **Uninstalling.** In the app, open the ⋮ menu then **Uninstall** (on a phone: long press on the icon, then **Uninstall** or **Remove**). If you used the zip file, also delete its folder. Your model files on the radio are not touched.
 
@@ -543,6 +555,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.7.7 | Phone: names of the switches above them, help summed up behind a **?**, top bar that fits even in large text, **New file** in the Open menu, a pictogram to quit. Keys and bubbles also shown in the general settings and the status table. **Check for an update** in the tool settings. Much faster preview and tool settings. Android: SD card access asked only once, at the first need. |
 | 0.7.6 | Pages: duplicate on release or onto “Add a page”, list of pages scrolling by itself while dragging, list no longer going back to page 1. Handles at both ends of groups (edge of the row included), tied to the bubble by a dotted line on a phone. Phone: top bars shown only at the very top of the page. |
 | 0.7.5 | Install help on the welcome screen (steps for each device), shown until the editor is installed. |
 | 0.7.4 | First published version: EdgeTX Switcher Config, the editor of EdgeTX Switcher. |

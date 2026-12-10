@@ -101,7 +101,7 @@ async def main():
         check(all((s != '1' or l == 0) and (s != '6' or r == 0) for s, l, r in lone), 'a lone key at the edge: no handle on the outer side (%r)' % lone)
 
         # ---- 6. help under the keys: touching, not hovering ----
-        help_txt = await pg.locator('.striphelp').inner_text()
+        help_txt = await pg.locator('.striphelp').text_content()
         check('poignées placées sous sa bulle' in help_txt and 'survol' not in help_txt, 'touch screen: help speaks of touching (%s)' % help_txt[:90])
         check(not errs, 'no page error %r' % errs)
         await b.close()

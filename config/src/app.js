@@ -34,6 +34,7 @@ const SVG = {
   save:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 3h11l3 3v15H5zM8 3v6h7V3M8 21v-7h8v7"/></svg>',
   full:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>',
   unfull:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>',
+  exit:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>',
   close:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>',
   hist:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>',
   undo:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
@@ -149,7 +150,7 @@ const Struct = {
     this.kind = 'files'; this.files = m; this.root = null; this.name = root; this.count = m.size; this.pending = null; P.structName = root; savePrefs();
   },
   async restore(){ try { const h = await Store.kvGet('dir'); if (h && h.kind === 'directory'){ this.pending = h; this.name = h.name; const perm = h.queryPermission ? await h.queryPermission({mode:'readwrite'}) : 'denied'; if (perm === 'granted') await this.useHandle(h, false); } } catch (e) {} },
-  async reconnect(){ const h = this.pending; if (!h) return false; try { const perm = await h.requestPermission({mode:'readwrite'}); if (perm === 'granted'){ await this.useHandle(h, false); return true; } } catch (e) {} return false; },
+  async reconnect(){ const h = this.pending; if (!h) return false; this.asked = true; try { const perm = await h.requestPermission({mode:'readwrite'}); if (perm === 'granted'){ await this.useHandle(h, false); return true; } } catch (e) {} return false; },
   async forget(){ this.kind = null; this.root = null; this.files = null; this.name = ''; this.pending = null; P.structName = ''; savePrefs(); await Store.kvSet('dir', null); },
   async entries(dirHandle){
     let m = this.dirs.get(dirHandle); if (m) return m;
@@ -178,6 +179,14 @@ const Struct = {
   }
 };
 
+/* the remembered SD card folder (Android asks again at each opening of the tool): asked only at the first real need,
+   from a touch or a click, and only once per opening; the button of the tool settings can always ask again */
+async function needSD(){
+  if (Struct.ok()) return true;
+  if (!Struct.pending || Struct.asked) return false;
+  if (await Struct.reconnect()){ Snd.cache.clear(); applyBg(); return true; }
+  return false;
+}
 /* ---------- announcements: the engine's queue (last press of a group wins, after the set delay) ---------- */
 function decodeWav(ab, ctx){
   const v = new DataView(ab); if (v.byteLength < 44 || v.getUint32(0) !== 0x52494646 || v.getUint32(8) !== 0x57415645) return null;
@@ -344,7 +353,7 @@ async function sndStatus(el, name){
   el.className = 'help ' + (wavOk(w) ? 'ok' : 'warn');
   el.replaceChildren(wavOk(w) ? '✓ ' + wavDesc(w) : '⚠ ' + t('sndBadFmt', {fmt:wavDesc(w)}), wavOk(w) || Struct.kind !== 'handle' ? '' : h('button', {class:'reset', text:t('sndFix'), on:{click:() => pickSound(() => { refresh('all'); }, name, f)}}));
 }
-async function preview(path){ Snd.stop(); if (!Struct.ok()){ toast(t('sndNoStruct')); return; } Snd.told.delete(path); Snd.play({path}); }
+async function preview(path){ Snd.stop(); await needSD(); if (!Struct.ok()){ toast(t('sndNoStruct')); return; } Snd.told.delete(path); Snd.play({path}); }
 
 /* ---------- state ---------- */
 const S = {cfg:null, file:'', handle:null, dirty:false, view:'page', page:0, sel:null, radio:P.radio, muted:false, mode:'test', footerShow:false, armed:false,
@@ -539,6 +548,7 @@ function armFromChannel(k, x){
 function isSix(){ const v = S.cfg ? U.up(U.gval(S.cfg, 'SIXPOS') || '') : ''; return !!v && v !== 'OFF' && v !== 'NONE'; }
 function sixApply(){ simEnsure(); if (!S.sim.six){ toast(t('sixNoPos')); return; } press(S.sim.six, false, 'apply'); }
 function press(n, isF, via){
+  if (P.sounds && !S.muted && Struct.pending && !Struct.ok() && !Struct.asked) needSD();
   const c = S.cfg; simEnsure();
   if (isLocked()){ toast(t('lockedToast')); return; }
   /* with the 6-position selector, a button is pressed by moving to a new position: the current one does nothing */
@@ -813,6 +823,24 @@ async function resumeLast(gesture){
     if (gesture){ const v = (await Store.list(L.file))[0]; if (v){ await loadText(v.text, L.file, null, null); toast(t('resumedHist')); return true; } }
   } catch (e) {}
   return false;
+}
+/* the last model, reopened at start without asking for the SD card (it is asked at the first real need): its latest
+   version kept on this device, with its place on the card */
+async function resumeQuiet(L){
+  try {
+    if (!Struct.pending || Struct.ok()) return false;
+    const v = (await Store.list(L.file))[0]; if (!v) return false;
+    S.srcPath = L.path || '/SCRIPTS/SWPAGE/' + L.file; await loadText(v.text, L.file, null, null); return true;
+  } catch (e) { return false; }
+}
+/* quit: the work stays on this device (draft, last file); an installed app closes, a browser tab may refuse */
+async function quitApp(){
+  const body = [h('p', {text:t('quitText')})]; if (S.cfg && S.dirty) body.push(h('p', {class:'hint', text:t('quitDirty')}));
+  if (!(await dialog(t('quitQ'), body, [{l:t('cancel'), v:false}, {l:t('quit'), v:true, pri:true}], {nolog:true}))) return;
+  clearTimeout(draftT); saveDraftNow(); try { Snd.stop(); } catch (e) {}
+  logAdd('info', t('quit'));
+  window.close();
+  setTimeout(() => { if (!window.closed) toast(t('quitFail')); }, 500);
 }
 async function closeFile(){
   if (!(await confirmLoseChanges())) return;
@@ -1220,6 +1248,7 @@ function rowLine(r){
 /* ---------- Export: Save (where the files were opened) / Save a copy as (another tree) ---------- */
 async function exportMenu(){
   if (!S.cfg) return;
+  await needSD();
   const fsa = Struct.canPick(), dests = fsa ? await destList() : [], org = await originTree();
   const where = org ? Struct.name + org.path : S.handle ? S.handle.name : '', canSave = !!(S.handle || org);
   const r = await dialog(t('exMenu'), (close) => h('div', {class:'xmenu'},
@@ -1301,6 +1330,7 @@ async function getTree(dest, title){
    "Import" keeps the working file and replaces its content with the version of a source */
 async function openMenu(){
   if (!S.cfg) return openFile();
+  await needSD();
   const fsa = Struct.canPick(), dests = fsa ? await destList() : [], org = await originTree();
   const canHere = !!(S.handle || Struct.ok());
   const where = org && !org.create ? Struct.name + org.path : S.handle ? S.handle.name : Struct.ok() ? Struct.name + '/SCRIPTS/SWPAGE/' + S.file : S.file;
@@ -1309,7 +1339,9 @@ async function openMenu(){
       h('div', {class:'oihead'}, h('span', {class:'xic', svg:SVG.open}), h('div', null, h('b', {text:t('oiOpenH')}), h('span', {class:'oibadge', text:t('oiOpenB')}))),
       h('p', {class:'oisub', text:t('oiOpenSub', {file:S.file})}),
       h('button', {class:'xopt', id:'oOpen', on:{click:() => close('open')}}, h('span', {class:'xic', svg:SVG.open}),
-        h('span', {class:'xtx'}, h('b', {text:t('oiOpenGo')}), h('small', {text:Struct.ok() ? t('oiOpenGoSub', {name:Struct.name}) : t('oiOpenGoFile')})))),
+        h('span', {class:'xtx'}, h('b', {text:t('oiOpenGo')}), h('small', {text:Struct.ok() ? t('oiOpenGoSub', {name:Struct.name}) : t('oiOpenGoFile')}))),
+      h('button', {class:'xopt', id:'oNew', on:{click:() => close('new')}}, h('span', {class:'xic', svg:SVG.plus}),
+        h('span', {class:'xtx'}, h('b', {text:t('oiNewGo')}), h('small', {text:t('oiNewSub')})))),
     h('section', {class:'oicard imp'},
       h('div', {class:'oihead'}, h('span', {class:'xic', svg:SVG.mport}), h('div', null, h('b', {text:t('oiImpH', {file:S.file})}), h('span', {class:'oibadge', text:t('oiImpB')}))),
       h('p', {class:'oisub', text:t('oiImpSub', {file:S.file, where})}),
@@ -1321,12 +1353,14 @@ async function openMenu(){
         dests.map(d => h('div', {class:'xdrow'}, h('button', {class:'xdest', on:{click:() => close({dest:d})}}, h('b', {text:destName(d)}), h('small', {text:(d.ver ? 'EdgeTX ' + d.ver + ' · ' : '') + t('exLast', {date:fmtDate(d.ts)})}))))) : null)),
     [{l:t('cancel'), v:null}], {nolog:true});
   if (r === 'open') return openFile();
+  if (r === 'new') return newFile();
   if (r === 'here') return importNow();
   if (r === 'from') return fsa ? importFrom(null) : importFromFile();
   if (r && r.dest) return importFrom(r.dest);
 }
 async function importMenu(){
   if (!S.cfg) return;
+  await needSD();
   const fsa = Struct.canPick(), dests = fsa ? await destList() : [], org = await originTree();
   const canHere = !!(S.handle || Struct.ok());
   const where = org && !org.create ? Struct.name + org.path : S.handle ? S.handle.name : Struct.ok() ? Struct.name + '/SCRIPTS/SWPAGE/' + S.file : '';
@@ -1582,54 +1616,84 @@ async function openTool(){
   const dirIn = h('input', {type:'file', hidden:true, webkitdirectory:true, multiple:true, on:{change:async (e) => { if (e.target.files.length){ Struct.useFiles(e.target.files); Snd.cache.clear(); await applyBg(); draw(); toast(t('structOk', {name:Struct.name, n:Struct.count})); } }}});
   const imgIn = h('input', {type:'file', accept:'image/*', hidden:true, on:{change:async (e) => { const f = e.target.files[0]; if (!f) return; await Store.kvSet('bg', f); P.bgMode = 'file'; savePrefs(); await applyBg(); draw(); }}});
   const impIn = h('input', {type:'file', accept:'.json', hidden:true, on:{change:async (e) => { const f = e.target.files[0]; if (!f) return; try { await importTool(JSON.parse(await f.text())); toast(t('toolImported')); draw(); } catch (err) { toast(String(err.message || err)); } }}});
-  const sect = (title, ...kids) => h('section', {class:'card'}, h('h2', {text:title}), h('div', {class:'body'}, kids));
+  /* a section: its title, and its long help behind a "?" next to the title */
+  const sect = (title, help, ...kids) => { const [q, hb] = helpParts(Array.isArray(help) ? help.filter(Boolean).join('\n\n') : help, true);
+    return h('section', {class:'card'}, h('h2', {class:'qh'}, h('span', {text:title}), q), h('div', {class:'body'}, hb, kids)); };
   const cmpBox = h('div', {class:'compare', id:'compare'});
+  /* the preview on every screen size: drawn only when opened (it costs time on a phone) */
+  const cmpDet = h('details', {class:'cmpdet', on:{toggle:() => { if (cmpDet.open) drawCompare(cmpBox); }}}, h('summary', {text:t('compareShow')}), cmpBox);
+  /* pictures of the SD card folder: listed only when that background is chosen (reading the card takes time) */
+  let images = null;
+  const listImages = async () => { if (images === null) images = Struct.ok() ? (await Struct.list('/THEMES', /\.(png|jpe?g|bmp)$/i)).concat(await Struct.list('/IMAGES', /\.(png|jpe?g|bmp)$/i)) : []; return images; };
   const draw = async () => {
-    const images = Struct.ok() ? (await Struct.list('/THEMES', /\.(png|jpe?g|bmp)$/i)).concat(await Struct.list('/IMAGES', /\.(png|jpe?g|bmp)$/i)) : [];
+    if (P.bgMode === 'struct') await listImages(); const imgs = images || [];
     const structLine = Struct.ok() ? t('structOn', {name:Struct.name}) + (Struct.kind === 'handle' ? ' ' + t('structRemembered') : ' ' + t('structSession'))
       : Struct.pending ? t('structPending', {name:Struct.pending.name}) : t('structOff');
     box.replaceChildren(
-      sect(t('toolLang'), seg([{v:'fr', l:'Français'}, {v:'en', l:'English'}], L, (v) => { setUiLang(v); openTool(); })),
-      sect(t('toolComfort'),
+      sect(t('toolLang'), null, seg([{v:'fr', l:'Français'}, {v:'en', l:'English'}], L, (v) => { setUiLang(v); openTool(); })),
+      sect(t('toolComfort'), null,
         tog(t('bigText'), P.big, (on) => { P.big = on; savePrefs(); applyComfort(); }, t('bigTextHelp')),
         tog(t('helpAll'), P.helpAll, (on) => { P.helpAll = on; savePrefs(); if (S.cfg) refresh('all'); draw(); }, t('helpAllHelp')),
-        h('div', {class:'row'}, h('button', {class:'btn small', text:t('tourAgain'), on:{click:() => { $('#modal').classList.remove('open'); setTimeout(() => startTour(true), 120); }}}),
+        h('div', {class:'row btns'}, h('button', {class:'btn small', text:t('tourAgain'), on:{click:() => { $('#modal').classList.remove('open'); setTimeout(() => startTour(true), 120); }}}),
           h('button', {class:'btn small', text:t('keysTitle'), on:{click:() => { $('#modal').classList.remove('open'); setTimeout(showKeys, 120); }}}))),
-      sect(t('toolShape'), shapePick(),
+      sect(t('toolShape'), null, shapePick(),
         tog(t('gapMid'), P.gapMid !== false, (on) => { P.gapMid = on; savePrefs(); const d = $('#shapeDemo'); if (d) d.replaceWith(shapeDemo()); if (S.cfg) renderStrip(); }, t('gapMidHelp')),
         shapeDemo()),
-      sect(t('toolStruct'), h('p', {class:'help', text:t('toolStructHelp')}), h('p', null, h('b', {text:structLine})), h('p', {class:'help', text:fsaInfo()}),
-        h('div', {class:'row'},
+      sect(t('toolStruct'), [t('toolStructHelp'), Struct.canPick() ? t('structNoteFsa') : t('structNoteInput'), fsaInfo()], h('p', {class:'structline'}, h('b', {text:structLine})),
+        h('div', {class:'row btns'},
           h('button', {class:'btn small pri', text:t('structPick'), on:{click:async () => {
             if (Struct.canPick()){ try { const p = await pickTree(true); if (!p){ if (pickTree.asked) openTool(); return; } await Struct.useHandle(p.hd, true); Snd.cache.clear(); await applyBg(); if (pickTree.asked) openTool(); else draw(); toast(t('structOk', {name:Struct.name, n:'…'})); } catch (e) {} }
             else dirIn.click(); }}}),
           Struct.pending && !Struct.ok() ? h('button', {class:'btn small', text:t('structReconnect', {name:Struct.pending.name}), on:{click:async () => { if (await Struct.reconnect()){ Snd.cache.clear(); await applyBg(); draw(); } }}}) : null,
-          Struct.ok() || Struct.pending ? h('button', {class:'btn small danger', text:t('structForget'), on:{click:async () => { await Struct.forget(); Snd.cache.clear(); await applyBg(); draw(); }}}) : null),
-        h('p', {class:'help', text:Struct.canPick() ? t('structNoteFsa') : t('structNoteInput')})),
-      sect(t('toolSound'), tog(t('soundOn'), P.sounds, (on) => { P.sounds = on; savePrefs(); if (!on) Snd.stop(); }),
+          Struct.ok() || Struct.pending ? h('button', {class:'btn small danger', text:t('structForget'), on:{click:async () => { await Struct.forget(); Snd.cache.clear(); await applyBg(); draw(); }}}) : null)),
+      sect(t('toolSound'), t('soundHelp'), tog(t('soundOn'), P.sounds, (on) => { P.sounds = on; savePrefs(); if (!on) Snd.stop(); }),
         field(t('volume'), h('input', {type:'range', min:0, max:1, step:0.05, value:P.volume, style:'accent-color:var(--pri)', on:{change:(e) => { P.volume = +e.target.value; savePrefs(); }}})),
-        h('div', {class:'row'}, h('button', {class:'btn small', svg:ICONS.svg('PLAY', 'ON'), on:{click:() => preview(S.cfg ? numPath(1) : '/SOUNDS/fr/SYSTEM/0001.wav')}}, t('soundTest'))),
-        h('p', {class:'help', text:t('soundHelp')})),
-      sect(t('toolBg'), seg([{v:'none', l:t('bgNoneL')}, {v:'file', l:t('bgFile')}, {v:'struct', l:t('bgStruct'), disabled:!Struct.ok() && P.bgMode !== 'struct'}], P.bgMode, async (v) => {
-          if (v === 'file'){ imgIn.click(); return; } P.bgMode = v; savePrefs(); await applyBg(); draw(); }),
+        h('div', {class:'row btns'}, h('button', {class:'btn small', svg:ICONS.svg('PLAY', 'ON'), on:{click:() => preview(S.cfg ? numPath(1) : '/SOUNDS/fr/SYSTEM/0001.wav')}}, t('soundTest')))),
+      sect(t('toolBg'), t('bgHelp'), seg([{v:'none', l:t('bgNoneL')}, {v:'file', l:t('bgFile')}, {v:'struct', l:t('bgStruct'), disabled:!Struct.ok() && P.bgMode !== 'struct'}], P.bgMode, async (v) => {
+          if (v === 'file'){ imgIn.click(); return; } P.bgMode = v; savePrefs(); await applyBg(); draw(); }, null, 'bgseg'),
         P.bgMode === 'struct' ? h('select', {class:'sel', on:{change:async (e) => { P.bgPath = e.target.value; savePrefs(); await applyBg(); }}}, h('option', {value:'', text:'—'}),
-          images.map(im => h('option', {value:im.path, selected:im.path === P.bgPath, text:im.name}))) : null,
-        P.bgMode === 'struct' && Struct.ok() && !images.length ? h('p', {class:'help', text:t('bgNoImage')}) : null,
-        P.bgMode === 'file' ? h('button', {class:'btn small', text:t('bgChange'), on:{click:() => imgIn.click()}}) : null,
-        h('p', {class:'help', text:t('bgHelp')})),
-      S.cfg ? sect(t('fileText'), h('p', {class:'help', text:t('fileTextTool')}), h('button', {class:'btn small', svg:SVG.file, on:{click:() => { document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); S.view = 'text'; S.sel = null; S.footerShow = false; refresh('all'); }}}, t('fileTextOpen'))) : '',
-      sect(t('toolRadio'), h('select', {class:'sel', 'aria-label':t('radioLabel'), on:{change:(e) => { S.radio = P.radio = e.target.value; savePrefs(); mcache.clear(); if (S.cfg) refresh('all'); draw().then(() => drawCompare(cmpBox)); }}}, U.RADIOS.map(r => h('option', {value:r.id, selected:r.id === P.radio, text:r.name + ' · ' + r.scr.replace('x', '×')}))),
-        S.cfg ? h('p', {class:'help', text:t('compareHelp')}) : null, cmpBox),
-      sect(t('toolBackup'), h('p', {class:'help', text:t('toolBackupHelp')}),
-        h('div', {class:'row'}, h('button', {class:'btn small', text:t('toolExport'), on:{click:exportTool}}), h('button', {class:'btn small', text:t('toolImport'), on:{click:async () => { if (window.showOpenFilePicker && window.self === window.top){ if (await pickToolFile()) draw(); } else impIn.click(); }}}))),
+          imgs.map(im => h('option', {value:im.path, selected:im.path === P.bgPath, text:im.name}))) : null,
+        P.bgMode === 'struct' && Struct.ok() && !imgs.length ? h('p', {class:'help', text:t('bgNoImage')}) : null,
+        P.bgMode === 'file' ? h('div', {class:'row btns'}, h('button', {class:'btn small', text:t('bgChange'), on:{click:() => imgIn.click()}})) : null),
+      S.cfg ? sect(t('fileText'), t('fileTextTool'), h('button', {class:'btn small', svg:SVG.file, on:{click:() => { document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); S.view = 'text'; S.sel = null; S.footerShow = false; refresh('all'); }}}, t('fileTextOpen'))) : '',
+      sect(t('toolRadio'), S.cfg ? t('compareHelp') : null, h('select', {class:'sel', 'aria-label':t('radioLabel'), on:{change:(e) => { S.radio = P.radio = e.target.value; savePrefs(); mcache.clear(); if (S.cfg) refresh('all'); draw().then(() => { if (cmpDet.open) drawCompare(cmpBox); }); }}}, U.RADIOS.map(r => h('option', {value:r.id, selected:r.id === P.radio, text:r.name + ' · ' + r.scr.replace('x', '×')}))),
+        S.cfg ? cmpDet : null),
+      sect(t('toolBackup'), t('toolBackupHelp'),
+        h('div', {class:'row btns'}, h('button', {class:'btn small', text:t('toolExport'), on:{click:exportTool}}), h('button', {class:'btn small', text:t('toolImport'), on:{click:async () => { if (window.showOpenFilePicker && window.self === window.top){ if (await pickToolFile()) draw(); } else impIn.click(); }}}))),
+      updateSect(sect),
       h('p', {class:'help privacy', id:'privacyNote', text:t('privacy')}),
       h('p', {class:'aboutver', id:'aboutVer'}, t('aboutVer', {v:APP_VERSION, w:SWPKG.version}), ' · ', h('button', {class:'linkbtn', text:t('logTitle'), on:{click:() => { document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); setTimeout(openLog, 50); }}})),
       h('p', {class:'aboutver', id:'projLinks'}, t('officialPage') + ' ', h('a', {href:PROJECT_SITE, target:'_blank', rel:'noopener noreferrer', text:PROJECT_SITE.replace(/^https:\/\//, '').replace(/\/$/, '')}), ' · ', h('button', {class:'linkbtn', id:'bReport', text:t('reportBtn'), on:{click:() => { document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); setTimeout(reportProblem, 50); }}})),
       dirIn, imgIn, impIn);
   };
   await draw();
-  setTimeout(() => drawCompare(cmpBox), 30);
   dialog(t('toolTitle'), box, [{l:t('close'), v:null, pri:true}], {nolog:true});
+}
+/* tool version: checked only when the button is pressed, on the official page (the installed app); an offline copy
+   gets the download page instead. Only the number of the latest version is read: nothing is sent */
+function updateSect(sect){
+  const out = h('div', {class:'updout', 'aria-live':'polite'});
+  const official = location.origin + '/' === PROJECT_SITE || ls.get('etxm.updTest', false);
+  const btn = h('button', {class:'btn small pri', id:'bUpd', text:t('updCheck'), on:{click:async () => {
+    if (!official){ out.replaceChildren(h('p', {class:'help', text:t('updOther')}), h('div', {class:'row btns'}, h('a', {class:'btn small', href:PROJECT_REPO + '/releases/latest', target:'_blank', rel:'noopener noreferrer', text:t('updDl')}))); return; }
+    btn.disabled = true; out.replaceChildren(h('p', {class:'help', text:t('updChecking')}));
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) throw new Error(r.status);
+      const v = String((await r.json()).editor || '').replace(/^v/, '');
+      if (!/^\d+\.\d+\.\d+$/.test(v)) throw new Error('version');
+      logAdd('info', t('updCheck') + ' : ' + v);
+      if (verCmp(v, APP_VERSION) <= 0) out.replaceChildren(h('p', {class:'updok', text:t('updUpToDate', {v:APP_VERSION})}));
+      else out.replaceChildren(h('p', {class:'updnew', text:t('updNew', {v, cur:APP_VERSION})}), h('div', {class:'row btns'}, h('button', {class:'btn small pri', id:'bUpdGo', text:t('updInstall'), on:{click:updateNow}})));
+    } catch (e) { out.replaceChildren(h('p', {class:'hint warn', text:t('updFail')})); }
+    btn.disabled = false; }}});
+  return sect(t('toolUpdate'), t('updHelp'), h('div', {class:'row btns'}, btn), out);
+}
+/* the page is network first: once the old copies are dropped, a reload brings the new version (the draft is kept) */
+async function updateNow(){
+  clearTimeout(draftT); saveDraftNow(); toast(t('updReload'));
+  try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
+  try { if (window.caches) for (const k of await caches.keys()) if (/edgetx-switcher/.test(k)) await caches.delete(k); } catch (e) {}
+  setTimeout(() => location.reload(), 300);
 }
 async function exportTool(){
   const data = {app:'edgetx-switcher-config', kind:'settings', v:1, lang:L, prefs:Object.assign({}, P)};
@@ -1659,7 +1723,7 @@ async function reimportTool(){ const d = await readToolFile(true); if (d){ try {
 /* structure folder, then tool settings (when the exported file is newer), then the last model */
 async function resumeAll(){
   if (Struct.pending && !Struct.ok()){ if (await Struct.reconnect()){ Snd.cache.clear(); await applyBg(); } }
-  const d = await readToolFile(true);
+  const d = hadPrefs ? null : await readToolFile(true);
   if (d && /^edgetx-(switcher-config|menu-editor)$/.test(d.app || '') && ((d.prefs && d.prefs.ts) || 1) > (P.ts || 0)){ try { await importTool(d); } catch (e) {} }
   if (!(await resumeLast(true))) { toast(t('resumeFail')); showWelcome(); }
 }
@@ -2044,12 +2108,12 @@ function renderStageBar(){
     h('button', {class:'m-edit' + (S.mode === 'edit' ? ' on' : ''), text:t('edit'), 'aria-pressed':String(S.mode === 'edit'), on:{click:() => { S.mode = 'edit'; refresh('all'); }}}),
     h('button', {class:'m-sim' + (S.mode === 'test' ? ' on' : ''), text:t('test'), 'aria-pressed':String(S.mode === 'test'), on:{click:() => { S.mode = 'test'; S.sel = null; refresh('all'); }}}));
   bar.append(seg);
-  if (S.cfg.footer){ bar.append(h('label', {class:'togrow'}, h('input', {type:'checkbox', class:'tog', checked:S.footerShow, on:{change:(e) => { S.footerShow = e.target.checked; if (S.mode === 'edit'){ if (!S.footerShow && S.view === 'footer'){ S.view = 'page'; S.sel = null; } else if (S.footerShow && S.view === 'page'){ S.view = 'footer'; S.sel = null; } } refresh('all'); }}}), h('span', {text:t('footerShort')}))); }
-  if (S.mode === 'test' && U.gval(S.cfg, 'MUTE')) bar.append(h('label', {class:'togrow'}, h('input', {type:'checkbox', class:'tog', checked:!S.muted, title:t('simMute', {sw:U.gval(S.cfg, 'MUTE')}), on:{change:(e) => { S.muted = !e.target.checked; if (S.muted) Snd.stop(); }}}), h('span', {text:t('audio')})));
-  if (U.gval(S.cfg, 'LOCK_ARMED')) bar.append(h('label', {class:'togrow'}, h('input', {type:'checkbox', class:'tog', id:'armTog', checked:S.armed, on:{change:(e) => setArmed(e.target.checked)}}), h('span', {text:t('armedShort')})));
+  if (S.cfg.footer){ bar.append(h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', checked:S.footerShow, on:{change:(e) => { S.footerShow = e.target.checked; if (S.mode === 'edit'){ if (!S.footerShow && S.view === 'footer'){ S.view = 'page'; S.sel = null; } else if (S.footerShow && S.view === 'page'){ S.view = 'footer'; S.sel = null; } } refresh('all'); }}}), h('span', {text:t('footerShort')}))); }
+  if (S.mode === 'test' && U.gval(S.cfg, 'MUTE')) bar.append(h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', checked:!S.muted, title:t('simMute', {sw:U.gval(S.cfg, 'MUTE')}), on:{change:(e) => { S.muted = !e.target.checked; if (S.muted) Snd.stop(); }}}), h('span', {text:t('audio')})));
+  if (U.gval(S.cfg, 'LOCK_ARMED')) bar.append(h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', id:'armTog', checked:S.armed, on:{change:(e) => setArmed(e.target.checked)}}), h('span', {text:t('armedShort')})));
   $('#radio').classList.toggle('test', S.mode === 'test');
   $('#stage').classList.toggle('test', S.mode === 'test');
-  $('#caption').textContent = S.mode === 'test' ? t('captionTest') : t('captionEdit');
+  $('#caption').replaceChildren(S.mode === 'test' ? qline(t('hScreenTest'), t('captionTest')) : qline(t('hScreenEdit'), t('captionEdit')));
 }
 function selForDraw(){
   const s = S.sel; if (!s || S.mode === 'test') return null;
@@ -2076,7 +2140,9 @@ function animate(force){
     if (!S.cfg || $('#app').hidden){ clearInterval(animT); animT = 0; return; }
     const anim = needsAnim(), ph = Math.floor(Date.now() / 500) % 2;
     if (!anim && S.mode !== 'edit'){ clearInterval(animT); animT = 0; drawMain(); renderStrip(); return; }
-    if (anim || ph !== lastPh){ lastPh = ph; drawMain(); }
+    /* nothing is redrawn while the page scrolls, nor when the screen preview is out of sight */
+    if (!mainSeen || Date.now() - scrollT < 250 || $('#modal').classList.contains('open')) return;
+    if (anim || ph !== lastPh){ lastPh = ph; drawMain(!anim); }
   }, 100);
 }
 function screenCssW(){
@@ -2094,8 +2160,12 @@ function layoutCols(){
   const ratio = vw >= 1600 ? 0.8 : vw >= 1300 ? 0.6 : 0.4;   /* small screens: priority to the radio screen */
   app.style.setProperty('--navw', Math.round(navMin + Math.max(0, spare) * ratio) + 'px');
 }
-function drawMain(){
+/* EDIT mode: the blinking "MODE EDITION" only switches between two pictures of the same screen; they are kept
+   (frameCache) until something changes, so the blink costs a copy instead of a full drawing (slow phones) */
+let sceneN = 0, frameCache = {key:-1, ph:[null, null], w:0, h:0}, scrollT = 0, mainSeen = true;
+function drawMain(blink){
   const cv = $('#scr'); if (!cv || !S.cfg) return;
+  if (!blink) sceneN++;
   const [W, H, tb] = RADIO.screen(scr()), HH = H + tb;
   const box = $('#radio').parentElement.getBoundingClientRect();
   const pad = parseFloat(getComputedStyle($('#radio')).paddingLeft) * 2 || 40;
@@ -2104,6 +2174,8 @@ function drawMain(){
   if (cv.width !== W || cv.height !== HH){ cv.width = W; cv.height = HH; }
   cv.style.width = Math.round(W * k) + 'px'; cv.style.height = Math.round(HH * k) + 'px'; cv.style.imageRendering = k >= 1 ? 'pixelated' : 'auto';
   const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const ph = Math.floor(Date.now() / 500) % 2, edit = S.mode === 'edit';
+  if (blink && edit && frameCache.key === sceneN && frameCache.ph[ph] && frameCache.w === cv.width && frameCache.h === cv.height){ ctx.drawImage(frameCache.ph[ph], 0, 0); return; }
   if (S.sim) S.sim.now = Date.now();
   hits = paint(ctx, scr(), S.page, {footer:S.footerShow || S.view === 'footer', lock:isLocked(), t:performance.now(), sel:selForDraw(), modeLabel:true,
     popup:S.mode === 'test' && S.sim && S.sim.pop && S.sim.pop.until > Date.now() ? S.sim.pop.txt : null});
@@ -2118,6 +2190,10 @@ function drawMain(){
     }
   }
   const sw = Math.max(300, Math.round(W * k) + pad) + 'px'; for (const id of ['#strip', '#simbar']){ const el = $(id); if (el) el.style.maxWidth = sw; }
+  if (edit && !needsAnim()){
+    if (frameCache.key !== sceneN || frameCache.w !== cv.width || frameCache.h !== cv.height) frameCache = {key:sceneN, ph:[null, null], w:cv.width, h:cv.height};
+    const c2 = frameCache.ph[ph] || document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; c2.getContext('2d').drawImage(cv, 0, 0); frameCache.ph[ph] = c2;
+  }
   animate();
 }
 function onCanvasClick(e){
@@ -2172,12 +2248,15 @@ function ledOf(sec, n, isF){
 }
 function renderStrip(){
   const box = $('#strip'); const help = $('#striphelp');
-  const showFor = ['page', 'footer'].includes(S.view) || (S.mode === 'test');
+  const other = S.mode === 'edit' && ['general', 'status', 'topbar'].includes(S.view);
+  const showFor = ['page', 'footer'].includes(S.view) || (S.mode === 'test') || other;
   const c = S.cfg;
   if (!showFor){ box.replaceChildren(); help.textContent = ''; return; }
   const isF = S.view === 'footer' || (S.mode === 'test' && S.footerShow);
   const sec = isF ? c.footer : c.pages[S.page];
   if (!sec){ box.replaceChildren(); help.textContent = ''; return; }
+  /* a key touched there opens its page with that key chosen */
+  const goKey = (i) => { S.view = 'page'; S.footerShow = false; S.sel = {kind:'btn', n:i}; refresh('all'); };
   const n = U.nButtons(c), map = U.buttonsMap(c).filter(x => x !== '-');
   const grid = h('div', {class:'grid', style:'--n:' + n});
   const editing = S.mode === 'edit';
@@ -2191,8 +2270,8 @@ function renderStrip(){
     const role = U.btnRole(sec, bu.s, isF);
     const el = h('div', {class:'bub' + (multi ? ' grp' : '') + (multi && bu.type === 'EXCLUSIVE' ? ' excl' : '') + (role === 'MOMENTARY' ? ' mom' : '') + (selB ? ' on' : '') + ' bs' + bu.s + ' be' + bu.e, style:'grid-column:' + bu.s + ' / span ' + (bu.e - bu.s + 1),
       title:multi ? t('groupCard', {a:bu.s, b:bu.e}) + ' · ' + (bu.type === 'EXCLUSIVE' ? t('grpExcl') : t('grpRadio')) : '',
-      on:{click:(e) => { if (!editing || e.target.closest('.key,.hd')) return; if (multi){ S.sel = {kind:'grp', gi:bu.gi}; refresh('all'); } }}});
-    if (editing && !isF){
+      on:{click:(e) => { if (!editing || other || e.target.closest('.key,.hd')) return; if (multi){ S.sel = {kind:'grp', gi:bu.gi}; refresh('all'); } }}});
+    if (editing && !isF && !other){
       /* a handle at each end of a group, edges of the row included (there it shrinks the group); a lone key gets
          one only where it can grow */
       if (bu.s > 1 || multi) el.append(handle('l', sec, bu));
@@ -2210,8 +2289,8 @@ function renderStrip(){
     const isAnchor = !!(gpBu && i === S.gp.anchor);
     const k = h('button', {class:'key c' + i + (i <= Math.ceil(n / 2) ? ' pl' : ' pr') + (e ? '' : ' unused') + (S.sel && S.sel.kind === 'btn' && S.sel.n === i && editing ? ' on' : '') + gpCls, style:'grid-column:' + i,
       'aria-label':isAnchor ? t('gpOk') + ' (SW' + i + ')' : 'SW' + i + ' ' + (label || ''), title:isAnchor ? t('gpOk') : null,
-      on:{click:(ev) => { if (lp.swallow === i){ lp.swallow = 0; ev.preventDefault(); return; } if (editing && S.gp){ gpTap(i); return; } if (editing){ S.sel = {kind:'btn', n:i}; refresh('all'); } else press(i, isF); },
-        pointerdown:(ev) => { if (editing && !S.gp) cpStart(ev, {type:'btn', ref:isF ? {kind:'footer'} : {kind:'page', i:S.page}, n:i}, null, ev.currentTarget); }}},
+      on:{click:(ev) => { if (lp.swallow === i){ lp.swallow = 0; ev.preventDefault(); return; } if (other){ goKey(i); return; } if (editing && S.gp){ gpTap(i); return; } if (editing){ S.sel = {kind:'btn', n:i}; refresh('all'); } else press(i, isF); },
+        pointerdown:(ev) => { if (editing && !S.gp && !other) cpStart(ev, {type:'btn', ref:isF ? {kind:'footer'} : {kind:'page', i:S.page}, n:i}, null, ev.currentTarget); }}},
       h('span', {class:'cap'}, h('span', {class:'led', style:led ? '--led:' + led + ';--glow:' + led + '88' : ''}),
         /* grouping by long press: the green check sits inside the starting key, never between two keys */
         isAnchor ? h('span', {class:'gpok', svg:SVG.ok, 'aria-hidden':'true'}) : null),
@@ -2223,7 +2302,11 @@ function renderStrip(){
   const narrow = (box.clientWidth || (box.parentElement && box.parentElement.clientWidth) || 800) / n < 4.6 * remPx;
   box.className = 'strip shape-' + keyShape() + (narrow ? ' narrow' : '') + (gpBu ? ' gp' : '') + (keyGap(n) ? ' gap' + keyGap(n) : '');
   box.replaceChildren(grid);
-  help.textContent = gpBu ? t('gpHelp') : editing ? (isF ? t('stripHelpF') : t(matchMedia('(pointer: coarse)').matches ? 'stripHelpTouch' : 'stripHelp')) : '';
+  box.classList.toggle('other', other);
+  if (gpBu) help.textContent = t('gpHelp');
+  else if (!editing) help.replaceChildren();
+  else if (other) help.replaceChildren(qline(t('hKeysOther', {n:S.page + 1}), t('stripHelpOther', {n:S.page + 1})));
+  else help.replaceChildren(isF ? qline(t('hKeysF'), t('stripHelpF')) : qline(t('hKeys'), t(matchMedia('(pointer: coarse)').matches ? 'stripHelpTouch' : 'stripHelp')));
 }
 /* long press on a key (EDIT mode, pages): then touch the neighbouring keys to add them to its group or take them out */
 const lp = {timer:0, swallow:0};
@@ -2673,17 +2756,19 @@ const card = (title, sub, ...body) => h('section', {class:'card'}, h('h2', null,
 /* help of a setting: one sentence behind a small "?", with the part of the manual to read (HREF: context of the card being built) */
 let HREF = '';
 let helpSeq = 0;
-function helpParts(help){
+function helpParts(help, noRef){
   if (!help) return [null, null];
   const id = 'hlp' + (++helpSeq), open = !!P.helpAll;
-  const box = h('div', {class:'help hbox', id, hidden:!open}, h('span', {text:help}), HREF ? h('span', {class:'mref', text:' ' + t('manRef', {part:t('man_' + HREF)})}) : null);
+  const box = h('div', {class:'help hbox', id, hidden:!open}, h('span', {text:help}), HREF && !noRef ? h('span', {class:'mref', text:' ' + t('manRef', {part:t('man_' + HREF)})}) : null);
   const q = h('button', {class:'qbtn', type:'button', text:'?', title:t('helpQ'), 'aria-label':t('helpQ'), 'aria-expanded':String(open), 'aria-controls':id,
     on:{click:(e) => { e.preventDefault(); e.stopPropagation(); box.hidden = !box.hidden; q.setAttribute('aria-expanded', String(!box.hidden)); }}});
   return [q, box];
 }
+/* a long help shown as a short title and a "?" that opens it: room is saved on small screens */
+function qline(title, help, cls){ const [q, box] = helpParts(help, true); return h('div', {class:'qwrap' + (cls ? ' ' + cls : '')}, h('div', {class:'qline'}, h('span', {class:'qt', text:title}), q), box); }
 const field = (label, control, help, extra) => { const [q, box] = helpParts(help); return h('div', {class:'f'}, h('div', {class:'lab'}, typeof label === 'string' ? h('label', {text:label, for:control && control.id || null}) : label, q, extra || null), control, box); };
-function seg(opts, val, onPick, label){
-  return h('div', {class:'seg', role:'radiogroup', 'aria-label':label || ''}, opts.map(o => h('button', {class:o.v === val ? 'on' : '', role:'radio', 'aria-checked':String(o.v === val), text:o.l, title:o.title || null, disabled:!!o.disabled, on:{click:() => { if (o.v !== val) onPick(o.v); }}})));
+function seg(opts, val, onPick, label, cls){
+  return h('div', {class:'seg' + (cls ? ' ' + cls : ''), role:'radiogroup', 'aria-label':label || ''}, opts.map(o => h('button', {class:o.v === val ? 'on' : '', role:'radio', 'aria-checked':String(o.v === val), text:o.l, title:o.title || null, disabled:!!o.disabled, on:{click:() => { if (o.v !== val) onPick(o.v); }}})));
 }
 const tog = (label, checked, onChange, help) => { const [q, box] = helpParts(help); return h('div', {class:'f'}, h('div', {class:'togline'}, h('label', {class:'togrow'}, h('input', {type:'checkbox', class:'tog', checked:!!checked, on:{change:(e) => onChange(e.target.checked)}}), h('span', {text:label})), q), box); };
 function txt(value, o){
@@ -3387,25 +3472,35 @@ function buildChrome(){
   document.documentElement.lang = L;
   $('#brandName').textContent = t('appName'); $('#brandSub').textContent = t('appSub'); $('.brand').title = t('aboutVer', {v:APP_VERSION, w:SWPKG.version}); if (!window.__verLogged){ window.__verLogged = 1; logAdd('info', t('aboutVer', {v:APP_VERSION, w:SWPKG.version})); }
   const set = (id, svg, label) => { const b = $(id); b.innerHTML = svg + '<span class="lbl">' + esc(label) + '</span>'; b.title = label; b.setAttribute('aria-label', label); };
-  set('#bOpen', SVG.open, t('openImp')); $('#bOpen').title = t('openImpTip') + ' (Ctrl+O / Ctrl+I)'; set('#bNew', SVG.plus, t('new')); set('#bSave', SVG.xport, t('exportBtn')); set('#bHist', SVG.hist, t('history'));
-  set('#bUndo', SVG.undo, t('undo')); set('#bRedo', SVG.redo, t('redo')); set('#bTool', SVG.gear, t('toolTitle')); set('#bLog', SVG.log, t('logTitle')); set('#bClose', SVG.close, t('closeFile')); set('#bInstall', SVG.plus, t('appInstall'));
+  set('#bOpen', SVG.open, t('openImp')); $('#bOpen').title = t('openImpTip') + ' (Ctrl+O / Ctrl+I)'; set('#bSave', SVG.xport, t('exportBtn')); set('#bHist', SVG.hist, t('history'));
+  set('#bUndo', SVG.undo, t('undo')); set('#bRedo', SVG.redo, t('redo')); set('#bTool', SVG.gear, t('toolTitle')); set('#bLog', SVG.log, t('logTitle')); set('#bClose', SVG.close, t('closeFile')); set('#bInstall', SVG.plus, t('appInstall')); set('#bQuit', SVG.exit, t('quit'));
   $('#fname').setAttribute('aria-label', t('fileName'));
   $('#drawerTitle').textContent = t('issuesTitle');
   $('#uiLang').value = L;
 }
 function wire(){
-  $('#bOpen').onclick = () => S.cfg ? openMenu() : openFile(); $('#bNew').onclick = newFile; $('#bSave').onclick = exportMenu; $('#bHist').onclick = () => openHistory();
+  $('#bOpen').onclick = () => S.cfg ? openMenu() : openFile(); $('#bSave').onclick = exportMenu; $('#bHist').onclick = () => openHistory();
   $('#bUndo').onclick = undo; $('#bRedo').onclick = redo; $('#bCheck').onclick = () => $('#drawer').classList.contains('open') ? closeIssues() : openIssues();
   $('#drawerClose').onclick = closeIssues;
   $('#fileIn').onchange = (e) => openFromInput(e.target.files[0]);
   $('#fname').onchange = (e) => { let v = e.target.value.trim().replace(/[\\/:*?"<>|]/g, ''); if (!v) v = 'MonModele'; if (!/\.txt$/i.test(v)) v += '.txt'; if (v !== S.file){ S.file = v; S.handle = null; S.dirty = true; } refresh('all'); };
   $('#uiLang').onchange = (e) => setUiLang(e.target.value);
-  $('#bTool').onclick = openTool; $('#bLog').onclick = openLog; $('#bClose').onclick = closeFile;
+  $('#bTool').onclick = openTool; $('#bLog').onclick = openLog; $('#bClose').onclick = closeFile; $('#bQuit').onclick = quitApp;
   phoneSetup();
   $('#scr').addEventListener('click', onCanvasClick);
   $('#scr').addEventListener('pointerdown', (ev) => { if (S.mode !== 'edit' || !S.cfg) return; const hh = cpHitAt(ev.clientX, ev.clientY); if (hh && (hh.type === 'btn' || hh.type === 'cell')) cpStart(ev, hh.type === 'cell' ? {type:'cell', n:hh.n} : {type:'btn', ref:hh.ref, n:hh.n}, hh.rect, null); });
-  window.addEventListener('resize', () => { if (S.cfg){ layoutCols(); drawMain(); } });
-  if (window.ResizeObserver) new ResizeObserver(() => { if (S.cfg) drawMain(); }).observe($('#stageMain'));
+  /* phone: the browser bars that come and go while scrolling change the height a little: nothing to redraw then */
+  let vw0 = window.innerWidth, vh0 = window.innerHeight;
+  window.addEventListener('resize', () => {
+    const w = window.innerWidth, hh = window.innerHeight;
+    if (w === vw0 && Math.abs(hh - vh0) < 160 && matchMedia('(pointer: coarse)').matches) return;
+    vw0 = w; vh0 = hh; if (S.cfg){ layoutCols(); drawMain(); } });
+  /* the preview depends on the width of its column only */
+  let roW = -1;
+  if (window.ResizeObserver) new ResizeObserver((en) => { const w = Math.round(en[0].contentRect.width); if (w === roW) return; roW = w; if (S.cfg) drawMain(); }).observe($('#stageMain'));
+  if (window.IntersectionObserver) new IntersectionObserver((en) => { mainSeen = en[en.length - 1].isIntersecting; if (mainSeen && S.cfg) drawMain(true); }).observe($('#scr'));
+  const onScroll = () => { scrollT = Date.now(); };
+  $('#app').addEventListener('scroll', onScroll, {passive:true}); window.addEventListener('scroll', onScroll, {passive:true});
   document.addEventListener('keydown', (e) => {
     const ae = document.activeElement;
     /* a switch (checkbox) keeps the keyboard shortcuts: only text fields and lists take the keys */
@@ -3506,7 +3601,7 @@ async function appSetup(){
   await Struct.restore();
   applyBg();
   const L = ls.get('etxm.last', null), draft = ls.get('etxm.draft', null);
-  if (!(draft && draft.text) && L && L.file && !L.closed && await resumeLast(false)) {} else showWelcome();
+  if (!(draft && draft.text) && L && L.file && !L.closed && (await resumeLast(false) || await resumeQuiet(L))) {} else showWelcome();
   try { if (window.claude && window.claude.use){ window.claude.use('downloads').then(d => { dl = d || null; }).catch(() => {}); } } catch (e) {}
 })();
 }

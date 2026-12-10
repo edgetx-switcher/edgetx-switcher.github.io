@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.7.6
+Version 0.7.7
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre le fichier de paramétrage d'un modèle, vous le modifiez d'un clic, et il l'enregistre sur la carte SD ou dans votre copie de la carte. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -23,12 +23,13 @@ Version 0.7.6
 13. [Les profils prêts à l'emploi](#les-profils-prêts-à-lemploi)
 14. [L'historique](#lhistorique)
 15. [Le journal](#le-journal)
-16. [Les réglages de l'outil](#les-réglages-de-loutil)
-17. [Raccourcis clavier](#raccourcis-clavier)
-18. [Mettre à jour, désinstaller](#mettre-à-jour-désinstaller)
-19. [Questions fréquentes](#questions-fréquentes)
-20. [Signaler un problème](#signaler-un-problème)
-21. [Historique des versions](#historique-des-versions)
+16. [Quitter](#quitter)
+17. [Les réglages de l'outil](#les-réglages-de-loutil)
+18. [Raccourcis clavier](#raccourcis-clavier)
+19. [Mettre à jour, désinstaller](#mettre-à-jour-désinstaller)
+20. [Questions fréquentes](#questions-fréquentes)
+21. [Signaler un problème](#signaler-un-problème)
+22. [Historique des versions](#historique-des-versions)
 
 ## En bref
 
@@ -92,7 +93,10 @@ Sur téléphone, les fichiers enregistrés arrivent dans le dossier **Téléchar
 **Plus de place pour l'écran de la radio :**
 - le bouton **⛶ Plein écran**, dans la barre du haut, cache la barre d'adresse du navigateur et celle du téléphone ; le même bouton (ou le geste Retour) en sort ;
 - la barre du haut et les onglets **Réglages · Footer · État** ne s'affichent que lorsque la page est tout en haut : ils s'effacent dès que vous la faites défiler de quelques points vers le bas, et reviennent quand vous remontez jusqu'en haut ;
-- la barre ne garde que les boutons d'action : le nom du fichier se lit dans l'aperçu de l'écran, la langue et le journal sont dans les réglages de l'outil ⚙️ ; un point orange sur **Exporter** signale des modifications non enregistrées.
+- la barre ne garde que les boutons d'action, qui se partagent sa largeur, même en grands caractères : le nom du fichier se lit dans l'aperçu de l'écran, la langue et le journal sont dans les réglages de l'outil ⚙️ ; un point orange sur **Exporter** signale des modifications non enregistrées ;
+- les longues aides se résument à quelques mots suivis d'un **?** : touchez-le pour lire l'aide complète.
+
+**Accès à la carte SD sur Android.** Chrome sur Android redemande l'accès au dossier de la carte SD à chaque ouverture de l'éditeur : c'est une règle de sécurité du navigateur, que l'éditeur ne peut pas lever. Le dernier fichier s'ouvre donc sans question, depuis la copie gardée sur le téléphone, et l'accès n'est demandé qu'une fois, au premier vrai besoin : une annonce à jouer en SIMULATION, **Exporter**, **Ouvrir · Importer**.
 
 ![L'éditeur sur un téléphone](img/editor_phone.jpg)
 
@@ -172,7 +176,7 @@ Sur un ordinateur, un double-clic sur `index.html` ouvre l'éditeur dans le navi
 
 ![L'accueil de l'éditeur](img/editor_home.jpg)
 
-Vous pouvez aussi déposer un fichier `.txt` sur la page. Au premier lancement, une courte visite guidée présente l'écran ; elle peut être revue depuis les réglages de l'outil.
+Plus tard, **Nouveau fichier** se trouve aussi dans le menu **Ouvrir · Importer** de la barre du haut. Vous pouvez aussi déposer un fichier `.txt` sur la page. Au premier lancement, une courte visite guidée présente l'écran ; elle peut être revue depuis les réglages de l'outil.
 
 Pour atteindre la carte SD, branchez la radio en USB et choisissez le mode **Stockage USB** sur la radio : la carte apparaît comme une clé USB.
 
@@ -198,7 +202,7 @@ Le fichier s'ouvre en mode **SIMULATION** (en vert). L'écran réagit comme celu
 | --- | --- |
 | Appuyer sur un bouton | Cliquez sur sa touche ou sur sa case, ou tapez 1 à 6 au clavier. |
 | Changer de page | Cliquez sur les flèches sous l'écran, ou utilisez ← et → au clavier. |
-| Afficher le menu Footer | Activez l'interrupteur **Footer**. |
+| Afficher le menu Footer | Activez l'interrupteur **Footer** (le nom de chaque interrupteur est écrit juste au-dessus). |
 | Entendre les annonces | Activez l'interrupteur **Audio**. |
 | Essayer le verrouillage en vol | Activez l'interrupteur **Armé**. Si le cadenas est fermé, VERROUILLE s'affiche et les boutons sont bloqués ; si seuls des trims tournent les pages, les flèches ne les tournent plus. |
 | Faire varier le tableau d'état | Faites glisser les voies sous l'écran. |
@@ -259,6 +263,8 @@ Les boutons en haut de la colonne de gauche ouvrent :
 - **Menu Footer** : ses boutons, les commandes qui l'affichent et la durée des impulsions ;
 - **Tableau d'état** : ses cases, les voies surveillées et le texte de chaque valeur ;
 - **Réglages généraux** : la langue, les commandes qui tournent les pages, les annonces, les couleurs, le verrouillage en vol, le mode tactile et le sélecteur 6 positions.
+
+Dans les réglages généraux et le tableau d'état, les touches de la page en cours restent affichées avec leurs bulles, comme pour le menu Footer. Touchez-en une pour la modifier : sa page s'ouvre, avec cette touche choisie.
 
 Un lien **Valeur par défaut** remet un réglage à sa valeur d'origine.
 
@@ -394,7 +400,7 @@ Le bouton **Ouvrir · Importer** propose deux actions bien distinctes :
 
 | Action | Effet |
 | --- | --- |
-| 📂 **Ouvrir un autre fichier** (cadre bleu) | **Change le fichier de travail** : le fichier choisi remplace celui à l'écran, et « Sauvegarder » écrira à son emplacement. Le fichier précédent n'est pas modifié. |
+| 📂 **Ouvrir un autre fichier** (cadre bleu) | **Change le fichier de travail** : le fichier choisi remplace celui à l'écran, et « Sauvegarder » écrira à son emplacement. Le fichier précédent n'est pas modifié. Le même cadre propose **Nouveau fichier** (vide, exemple ou profil). |
 | 📥 **Importer dans le fichier ouvert** (cadre orange) | **Garde le fichier de travail** : son contenu est remplacé par celui de la source choisie. Rien n'est écrit avant « Sauvegarder », et la version actuelle reste dans l'historique. |
 
 Pour importer :
@@ -469,9 +475,13 @@ Le petit bouton 📄, en haut à droite, ouvre le **journal** : chaque message d
 
 ![Le journal](img/editor_journal.jpg)
 
+## Quitter
+
+Le petit pictogramme de sortie, tout à droite de la barre du haut, ferme l'éditeur après confirmation. Votre travail reste sur l'appareil : le fichier vous est proposé à la prochaine ouverture, et des modifications pas encore exportées sont gardées comme brouillon. Si le navigateur ne laisse pas la page se fermer elle-même (un onglet ordinaire), un message le dit : fermez l'onglet ou utilisez le bouton Retour du téléphone. La croix ✕, à côté, ferme seulement le fichier.
+
 ## Les réglages de l'outil
 
-La roue dentée ⚙️, en haut à droite, ouvre les réglages de l'éditeur. Ils ne changent rien au fichier de la radio. En bas, ils indiquent la version de l'éditeur et celle d'EdgeTX Switcher qu'il installe ; le même texte s'affiche en survolant le nom de l'outil, en haut à gauche, et dans le journal. Dessous : l'adresse de la page officielle et **Signaler un problème** (voir [Signaler un problème](#signaler-un-problème)).
+La roue dentée ⚙️, en haut à droite, ouvre les réglages de l'éditeur. Ils ne changent rien au fichier de la radio. L'aide de chaque partie est derrière le **?** placé à côté de son titre. En bas, ils indiquent la version de l'éditeur et celle d'EdgeTX Switcher qu'il installe ; le même texte s'affiche en survolant le nom de l'outil, en haut à gauche, et dans le journal. Dessous : l'adresse de la page officielle et **Signaler un problème** (voir [Signaler un problème](#signaler-un-problème)).
 
 | Réglage | Rôle |
 | --- | --- |
@@ -481,7 +491,9 @@ La roue dentée ⚙️, en haut à droite, ouvre les réglages de l'éditeur. Il
 | 💾 **Répertoire de la structure** | Le dossier de votre carte SD, ou de sa copie. Facultatif, mais nécessaire pour les modèles, les annonces et l'enregistrement direct. |
 | 🔊 **Annonces vocales** | Active les annonces en SIMULATION et règle leur volume. |
 | 🖼️ **Fond d'écran de l'aperçu** | Affiche l'image de fond de votre radio, pour juger la lisibilité des textes. |
+| 📐 **Radio et tailles d'écran** | La radio de l'aperçu. **Voir l'aperçu sur toutes les tailles d'écran** montre la page sur les quatre tailles d'écran d'EdgeTX (dessinées seulement quand vous l'ouvrez). |
 | 📤 **Sauvegarder ces réglages** | Exporte ou importe les réglages de l'outil, pour un autre appareil. |
+| 🔄 **Version de l'outil** | **Rechercher une mise à jour** : seulement quand vous appuyez sur ce bouton, l'éditeur demande à sa page officielle le numéro de la dernière version ; rien d'autre n'est envoyé. Si une version plus récente existe, **Mettre à jour maintenant** l'installe et redémarre l'éditeur (votre travail en cours est gardé). Une copie hors ligne (zip) renvoie à la page de téléchargement. |
 
 ## Raccourcis clavier
 
@@ -508,7 +520,7 @@ Sur Mac, Ctrl correspond à la touche ⌘.
 
 ## Mettre à jour, désinstaller
 
-**Mettre à jour l'application.** Installée depuis la page de l'éditeur, elle se met à jour toute seule, lors d'une ouverture avec Internet. Les nouvelles versions sont sur la [page de téléchargement](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest). Installée depuis le fichier zip : remplacez `index.html` dans le dossier de l'application par la nouvelle version, lancez une fois le lanceur, puis ouvrez l'application. Vos réglages et votre historique sont conservés.
+**Mettre à jour l'application.** Installée depuis la page de l'éditeur, elle se met à jour toute seule, lors d'une ouverture avec Internet ; pour vérifier tout de suite, utilisez **Rechercher une mise à jour** dans les réglages de l'outil. Les nouvelles versions sont sur la [page de téléchargement](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest). Installée depuis le fichier zip : remplacez `index.html` dans le dossier de l'application par la nouvelle version, lancez une fois le lanceur, puis ouvrez l'application. Vos réglages et votre historique sont conservés.
 
 **Désinstaller.** Dans l'application, ouvrez le menu ⋮ puis **Désinstaller** (sur téléphone : appui long sur l'icône, puis **Désinstaller** ou **Supprimer**). Si vous aviez utilisé le fichier zip, supprimez aussi son dossier. Les fichiers de vos modèles sur la radio ne sont pas touchés.
 
@@ -543,6 +555,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.7.7 | Téléphone : noms des interrupteurs au-dessus d'eux, aides résumées derrière un **?**, barre du haut qui tient même en grands caractères, **Nouveau fichier** dans le menu Ouvrir, pictogramme pour quitter. Touches et bulles affichées aussi dans les réglages généraux et le tableau d'état. **Rechercher une mise à jour** dans les réglages de l'outil. Aperçu et réglages de l'outil bien plus rapides. Android : accès à la carte SD demandé une seule fois, au premier besoin. |
 | 0.7.6 | Pages : dupliquer au relâcher ou sur « Ajouter une page », défilement automatique de la liste pendant un glisser, liste qui ne revient plus à la page 1. Poignées aux deux bouts des groupes (bord de la rangée compris), reliées à la bulle par un pointillé sur téléphone. Téléphone : barres du haut affichées seulement tout en haut de la page. |
 | 0.7.5 | Aide à l'installation sur l'écran d'accueil (les étapes de chaque appareil), affichée tant que l'éditeur n'est pas installé. |
 | 0.7.4 | Première version publiée : EdgeTX Switcher Config, l'éditeur d'EdgeTX Switcher. |
