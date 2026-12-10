@@ -42,7 +42,7 @@ async def main():
         await pg.click('#sixApply'); await pg.wait_for_timeout(300)
         # general settings card
         await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
-        await pg.click('.mchip >> text=Réglages généraux'); await pg.wait_for_timeout(300)
+        await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(300)
         ins = await pg.locator('#insp').inner_text()
         check('Sélecteur 6 positions' in ins and 'Les 6 positions sont les boutons' in ins, 'general settings: 6-position card')
         # a footer menu or a second group: refused

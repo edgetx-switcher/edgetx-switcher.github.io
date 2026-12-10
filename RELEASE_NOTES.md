@@ -1,6 +1,6 @@
-## EdgeTX Switcher 0.7.1 · EdgeTX Switcher Config 0.7.8
+## EdgeTX Switcher 0.7.1 · EdgeTX Switcher Config 0.7.9
 
-**Editor 0.7.8: fixes from the Android tests of 0.7.7. / Éditeur 0.7.8 : corrections après les essais sur Android de la 0.7.7.**
+**Editor 0.7.9: a tidier computer layout, and clearer saving. / Éditeur 0.7.9 : une disposition plus claire sur ordinateur, et une sauvegarde plus lisible.**
 
 🔒 **Your files and settings never leave your device. Nothing is sent over the Internet.** The editor page is used once to get the editor; after that it works with no connection.
 🔒 **Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.** La page de l'éditeur ne sert qu'une fois, pour le récupérer ; ensuite il fonctionne sans connexion.
@@ -10,20 +10,24 @@
 | File / Fichier | For / Pour |
 | --- | --- |
 | `EdgeTX-Switcher_v0.7.1.zip` | **The radio script**: copy `SCRIPTS` and `WIDGETS` to the SD card. Manuals in `DOCS/`. / **Le script de la radio** : copiez `SCRIPTS` et `WIDGETS` sur la carte SD. Manuels dans `DOCS/`. |
-| `EdgeTX-Switcher-Config-App_v0.7.8.zip` | **The editor, 100 % offline** (Windows, Mac, Linux). / **L'éditeur, 100 % hors ligne** (Windows, Mac, Linux). |
-| `index_v0.7.8.html` | **The editor as a single file**, to open on Android or from any folder. / **L'éditeur en un seul fichier**, à ouvrir sur Android ou depuis n'importe quel dossier. |
+| `EdgeTX-Switcher-Config-App_v0.7.9.zip` | **The editor, 100 % offline** (Windows, Mac, Linux). / **L'éditeur, 100 % hors ligne** (Windows, Mac, Linux). |
+| `index_v0.7.9.html` | **The editor as a single file**, to open on Android or from any folder. / **L'éditeur en un seul fichier**, à ouvrir sur Android ou depuis n'importe quel dossier. |
 
 Or open the editor at / ou ouvrez l'éditeur à l'adresse **https://edgetx-switcher.github.io/** and install it / et installez-le.
 
 ### What's new / Nouveautés
 
-- Android: at opening, the welcome screen offers **Continue all**: one touch allows the SD card folder and brings back the last file with its background (0.7.7 opened the file without the card, on a black screen). / Android : à l'ouverture, l'écran d'accueil propose **Tout reprendre** : une touche autorise le dossier de la carte SD et ramène le dernier fichier avec son fond d'écran (la 0.7.7 ouvrait le fichier sans la carte, sur un écran noir).
+- Computer: the tabs **Global**, **Footer**, **Status**, **Bar** are at the top of the right column, which they act on (above the pages on a phone, as before). / Ordinateur : les onglets **Global**, **Footer**, **État**, **Barre** sont en haut de la colonne de droite, sur laquelle ils agissent (au-dessus des pages sur téléphone, comme avant).
+- **Save · Export** button (like **Open · Import**), with an orange dot when there is something to save; **Export a copy to…** in its menu. / Bouton **Sauvegarder · Exporter** (comme **Ouvrir · Importer**), avec un point orange quand il y a quelque chose à sauvegarder ; **Exporter une copie sous…** dans son menu.
+- Quit: closes at once when nothing is to be saved; otherwise asks **Discard the changes?** (Stay, or Quit without saving). / Quitter : ferme aussitôt quand rien n'est à sauvegarder ; sinon demande **Abandonner les modifications ?** (Rester, ou Quitter sans sauvegarder).
+- The top bar fits at every window width, in large text too. Round and square keys stay round and square in large text. / La barre du haut tient à toutes les largeurs de fenêtre, en grands caractères aussi. Les touches rondes et carrées restent rondes et carrées en grands caractères.
+- 0.7.8 — Android: at opening, the welcome screen offers **Continue all**: one touch allows the SD card folder and brings back the last file with its background (0.7.7 opened the file without the card, on a black screen). / Android : à l'ouverture, l'écran d'accueil propose **Tout reprendre** : une touche autorise le dossier de la carte SD et ramène le dernier fichier avec son fond d'écran (la 0.7.7 ouvrait le fichier sans la carte, sur un écran noir).
 - A finger on the keys SW1 to SW6 scrolls the page again; a long press still copies a key. / Un doigt posé sur les touches SW1 à SW6 fait de nouveau défiler la page ; un appui long copie toujours une touche.
 - Tool settings open at once: the pictures of the SD card are read afterwards, then kept. / Les réglages de l'outil s'ouvrent aussitôt : les images de la carte SD sont lues ensuite, puis gardées.
 - Keys under the screen and example of shapes no longer overlap, on every shape and in large text; the stage bar stays on one line in large text. / Les touches sous l'écran et l'exemple de formes ne se chevauchent plus, pour toutes les formes et en grands caractères ; la barre EDITION / SIMULATION reste sur une ligne en grands caractères.
 - Quit only on a computer (Android keeps the app in memory). / Quitter seulement sur ordinateur (Android garde l'application en mémoire).
 - Also in 0.7.7: faster preview, help behind a **?**, **New file** in the Open menu, keys shown under the general settings and the status table, **Check for an update** in the tool settings. / Aussi depuis la 0.7.7 : aperçu plus rapide, aides derrière un **?**, **Nouveau fichier** dans le menu Ouvrir, touches affichées sous les réglages généraux et le tableau d'état, **Rechercher une mise à jour** dans les réglages de l'outil.
-- The script and its manuals are unchanged (0.7.1). / Le script et ses manuels ne changent pas (0.7.1).
+- The script is unchanged (0.7.1); its manual only follows the new names of the editor's buttons. / Le script ne change pas (0.7.1) ; son manuel suit seulement les nouveaux noms des boutons de l'éditeur.
 
 ### Highlights / Points forts
 

@@ -830,13 +830,16 @@ function isMobile(){
   return /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
     || (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
 }
+/* quit: nothing to save → closes at once; changes not saved → one question, Stay (default) or quit and lose them */
 async function quitApp(){
-  const body = [h('p', {text:t('quitText')})]; if (S.cfg && S.dirty) body.push(h('p', {class:'hint', text:t('quitDirty')}));
-  if (!(await dialog(t('quitQ'), body, [{l:t('cancel'), v:false}, {l:t('quit'), v:true, pri:true}], {nolog:true}))) return;
-  clearTimeout(draftT); saveDraftNow(); try { Snd.stop(); } catch (e) {}
+  const dirty = !!(S.cfg && S.dirty);
+  if (dirty && !(await dialog(t('quitQ'), h('p', {text:t('quitText')}), [{l:t('quitStay'), v:false, pri:true}, {l:t('quitDirty'), v:true, danger:true}], {nolog:true}))) return;
+  clearTimeout(draftT); try { Snd.stop(); } catch (e) {}
+  /* the changes are given up: no draft kept, and the browser's own "leave the page?" is not asked again */
+  S.dirty = false; ls.del('etxm.draft');
   logAdd('info', t('quit'));
   window.close();
-  setTimeout(() => { if (!window.closed) toast(t('quitFail')); }, 500);
+  setTimeout(() => { if (!window.closed){ if (dirty){ S.dirty = true; refresh('top'); } toast(t('quitFail')); } }, 500);
 }
 async function closeFile(){
   if (!(await confirmLoseChanges())) return;
@@ -1500,6 +1503,8 @@ async function downloadCopy(text){
   catch (e){ dialog(t('save'), h('p', {text:t('saveFailed', {e:e.message || e})})); return; }
   if (res.how === 'abort'){ toast(t('saveDeclined')); return; }
   await addVersion('saved', text);
+  /* a file with no place to write to (phone, file opened from a download): the download is its saving */
+  if (!S.handle){ syncSet(S.file, text); S.dirty = false; ls.del('etxm.draft'); refresh('top'); }
   toast(t('dlStarted', {file:res.name}));
   await dialog(t('afterSave'), [h('p', {text:t('afterSaveText', {file:S.file})}), h('p', {class:'hint', text:t('afterSaveName')})], [{l:t('ok'), v:true, pri:true}]);
 }
@@ -1826,7 +1831,7 @@ function refresh(what){
   simEnsure();
   loadChSrc();
   validateNow();
-  renderTop();
+  renderTop(); fitTop();
   layoutCols();
   drawMain();
   if (what === 'stage') { renderStrip(); renderSim(); document.querySelectorAll('#navlist canvas.thumb').forEach((cv, i) => drawThumb(cv, i)); return; }
@@ -1837,6 +1842,22 @@ function refresh(what){
 }
 
 /* ---------- top bar ---------- */
+/* computer: the top bar always fits; it gives up, in this order, the radio name, the labels of History / Undo / Redo, the tool name, the long labels,
+   then the labels of Open and Save (icons and tips stay) */
+function fitTop(){
+  const top = document.querySelector('.top'); if (!top) return;
+  const steps = ['f1', 'f15', 'f2', 'f3', 'f4']; top.classList.remove(...steps);
+  if (matchMedia('(max-width: 700px)').matches) return;
+  const R = (e) => e.getBoundingClientRect(), a = top.querySelector('.acts'), b = top.querySelector('.brand'), f = top.querySelector('.fname');
+  const over = () => {
+    if (top.scrollWidth > top.clientWidth + 1 || R(a).right > R(top).right + 1 || [...a.children].some(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1)) return true;
+    if (!f || f.hidden) return R(b).right > R(a).left + 1;
+    const rn = $('#radioName'); if (rn && rn.offsetParent && rn.scrollWidth > rn.clientWidth + 1) return true;
+    return R(b).right > R(f).left + 1 || R(f).right > R(a).left + 1 || f.scrollWidth > f.clientWidth + 1;
+  };
+  for (const st of steps){ if (!over()) return; top.classList.add(st); }
+}
+addEventListener('resize', () => { clearTimeout(fitTop.t); fitTop.t = setTimeout(fitTop, 80); });
 function renderTop(){
   const el = $('#fname'); if (document.activeElement !== el) el.value = S.file;
   try { const cs = getComputedStyle(el), m = (renderTop.cv = renderTop.cv || document.createElement('canvas')).getContext('2d'); m.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
@@ -2836,8 +2857,12 @@ function renderInspIssues(){
 function issuesSlot(pred){ const d = h('div', {class:'inspIssues'}); d._pred = pred; const b = issuesBox(pred); if (b) d.append(b); return d; }
 
 /* ---------- inspector ---------- */
+const wideMQ = matchMedia('(min-width: 1001px)');
 function renderInsp(){
-  const box = $('#insp'), c = S.cfg; box.replaceChildren();
+  const box = $('#insp'), c = S.cfg, m = $('#menus'); box.replaceChildren();
+  /* computer: the menus that change the right column sit at its top; phone and narrow window: above the pages */
+  if (wideMQ.matches) box.append(m); else if (m.parentNode !== $('#nav')) $('#nav').prepend(m);
+  if (!wideMQ.on){ wideMQ.on = true; wideMQ.addEventListener('change', () => refresh('all')); }
   const v = S.view;
   HREF = v === 'general' ? 'general' : v === 'status' ? 'status' : v === 'footer' ? 'footer' : v === 'topbar' ? 'topbar' : 'page';
   if (v === 'general') return box.append(...generalUI());
@@ -3428,7 +3453,7 @@ function showViewPanes(){
   $('#stageMain').hidden = text; $('#textview').hidden = !text;
   if (text) renderTextView();
 }
-function showApp(){ setTimeout(() => startTour(false), 400); $('#welcome').hidden = true; $('#app').hidden = false; for (const id of ['#bSave', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = false; $('#fname').parentElement.hidden = false; showViewPanes(); }
+function showApp(){ setTimeout(fitTop, 0); setTimeout(() => startTour(false), 400); $('#welcome').hidden = true; $('#app').hidden = false; for (const id of ['#bSave', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = false; $('#fname').parentElement.hidden = false; showViewPanes(); }
 
 /* Installation help on the welcome screen: shown on the official https page when the app is not installed yet.
    The browser's own install button only exists in Chrome/Edge, so every device gets its steps here. */
@@ -3445,7 +3470,7 @@ function installHelp(){
     h('p', {text:t('instIntro')}), btn, rows.map(r => row(r[0], r[1])),
     h('p', {class:'help'}, t('instFx') + ' ', h('a', {href:PROJECT_REPO + '/releases/latest', target:'_blank', rel:'noopener noreferrer', text:t('instDl')}))));
 }
-async function showWelcome(){
+async function showWelcome(){ setTimeout(fitTop, 0);
   $('#app').hidden = true; $('#welcome').hidden = false;
   for (const id of ['#bSave', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = true; $('#fname').parentElement.hidden = true;
   const w = $('#welcome'); w.replaceChildren();
@@ -3487,7 +3512,9 @@ function buildChrome(){
   document.documentElement.lang = L;
   $('#brandName').textContent = t('appName'); $('#brandSub').textContent = t('appSub'); $('.brand').title = t('aboutVer', {v:APP_VERSION, w:SWPKG.version}); if (!window.__verLogged){ window.__verLogged = 1; logAdd('info', t('aboutVer', {v:APP_VERSION, w:SWPKG.version})); }
   const set = (id, svg, label) => { const b = $(id); b.innerHTML = svg + '<span class="lbl">' + esc(label) + '</span>'; b.title = label; b.setAttribute('aria-label', label); };
-  set('#bOpen', SVG.open, t('openImp')); $('#bOpen').title = t('openImpTip') + ' (Ctrl+O / Ctrl+I)'; set('#bSave', SVG.xport, t('exportBtn')); set('#bHist', SVG.hist, t('history'));
+  set('#bOpen', SVG.open, t('openImp')); $('#bOpen').title = t('openImpTip') + ' (Ctrl+O / Ctrl+I)'; set('#bSave', SVG.xport, t('exportBtn'));
+  /* short labels, used when the window is too narrow for the full ones (fitTop) */
+  $('#bOpen').insertAdjacentHTML('beforeend', '<span class="lbs">' + esc(t('openShort')) + '</span>'); $('#bSave').insertAdjacentHTML('beforeend', '<span class="lbs">' + esc(t('saveShort')) + '</span>'); set('#bHist', SVG.hist, t('history'));
   set('#bUndo', SVG.undo, t('undo')); set('#bRedo', SVG.redo, t('redo')); set('#bTool', SVG.gear, t('toolTitle')); set('#bLog', SVG.log, t('logTitle')); set('#bClose', SVG.close, t('closeFile')); set('#bInstall', SVG.plus, t('appInstall')); set('#bQuit', SVG.exit, t('quit'));
   $('#fname').setAttribute('aria-label', t('fileName'));
   $('#drawerTitle').textContent = t('issuesTitle');

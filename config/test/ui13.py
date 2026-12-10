@@ -60,7 +60,7 @@ async def main():
         t = await busy.inner_text()
         check('Lecture de « TX15 »' in t, 'copy: reading of the destination shown first')
         await pg.wait_for_selector('#modal.open', timeout=20000); await pg.wait_for_timeout(200)
-        check('Enregistrer une copie dans « TX15 »' in await pg.locator('#modal').inner_text(), 'copy: confirmation once read')
+        check('Exporter une copie dans « TX15 »' in await pg.locator('#modal').inner_text(), 'copy: confirmation once read')
         await pg.evaluate('() => { __slowRead = 0; __slow = 120; }')
         await pg.click('#modal button.pri'); await pg.wait_for_timeout(200)
         c = await cls(); t = await busy.inner_text()

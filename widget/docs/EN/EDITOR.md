@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.7.8
+Version 0.7.9
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the settings file of a model, you change it with a click, and it saves it on the SD card or in your copy of the card. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -38,7 +38,7 @@ Version 0.7.8
 | 👀 **You see the result** | The preview copies the radio screen pixel for pixel, with the same fonts and the same layout. |
 | 🎮 **You try it before flying** | In SIMULATION mode, the buttons, pages, Footer menu, lock and touch mode react as on the radio, voice announcements included. |
 | ✅ **You save without errors** | The file is checked exactly as on the radio, with the same messages. The EdgeTX model is checked too. |
-| 💾 **You write at the right place** | “Save” writes the file where it was opened; “Save a copy as…” updates the radio or another copy of the card, after confirmation. |
+| 💾 **You write at the right place** | “Save” writes the file where it was opened; “Export a copy to…” updates the radio or another copy of the card, after confirmation. |
 | 🧩 **The model is completed** | Buttons SW1 to SW6, logical switches, special functions and page trims are set for you, without touching what you set by hand. |
 | 🕒 **You lose nothing** | Each opening and each save keeps a dated version; a log keeps every message. |
 | 📝 **Your file stays yours** | Only the changed lines change; your comments are kept. |
@@ -93,7 +93,7 @@ On a phone, saved files go to the **Downloads** folder. Then copy them to the `/
 **More room for the radio screen:**
 - the **⛶ Full screen** button, in the top bar, hides the address bar of the browser and the phone's bar; the same button (or the Back gesture) leaves it;
 - the top bar and the **Settings · Footer · Status** tabs show only when the page is right at the top: they slide away as soon as you scroll a few pixels down, and come back when you scroll up to the top;
-- the bar keeps only the action buttons, which share its width, even in large text: the file name shows in the screen preview, the language and the journal are in the tool settings ⚙️; an orange dot on **Export** shows unsaved changes;
+- the bar keeps only the action buttons, which share its width, even in large text: the file name shows in the screen preview, the language and the journal are in the tool settings ⚙️; an orange dot on **Save · Export** shows unsaved changes;
 - long help texts are summed up in a few words followed by a **?**: touch it to read the whole help.
 
 **SD card access on Android.** Chrome on Android asks again for access to the SD card folder each time the editor is opened: this is a security rule of the browser, which the editor cannot lift. So at opening, the welcome screen offers **Continue all**: one touch allows the folder, then reopens your last file with the background picture of the card.
@@ -186,9 +186,11 @@ To reach the SD card, plug the radio in by USB and choose **USB Storage** mode o
 
 **The working screen** reads from left to right:
 
-- on the left, the **pages** as thumbnails, and the buttons **General settings**, **Footer menu**, **Status table** (and **Top bar** in touch mode);
+- on the left, the **pages** as thumbnails;
 - in the middle, the **keys** of the radio and the radio **screen**;
-- on the right, the **settings** of the chosen element.
+- on the right, the tabs **Global**, **Footer**, **Status** (and **Bar** in touch mode), then the **settings** of the chosen element.
+
+On a phone or in a narrow window, these tabs (**Global**, **Footer**, **Status**, **Bar**) are above the pages.
 
 At the top, choose your **radio**: the preview takes the size of its screen, and the keys take the shape of those of the radio.
 
@@ -260,11 +262,11 @@ The type of the group, RADIO or EXCLUSIVE, is chosen in its settings.
 
 ### Footer menu, status table and general settings
 
-The buttons at the top of the left column open:
+The tabs at the top of the right column open:
 
-- **Footer menu**: its buttons, the controls that show it and the length of the pulses;
-- **Status table**: its cells, the channels watched and the text of each value;
-- **General settings**: the language, the controls that turn pages, the announcements, the colours, the in-flight lock, touch mode and the 6-position selector.
+- **Footer** (footer menu): its buttons, the controls that show it and the length of the pulses;
+- **Status** (status table): its cells, the channels watched and the text of each value;
+- **Global** (general settings): the language, the controls that turn pages, the announcements, the colours, the in-flight lock, touch mode and the 6-position selector.
 
 In the general settings and the status table, the keys of the current page stay shown with their bubbles, as for the Footer menu. Touch one to edit it: its page opens, with that key chosen.
 
@@ -321,7 +323,7 @@ If the browser cannot write in the structure folder, the sound is downloaded: co
 
 In **General settings > Touch mode**, turn on touching the cells (`TOUCH = ON`) and, if you wish, the trims drawn by the widget (`TRIMS = ON`). Touch mode is offered for radios with a touch screen.
 
-The **Top bar** entry then appears in the left column:
+The **Bar** tab (top bar) then appears next to the others:
 
 - a gauge shows the room used on the width of the bar;
 - each zone has its width (− and +), its place (← and →) and its settings;
@@ -356,7 +358,7 @@ With a structure folder, the panel also shows the state of the **EdgeTX model** 
 
 ## Export: saving, copying to the radio
 
-The **Export** button offers two choices. Nothing is written without your confirmation: the list of the files concerned is shown first, with their state (new, identical, changed).
+The **Save · Export** button offers two choices: **Save** and **Export a copy to…**. An orange dot on this button means there are changes not saved yet. On a phone, or for a file opened with no place that can be written, downloading the copy counts as saving it. Nothing is written without your confirmation: the list of the files concerned is shown first, with their state (new, identical, changed).
 
 **While files are read or written**, a window stays on top (also for Open, Import and copying an announcement):
 - when reading, it says that nothing is written;
@@ -371,7 +373,7 @@ The **Export** button offers two choices. Nothing is written without your confir
 
 Writes the file where it was opened, then reads it back to check. If nothing changed, nothing is written. When the file comes from the structure folder, the EdgeTX model of the structure is completed at the same time (see [The EdgeTX model](#the-edgetx-model)). The replaced version stays in the history.
 
-### Save a copy as… (Ctrl+Shift+S)
+### Export a copy to… (Ctrl+Shift+S)
 
 Updates another tree: **the radio plugged in by USB** (USB Storage mode) or another copy of the card. Choose its root.
 
@@ -479,7 +481,9 @@ The small 📄 button, top right, opens the **log**: every message of the editor
 
 ## Quitting
 
-On a computer, the small exit pictogram, at the far right of the top bar, closes the editor after a confirmation. It is not there on a phone or a tablet: Android and iOS keep the app in memory, and their own closing gesture does better. Your work stays on the device: the file is offered next time, and changes not yet exported are kept as a draft. If the browser does not let the page close itself (an ordinary tab), a message says so: close the tab or use the phone's Back button. The ✕ next to it only closes the file.
+On a computer, the small exit pictogram, at the far right of the top bar, closes the editor. It is not there on a phone or a tablet: Android and iOS keep the app in memory, and their own closing gesture does better.
+
+If nothing is to be saved, the editor closes at once. Otherwise it first asks **Discard the changes?**: **Stay** (the choice offered) keeps you on the page to save; **Quit without saving** closes the editor, and these changes are lost. If the browser does not let the page close itself (an ordinary tab), a message says so: close the tab. The ✕ next to it only closes the file.
 
 ## Tool settings
 
@@ -502,7 +506,7 @@ The gear ⚙️, top right, opens the settings of the editor. They change nothin
 | Key | Action |
 | --- | --- |
 | Ctrl+S | Save |
-| Ctrl+Shift+S | Save a copy as… |
+| Ctrl+Shift+S | Export a copy to… |
 | Ctrl+O | Open another file |
 | Ctrl+I | Open · Import |
 | Ctrl+Z / Ctrl+Y | Undo / redo |
@@ -533,7 +537,7 @@ On a Mac, Ctrl is the ⌘ key.
 
 **My file does not appear on the radio.** Check that it is in `/SCRIPTS/SWPAGE/`, that it has the exact name of the model, then restart the radio.
 
-**“Save” is greyed out.** The file has no place that can be written (example, history, or a browser that does not allow it): use “Save a copy as…”.
+**“Save” is greyed out.** The file has no place that can be written (example, history, or a browser that does not allow it): use “Export a copy to…”.
 
 **My folder is not recognised.** Choose the root of the card, the one that holds `MODELS` and `SCRIPTS`. On the radio plugged in by USB, it is the drive itself. Another folder can be used anyway.
 
@@ -557,6 +561,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.7.9 | Computer: tabs **Global**, **Footer**, **Status**, **Bar** at the top of the right column; **Save · Export** button, with an orange dot when there is something to save, and **Export a copy to…**; Quit only asks whether to discard changes; top bar that fits at every window width. Round and square keys stay round and square in large text. |
 | 0.7.8 | Phone: **Continue all** at start when Android asks again for the SD card (file and background back in one touch); a finger on the keys SW1 to SW6 scrolls the page; tool settings open at once, even when the card is slow to read; keys and example of shapes no longer overlap, also in large text; Quit button on computers only. |
 | 0.7.7 | Phone: names of the switches above them, help summed up behind a **?**, top bar that fits even in large text, **New file** in the Open menu, a pictogram to quit. Keys and bubbles also shown in the general settings and the status table. **Check for an update** in the tool settings. Much faster preview and tool settings. Android: SD card access asked only once, at the first need. |
 | 0.7.6 | Pages: duplicate on release or onto “Add a page”, list of pages scrolling by itself while dragging, list no longer going back to page 1. Handles at both ends of groups (edge of the row included), tied to the bubble by a dotted line on a phone. Phone: top bars shown only at the very top of the page. |

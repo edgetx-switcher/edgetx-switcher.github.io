@@ -256,7 +256,7 @@ L'installation se fait une seule fois par modèle. Les réglages ci-dessous exis
 
 > ⚠️ **Avant de commencer** : sauvegardez votre modèle, retirez les hélices pour tous les essais et vérifiez que la radio est en EdgeTX 2.12 ou plus récent.
 
-> 💡 **Avec l'éditeur EdgeTX Switcher Config**, la radio branchée en USB : « Exporter > Sauvegarder une copie sous… » installe le script et complète le modèle (étapes ①, ②, ③, ④ et ⑥), après confirmation. Il reste à placer les widgets (étape ⑤) et à décocher SW1 à SW6 dans les avertissements d'interrupteurs.
+> 💡 **Avec l'éditeur EdgeTX Switcher Config**, la radio branchée en USB : « Sauvegarder · Exporter > Exporter une copie sous… » installe le script et complète le modèle (étapes ①, ②, ③, ④ et ⑥), après confirmation. Il reste à placer les widgets (étape ⑤) et à décocher SW1 à SW6 dans les avertissements d'interrupteurs.
 
 ### ① Copier les fichiers sur la carte SD
 

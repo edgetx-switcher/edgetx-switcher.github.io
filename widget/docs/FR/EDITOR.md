@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.7.8
+Version 0.7.9
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre le fichier de paramétrage d'un modèle, vous le modifiez d'un clic, et il l'enregistre sur la carte SD ou dans votre copie de la carte. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -38,7 +38,7 @@ Version 0.7.8
 | 👀 **Vous voyez le résultat** | L'aperçu reproduit l'écran de la radio au pixel près, avec les mêmes polices et la même mise en page. |
 | 🎮 **Vous l'essayez avant de voler** | En mode SIMULATION, les boutons, les pages, le menu Footer, le verrouillage et le mode tactile réagissent comme sur la radio, annonces vocales comprises. |
 | ✅ **Vous enregistrez sans erreur** | Le fichier est contrôlé exactement comme sur la radio, avec les mêmes messages. Le modèle EdgeTX est contrôlé aussi. |
-| 💾 **Vous écrivez au bon endroit** | « Sauvegarder » écrit le fichier là où il a été ouvert ; « Sauvegarder une copie sous… » met à jour la radio ou une autre copie de la carte, après confirmation. |
+| 💾 **Vous écrivez au bon endroit** | « Sauvegarder » écrit le fichier là où il a été ouvert ; « Exporter une copie sous… » met à jour la radio ou une autre copie de la carte, après confirmation. |
 | 🧩 **Le modèle est complété** | Boutons SW1 à SW6, inters logiques, fonctions spéciales et trims des pages sont réglés pour vous, sans toucher à ce que vous avez réglé à la main. |
 | 🕒 **Vous ne perdez rien** | Chaque ouverture et chaque enregistrement gardent une version datée ; un journal garde chaque message. |
 | 📝 **Votre fichier reste le vôtre** | Seules les lignes modifiées changent ; vos commentaires sont conservés. |
@@ -93,7 +93,7 @@ Sur téléphone, les fichiers enregistrés arrivent dans le dossier **Téléchar
 **Plus de place pour l'écran de la radio :**
 - le bouton **⛶ Plein écran**, dans la barre du haut, cache la barre d'adresse du navigateur et celle du téléphone ; le même bouton (ou le geste Retour) en sort ;
 - la barre du haut et les onglets **Réglages · Footer · État** ne s'affichent que lorsque la page est tout en haut : ils s'effacent dès que vous la faites défiler de quelques points vers le bas, et reviennent quand vous remontez jusqu'en haut ;
-- la barre ne garde que les boutons d'action, qui se partagent sa largeur, même en grands caractères : le nom du fichier se lit dans l'aperçu de l'écran, la langue et le journal sont dans les réglages de l'outil ⚙️ ; un point orange sur **Exporter** signale des modifications non enregistrées ;
+- la barre ne garde que les boutons d'action, qui se partagent sa largeur, même en grands caractères : le nom du fichier se lit dans l'aperçu de l'écran, la langue et le journal sont dans les réglages de l'outil ⚙️ ; un point orange sur **Sauvegarder · Exporter** signale des modifications non sauvegardées ;
 - les longues aides se résument à quelques mots suivis d'un **?** : touchez-le pour lire l'aide complète.
 
 **Accès à la carte SD sur Android.** Chrome sur Android redemande l'accès au dossier de la carte SD à chaque ouverture de l'éditeur : c'est une règle de sécurité du navigateur, que l'éditeur ne peut pas lever. À l'ouverture, l'écran d'accueil propose donc **Tout reprendre** : une seule touche autorise le dossier, puis rouvre votre dernier fichier avec le fond d'écran de la carte.
@@ -186,9 +186,11 @@ Pour atteindre la carte SD, branchez la radio en USB et choisissez le mode **Sto
 
 **L'écran de travail** se lit de gauche à droite :
 
-- à gauche, les **pages** en miniature, et les boutons **Réglages généraux**, **Menu Footer**, **Tableau d'état** (et **Barre du haut** en mode tactile) ;
+- à gauche, les **pages** en miniature ;
 - au centre, les **touches** de la radio et l'**écran** de la radio ;
-- à droite, les **réglages** de l'élément choisi.
+- à droite, les onglets **Global**, **Footer**, **État** (et **Barre** en mode tactile), puis les **réglages** de l'élément choisi.
+
+Sur un téléphone ou dans une fenêtre étroite, ces onglets (**Global**, **Footer**, **État**, **Barre**) sont au-dessus des pages.
 
 En haut, choisissez votre **radio** : l'aperçu prend la taille de son écran, et les touches prennent la forme de celles de la radio.
 
@@ -260,11 +262,11 @@ Le type du groupe, RADIO ou EXCLUSIVE, se choisit dans ses réglages.
 
 ### Menu Footer, tableau d'état et réglages généraux
 
-Les boutons en haut de la colonne de gauche ouvrent :
+Les onglets en haut de la colonne de droite ouvrent :
 
-- **Menu Footer** : ses boutons, les commandes qui l'affichent et la durée des impulsions ;
-- **Tableau d'état** : ses cases, les voies surveillées et le texte de chaque valeur ;
-- **Réglages généraux** : la langue, les commandes qui tournent les pages, les annonces, les couleurs, le verrouillage en vol, le mode tactile et le sélecteur 6 positions.
+- **Footer** (menu Footer) : ses boutons, les commandes qui l'affichent et la durée des impulsions ;
+- **État** (tableau d'état) : ses cases, les voies surveillées et le texte de chaque valeur ;
+- **Global** (réglages généraux) : la langue, les commandes qui tournent les pages, les annonces, les couleurs, le verrouillage en vol, le mode tactile et le sélecteur 6 positions.
 
 Dans les réglages généraux et le tableau d'état, les touches de la page en cours restent affichées avec leurs bulles, comme pour le menu Footer. Touchez-en une pour la modifier : sa page s'ouvre, avec cette touche choisie.
 
@@ -321,7 +323,7 @@ Si le navigateur ne peut pas écrire dans le dossier de structure, le son est t�
 
 Dans **Réglages généraux > Mode tactile**, activez le toucher des cases (`TOUCH = ON`) et, si vous le souhaitez, les trims dessinés par le widget (`TRIMS = ON`). Le mode tactile est proposé pour les radios à écran tactile.
 
-L'entrée **Barre du haut** apparaît alors dans la colonne de gauche :
+L'onglet **Barre** (barre du haut) apparaît alors à côté des autres :
 
 - une jauge montre la place occupée sur la largeur de la barre ;
 - chaque zone a sa largeur (− et +), sa place (← et →) et ses réglages ;
@@ -356,7 +358,7 @@ Avec un dossier de structure, le panneau montre aussi l'état du **modèle EdgeT
 
 ## Exporter : sauvegarder, copier sur la radio
 
-Le bouton **Exporter** propose deux choix. Rien n'est écrit sans votre confirmation : la liste des fichiers concernés s'affiche d'abord, avec leur état (nouveau, identique, modifié).
+Le bouton **Sauvegarder · Exporter** propose deux choix : **Sauvegarder** et **Exporter une copie sous…**. Un point orange sur ce bouton signale des modifications pas encore sauvegardées. Sur un téléphone, ou pour un fichier ouvert sans emplacement modifiable, le téléchargement de la copie vaut sauvegarde. Rien n'est écrit sans votre confirmation : la liste des fichiers concernés s'affiche d'abord, avec leur état (nouveau, identique, modifié).
 
 **Pendant une lecture ou une écriture**, une fenêtre reste au premier plan (aussi pour Ouvrir, Importer et la copie d'une annonce) :
 - en lecture, elle indique que rien n'est écrit ;
@@ -371,7 +373,7 @@ Le bouton **Exporter** propose deux choix. Rien n'est écrit sans votre confirma
 
 Écrit le fichier là où il a été ouvert, puis le relit pour vérification. Si rien n'a changé, rien n'est écrit. Quand le fichier vient du dossier de structure, le modèle EdgeTX de la structure est complété en même temps (voir [Le modèle EdgeTX](#le-modèle-edgetx)). La version remplacée reste dans l'historique.
 
-### Sauvegarder une copie sous… (Ctrl+Maj+S)
+### Exporter une copie sous… (Ctrl+Maj+S)
 
 Met à jour une autre arborescence : **la radio branchée en USB** (mode Stockage USB) ou une autre copie de la carte. Choisissez sa racine.
 
@@ -479,7 +481,9 @@ Le petit bouton 📄, en haut à droite, ouvre le **journal** : chaque message d
 
 ## Quitter
 
-Sur un ordinateur, le petit pictogramme de sortie, tout à droite de la barre du haut, ferme l'éditeur après confirmation. Il n'existe pas sur téléphone ni sur tablette : Android et iOS gardent l'application en mémoire, et leur propre geste de fermeture fait mieux. Votre travail reste sur l'appareil : le fichier vous est proposé à la prochaine ouverture, et des modifications pas encore exportées sont gardées comme brouillon. Si le navigateur ne laisse pas la page se fermer elle-même (un onglet ordinaire), un message le dit : fermez l'onglet ou utilisez le bouton Retour du téléphone. La croix ✕, à côté, ferme seulement le fichier.
+Sur un ordinateur, le petit pictogramme de sortie, tout à droite de la barre du haut, ferme l'éditeur. Il n'existe pas sur téléphone ni sur tablette : Android et iOS gardent l'application en mémoire, et leur propre geste de fermeture fait mieux.
+
+Si rien n'est à sauvegarder, l'éditeur se ferme aussitôt. Sinon, il demande d'abord **Abandonner les modifications ?** : **Rester** (le choix proposé) vous laisse sur la page pour sauvegarder ; **Quitter sans sauvegarder** ferme l'éditeur, et ces modifications sont perdues. Si le navigateur ne laisse pas la page se fermer elle-même (un onglet ordinaire), un message le dit : fermez l'onglet. La croix ✕, à côté, ferme seulement le fichier.
 
 ## Les réglages de l'outil
 
@@ -502,7 +506,7 @@ La roue dentée ⚙️, en haut à droite, ouvre les réglages de l'éditeur. Il
 | Touche | Action |
 | --- | --- |
 | Ctrl+S | Sauvegarder |
-| Ctrl+Maj+S | Sauvegarder une copie sous… |
+| Ctrl+Maj+S | Exporter une copie sous… |
 | Ctrl+O | Ouvrir un autre fichier |
 | Ctrl+I | Ouvrir · Importer |
 | Ctrl+Z / Ctrl+Y | Annuler / rétablir |
@@ -533,7 +537,7 @@ Sur Mac, Ctrl correspond à la touche ⌘.
 
 **Mon fichier n'apparaît pas sur la radio.** Vérifiez qu'il est dans `/SCRIPTS/SWPAGE/`, qu'il porte le nom exact du modèle, puis redémarrez la radio.
 
-**« Sauvegarder » est grisé.** Le fichier n'a pas d'emplacement modifiable (exemple, historique, ou navigateur qui ne le permet pas) : utilisez « Sauvegarder une copie sous… ».
+**« Sauvegarder » est grisé.** Le fichier n'a pas d'emplacement modifiable (exemple, historique, ou navigateur qui ne le permet pas) : utilisez « Exporter une copie sous… ».
 
 **Mon dossier n'est pas reconnu.** Choisissez la racine de la carte, celle qui contient `MODELS` et `SCRIPTS`. Sur la radio branchée en USB, c'est le lecteur lui-même. Un autre dossier peut être utilisé quand même.
 
@@ -557,6 +561,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.7.9 | Ordinateur : onglets **Global**, **Footer**, **État**, **Barre** en haut de la colonne de droite ; bouton **Sauvegarder · Exporter**, avec un point orange quand il y a quelque chose à sauvegarder, et **Exporter une copie sous…** ; Quitter ne demande que s'il faut abandonner des modifications ; barre du haut qui tient à toutes les largeurs de fenêtre. Touches rondes et carrées qui restent rondes et carrées en grands caractères. |
 | 0.7.8 | Téléphone : **Tout reprendre** au démarrage quand Android redemande l'accès à la carte SD (fichier et fond d'écran revenus en une touche) ; un doigt sur les touches SW1 à SW6 fait défiler la page ; réglages de l'outil ouverts aussitôt, même quand la carte est lente à lire ; touches et exemple de formes qui ne se chevauchent plus, aussi en grands caractères ; bouton Quitter réservé aux ordinateurs. |
 | 0.7.7 | Téléphone : noms des interrupteurs au-dessus d'eux, aides résumées derrière un **?**, barre du haut qui tient même en grands caractères, **Nouveau fichier** dans le menu Ouvrir, pictogramme pour quitter. Touches et bulles affichées aussi dans les réglages généraux et le tableau d'état. **Rechercher une mise à jour** dans les réglages de l'outil. Aperçu et réglages de l'outil bien plus rapides. Android : accès à la carte SD demandé une seule fois, au premier besoin. |
 | 0.7.6 | Pages : dupliquer au relâcher ou sur « Ajouter une page », défilement automatique de la liste pendant un glisser, liste qui ne revient plus à la page 1. Poignées aux deux bouts des groupes (bord de la rangée compris), reliées à la bulle par un pointillé sur téléphone. Téléphone : barres du haut affichées seulement tout en haut de la page. |

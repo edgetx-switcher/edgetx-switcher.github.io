@@ -256,7 +256,7 @@ Installation is done once per model. The settings below exist in the radio menus
 
 > ⚠️ **Before you start**: back up your model, remove the propellers for every test and check that the radio runs EdgeTX 2.12 or newer.
 
-> 💡 **With the editor EdgeTX Switcher Config**, the radio plugged in by USB: “Export > Save a copy as…” installs the script and completes the model (steps ①, ②, ③, ④ and ⑥), after confirmation. What is left: placing the widgets (step ⑤) and unticking SW1 to SW6 in the switch warnings.
+> 💡 **With the editor EdgeTX Switcher Config**, the radio plugged in by USB: “Save · Export > Export a copy to…” installs the script and completes the model (steps ①, ②, ③, ④ and ⑥), after confirmation. What is left: placing the widgets (step ⑤) and unticking SW1 to SW6 in the switch warnings.
 
 ### ① Copy the files to the SD card
 

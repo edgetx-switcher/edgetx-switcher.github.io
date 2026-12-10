@@ -29,12 +29,12 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(300)
         await pg.evaluate('(t) => { __fs.text = t; }', tiny)
         await pg.click('text=Ouvrir mon fichier'); await pg.wait_for_timeout(900)
-        check(await pg.locator('.mchip >> text=Barre du haut').count() == 0, 'no top bar chip before touch mode')
+        check(await pg.locator('.mchip[data-view=topbar]').count() == 0, 'no top bar chip before touch mode')
         await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
-        await pg.click('.mchip >> text=Réglages généraux'); await pg.wait_for_timeout(300)
+        await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(300)
         check('Mode tactile' in await pg.locator('#insp').inner_text(), 'touch card in the general settings')
         await pg.click('#insp >> text=Mode tactile (TOUCH)'); await pg.wait_for_timeout(500)
-        check(await pg.locator('.mchip >> text=Barre du haut').count() == 1, 'top bar chip shown')
+        check(await pg.locator('.mchip[data-view=topbar]').count() == 1, 'top bar chip shown')
         check(await pg.locator('#menus.four').count() == 1, 'four menu chips on two rows')
         await pg.click('#insp >> text=Trims à l’écran (TRIMS)'); await pg.wait_for_timeout(400)
         await pg.screenshot(path=f'{SHOTS}/70_touch_general.png')
@@ -89,9 +89,9 @@ async def main():
         await pg.screenshot(path=f'{SHOTS}/73_touch_sim.png')
         # TOUCH off: the bar section stays, the classic view comes back
         await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
-        await pg.click('.mchip >> text=Réglages généraux'); await pg.wait_for_timeout(300)
+        await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(300)
         await pg.click('#insp >> text=Mode tactile (TOUCH)'); await pg.wait_for_timeout(400)
-        check(await pg.locator('.mchip >> text=Barre du haut').count() == 1, 'bar kept when touch mode is off (chip stays)')
+        check(await pg.locator('.mchip[data-view=topbar]').count() == 1, 'bar kept when touch mode is off (chip stays)')
         await ctx.close()
 
         # phone

@@ -34,12 +34,12 @@ async def main():
         await pg.mouse.move(g['x']+g['width']*0.45, hb['y']+10, steps=8); await pg.mouse.up(); await pg.wait_for_timeout(300)
         await pg.screenshot(path=f'{SHOTS}/05_dragged.png')
         # general view
-        await pg.click('.mchip >> text=Réglages généraux'); await pg.wait_for_timeout(300)
+        await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(300)
         await pg.screenshot(path=f'{SHOTS}/06_general.png', full_page=False)
-        await pg.click('.mchip >> text=Tableau d’état'); await pg.wait_for_timeout(300)
+        await pg.click('.mchip[data-view=status]'); await pg.wait_for_timeout(300)
         await pg.mouse.click(box['x']+box['width']*0.2, box['y']+box['height']*0.85); await pg.wait_for_timeout(300)
         await pg.screenshot(path=f'{SHOTS}/07_status.png')
-        await pg.click('.mchip >> text=Menu Footer'); await pg.wait_for_timeout(300)
+        await pg.click('.mchip[data-view=footer]'); await pg.wait_for_timeout(300)
         await pg.screenshot(path=f'{SHOTS}/08_footer.png')
         # try mode
         await pg.click('.navitem.page >> nth=0'); await pg.click('.seg >> text=SIMULATION'); await pg.wait_for_timeout(200)

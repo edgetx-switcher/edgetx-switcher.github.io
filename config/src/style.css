@@ -599,3 +599,27 @@ h2.qh .qbtn{font-size:.72em}
  :root[data-big] .stagebar .tog::after{top:.12rem;left:.12rem;width:.96rem;height:.96rem}
  :root[data-big] .stagebar .tog:checked::after{left:1rem}
 }
+
+/* 0.7.9: a round or square key bounded by its column keeps its shape (it became oval in large text) */
+.strip.shape-round .key .cap,.strip.shape-square .key .cap{max-height:calc(100cqw / var(--n) - .8rem)}
+.strip.shape-vrect .key .cap{max-height:calc((100cqw / var(--n) - .8rem) * 1.75)}
+#shapeDemo.shape-round .key .cap,#shapeDemo.shape-square .key .cap{max-height:calc(100cqw / 6 - .75rem)}
+#shapeDemo.shape-vrect .key .cap{max-height:calc((100cqw / 6 - .75rem) * 1.75)}
+/* something to save: orange dot on Save · Export, on a computer too */
+#bSave{position:relative}
+body.isdirty #bSave::after{content:'';position:absolute;top:.15rem;right:.15rem;width:.6rem;height:.6rem;border-radius:50%;background:#f59e0b;border:2px solid var(--panel)}
+/* computer: the four menus (Global, Footer, Status, Bar) at the top of the right column, which they act on */
+.insp>.menus{position:sticky;top:0;z-index:5;margin:-.0rem 0 .2rem;border:1px solid var(--line);border-radius:10px;flex-wrap:nowrap}
+.insp>.menus .mchip{flex:1 1 0}
+.insp>.menus .mchip .ml{display:none}.insp>.menus .mchip .ms{display:inline;white-space:nowrap}
+
+/* top bar fitted to the window (fitTop) */
+.btn .lbs{display:none}
+.top.f1 #radioName{display:none}
+.top.f15 #bHist .lbl,.top.f15 #bUndo .lbl,.top.f15 #bRedo .lbl{display:none}
+.top.f2 #brandName,.top.f2 #brandSub{display:none}
+.top.f3 #bOpen .lbl,.top.f3 #bSave .lbl{display:none}.top.f3 #bOpen .lbs,.top.f3 #bSave .lbs{display:inline}
+.top.f4 #bOpen .lbs,.top.f4 #bSave .lbs{display:none}
+.top .fname{min-width:0}
+@media (min-width:701px){.acts>*{flex-shrink:0}.top .brand{flex-shrink:1;min-width:0;overflow:hidden}}
+@media (min-width:701px){.top .fname{flex:1 1 auto}}

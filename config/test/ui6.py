@@ -54,7 +54,7 @@ async def main():
             await pg.click('text=Ouvrir mon fichier'); await pg.wait_for_timeout(800)
         check(await pg.locator('#bCheck').get_attribute('aria-label') == 'Prêt pour la radio', 'status: ready (aria-label)')
         check((await pg.locator('#bCheck').inner_text()).strip() == '', 'status: compact, no long label')
-        check((await pg.locator('#bSave').inner_text()).strip() == 'Exporter', 'Export button')
+        check((await pg.locator('#bSave .lbl').inner_text()).strip() == 'Sauvegarder · Exporter', 'Save · Export button')
         check((await pg.locator('#bOpen').inner_text()).strip() == 'Ouvrir · Importer', 'one button for Open and Import')
         await pg.click('#bOpen'); await pg.wait_for_timeout(300)
         m = await pg.locator('#modal').inner_text()
@@ -79,7 +79,7 @@ async def main():
 
         # ---- 3. Export guard: the file changed elsewhere since the last exchange ----
         await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
-        await pg.click('.mchip >> text=Réglages généraux'); await pg.wait_for_timeout(300)
+        await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(300)
         await pg.evaluate("() => { __fs.text = __fs.text + '\\n# changed by another tool\\n'; }")
         await pg.keyboard.press('Control+s'); await pg.wait_for_timeout(500)
         mt = await pg.locator('#modal').inner_text(); check('modifié ailleurs' in mt, 'export: changed elsewhere detected [%s]' % mt[:200])

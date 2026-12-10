@@ -35,11 +35,11 @@ async def main():
     await pg.click('text=Ajouter une page'); await pg.wait_for_timeout(200)
     await pg.click('#insp .seg >> text=6'); await pg.wait_for_timeout(200)
     # footer enable
-    await pg.click('.mchip >> text=Menu Footer'); await pg.click('#insp >> text=Utiliser le menu Footer'); await pg.wait_for_timeout(200)
+    await pg.click('.mchip[data-view=footer]'); await pg.click('#insp >> text=Utiliser le menu Footer'); await pg.wait_for_timeout(200)
     await pg.click('.key >> nth=0'); await pg.click('#insp >> text=Utilisé'); await pg.wait_for_timeout(100)
     await pg.click('#insp >> text=Temporaire'); await pg.click('#insp >> text=Page précédente'); await pg.wait_for_timeout(200)
     # status
-    await pg.click('.mchip >> text=Tableau d’état'); await pg.click('#insp >> text=Afficher le tableau d’état'); await pg.wait_for_timeout(300)
+    await pg.click('.mchip[data-view=status]'); await pg.click('#insp >> text=Afficher le tableau d’état'); await pg.wait_for_timeout(300)
     await pg.screenshot(path=f'{SHOTS}/20_new.png')
     txt=await pg.evaluate("document.querySelector('#bCheck').textContent")
     print('check:',txt)

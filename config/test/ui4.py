@@ -17,7 +17,7 @@ async def main():
     await pg.screenshot(path=f'{SHOTS}/50_wide.png')
     # 4 buttons
     await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
-    await pg.click('.mchip >> text=Réglages généraux'); await pg.wait_for_timeout(300)
+    await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(300)
     await pg.click('button:has-text("4 boutons")'); await pg.wait_for_timeout(300)
     print('dialog:', await pg.locator('#modal').inner_text())
     await pg.screenshot(path=f'{SHOTS}/51_drop.png')
@@ -47,7 +47,7 @@ async def main():
     await pg.wait_for_timeout(600)
     print('resumed file:', await pg.locator('#fname').input_value(), 'mode', await pg.locator('#stagebar .seg button.on').inner_text())
     await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
-    await pg.click('.mchip >> text=Tableau d’état'); await pg.wait_for_timeout(300)
+    await pg.click('.mchip[data-view=status]'); await pg.wait_for_timeout(300)
     await pg.click('.cellgrid button >> nth=3') if await pg.locator('.cellgrid button').count() else None
     await pg.wait_for_timeout(300)
     if await pg.locator('.in.swname').count():

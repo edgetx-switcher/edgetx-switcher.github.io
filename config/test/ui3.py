@@ -42,7 +42,7 @@ async def main():
     assert len(pl) >= 2, 'key announcements not played'
     await pg.screenshot(path=f'{SHOTS}/34_sim.png')
     await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
-    await pg.click('.mchip >> text=Réglages généraux'); await pg.wait_for_timeout(200)
+    await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(200)
     await pg.locator('#insp input.in >> nth=0').fill('TinyWhoopX'); await pg.wait_for_timeout(300)
     await pg.click('#bSave'); await pg.wait_for_timeout(300)
     async with pg.expect_download() as dl:
