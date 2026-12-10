@@ -824,16 +824,12 @@ async function resumeLast(gesture){
   } catch (e) {}
   return false;
 }
-/* the last model, reopened at start without asking for the SD card (it is asked at the first real need): its latest
-   version kept on this device, with its place on the card */
-async function resumeQuiet(L){
-  try {
-    if (!Struct.pending || Struct.ok()) return false;
-    const v = (await Store.list(L.file))[0]; if (!v) return false;
-    S.srcPath = L.path || '/SCRIPTS/SWPAGE/' + L.file; await loadText(v.text, L.file, null, null); return true;
-  } catch (e) { return false; }
-}
 /* quit: the work stays on this device (draft, last file); an installed app closes, a browser tab may refuse */
+function isMobile(){
+  const ua = navigator.userAgent || '';
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+    || (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
+}
 async function quitApp(){
   const body = [h('p', {text:t('quitText')})]; if (S.cfg && S.dirty) body.push(h('p', {class:'hint', text:t('quitDirty')}));
   if (!(await dialog(t('quitQ'), body, [{l:t('cancel'), v:false}, {l:t('quit'), v:true, pri:true}], {nolog:true}))) return;
@@ -1610,6 +1606,18 @@ async function applyBg(){
 }
 
 /* ---------- tool settings dialog ---------- */
+/* pictures of the SD card folder (/THEMES, /IMAGES): reading a card through Android takes seconds, so they are
+   read once per folder and per opening of the tool, in the background */
+const bgImgs = {key:null, list:null, p:null};
+function bgImages(){
+  if (!Struct.ok()) return Promise.resolve([]);
+  const key = Struct.root || Struct.files;
+  if (bgImgs.key === key && (bgImgs.list || bgImgs.p)) return bgImgs.list ? Promise.resolve(bgImgs.list) : bgImgs.p;
+  bgImgs.key = key; bgImgs.list = null;
+  bgImgs.p = (async () => { let l = []; try { l = (await Struct.list('/THEMES', /\.(png|jpe?g|bmp)$/i)).concat(await Struct.list('/IMAGES', /\.(png|jpe?g|bmp)$/i)); } catch (e) {}
+    if (bgImgs.key === key){ bgImgs.list = l; bgImgs.p = null; } return l; })();
+  return bgImgs.p;
+}
 async function openTool(){
   HREF = 'tool';
   const box = h('div', {class:'dbody', style:'padding:0'});
@@ -1623,10 +1631,19 @@ async function openTool(){
   /* the preview on every screen size: drawn only when opened (it costs time on a phone) */
   const cmpDet = h('details', {class:'cmpdet', on:{toggle:() => { if (cmpDet.open) drawCompare(cmpBox); }}}, h('summary', {text:t('compareShow')}), cmpBox);
   /* pictures of the SD card folder: listed only when that background is chosen (reading the card takes time) */
-  let images = null;
-  const listImages = async () => { if (images === null) images = Struct.ok() ? (await Struct.list('/THEMES', /\.(png|jpe?g|bmp)$/i)).concat(await Struct.list('/IMAGES', /\.(png|jpe?g|bmp)$/i)) : []; return images; };
+  /* the list of pictures fills the menu once read: the window opens at once */
+  const bgSel = () => {
+    const sel = h('select', {class:'sel', id:'bgSel', on:{change:async (e) => { P.bgPath = e.target.value; savePrefs(); await applyBg(); }}});
+    const note = h('p', {class:'help bgnone', hidden:true, text:t('bgNoImage')});
+    const fill = (imgs) => { const cur = P.bgPath, have = imgs.some(im => im.path === cur);
+      sel.replaceChildren(...[h('option', {value:'', text:'—'}), cur && !have && imgs.wait ? h('option', {value:cur, selected:true, text:cur.replace(/^\/+/, '')}) : null,
+        imgs.wait ? h('option', {value:'', disabled:true, text:t('bgReading')}) : null, ...imgs.map(im => h('option', {value:im.path, selected:im.path === cur, text:im.name}))].filter(Boolean));
+      note.hidden = !!(imgs.wait || imgs.length || !Struct.ok()); };
+    if (bgImgs.list && bgImgs.key === (Struct.root || Struct.files)) fill(bgImgs.list);
+    else { const w = []; w.wait = true; fill(w); bgImages().then(fill); }
+    return [sel, note];
+  };
   const draw = async () => {
-    if (P.bgMode === 'struct') await listImages(); const imgs = images || [];
     const structLine = Struct.ok() ? t('structOn', {name:Struct.name}) + (Struct.kind === 'handle' ? ' ' + t('structRemembered') : ' ' + t('structSession'))
       : Struct.pending ? t('structPending', {name:Struct.pending.name}) : t('structOff');
     box.replaceChildren(
@@ -1651,9 +1668,7 @@ async function openTool(){
         h('div', {class:'row btns'}, h('button', {class:'btn small', svg:ICONS.svg('PLAY', 'ON'), on:{click:() => preview(S.cfg ? numPath(1) : '/SOUNDS/fr/SYSTEM/0001.wav')}}, t('soundTest')))),
       sect(t('toolBg'), t('bgHelp'), seg([{v:'none', l:t('bgNoneL')}, {v:'file', l:t('bgFile')}, {v:'struct', l:t('bgStruct'), disabled:!Struct.ok() && P.bgMode !== 'struct'}], P.bgMode, async (v) => {
           if (v === 'file'){ imgIn.click(); return; } P.bgMode = v; savePrefs(); await applyBg(); draw(); }, null, 'bgseg'),
-        P.bgMode === 'struct' ? h('select', {class:'sel', on:{change:async (e) => { P.bgPath = e.target.value; savePrefs(); await applyBg(); }}}, h('option', {value:'', text:'—'}),
-          imgs.map(im => h('option', {value:im.path, selected:im.path === P.bgPath, text:im.name}))) : null,
-        P.bgMode === 'struct' && Struct.ok() && !imgs.length ? h('p', {class:'help', text:t('bgNoImage')}) : null,
+        P.bgMode === 'struct' ? bgSel() : null,
         P.bgMode === 'file' ? h('div', {class:'row btns'}, h('button', {class:'btn small', text:t('bgChange'), on:{click:() => imgIn.click()}})) : null),
       S.cfg ? sect(t('fileText'), t('fileTextTool'), h('button', {class:'btn small', svg:SVG.file, on:{click:() => { document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); S.view = 'text'; S.sel = null; S.footerShow = false; refresh('all'); }}}, t('fileTextOpen'))) : '',
       sect(t('toolRadio'), S.cfg ? t('compareHelp') : null, h('select', {class:'sel', 'aria-label':t('radioLabel'), on:{change:(e) => { S.radio = P.radio = e.target.value; savePrefs(); mcache.clear(); if (S.cfg) refresh('all'); draw().then(() => { if (cmpDet.open) drawCompare(cmpBox); }); }}}, U.RADIOS.map(r => h('option', {value:r.id, selected:r.id === P.radio, text:r.name + ' · ' + r.scr.replace('x', '×')}))),
@@ -3486,6 +3501,9 @@ function wire(){
   $('#fname').onchange = (e) => { let v = e.target.value.trim().replace(/[\\/:*?"<>|]/g, ''); if (!v) v = 'MonModele'; if (!/\.txt$/i.test(v)) v += '.txt'; if (v !== S.file){ S.file = v; S.handle = null; S.dirty = true; } refresh('all'); };
   $('#uiLang').onchange = (e) => setUiLang(e.target.value);
   $('#bTool').onclick = openTool; $('#bLog').onclick = openLog; $('#bClose').onclick = closeFile; $('#bQuit').onclick = quitApp;
+  /* Android and iOS keep an app in memory after it closes itself: there, Quit is no use, and the system's own
+     gesture does it better. It stays on a computer, where an installed app does close */
+  document.documentElement.classList.toggle('noquit', isMobile());
   phoneSetup();
   $('#scr').addEventListener('click', onCanvasClick);
   $('#scr').addEventListener('pointerdown', (ev) => { if (S.mode !== 'edit' || !S.cfg) return; const hh = cpHitAt(ev.clientX, ev.clientY); if (hh && (hh.type === 'btn' || hh.type === 'cell')) cpStart(ev, hh.type === 'cell' ? {type:'cell', n:hh.n} : {type:'btn', ref:hh.ref, n:hh.n}, hh.rect, null); });
@@ -3601,7 +3619,7 @@ async function appSetup(){
   await Struct.restore();
   applyBg();
   const L = ls.get('etxm.last', null), draft = ls.get('etxm.draft', null);
-  if (!(draft && draft.text) && L && L.file && !L.closed && (await resumeLast(false) || await resumeQuiet(L))) {} else showWelcome();
+  if (!(draft && draft.text) && L && L.file && !L.closed && await resumeLast(false)) {} else showWelcome();
   try { if (window.claude && window.claude.use){ window.claude.use('downloads').then(d => { dl = d || null; }).catch(() => {}); } } catch (e) {}
 })();
 }

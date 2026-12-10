@@ -105,7 +105,7 @@ button{cursor:pointer}
 #stage.test #strip .key{cursor:pointer}
 .caption{color:var(--mute);font-size:.85em;text-align:center;margin:.5rem 0 0}
 /* strip of physical keys */
-.strip{position:relative;margin:.3rem auto 0;max-width:min(100%,60rem);user-select:none;-webkit-user-select:none;touch-action:none}
+.strip{position:relative;margin:.3rem auto 0;max-width:min(100%,60rem);user-select:none;-webkit-user-select:none;touch-action:pan-y}
 .strip .grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:stretch;position:relative}
 .bub{grid-row:1;border-radius:3rem;background:var(--panel);border:2px solid var(--line);position:relative;margin:0 .15rem;transition:border-color .15s}
 .bub.grp{background:var(--pri-soft);border-color:color-mix(in srgb,var(--pri) 55%,transparent)}
@@ -448,7 +448,7 @@ table.keys{border-collapse:collapse;width:100%}table.keys td{padding:.3rem .4rem
 .cplabel{position:absolute;transform:translateX(-50%);background:#E11D48;color:#fff;font-weight:700;font-size:.85rem;padding:.25rem .6rem;border-radius:8px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .pdbadge .ic{width:1.25rem;height:1.25rem}
 body.cpdrag,body.cpdrag *{user-select:none;-webkit-user-select:none;cursor:copy!important}
-#stage:not(.test) #strip .key{touch-action:none}
+#stage:not(.test) #strip .key{touch-action:pan-y}
 .cpfromto{font-size:1.02em;margin:.1rem 0 .2rem}.cparrow{color:#E11D48;font-weight:800}
 .cpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.5rem .8rem}
 .cpf{display:grid;gap:.25rem}.cpf input{width:100%}
@@ -556,3 +556,46 @@ h2.qh .qbtn{font-size:.72em}
  :root[data-big] .acts .btn .ic,:root[data-big] .acts .check .ic{width:1.15em;height:1.15em}
 }
 @media (max-width:700px){.stagebar{gap:.4rem .55rem}.stagebar .seg button{padding:.2rem .45rem}}
+
+/* 0.7.8: Quit only on a computer; the keys let a finger scroll the page (a long press still drags) */
+.noquit #bQuit{display:none!important}
+.strip .key{max-width:100%}.strip .key .kt{max-width:min(5.5rem,100%)}
+/* a key never wider than its column (large text, rectangles, arrows): the row keeps a gap between two keys */
+.strip .grid{container-type:inline-size}
+.strip .key .cap{max-width:calc(100cqw / var(--n) - .8rem)}
+.strip.shape-rect .key .cap{max-height:calc((100cqw / var(--n) - .8rem) * .52)}.strip.shape-arrow .key .cap{max-height:calc((100cqw / var(--n) - .8rem) * .6)}
+/* example row of the tool settings: smaller keys, so the six fit with their names */
+#shapeDemo .key{min-width:0;padding:.35rem 0 .3rem;gap:.25rem}
+#shapeDemo .key .cap{width:2.3rem;height:2.3rem;border-radius:9px}
+#shapeDemo .key .led{inset:.32rem;border-radius:6px}
+#shapeDemo.shape-round .key .cap,#shapeDemo.shape-round .key .led{border-radius:50%}
+#shapeDemo.shape-rect .key .cap{width:3rem;height:1.55rem;border-radius:7px}
+#shapeDemo.shape-rect .key .led{inset:.28rem;border-radius:4px}
+#shapeDemo.shape-vrect .key .cap{width:1.4rem;height:2.5rem;border-radius:6px}
+#shapeDemo.shape-vrect .key .led{inset:.26rem;border-radius:3px}
+#shapeDemo.shape-arrow .key .cap{width:3rem;height:1.8rem;border-radius:4px}
+#shapeDemo.shape-arrow .key .led{inset:.32rem .55rem}
+#shapeDemo.shape-arrow .key.pl .led{left:.95rem}#shapeDemo.shape-arrow .key.pr .led{right:.95rem}
+#shapeDemo .key .kt{font-size:.62rem;letter-spacing:-.01em}
+#shapeDemo .bub{margin:0 .1rem}
+#shapeDemo .grid{container-type:inline-size}
+#shapeDemo .key .cap{max-width:calc(100cqw / 6 - .75rem)}
+#shapeDemo.shape-rect .key .cap{max-height:calc((100cqw / 6 - .75rem) * .52)}#shapeDemo.shape-arrow .key .cap{max-height:calc((100cqw / 6 - .75rem) * .6)}
+#shapeDemo.gap3 .key.c3,#shapeDemo.gap3 .bub.be3{margin-right:.45rem}#shapeDemo.gap3 .key.c4,#shapeDemo.gap3 .bub.bs4{margin-left:.45rem}
+@media (max-width:700px){
+ #shapeDemo .key .cap{width:2rem;height:2rem}
+ #shapeDemo.shape-rect .key .cap{width:2.55rem;height:1.4rem}
+ #shapeDemo.shape-vrect .key .cap{width:1.25rem;height:2.2rem}
+ #shapeDemo.shape-arrow .key .cap{width:2.55rem;height:1.6rem}
+ #shapeDemo.shape-arrow .key.pl .led{left:.8rem}#shapeDemo.shape-arrow .key.pr .led{right:.8rem}
+ #shapeDemo .key .kt{font-size:.56rem}
+ #shapeDemo.gap3 .key.c3,#shapeDemo.gap3 .bub.be3{margin-right:.3rem}#shapeDemo.gap3 .key.c4,#shapeDemo.gap3 .bub.bs4{margin-left:.3rem}
+}
+/* large text on a phone: the stage bar keeps its usual size, so EDITION, SIMULATION and the three switches stay on one line */
+@media (max-width:700px){
+ :root[data-big] .stagebar{font-size:.8em}
+ :root[data-big] .stagebar .seg button{min-height:1.8rem}
+ :root[data-big] .stagebar .tog{width:2.1rem;height:1.2rem}
+ :root[data-big] .stagebar .tog::after{top:.12rem;left:.12rem;width:.96rem;height:.96rem}
+ :root[data-big] .stagebar .tog:checked::after{left:1rem}
+}

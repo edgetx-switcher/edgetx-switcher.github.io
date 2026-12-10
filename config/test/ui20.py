@@ -1,6 +1,6 @@
 # Phone (0.7.7): names of the stage-bar switches just above them, keys and bubbles also under the general settings
 # and the status table, long help behind a short title and a "?", top bar that fits in large text (gear and quit
-# included), "New file" in the open menu, quit with confirmation, tool settings (help behind "?", screen sizes drawn
+# included), "New file" in the open menu, no quit on a phone, tool settings (help behind "?", screen sizes drawn
 # only on demand, update check), and a preview that no longer rebuilds its letters at every drawing
 import asyncio, json
 from playwright.async_api import async_playwright
@@ -66,22 +66,9 @@ async def main():
         check('Partir d’un profil' in await pg.locator('#modal').inner_text(), '"Nouveau fichier" leads to the new-file questions')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
 
-        # ---- 5. quit: confirmation, draft kept, the page asks to close ----
-        await pg.evaluate("() => { window.__closed = 0; window.close = () => { window.__closed++; }; }")
-        await pg.click('#strip .key >> nth=0'); await pg.wait_for_timeout(200)
-        await pg.locator('#insp input.in').first.fill('QUITX'); await pg.wait_for_timeout(200)
+        # ---- 5. quit: not on a phone (Android keeps the app in memory); tested on a computer in ui21 ----
         top = lambda: pg.locator('#app').evaluate('(e) => e.scrollTo(0, 0)')
-        await top(); await pg.wait_for_timeout(150)
-        await pg.click('#bQuit'); await pg.wait_for_timeout(300)
-        txt = await pg.locator('#modal').inner_text()
-        check('Quitter EdgeTX Switcher Config' in txt and 'brouillon' in txt, 'quit asks first, and says the changes are kept as a draft')
-        await pg.click('#modal footer >> text=Annuler'); await pg.wait_for_timeout(200)
-        check(await pg.evaluate('window.__closed') == 0, 'cancel: nothing closes')
-        await top(); await pg.wait_for_timeout(150)
-        await pg.click('#bQuit'); await pg.wait_for_timeout(300); await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(700)
-        draft = json.loads(await pg.evaluate("localStorage.getItem('etxm.draft')") or 'null')
-        check(await pg.evaluate('window.__closed') == 1 and draft and 'QUITX' in draft['text'], 'confirmed: the draft is saved, then the page asks to close')
-        check('ne laisse pas la page se fermer' in await pg.locator('#toast').inner_text(), 'a page that cannot close says what to do')
+        check(not await pg.locator('#bQuit').is_visible(), 'phone: no Quit button')
 
         # ---- 6. tool settings: help behind "?", screen sizes on demand, update check ----
         await top(); await pg.wait_for_timeout(150)
@@ -123,15 +110,17 @@ async def main():
         check(n <= 2, 'simulation running 1.5 s: letters drawn once and kept (%d canvas created)' % n)
         await pg.close()
 
-        # ---- 8. large text: the whole top bar fits, gear and quit included ----
+        # ---- 8. large text: the whole top bar fits, gear included ----
         ctx2 = await b.new_context(locale='fr-FR', viewport={'width': 412, 'height': 860}, device_scale_factor=2, is_mobile=True, has_touch=True)
         await ctx2.add_init_script(NO_TOUR)
         await ctx2.add_init_script('delete window.showSaveFilePicker; delete window.showOpenFilePicker; delete window.showDirectoryPicker;')
         await ctx2.add_init_script("localStorage.setItem('etxm.prefs', JSON.stringify({big:true}))")
         pg = await opened(ctx2, URL, errs)
-        for sel in ('#bOpen', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bSave', '#bClose', '#bTool', '#bQuit'):
+        for sel in ('#bOpen', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bSave', '#bClose', '#bTool'):
             bb = await pg.locator(sel).bounding_box()
             check(bb and bb['x'] >= 0 and bb['x'] + bb['width'] <= 412.5 and bb['width'] >= 30, 'large text: %s inside the screen (%r)' % (sel, bb and round(bb['x'] + bb['width'])))
+        rows = await pg.evaluate("() => [...document.querySelectorAll('#stagebar .seg, #stagebar .togrow')].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top + r.height / 2), Math.round(r.right)]; })")
+        check(len(rows) == 4 and max(r[0] for r in rows) - min(r[0] for r in rows) <= 12 and max(r[1] for r in rows) <= 412, 'large text: EDITION, SIMULATION and the three switches on one line (%r)' % rows)
         await pg.screenshot(path=f'{SHOTS}/203_big_top.png')
         check(not errs, 'no page error %r' % errs)
         await b.close()

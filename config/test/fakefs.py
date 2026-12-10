@@ -12,7 +12,7 @@ FAKE_TREES = r'''
         if (window.__failOn === me.name){ window.__failOn = null; me.data = o.slice(0, 3); return; }
         me.data = o; window.__writes.push(me.name); } }; }}, perm);
   const Dir = (name) => Object.assign({kind:'directory', name, c:new Map(),
-    async *entries(){ for (const [n, x] of this.c) yield [n, x]; },
+    async *entries(){ if (window.__slowList){ window.__lists = (window.__lists || 0) + 1; await new Promise(r => setTimeout(r, window.__slowList)); } for (const [n, x] of this.c) yield [n, x]; },
     async getDirectoryHandle(n, o){ let x = this.c.get(n); if (!x){ if (!(o && o.create)) throw new DOMException('nf', 'NotFoundError'); x = Dir(n); this.c.set(n, x); } return x; },
     async getFileHandle(n, o){ let x = this.c.get(n); if (!x){ if (!(o && o.create)) throw new DOMException('nf', 'NotFoundError'); x = Fil(n, new Uint8Array()); this.c.set(n, x); } return x; },
     async removeEntry(n){ this.c.delete(n); window.__removed.push(n); }, async isSameEntry(o){ return o === this; }}, perm);

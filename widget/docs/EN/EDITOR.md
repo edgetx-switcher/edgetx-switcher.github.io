@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.7.7
+Version 0.7.8
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the settings file of a model, you change it with a click, and it saves it on the SD card or in your copy of the card. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -96,7 +96,9 @@ On a phone, saved files go to the **Downloads** folder. Then copy them to the `/
 - the bar keeps only the action buttons, which share its width, even in large text: the file name shows in the screen preview, the language and the journal are in the tool settings ⚙️; an orange dot on **Export** shows unsaved changes;
 - long help texts are summed up in a few words followed by a **?**: touch it to read the whole help.
 
-**SD card access on Android.** Chrome on Android asks again for access to the SD card folder each time the editor is opened: this is a security rule of the browser, which the editor cannot lift. So the last file opens without a question, from the copy kept on the phone, and access is asked only once, at the first real need: an announcement to play in SIMULATION, **Export**, **Open · Import**.
+**SD card access on Android.** Chrome on Android asks again for access to the SD card folder each time the editor is opened: this is a security rule of the browser, which the editor cannot lift. So at opening, the welcome screen offers **Continue all**: one touch allows the folder, then reopens your last file with the background picture of the card.
+
+A finger on the keys SW1 to SW6 scrolls the page, as anywhere else. A long press on a key still copies it.
 
 ![The editor on a phone](img/editor_phone.jpg)
 
@@ -477,7 +479,7 @@ The small 📄 button, top right, opens the **log**: every message of the editor
 
 ## Quitting
 
-The small exit pictogram, at the far right of the top bar, closes the editor after a confirmation. Your work stays on the device: the file is offered next time, and changes not yet exported are kept as a draft. If the browser does not let the page close itself (an ordinary tab), a message says so: close the tab or use the phone's Back button. The ✕ next to it only closes the file.
+On a computer, the small exit pictogram, at the far right of the top bar, closes the editor after a confirmation. It is not there on a phone or a tablet: Android and iOS keep the app in memory, and their own closing gesture does better. Your work stays on the device: the file is offered next time, and changes not yet exported are kept as a draft. If the browser does not let the page close itself (an ordinary tab), a message says so: close the tab or use the phone's Back button. The ✕ next to it only closes the file.
 
 ## Tool settings
 
@@ -490,7 +492,7 @@ The gear ⚙️, top right, opens the settings of the editor. They change nothin
 | 🔘 **Shape of the keys under the screen** | Each shape is shown by its drawing: round, square, rectangles, vertical rectangles or arrows. The **Space in the middle** option leaves a small space between the two halves of the row (3 and 3 buttons, or 2 and 2 on a radio with 4 buttons), for every shape. The example shows the result. |
 | 💾 **Structure folder** | The folder of your SD card, or of its copy. Optional, but needed for the models, the announcements and direct saving. |
 | 🔊 **Voice announcements** | Turns the announcements on in SIMULATION and sets their volume. |
-| 🖼️ **Preview background** | Shows the background image of your radio, to judge how readable the texts are. |
+| 🖼️ **Preview background** | Shows the background image of your radio, to judge how readable the texts are. The pictures of the SD card are read after the settings open, then kept: on a phone, the list may take a few seconds to fill the first time. |
 | 📐 **Radio and screen sizes** | The radio of the preview. **See the preview on every screen size** shows the page on the four EdgeTX screen sizes (drawn only when you open it). |
 | 📤 **Saving these settings** | Exports or imports the tool settings, for another device. |
 | 🔄 **Tool version** | **Check for an update**: only when you press this button, the editor asks its official page for the number of the latest version; nothing else is sent. If a newer version exists, **Update now** installs it and restarts the editor (your work in progress is kept). An offline copy (zip) points to the download page. |
@@ -555,6 +557,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.7.8 | Phone: **Continue all** at start when Android asks again for the SD card (file and background back in one touch); a finger on the keys SW1 to SW6 scrolls the page; tool settings open at once, even when the card is slow to read; keys and example of shapes no longer overlap, also in large text; Quit button on computers only. |
 | 0.7.7 | Phone: names of the switches above them, help summed up behind a **?**, top bar that fits even in large text, **New file** in the Open menu, a pictogram to quit. Keys and bubbles also shown in the general settings and the status table. **Check for an update** in the tool settings. Much faster preview and tool settings. Android: SD card access asked only once, at the first need. |
 | 0.7.6 | Pages: duplicate on release or onto “Add a page”, list of pages scrolling by itself while dragging, list no longer going back to page 1. Handles at both ends of groups (edge of the row included), tied to the bubble by a dotted line on a phone. Phone: top bars shown only at the very top of the page. |
 | 0.7.5 | Install help on the welcome screen (steps for each device), shown until the editor is installed. |

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.7.7
+Version 0.7.8
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre le fichier de paramétrage d'un modèle, vous le modifiez d'un clic, et il l'enregistre sur la carte SD ou dans votre copie de la carte. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -96,7 +96,9 @@ Sur téléphone, les fichiers enregistrés arrivent dans le dossier **Téléchar
 - la barre ne garde que les boutons d'action, qui se partagent sa largeur, même en grands caractères : le nom du fichier se lit dans l'aperçu de l'écran, la langue et le journal sont dans les réglages de l'outil ⚙️ ; un point orange sur **Exporter** signale des modifications non enregistrées ;
 - les longues aides se résument à quelques mots suivis d'un **?** : touchez-le pour lire l'aide complète.
 
-**Accès à la carte SD sur Android.** Chrome sur Android redemande l'accès au dossier de la carte SD à chaque ouverture de l'éditeur : c'est une règle de sécurité du navigateur, que l'éditeur ne peut pas lever. Le dernier fichier s'ouvre donc sans question, depuis la copie gardée sur le téléphone, et l'accès n'est demandé qu'une fois, au premier vrai besoin : une annonce à jouer en SIMULATION, **Exporter**, **Ouvrir · Importer**.
+**Accès à la carte SD sur Android.** Chrome sur Android redemande l'accès au dossier de la carte SD à chaque ouverture de l'éditeur : c'est une règle de sécurité du navigateur, que l'éditeur ne peut pas lever. À l'ouverture, l'écran d'accueil propose donc **Tout reprendre** : une seule touche autorise le dossier, puis rouvre votre dernier fichier avec le fond d'écran de la carte.
+
+Un doigt posé sur les touches SW1 à SW6 fait défiler la page, comme ailleurs. Un appui long sur une touche sert toujours à la copier.
 
 ![L'éditeur sur un téléphone](img/editor_phone.jpg)
 
@@ -477,7 +479,7 @@ Le petit bouton 📄, en haut à droite, ouvre le **journal** : chaque message d
 
 ## Quitter
 
-Le petit pictogramme de sortie, tout à droite de la barre du haut, ferme l'éditeur après confirmation. Votre travail reste sur l'appareil : le fichier vous est proposé à la prochaine ouverture, et des modifications pas encore exportées sont gardées comme brouillon. Si le navigateur ne laisse pas la page se fermer elle-même (un onglet ordinaire), un message le dit : fermez l'onglet ou utilisez le bouton Retour du téléphone. La croix ✕, à côté, ferme seulement le fichier.
+Sur un ordinateur, le petit pictogramme de sortie, tout à droite de la barre du haut, ferme l'éditeur après confirmation. Il n'existe pas sur téléphone ni sur tablette : Android et iOS gardent l'application en mémoire, et leur propre geste de fermeture fait mieux. Votre travail reste sur l'appareil : le fichier vous est proposé à la prochaine ouverture, et des modifications pas encore exportées sont gardées comme brouillon. Si le navigateur ne laisse pas la page se fermer elle-même (un onglet ordinaire), un message le dit : fermez l'onglet ou utilisez le bouton Retour du téléphone. La croix ✕, à côté, ferme seulement le fichier.
 
 ## Les réglages de l'outil
 
@@ -490,7 +492,7 @@ La roue dentée ⚙️, en haut à droite, ouvre les réglages de l'éditeur. Il
 | 🔘 **Forme des boutons sous l'écran** | Chaque forme est montrée par son dessin : ronds, carrés, rectangles, rectangles verticaux ou flèches. L'option **Espace au centre** laisse un petit espace entre les deux moitiés de la rangée (3 et 3 boutons, ou 2 et 2 sur une radio à 4 boutons), pour toutes les formes. L'exemple montre le résultat. |
 | 💾 **Répertoire de la structure** | Le dossier de votre carte SD, ou de sa copie. Facultatif, mais nécessaire pour les modèles, les annonces et l'enregistrement direct. |
 | 🔊 **Annonces vocales** | Active les annonces en SIMULATION et règle leur volume. |
-| 🖼️ **Fond d'écran de l'aperçu** | Affiche l'image de fond de votre radio, pour juger la lisibilité des textes. |
+| 🖼️ **Fond d'écran de l'aperçu** | Affiche l'image de fond de votre radio, pour juger la lisibilité des textes. Les images de la carte SD sont lues après l'ouverture des réglages, puis gardées : sur un téléphone, la liste peut mettre quelques secondes à se remplir la première fois. |
 | 📐 **Radio et tailles d'écran** | La radio de l'aperçu. **Voir l'aperçu sur toutes les tailles d'écran** montre la page sur les quatre tailles d'écran d'EdgeTX (dessinées seulement quand vous l'ouvrez). |
 | 📤 **Sauvegarder ces réglages** | Exporte ou importe les réglages de l'outil, pour un autre appareil. |
 | 🔄 **Version de l'outil** | **Rechercher une mise à jour** : seulement quand vous appuyez sur ce bouton, l'éditeur demande à sa page officielle le numéro de la dernière version ; rien d'autre n'est envoyé. Si une version plus récente existe, **Mettre à jour maintenant** l'installe et redémarre l'éditeur (votre travail en cours est gardé). Une copie hors ligne (zip) renvoie à la page de téléchargement. |
@@ -555,6 +557,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.7.8 | Téléphone : **Tout reprendre** au démarrage quand Android redemande l'accès à la carte SD (fichier et fond d'écran revenus en une touche) ; un doigt sur les touches SW1 à SW6 fait défiler la page ; réglages de l'outil ouverts aussitôt, même quand la carte est lente à lire ; touches et exemple de formes qui ne se chevauchent plus, aussi en grands caractères ; bouton Quitter réservé aux ordinateurs. |
 | 0.7.7 | Téléphone : noms des interrupteurs au-dessus d'eux, aides résumées derrière un **?**, barre du haut qui tient même en grands caractères, **Nouveau fichier** dans le menu Ouvrir, pictogramme pour quitter. Touches et bulles affichées aussi dans les réglages généraux et le tableau d'état. **Rechercher une mise à jour** dans les réglages de l'outil. Aperçu et réglages de l'outil bien plus rapides. Android : accès à la carte SD demandé une seule fois, au premier besoin. |
 | 0.7.6 | Pages : dupliquer au relâcher ou sur « Ajouter une page », défilement automatique de la liste pendant un glisser, liste qui ne revient plus à la page 1. Poignées aux deux bouts des groupes (bord de la rangée compris), reliées à la bulle par un pointillé sur téléphone. Téléphone : barres du haut affichées seulement tout en haut de la page. |
 | 0.7.5 | Aide à l'installation sur l'écran d'accueil (les étapes de chaque appareil), affichée tant que l'éditeur n'est pas installé. |

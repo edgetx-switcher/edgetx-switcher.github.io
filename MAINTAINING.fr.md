@@ -42,7 +42,7 @@ GitHub Desktop est le logiciel gratuit de GitHub qui envoie des fichiers sans ta
 
 ### 1.4 Copier les fichiers du projet
 
-1. Décompressez `edgetx-switcher.github.io_depot_v0.7.1_v0.7.7.zip` (clic droit > **Extraire tout**).
+1. Décompressez `edgetx-switcher.github.io_depot_v0.7.1_v0.7.8.zip` (clic droit > **Extraire tout**).
 2. Ouvrez le dossier extrait `edgetx-switcher.github.io` : vous voyez `.github`, `config`, `tools`, `widget`, `README.md`, `LICENSE`…
 3. Sélectionnez **tout son contenu** (Ctrl+A) et copiez-le (Ctrl+C).
 4. Collez-le (Ctrl+V) dans le dossier ouvert à l'étape 1.3.

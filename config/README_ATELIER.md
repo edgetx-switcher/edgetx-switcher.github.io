@@ -1,4 +1,4 @@
-# Atelier de développement — EdgeTX Switcher Config, éditeur de paramétrage (v0.7.7)
+# Atelier de développement — EdgeTX Switcher Config, éditeur de paramétrage (v0.7.8)
 
 *English summary: this folder holds the editor (`src/`), its test bench (`test/`), its tools and the reference copy of the radio script (`reference/`). Quick start: `sh install.sh` then `sh run_tests.sh`. See also [../DEVELOPMENT.md](../DEVELOPMENT.md).*
 
@@ -45,6 +45,7 @@ sh config/run_tests.sh        # tous les essais (30 suites) ; code de sortie 0 s
 | ui18 | `test/ui18.py` | Page officielle et « Signaler un problème » : lien dans les réglages de l'outil, après la promesse de confidentialité ; fenêtre en français et en anglais (écrire en français ou en anglais, contenu des informations dit) ; informations copiées (versions, navigateur, journal) ; rien ne part sur le réseau avant « Ouvrir GitHub », qui ouvre la page des signalements. |
 | ui19 | `test/ui19.py` | Téléphone : la liste des pages garde sa place (modification, page ouverte en copiant un bouton), défile toute seule près de ses bouts pendant un glisser (bouton ou page) et s'arrête au relâcher ; poignées aux deux bouts des groupes (bord de la rangée compris), visibles sur la bulle choisie, reliées par un pointillé ; poignée de droite tirée sur SW5 = SW6 seul ; aide « touchez ». |
 | ui20 | `test/ui20.py` | Téléphone (0.7.7) : noms des interrupteurs au-dessus d'eux, touches et bulles sous les réglages généraux et le tableau d'état, aides « titre court + ? », « Nouveau fichier » dans le menu Ouvrir, Quitter (confirmation, brouillon gardé), réglages de l'outil (aides, tailles d'écran à la demande, recherche de mise à jour simulée), lettres de l'aperçu gardées, barre du haut en grands caractères. |
+| ui21 | `test/ui21.py` | Téléphone et ordinateur (0.7.8) : démarrage avec la carte SD à réautoriser (accueil, « Tout reprendre », fichier et fond revenus), réglages ouverts aussitôt avec une carte lente, Quitter seulement sur ordinateur, doigt qui fait défiler la page depuis les touches, appui long qui copie toujours, touches et exemple de formes sans chevauchement (412 et 360 px, grands caractères, 1280 px). |
 | app_pwa | `test/app_pwa.py` | Application locale : `server.py` ne sert que les fichiers de l'outil, Chrome propose l'installation, l'outil s'ouvre serveur arrêté. |
 | app_clean | `test/app_clean.py` | Machine vierge simulée : zip extrait dans un dossier vide, seulement Python ; messages des lanceurs en anglais (français sur un système français), lanceurs sans Python 3 qui expliquent quoi faire, `.bat` en ASCII avec fins de ligne Windows et refus de démarrer depuis le zip, BOM de `server.ps1`, README anglais puis français. |
 
