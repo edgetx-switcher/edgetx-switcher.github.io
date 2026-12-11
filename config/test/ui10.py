@@ -31,7 +31,7 @@ async def main():
         names = await pg.locator('#navlist .navitem.page .ptitle').all_inner_texts()
         check(names[:2] == ['MODES_1', 'MODES_2'] and len(names) >= 3, 'one group of choices per page: %r' % names)
         # simulation: a new position is a press; the same position does nothing; the marker; apply
-        await pg.click('#stagebar .seg >> text=SIMULATION'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .seg >> text="TEST"'); await pg.wait_for_timeout(200)
         await pg.click('#strip .key >> nth=1'); await pg.wait_for_timeout(300)
         await pg.click('#strip .key >> nth=1'); await pg.wait_for_timeout(300)
         check('déjà en position 2' in await pg.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('etxm.log') || '[]'))"), 'same position: nothing, said')

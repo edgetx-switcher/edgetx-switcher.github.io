@@ -79,8 +79,8 @@ async def main():
         await pg.mouse.click(cv['x'] + 260 * k, cv['y'] + 20 * k); await pg.wait_for_timeout(300)
         check('Zone 3' in await pg.locator('#insp').inner_text(), 'click on a zone of the screen selects it')
         # SIMULATION: the SWITCH zone toggles when clicked
-        await pg.click('#stagebar .seg >> text=SIMULATION'); await pg.wait_for_timeout(300)
-        check(await pg.locator('#stagebar .seg button.on').inner_text() == 'SIMULATION', 'SIMULATION mode')
+        await pg.click('#stagebar .seg >> text="TEST"'); await pg.wait_for_timeout(300)
+        check(await pg.locator('#stagebar .seg button.on').inner_text() == 'TEST', 'SIMULATION mode')
         cv = await pg.locator('#scr').bounding_box(); k = cv['width'] / 480
         before = await pg.locator('#scr').screenshot()
         await pg.mouse.click(cv['x'] + 260 * k, cv['y'] + 20 * k); await pg.wait_for_timeout(300)

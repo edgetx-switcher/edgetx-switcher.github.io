@@ -125,7 +125,7 @@ async def main():
         check('Raccourcis clavier' in await pg.locator('#modal').inner_text(), 'shortcut list (?)')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await pg.keyboard.press('s'); await pg.wait_for_timeout(200)
-        check(await pg.locator('#stagebar .seg button.on').inner_text() == 'SIMULATION', 'S: simulation')
+        check(await pg.locator('#stagebar .seg button.on').inner_text() == 'TEST', 'S: simulation')
         await pg.keyboard.press('e'); await pg.wait_for_timeout(200)
         check(await pg.locator('#stagebar .seg button.on').inner_text() == 'EDITION', 'E: edition')
         await pg.keyboard.press('PageDown'); await pg.wait_for_timeout(250)

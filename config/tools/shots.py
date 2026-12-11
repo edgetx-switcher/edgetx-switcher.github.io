@@ -12,7 +12,7 @@ async def main():
     await pg.goto(URL); await pg.wait_for_timeout(300)
     async with pg.expect_file_chooser() as fc: await pg.click('text=Ouvrir mon fichier')
     await (await fc.value).set_files(TINY); await pg.wait_for_timeout(600)
-    await pg.click('.seg >> text=SIMULATION')
+    await pg.click('.seg >> text="TEST"')
     await pg.keyboard.press('2'); await pg.keyboard.press('5'); await pg.wait_for_timeout(150)
     await pg.locator('#radio').screenshot(path=f'{SHOTS}/r1.png')
     await pg.click('.togrow >> text=Footer'); await pg.wait_for_timeout(200)

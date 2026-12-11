@@ -38,7 +38,7 @@ async def main():
 
         # ---- 2. help: a short title and a "?" ----
         cap = pg.locator('#caption')
-        check((await cap.inner_text()).strip().startswith('Simulation'), 'simulation: short title under the screen')
+        check((await cap.inner_text()).strip().startswith('Test'), 'test mode: short title under the screen')
         check(not await cap.locator('.hbox').is_visible(), 'its long help stays hidden')
         await cap.locator('.qbtn').click(); await pg.wait_for_timeout(150)
         check(await cap.locator('.hbox').is_visible() and 'touches 1 à 6' in (await cap.locator('.hbox').inner_text()).lower(), 'the "?" opens the long help')
@@ -103,7 +103,7 @@ async def main():
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
 
         # ---- 7. the preview keeps its letters: no canvas created while it animates ----
-        await pg.click('#stagebar .seg >> text=SIMULATION'); await pg.wait_for_timeout(600)
+        await pg.click('#stagebar .seg >> text="TEST"'); await pg.wait_for_timeout(600)
         n = await pg.evaluate("""async () => { let n = 0; const ce = document.createElement.bind(document);
             document.createElement = (t, o) => { if (String(t).toLowerCase() === 'canvas') n++; return ce(t, o); };
             await new Promise(r => setTimeout(r, 1500)); document.createElement = ce; return n; }""")

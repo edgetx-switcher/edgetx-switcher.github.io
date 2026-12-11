@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.7.9
+Version 0.8.0
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre le fichier de paramétrage d'un modèle, vous le modifiez d'un clic, et il l'enregistre sur la carte SD ou dans votre copie de la carte. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -11,7 +11,7 @@ Version 0.7.9
 1. [En bref](#en-bref)
 2. [Installer l'éditeur](#installer-léditeur)
 3. [Premiers pas](#premiers-pas)
-4. [Le mode SIMULATION](#le-mode-simulation)
+4. [Le mode TEST](#le-mode-test)
 5. [Le mode EDITION](#le-mode-edition)
 6. [Les annonces](#les-annonces)
 7. [Le mode tactile et la barre du haut](#le-mode-tactile-et-la-barre-du-haut)
@@ -36,7 +36,7 @@ Version 0.7.9
 | | |
 | --- | --- |
 | 👀 **Vous voyez le résultat** | L'aperçu reproduit l'écran de la radio au pixel près, avec les mêmes polices et la même mise en page. |
-| 🎮 **Vous l'essayez avant de voler** | En mode SIMULATION, les boutons, les pages, le menu Footer, le verrouillage et le mode tactile réagissent comme sur la radio, annonces vocales comprises. |
+| 🎮 **Vous l'essayez avant de voler** | En mode TEST, les boutons, les pages, le menu Footer, le verrouillage et le mode tactile réagissent comme sur la radio, annonces vocales comprises. |
 | ✅ **Vous enregistrez sans erreur** | Le fichier est contrôlé exactement comme sur la radio, avec les mêmes messages. Le modèle EdgeTX est contrôlé aussi. |
 | 💾 **Vous écrivez au bon endroit** | « Sauvegarder » écrit le fichier là où il a été ouvert ; « Exporter une copie sous… » met à jour la radio ou une autre copie de la carte, après confirmation. |
 | 🧩 **Le modèle est complété** | Boutons SW1 à SW6, inters logiques, fonctions spéciales et trims des pages sont réglés pour vous, sans toucher à ce que vous avez réglé à la main. |
@@ -196,11 +196,11 @@ En haut, choisissez votre **radio** : l'aperçu prend la taille de son écran, e
 
 Chaque réglage a une aide d'une phrase derrière un petit **?**, avec un lien vers la partie du manuel. Les **grands caractères** et l'affichage permanent des aides se règlent dans les réglages de l'outil.
 
-## Le mode SIMULATION
+## Le mode TEST
 
-Le fichier s'ouvre en mode **SIMULATION** (en vert). L'écran réagit comme celui de la radio : essayez votre paramétrage avant de le copier.
+Le fichier s'ouvre en mode **TEST** (en vert). L'écran réagit comme celui de la radio : essayez votre paramétrage avant de le copier.
 
-![Le mode SIMULATION](img/editor_simulation.jpg)
+![Le mode TEST](img/editor_simulation.jpg)
 
 | Pour… | Faites… |
 | --- | --- |
@@ -218,7 +218,7 @@ Cliquez sur **EDITION** (en rouge) pour modifier le paramétrage.
 
 ## Le mode EDITION
 
-En mode **EDITION** (en rouge), cliquez sur ce que vous voulez modifier : ses réglages s'ouvrent à droite. L'aperçu suit chaque changement. Sur l'écran et les touches, le pointeur de la souris est un crayon en EDITION et une main en SIMULATION.
+En mode **EDITION** (en rouge), cliquez sur ce que vous voulez modifier : ses réglages s'ouvrent à droite. L'aperçu suit chaque changement. Sur l'écran et les touches, le pointeur de la souris est un crayon en EDITION et une main en TEST.
 
 ![Le mode EDITION : réglages du bouton SW2](img/editor_edit.jpg)
 
@@ -247,9 +247,9 @@ Cliquez sur une touche ou sur une case de l'écran. Vous réglez :
 - **ce que commande le bouton** : un inter logique ou une variable globale. Le numéro proposé est libre dans le paramétrage et dans le modèle EdgeTX ;
 - les **couleurs** quand il est actif et quand il est inactif ;
 - le **clignotement**, le texte quand il est éteint et l'état au démarrage ;
-- une **fenêtre d'information** : un texte affiché au-dessus de tout à chaque appui, pendant que le bouton agit, avec en petit le numéro de version d'EdgeTX Switcher. Sa durée se règle dans les réglages généraux (3 s par défaut). En SIMULATION, elle s'affiche comme sur la radio. Dans le fichier livré, la roue dentée du menu Footer en a une : c'est le moyen simple de voir sur la radio la version installée.
+- une **fenêtre d'information** : un texte affiché au-dessus de tout à chaque appui, pendant que le bouton agit, avec en petit le numéro de version d'EdgeTX Switcher. Sa durée se règle dans les réglages généraux (3 s par défaut). En TEST, elle s'affiche comme sur la radio. Dans le fichier livré, la roue dentée du menu Footer en a une : c'est le moyen simple de voir sur la radio la version installée.
 
-Pour commander la même fonction depuis deux endroits (deux pages, ou une page et le menu Footer), donnez à deux boutons hors groupe exactement les mêmes sorties : ils deviennent des **boutons liés** et partagent un seul état, en SIMULATION comme sur la radio.
+Pour commander la même fonction depuis deux endroits (deux pages, ou une page et le menu Footer), donnez à deux boutons hors groupe exactement les mêmes sorties : ils deviennent des **boutons liés** et partagent un seul état, en TEST comme sur la radio.
 
 ### Les groupes
 
@@ -330,7 +330,7 @@ L'onglet **Barre** (barre du haut) apparaît alors à côté des autres :
 - **Ajouter une zone** en place une nouvelle : page, heure, état radio, valeur, minuteur, texte, état d'un inter ;
 - **Importer depuis le modèle (.yml)** reprend la barre réelle d'un modèle EdgeTX (`.yml`). Les widgets que la barre ne sait pas reproduire deviennent des zones de texte, signalées.
 
-En SIMULATION, l'aperçu montre la vue du mode tactile ; un clic sur une zone « état d'un inter » change son état, un clic sur la zone de page tourne la page.
+En TEST, l'aperçu montre la vue du mode tactile ; un clic sur une zone « état d'un inter » change son état, un clic sur la zone de page tourne la page.
 
 ## Radios à sélecteur 6 positions
 
@@ -342,7 +342,7 @@ Pour les TX16S MK II et MK I, T16 et T18, choisissez la radio **TX16S MK II / MK
 - l'inter « appliquer la position » est facultatif, par exemple `SH_` ;
 - chaque page n'a qu'un groupe RADIO, sans menu Footer ni cadenas ; l'éditeur signale tout écart.
 
-En SIMULATION, les touches représentent les six positions. Choisir la position déjà en place ne fait rien, comme sur la radio. La LED de la position est allumée en blanc, un repère jaune montre la position quand ce n'est pas le bouton actif, et le bouton **Appliquer la position** simule l'inter `SIXPOS_APPLY`.
+En TEST, les touches représentent les six positions. Choisir la position déjà en place ne fait rien, comme sur la radio. La LED de la position est allumée en blanc, un repère jaune montre la position quand ce n'est pas le bouton actif, et le bouton **Appliquer la position** simule l'inter `SIXPOS_APPLY`.
 
 Les profils tiennent compte de ce sélecteur : un groupe de choix par page, sans bouton seul.
 
@@ -358,7 +358,7 @@ Avec un dossier de structure, le panneau montre aussi l'état du **modèle EdgeT
 
 ## Exporter : sauvegarder, copier sur la radio
 
-Le bouton **Sauvegarder · Exporter** propose deux choix : **Sauvegarder** et **Exporter une copie sous…**. Un point orange sur ce bouton signale des modifications pas encore sauvegardées. Sur un téléphone, ou pour un fichier ouvert sans emplacement modifiable, le téléchargement de la copie vaut sauvegarde. Rien n'est écrit sans votre confirmation : la liste des fichiers concernés s'affiche d'abord, avec leur état (nouveau, identique, modifié).
+Le bouton **Sauvegarder · Exporter** propose deux choix : **Sauvegarder** et **Exporter une copie sous…**. Un point orange sur ce bouton signale des modifications pas encore sauvegardées ; il disparaît si vous annulez toutes vos modifications. Sur un téléphone, ou pour un fichier ouvert sans emplacement modifiable, le téléchargement de la copie vaut sauvegarde. Rien n'est écrit sans votre confirmation : la liste des fichiers concernés s'affiche d'abord, avec leur état (nouveau, identique, modifié).
 
 **Pendant une lecture ou une écriture**, une fenêtre reste au premier plan (aussi pour Ouvrir, Importer et la copie d'une annonce) :
 - en lecture, elle indique que rien n'est écrit ;
@@ -495,7 +495,7 @@ La roue dentée ⚙️, en haut à droite, ouvre les réglages de l'éditeur. Il
 | 👓 **Confort** | Grands caractères, aides toujours visibles, revoir la visite guidée, liste des raccourcis clavier. |
 | 🔘 **Forme des boutons sous l'écran** | Chaque forme est montrée par son dessin : ronds, carrés, rectangles, rectangles verticaux ou flèches. L'option **Espace au centre** laisse un petit espace entre les deux moitiés de la rangée (3 et 3 boutons, ou 2 et 2 sur une radio à 4 boutons), pour toutes les formes. L'exemple montre le résultat. |
 | 💾 **Répertoire de la structure** | Le dossier de votre carte SD, ou de sa copie. Facultatif, mais nécessaire pour les modèles, les annonces et l'enregistrement direct. |
-| 🔊 **Annonces vocales** | Active les annonces en SIMULATION et règle leur volume. |
+| 🔊 **Annonces vocales** | Active les annonces en TEST et règle leur volume. |
 | 🖼️ **Fond d'écran de l'aperçu** | Affiche l'image de fond de votre radio, pour juger la lisibilité des textes. Les images de la carte SD sont lues après l'ouverture des réglages, puis gardées : sur un téléphone, la liste peut mettre quelques secondes à se remplir la première fois. |
 | 📐 **Radio et tailles d'écran** | La radio de l'aperçu. **Voir l'aperçu sur toutes les tailles d'écran** montre la page sur les quatre tailles d'écran d'EdgeTX (dessinées seulement quand vous l'ouvrez). |
 | 📤 **Sauvegarder ces réglages** | Exporte ou importe les réglages de l'outil, pour un autre appareil. |
@@ -511,11 +511,11 @@ La roue dentée ⚙️, en haut à droite, ouvre les réglages de l'éditeur. Il
 | Ctrl+I | Ouvrir · Importer |
 | Ctrl+Z / Ctrl+Y | Annuler / rétablir |
 | Ctrl+, | Réglages de l'outil |
-| E / S | Mode EDITION / SIMULATION |
+| E / T | Mode EDITION / TEST |
 | PageUp / PageDown | Page précédente / suivante |
-| 1 … 6 | EDITION : choisir SW1 à SW6 ; SIMULATION : appuyer |
-| ← → | SIMULATION : page précédente / suivante |
-| F | SIMULATION : afficher le menu Footer |
+| 1 … 6 | EDITION : choisir SW1 à SW6 ; TEST : appuyer |
+| ← → | TEST : page précédente / suivante |
+| F | TEST : afficher le menu Footer |
 | V | Ouvrir la vérification |
 | H | Historique |
 | Entrée | Valider le regroupement en cours |
@@ -561,6 +561,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.8.0 | Le mode SIMULATION s'appelle maintenant **TEST** (touche T, S reste possible). « MODE EDITION » clignote sans jamais se figer. Le point orange disparaît quand on annule toutes ses modifications. Ordinateur : une seule colonne de pages, aux vignettes plus grandes, et une colonne de droite plus large. Téléphone : Footer et Armé ne bougent plus quand on change de mode. |
 | 0.7.9 | Ordinateur : onglets **Global**, **Footer**, **État**, **Barre** en haut de la colonne de droite ; bouton **Sauvegarder · Exporter**, avec un point orange quand il y a quelque chose à sauvegarder, et **Exporter une copie sous…** ; Quitter ne demande que s'il faut abandonner des modifications ; barre du haut qui tient à toutes les largeurs de fenêtre. Touches rondes et carrées qui restent rondes et carrées en grands caractères. |
 | 0.7.8 | Téléphone : **Tout reprendre** au démarrage quand Android redemande l'accès à la carte SD (fichier et fond d'écran revenus en une touche) ; un doigt sur les touches SW1 à SW6 fait défiler la page ; réglages de l'outil ouverts aussitôt, même quand la carte est lente à lire ; touches et exemple de formes qui ne se chevauchent plus, aussi en grands caractères ; bouton Quitter réservé aux ordinateurs. |
 | 0.7.7 | Téléphone : noms des interrupteurs au-dessus d'eux, aides résumées derrière un **?**, barre du haut qui tient même en grands caractères, **Nouveau fichier** dans le menu Ouvrir, pictogramme pour quitter. Touches et bulles affichées aussi dans les réglages généraux et le tableau d'état. **Rechercher une mise à jour** dans les réglages de l'outil. Aperçu et réglages de l'outil bien plus rapides. Android : accès à la carte SD demandé une seule fois, au premier besoin. |

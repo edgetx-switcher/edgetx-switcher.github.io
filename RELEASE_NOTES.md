@@ -1,6 +1,6 @@
-## EdgeTX Switcher 0.7.1 · EdgeTX Switcher Config 0.7.9
+## EdgeTX Switcher 0.7.1 · EdgeTX Switcher Config 0.8.0
 
-**Editor 0.7.9: a tidier computer layout, and clearer saving. / Éditeur 0.7.9 : une disposition plus claire sur ordinateur, et une sauvegarde plus lisible.**
+**Editor 0.8.0: TEST mode, a roomier computer layout, and fixes. / Éditeur 0.8.0 : mode TEST, disposition plus aérée sur ordinateur, et corrections.**
 
 🔒 **Your files and settings never leave your device. Nothing is sent over the Internet.** The editor page is used once to get the editor; after that it works with no connection.
 🔒 **Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.** La page de l'éditeur ne sert qu'une fois, pour le récupérer ; ensuite il fonctionne sans connexion.
@@ -10,14 +10,18 @@
 | File / Fichier | For / Pour |
 | --- | --- |
 | `EdgeTX-Switcher_v0.7.1.zip` | **The radio script**: copy `SCRIPTS` and `WIDGETS` to the SD card. Manuals in `DOCS/`. / **Le script de la radio** : copiez `SCRIPTS` et `WIDGETS` sur la carte SD. Manuels dans `DOCS/`. |
-| `EdgeTX-Switcher-Config-App_v0.7.9.zip` | **The editor, 100 % offline** (Windows, Mac, Linux). / **L'éditeur, 100 % hors ligne** (Windows, Mac, Linux). |
-| `index_v0.7.9.html` | **The editor as a single file**, to open on Android or from any folder. / **L'éditeur en un seul fichier**, à ouvrir sur Android ou depuis n'importe quel dossier. |
+| `EdgeTX-Switcher-Config-App_v0.8.0.zip` | **The editor, 100 % offline** (Windows, Mac, Linux). / **L'éditeur, 100 % hors ligne** (Windows, Mac, Linux). |
+| `index_v0.8.0.html` | **The editor as a single file**, to open on Android or from any folder. / **L'éditeur en un seul fichier**, à ouvrir sur Android ou depuis n'importe quel dossier. |
 
 Or open the editor at / ou ouvrez l'éditeur à l'adresse **https://edgetx-switcher.github.io/** and install it / et installez-le.
 
 ### What's new / Nouveautés
 
-- Computer: the tabs **Global**, **Footer**, **Status**, **Bar** are at the top of the right column, which they act on (above the pages on a phone, as before). / Ordinateur : les onglets **Global**, **Footer**, **État**, **Barre** sont en haut de la colonne de droite, sur laquelle ils agissent (au-dessus des pages sur téléphone, comme avant).
+- The SIMULATION mode is now called **TEST** (key T; S still works). / Le mode SIMULATION s'appelle maintenant **TEST** (touche T ; S reste possible).
+- "MODE EDITION" in red on the screen preview blinks and can no longer freeze. / « MODE EDITION » en rouge sur l'aperçu clignote et ne peut plus se figer.
+- The orange dot on **Save · Export** goes when all changes are undone. / Le point orange de **Sauvegarder · Exporter** disparaît quand toutes les modifications sont annulées.
+- Computer: one column of page thumbnails, a third bigger, and a wider right column. Phone: Footer and Armed stay in place when the mode changes. / Ordinateur : une seule colonne de vignettes, un tiers plus grandes, et une colonne de droite plus large. Téléphone : Footer et Armé restent en place quand on change de mode.
+- 0.7.9 — Computer: the tabs **Global**, **Footer**, **Status**, **Bar** are at the top of the right column, which they act on (above the pages on a phone, as before). / Ordinateur : les onglets **Global**, **Footer**, **État**, **Barre** sont en haut de la colonne de droite, sur laquelle ils agissent (au-dessus des pages sur téléphone, comme avant).
 - **Save · Export** button (like **Open · Import**), with an orange dot when there is something to save; **Export a copy to…** in its menu. / Bouton **Sauvegarder · Exporter** (comme **Ouvrir · Importer**), avec un point orange quand il y a quelque chose à sauvegarder ; **Exporter une copie sous…** dans son menu.
 - Quit: closes at once when nothing is to be saved; otherwise asks **Discard the changes?** (Stay, or Quit without saving). / Quitter : ferme aussitôt quand rien n'est à sauvegarder ; sinon demande **Abandonner les modifications ?** (Rester, ou Quitter sans sauvegarder).
 - The top bar fits at every window width, in large text too. Round and square keys stay round and square in large text. / La barre du haut tient à toutes les largeurs de fenêtre, en grands caractères aussi. Les touches rondes et carrées restent rondes et carrées en grands caractères.

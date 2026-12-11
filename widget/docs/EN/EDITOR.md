@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.7.9
+Version 0.8.0
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the settings file of a model, you change it with a click, and it saves it on the SD card or in your copy of the card. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -11,7 +11,7 @@ Version 0.7.9
 1. [At a glance](#at-a-glance)
 2. [Installing the editor](#installing-the-editor)
 3. [First steps](#first-steps)
-4. [SIMULATION mode](#simulation-mode)
+4. [TEST mode](#test-mode)
 5. [EDIT mode](#edit-mode)
 6. [Announcements](#announcements)
 7. [Touch mode and the top bar](#touch-mode-and-the-top-bar)
@@ -36,7 +36,7 @@ Version 0.7.9
 | | |
 | --- | --- |
 | 👀 **You see the result** | The preview copies the radio screen pixel for pixel, with the same fonts and the same layout. |
-| 🎮 **You try it before flying** | In SIMULATION mode, the buttons, pages, Footer menu, lock and touch mode react as on the radio, voice announcements included. |
+| 🎮 **You try it before flying** | In TEST mode, the buttons, pages, Footer menu, lock and touch mode react as on the radio, voice announcements included. |
 | ✅ **You save without errors** | The file is checked exactly as on the radio, with the same messages. The EdgeTX model is checked too. |
 | 💾 **You write at the right place** | “Save” writes the file where it was opened; “Export a copy to…” updates the radio or another copy of the card, after confirmation. |
 | 🧩 **The model is completed** | Buttons SW1 to SW6, logical switches, special functions and page trims are set for you, without touching what you set by hand. |
@@ -196,11 +196,11 @@ At the top, choose your **radio**: the preview takes the size of its screen, and
 
 Each setting has a one-sentence help behind a small **?**, with a link to the part of the manual. **Large text** and permanently shown help are set in the tool settings.
 
-## SIMULATION mode
+## TEST mode
 
-The file opens in **SIMULATION** mode (in green). The screen reacts like the radio screen: try your settings before copying them.
+The file opens in **TEST** mode (in green). The screen reacts like the radio screen: try your settings before copying them.
 
-![SIMULATION mode](img/editor_simulation.jpg)
+![TEST mode](img/editor_simulation.jpg)
 
 | To… | Do… |
 | --- | --- |
@@ -218,7 +218,7 @@ Click **EDIT** (in red) to change the settings.
 
 ## EDIT mode
 
-In **EDIT** mode (in red), click what you want to change: its settings open on the right. The preview follows each change. Over the screen and the keys, the mouse pointer is a pencil in EDIT and a hand in SIMULATION.
+In **EDIT** mode (in red), click what you want to change: its settings open on the right. The preview follows each change. Over the screen and the keys, the mouse pointer is a pencil in EDIT and a hand in TEST.
 
 ![EDIT mode: settings of the button SW2](img/editor_edit.jpg)
 
@@ -247,9 +247,9 @@ Click a key or a cell of the screen. You set:
 - **what the button drives**: a logical switch or a global variable. The number offered is free in the settings and in the EdgeTX model;
 - the **colours** when it is on and when it is off;
 - **blinking**, the text when it is off and the state at power-on;
-- an **information window**: a text shown on top of everything on each press, while the button acts, with the EdgeTX Switcher version number in small. Its duration is set in the general settings (3 s by default). In SIMULATION, it shows as on the radio. In the shipped file, the gear of the Footer menu has one: it is the simple way to see the installed version on the radio.
+- an **information window**: a text shown on top of everything on each press, while the button acts, with the EdgeTX Switcher version number in small. Its duration is set in the general settings (3 s by default). In TEST, it shows as on the radio. In the shipped file, the gear of the Footer menu has one: it is the simple way to see the installed version on the radio.
 
-To drive the same function from two places (two pages, or a page and the Footer menu), give two buttons outside any group exactly the same outputs: they become **linked buttons** and share a single state, in SIMULATION as on the radio.
+To drive the same function from two places (two pages, or a page and the Footer menu), give two buttons outside any group exactly the same outputs: they become **linked buttons** and share a single state, in TEST as on the radio.
 
 ### Groups
 
@@ -330,7 +330,7 @@ The **Bar** tab (top bar) then appears next to the others:
 - **Add a zone** places a new one: page, time, radio state, value, timer, text, state of a switch;
 - **Import from the model (.yml)** takes over the real top bar of an EdgeTX model (`.yml`). Widgets the bar cannot reproduce become text zones, flagged.
 
-In SIMULATION, the preview shows the touch-mode view; a click on a “state of a switch” zone changes its state, a click on the page zone turns the page.
+In TEST, the preview shows the touch-mode view; a click on a “state of a switch” zone changes its state, a click on the page zone turns the page.
 
 ## Radios with a 6-position selector
 
@@ -342,7 +342,7 @@ For the TX16S MK II and MK I, T16 and T18, choose the radio **TX16S MK II / MK I
 - the “apply the position” switch is optional, for example `SH_`;
 - each page has only one RADIO group, without Footer menu or padlock; the editor flags any difference.
 
-In SIMULATION, the keys stand for the six positions. Choosing the position already in place does nothing, as on the radio. The LED of the position is lit in white, a yellow marker shows the position when it is not the active button, and the **Apply the position** button simulates the `SIXPOS_APPLY` switch.
+In TEST, the keys stand for the six positions. Choosing the position already in place does nothing, as on the radio. The LED of the position is lit in white, a yellow marker shows the position when it is not the active button, and the **Apply the position** button simulates the `SIXPOS_APPLY` switch.
 
 Profiles take this selector into account: one group of choices per page, no single button.
 
@@ -358,7 +358,7 @@ With a structure folder, the panel also shows the state of the **EdgeTX model** 
 
 ## Export: saving, copying to the radio
 
-The **Save · Export** button offers two choices: **Save** and **Export a copy to…**. An orange dot on this button means there are changes not saved yet. On a phone, or for a file opened with no place that can be written, downloading the copy counts as saving it. Nothing is written without your confirmation: the list of the files concerned is shown first, with their state (new, identical, changed).
+The **Save · Export** button offers two choices: **Save** and **Export a copy to…**. An orange dot on this button means there are changes not saved yet; it goes if you undo all your changes. On a phone, or for a file opened with no place that can be written, downloading the copy counts as saving it. Nothing is written without your confirmation: the list of the files concerned is shown first, with their state (new, identical, changed).
 
 **While files are read or written**, a window stays on top (also for Open, Import and copying an announcement):
 - when reading, it says that nothing is written;
@@ -495,7 +495,7 @@ The gear ⚙️, top right, opens the settings of the editor. They change nothin
 | 👓 **Comfort** | Large text, help always shown, show the guided tour again, list of keyboard shortcuts. |
 | 🔘 **Shape of the keys under the screen** | Each shape is shown by its drawing: round, square, rectangles, vertical rectangles or arrows. The **Space in the middle** option leaves a small space between the two halves of the row (3 and 3 buttons, or 2 and 2 on a radio with 4 buttons), for every shape. The example shows the result. |
 | 💾 **Structure folder** | The folder of your SD card, or of its copy. Optional, but needed for the models, the announcements and direct saving. |
-| 🔊 **Voice announcements** | Turns the announcements on in SIMULATION and sets their volume. |
+| 🔊 **Voice announcements** | Turns the announcements on in TEST and sets their volume. |
 | 🖼️ **Preview background** | Shows the background image of your radio, to judge how readable the texts are. The pictures of the SD card are read after the settings open, then kept: on a phone, the list may take a few seconds to fill the first time. |
 | 📐 **Radio and screen sizes** | The radio of the preview. **See the preview on every screen size** shows the page on the four EdgeTX screen sizes (drawn only when you open it). |
 | 📤 **Saving these settings** | Exports or imports the tool settings, for another device. |
@@ -511,11 +511,11 @@ The gear ⚙️, top right, opens the settings of the editor. They change nothin
 | Ctrl+I | Open · Import |
 | Ctrl+Z / Ctrl+Y | Undo / redo |
 | Ctrl+, | Tool settings |
-| E / S | EDIT / SIMULATION mode |
+| E / T | EDIT / TEST mode |
 | PageUp / PageDown | Previous / next page |
-| 1 … 6 | EDIT: choose SW1 to SW6; SIMULATION: press |
-| ← → | SIMULATION: previous / next page |
-| F | SIMULATION: show the Footer menu |
+| 1 … 6 | EDIT: choose SW1 to SW6; TEST: press |
+| ← → | TEST: previous / next page |
+| F | TEST: show the Footer menu |
 | V | Open the check |
 | H | History |
 | Enter | Confirm the grouping in progress |
@@ -561,6 +561,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.8.0 | The SIMULATION mode is now called **TEST** (key T, S still works). “EDIT MODE” blinks and never freezes. The orange dot goes when all changes are undone. Computer: one column of pages, with bigger thumbnails, and a wider right column. Phone: Footer and Armed no longer move when the mode changes. |
 | 0.7.9 | Computer: tabs **Global**, **Footer**, **Status**, **Bar** at the top of the right column; **Save · Export** button, with an orange dot when there is something to save, and **Export a copy to…**; Quit only asks whether to discard changes; top bar that fits at every window width. Round and square keys stay round and square in large text. |
 | 0.7.8 | Phone: **Continue all** at start when Android asks again for the SD card (file and background back in one touch); a finger on the keys SW1 to SW6 scrolls the page; tool settings open at once, even when the card is slow to read; keys and example of shapes no longer overlap, also in large text; Quit button on computers only. |
 | 0.7.7 | Phone: names of the switches above them, help summed up behind a **?**, top bar that fits even in large text, **New file** in the Open menu, a pictogram to quit. Keys and bubbles also shown in the general settings and the status table. **Check for an update** in the tool settings. Much faster preview and tool settings. Android: SD card access asked only once, at the first need. |

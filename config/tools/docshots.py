@@ -18,8 +18,8 @@ async def set_bg(pg):
     await (await fc.value).set_files(BG); await pg.wait_for_timeout(700)
     await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
 
-T = {'fr': {'open': 'Ouvrir mon fichier', 'edit': 'EDITION', 'sim': 'SIMULATION', 'gen': 'Réglages généraux', 'dir': 'Choisir le répertoire…'},
-     'en': {'open': 'Open my file', 'edit': 'EDIT', 'sim': 'SIMULATION', 'gen': 'General settings', 'dir': 'Choose the folder…'}}
+T = {'fr': {'open': 'Ouvrir mon fichier', 'edit': 'EDITION', 'sim': 'TEST', 'gen': 'Réglages généraux', 'dir': 'Choisir le répertoire…'},
+     'en': {'open': 'Open my file', 'edit': 'EDIT', 'sim': 'TEST', 'gen': 'General settings', 'dir': 'Choose the folder…'}}
 
 
 async def shoot(pg, path, clip=None):

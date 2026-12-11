@@ -438,19 +438,22 @@ function bubbles(sec, n, isF){
 
 /* ---------- change / undo ---------- */
 function snapshot(){ return JSON.stringify(S.cfg); }
+/* "something to save" = the text differs from the last one opened or saved: undoing back to it clears the dot */
+function cleanNow(){ S.dirty = false; try { S.cleanText = U.serialize(S.cfg); } catch (e) { S.cleanText = null; } }
+function dirtyNow(){ try { S.dirty = S.cleanText == null || U.serialize(S.cfg) !== S.cleanText; } catch (e) { S.dirty = true; } }
 function change(fn, o){
   o = o || {};
   const now = Date.now();
   if (!(o.key && o.key === S.lastKey && (o.merge || now - S.lastT < 1500))){ S.undo.push(snapshot()); if (S.undo.length > 200) S.undo.shift(); S.redo = []; }
   S.lastKey = o.key || ''; S.lastT = now;
   fn(S.cfg);
-  S.dirty = true;
+  dirtyNow();
   if (o.resetSim) simReset();
   refresh(o.keepInsp ? 'keep' : 'all');
   saveDraftSoon();
 }
-function undo(){ if (!S.undo.length) return; S.redo.push(snapshot()); S.cfg = JSON.parse(S.undo.pop()); S.lastKey = ''; S.dirty = true; fixView(); simEnsure(); refresh('all'); saveDraftSoon(); }
-function redo(){ if (!S.redo.length) return; S.undo.push(snapshot()); S.cfg = JSON.parse(S.redo.pop()); S.lastKey = ''; S.dirty = true; fixView(); simEnsure(); refresh('all'); saveDraftSoon(); }
+function undo(){ if (!S.undo.length) return; S.redo.push(snapshot()); S.cfg = JSON.parse(S.undo.pop()); S.lastKey = ''; dirtyNow(); fixView(); simEnsure(); refresh('all'); saveDraftSoon(); }
+function redo(){ if (!S.redo.length) return; S.undo.push(snapshot()); S.cfg = JSON.parse(S.redo.pop()); S.lastKey = ''; dirtyNow(); fixView(); simEnsure(); refresh('all'); saveDraftSoon(); }
 function fixView(){
   const c = S.cfg;
   if (S.page >= c.pages.length) S.page = Math.max(0, c.pages.length - 1);
@@ -630,7 +633,7 @@ function applyComfort(){ document.documentElement.toggleAttribute('data-big', !!
 /* ---------- keyboard shortcuts ---------- */
 function showKeys(){
   const rows = [['Ctrl+S', t('kExport')], ['Ctrl+Shift+S', t('kExportAs')], ['Ctrl+I', t('kImport')], ['Ctrl+O', t('kOpen')], ['Ctrl+Z / Ctrl+Y', t('kUndo')], ['Ctrl+,', t('kTool')],
-    ['E / S', t('kMode')], ['PageUp / PageDown', t('kPage')], ['1 … 6', t('kKeys')], ['← →', t('kArrows')], ['F', t('kFooter')], ['V', t('kCheck')], ['H', t('kHist')], ['Esc', t('kEsc')], ['?', t('kHelp')]];
+    ['E / T', t('kMode')], ['PageUp / PageDown', t('kPage')], ['1 … 6', t('kKeys')], ['← →', t('kArrows')], ['F', t('kFooter')], ['V', t('kCheck')], ['H', t('kHist')], ['Esc', t('kEsc')], ['?', t('kHelp')]];
   dialog(t('keysTitle'), [h('table', {class:'keys'}, rows.map(r => h('tr', null, h('td', null, ...r[0].split(' / ').flatMap((k, i) => [i ? ' / ' : null, h('span', {class:'kbd', text:k})]).filter(Boolean)), h('td', {text:r[1]})))),
     h('p', {class:'hint', text:t('keysMac')})], [{l:t('close'), v:null, pri:true}], {nolog:true});
 }
@@ -793,7 +796,7 @@ function decode(buf){
 }
 async function loadText(text, file, handle, kind){
   S.encNote = S.encNote || '';
-  S.cfg = U.parse(text); S.file = file; S.handle = handle || null; S.dirty = false;
+  S.cfg = U.parse(text); S.file = file; S.handle = handle || null; cleanNow();
   S.undo = []; S.redo = []; S.view = 'page'; S.page = 0; S.sel = null; S.mode = 'test'; S.footerShow = false; S.armed = false;
   simReset(); ls.del('etxm.draft');
   ls.set('etxm.last', {file, path:S.srcPath || '', ts:Date.now()}); S.originPath = S.srcPath || ''; S.srcPath = '';
@@ -898,7 +901,7 @@ async function structModels(){
 async function newForModel(m, file){
   const c = U.newCfg(); c.general.kv.LANGUAGE = {v:L === 'fr' ? 'FR' : 'EN', pre:[], cm:''};
   S.srcPath = '/SCRIPTS/SWPAGE/' + file;
-  await loadText(U.serialize(c), file, null, null); S.mode = 'edit'; S.dirty = true; refresh('all');
+  await loadText(U.serialize(c), file, null, null); S.mode = 'edit'; S.dirty = true; S.cleanText = null; refresh('all');
   toast(t('newForModel', {name:m.name || m.file, file}));
 }
 async function openStructFile(x){
@@ -925,7 +928,7 @@ async function newFile(){
   if (r === 'profile') return openProfiles(true);
   const name = U.modelFile(r.replace(/\.txt$/i, ''));
   const c = U.newCfg(); c.general.kv.LANGUAGE = {v:L === 'fr' ? 'FR' : 'EN', pre:[], cm:''};
-  await loadText(U.serialize(c), name, null, null); S.mode = 'edit'; S.dirty = true; refresh('all');
+  await loadText(U.serialize(c), name, null, null); S.mode = 'edit'; S.dirty = true; S.cleanText = null; refresh('all');
 }
 /* ---------- ready-made profiles ---------- */
 const FPV_PROFILES = ['quad', 'whoop', 'cine', 'lr', 'inavplane', 'inavwing', 'ardu', 'drone'];
@@ -960,7 +963,7 @@ async function openProfiles(asked){
   /* placed in the structure folder when there is one (Save creates it there) */
   let hd = null;
   if (Struct.kind === 'handle'){ S.srcPath = '/SCRIPTS/SWPAGE/' + file; try { hd = await Struct.handleOf(S.srcPath); } catch (e) {} }
-  await loadText(out.text, file, hd || null, null); S.mode = 'edit'; S.dirty = true; refresh('all');
+  await loadText(out.text, file, hd || null, null); S.mode = 'edit'; S.dirty = true; S.cleanText = null; refresh('all');
   logAdd('info', t('pfLog', {name:out.name, file}));
   const vt = (o) => o.kind === 'GV' ? o.vals.join(' · ') : t('pfOnOff', {v:o.vals[0]});
   await dialog(t('pfSumTitle', {file}), [h('p', {text:t('pfSumLead')}),
@@ -1281,7 +1284,7 @@ async function saveHere(){
   let now, mrows;
   try { now = S.handle ? await readHandle(S.handle) : null; mrows = org ? await modelRows(Struct.root, text, 'struct:' + Struct.name) : []; }
   finally { await Busy.close(); }
-  if (now === text && !mrows.some(r => r.st !== 'same')){ syncSet(S.file, text); S.dirty = false; ls.del('etxm.draft'); refresh('top'); toast(t('exUpToDate', {file:name})); return; }
+  if (now === text && !mrows.some(r => r.st !== 'same')){ syncSet(S.file, text); cleanNow(); ls.del('etxm.draft'); refresh('top'); toast(t('exUpToDate', {file:name})); return; }
   const elsewhere = now !== null && syncChanged(S.file, now);
   const row = {path:org ? org.path : name, data:enc8(text), text:true, old:now === null ? null : enc8(now), st:now === null ? 'new' : now === text ? 'same' : 'changed', n:now === null || now === text ? 0 : diffLines(now, text), elsewhere};
   const body = [h('p', {text:t('exSaveConf', {where})}), h('ul', {class:'xplan'}, rowLine(row), mrows.map(rowLine)),
@@ -1307,7 +1310,7 @@ async function saveHere(){
     await Busy.fail([t('exFail', {e:e.message || e})]); return;
   }
   await addVersion('saved', text); syncSet(S.file, text);
-  S.dirty = false; ls.del('etxm.draft'); refresh('top');
+  cleanNow(); ls.del('etxm.draft'); refresh('top');
   await Busy.done([t('exSaved', {file:name}), res.n > 1 ? t('bzFiles', {n:res.n}) : '', res.zip ? t('exBackupDone', {dir:res.zip.replace(/\/[^/]+$/, '')}) : '']);
 }
 /* a remembered tree (checked again), or one the user picks */
@@ -1406,7 +1409,7 @@ async function importForeign(text, from){
   await addVersion('beforeImport', local);
   S.undo.push(snapshot()); S.redo = [];
   const keep = {view:S.view, page:S.page};
-  S.cfg = U.parse(text); S.dirty = true; S.sel = null; simReset();
+  S.cfg = U.parse(text); dirtyNow(); S.sel = null; simReset();
   if (keep.view === 'page' && keep.page >= S.cfg.pages.length) S.page = 0;
   await addVersion('imported', text);
   refresh('all'); saveDraftSoon();
@@ -1493,7 +1496,7 @@ async function saveCopy(dest){
   if (Struct.root){ try { if (await Struct.root.isSameEntry(hd)){ Struct.dirs = new Map(); chSrc.key = ''; } } catch (e) {} }
   /* the copy landed on the open file itself (same tree): it is saved */
   let same = false; try { const f = S.handle && await Fsx.get(hd, cfgPath); same = !!(f && await f.isSameEntry(S.handle)); } catch (e) {}
-  if (same){ await addVersion('saved', text); syncSet(S.file, text); S.dirty = false; ls.del('etxm.draft'); refresh('top'); }
+  if (same){ await addVersion('saved', text); syncSet(S.file, text); cleanNow(); ls.del('etxm.draft'); refresh('top'); }
   await Busy.done([t('exDone', {name:dname, n:res.n}), res.zip ? t('exBackupDone', {dir:res.zip.replace(/\/[^/]+$/, '')}) : '']);
 }
 /* browsers that cannot write in a folder: the copy is downloaded */
@@ -1504,7 +1507,7 @@ async function downloadCopy(text){
   if (res.how === 'abort'){ toast(t('saveDeclined')); return; }
   await addVersion('saved', text);
   /* a file with no place to write to (phone, file opened from a download): the download is its saving */
-  if (!S.handle){ syncSet(S.file, text); S.dirty = false; ls.del('etxm.draft'); refresh('top'); }
+  if (!S.handle){ syncSet(S.file, text); cleanNow(); ls.del('etxm.draft'); refresh('top'); }
   toast(t('dlStarted', {file:res.name}));
   await dialog(t('afterSave'), [h('p', {text:t('afterSaveText', {file:S.file})}), h('p', {class:'hint', text:t('afterSaveName')})], [{l:t('ok'), v:true, pri:true}]);
 }
@@ -1774,7 +1777,7 @@ async function openHistory(file){
       h('button', {class:'btn small', text:t('load'), on:{click:async () => {
         if (!(await confirmLoseChanges())) return; $('#modal').classList.remove('open');
         const name = v.name || S.file; await loadText(v.text, name, S.handle && S.handle.name === name ? S.handle : null, null);
-        S.dirty = true; refresh('top'); toast(t('loadedVersion', {date:fmtDate(v.ts)}));
+        S.dirty = true; S.cleanText = null; refresh('top'); toast(t('loadedVersion', {date:fmtDate(v.ts)}));
       }}}),
       h('button', {class:'btn small', text:t('download'), on:{click:async () => { try { await writeOut(v.text, (v.name || S.file), true, true); } catch (e) {} }}})
     )))));
@@ -2097,7 +2100,8 @@ function paint(ctx, scrKey, pageIdx, o){
   if (o.modeLabel){
     const test = S.mode === 'test', txt = test ? t('modeSim') : t('modeEdit');
     const x0 = Math.round(tb * 0.25) + fx.sizeText(name, 5)[0] + 8, x1 = W - pw - Math.round(tb * 0.3) - 8;
-    if (test || Math.floor(Date.now() / 500) % 2 === 0){
+    /* the blink phase comes from drawMain: the frame kept for a phase is the one drawn for that phase */
+    if (test || (o.ph != null ? o.ph : Math.floor(Date.now() / 500) % 2) === 0){
       for (const fi of [3, 5, 7]){ const [tw, th] = fx.sizeText(txt, fi); if (tw <= x1 - x0 && th <= tb){ const x = Math.round((x0 + x1 - tw) / 2), y = Math.round((tb - th) / 2);
         lcd.drawText(x + 1, y + 1, txt, fi, 'rgb(0,0,0)'); lcd.drawText(x, y, txt, fi, test ? 'rgb(0,255,0)' : 'rgb(255,0,0)'); break; } }
     }
@@ -2145,7 +2149,8 @@ function renderStageBar(){
     h('button', {class:'m-sim' + (S.mode === 'test' ? ' on' : ''), text:t('test'), 'aria-pressed':String(S.mode === 'test'), on:{click:() => { S.mode = 'test'; S.sel = null; refresh('all'); }}}));
   bar.append(seg);
   if (S.cfg.footer){ bar.append(h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', checked:S.footerShow, on:{change:(e) => { S.footerShow = e.target.checked; if (S.mode === 'edit'){ if (!S.footerShow && S.view === 'footer'){ S.view = 'page'; S.sel = null; } else if (S.footerShow && S.view === 'page'){ S.view = 'footer'; S.sel = null; } } refresh('all'); }}}), h('span', {text:t('footerShort')}))); }
-  if (S.mode === 'test' && U.gval(S.cfg, 'MUTE')) bar.append(h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', checked:!S.muted, title:t('simMute', {sw:U.gval(S.cfg, 'MUTE')}), on:{change:(e) => { S.muted = !e.target.checked; if (S.muted) Snd.stop(); }}}), h('span', {text:t('audio')})));
+  /* Audio only acts in TEST; in EDITION its place stays empty, so Footer and Armé never move when the mode changes */
+  if (U.gval(S.cfg, 'MUTE')) bar.append(h('label', {class:'togrow up' + (S.mode === 'test' ? '' : ' ghostslot'), 'aria-hidden':S.mode === 'test' ? null : 'true', inert:S.mode === 'test' ? null : ''}, h('input', {type:'checkbox', class:'tog', checked:!S.muted, title:t('simMute', {sw:U.gval(S.cfg, 'MUTE')}), on:{change:(e) => { S.muted = !e.target.checked; if (S.muted) Snd.stop(); }}}), h('span', {text:t('audio')})));
   if (U.gval(S.cfg, 'LOCK_ARMED')) bar.append(h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', id:'armTog', checked:S.armed, on:{change:(e) => setArmed(e.target.checked)}}), h('span', {text:t('armedShort')})));
   $('#radio').classList.toggle('test', S.mode === 'test');
   $('#stage').classList.toggle('test', S.mode === 'test');
@@ -2177,7 +2182,9 @@ function animate(force){
     const anim = needsAnim(), ph = Math.floor(Date.now() / 500) % 2;
     if (!anim && S.mode !== 'edit'){ clearInterval(animT); animT = 0; drawMain(); renderStrip(); return; }
     /* nothing is redrawn while the page scrolls, nor when the screen preview is out of sight */
-    if (!mainSeen || Date.now() - scrollT < 250 || $('#modal').classList.contains('open')) return;
+    /* visibility measured here (an observer can be wrong inside some embeddings); scrolling pauses only touch devices */
+    const cvr = $('#scr') && $('#scr').getBoundingClientRect(), seen = !!cvr && cvr.width > 0 && cvr.bottom > 0 && cvr.top < innerHeight;
+    if (!seen || (isMobile() && Date.now() - scrollT < 250) || $('#modal').classList.contains('open')) return;
     if (anim || ph !== lastPh){ lastPh = ph; drawMain(!anim); }
   }, 100);
 }
@@ -2188,17 +2195,19 @@ function screenCssW(){
 function layoutCols(){
   const app = $('#app'); if (!app) return;
   const vw = window.innerWidth;
-  if (vw < 1000){ app.style.removeProperty('--navw'); return; }
-  const insp = vw < 1250 ? 336 : 400, navMin = vw < 1250 ? 216 : 248;
+  if (vw < 1000){ app.style.removeProperty('--navw'); app.style.removeProperty('--inspw'); return; }
+  /* 0.8.0: one column of page thumbnails (a third bigger than the old two columns); the room saved goes to the
+     right column, which holds the menus and the settings */
+  const navw = vw < 1250 ? 232 : vw < 1500 ? 272 : 312;
   const pad = 2 * 26 + 2 * 19 + 8;                 /* radio bezel + stage padding */
-  const stageMin = Math.max(560, screenCssW() + pad);
-  const spare = vw - insp - navMin - stageMin;
-  const ratio = vw >= 1600 ? 0.8 : vw >= 1300 ? 0.6 : 0.4;   /* small screens: priority to the radio screen */
-  app.style.setProperty('--navw', Math.round(navMin + Math.max(0, spare) * ratio) + 'px');
+  const stageMin = Math.max(520, Math.min(screenCssW() + pad, vw * 0.42));
+  const inspMin = vw < 1250 ? 336 : 380, inspMax = vw >= 1700 ? 560 : vw >= 1400 ? 480 : 420;
+  const insp = Math.max(inspMin, Math.min(inspMax, vw - navw - stageMin));
+  app.style.setProperty('--navw', navw + 'px'); app.style.setProperty('--inspw', insp + 'px');
 }
 /* EDIT mode: the blinking "MODE EDITION" only switches between two pictures of the same screen; they are kept
    (frameCache) until something changes, so the blink costs a copy instead of a full drawing (slow phones) */
-let sceneN = 0, frameCache = {key:-1, ph:[null, null], w:0, h:0}, scrollT = 0, mainSeen = true;
+let sceneN = 0, frameCache = {key:-1, ph:[null, null], w:0, h:0, t:0}, scrollT = 0, mainSeen = true;
 function drawMain(blink){
   const cv = $('#scr'); if (!cv || !S.cfg) return;
   if (!blink) sceneN++;
@@ -2211,9 +2220,10 @@ function drawMain(blink){
   cv.style.width = Math.round(W * k) + 'px'; cv.style.height = Math.round(HH * k) + 'px'; cv.style.imageRendering = k >= 1 ? 'pixelated' : 'auto';
   const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0);
   const ph = Math.floor(Date.now() / 500) % 2, edit = S.mode === 'edit';
-  if (blink && edit && frameCache.key === sceneN && frameCache.ph[ph] && frameCache.w === cv.width && frameCache.h === cv.height){ ctx.drawImage(frameCache.ph[ph], 0, 0); return; }
+  /* a kept picture is used for 2 s at most, then drawn again: the blink can never stay stuck */
+  if (blink && edit && frameCache.key === sceneN && frameCache.ph[ph] && frameCache.w === cv.width && frameCache.h === cv.height && Date.now() - frameCache.t < 2000){ ctx.drawImage(frameCache.ph[ph], 0, 0); return; }
   if (S.sim) S.sim.now = Date.now();
-  hits = paint(ctx, scr(), S.page, {footer:S.footerShow || S.view === 'footer', lock:isLocked(), t:performance.now(), sel:selForDraw(), modeLabel:true,
+  hits = paint(ctx, scr(), S.page, {footer:S.footerShow || S.view === 'footer', lock:isLocked(), t:performance.now(), sel:selForDraw(), modeLabel:true, ph,
     popup:S.mode === 'test' && S.sim && S.sim.pop && S.sim.pop.until > Date.now() ? S.sim.pop.txt : null});
   cv._k = k;
   /* 6 positions: yellow marker on the physical position when it is not the active button */
@@ -2227,7 +2237,7 @@ function drawMain(blink){
   }
   const sw = Math.max(300, Math.round(W * k) + pad) + 'px'; for (const id of ['#strip', '#simbar']){ const el = $(id); if (el) el.style.maxWidth = sw; }
   if (edit && !needsAnim()){
-    if (frameCache.key !== sceneN || frameCache.w !== cv.width || frameCache.h !== cv.height) frameCache = {key:sceneN, ph:[null, null], w:cv.width, h:cv.height};
+    if (frameCache.key !== sceneN || frameCache.w !== cv.width || frameCache.h !== cv.height || Date.now() - frameCache.t >= 2000) frameCache = {key:sceneN, ph:[null, null], w:cv.width, h:cv.height, t:Date.now()};
     const c2 = frameCache.ph[ph] || document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; c2.getContext('2d').drawImage(cv, 0, 0); frameCache.ph[ph] = c2;
   }
   animate();
@@ -3489,7 +3499,7 @@ async function showWelcome(){ setTimeout(fitTop, 0);
       h('div', {class:'row'}, acts))));
   }
   if (draft && draft.text) kids.push(h('div', {class:'card'}, h('h2', {text:t('draftTitle')}), h('div', {class:'body'}, h('p', {text:t('draftText', {file:draft.file, date:fmtDate(draft.ts)})}),
-    h('div', {class:'row'}, h('button', {class:'btn pri', text:t('resume'), on:{click:async () => { await loadText(draft.text, draft.file, null, null); S.dirty = true; ls.set('etxm.draft', draft); refresh('all'); }}}), h('button', {class:'btn', text:t('discard'), on:{click:() => { ls.del('etxm.draft'); showWelcome(); }}})))));
+    h('div', {class:'row'}, h('button', {class:'btn pri', text:t('resume'), on:{click:async () => { await loadText(draft.text, draft.file, null, null); S.dirty = true; S.cleanText = null; ls.set('etxm.draft', draft); refresh('all'); }}}), h('button', {class:'btn', text:t('discard'), on:{click:() => { ls.del('etxm.draft'); showWelcome(); }}})))));
   kids.push(h('div', {class:'choices'},
     h('button', {class:'choice pri', svg:SVG.open, on:{click:openFile}}, h('b', {text:t('wOpen')}), h('span', {text:t('wOpenSub')})),
     h('button', {class:'choice', svg:ICONS.svg('STAR', 'OFF'), on:{click:openSample}}, h('b', {text:t('wSample')}), h('span', {text:t('wSampleSub')})),
@@ -3525,7 +3535,7 @@ function wire(){
   $('#bUndo').onclick = undo; $('#bRedo').onclick = redo; $('#bCheck').onclick = () => $('#drawer').classList.contains('open') ? closeIssues() : openIssues();
   $('#drawerClose').onclick = closeIssues;
   $('#fileIn').onchange = (e) => openFromInput(e.target.files[0]);
-  $('#fname').onchange = (e) => { let v = e.target.value.trim().replace(/[\\/:*?"<>|]/g, ''); if (!v) v = 'MonModele'; if (!/\.txt$/i.test(v)) v += '.txt'; if (v !== S.file){ S.file = v; S.handle = null; S.dirty = true; } refresh('all'); };
+  $('#fname').onchange = (e) => { let v = e.target.value.trim().replace(/[\\/:*?"<>|]/g, ''); if (!v) v = 'MonModele'; if (!/\.txt$/i.test(v)) v += '.txt'; if (v !== S.file){ S.file = v; S.handle = null; S.dirty = true; S.cleanText = null; } refresh('all'); };
   $('#uiLang').onchange = (e) => setUiLang(e.target.value);
   $('#bTool').onclick = openTool; $('#bLog').onclick = openLog; $('#bClose').onclick = closeFile; $('#bQuit').onclick = quitApp;
   /* Android and iOS keep an app in memory after it closes itself: there, Quit is no use, and the system's own
@@ -3563,7 +3573,8 @@ function wire(){
     if (mod && e.key.toLowerCase() === 'z'){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if (mod && e.key.toLowerCase() === 'y'){ e.preventDefault(); redo(); return; }
     if (mod || e.altKey) return;
-    if (e.key.toLowerCase() === 'e' || e.key.toLowerCase() === 's'){ setMode(e.key.toLowerCase() === 'e' ? 'edit' : 'test'); return; }
+    /* E = EDITION; T = TEST (S kept: it was the key of SIMULATION) */
+    if (['e', 't', 's'].includes(e.key.toLowerCase())){ setMode(e.key.toLowerCase() === 'e' ? 'edit' : 'test'); return; }
     if (e.key.toLowerCase() === 'v'){ $('#bCheck').click(); return; }
     if (e.key.toLowerCase() === 'h'){ openHistory(); return; }
     if (S.gp && e.key === 'Enter'){ e.preventDefault(); gpConfirm(); return; }

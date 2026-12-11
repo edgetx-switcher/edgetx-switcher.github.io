@@ -18,7 +18,7 @@ async def main():
             await pg.click('text=Ouvrir mon fichier')
         await (await fc.value).set_files(TINY); await pg.wait_for_timeout(800)
         await pg.screenshot(path=f'{SHOTS}/02_sample.png')
-        assert await pg.locator('#stagebar .seg button.on').inner_text() == 'SIMULATION', 'must start in try mode'
+        assert await pg.locator('#stagebar .seg button.on').inner_text() == 'TEST', 'must start in try mode'
         await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(300)
         # click first button cell on canvas
         box = await pg.locator('#scr').bounding_box()
@@ -42,7 +42,7 @@ async def main():
         await pg.click('.mchip[data-view=footer]'); await pg.wait_for_timeout(300)
         await pg.screenshot(path=f'{SHOTS}/08_footer.png')
         # try mode
-        await pg.click('.navitem.page >> nth=0'); await pg.click('.seg >> text=SIMULATION'); await pg.wait_for_timeout(200)
+        await pg.click('.navitem.page >> nth=0'); await pg.click('.seg >> text="TEST"'); await pg.wait_for_timeout(200)
         await pg.keyboard.press('2'); await pg.keyboard.press('5'); await pg.wait_for_timeout(200)
         await pg.screenshot(path=f'{SHOTS}/09_try.png')
         # save

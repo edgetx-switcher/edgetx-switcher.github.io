@@ -23,7 +23,7 @@ async def main():
     await pg.screenshot(path=f'{SHOTS}/32_openstruct.png')
     await pg.click('.recent button >> nth=0'); await pg.wait_for_timeout(600)
     await pg.screenshot(path=f'{SHOTS}/33_edit.png')
-    assert await pg.locator('#stagebar .seg button.on').inner_text() == 'SIMULATION'
+    assert await pg.locator('#stagebar .seg button.on').inner_text() == 'TEST'
     await pg.wait_for_timeout(500)
     labs = await pg.locator('.stsrc').all_inner_texts(); print('labels', labs, await pg.locator('.stn').all_inner_texts())
     assert 'SE - CH5' in labs and 'SB - CH7' in labs, labs

@@ -44,7 +44,7 @@ button{cursor:pointer}
 .check.ok{color:var(--ok)}.check.err{color:var(--err);background:var(--err-soft);border-color:transparent}.check.warn{color:var(--warn);background:var(--warn-soft);border-color:transparent}
 .langsel{min-height:2.75rem;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 .4rem}
 /* app grid */
-.app{display:grid;grid-template-columns:var(--navw,15.5rem) minmax(0,1fr) 25rem;height:calc(100dvh - var(--toph))}
+.app{display:grid;grid-template-columns:var(--navw,15.5rem) minmax(0,1fr) var(--inspw,25rem);height:calc(100dvh - var(--toph))}
 .nav{border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .navlist{flex:1;min-height:0;overflow:auto;padding:.6rem}
 .menus{display:flex;gap:.3rem;padding:.45rem .5rem;border-bottom:1px solid var(--line);background:var(--panel)}
@@ -281,7 +281,7 @@ body.dragging .drop,body.dragging .stage{outline:3px dashed var(--pri);outline-o
 .drawer .dbody{overflow:auto;padding:.8rem 1rem;display:grid;gap:.5rem;align-content:start}
 .textview{display:grid;gap:.7rem;max-width:60rem;margin:0 auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (max-width:1250px){.app{grid-template-columns:var(--navw,13.5rem) minmax(0,1fr) 21rem}}
+@media (max-width:1250px){.app{grid-template-columns:var(--navw,13.5rem) minmax(0,1fr) var(--inspw,21rem)}}
 @media (max-width:1000px){
  .app{display:block;height:calc(100dvh - var(--toph));overflow:auto;overflow-anchor:none}
  .nav{display:contents}
@@ -623,3 +623,5 @@ body.isdirty #bSave::after{content:'';position:absolute;top:.15rem;right:.15rem;
 .top .fname{min-width:0}
 @media (min-width:701px){.acts>*{flex-shrink:0}.top .brand{flex-shrink:1;min-width:0;overflow:hidden}}
 @media (min-width:701px){.top .fname{flex:1 1 auto}}
+@media (min-width:1001px){.pagegrid{grid-template-columns:minmax(0,1fr)}}
+.togrow.ghostslot{visibility:hidden}

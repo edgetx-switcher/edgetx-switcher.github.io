@@ -55,11 +55,13 @@ then
   run ui20 python3 test/ui20.py
   run ui21 python3 test/ui21.py
   run ui22 python3 test/ui22.py
+  run ui23 python3 test/ui23.py
+  run render python3 test/render.py
   run uiinstall python3 test/uiinstall.py
   run app_pwa python3 test/app_pwa.py
   run app_clean python3 test/app_clean.py
 else
-  for s in ui ui2 ui3 ui4 ui5 ui6 ui7 ui8 ui9 ui10 ui11 ui12 ui13 ui14 ui15 ui16 ui17 ui18 ui19 ui20 ui21 ui22 uiinstall app_pwa app_clean; do skipped $s "Playwright ou navigateur absent : sh install.sh"; done
+  for s in ui ui2 ui3 ui4 ui5 ui6 ui7 ui8 ui9 ui10 ui11 ui12 ui13 ui14 ui15 ui16 ui17 ui18 ui19 ui20 ui21 ui22 ui23 render uiinstall app_pwa app_clean; do skipped $s "Playwright ou navigateur absent : sh install.sh"; done
 fi
 echo "-----"
 echo "$pass suite(s) OK, $fail echec(s), $skip ignoree(s)${failed:+ - echecs :$failed}"

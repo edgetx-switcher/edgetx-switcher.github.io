@@ -53,7 +53,7 @@ async def main():
     if await pg.locator('.in.swname').count():
         await pg.fill('.in.swname','sa'); await pg.wait_for_timeout(200)
     await pg.screenshot(path=f'{SHOTS}/54_status_edit.png')
-    await pg.click('#stagebar .seg >> text=SIMULATION'); await pg.wait_for_timeout(300)
+    await pg.click('#stagebar .seg >> text="TEST"'); await pg.wait_for_timeout(300)
     labs = await pg.locator('.stsrc').all_inner_texts(); print('sim labels', labs)
     assert 'SA - CH6' in labs, labs
     await pg.screenshot(path=f'{SHOTS}/55_try.png')

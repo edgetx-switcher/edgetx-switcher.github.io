@@ -22,15 +22,15 @@ async def main():
 
     # mode switch: names and colours
     btns = pg.locator('#stagebar .modeseg button')
-    assert await btns.all_inner_texts() == ['EDITION', 'SIMULATION'], await btns.all_inner_texts()
+    assert await btns.all_inner_texts() == ['EDITION', 'TEST'], await btns.all_inner_texts()
     on = pg.locator('#stagebar .modeseg button.on')
-    assert await on.inner_text() == 'SIMULATION'
+    assert await on.inner_text() == 'TEST'
     bg = await on.evaluate('e => getComputedStyle(e).backgroundColor')
     assert bg == 'rgb(0, 255, 0)', bg
     await pg.click('#stagebar .modeseg >> text=EDITION'); await pg.wait_for_timeout(200)
     bg = await pg.locator('#stagebar .modeseg button.on').evaluate('e => getComputedStyle(e).backgroundColor')
     assert bg == 'rgb(255, 0, 0)', bg
-    await pg.click('#stagebar .modeseg >> text=SIMULATION'); await pg.wait_for_timeout(300)
+    await pg.click('#stagebar .modeseg >> text="TEST"'); await pg.wait_for_timeout(300)
 
     st1 = 'input[aria-label^="ST1 "]'
     lab1 = '.stcell:has(input[aria-label^="ST1 "]) b'

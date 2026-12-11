@@ -106,7 +106,7 @@ async def main():
                 await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x, 'y': y + dy * k / 14}]}); await pg.wait_for_timeout(16)
             await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(450)
             return await pg.evaluate(f'() => {scroller}.scrollTop') - before
-        for mode in ('EDITION', 'SIMULATION'):
+        for mode in ('EDITION', 'TEST'):
             await pg.tap('#stagebar .seg >> text=' + mode); await pg.wait_for_timeout(300)
             for sel, what in (('#strip .key.c2', 'a key'), ('#strip .key.c2 .kt', 'a key name'), ('#strip .bub', 'a bubble'), ('#scr', 'the screen')):
                 d = await swipe(sel, -250)
