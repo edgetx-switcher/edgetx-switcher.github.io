@@ -2,6 +2,8 @@
 # Runs every test of the editor workshop. Exit code 0 only if no suite fails.
 ROOT=$(cd "$(dirname "$0")" && pwd)
 cd "$ROOT" || exit 1
+# same time zone as the GitHub machines: a test that depends on the local hour fails here first
+export TZ=UTC
 pass=0; fail=0; skip=0; failed=""
 run() {
   name=$1; shift

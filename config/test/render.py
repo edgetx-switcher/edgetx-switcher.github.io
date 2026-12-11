@@ -19,7 +19,8 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**launch_args())
         for f in FILES:
-            ctx = await b.new_context(locale='fr-FR', viewport={'width': 1400, 'height': 900})
+            # fixed time zone: the clock of the touch-mode top bar shows the local hour (GitHub machines are in UTC)
+            ctx = await b.new_context(locale='fr-FR', timezone_id='Europe/Paris', viewport={'width': 1400, 'height': 900})
             await ctx.add_init_script(NO_TOUR); await ctx.add_init_script(FREEZE)
             await ctx.add_init_script('delete window.showSaveFilePicker; delete window.showOpenFilePicker; delete window.showDirectoryPicker;')
             pg = await ctx.new_page(); await pg.goto(URL); await pg.wait_for_timeout(300)
