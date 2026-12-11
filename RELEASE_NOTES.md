@@ -1,6 +1,6 @@
-## EdgeTX Switcher 0.7.1 · EdgeTX Switcher Config 0.8.1
+## EdgeTX Switcher 0.7.1 · EdgeTX Switcher Config 0.8.2
 
-**Editor 0.8.1: "MODE EDITION" in touch mode, and better diagnostics. / Éditeur 0.8.1 : « MODE EDITION » en mode tactile, et meilleur diagnostic.**
+**Editor 0.8.2: the mode as a badge, the top bar always fully visible. / Éditeur 0.8.2 : le mode en pastille, la barre du haut toujours entière.**
 
 🔒 **Your files and settings never leave your device. Nothing is sent over the Internet.** The editor page is used once to get the editor; after that it works with no connection.
 🔒 **Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.** La page de l'éditeur ne sert qu'une fois, pour le récupérer ; ensuite il fonctionne sans connexion.
@@ -10,15 +10,17 @@
 | File / Fichier | For / Pour |
 | --- | --- |
 | `EdgeTX-Switcher_v0.7.1.zip` | **The radio script**: copy `SCRIPTS` and `WIDGETS` to the SD card. Manuals in `DOCS/`. / **Le script de la radio** : copiez `SCRIPTS` et `WIDGETS` sur la carte SD. Manuels dans `DOCS/`. |
-| `EdgeTX-Switcher-Config-App_v0.8.1.zip` | **The editor, 100 % offline** (Windows, Mac, Linux). / **L'éditeur, 100 % hors ligne** (Windows, Mac, Linux). |
-| `index_v0.8.1.html` | **The editor as a single file**, to open on Android or from any folder. / **L'éditeur en un seul fichier**, à ouvrir sur Android ou depuis n'importe quel dossier. |
+| `EdgeTX-Switcher-Config-App_v0.8.2.zip` | **The editor, 100 % offline** (Windows, Mac, Linux). / **L'éditeur, 100 % hors ligne** (Windows, Mac, Linux). |
+| `index_v0.8.2.html` | **The editor as a single file**, to open on Android or from any folder. / **L'éditeur en un seul fichier**, à ouvrir sur Android ou depuis n'importe quel dossier. |
 
 Or open the editor at / ou ouvrez l'éditeur à l'adresse **https://edgetx-switcher.github.io/** and install it / et installez-le.
 
 ### What's new / Nouveautés
 
-- Touch mode: "MODE EDITION" now blinks in red in the middle of the virtual top bar (it was not drawn at all in that view). / Mode tactile : « MODE EDITION » clignote maintenant en rouge au milieu de la barre du haut virtuelle (il n'était pas dessiné du tout dans cette vue).
-- Ctrl+Shift+I is left to the browser (developer tools); errors of the page are written to the journal, so **Report a problem > Copy the information** carries them. / Ctrl+Maj+I est laissé au navigateur (outils de développement) ; les erreurs de la page sont notées dans le journal, et **Signaler un problème > Copier les informations** les emporte.
+- The mode is shown by a badge at the top left of the preview's top bar, in place of the radio's EdgeTX logo: red blinking E in EDITION, green T in TEST, for the classic bar and the touch-mode bar. The rest of the bar is never covered. / Le mode est rappelé par une pastille en haut à gauche de la barre du haut de l'aperçu, à la place du logo EdgeTX de la radio : E rouge clignotant en EDITION, T vert en TEST, pour la barre classique et la barre du mode tactile. Le reste de la barre n'est jamais caché.
+- The **Bar** tab is always shown, with a switch to turn touch mode on or off. / L'onglet **Barre** est toujours affiché, avec un interrupteur pour activer ou désactiver le mode tactile.
+- When a file opens, its change date is shown (toast and journal): two different copies of a file are easy to tell apart. / À l'ouverture, la date de modification du fichier s'affiche (message et journal) : deux copies différentes d'un fichier se repèrent facilement.
+- 0.8.1 — Ctrl+Shift+I is left to the browser (developer tools); errors of the page are written to the journal, so **Report a problem > Copy the information** carries them. / Ctrl+Maj+I est laissé au navigateur (outils de développement) ; les erreurs de la page sont notées dans le journal, et **Signaler un problème > Copier les informations** les emporte.
 - 0.8.0 — The SIMULATION mode is now called **TEST** (key T; S still works). / Le mode SIMULATION s'appelle maintenant **TEST** (touche T ; S reste possible).
 - "MODE EDITION" in red on the screen preview blinks and can no longer freeze. / « MODE EDITION » en rouge sur l'aperçu clignote et ne peut plus se figer.
 - The orange dot on **Save · Export** goes when all changes are undone. / Le point orange de **Sauvegarder · Exporter** disparaît quand toutes les modifications sont annulées.

@@ -29,7 +29,7 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(300)
         await pg.evaluate('(t) => { __fs.text = t; }', tiny)
         await pg.click('text=Ouvrir mon fichier'); await pg.wait_for_timeout(900)
-        check(await pg.locator('.mchip[data-view=topbar]').count() == 0, 'no top bar chip before touch mode')
+        check(await pg.locator('.mchip[data-view=topbar]').count() == 1, 'top bar chip there before touch mode too (since 0.8.2)')
         await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
         await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(300)
         check('Mode tactile' in await pg.locator('#insp').inner_text(), 'touch card in the general settings')

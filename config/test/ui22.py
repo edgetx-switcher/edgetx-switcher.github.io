@@ -46,8 +46,8 @@ async def main():
 
         # ---- 1. menus at the top of the right column ----
         names = await pg.evaluate("() => [...document.querySelectorAll('#insp > .menus .mchip')].map(e => e.innerText.trim())")
-        check(names == ['Global', 'Footer', 'État'], 'computer: menus at the top of the right column, short names %r' % names)
-        check(await pg.evaluate("() => document.querySelector('#insp').firstElementChild.classList.contains('menus') && document.querySelectorAll('#insp .mchip svg').length === 3"), 'first in the column, with their pictograms')
+        check(names == ['Global', 'Footer', 'État', 'Barre'], 'computer: menus at the top of the right column, short names (Barre always there since 0.8.2) %r' % names)
+        check(await pg.evaluate("() => document.querySelector('#insp').firstElementChild.classList.contains('menus') && document.querySelectorAll('#insp .mchip svg').length === 4"), 'first in the column, with their pictograms')
         check(await pg.evaluate("() => !document.querySelector('#nav .menus')"), 'no more menus above the pages')
         await pg.click('#insp .mchip[data-view=status]'); await pg.wait_for_timeout(300)
         check(await pg.evaluate("() => document.querySelector('#insp .mchip[data-view=status]').classList.contains('on') && document.querySelector('#insp').innerText.includes('Case')") , 'État opens the status table in the column, its tab marked')

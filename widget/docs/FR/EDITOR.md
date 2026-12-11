@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.8.1
+Version 0.8.2
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre le fichier de paramétrage d'un modèle, vous le modifiez d'un clic, et il l'enregistre sur la carte SD ou dans votre copie de la carte. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -198,7 +198,7 @@ Chaque réglage a une aide d'une phrase derrière un petit **?**, avec un lien v
 
 ## Le mode TEST
 
-Le fichier s'ouvre en mode **TEST** (en vert). L'écran réagit comme celui de la radio : essayez votre paramétrage avant de le copier.
+Le fichier s'ouvre en mode **TEST** (en vert). Sur l'aperçu, une pastille verte **T** en haut à gauche de la barre du haut, à la place du logo EdgeTX de la radio, rappelle le mode ; en EDITION, c'est un **E** rouge qui clignote. Le reste de la barre reste visible. L'écran réagit comme celui de la radio : essayez votre paramétrage avant de le copier.
 
 ![Le mode TEST](img/editor_simulation.jpg)
 
@@ -323,14 +323,14 @@ Si le navigateur ne peut pas écrire dans le dossier de structure, le son est t�
 
 Dans **Réglages généraux > Mode tactile**, activez le toucher des cases (`TOUCH = ON`) et, si vous le souhaitez, les trims dessinés par le widget (`TRIMS = ON`). Le mode tactile est proposé pour les radios à écran tactile.
 
-L'onglet **Barre** (barre du haut) apparaît alors à côté des autres :
+L'onglet **Barre** (barre du haut) est toujours là. Son interrupteur **Mode tactile (TOUCH)**, en haut, active ou désactive le mode tactile ; mode tactile désactivé, l'onglet explique que la barre virtuelle ne sert pas. Mode tactile activé, il permet de régler :
 
 - une jauge montre la place occupée sur la largeur de la barre ;
 - chaque zone a sa largeur (− et +), sa place (← et →) et ses réglages ;
 - **Ajouter une zone** en place une nouvelle : page, heure, état radio, valeur, minuteur, texte, état d'un inter ;
 - **Importer depuis le modèle (.yml)** reprend la barre réelle d'un modèle EdgeTX (`.yml`). Les widgets que la barre ne sait pas reproduire deviennent des zones de texte, signalées.
 
-En EDITION, « MODE EDITION » clignote en rouge au milieu de la barre du haut virtuelle. En TEST, l'aperçu montre la vue du mode tactile ; un clic sur une zone « état d'un inter » change son état, un clic sur la zone de page tourne la page.
+En TEST, l'aperçu montre la vue du mode tactile ; un clic sur une zone « état d'un inter » change son état, un clic sur la zone de page tourne la page.
 
 ## Radios à sélecteur 6 positions
 
@@ -561,6 +561,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.8.2 | Le mode est rappelé par une pastille en haut à gauche de la barre du haut (E rouge clignotant en EDITION, T vert en TEST), dans les deux types de barre : la barre reste entièrement visible. L'onglet **Barre** est toujours affiché, avec l'interrupteur du mode tactile. À l'ouverture, la date de modification du fichier s'affiche. |
 | 0.8.1 | Mode tactile : « MODE EDITION » clignote aussi dans la barre du haut virtuelle. Ctrl+Maj+I est laissé au navigateur. Les erreurs de la page sont notées dans le journal. |
 | 0.8.0 | Le mode SIMULATION s'appelle maintenant **TEST** (touche T, S reste possible). « MODE EDITION » clignote sans jamais se figer. Le point orange disparaît quand on annule toutes ses modifications. Ordinateur : une seule colonne de pages, aux vignettes plus grandes, et une colonne de droite plus large. Téléphone : Footer et Armé ne bougent plus quand on change de mode. |
 | 0.7.9 | Ordinateur : onglets **Global**, **Footer**, **État**, **Barre** en haut de la colonne de droite ; bouton **Sauvegarder · Exporter**, avec un point orange quand il y a quelque chose à sauvegarder, et **Exporter une copie sous…** ; Quitter ne demande que s'il faut abandonner des modifications ; barre du haut qui tient à toutes les largeurs de fenêtre. Touches rondes et carrées qui restent rondes et carrées en grands caractères. |

@@ -809,7 +809,11 @@ async function loadText(text, file, handle, kind){
   if (handle && handle.kind === 'file') Store.kvSet('lastFile', handle); else Store.kvSet('lastFile', null);
   if (kind) await addVersion(kind, U.serialize(S.cfg));
   if (kind === 'opened' || kind === 'imported') syncSet(file, text);
-  logAdd('info', t('logOpen', {file:(S.originPath && Struct.ok() ? Struct.name + S.originPath : file)}));
+  /* date of the file when it is known (opened from a folder or a file): two different copies are easy to tell apart */
+  const fdate = S.fileDate ? new Date(S.fileDate).toLocaleString(L === 'en' ? 'en-GB' : 'fr-FR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+  S.fileDate = 0;
+  logAdd('info', t('logOpen', {file:(S.originPath && Struct.ok() ? Struct.name + S.originPath : file)}) + (fdate ? ' · ' + t('fileDate', {date:fdate}) : ''));
+  if (fdate && kind === 'opened') setTimeout(() => toast(t('openedDate', {file, date:fdate})), 300);
   showApp(); refresh('all');
   if (S.encNote){ toast(S.encNote); S.encNote = ''; }
 }
@@ -821,13 +825,13 @@ async function resumeLast(gesture){
     if (Struct.ok()){
       const path = L.path || '/SCRIPTS/SWPAGE/' + L.file;
       const f = await Struct.file(path);
-      if (f){ const hd = Struct.kind === 'handle' ? await Struct.handleOf(path) : null; S.srcPath = path; await loadText(decode(await f.arrayBuffer()), f.name, hd, 'opened'); return true; }
+      if (f){ const hd = Struct.kind === 'handle' ? await Struct.handleOf(path) : null; S.srcPath = path; S.fileDate = f.lastModified || 0; await loadText(decode(await f.arrayBuffer()), f.name, hd, 'opened'); return true; }
     }
     const hd = await Store.kvGet('lastFile');
     if (hd && hd.kind === 'file' && hd.name === L.file && hd.queryPermission){
       let p = await hd.queryPermission({mode:'readwrite'});
       if (p !== 'granted' && gesture) p = await hd.requestPermission({mode:'readwrite'});
-      if (p === 'granted'){ const f = await hd.getFile(); await loadText(decode(await f.arrayBuffer()), f.name, hd, 'opened'); return true; }
+      if (p === 'granted'){ const f = await hd.getFile(); S.fileDate = f.lastModified || 0; await loadText(decode(await f.arrayBuffer()), f.name, hd, 'opened'); return true; }
     }
     if (gesture){ const v = (await Store.list(L.file))[0]; if (v){ await loadText(v.text, L.file, null, null); toast(t('resumedHist')); return true; } }
   } catch (e) {}
@@ -885,7 +889,7 @@ async function openFile(){
   if (window.showOpenFilePicker && window.self === window.top){
     try {
       const [hd] = await window.showOpenFilePicker({types:[{description:'EdgeTX Switcher', accept:{'text/plain':['.txt']}}], multiple:false});
-      const f = await hd.getFile(); await loadText(decode(await f.arrayBuffer()), f.name, hd, 'opened'); return;
+      const f = await hd.getFile(); S.fileDate = f.lastModified || 0; await loadText(decode(await f.arrayBuffer()), f.name, hd, 'opened'); return;
     } catch (e) { if (e && e.name === 'AbortError') return; }
   }
   $('#fileIn').value = ''; $('#fileIn').click();
@@ -916,13 +920,13 @@ async function openStructFile(x){
   try { f = await Struct.file(x.path); if (f) text = decode(await f.arrayBuffer()); }
   catch (e){ await Busy.close(); dialog(t('open'), h('p', {text:t('openErr', {e:e.message || e})})); return; }
   await Busy.close(); if (!f) return;
-  try { S.srcPath = x.name ? '/' + x.name.replace(/^\/+/, '') : x.path; await loadText(text, f.name, x.hd || null, 'opened'); }
+  try { S.srcPath = x.name ? '/' + x.name.replace(/^\/+/, '') : x.path; S.fileDate = f.lastModified || 0; await loadText(text, f.name, x.hd || null, 'opened'); }
   catch (e){ dialog(t('open'), h('p', {text:t('openErr', {e:e.message || e})})); }
 }
 async function openFromInput(f){
   if (!f) return;
   if (S.importNext){ S.importNext = false; if (S.cfg){ try { await importText(decode(await f.arrayBuffer()), f.name, null, null); } catch (e){ dialog(t('impTitle'), h('p', {text:t('impReadErr', {e:e.message || e})})); } return; } }
-  try { await loadText(decode(await f.arrayBuffer()), f.name, null, 'opened'); }
+  try { S.fileDate = f.lastModified || 0; await loadText(decode(await f.arrayBuffer()), f.name, null, 'opened'); }
   catch (e){ dialog(t('open'), h('p', {text:t('openErr', {e:e.message || e})})); }
 }
 async function newFile(){
@@ -1976,7 +1980,8 @@ function renderNav(){
   const chip = (view, label, svg, pred, short) => h('button', {class:'mchip' + (S.view === view ? ' on' : ''), 'data-view':view, 'aria-pressed':String(S.view === view), title:label,
     on:{click:() => { S.view = view; S.sel = null; if (view === 'footer') S.footerShow = true; else if (S.footerShow) S.footerShow = false; refresh('all'); }}, svg:svg}, h('span', {class:'ml', text:label}), h('span', {class:'ms', text:short}), issueDot(pred));
   const menus = [chip('general', t('general'), SVG.gear, i => i.where.view === 'general', t('generalShort')), chip('footer', t('footer'), SVG.footer, i => i.where.view === 'footer', t('footerShort')), chip('status', t('status'), SVG.table, i => i.where.view === 'status', t('statusShort'))];
-  if (U.up(U.gval(c, 'TOUCH')) === 'ON' || c.topbar) menus.push(chip('topbar', t('topbar'), SVG.topbar, i => i.where.view === 'topbar', t('topbarShort')));
+  /* always there (0.8.2): with the touch mode off it explains what the bar is for and offers to turn the mode on */
+  menus.push(chip('topbar', t('topbar'), SVG.topbar, i => i.where.view === 'topbar', t('topbarShort')));
   $('#menus').replaceChildren(...menus); $('#menus').style.setProperty('--m', menus.length); $('#menus').classList.toggle('four', menus.length === 4);
   const pg = h('div', {class:'pagegrid'}); nav.append(pg);
   c.pages.forEach((p, i) => {
@@ -2071,6 +2076,18 @@ function maskOf(sec, pageIdx, isF, nb){
   }
   return m;
 }
+/* mode badge (0.8.2): a letter in the top-left corner of the top bar, where the radio shows its EdgeTX button
+   (absent from the preview): E in red, blinking, in EDITION; T in green in TEST. The rest of the bar stays visible */
+function modeBadge(ctx, lcd, fx, W, barH, o){
+  if (!o.modeLabel) return;
+  const test = S.mode === 'test';
+  if (!test && (o.ph != null ? o.ph : Math.floor(Date.now() / 500) % 2) !== 0) return;
+  const corner = Math.round(W * 47 / 480), side = Math.max(12, Math.min(corner - 8, barH - 8)), x = Math.round((corner - side) / 2), y = Math.round((barH - side) / 2);
+  ctx.fillStyle = test ? 'rgb(30,215,40)' : 'rgb(225,20,20)'; ctx.fillRect(x, y, side, side);
+  ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, side - 1, side - 1);
+  const L = test ? 'T' : 'E';
+  for (const fi of [3, 5, 7]){ const [tw, th] = fx.sizeText(L, fi); if (tw <= side - 4 && th <= side){ lcd.drawText(x + Math.round((side - tw) / 2), y + Math.round((side - th) / 2), L, fi, test ? 'rgb(0,0,0)' : 'rgb(255,255,255)'); break; } }
+}
 function paint(ctx, scrKey, pageIdx, o){
   o = o || {};
   const [W, H, tb] = RADIO.screen(scrKey), HH = H + tb;
@@ -2095,32 +2112,16 @@ function paint(ctx, scrKey, pageIdx, o){
       }
       ctx.setLineDash([]);
     }
-    /* EDITION in touch mode: the label blinks in the middle of the virtual top bar, on a dark box (in TEST nothing is
-       drawn over the zones, which are touched) */
-    if (o.modeLabel && S.mode !== 'test' && (o.ph != null ? o.ph : Math.floor(Date.now() / 500) % 2) === 0){
-      const gt = r0.G.tb, txt = t('modeEdit');
-      for (const fi of [5, 3]){ const [tw, th] = fx.sizeText(txt, fi); if (tw + 16 <= W && th <= gt){
-        const x = Math.round((W - tw) / 2), y = Math.round((gt - th) / 2);
-        ctx.fillStyle = 'rgb(16,20,26)'; ctx.fillRect(x - 10, 0, tw + 20, gt);
-        lcd.drawText(x + 1, y + 1, txt, fi, 'rgb(0,0,0)'); lcd.drawText(x, y, txt, fi, 'rgb(255,0,0)'); break; } }
-    }
+    modeBadge(ctx, lcd, fx, W, r0.G.tb, o);
     return hits;
   }
   /* top bar (theme) with the SwPgNum indicator */
   ctx.fillStyle = 'rgba(12,63,102,0.92)'; ctx.fillRect(0, 0, W, tb);
-  const name = modelName(); lcd.drawText(Math.round(tb * 0.25), Math.round((tb - fx.F[5].lh) / 2), name, 5, 'rgb(255,255,255)');
+  const name = modelName(), nx = o.modeLabel ? Math.round(W * 47 / 480) : Math.round(tb * 0.25); lcd.drawText(nx, Math.round((tb - fx.F[5].lh) / 2), name, 5, 'rgb(255,255,255)');
   const r = radioOf(scrKey);
   const pg = (r.cfg ? (Math.min(pageIdx, r.cfg.pages.length - 1) + 1) + '/' + r.cfg.pages.length : 'ERR');
   const [pw] = fx.sizeText(pg, 5); lcd.drawText(W - pw - Math.round(tb * 0.3), Math.round((tb - fx.F[5].lh) / 2), pg, 5, 'rgb(255,255,255)');
-  if (o.modeLabel){
-    const test = S.mode === 'test', txt = test ? t('modeSim') : t('modeEdit');
-    const x0 = Math.round(tb * 0.25) + fx.sizeText(name, 5)[0] + 8, x1 = W - pw - Math.round(tb * 0.3) - 8;
-    /* the blink phase comes from drawMain: the frame kept for a phase is the one drawn for that phase */
-    if (test || (o.ph != null ? o.ph : Math.floor(Date.now() / 500) % 2) === 0){
-      for (const fi of [3, 5, 7]){ const [tw, th] = fx.sizeText(txt, fi); if (tw <= x1 - x0 && th <= tb){ const x = Math.round((x0 + x1 - tw) / 2), y = Math.round((tb - th) / 2);
-        lcd.drawText(x + 1, y + 1, txt, fi, 'rgb(0,0,0)'); lcd.drawText(x, y, txt, fi, test ? 'rgb(0,255,0)' : 'rgb(255,0,0)'); break; } }
-    }
-  }
+  modeBadge(ctx, lcd, fx, W, tb, o);
   ctx.save(); ctx.translate(0, tb);
   ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
   let hits = [];
@@ -3117,12 +3118,23 @@ function pickPicto(cur, onPick){
 }
 
 /* general settings */
+/* the touch-mode switch, the same in the general settings and at the top of the Barre tab */
+function touchToggle(){
+  return tog(t('touchL'), U.up(U.gval(S.cfg, 'TOUCH') || 'OFF') === 'ON', (on) => { change(cc => {
+      kvSet(cc.general, 'TOUCH', on ? 'ON' : '');
+      if (on && !cc.topbar){ cc.topbar = U.newTopbar(); for (const ty of ['RADIO', 'PAGE', 'TIME']) cc.topbar.zones.push(U.newZone(ty)); }
+    }, {key:'gTOUCH'}); refresh('all'); }, t('touchHelp'));
+}
 /* ---------- top bar of the touch mode ([TOPBAR]) ---------- */
 const ZONE_SRC = ['tx-voltage', 'RQly', 'TQly', '1RSS', 'RSNR', 'TPWR', 'RxBt', 'Curr', 'Capa', 'Bat%', 'Alt', 'GSpd', 'CH5', 'CH6'];
 function zoneLabel(z){ const ty = U.up(z.f[0]); return t('z_' + ty) + (ty === 'VALUE' && z.f[2] ? ' · ' + (z.f[3] || z.f[2]) : ty === 'TEXT' && z.f[2] ? ' · ' + z.f[2] : ty === 'SWITCH' && z.f[2] ? ' · ' + z.f[2] : ty === 'TIMER' ? ' ' + (z.f[2] || '1') : ''); }
 function topbarUnitsUsed(c){ return (c.topbar ? c.topbar.zones : []).reduce((n, z) => n + (U.isInt(z.f[1]) ? +z.f[1] : 0), 0); }
 function topbarUI(){
   const c = S.cfg, out = [];
+  /* the switch of the touch mode first: the bar only serves in touch mode */
+  const touchOn = U.up(U.gval(c, 'TOUCH')) === 'ON';
+  out.push(card(t('touchL'), null, touchToggle(), touchOn ? null : h('p', {class:'help', id:'tbTouchOffNote', text:t('tbTouchOff')})));
+  if (!touchOn && !c.topbar) return out;
   if (!c.topbar){
     out.push(card(t('topbar'), null, h('p', {class:'help', text:t('tbNone')}),
       h('div', {class:'row'}, h('button', {class:'btn pri small', text:t('tbCreate'), on:{click:() => { change(cc => { cc.topbar = U.newTopbar(); for (const ty of ['RADIO', 'PAGE', 'TIME']) cc.topbar.zones.push(U.newZone(ty)); }); refresh('all'); }}}),
@@ -3281,10 +3293,7 @@ function generalUI(){
     F(t('ledOff'), 'LED_OFF', colorPick(G('LED_OFF') || 'RM_BLUE', false, (v) => setG('LED_OFF', v)))));
   /* touch mode */
   const touchOn = U.up(G('TOUCH') || 'OFF') === 'ON', rdef = radioDef();
-  const tbody = [tog(t('touchL'), touchOn, (on) => change(cc => {
-      kvSet(cc.general, 'TOUCH', on ? 'ON' : '');
-      if (on && !cc.topbar){ cc.topbar = U.newTopbar(); for (const ty of ['RADIO', 'PAGE', 'TIME']) cc.topbar.zones.push(U.newZone(ty)); }
-    }, {key:'gTOUCH'}), t('touchHelp'))];
+  const tbody = [touchToggle()];
   if (rdef.touch !== true) tbody.push(h('p', {class:'hint', text:rdef.touch === false ? t('touchNoneHint') : t('touchUnknownHint')}));
   if (touchOn){
     tbody.push(tog(t('trimsL'), U.up(G('TRIMS') || 'OFF') === 'ON', (on) => setG('TRIMS', on ? 'ON' : ''), t('trimsHelp')));

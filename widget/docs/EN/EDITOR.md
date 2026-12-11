@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.8.1
+Version 0.8.2
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the settings file of a model, you change it with a click, and it saves it on the SD card or in your copy of the card. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -198,7 +198,7 @@ Each setting has a one-sentence help behind a small **?**, with a link to the pa
 
 ## TEST mode
 
-The file opens in **TEST** mode (in green). The screen reacts like the radio screen: try your settings before copying them.
+The file opens in **TEST** mode (in green). On the preview, a green **T** badge at the top left of the top bar, in place of the EdgeTX logo of the radio, recalls the mode; in EDIT, a red **E** blinks. The rest of the bar stays visible. The screen reacts like the radio screen: try your settings before copying them.
 
 ![TEST mode](img/editor_simulation.jpg)
 
@@ -323,14 +323,14 @@ If the browser cannot write in the structure folder, the sound is downloaded: co
 
 In **General settings > Touch mode**, turn on touching the cells (`TOUCH = ON`) and, if you wish, the trims drawn by the widget (`TRIMS = ON`). Touch mode is offered for radios with a touch screen.
 
-The **Bar** tab (top bar) then appears next to the others:
+The **Bar** tab (top bar) is always there. Its **Touch mode (TOUCH)** switch, at the top, turns touch mode on or off; with touch mode off, the tab explains that the virtual bar is not used. With touch mode on, it lets you set:
 
 - a gauge shows the room used on the width of the bar;
 - each zone has its width (− and +), its place (← and →) and its settings;
 - **Add a zone** places a new one: page, time, radio state, value, timer, text, state of a switch;
 - **Import from the model (.yml)** takes over the real top bar of an EdgeTX model (`.yml`). Widgets the bar cannot reproduce become text zones, flagged.
 
-In EDIT, “EDIT MODE” blinks in red in the middle of the virtual top bar. In TEST, the preview shows the touch-mode view; a click on a “state of a switch” zone changes its state, a click on the page zone turns the page.
+In TEST, the preview shows the touch-mode view; a click on a “state of a switch” zone changes its state, a click on the page zone turns the page.
 
 ## Radios with a 6-position selector
 
@@ -561,6 +561,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.8.2 | The mode is shown by a badge at the top left of the top bar (red blinking E in EDIT, green T in TEST), for both kinds of bar: the bar stays fully visible. The **Bar** tab is always shown, with the touch-mode switch. When a file opens, its change date is shown. |
 | 0.8.1 | Touch mode: “EDIT MODE” also blinks in the virtual top bar. Ctrl+Shift+I is left to the browser. Errors of the page are written to the journal. |
 | 0.8.0 | The SIMULATION mode is now called **TEST** (key T, S still works). “EDIT MODE” blinks and never freezes. The orange dot goes when all changes are undone. Computer: one column of pages, with bigger thumbnails, and a wider right column. Phone: Footer and Armed no longer move when the mode changes. |
 | 0.7.9 | Computer: tabs **Global**, **Footer**, **Status**, **Bar** at the top of the right column; **Save · Export** button, with an orange dot when there is something to save, and **Export a copy to…**; Quit only asks whether to discard changes; top bar that fits at every window width. Round and square keys stay round and square in large text. |
