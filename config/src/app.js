@@ -692,6 +692,12 @@ function logAdd(kind, text){
 }
 const logStamp = ts => { const d = new Date(ts), z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()) + ':' + z(d.getSeconds()); };
 function logText(){ return ls.get('etxm.log', []).map(([ts, k, x]) => logStamp(ts) + '  ' + (k === 'err' ? '[!] ' : '') + x.replace(/\n/g, '\n                     ')).join('\n'); }
+/* errors of the page go to the journal, so that "Report a problem > Copy the information" carries them
+   (the same message once per opening, 20 at most) */
+const errSeen = new Set();
+function logError(msg){ msg = String(msg || '?').slice(0, 300); if (errSeen.has(msg) || errSeen.size >= 20) return; errSeen.add(msg); try { logAdd('err', 'Erreur : ' + msg); } catch (e) {} }
+addEventListener('error', (e) => logError((e.message || e.type) + (e.filename ? ' @' + String(e.lineno || '') + ':' + String(e.colno || '') : '')));
+addEventListener('unhandledrejection', (e) => logError('promesse : ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
 function reportInfo(){
   const l = ls.get('etxm.log', []).slice(-150);
   return ['EdgeTX Switcher Config ' + APP_VERSION + ' · EdgeTX Switcher ' + SWPKG.version,
@@ -2088,6 +2094,15 @@ function paint(ctx, scrKey, pageIdx, o){
         if (isSel) ctx.strokeRect(hh.x - 1, hh.y - 1, hh.w + 2, hh.h + 2);
       }
       ctx.setLineDash([]);
+    }
+    /* EDITION in touch mode: the label blinks in the middle of the virtual top bar, on a dark box (in TEST nothing is
+       drawn over the zones, which are touched) */
+    if (o.modeLabel && S.mode !== 'test' && (o.ph != null ? o.ph : Math.floor(Date.now() / 500) % 2) === 0){
+      const gt = r0.G.tb, txt = t('modeEdit');
+      for (const fi of [5, 3]){ const [tw, th] = fx.sizeText(txt, fi); if (tw + 16 <= W && th <= gt){
+        const x = Math.round((W - tw) / 2), y = Math.round((gt - th) / 2);
+        ctx.fillStyle = 'rgb(16,20,26)'; ctx.fillRect(x - 10, 0, tw + 20, gt);
+        lcd.drawText(x + 1, y + 1, txt, fi, 'rgb(0,0,0)'); lcd.drawText(x, y, txt, fi, 'rgb(255,0,0)'); break; } }
     }
     return hits;
   }
@@ -3565,7 +3580,8 @@ function wire(){
     if ($('#modal').classList.contains('open') || Tour.on) return;
     if (mod && e.key.toLowerCase() === 's'){ e.preventDefault(); if (S.cfg){ if (e.shiftKey) saveCopy(null); else saveHere(); } return; }
     if (mod && e.key.toLowerCase() === 'o'){ e.preventDefault(); openFile(); return; }
-    if (mod && e.key.toLowerCase() === 'i'){ e.preventDefault(); if (S.cfg) openMenu(); return; }
+    /* Ctrl+Shift+I stays with the browser (its developer tools) */
+    if (mod && !e.shiftKey && e.key.toLowerCase() === 'i'){ e.preventDefault(); if (S.cfg) openMenu(); return; }
     if (mod && e.key === ','){ e.preventDefault(); openTool(); return; }
     if (typing) return;
     if (e.key === '?' || e.key === 'F1'){ e.preventDefault(); showKeys(); return; }

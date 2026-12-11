@@ -1,6 +1,7 @@
 # Screen preview, picture for picture: every page of TinyWhoop, of 14 shipped examples and of the test files, in
 # EDITION and in TEST (title bar left out in TEST: it shows the mode name), and the Footer menu, are compared with
-# the fingerprints kept in render_golden.json (made from the editor 0.7.6, checked identical up to 0.8.0).
+# the fingerprints kept in render_golden.json (made from the editor 0.7.6, identical up to 0.8.0; 0.8.1: the 6 pictures
+# of touch_ok.txt in EDITION show "MODE EDITION" in the virtual top bar).
 # A difference means the drawing of the radio screen changed: on purpose → python3 test/render.py --update
 import asyncio, glob, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

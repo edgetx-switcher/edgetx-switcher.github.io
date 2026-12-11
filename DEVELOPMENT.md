@@ -24,7 +24,7 @@ sh widget/tools/get_edgetx.sh               # EdgeTX 2.12.5 fonts and translatio
 ```
 python3 tools/check_repo.py    # versions, embedded script copy, addresses, no network calls (seconds)
 sh widget/run_tests.sh         # radio script: 11 suites, ~1.4 million checks (a few minutes)
-sh config/run_tests.sh         # editor: 37 suites (about 10 minutes)
+sh config/run_tests.sh         # editor: 38 suites (about 10 minutes)
 ```
 
 The same tests run on GitHub for every push and pull request (`.github/workflows/tests.yml`). A suite skipped for a missing tool counts as a failure on GitHub.

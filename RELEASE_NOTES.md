@@ -1,6 +1,6 @@
-## EdgeTX Switcher 0.7.1 · EdgeTX Switcher Config 0.8.0
+## EdgeTX Switcher 0.7.1 · EdgeTX Switcher Config 0.8.1
 
-**Editor 0.8.0: TEST mode, a roomier computer layout, and fixes. / Éditeur 0.8.0 : mode TEST, disposition plus aérée sur ordinateur, et corrections.**
+**Editor 0.8.1: "MODE EDITION" in touch mode, and better diagnostics. / Éditeur 0.8.1 : « MODE EDITION » en mode tactile, et meilleur diagnostic.**
 
 🔒 **Your files and settings never leave your device. Nothing is sent over the Internet.** The editor page is used once to get the editor; after that it works with no connection.
 🔒 **Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.** La page de l'éditeur ne sert qu'une fois, pour le récupérer ; ensuite il fonctionne sans connexion.
@@ -10,14 +10,16 @@
 | File / Fichier | For / Pour |
 | --- | --- |
 | `EdgeTX-Switcher_v0.7.1.zip` | **The radio script**: copy `SCRIPTS` and `WIDGETS` to the SD card. Manuals in `DOCS/`. / **Le script de la radio** : copiez `SCRIPTS` et `WIDGETS` sur la carte SD. Manuels dans `DOCS/`. |
-| `EdgeTX-Switcher-Config-App_v0.8.0.zip` | **The editor, 100 % offline** (Windows, Mac, Linux). / **L'éditeur, 100 % hors ligne** (Windows, Mac, Linux). |
-| `index_v0.8.0.html` | **The editor as a single file**, to open on Android or from any folder. / **L'éditeur en un seul fichier**, à ouvrir sur Android ou depuis n'importe quel dossier. |
+| `EdgeTX-Switcher-Config-App_v0.8.1.zip` | **The editor, 100 % offline** (Windows, Mac, Linux). / **L'éditeur, 100 % hors ligne** (Windows, Mac, Linux). |
+| `index_v0.8.1.html` | **The editor as a single file**, to open on Android or from any folder. / **L'éditeur en un seul fichier**, à ouvrir sur Android ou depuis n'importe quel dossier. |
 
 Or open the editor at / ou ouvrez l'éditeur à l'adresse **https://edgetx-switcher.github.io/** and install it / et installez-le.
 
 ### What's new / Nouveautés
 
-- The SIMULATION mode is now called **TEST** (key T; S still works). / Le mode SIMULATION s'appelle maintenant **TEST** (touche T ; S reste possible).
+- Touch mode: "MODE EDITION" now blinks in red in the middle of the virtual top bar (it was not drawn at all in that view). / Mode tactile : « MODE EDITION » clignote maintenant en rouge au milieu de la barre du haut virtuelle (il n'était pas dessiné du tout dans cette vue).
+- Ctrl+Shift+I is left to the browser (developer tools); errors of the page are written to the journal, so **Report a problem > Copy the information** carries them. / Ctrl+Maj+I est laissé au navigateur (outils de développement) ; les erreurs de la page sont notées dans le journal, et **Signaler un problème > Copier les informations** les emporte.
+- 0.8.0 — The SIMULATION mode is now called **TEST** (key T; S still works). / Le mode SIMULATION s'appelle maintenant **TEST** (touche T ; S reste possible).
 - "MODE EDITION" in red on the screen preview blinks and can no longer freeze. / « MODE EDITION » en rouge sur l'aperçu clignote et ne peut plus se figer.
 - The orange dot on **Save · Export** goes when all changes are undone. / Le point orange de **Sauvegarder · Exporter** disparaît quand toutes les modifications sont annulées.
 - Computer: one column of page thumbnails, a third bigger, and a wider right column. Phone: Footer and Armed stay in place when the mode changes. / Ordinateur : une seule colonne de vignettes, un tiers plus grandes, et une colonne de droite plus large. Téléphone : Footer et Armé restent en place quand on change de mode.

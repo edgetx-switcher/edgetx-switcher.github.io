@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.8.0
+Version 0.8.1
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre le fichier de paramétrage d'un modèle, vous le modifiez d'un clic, et il l'enregistre sur la carte SD ou dans votre copie de la carte. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -330,7 +330,7 @@ L'onglet **Barre** (barre du haut) apparaît alors à côté des autres :
 - **Ajouter une zone** en place une nouvelle : page, heure, état radio, valeur, minuteur, texte, état d'un inter ;
 - **Importer depuis le modèle (.yml)** reprend la barre réelle d'un modèle EdgeTX (`.yml`). Les widgets que la barre ne sait pas reproduire deviennent des zones de texte, signalées.
 
-En TEST, l'aperçu montre la vue du mode tactile ; un clic sur une zone « état d'un inter » change son état, un clic sur la zone de page tourne la page.
+En EDITION, « MODE EDITION » clignote en rouge au milieu de la barre du haut virtuelle. En TEST, l'aperçu montre la vue du mode tactile ; un clic sur une zone « état d'un inter » change son état, un clic sur la zone de page tourne la page.
 
 ## Radios à sélecteur 6 positions
 
@@ -561,6 +561,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.8.1 | Mode tactile : « MODE EDITION » clignote aussi dans la barre du haut virtuelle. Ctrl+Maj+I est laissé au navigateur. Les erreurs de la page sont notées dans le journal. |
 | 0.8.0 | Le mode SIMULATION s'appelle maintenant **TEST** (touche T, S reste possible). « MODE EDITION » clignote sans jamais se figer. Le point orange disparaît quand on annule toutes ses modifications. Ordinateur : une seule colonne de pages, aux vignettes plus grandes, et une colonne de droite plus large. Téléphone : Footer et Armé ne bougent plus quand on change de mode. |
 | 0.7.9 | Ordinateur : onglets **Global**, **Footer**, **État**, **Barre** en haut de la colonne de droite ; bouton **Sauvegarder · Exporter**, avec un point orange quand il y a quelque chose à sauvegarder, et **Exporter une copie sous…** ; Quitter ne demande que s'il faut abandonner des modifications ; barre du haut qui tient à toutes les largeurs de fenêtre. Touches rondes et carrées qui restent rondes et carrées en grands caractères. |
 | 0.7.8 | Téléphone : **Tout reprendre** au démarrage quand Android redemande l'accès à la carte SD (fichier et fond d'écran revenus en une touche) ; un doigt sur les touches SW1 à SW6 fait défiler la page ; réglages de l'outil ouverts aussitôt, même quand la carte est lente à lire ; touches et exemple de formes qui ne se chevauchent plus, aussi en grands caractères ; bouton Quitter réservé aux ordinateurs. |

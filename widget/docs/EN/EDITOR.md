@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.8.0
+Version 0.8.1
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the settings file of a model, you change it with a click, and it saves it on the SD card or in your copy of the card. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -330,7 +330,7 @@ The **Bar** tab (top bar) then appears next to the others:
 - **Add a zone** places a new one: page, time, radio state, value, timer, text, state of a switch;
 - **Import from the model (.yml)** takes over the real top bar of an EdgeTX model (`.yml`). Widgets the bar cannot reproduce become text zones, flagged.
 
-In TEST, the preview shows the touch-mode view; a click on a “state of a switch” zone changes its state, a click on the page zone turns the page.
+In EDIT, “EDIT MODE” blinks in red in the middle of the virtual top bar. In TEST, the preview shows the touch-mode view; a click on a “state of a switch” zone changes its state, a click on the page zone turns the page.
 
 ## Radios with a 6-position selector
 
@@ -561,6 +561,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.8.1 | Touch mode: “EDIT MODE” also blinks in the virtual top bar. Ctrl+Shift+I is left to the browser. Errors of the page are written to the journal. |
 | 0.8.0 | The SIMULATION mode is now called **TEST** (key T, S still works). “EDIT MODE” blinks and never freezes. The orange dot goes when all changes are undone. Computer: one column of pages, with bigger thumbnails, and a wider right column. Phone: Footer and Armed no longer move when the mode changes. |
 | 0.7.9 | Computer: tabs **Global**, **Footer**, **Status**, **Bar** at the top of the right column; **Save · Export** button, with an orange dot when there is something to save, and **Export a copy to…**; Quit only asks whether to discard changes; top bar that fits at every window width. Round and square keys stay round and square in large text. |
 | 0.7.8 | Phone: **Continue all** at start when Android asks again for the SD card (file and background back in one touch); a finger on the keys SW1 to SW6 scrolls the page; tool settings open at once, even when the card is slow to read; keys and example of shapes no longer overlap, also in large text; Quit button on computers only. |
