@@ -36,7 +36,10 @@ fr:{
   mvIssue:'{path} : {what}', mvIss_key:'clé inconnue de ce format', mvIss_int:'nombre entier attendu', mvIss_range:'valeur hors limites', mvIss_enum:'valeur inconnue', mvIss_quote:'texte entre guillemets attendu', mvIss_index:'numéro hors limites', mvIss_kids:'contenu inattendu', mvIss_other:'forme inattendue',
   mvW_lsMissing:'L{n} est utilisé ({where}) mais n’est pas défini.', mvW_lsLater:'L{n} utilise {to}, calculé(s) après lui : son effet arrive un cycle plus tard (quelques millisecondes). Normal pour une bascule.',
   mvRadioSum:'RADIO/radio.yml : somme de contrôle {ok}.', mvSumOk:'correcte', mvSumBad:'incorrecte (la radio ignorerait ce fichier)',
-  mvNoWarn:'Aucune remarque.', mvRemarks:'Remarques', mvCompare:'À comparer avec la radio : les numéros (L1, CH1, GV1, SF1, I1) sont ceux affichés par la radio et par Companion.'
+  mvNoWarn:'Aucune remarque.', mvRemarks:'Remarques', sTest:'Essai en direct',
+  mvTestHelp:'Bougez les manches et les interrupteurs : les voies, les inters logiques, la phase de vol et les variables globales sont calculés comme sur la radio, toutes les 10 ms (calcul identique au firmware EdgeTX 2.12, vérifié en le comparant au firmware compilé depuis ses sources).',
+  mvSticks:'Manches et potentiomètres', mvSwitches:'Interrupteurs', mvOutputs:'Voies', mvLsLive:'Inters logiques allumés', mvFmLive:'Phase de vol', mvGvLive:'Variables globales', mvCenter:'Tout au centre', mvReset:'Redémarrer', mvResetTip:'Repart comme à l’allumage du modèle : états enregistrés des inters logiques persistants, interrupteurs SW1–SW6 à leur position de départ.',
+  mvHold:'maintenir', mvNotSim:'Non simulé ici (valeur 0, inter éteint) : {list}.', mvNoneOn:'aucun', mvUs:'µs', mvCompare:'À comparer avec la radio : les numéros (L1, CH1, GV1, SF1, I1) sont ceux affichés par la radio et par Companion.'
 },
 en:{
   mvBtn:'Model', mvBtnTip:'Read all the settings of an EdgeTX model (.yml), in plain words', mvBack:'Buttons', mvBackTip:'Back to the button configuration',
@@ -71,7 +74,10 @@ en:{
   mvIssue:'{path}: {what}', mvIss_key:'key unknown to this format', mvIss_int:'whole number expected', mvIss_range:'value out of range', mvIss_enum:'unknown value', mvIss_quote:'text between quotes expected', mvIss_index:'number out of range', mvIss_kids:'unexpected content', mvIss_other:'unexpected form',
   mvW_lsMissing:'L{n} is used ({where}) but not defined.', mvW_lsLater:'L{n} uses {to}, computed after it: its effect comes one cycle later (a few milliseconds). Normal for a latch.',
   mvRadioSum:'RADIO/radio.yml: checksum {ok}.', mvSumOk:'correct', mvSumBad:'wrong (the radio would ignore this file)',
-  mvNoWarn:'No remark.', mvRemarks:'Remarks', mvCompare:'To compare with the radio: the numbers (L1, CH1, GV1, SF1, I1) are those shown by the radio and by Companion.'
+  mvNoWarn:'No remark.', mvRemarks:'Remarks', sTest:'Live test',
+  mvTestHelp:'Move the sticks and switches: channels, logical switches, flight mode and global variables are computed as on the radio, every 10 ms (same computation as the EdgeTX 2.12 firmware, checked against the firmware compiled from its sources).',
+  mvSticks:'Sticks and pots', mvSwitches:'Switches', mvOutputs:'Channels', mvLsLive:'Logical switches on', mvFmLive:'Flight mode', mvGvLive:'Global variables', mvCenter:'All centred', mvReset:'Restart', mvResetTip:'Starts again as when the model is switched on: saved states of persistent logical switches, switches SW1–SW6 at their start position.',
+  mvHold:'hold', mvNotSim:'Not simulated here (value 0, switch off): {list}.', mvNoneOn:'none', mvUs:'µs', mvCompare:'To compare with the radio: the numbers (L1, CH1, GV1, SF1, I1) are those shown by the radio and by Companion.'
 }};
 /* special functions: names as on the radio (English, like the firmware's menus) */
 const MODELUI_SF = {OVERRIDE_CHANNEL:'Override', TRAINER:'Trainer', INSTANT_TRIM:'Instant trim', RESET:'Reset', SET_TIMER:'Set timer', ADJUST_GVAR:'Adjust GV', VOLUME:'Volume', SET_FAILSAFE:'Set failsafe', RANGECHECK:'Range check', BIND:'Module bind',
@@ -87,8 +93,8 @@ function MODELUI(env){
   const pick = (spec, k) => { const m = String(spec).split('|').map(x => x.split(/:(.*)/s)).find(x => x[0] === k); return m ? m[1] : k; };
   const chip = (x) => h('span', {class:'mvref' + (x && x.ref ? ' link' : ''), text:x ? x.t : '—', on:x && x.ref ? {click:() => go(x.ref)} : null});
   const secTitle = (k) => t('s' + k[0].toUpperCase() + k.slice(1));
-  const SECS = ['channels', 'ls', 'inputs', 'gv', 'fm', 'sf', 'sw', 'out', 'more', 'all', 'check'];
-  const SECKEY = {channels:'sChannels', ls:'sLs', inputs:'sInputs', gv:'sGv', fm:'sFm', sf:'sSf', sw:'sSw', out:'sOut', more:'sMore', all:'sAll', check:'sCheck'};
+  const SECS = ['channels', 'test', 'ls', 'inputs', 'gv', 'fm', 'sf', 'sw', 'out', 'more', 'all', 'check'];
+  const SECKEY = {channels:'sChannels', test:'sTest', ls:'sLs', inputs:'sInputs', gv:'sGv', fm:'sFm', sf:'sSf', sw:'sSw', out:'sOut', more:'sMore', all:'sAll', check:'sCheck'};
 
   /* ---------- entering / leaving ---------- */
   async function open(){
@@ -320,6 +326,7 @@ function MODELUI(env){
       paintRaw(o, box);
       return [h('p', {class:'help', text:t('mvAllHelp')}), inp, box];
     },
+    test(o){ return testSection(o); },
     check(o){
       const r = o.read, lst = [];
       lst.push(h('p', {class:r.known && !r.issues.length ? 'mvok' : 'mvwarn', text:statusLine(o)}));
@@ -334,6 +341,84 @@ function MODELUI(env){
       return [h('p', {class:'help', text:t('mvCheckHelp')}), card(null, null, lst)];
     }
   };
+
+  /* ---------- live test: the mixer of the radio, computed here (modelsim.js) ---------- */
+  function simGet(){
+    if (!V.sim || V.simText !== V.text || V.simRadio !== V.radioText){ V.sim = MODELSIM.create(V.text, V.radioText); V.simText = V.text; V.simRadio = V.radioText; V.simUi = {sticks:{}, pots:{}}; }
+    return V.sim;
+  }
+  function simLoop(){
+    if (V.timer) return;
+    let last = performance.now(), acc = 0;
+    V.timer = setInterval(() => {
+      if (!V.on || V.sec !== 'test' || !V.sim){ clearInterval(V.timer); V.timer = null; return; }
+      const now = performance.now(); acc += Math.min(500, now - last); last = now;
+      const n = Math.floor(acc / 10); if (n > 0){ V.sim.step(n); acc -= n * 10; }
+      paintLive();
+    }, 50);
+  }
+  const pct = (v) => (v / 10.24).toFixed(1);
+  function paintLive(){
+    const sim = V.sim, o = V.o, root = document.getElementById('mvLive'); if (!sim || !root) return;
+    const st = sim.state();
+    root.querySelectorAll('[data-ch]').forEach(row => {
+      const c = +row.dataset.ch, v = st.out[c], w = Math.min(50, Math.abs(v) / 1024 * 50);
+      const bar = row.querySelector('.mvbar i'); bar.style.left = (v < 0 ? 50 - w : 50) + '%'; bar.style.width = w + '%';
+      const ppm = Math.round(((o.outputs[c] && o.outputs[c].ppmCenter) || 1500) + v / 2);
+      row.querySelector('.mvval').textContent = pct(v) + ' % · ' + ppm + ' ' + t('mvUs');
+    });
+    root.querySelectorAll('[data-lsl]').forEach(ch => { ch.classList.toggle('on', !!st.ls[+ch.dataset.lsl - 1]); });
+    const fm = o.fms.find(f => f.n === st.fm);
+    const fmEl = root.querySelector('#mvFmNow'); if (fmEl) fmEl.textContent = 'FM' + st.fm + (fm && fm.name ? ' ' + fm.name : '');
+    root.querySelectorAll('[data-gvl]').forEach(el => { const g = +el.dataset.gvl, d = o.gvars[g]; el.textContent = (d.prec ? (st.gv[g] / 10).toFixed(1) : st.gv[g]) + (d.unit === 1 ? ' %' : ''); });
+    root.querySelectorAll('[data-swb]').forEach(b => { const [i, p] = b.dataset.swb.split(':').map(Number); b.classList.toggle('on', sim.model.isFs[i] ? (p === 2) === st.cfs[i] : st.hw[i] === p); });
+  }
+  function testSection(o){
+    const sim = simGet(), M = sim.model;
+    const sticks = h('div', {class:'mvctl'}, ['Rud', 'Ele', 'Thr', 'Ail'].map(n => slider(n, (v) => sim.setStick(n, v), V.simUi.sticks[n] || 0, (v) => { V.simUi.sticks[n] = v; })),
+      M.pots.map((n, i) => slider(n, (v) => sim.setPot(i, v), V.simUi.pots[n] || 0, (v) => { V.simUi.pots[n] = v; })));
+    const sws = h('div', {class:'mvsws'}, M.swNames.map((n, i) => {
+      const ty = M.swType[i]; if (ty === 'NONE') return null;
+      let btns;
+      if (M.isFs[i] || ty === 'TOGGLE'){
+        const hold = ty === 'TOGGLE';
+        const b = h('button', {class:'btn mvswb' + (hold ? ' hold' : ''), 'data-swb':i + ':2', title:hold ? t('mvHold') : ''}, hold ? '● ' + t('mvHold') : 'ON / OFF');
+        if (hold){
+          const set = (on) => { if (M.isFs[i]) sim.setFs(i, on); else sim.setSwitch(i, on ? 2 : 0); paintLive(); };
+          b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture && b.setPointerCapture(e.pointerId); set(true); });
+          ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, () => set(false)));
+        } else b.addEventListener('click', () => { sim.setFs(i, !sim.state().cfs[i]); paintLive(); });
+        btns = [b];
+      } else {
+        const poss = ty === '2POS' ? [0, 2] : [0, 1, 2];
+        btns = poss.map(p => h('button', {class:'btn mvswb', 'data-swb':i + ':' + p, on:{click:() => { sim.setSwitch(i, p); paintLive(); }}}, ['↑', '−', '↓'][p]));
+      }
+      return h('div', {class:'mvsw'}, h('b', {text:n}), btns);
+    }));
+    const used = new Set(o.channels.map(c => c.ch)); o.outputs.forEach((x, c) => { if (x.set) used.add(c); });
+    const outs = h('div', {class:'mvouts'}, [...used].sort((a, b) => a - b).map(c => h('div', {class:'mvoutrow', 'data-ch':c},
+      h('span', {class:'mvchn'}, h('b', {text:'CH' + (c + 1)}), ' ', (o.channels.find(x => x.ch === c) || {}).lines ? (o.channels.find(x => x.ch === c).lines[0].name || o.ctx.chNames[c] || '') : ''),
+      h('span', {class:'mvbar'}, h('i')), h('span', {class:'mvval'}))));
+    const lsl = h('div', {class:'mvlsl'}, o.ls.length ? o.ls.map(l => h('span', {class:'mvref mvlsc', 'data-lsl':l.n, title:l.sym}, 'L' + l.n)) : t('mvNoneOn'));
+    const gvs = o.gvars.filter(g => g.set);
+    const notSim = M.unsupported.concat(M.ls.some(l => l.tele) ? ['telemetry'] : []);
+    const box = h('div', {id:'mvLive', class:'mvlive'},
+      h('div', {class:'mvlcol'}, h('div', {class:'mvct'}, h('b', {text:t('mvSticks')})), sticks, h('div', {class:'mvct'}, h('b', {text:t('mvSwitches')})), sws,
+        h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvCenter', on:{click:() => { ['Rud', 'Ele', 'Thr', 'Ail'].forEach(n => { sim.setStick(n, 0); V.simUi.sticks[n] = 0; }); M.pots.forEach((n, i) => { sim.setPot(i, 0); V.simUi.pots[n] = 0; }); render(); }}}, t('mvCenter')),
+          h('button', {class:'btn', id:'mvRestart', title:t('mvResetTip'), on:{click:() => { V.sim = null; render(); }}}, t('mvReset')))),
+      h('div', {class:'mvlcol'}, h('div', {class:'mvct'}, h('b', {text:t('mvOutputs')})), outs,
+        h('div', {class:'mvct'}, h('b', {text:t('mvFmLive')}), ' ', h('span', {id:'mvFmNow', class:'mvref'})),
+        h('div', {class:'mvct'}, h('b', {text:t('mvLsLive')})), lsl,
+        gvs.length ? [h('div', {class:'mvct'}, h('b', {text:t('mvGvLive')})), h('div', {class:'mvgv'}, gvs.map(g => h('span', {class:'mvfmv'}, 'GV' + g.n + (g.name ? ' ' + g.name : '') + ' ', h('b', {'data-gvl':g.n - 1}))))] : null));
+    setTimeout(() => { paintLive(); simLoop(); }, 0);
+    return [h('p', {class:'help', text:t('mvTestHelp')}), notSim.length ? h('p', {class:'mvnote', text:t('mvNotSim', {list:notSim.join(', ')})}) : null, box];
+  }
+  function slider(name, set, val, keep){
+    const out = h('output', {text:String(val)});
+    const r = h('input', {type:'range', min:-100, max:100, step:1, value:val, 'aria-label':name, 'data-stick':name, on:{input:() => { const v = +r.value; out.textContent = v; set(v * 10.24); keep(v); paintLive(); }, dblclick:() => { r.value = 0; r.dispatchEvent(new Event('input')); }}});
+    set(val * 10.24);
+    return h('label', {class:'mvsl'}, h('span', {text:name}), r, out);
+  }
   function usedSw(o, name){
     const out = [], seen = new Set();
     const has = (refs) => refs.some(r => r && (r.k === 'swpos' || r.k === 'sw') && r.name === name);

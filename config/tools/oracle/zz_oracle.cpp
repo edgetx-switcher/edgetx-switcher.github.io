@@ -1,0 +1,80 @@
+/* Reference runner for EdgeTX Switcher Config's simulation engine (not part of EdgeTX).
+   Runs only when ORACLE_SCEN is set: loads RADIO/radio.yml and a model .yml with the firmware's own YAML reader,
+   then plays a scenario with the firmware's own mixer (evalMixes) and logical switches.
+   Scenario lines:  radio <path> | model <path> | reset | ana <i> <v> | sw <i> <-1|0|1> | fs <i> <0|1> | trim <fm> <i> <v>
+                    step <n> (each step = 10 ms: switches read, evalMixes(1), every 10th step logicalSwitchesTimerTick()) | dump
+   dump prints: D fm=<n> ch=<32 outputs> ls=<64 bits> gv=<15 values of the current flight mode> */
+#include "gtests.h"
+#include "storage/yaml/yaml_tree_walker.h"
+#include "storage/yaml/yaml_parser.h"
+#include "storage/yaml/yaml_datastructs.h"
+#include "curves.h"
+#include <fstream>
+#include <sstream>
+#include <cstdlib>
+
+extern uint8_t s_mixer_first_run_done;
+extern void initCustomSwitches();
+void logicalSwitchesTimerTick();
+
+static bool loadYaml(const std::string& path, const YamlNode* nodes, uint8_t* data, size_t size, bool model)
+{
+  std::ifstream f(path, std::ios::binary);
+  if (!f) return false;
+  std::stringstream ss; ss << f.rdbuf(); std::string s = ss.str();
+  if (s.rfind("checksum:", 0) == 0) s = s.substr(s.find('\n') + 1);   // read before the YAML (sdcard_yaml.cpp)
+  memset(data, 0, size);
+  if (model){
+    initCustomSwitches();
+    for (int p = 1; p < MAX_FLIGHT_MODES; p++) for (int i = 0; i < MAX_GVARS; i++) g_model.flightModeData[p].gvars[i] = GVAR_MAX + 1;
+    g_model.rfAlarms.warning = 45; g_model.rfAlarms.critical = 42;
+  }
+  YamlTreeWalker tree; tree.reset(nodes, data);
+  YamlParser yp; yp.init(YamlTreeWalker::get_parser_calls(), &tree);
+  yp.set_eof();
+  yp.parse(s.c_str(), s.size());
+  return true;
+}
+
+TEST(Oracle, Run)
+{
+  const char* scen = getenv("ORACLE_SCEN");
+  if (!scen) return;
+  std::ifstream in(scen);
+  FILE* out = fopen(getenv("ORACLE_OUT") ? getenv("ORACLE_OUT") : "/dev/stdout", "w");
+  std::string cmd; unsigned long ticks = 0;
+  while (in >> cmd){
+    if (cmd == "radio"){ std::string p; in >> p; SYSTEM_RESET(); loadYaml(p, get_radiodata_nodes(), (uint8_t*)&g_eeGeneral, sizeof(g_eeGeneral), false); }
+    else if (cmd == "model"){ std::string p; in >> p; loadYaml(p, get_modeldata_nodes(), (uint8_t*)&g_model, sizeof(g_model), true); loadCurves(); }
+    else if (cmd == "reset"){
+      for (int i = 0; i < MAX_ANALOG_INPUTS; i++) anaSetFiltered(i, 0);   // every stick and pot at the centre
+      for (int i = 0; i < switchGetMaxAllSwitches(); i++) simuSetSwitch(i, -1);
+      logicalSwitchesReset(); logicalSwitchesInit(false);   // as at model load: Sticky kept only when persistent
+      setFSStartupPosition();
+      s_mixer_first_run_done = false;
+      getSwitchesPosition(true); evalMixes(1); s_mixer_first_run_done = true; ticks = 0;
+    }
+    else if (cmd == "ana"){ int i, v; in >> i >> v; anaSetFiltered(i, v); }
+    else if (cmd == "sw"){ int i, v; in >> i >> v; simuSetSwitch(i, v); }
+    else if (cmd == "fs"){ int i, v; in >> i >> v; g_model.cfsSetState(i, v); }
+    else if (cmd == "trim"){ int fm, i, v; in >> fm >> i >> v; setTrimValue(fm, i, v); }
+    else if (cmd == "step"){   /* one step = 10 ms, as the radio: switches read, mixer, and every 100 ms the logical switch timers */
+      int n; in >> n;
+      for (int k = 0; k < n; k++){
+        g_tmr10ms++; getSwitchesPosition(false); evalMixes(1);
+        if (++ticks % 10 == 0) logicalSwitchesTimerTick();
+      }
+    }
+    else if (cmd == "dump"){
+      uint8_t fm = getFlightMode();
+      fprintf(out, "D fm=%d ch=", fm);
+      for (int c = 0; c < MAX_OUTPUT_CHANNELS; c++) fprintf(out, "%s%d", c ? "," : "", channelOutputs[c]);
+      fprintf(out, " ls=");
+      for (int l = 0; l < MAX_LOGICAL_SWITCHES; l++) fprintf(out, "%d", getSwitch(SWSRC_FIRST_LOGICAL_SWITCH + l) ? 1 : 0);
+      fprintf(out, " gv=");
+      for (int g = 0; g < MAX_GVARS; g++) fprintf(out, "%s%d", g ? "," : "", getGVarValue(g, fm));
+      fprintf(out, "\n");
+    }
+  }
+  fclose(out);
+}

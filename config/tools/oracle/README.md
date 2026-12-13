@@ -1,0 +1,30 @@
+# Firmware reference for the simulation engine
+
+`config/src/modelsim.js` computes a model's mixer (inputs, logical switches, flight modes, global variables, mixer lines, outputs, Override and Adjust GV functions) as EdgeTX 2.12 does. These tools check it against the firmware itself, compiled natively from the EdgeTX sources: the same scenarios are played by both, and every state must be identical (32 outputs, 64 logical switches, flight mode, 15 global variables).
+
+- `zz_oracle.cpp`: a scenario runner added to the firmware's own test program (`radio/src/tests/`). It reads `RADIO/radio.yml` and a model with the firmware's YAML reader, then plays a scenario with `evalMixes()`. One step is 10 ms; every 10th step runs `logicalSwitchesTimerTick()`, as on the radio.
+- `models.js`: writes the test models `config/test/fixtures/sim_*.yml`, which together use every function the engine computes.
+- `compare.js`: random scenarios, firmware and engine side by side, first differences shown.
+- `record.js`: records firmware results into `config/test/fixtures/sim_reference.json.gz`. The `modelsim` test suite replays them on every run (GitHub included), without the firmware build.
+
+## Build the firmware reference (Linux)
+
+```sh
+git clone --depth 1 --branch v2.12.5 --recurse-submodules --shallow-submodules https://github.com/EdgeTX/edgetx.git
+pip install clang==18.1.8          # Python bindings matching the system libclang (libclang.so must exist, e.g. libclang-dev)
+cp config/tools/oracle/zz_oracle.cpp edgetx/radio/src/tests/
+mkdir edgetx/build && cd edgetx/build
+cmake -G Ninja -DPCB=TX15 -DCMAKE_BUILD_TYPE=Debug -DDISABLE_COMPANION=YES ..
+ninja native-configure && ninja -C native gtests-radio
+cd ../..
+```
+
+## Compare and record
+
+```sh
+node config/tools/oracle/models.js
+node config/tools/oracle/compare.js edgetx/build/native/gtests-radio config/test/fixtures/sim_logic.yml config/test/fixtures/radio_20261213.yml 100 1 100
+node config/tools/oracle/record.js edgetx/build/native/gtests-radio
+```
+
+A new EdgeTX version: build it, run `compare.js` on every model and radio of the fixtures, fix the engine until everything is identical, then `record.js`.

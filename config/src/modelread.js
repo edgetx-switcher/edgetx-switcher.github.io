@@ -164,14 +164,14 @@ function cfDef(func, def, ctx){
 }
 
 /* trims of a flight mode (myeeprom.h): mode 31 (TRIM_MODE_NONE) = trim off; 18 (TRIM_MODE_3POS) = trim used as a
-   3-position switch; otherwise mode / 2 = flight mode whose trim is used, odd = added to it. Absent = own trim, 0. */
+   3-position switch; otherwise mode / 2 = flight mode whose trim is used, odd = added to it. Absent = mode 0, value 0. */
 const TRIM_NAMES = ['Rud', 'Ele', 'Thr', 'Ail', 'T5', 'T6', 'T7', 'T8'];
 function trims(t, fm){
   t = t || {};
   const n = Math.max(4, ...Object.keys(t).map(k => +k + 1));
   const out = [];
   for (let i = 0; i < n; i++){
-    const x = t[i], mode = x ? +x.mode || 0 : fm * 2, value = x ? +x.value || 0 : 0;
+    const x = t[i], mode = x ? +x.mode || 0 : 0, value = x ? +x.value || 0 : 0;   /* absent = 0: own trim in FM0, FM0's trim in the others */
     const d = {i, name:TRIM_NAMES[i] || 'T' + (i + 1), value, mode};
     if (mode === 31) d.kind = 'off'; else if (mode === 18) d.kind = '3pos';
     else { d.fm = mode >> 1; d.add = !!(mode & 1); d.kind = d.fm === fm ? 'own' : 'from'; }

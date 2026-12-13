@@ -1,0 +1,38 @@
+/* Records what the firmware computes (EdgeTX compiled from its sources with zz_oracle.cpp) for seeded random scenarios,
+   into test/fixtures/sim_reference.json.gz. test/modelsim.js then replays them with src/modelsim.js on every test run,
+   without needing the firmware build (GitHub included).
+   node tools/oracle/record.js <gtests-radio> [scenarios per model and radio=8] [steps=70] */
+'use strict';
+const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process'), zlib = require('zlib');
+const MS = require('../../src/modelsim.js');
+const [bin, nScen = '8', len = '70'] = process.argv.slice(2);
+const FX = path.join(__dirname, '..', '..', 'test', 'fixtures');
+const MODELS = ['tinywhoop_20261213.yml', 'sim_logic.yml', 'sim_mixer.yml', 'sim_thrrev.yml'];
+const RADIOS = ['radio_20261213.yml', 'sim_radio_mode1.yml', 'sim_radio_mode4.yml'];
+let seed = 20261213;
+const rnd = (n) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; };
+const VALS = [-1024, -1000, -980, -973, -500, -100, -1, 0, 1, 100, 512, 980, 1000, 1024];
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oracle-rec-'));
+const out = {firmware:'EdgeTX 2.12.5 (TX15), native build of its sources', step:'10 ms', runs:[]};
+for (const model of MODELS) for (const radio of RADIOS){
+  const M = MS.create(fs.readFileSync(path.join(FX, model), 'latin1'), fs.readFileSync(path.join(FX, radio), 'latin1')).model;
+  const nAna = 4 + M.pots.length, nSw = M.swNames.length;
+  for (let k = 0; k < +nScen; k++){
+    const lines = ['reset'];
+    for (let i = 0; i < +len; i++){
+      const a = rnd(10);
+      if (a < 4) lines.push('ana ' + rnd(nAna) + ' ' + (rnd(3) ? VALS[rnd(VALS.length)] : rnd(2049) - 1024));
+      else if (a < 8){ const s = rnd(nSw); lines.push(M.isFs[s] ? 'fs ' + s + ' ' + rnd(2) : 'sw ' + s + ' ' + (rnd(3) - 1)); }
+      else if (a < 9) lines.push('trim ' + rnd(9) + ' ' + rnd(4) + ' ' + (rnd(257) - 128));
+      lines.push('step ' + [1, 1, 2, 5, 10, 15, 20, 35][rnd(8)], 'dump');
+    }
+    const f = path.join(dir, 's.txt');
+    fs.writeFileSync(f, ['radio ' + path.join(FX, radio), 'model ' + path.join(FX, model)].concat(lines).join('\n') + '\n');
+    const r = cp.spawnSync(bin, ['--gtest_filter=Oracle.Run'], {env:Object.assign({}, process.env, {ORACLE_SCEN:f, ORACLE_OUT:f + '.out'}), encoding:'utf8'});
+    if (r.status !== 0){ console.log('firmware run failed', r.stderr.slice(-400)); process.exit(2); }
+    out.runs.push({model, radio, lines, dumps:fs.readFileSync(f + '.out', 'utf8').trim().split('\n')});
+  }
+}
+const gz = zlib.gzipSync(JSON.stringify(out), {level:9});
+fs.writeFileSync(path.join(FX, 'sim_reference.json.gz'), gz);
+console.log(out.runs.length + ' scenarios, ' + out.runs.reduce((a, r) => a + r.dumps.length, 0) + ' states recorded, ' + gz.length + ' octets');

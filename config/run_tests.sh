@@ -26,6 +26,7 @@ run regroup node test/regroup.js
 run global node test/global_removed.js
 run model node test/model.js
 run modelread node test/modelread.js
+run modelsim node test/modelsim.js
 run profiles node test/profiles.js
 if python3 -c "import lupa" 2>/dev/null; then run widget_lua python3 test/widget_lua.py
 else skipped widget_lua "module lupa absent : sh install.sh"; fi
@@ -61,12 +62,13 @@ then
   run ui23 python3 test/ui23.py
   run ui24 python3 test/ui24.py
   run ui25 python3 test/ui25.py
+  run ui26 python3 test/ui26.py
   run render python3 test/render.py
   run uiinstall python3 test/uiinstall.py
   run app_pwa python3 test/app_pwa.py
   run app_clean python3 test/app_clean.py
 else
-  for s in ui ui2 ui3 ui4 ui5 ui6 ui7 ui8 ui9 ui10 ui11 ui12 ui13 ui14 ui15 ui16 ui17 ui18 ui19 ui20 ui21 ui22 ui23 ui24 ui25 render uiinstall app_pwa app_clean; do skipped $s "Playwright ou navigateur absent : sh install.sh"; done
+  for s in ui ui2 ui3 ui4 ui5 ui6 ui7 ui8 ui9 ui10 ui11 ui12 ui13 ui14 ui15 ui16 ui17 ui18 ui19 ui20 ui21 ui22 ui23 ui24 ui25 ui26 render uiinstall app_pwa app_clean; do skipped $s "Playwright ou navigateur absent : sh install.sh"; done
 fi
 echo "-----"
 echo "$pass suite(s) OK, $fail echec(s), $skip ignoree(s)${failed:+ - echecs :$failed}"

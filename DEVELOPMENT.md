@@ -24,7 +24,7 @@ sh widget/tools/get_edgetx.sh               # EdgeTX 2.12.5 fonts and translatio
 ```
 python3 tools/check_repo.py    # versions, embedded script copy, addresses, no network calls (seconds)
 sh widget/run_tests.sh         # radio script: 11 suites, ~1.4 million checks (a few minutes)
-sh config/run_tests.sh         # editor: 40 suites (about 10 minutes)
+sh config/run_tests.sh         # editor: 42 suites (about 10 minutes)
 ```
 
 The same tests run on GitHub for every push and pull request (`.github/workflows/tests.yml`). A suite skipped for a missing tool counts as a failure on GitHub.
@@ -48,3 +48,7 @@ Both tools have their own number. The last digit goes up for an ordinary change;
 ## Releases
 
 Done by the maintainer from the Actions tab: workflow **Prepare a release** runs every test, builds `EdgeTX-Switcher_vX.Y.Z.zip` and `EdgeTX-Switcher-Config-App_vA.B.C.zip`, and creates a draft release with the notes of `RELEASE_NOTES.md`. Publishing the draft updates the editor page https://edgetx-switcher.github.io/ (workflow **Publish the editor page**).
+
+## Simulation engine and firmware reference
+
+The Model view's live test uses `config/src/modelsim.js`, a port of the EdgeTX 2.12 mixer. It is checked against the firmware compiled natively from the EdgeTX sources: see `config/tools/oracle/README.md`. The `modelsim` suite replays recorded firmware results (`config/test/fixtures/sim_reference.json.gz`) on every run.

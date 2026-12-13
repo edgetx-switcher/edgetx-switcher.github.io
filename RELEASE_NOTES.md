@@ -1,6 +1,6 @@
-## EdgeTX Switcher 0.7.1 · EdgeTX Switcher Config 0.9.1
+## EdgeTX Switcher 0.7.1 · EdgeTX Switcher Config 0.9.2
 
-**Editor 0.9.1: read a whole EdgeTX model in plain words. / Éditeur 0.9.1 : lire tout un modèle EdgeTX en clair.**
+**Editor 0.9.2: an EdgeTX model in plain words, and tested live as the radio computes it. / Éditeur 0.9.2 : un modèle EdgeTX en clair, et essayé en direct comme la radio le calcule.**
 
 🔒 **Your files and settings never leave your device. Nothing is sent over the Internet.** The editor page is used once to get the editor; after that it works with no connection.
 🔒 **Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.** La page de l'éditeur ne sert qu'une fois, pour le récupérer ; ensuite il fonctionne sans connexion.
@@ -10,13 +10,14 @@
 | File / Fichier | For / Pour |
 | --- | --- |
 | `EdgeTX-Switcher_v0.7.1.zip` | **The radio script**: copy `SCRIPTS` and `WIDGETS` to the SD card. Manuals in `DOCS/`. / **Le script de la radio** : copiez `SCRIPTS` et `WIDGETS` sur la carte SD. Manuels dans `DOCS/`. |
-| `EdgeTX-Switcher-Config-App_v0.9.1.zip` | **The editor, 100 % offline** (Windows, Mac, Linux). / **L'éditeur, 100 % hors ligne** (Windows, Mac, Linux). |
-| `index_v0.9.1.html` | **The editor as a single file**, to open on Android or from any folder. / **L'éditeur en un seul fichier**, à ouvrir sur Android ou depuis n'importe quel dossier. |
+| `EdgeTX-Switcher-Config-App_v0.9.2.zip` | **The editor, 100 % offline** (Windows, Mac, Linux). / **L'éditeur, 100 % hors ligne** (Windows, Mac, Linux). |
+| `index_v0.9.2.html` | **The editor as a single file**, to open on Android or from any folder. / **L'éditeur en un seul fichier**, à ouvrir sur Android ou depuis n'importe quel dossier. |
 
 Or open the editor at / ou ouvrez l'éditeur à l'adresse **https://edgetx-switcher.github.io/** and install it / et installez-le.
 
 ### What's new / Nouveautés
 
+- 0.9.2 — Model part: **Live test**. Move sticks, pots and switches: channels (% and µs), logical switches, flight mode and global variables are computed every 10 ms exactly as EdgeTX 2.12 does. The engine was compared state by state with the firmware compiled from the EdgeTX sources (your model and test models using every function); the recorded firmware results are replayed by the tests at each change. Telemetry, timers, Lua scripts, trainer and trim buttons are not simulated. / Partie Modèle : **Essai en direct**. Bougez manches, potentiomètres et interrupteurs : voies (% et µs), inters logiques, phase de vol et variables globales sont calculés toutes les 10 ms exactement comme EdgeTX 2.12. Le moteur a été comparé état par état au firmware compilé depuis les sources d'EdgeTX (votre modèle et des modèles d'essai utilisant toutes les fonctions) ; les résultats enregistrés du firmware sont rejoués par les tests à chaque modification. Télémétrie, minuteurs, scripts Lua, écolage et boutons de trim ne sont pas simulés.
 - 0.9.1 — Model part: trims of each flight mode shown; switches SW1 to SW6 named correctly (an extra “SWNaN” item appeared). / Partie Modèle : trims de chaque phase de vol affichés ; interrupteurs SW1 à SW6 correctement nommés (un élément « SWNaN » apparaissait en trop).
 - New **Model** part (button in the top bar, or **Read an EdgeTX model** on the welcome screen): all the settings of an EdgeTX model in plain words, read only. Each channel with its mixer lines and what drives them, down to the physical switches (for example CH5 ARM ← L9 ← L8 ← L16); logical switches in one sentence each, with what uses them; inputs, global variables per flight mode, flight modes, special functions, switches, outputs, timers, curves, sensors, and the whole file with a filter. Numbers as on the radio and in Companion (L1, CH1, GV1, SF1). / Nouvelle partie **Modèle** (bouton de la barre du haut, ou **Lire un modèle EdgeTX** sur l'écran d'accueil) : tout le paramétrage d'un modèle EdgeTX en clair, en lecture seule. Chaque voie avec ses lignes de mixage et ce qui les commande, jusqu'aux interrupteurs physiques (par exemple CH5 ARM ← L9 ← L8 ← L16) ; les inters logiques en une phrase chacun, avec ce qui les utilise ; entrées, variables globales par phase de vol, phases de vol, fonctions spéciales, interrupteurs, sorties, minuteurs, courbes, capteurs, et tout le fichier avec un filtre. Numéros comme sur la radio et dans Companion (L1, CH1, GV1, SF1).
 - The file is checked setting by setting against the EdgeTX format of the radio, made from the EdgeTX sources (EdgeTX 2.10, 2.11 and 2.12, every radio), and must come out identical to the byte when written back the radio's way; the checksum of `RADIO/radio.yml` is recomputed. Nothing is written. / Le fichier est contrôlé réglage par réglage avec le format d'EdgeTX de la radio, tiré des sources d'EdgeTX (EdgeTX 2.10, 2.11 et 2.12, toutes les radios), et doit ressortir identique à l'octet près une fois réécrit à la manière de la radio ; la somme de contrôle de `RADIO/radio.yml` est recalculée. Rien n'est écrit.

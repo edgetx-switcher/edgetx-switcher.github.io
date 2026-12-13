@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.9.1
+Version 0.9.2
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre le fichier de paramétrage d'un modèle, vous le modifiez d'un clic, et il l'enregistre sur la carte SD ou dans votre copie de la carte. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -452,6 +452,7 @@ Le bouton **Modèle** de la barre du haut, ou **Lire un modèle EdgeTX** sur l'�
 
 | Partie | Contenu |
 | --- | --- |
+| Essai en direct | Le modèle calculé comme la radio, en direct (voir plus bas). |
 | Voies | Chaque voie avec ses lignes de mixage dans l'ordre de la radio. Sous chaque ligne, ce qui la commande : inters logiques, entrées, variables globales, jusqu'aux interrupteurs physiques. Exemple : CH5 ARM ← L9 (Sticky) ← L8 (SE↓ ET SF↓) ← L16 (Thr < −95). |
 | Inters logiques | Chaque inter en une phrase, avec ses conditions (ET, durée, délai, persistant) et la liste de ce qui l'utilise. |
 | Entrées, variables globales, phases de vol et trims | D'où vient chaque entrée ; valeur de chaque variable globale dans chaque phase de vol ; interrupteur de chaque phase et réglage de chaque trim (désactivé, propre ou celui d'une autre phase, valeur). |
@@ -461,6 +462,14 @@ Le bouton **Modèle** de la barre du haut, ou **Lire un modèle EdgeTX** sur l'�
 | Vérification | Le résultat des contrôles. |
 
 Les numéros sont ceux de la radio et de Companion : L1 est le premier inter logique, CH1 la première voie, GV1 la première variable globale, SF1 la première fonction spéciale, I1 la première entrée, FM0 la phase par défaut. Une référence en bleu (par exemple **L9**) mène à l'élément.
+
+### Essai en direct
+
+La partie **Essai en direct** calcule le modèle comme la radio, toutes les 10 ms : bougez les manches et les potentiomètres (curseurs ; double-clic pour revenir au centre) et les interrupteurs (SA à SF selon leur type, SF momentané à maintenir appuyé, SW1 à SW6 en marche / arrêt). Vous voyez en direct chaque voie (en % et en µs), les inters logiques allumés, la phase de vol et les variables globales. **Tout au centre** remet les manches au centre ; **Redémarrer** repart comme à l'allumage du modèle (inters logiques persistants dans leur état enregistré, SW1 à SW6 à leur position de départ).
+
+![Essai en direct : modèle armé, voies et inters logiques en direct](img/editor_model_test.jpg)
+
+Ce calcul est celui du firmware EdgeTX 2.12 : il a été comparé, état par état, au firmware compilé depuis ses sources, sur votre modèle et sur des modèles d'essai qui utilisent toutes les fonctions (inters logiques, phases de vol avec fondus, variables globales, entrées, courbes, mixages, délais et ralentis, sorties, fonctions Override et Adjust GV). La télémétrie, les minuteurs, les scripts Lua, l'écolage et les boutons de trim ne sont pas simulés (valeur 0, inter éteint) ; l'outil l'indique quand le modèle les utilise. Avant de voler, vérifiez toujours au sol, hélices retirées, sur la radio elle-même.
 
 **Contrôles :**
 
@@ -596,6 +605,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.9.2 | Partie Modèle : **Essai en direct**, le modèle calculé comme la radio (manches, interrupteurs, voies, inters logiques, phase de vol, variables globales), calcul comparé au firmware EdgeTX compilé depuis ses sources. |
 | 0.9.1 | Partie Modèle : trims de chaque phase de vol affichés (désactivé, propre, celui d'une autre phase, valeur) ; interrupteurs SW1 à SW6 correctement nommés (un élément « SWNaN » apparaissait en trop). |
 | 0.9.0 | Nouvelle partie **Modèle** : tout le paramétrage d'un modèle EdgeTX en clair (voies et ce qui les commande, inters logiques, entrées, variables globales, phases de vol, fonctions spéciales, interrupteurs, sorties, tout le fichier), en lecture seule, avec contrôle du format d'EdgeTX 2.10 à 2.12 pour toutes les radios. |
 | 0.8.2 | Le mode est rappelé par une pastille en haut à gauche de la barre du haut (E rouge clignotant en EDITION, T vert en TEST), dans les deux types de barre : la barre reste entièrement visible. L'onglet **Barre** est toujours affiché, avec l'interrupteur du mode tactile. À l'ouverture, la date de modification du fichier s'affiche. |
