@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.8.2
+Version 0.9.0
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre le fichier de paramétrage d'un modèle, vous le modifiez d'un clic, et il l'enregistre sur la carte SD ou dans votre copie de la carte. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -20,16 +20,17 @@ Version 0.8.2
 10. [Exporter : sauvegarder, copier sur la radio](#exporter--sauvegarder-copier-sur-la-radio)
 11. [Ouvrir ou importer](#ouvrir-ou-importer)
 12. [Le modèle EdgeTX](#le-modèle-edgetx)
-13. [Les profils prêts à l'emploi](#les-profils-prêts-à-lemploi)
-14. [L'historique](#lhistorique)
-15. [Le journal](#le-journal)
-16. [Quitter](#quitter)
-17. [Les réglages de l'outil](#les-réglages-de-loutil)
-18. [Raccourcis clavier](#raccourcis-clavier)
-19. [Mettre à jour, désinstaller](#mettre-à-jour-désinstaller)
-20. [Questions fréquentes](#questions-fréquentes)
-21. [Signaler un problème](#signaler-un-problème)
-22. [Historique des versions](#historique-des-versions)
+13. [Lire tout un modèle EdgeTX](#lire-tout-un-modèle-edgetx)
+14. [Les profils prêts à l'emploi](#les-profils-prêts-à-lemploi)
+15. [L'historique](#lhistorique)
+16. [Le journal](#le-journal)
+17. [Quitter](#quitter)
+18. [Les réglages de l'outil](#les-réglages-de-loutil)
+19. [Raccourcis clavier](#raccourcis-clavier)
+20. [Mettre à jour, désinstaller](#mettre-à-jour-désinstaller)
+21. [Questions fréquentes](#questions-fréquentes)
+22. [Signaler un problème](#signaler-un-problème)
+23. [Historique des versions](#historique-des-versions)
 
 ## En bref
 
@@ -436,6 +437,40 @@ Le fichier du modèle (`/MODELS/*.yml`) contient des réglages dont EdgeTX Switc
 
 > ⚠️ **Avec EdgeTX Companion** : écrire sur la radio une ancienne copie du modèle efface ces réglages. Relisez d'abord la radio dans Companion.
 
+## Lire tout un modèle EdgeTX
+
+Le bouton **Modèle** de la barre du haut, ou **Lire un modèle EdgeTX** sur l'écran d'accueil, affiche tout le paramétrage d'un modèle EdgeTX, en clair. C'est une lecture seule : rien n'est écrit, ni sur la carte, ni dans le fichier. Le bouton **Boutons** (ou Échap) ramène à la configuration des boutons, telle qu'elle était.
+
+![Partie Modèle : la voie CH5 et ce qui la commande](img/editor_model.jpg)
+
+**Ouvrir un modèle :**
+
+- si le dossier de la carte SD est choisi (radio branchée en stockage USB), choisissez le modèle dans la liste ; s'il n'y en a qu'un, il s'ouvre tout seul ;
+- sinon, **Ouvrir un fichier .yml…** : choisissez le fichier du modèle (`/MODELS/modelN.yml`). Ajoutez `RADIO/radio.yml` dans la même sélection : il donne le type de chaque interrupteur (2 ou 3 positions, momentané) et le nom des potentiomètres.
+
+**Ce qui est affiché :**
+
+| Partie | Contenu |
+| --- | --- |
+| Voies | Chaque voie avec ses lignes de mixage dans l'ordre de la radio. Sous chaque ligne, ce qui la commande : inters logiques, entrées, variables globales, jusqu'aux interrupteurs physiques. Exemple : CH5 ARM ← L9 (Sticky) ← L8 (SE↓ ET SF↓) ← L16 (Thr < −95). |
+| Inters logiques | Chaque inter en une phrase, avec ses conditions (ET, durée, délai, persistant) et la liste de ce qui l'utilise. |
+| Entrées, variables globales, phases de vol | D'où vient chaque entrée ; valeur de chaque variable globale dans chaque phase de vol ; interrupteur et trims de chaque phase. |
+| Fonctions spéciales, interrupteurs, sorties | Ce qui déclenche chaque fonction ; type et position de départ de chaque interrupteur ; limites, neutre et inversion de chaque voie. |
+| Minuteurs, courbes, télémétrie | Minuteurs, courbes, capteurs et modules. |
+| Tout le fichier | Le contenu complet du fichier, tel qu'il est écrit, avec un filtre. |
+| Vérification | Le résultat des contrôles. |
+
+Les numéros sont ceux de la radio et de Companion : L1 est le premier inter logique, CH1 la première voie, GV1 la première variable globale, SF1 la première fonction spéciale, I1 la première entrée, FM0 la phase par défaut. Une référence en bleu (par exemple **L9**) mène à l'élément.
+
+**Contrôles :**
+
+- le fichier est comparé, réglage par réglage, au format d'EdgeTX pour la radio (versions 2.10, 2.11 et 2.12, toutes les radios) ; le résultat s'affiche sous le nom du modèle ;
+- le fichier est relu puis réécrit selon les règles de la radio : le résultat doit être identique à l'octet près ;
+- la somme de contrôle de `RADIO/radio.yml` est recalculée ;
+- les remarques utiles sont signalées : inter logique utilisé mais absent, inter logique qui utilise un inter calculé après lui (son effet arrive un cycle plus tard, quelques millisecondes).
+
+Pour une autre version d'EdgeTX, le contenu est affiché sans contrôle du format, et c'est indiqué.
+
 ## Les profils prêts à l'emploi
 
 **Partir d'un profil** (accueil, ou **Nouveau**) propose 15 profils : quad Betaflight, tinywhoop, cinewhoop, longue portée GPS, avion et aile volante INAV, drone ArduPilot (6 modes de vol), avion RC classique, planeur, hélicoptère, voiture, bateau, crawler, drone de prise de vues, et un profil vide.
@@ -561,6 +596,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.9.0 | Nouvelle partie **Modèle** : tout le paramétrage d'un modèle EdgeTX en clair (voies et ce qui les commande, inters logiques, entrées, variables globales, phases de vol, fonctions spéciales, interrupteurs, sorties, tout le fichier), en lecture seule, avec contrôle du format d'EdgeTX 2.10 à 2.12 pour toutes les radios. |
 | 0.8.2 | Le mode est rappelé par une pastille en haut à gauche de la barre du haut (E rouge clignotant en EDITION, T vert en TEST), dans les deux types de barre : la barre reste entièrement visible. L'onglet **Barre** est toujours affiché, avec l'interrupteur du mode tactile. À l'ouverture, la date de modification du fichier s'affiche. |
 | 0.8.1 | Mode tactile : « MODE EDITION » clignote aussi dans la barre du haut virtuelle. Ctrl+Maj+I est laissé au navigateur. Les erreurs de la page sont notées dans le journal. |
 | 0.8.0 | Le mode SIMULATION s'appelle maintenant **TEST** (touche T, S reste possible). « MODE EDITION » clignote sans jamais se figer. Le point orange disparaît quand on annule toutes ses modifications. Ordinateur : une seule colonne de pages, aux vignettes plus grandes, et une colonne de droite plus large. Téléphone : Footer et Armé ne bougent plus quand on change de mode. |

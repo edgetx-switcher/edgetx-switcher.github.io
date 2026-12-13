@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.8.2
+Version 0.9.0
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the settings file of a model, you change it with a click, and it saves it on the SD card or in your copy of the card. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -20,16 +20,17 @@ Version 0.8.2
 10. [Export: saving, copying to the radio](#export-saving-copying-to-the-radio)
 11. [Open or import](#open-or-import)
 12. [The EdgeTX model](#the-edgetx-model)
-13. [Ready-made profiles](#ready-made-profiles)
-14. [History](#history)
-15. [The log](#the-log)
-16. [Quitting](#quitting)
-17. [Tool settings](#tool-settings)
-18. [Keyboard shortcuts](#keyboard-shortcuts)
-19. [Updating, uninstalling](#updating-uninstalling)
-20. [Frequently asked questions](#frequently-asked-questions)
-21. [Reporting a problem](#reporting-a-problem)
-22. [Version history](#version-history)
+13. [Reading a whole EdgeTX model](#reading-a-whole-edgetx-model)
+14. [Ready-made profiles](#ready-made-profiles)
+15. [History](#history)
+16. [The log](#the-log)
+17. [Quitting](#quitting)
+18. [Tool settings](#tool-settings)
+19. [Keyboard shortcuts](#keyboard-shortcuts)
+20. [Updating, uninstalling](#updating-uninstalling)
+21. [Frequently asked questions](#frequently-asked-questions)
+22. [Reporting a problem](#reporting-a-problem)
+23. [Version history](#version-history)
 
 ## At a glance
 
@@ -436,6 +437,40 @@ The model file (`/MODELS/*.yml`) holds settings that EdgeTX Switcher needs. The 
 
 > ⚠️ **With EdgeTX Companion**: writing an old copy of the model to the radio erases these settings. Read the radio in Companion first.
 
+## Reading a whole EdgeTX model
+
+The **Model** button of the top bar, or **Read an EdgeTX model** on the welcome screen, shows all the settings of an EdgeTX model, in plain words. It is read only: nothing is written, neither to the card nor to the file. The **Buttons** button (or Escape) brings back the button configuration, as it was.
+
+![Model part: channel CH5 and what drives it](img/editor_model.jpg)
+
+**Opening a model:**
+
+- if the SD card folder is chosen (radio plugged in USB storage mode), choose the model in the list; if there is only one, it opens by itself;
+- otherwise, **Open a .yml file…**: choose the model file (`/MODELS/modelN.yml`). Add `RADIO/radio.yml` to the same selection: it gives the type of each switch (2 or 3 positions, momentary) and the names of the pots.
+
+**What is shown:**
+
+| Part | Content |
+| --- | --- |
+| Channels | Each channel with its mixer lines in the radio's order. Under each line, what drives it: logical switches, inputs, global variables, down to the physical switches. Example: CH5 ARM ← L9 (Sticky) ← L8 (SE↓ AND SF↓) ← L16 (Thr < −95). |
+| Logical switches | Each switch in one sentence, with its conditions (AND, duration, delay, persistent) and the list of what uses it. |
+| Inputs, global variables, flight modes | Where each input comes from; value of each global variable in each flight mode; switch and trims of each mode. |
+| Special functions, switches, outputs | What triggers each function; type and start position of each switch; limits, centre and reversal of each channel. |
+| Timers, curves, telemetry | Timers, curves, sensors and modules. |
+| Whole file | The complete content of the file, as written, with a filter. |
+| Check | The result of the checks. |
+
+The numbers are those of the radio and of Companion: L1 is the first logical switch, CH1 the first channel, GV1 the first global variable, SF1 the first special function, I1 the first input, FM0 the default flight mode. A reference in blue (for example **L9**) leads to the item.
+
+**Checks:**
+
+- the file is compared, setting by setting, with the EdgeTX format of the radio (versions 2.10, 2.11 and 2.12, every radio); the result shows under the model name;
+- the file is read then written back with the radio's rules: the result must be identical to the byte;
+- the checksum of `RADIO/radio.yml` is recomputed;
+- useful remarks are shown: logical switch used but missing, logical switch that uses one computed after it (its effect comes one cycle later, a few milliseconds).
+
+For another EdgeTX version, the content is shown without format check, and this is said.
+
 ## Ready-made profiles
 
 **Start from a profile** (home screen, or **New**) offers 15 profiles: Betaflight quad, tinywhoop, cinewhoop, GPS long range, INAV plane and flying wing, ArduPilot drone (6 flight modes), classic RC plane, glider, helicopter, car, boat, crawler, camera drone, and an empty profile.
@@ -561,6 +596,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.9.0 | New **Model** part: all the settings of an EdgeTX model in plain words (channels and what drives them, logical switches, inputs, global variables, flight modes, special functions, switches, outputs, whole file), read only, with a check of the EdgeTX 2.10 to 2.12 format for every radio. |
 | 0.8.2 | The mode is shown by a badge at the top left of the top bar (red blinking E in EDIT, green T in TEST), for both kinds of bar: the bar stays fully visible. The **Bar** tab is always shown, with the touch-mode switch. When a file opens, its change date is shown. |
 | 0.8.1 | Touch mode: “EDIT MODE” also blinks in the virtual top bar. Ctrl+Shift+I is left to the browser. Errors of the page are written to the journal. |
 | 0.8.0 | The SIMULATION mode is now called **TEST** (key T, S still works). “EDIT MODE” blinks and never freezes. The orange dot goes when all changes are undone. Computer: one column of pages, with bigger thumbnails, and a wider right column. Phone: Footer and Armed no longer move when the mode changes. |

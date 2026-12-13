@@ -16,7 +16,7 @@ def font_css():
     return '\n'.join(out)
 shell = (src/'shell.html').read_text(encoding='utf-8')
 css = font_css() + '\n' + (src/'style.css').read_text(encoding='utf-8')
-js = '\n'.join((src/f).read_text(encoding='utf-8') for f in ['core.js','sample.js','etxdata.js','radio.js','draw.js','i18n.js','pkg.js','model.js','profiles.js','app.js'])
+js = '\n'.join((src/f).read_text(encoding='utf-8') for f in ['core.js','sample.js','etxdata.js','radio.js','draw.js','i18n.js','pkg.js','model.js','etxschema.js','etxyaml.js','modelread.js','modelui.js','profiles.js','app.js'])
 ver = (ROOT/'VERSION').read_text(encoding='utf-8').strip().lstrip('v')
 js = "const APP_VERSION = '" + ver + "';\n" + js
 js = js.replace('</script', '<\\/script')
