@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.9.0
+Version 0.9.1
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre le fichier de paramétrage d'un modèle, vous le modifiez d'un clic, et il l'enregistre sur la carte SD ou dans votre copie de la carte. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -454,7 +454,7 @@ Le bouton **Modèle** de la barre du haut, ou **Lire un modèle EdgeTX** sur l'�
 | --- | --- |
 | Voies | Chaque voie avec ses lignes de mixage dans l'ordre de la radio. Sous chaque ligne, ce qui la commande : inters logiques, entrées, variables globales, jusqu'aux interrupteurs physiques. Exemple : CH5 ARM ← L9 (Sticky) ← L8 (SE↓ ET SF↓) ← L16 (Thr < −95). |
 | Inters logiques | Chaque inter en une phrase, avec ses conditions (ET, durée, délai, persistant) et la liste de ce qui l'utilise. |
-| Entrées, variables globales, phases de vol | D'où vient chaque entrée ; valeur de chaque variable globale dans chaque phase de vol ; interrupteur et trims de chaque phase. |
+| Entrées, variables globales, phases de vol et trims | D'où vient chaque entrée ; valeur de chaque variable globale dans chaque phase de vol ; interrupteur de chaque phase et réglage de chaque trim (désactivé, propre ou celui d'une autre phase, valeur). |
 | Fonctions spéciales, interrupteurs, sorties | Ce qui déclenche chaque fonction ; type et position de départ de chaque interrupteur ; limites, neutre et inversion de chaque voie. |
 | Minuteurs, courbes, télémétrie | Minuteurs, courbes, capteurs et modules. |
 | Tout le fichier | Le contenu complet du fichier, tel qu'il est écrit, avec un filtre. |
@@ -596,6 +596,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.9.1 | Partie Modèle : trims de chaque phase de vol affichés (désactivé, propre, celui d'une autre phase, valeur) ; interrupteurs SW1 à SW6 correctement nommés (un élément « SWNaN » apparaissait en trop). |
 | 0.9.0 | Nouvelle partie **Modèle** : tout le paramétrage d'un modèle EdgeTX en clair (voies et ce qui les commande, inters logiques, entrées, variables globales, phases de vol, fonctions spéciales, interrupteurs, sorties, tout le fichier), en lecture seule, avec contrôle du format d'EdgeTX 2.10 à 2.12 pour toutes les radios. |
 | 0.8.2 | Le mode est rappelé par une pastille en haut à gauche de la barre du haut (E rouge clignotant en EDITION, T vert en TEST), dans les deux types de barre : la barre reste entièrement visible. L'onglet **Barre** est toujours affiché, avec l'interrupteur du mode tactile. À l'ouverture, la date de modification du fichier s'affiche. |
 | 0.8.1 | Mode tactile : « MODE EDITION » clignote aussi dans la barre du haut virtuelle. Ctrl+Maj+I est laissé au navigateur. Les erreurs de la page sont notées dans le journal. |

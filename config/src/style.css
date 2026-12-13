@@ -670,3 +670,4 @@ body.isdirty #bSave::after{content:'';position:absolute;top:.15rem;right:.15rem;
  .mvtab{white-space:nowrap;flex:none}
 }
 @media (max-width:700px){ .mview{padding:.6rem .6rem 2rem} .mvhead h1{font-size:1.15em} }
+.mvtrims{display:flex;flex-wrap:wrap;gap:.3rem .9rem;margin-top:.3rem}.mvtrim{white-space:nowrap}

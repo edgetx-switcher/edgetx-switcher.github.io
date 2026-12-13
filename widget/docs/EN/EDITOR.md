@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.9.0
+Version 0.9.1
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the settings file of a model, you change it with a click, and it saves it on the SD card or in your copy of the card. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -454,7 +454,7 @@ The **Model** button of the top bar, or **Read an EdgeTX model** on the welcome 
 | --- | --- |
 | Channels | Each channel with its mixer lines in the radio's order. Under each line, what drives it: logical switches, inputs, global variables, down to the physical switches. Example: CH5 ARM ← L9 (Sticky) ← L8 (SE↓ AND SF↓) ← L16 (Thr < −95). |
 | Logical switches | Each switch in one sentence, with its conditions (AND, duration, delay, persistent) and the list of what uses it. |
-| Inputs, global variables, flight modes | Where each input comes from; value of each global variable in each flight mode; switch and trims of each mode. |
+| Inputs, global variables, flight modes and trims | Where each input comes from; value of each global variable in each flight mode; switch of each mode and setting of each trim (off, own or from another mode, value). |
 | Special functions, switches, outputs | What triggers each function; type and start position of each switch; limits, centre and reversal of each channel. |
 | Timers, curves, telemetry | Timers, curves, sensors and modules. |
 | Whole file | The complete content of the file, as written, with a filter. |
@@ -596,6 +596,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.9.1 | Model part: trims of each flight mode shown (off, own, from another mode, value); switches SW1 to SW6 named correctly (an extra “SWNaN” item appeared). |
 | 0.9.0 | New **Model** part: all the settings of an EdgeTX model in plain words (channels and what drives them, logical switches, inputs, global variables, flight modes, special functions, switches, outputs, whole file), read only, with a check of the EdgeTX 2.10 to 2.12 format for every radio. |
 | 0.8.2 | The mode is shown by a badge at the top left of the top bar (red blinking E in EDIT, green T in TEST), for both kinds of bar: the bar stays fully visible. The **Bar** tab is always shown, with the touch-mode switch. When a file opens, its change date is shown. |
 | 0.8.1 | Touch mode: “EDIT MODE” also blinks in the virtual top bar. Ctrl+Shift+I is left to the browser. Errors of the page are written to the journal. |

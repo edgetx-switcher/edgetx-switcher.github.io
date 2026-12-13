@@ -42,7 +42,8 @@ function context(m, radio){
     const sc = radio.switchConfig || {}; for (const k of Object.keys(sc)){ ctx.swType[k] = sc[k].type || ''; ctx.swName[k] = sc[k].name || ''; }
     const pc = radio.potsConfig || {}; for (const k of Object.keys(pc)) ctx.potNames[k] = pc[k].name || '';
   }
-  const cs = m.customSwitches || {}; for (const k of Object.keys(cs)){ if (!ctx.swType['SW' + (+k + 1)] && cs[k].type) ctx.swType['SW' + (+k + 1)] = cs[k].type; }
+  /* function switches: written by name ("SW1:") in 2.12, by index in older files */
+  const cs = m.customSwitches || {}; for (const k of Object.keys(cs)){ const nm = /^\d+$/.test(k) ? 'SW' + (+k + 1) : k; if (!ctx.swType[nm] && cs[k] && cs[k].type) ctx.swType[nm] = cs[k].type; }
   return ctx;
 }
 const withName = (base, name) => name ? base + ' ' + name : base;
@@ -162,6 +163,23 @@ function cfDef(func, def, ctx){
   return d;
 }
 
+/* trims of a flight mode (myeeprom.h): mode 31 (TRIM_MODE_NONE) = trim off; 18 (TRIM_MODE_3POS) = trim used as a
+   3-position switch; otherwise mode / 2 = flight mode whose trim is used, odd = added to it. Absent = own trim, 0. */
+const TRIM_NAMES = ['Rud', 'Ele', 'Thr', 'Ail', 'T5', 'T6', 'T7', 'T8'];
+function trims(t, fm){
+  t = t || {};
+  const n = Math.max(4, ...Object.keys(t).map(k => +k + 1));
+  const out = [];
+  for (let i = 0; i < n; i++){
+    const x = t[i], mode = x ? +x.mode || 0 : fm * 2, value = x ? +x.value || 0 : 0;
+    const d = {i, name:TRIM_NAMES[i] || 'T' + (i + 1), value, mode};
+    if (mode === 31) d.kind = 'off'; else if (mode === 18) d.kind = '3pos';
+    else { d.fm = mode >> 1; d.add = !!(mode & 1); d.kind = d.fm === fm ? 'own' : 'from'; }
+    out.push(d);
+  }
+  return out;
+}
+
 /* ---------- the whole model ---------- */
 function build(modelText, radioText){
   const R = Y.read(modelText, {kind:'model', board:radioText ? (/^board: (\S+)/m.exec(String(radioText)) || [])[1] : undefined});
@@ -207,7 +225,7 @@ function build(modelText, radioText){
     out.gvars.push({n:g + 1, name:d.name || '', min:-1024 + (+d.min || 0), max:1024 - (+d.max || 0), prec, popup:d.popup === '1', unit:+d.unit || 0, vals, set:!!(m.gvars && m.gvars[g])});
   }
   /* flight modes */
-  out.fms = Object.keys(fmd).map(k => { const f = fmd[k]; const s2 = sw(f.swtch, ctx); return {n:+k, name:f.name || '', sw:s2, fadeIn:+f.fadeIn || 0, fadeOut:+f.fadeOut || 0, trims:f.trim || {}, refs:[s2.ref].filter(Boolean)}; }).sort((a, b) => a.n - b.n);
+  out.fms = Object.keys(fmd).map(k => { const f = fmd[k], n = +k; const s2 = sw(f.swtch, ctx); return {n, name:f.name || '', sw:s2, fadeIn:+f.fadeIn || 0, fadeOut:+f.fadeOut || 0, trims:trims(f.trim, n), refs:[s2.ref].filter(Boolean)}; }).sort((a, b) => a.n - b.n);
   /* special functions: key n = SF(n+1) */
   out.sfs = Object.keys(m.customFn || {}).map(k => { const x = m.customFn[k], s2 = sw(x.swtch, ctx), d = cfDef(x.func, x.def, ctx); if (s2.ref) d.refs.push(s2.ref); return {n:+k + 1, sw:s2, func:x.func, def:d, raw:x}; }).sort((a, b) => a.n - b.n);
   /* outputs (limitData): absent = default */
@@ -224,7 +242,7 @@ function build(modelText, radioText){
   /* curves (headers; the points follow one another in "points") */
   out.curves = Object.keys(m.curves || {}).map(k => { const x = m.curves[k]; return {n:+k + 1, name:x.name || '', type:+x.type ? 'custom' : 'std', smooth:x.smooth === '1', points:5 + (+x.points || 0)}; });
   /* switches: types from radio.yml, start warnings and function switches from the model */
-  out.switches = Object.keys(ctx.swType).map(k => ({name:k, type:ctx.swType[k], label:ctx.swName[k] || '', warn:(m.switchWarning && m.switchWarning[k]) ? m.switchWarning[k].pos : null, fs:/^SW\d$/.test(k) && m.customSwitches ? m.customSwitches[String(+k.slice(2) - 1)] || null : null}));
+  out.switches = Object.keys(ctx.swType).map(k => ({name:k, type:ctx.swType[k], label:ctx.swName[k] || '', warn:(m.switchWarning && m.switchWarning[k]) ? m.switchWarning[k].pos : null, fs:/^SW\d$/.test(k) && m.customSwitches ? m.customSwitches[k] || m.customSwitches[String(+k.slice(2) - 1)] || null : null}));
   out.sensors = Object.keys(m.telemetrySensors || {}).map(k => ({n:+k + 1, label:m.telemetrySensors[k].label || '', type:m.telemetrySensors[k].type, unit:m.telemetrySensors[k].unit}));
   out.channels = channels(out);
   out.warnings = warnings(out);

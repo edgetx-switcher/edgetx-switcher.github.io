@@ -32,7 +32,8 @@ async def sections(pg, errs):
     for sec in ['channels', 'ls', 'inputs', 'gv', 'fm', 'sf', 'sw', 'out', 'more', 'all', 'check']:
         await pg.click('.mvtab[data-sec=%s]' % sec); await pg.wait_for_timeout(80)
         n = await pg.evaluate("document.querySelector('#mvBody').innerText.length")
-        check(n > 40 and not errs, 'section %s shown (%d characters), no page error' % (sec, n))
+        body = await pg.evaluate("document.querySelector('#mvBody').innerText")
+        check(n > 40 and not errs and not any(w in body for w in ('NaN', 'undefined', '[object')), 'section %s shown (%d characters), no NaN / undefined, no page error' % (sec, n))
 
 async def main():
     url, srv = serve_dist()
@@ -65,6 +66,11 @@ async def main():
         await pg.click('.mvtab[data-sec=sf]'); await pg.wait_for_timeout(100)
         sf = await text(pg, '#mvBody')
         check('SF7' in sf and 'swpage' in sf and 'SF2' in sf and 'No touch' in sf and 'L60' in sf, 'special functions SF2…SF7 (swpage, No touch if L60)')
+        await pg.click('.mvtab[data-sec=fm]'); await pg.wait_for_timeout(100)
+        fm = await text(pg, '#mvBody')
+        check('Trims' in fm and await pg.locator('.mvtrim').count() == 4 and fm.count('désactivé') >= 4, 'flight modes and trims: FM0 shows its 4 trims (off)')
+        await pg.click('.mvtab[data-sec=sw]'); await pg.wait_for_timeout(100)
+        check(await pg.locator('#mvBody .mvcard').count() == 12 and 'NaN' not in await text(pg, '#mvBody'), 'switches: SA…SF and SW1…SW6, nothing else')
         await pg.click('.mvtab[data-sec=check]'); await pg.wait_for_timeout(100)
         ck = await text(pg, '#mvBody')
         check('identique à l’octet près' in ck and 'somme de contrôle correcte' in ck and 'L8 utilise L16' in ck, 'check: rewritten identical, radio.yml checksum, remark L8 -> L16')

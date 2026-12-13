@@ -1,6 +1,6 @@
-## EdgeTX Switcher 0.7.1 · EdgeTX Switcher Config 0.9.0
+## EdgeTX Switcher 0.7.1 · EdgeTX Switcher Config 0.9.1
 
-**Editor 0.9.0: read a whole EdgeTX model in plain words. / Éditeur 0.9.0 : lire tout un modèle EdgeTX en clair.**
+**Editor 0.9.1: read a whole EdgeTX model in plain words. / Éditeur 0.9.1 : lire tout un modèle EdgeTX en clair.**
 
 🔒 **Your files and settings never leave your device. Nothing is sent over the Internet.** The editor page is used once to get the editor; after that it works with no connection.
 🔒 **Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.** La page de l'éditeur ne sert qu'une fois, pour le récupérer ; ensuite il fonctionne sans connexion.
@@ -10,13 +10,14 @@
 | File / Fichier | For / Pour |
 | --- | --- |
 | `EdgeTX-Switcher_v0.7.1.zip` | **The radio script**: copy `SCRIPTS` and `WIDGETS` to the SD card. Manuals in `DOCS/`. / **Le script de la radio** : copiez `SCRIPTS` et `WIDGETS` sur la carte SD. Manuels dans `DOCS/`. |
-| `EdgeTX-Switcher-Config-App_v0.9.0.zip` | **The editor, 100 % offline** (Windows, Mac, Linux). / **L'éditeur, 100 % hors ligne** (Windows, Mac, Linux). |
-| `index_v0.9.0.html` | **The editor as a single file**, to open on Android or from any folder. / **L'éditeur en un seul fichier**, à ouvrir sur Android ou depuis n'importe quel dossier. |
+| `EdgeTX-Switcher-Config-App_v0.9.1.zip` | **The editor, 100 % offline** (Windows, Mac, Linux). / **L'éditeur, 100 % hors ligne** (Windows, Mac, Linux). |
+| `index_v0.9.1.html` | **The editor as a single file**, to open on Android or from any folder. / **L'éditeur en un seul fichier**, à ouvrir sur Android ou depuis n'importe quel dossier. |
 
 Or open the editor at / ou ouvrez l'éditeur à l'adresse **https://edgetx-switcher.github.io/** and install it / et installez-le.
 
 ### What's new / Nouveautés
 
+- 0.9.1 — Model part: trims of each flight mode shown; switches SW1 to SW6 named correctly (an extra “SWNaN” item appeared). / Partie Modèle : trims de chaque phase de vol affichés ; interrupteurs SW1 à SW6 correctement nommés (un élément « SWNaN » apparaissait en trop).
 - New **Model** part (button in the top bar, or **Read an EdgeTX model** on the welcome screen): all the settings of an EdgeTX model in plain words, read only. Each channel with its mixer lines and what drives them, down to the physical switches (for example CH5 ARM ← L9 ← L8 ← L16); logical switches in one sentence each, with what uses them; inputs, global variables per flight mode, flight modes, special functions, switches, outputs, timers, curves, sensors, and the whole file with a filter. Numbers as on the radio and in Companion (L1, CH1, GV1, SF1). / Nouvelle partie **Modèle** (bouton de la barre du haut, ou **Lire un modèle EdgeTX** sur l'écran d'accueil) : tout le paramétrage d'un modèle EdgeTX en clair, en lecture seule. Chaque voie avec ses lignes de mixage et ce qui les commande, jusqu'aux interrupteurs physiques (par exemple CH5 ARM ← L9 ← L8 ← L16) ; les inters logiques en une phrase chacun, avec ce qui les utilise ; entrées, variables globales par phase de vol, phases de vol, fonctions spéciales, interrupteurs, sorties, minuteurs, courbes, capteurs, et tout le fichier avec un filtre. Numéros comme sur la radio et dans Companion (L1, CH1, GV1, SF1).
 - The file is checked setting by setting against the EdgeTX format of the radio, made from the EdgeTX sources (EdgeTX 2.10, 2.11 and 2.12, every radio), and must come out identical to the byte when written back the radio's way; the checksum of `RADIO/radio.yml` is recomputed. Nothing is written. / Le fichier est contrôlé réglage par réglage avec le format d'EdgeTX de la radio, tiré des sources d'EdgeTX (EdgeTX 2.10, 2.11 et 2.12, toutes les radios), et doit ressortir identique à l'octet près une fois réécrit à la manière de la radio ; la somme de contrôle de `RADIO/radio.yml` est recalculée. Rien n'est écrit.
 - 0.8.2 — The mode is shown by a badge at the top left of the preview's top bar, in place of the radio's EdgeTX logo: red blinking E in EDITION, green T in TEST, for the classic bar and the touch-mode bar. The rest of the bar is never covered. / Le mode est rappelé par une pastille en haut à gauche de la barre du haut de l'aperçu, à la place du logo EdgeTX de la radio : E rouge clignotant en EDITION, T vert en TEST, pour la barre classique et la barre du mode tactile. Le reste de la barre n'est jamais caché.
