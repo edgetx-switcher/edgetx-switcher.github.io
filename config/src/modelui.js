@@ -1,11 +1,15 @@
-/* ===== MODELUI: the "EdgeTX model" view (read only): every setting of a model in plain words =====
+/* ===== MODELUI: the "EdgeTX model" view: every setting of a model in plain words, and the logical switches edited =====
    Opened from the top bar or the welcome screen; uses the shell of the editor (top bar, SD card folder, journal,
-   language). Nothing is written: the file is only read. Data from MODELREAD (decoding) and ETXYAML (format check).
-   Created by app.js with its helpers: MODELUI({h, t, $, toast, Struct, structModels, needSD, logAdd, fmtDate, onEnter, onLeave}). ===== */
+   language). Read mode: nothing is written. Edit mode (logical switches): the changes wait aside, the views and the live
+   test use them; MODELEDIT applies them to the original file and checks them; the review shows each change before / after,
+   then the model is saved on the card (after a zip copy of the original, read back identical) or downloaded.
+   Data from MODELREAD (decoding), ETXYAML (format check), MODELEDIT (changes), MODELSIM (live test).
+   Created by app.js with its helpers: MODELUI({h, t, $, toast, Struct, structModels, needSD, logAdd, dialog, Busy, Fsx, enc8, dec8,
+   applyPlan, grant, BACKUP_DIR, ownLs, pickSD, onEnter, onLeave}). ===== */
 const MODELUI_TEXT = {
 fr:{
   mvBtn:'Modèle', mvBtnTip:'Lire tout le paramétrage d’un modèle EdgeTX (.yml), en clair', mvBack:'Boutons', mvBackTip:'Revenir à la configuration des boutons',
-  mvTitle:'Modèle EdgeTX', mvRO:'Lecture seule : rien n’est écrit sur la carte ni dans le fichier.',
+  mvTitle:'Modèle EdgeTX', mvRO:'Lecture seule : rien n’est écrit sur la carte ni dans le fichier. Le bouton Modification permet de changer les inters logiques.',
   mvPick:'Modèle de la carte SD', mvOpenFile:'Ouvrir un fichier .yml…', mvOpenTip:'Choisissez le fichier du modèle (/MODELS/modelN.yml). Vous pouvez ajouter RADIO/radio.yml dans la même sélection pour les types d’interrupteurs.',
   mvNone:'Aucun modèle ouvert.', mvNoneHelp:'Choisissez un modèle de la carte SD (dossier de la radio en stockage USB) ou ouvrez un fichier .yml. Le fichier RADIO/radio.yml, s’il est trouvé, donne les types d’interrupteurs (2 ou 3 positions, momentané) et le nom des potentiomètres.',
   mvSdBtn:'Choisir le dossier de la carte SD…', mvLoading:'Lecture de la carte SD…', mvNoModels:'Aucun modèle trouvé dans /MODELS de la carte.',
@@ -19,7 +23,7 @@ fr:{
   mvNoMix:'Aucune ligne de mixage.', mvOps:'ADD:+= (ajoute)|MULT:*= (multiplie)|REPL::= (remplace)',
   mvWhen:'si {sw}', mvAlways:'toujours', mvFmOff:'inactif en {list}', mvTrimOff:'sans trim', mvDelay:'délai ↑{u} ↓{d}', mvSlow:'lent ↑{u} ↓{d}', mvOffset:'décalage {v}', mvCurve:'courbe {v}',
   mvOut:'Sortie : {min} à {max} %, neutre {ofs} %{rev}', mvRev:', inversée', mvUsedBy:'Utilisé par : {list}',
-  mvLsAnd:'ET', mvLsOr:'OU', mvLsXor:'OU exclusif', mvLsSticky:'s’allume avec {a}, s’éteint avec {b}', mvLsEdge:'{a} relâché après une durée de {b} à {c}',
+  mvLsAnd:'ET', mvLsOr:'OU', mvLsXor:'OU exclusif', mvLsSticky:'s’allume avec {a}, s’éteint avec {b}', mvLsEdge:'{a} relâché après une durée de {b} à {c}', mvLsEdgeMin:'{a} relâché après plus de {b}', mvLsEdgeHold:'{a} maintenu {b} (sans attendre le relâchement)',
   mvLsTimer:'{a} allumé, {b} éteint', mvLsDiff:'variation de {a} ≥ {b}', mvLsAdiff:'variation absolue de {a} ≥ {b}',
   mvLsAndSw:'et seulement si {sw}', mvLsDur:'reste allumé {v}', mvLsDelay:'s’allume après {v}', mvLsPersist:'Persistant (état gardé à l’extinction)', mvLsTele:'valeur dans l’unité brute du capteur', mvLsLua:'sans déclencheur : seul un script Lua (comme EdgeTX Switcher) peut le basculer',
   mvLsNone:'Aucun inter logique.', mvLoop:'(déjà montré plus haut)', mvMissing:'(n’existe pas dans ce modèle)',
@@ -39,11 +43,32 @@ fr:{
   mvNoWarn:'Aucune remarque.', mvRemarks:'Remarques', sTest:'Essai en direct',
   mvTestHelp:'Bougez les manches et les interrupteurs : les voies, les inters logiques, la phase de vol et les variables globales sont calculés comme sur la radio, toutes les 10 ms (calcul identique au firmware EdgeTX 2.12, vérifié en le comparant au firmware compilé depuis ses sources).',
   mvSticks:'Manches et potentiomètres', mvSwitches:'Interrupteurs', mvOutputs:'Voies', mvLsLive:'Inters logiques allumés', mvFmLive:'Phase de vol', mvGvLive:'Variables globales', mvCenter:'Tout au centre', mvReset:'Redémarrer', mvResetTip:'Repart comme à l’allumage du modèle : états enregistrés des inters logiques persistants, interrupteurs SW1–SW6 à leur position de départ.',
+  mvModeRead:'Lecture', mvModeEdit:'Modification', mvEditRO:'Modification : rien n’est écrit tant que vous n’avez pas validé l’enregistrement (avec une copie de l’original).',
+  mvPending:'{n} modification(s) en attente', mvSaveBtn:'Voir et enregistrer…', mvDropAll:'Tout annuler', mvDropAllQ:'Annuler toutes les modifications en attente ?', mvDropQ:'{n} modification(s) en attente ne sont pas enregistrées. Les abandonner pour ouvrir un autre modèle ?', mvDropGo:'Abandonner',
+  mvEditBtn:'Modifier', mvDelBtn:'Supprimer', mvUndoBtn:'Rétablir', mvAddLs:'+ Ajouter un inter logique', mvNumber:'Numéro', mvOk:'Valider', mvCancel:'Annuler',
+  mvStNew:'nouveau', mvStMod:'modifié', mvStDel:'supprimé', mvDeleted:'Supprimé (sera retiré à l’enregistrement).',
+  mvType:'Type', mvTyOfs:'Valeur comparée à un seuil', mvTyComp:'Deux valeurs comparées', mvTyBool:'Deux conditions combinées', mvTySticky:'Bascule (Sticky)', mvTyEdge:'Impulsion au relâchement (Edge)', mvTyTimer:'Clignotant (Timer)', mvTyDiff:'Variation d’une valeur',
+  mvOpGt:'est plus grand que', mvOpLt:'est plus petit que', mvOpEq:'est égal à', mvOpAe:'est à peu près égal à', mvOpAgt:'en valeur absolue est plus grand que', mvOpAlt:'en valeur absolue est plus petit que',
+  mvOpDiff:'augmente d’au moins (ou diminue si négatif)', mvOpAdiff:'varie (dans un sens ou l’autre) d’au moins',
+  mvAnd:'ET', mvOr:'OU', mvXor:'OU exclusif', mvOnWith:'s’allume avec', mvOffWith:'s’éteint avec', mvWhenSw:'quand', mvReleasedAfter:'est relâché après', mvAndBefore:'et avant',
+  mvNoUpper:'sans limite', mvNoRelease:'sans attendre le relâchement', mvOnFor:'allumé', mvOffFor:'puis éteint', mvAlsoIf:'et seulement si', mvAlwaysOpt:'toujours (aucune condition)',
+  mvDelayL:'s’allume après (s)', mvDurL:'reste allumé au plus (s, 0 = tant que vrai)', mvPersistL:'Persistant (garde son état à l’extinction)', mvInv:'inversé', mvNot:'pas',
+  mvValueHint:'{min} à {max}', mvGvRaw:'valeur de la variable globale', mvPartBad:'À compléter : {list}.', mvPart_a:'premier élément', mvPart_b:'deuxième élément (valeur, durée)', mvPart_c:'durée maximale', mvPart_andsw:'condition « et seulement si »', mvPart_delay:'délai', mvPart_duration:'durée', mvPart_func:'type', mvSentence:'Résultat',
+  mvLuaWarn:'Cet inter logique est piloté par EdgeTX Switcher (ou un script Lua). Le modifier peut changer le comportement de vos boutons.',
+  mvTeleKeep:'Cet inter logique utilise la télémétrie : il se modifie pour l’instant dans Companion ou sur la radio.',
+  mvDelQ:'Supprimer L{n} ?', mvDelUsed:'L{n} est utilisé par : {list}. Ces réglages ne le trouveront plus.', mvDelBtnQ:'Supprimer quand même',
+  mvApplyFail:'Modification refusée : le fichier obtenu ne passe pas les contrôles ({why}). Rien n’a été changé.',
+  mvSaveTitle:'Enregistrer les modifications du modèle', mvBefore:'Avant', mvAfter:'Après', mvNone2:'(aucun)', mvLines:'Lignes du fichier modifiées', mvEolAll:'toutes', mvEolNote:'Ce fichier avait été enregistré par un autre outil (fins de ligne LF) : il est réécrit en entier avec les fins de ligne de la radio (CRLF), contenu identique hormis les changements ci-dessus.',
+  mvChecksOk:'Contrôles : format EdgeTX {ver} de la radio « {board} » respecté, fichier relu identique, aucun autre réglage modifié.',
+  mvDestSD:'Le fichier {path} de la carte sera remplacé ; l’original est d’abord copié dans {zip}.', mvDestDl:'Ce modèle n’a pas été ouvert depuis le dossier de la carte : le fichier modifié sera téléchargé ({file}). Copiez-le ensuite dans /MODELS de la carte, à la place de l’original.',
+  mvSaveSD:'Enregistrer sur la carte', mvSaveDl:'Télécharger le fichier modifié', mvChangedOnCard:'Le fichier {path} a changé sur la carte depuis son ouverture. Rien n’a été écrit : rouvrez le modèle, puis refaites vos modifications.',
+  mvSavedSD:'{path} enregistré et relu identique. Copie de l’original : {zip}.', mvSavedDl:'Fichier modifié téléchargé : {file}.', mvWriteTitle:'Écriture du modèle sur la carte', mvGround:'Avant de voler : contrôle au sol sur la radio, hélices retirées.',
+  mvUsedBy2:'Utilisé par {list}', mvAddTitle:'Nouvel inter logique',
   mvHold:'maintenir', mvNotSim:'Non simulé ici (valeur 0, inter éteint) : {list}.', mvNoneOn:'aucun', mvUs:'µs', mvCompare:'À comparer avec la radio : les numéros (L1, CH1, GV1, SF1, I1) sont ceux affichés par la radio et par Companion.'
 },
 en:{
   mvBtn:'Model', mvBtnTip:'Read all the settings of an EdgeTX model (.yml), in plain words', mvBack:'Buttons', mvBackTip:'Back to the button configuration',
-  mvTitle:'EdgeTX model', mvRO:'Read only: nothing is written to the card or the file.',
+  mvTitle:'EdgeTX model', mvRO:'Read only: nothing is written to the card or the file. The Edit button lets you change the logical switches.',
   mvPick:'Model of the SD card', mvOpenFile:'Open a .yml file…', mvOpenTip:'Choose the model file (/MODELS/modelN.yml). You can add RADIO/radio.yml to the same selection for the switch types.',
   mvNone:'No model open.', mvNoneHelp:'Choose a model of the SD card (radio folder in USB storage mode) or open a .yml file. The RADIO/radio.yml file, when found, gives the switch types (2 or 3 positions, momentary) and the names of the pots.',
   mvSdBtn:'Choose the SD card folder…', mvLoading:'Reading the SD card…', mvNoModels:'No model found in /MODELS of the card.',
@@ -57,7 +82,7 @@ en:{
   mvNoMix:'No mixer line.', mvOps:'ADD:+= (adds)|MULT:*= (multiplies)|REPL::= (replaces)',
   mvWhen:'if {sw}', mvAlways:'always', mvFmOff:'off in {list}', mvTrimOff:'no trim', mvDelay:'delay ↑{u} ↓{d}', mvSlow:'slow ↑{u} ↓{d}', mvOffset:'offset {v}', mvCurve:'curve {v}',
   mvOut:'Output: {min} to {max} %, centre {ofs} %{rev}', mvRev:', reversed', mvUsedBy:'Used by: {list}',
-  mvLsAnd:'AND', mvLsOr:'OR', mvLsXor:'XOR', mvLsSticky:'turned on by {a}, off by {b}', mvLsEdge:'{a} released after {b} to {c}',
+  mvLsAnd:'AND', mvLsOr:'OR', mvLsXor:'XOR', mvLsSticky:'turned on by {a}, off by {b}', mvLsEdge:'{a} released after {b} to {c}', mvLsEdgeMin:'{a} released after more than {b}', mvLsEdgeHold:'{a} held for {b} (without waiting for the release)',
   mvLsTimer:'{a} on, {b} off', mvLsDiff:'change of {a} ≥ {b}', mvLsAdiff:'absolute change of {a} ≥ {b}',
   mvLsAndSw:'and only if {sw}', mvLsDur:'stays on {v}', mvLsDelay:'turns on after {v}', mvLsPersist:'Persistent (state kept at power off)', mvLsTele:'value in the sensor’s raw unit', mvLsLua:'no trigger: only a Lua script (such as EdgeTX Switcher) can switch it',
   mvLsNone:'No logical switch.', mvLoop:'(already shown above)', mvMissing:'(does not exist in this model)',
@@ -77,6 +102,27 @@ en:{
   mvNoWarn:'No remark.', mvRemarks:'Remarks', sTest:'Live test',
   mvTestHelp:'Move the sticks and switches: channels, logical switches, flight mode and global variables are computed as on the radio, every 10 ms (same computation as the EdgeTX 2.12 firmware, checked against the firmware compiled from its sources).',
   mvSticks:'Sticks and pots', mvSwitches:'Switches', mvOutputs:'Channels', mvLsLive:'Logical switches on', mvFmLive:'Flight mode', mvGvLive:'Global variables', mvCenter:'All centred', mvReset:'Restart', mvResetTip:'Starts again as when the model is switched on: saved states of persistent logical switches, switches SW1–SW6 at their start position.',
+  mvModeRead:'Read', mvModeEdit:'Edit', mvEditRO:'Edit: nothing is written until you confirm the saving (with a copy of the original).',
+  mvPending:'{n} change(s) waiting', mvSaveBtn:'Review and save…', mvDropAll:'Cancel all', mvDropAllQ:'Cancel every change waiting?', mvDropQ:'{n} change(s) waiting are not saved. Drop them to open another model?', mvDropGo:'Drop',
+  mvEditBtn:'Edit', mvDelBtn:'Delete', mvUndoBtn:'Restore', mvAddLs:'+ Add a logical switch', mvNumber:'Number', mvOk:'Confirm', mvCancel:'Cancel',
+  mvStNew:'new', mvStMod:'changed', mvStDel:'deleted', mvDeleted:'Deleted (removed when saving).',
+  mvType:'Type', mvTyOfs:'Value compared with a threshold', mvTyComp:'Two values compared', mvTyBool:'Two conditions combined', mvTySticky:'Latch (Sticky)', mvTyEdge:'Pulse on release (Edge)', mvTyTimer:'Blinker (Timer)', mvTyDiff:'Change of a value',
+  mvOpGt:'is greater than', mvOpLt:'is less than', mvOpEq:'is equal to', mvOpAe:'is about equal to', mvOpAgt:'in absolute value is greater than', mvOpAlt:'in absolute value is less than',
+  mvOpDiff:'rises by at least (or falls, if negative)', mvOpAdiff:'changes (either way) by at least',
+  mvAnd:'AND', mvOr:'OR', mvXor:'XOR', mvOnWith:'turned on by', mvOffWith:'turned off by', mvWhenSw:'when', mvReleasedAfter:'is released after', mvAndBefore:'and before',
+  mvNoUpper:'no limit', mvNoRelease:'without waiting for the release', mvOnFor:'on', mvOffFor:'then off', mvAlsoIf:'and only if', mvAlwaysOpt:'always (no condition)',
+  mvDelayL:'turns on after (s)', mvDurL:'stays on at most (s, 0 = while true)', mvPersistL:'Persistent (keeps its state at power off)', mvInv:'inverted', mvNot:'not',
+  mvValueHint:'{min} to {max}', mvGvRaw:'value of the global variable', mvPartBad:'To complete: {list}.', mvPart_a:'first part', mvPart_b:'second part (value, time)', mvPart_c:'longest time', mvPart_andsw:'"and only if" condition', mvPart_delay:'delay', mvPart_duration:'duration', mvPart_func:'type', mvSentence:'Result',
+  mvLuaWarn:'This logical switch is driven by EdgeTX Switcher (or a Lua script). Changing it can change how your buttons work.',
+  mvTeleKeep:'This logical switch uses telemetry: for now it is changed in Companion or on the radio.',
+  mvDelQ:'Delete L{n}?', mvDelUsed:'L{n} is used by: {list}. These settings will no longer find it.', mvDelBtnQ:'Delete anyway',
+  mvApplyFail:'Change refused: the resulting file does not pass the checks ({why}). Nothing was changed.',
+  mvSaveTitle:'Save the changes of the model', mvBefore:'Before', mvAfter:'After', mvNone2:'(none)', mvLines:'Lines of the file changed', mvEolAll:'all', mvEolNote:'This file had been saved by another tool (LF line ends): it is written again in full with the radio\'s line ends (CRLF), same content apart from the changes above.',
+  mvChecksOk:'Checks: EdgeTX {ver} format of the “{board}” radio respected, file read back identical, no other setting changed.',
+  mvDestSD:'The file {path} of the card will be replaced; the original is first copied into {zip}.', mvDestDl:'This model was not opened from the card folder: the changed file will be downloaded ({file}). Then copy it into /MODELS of the card, in place of the original.',
+  mvSaveSD:'Save to the card', mvSaveDl:'Download the changed file', mvChangedOnCard:'The file {path} changed on the card since it was opened. Nothing was written: open the model again, then redo your changes.',
+  mvSavedSD:'{path} saved and read back identical. Copy of the original: {zip}.', mvSavedDl:'Changed file downloaded: {file}.', mvWriteTitle:'Writing the model to the card', mvGround:'Before flying: check on the ground on the radio, propellers off.',
+  mvUsedBy2:'Used by {list}', mvAddTitle:'New logical switch',
   mvHold:'hold', mvNotSim:'Not simulated here (value 0, switch off): {list}.', mvNoneOn:'none', mvUs:'µs', mvCompare:'To compare with the radio: the numbers (L1, CH1, GV1, SF1, I1) are those shown by the radio and by Companion.'
 }};
 /* special functions: names as on the radio (English, like the firmware's menus) */
@@ -88,8 +134,9 @@ if (typeof UI_TEXT !== 'undefined'){ Object.assign(UI_TEXT.fr, MODELUI_TEXT.fr);
 function MODELUI(env){
   'use strict';
   const {h, t, $, toast, Struct, structModels, needSD, logAdd, onEnter, onLeave} = env;
+  const ED = MODELEDIT;
   const MR = MODELREAD, Y = ETXYAML;
-  const V = {on:false, sec:'channels', file:'', text:null, radioText:null, o:null, err:null, models:null, path:'', filter:'', focus:null};
+  const V = {on:false, sec:'channels', file:'', text:null, radioText:null, o:null, err:null, models:null, path:'', filter:'', focus:null, orig:null, edits:new Map(), edit:false, editing:null, form:null, fromSD:false};
   const pick = (spec, k) => { const m = String(spec).split('|').map(x => x.split(/:(.*)/s)).find(x => x[0] === k); return m ? m[1] : k; };
   const chip = (x) => h('span', {class:'mvref' + (x && x.ref ? ' link' : ''), text:x ? x.t : '—', on:x && x.ref ? {click:() => go(x.ref)} : null});
   const secTitle = (k) => t('s' + k[0].toUpperCase() + k.slice(1));
@@ -115,11 +162,18 @@ function MODELUI(env){
     if (!V.text && V.models.length === 1) await loadFromSD(V.models[0].path); else render();
   }
   async function readRadioFromSD(){ try { const f = await Struct.file('/RADIO/radio.yml'); return f ? await f.text() : null; } catch (e) { return null; } }
+  /* changes waiting: asked before another model replaces them */
+  async function dropOk(){
+    if (!V.edits.size) return true;
+    return !!(await env.dialog(t('mvDropAll'), h('p', {text:t('mvDropQ', {n:V.edits.size})}), [{l:t('mvCancel'), v:false}, {l:t('mvDropGo'), v:true, pri:true, danger:true}]));
+  }
   async function loadFromSD(path){
+    if (!(await dropOk())){ render(); return; }
     try { const f = await Struct.file(path); if (!f) return toast(t('mvNoModels'));
-      const txt = await f.text(), rad = await readRadioFromSD(); setFile(txt, rad, path); } catch (e) { toast(String(e && e.message || e)); }
+      const txt = await f.text(), rad = await readRadioFromSD(); setFile(txt, rad, path, true); } catch (e) { toast(String(e && e.message || e)); }
   }
   async function openFiles(){
+    if (!(await dropOk())) return;
     const use = async (files) => {
       let model = null, radio = null;
       for (const f of files){ const txt = await f.text(); if (/^checksum: |^board: /m.test(txt) && !/^header:/m.test(txt)) radio = txt; else if (!model) model = {txt, name:f.name}; }
@@ -134,8 +188,9 @@ function MODELUI(env){
     const inp = h('input', {type:'file', accept:'.yml,.yaml', multiple:true, hidden:true, on:{change:async () => { await use([...inp.files]); inp.remove(); }}});
     document.body.append(inp); inp.click();
   }
-  function setFile(text, radioText, file){
+  function setFile(text, radioText, file, fromSD){
     V.text = text; V.radioText = radioText || null; V.file = file; V.err = null; V.o = null; V.focus = null;
+    V.orig = text; V.edits = new Map(); V.editing = null; V.form = null; V.fromSD = !!fromSD; V.sim = null;
     try { V.o = MR.build(text, radioText); }
     catch (e) { const m = /line (\d+)/.exec(String(e && e.message)); V.err = t('mvReadErr', {line:m ? m[1] : '?'}); }
     if (V.o) logAdd('info', t('mvHead', {name:V.o.name || file, ver:V.o.semver}) + ' · ' + t('mvFile', {file}) + ' · ' + statusLine(V.o));
@@ -168,7 +223,7 @@ function MODELUI(env){
     switch (d.fam){
       case 'bool': parts = [chip(a), ' ' + t(l.func === 'FUNC_AND' ? 'mvLsAnd' : l.func === 'FUNC_OR' ? 'mvLsOr' : 'mvLsXor') + ' ', chip(b)]; break;
       case 'sticky': parts = fill(t('mvLsSticky'), {a:chip(a), b:chip(b)}); break;
-      case 'edge': parts = fill(t('mvLsEdge'), {a:chip(a), b:b.t, c:d.c.t}); break;
+      case 'edge': parts = fill(t(d.c.hold ? 'mvLsEdgeHold' : d.c.open ? 'mvLsEdgeMin' : 'mvLsEdge'), {a:chip(a), b:b.t, c:d.c.t}); break;
       case 'timer': parts = fill(t('mvLsTimer'), {a:a.t, b:b.t}); break;
       case 'diff': parts = fill(t(l.func === 'FUNC_ADIFFEGREATER' ? 'mvLsAdiff' : 'mvLsDiff'), {a:chip(a), b:b.t}); break;
       case 'ofs': case 'comp': parts = fill(CMP[l.func] || '{a} ? {b}', {a:chip(a), b:d.fam === 'comp' ? chip(b) : b.t}); break;
@@ -268,10 +323,23 @@ function MODELUI(env){
         h('div', {class:'mvout', text:t('mvOut', {min:c.out.min, max:c.out.max, ofs:c.out.offset, rev:c.out.revert ? t('mvRev') : ''})})))];
     },
     ls(o){
-      if (!o.ls.length) return [h('p', {class:'help', text:t('mvLsNone')})];
-      return o.ls.map(l => { const tx = lsText(l); return card('ls:' + l.n, [h('b', {text:'L' + l.n}), ' ', h('span', {class:'mvsym', text:l.sym})],
+      const out = [];
+      if (V.edit){
+        out.push(h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvAdd', disabled:V.editing != null, on:{click:() => { const used = new Set(o.ls.map(l => l.n)); [...V.edits.keys()].forEach(k => used.add(k)); let n = 1; while (used.has(n) && n < 64) n++; startEdit(n, true); }}}, t('mvAddLs'))));
+        if (V.editing != null && V.isNew) out.push(lsForm(o, V.editing, true));
+        [...V.edits].filter(([n, x]) => x === null).forEach(([n]) => out.push(card('ls:' + n, [h('b', {text:'L' + n}), ' ', h('span', {class:'mvst del', text:t('mvStDel')})], h('p', {class:'help', text:t('mvDeleted')}),
+          h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-undo':n, on:{click:() => { setEdit(n, origLs(n)); render(); }}}, t('mvUndoBtn'))))));
+      }
+      if (!o.ls.length && !out.length) return [h('p', {class:'help', text:t('mvLsNone')})];
+      const own = V.edit ? ownLs() : new Set();
+      return out.concat(o.ls.map(l => { if (V.edit && V.editing === l.n && !V.isNew) return lsForm(o, l.n, false); const tx = lsText(l), st = lsState(l.n);
+        const tele = !!(l.def.tele);
+        const acts = V.edit ? h('div', {class:'mvbtns'}, tele ? h('span', {class:'help', text:t('mvTeleKeep')}) : h('button', {class:'btn', 'data-edit':l.n, disabled:V.editing != null, on:{click:() => startEdit(l.n)}}, t('mvEditBtn')),
+          h('button', {class:'btn', 'data-del':l.n, disabled:V.editing != null, on:{click:() => delLs(l.n)}}, t('mvDelBtn')),
+          st ? h('button', {class:'btn', 'data-undo':l.n, disabled:V.editing != null, on:{click:() => { setEdit(l.n, origLs(l.n)); render(); }}}, t('mvUndoBtn')) : null) : null;
+        return card('ls:' + l.n, [h('b', {text:'L' + l.n}), ' ', h('span', {class:'mvsym', text:l.sym}), st ? [' ', h('span', {class:'mvst ' + st, text:t(st === 'new' ? 'mvStNew' : 'mvStMod')})] : null, own.has(l.n) ? [' ', h('span', {class:'mvst lua', text:'Lua'})] : null],
         h('div', {class:'mvls'}, tx.main), tx.extra.length ? h('div', {class:'mvbits'}, tx.extra.map((e, i) => [i ? ' · ' : '', e])) : null,
-        chain(o, l.def.refs.concat(l.and && l.and.ref ? [] : []).filter(r => r.k !== 'ls' || r.n !== l.n), new Set(['ls:' + l.n])), usedLine(o, 'ls', l.n)); });
+        chain(o, l.def.refs.concat(l.and && l.and.ref ? [] : []).filter(r => r.k !== 'ls' || r.n !== l.n), new Set(['ls:' + l.n])), usedLine(o, 'ls', l.n), acts); }));
     },
     inputs(o){
       if (!o.inputs.length) return [h('p', {class:'help', text:t('mvInNone')})];
@@ -445,6 +513,174 @@ function MODELUI(env){
     box.replaceChildren(...o.read.doc.root.kids.map((c, i) => walk({kids:[c]}, '')).flat().filter(Boolean));
   }
 
+
+  /* ---------- editing (logical switches): changes kept aside, applied to the original file, checked, then saved ---------- */
+  function rebuild(){
+    if (!V.edits.size){ V.text = V.orig; V.lastApply = null; }
+    else {
+      const r = ED.apply(V.orig, [...V.edits].map(([n, ls]) => ({n, ls})), {board:V.o && V.o.read.board});
+      if (!r.ok) return r;
+      V.text = r.text; V.lastApply = r;
+    }
+    V.o = MR.build(V.text, V.radioText); V.sim = null;
+    return {ok:true};
+  }
+  const origLs = (n) => { const o = Y.obj(Y.parse(V.orig).root) || {}; const x = o.logicalSw && o.logicalSw[String(n - 1)]; return x ? ED.lsFromFile(x) : null; };
+  const lsState = (n) => !V.edits.has(n) ? '' : V.edits.get(n) === null ? 'del' : origLs(n) ? 'mod' : 'new';
+  function ownLs(){
+    const set = new Set(env.ownLs ? env.ownLs(V.fromSD ? V.file : null) : []);
+    (V.o ? V.o.ls : []).forEach(l => { if (l.func === 'FUNC_STICKY' && l.def.a && l.def.b && l.def.a.t === '—' && l.def.b.t === '—') set.add(l.n); });
+    return set;
+  }
+  function setEdit(n, ls){
+    const prev = V.edits.has(n) ? V.edits.get(n) : undefined, o0 = origLs(n);
+    const same = ls && o0 && ED.defOf(ls) === ED.defOf(o0) && ls.func === o0.func && (ls.andsw || 'NONE') === o0.andsw && (ls.delay || 0) === o0.delay && (ls.duration || 0) === o0.duration && !!ls.persist === o0.persist;
+    if (same || (ls === null && !o0)) V.edits.delete(n); else V.edits.set(n, ls);
+    const r = rebuild();
+    if (!r.ok){
+      if (prev === undefined) V.edits.delete(n); else V.edits.set(n, prev);
+      rebuild();
+      env.dialog(t('mvTitle'), h('p', {text:t('mvApplyFail', {why:(r.issues || []).map(x => x.id + (x.n ? ' L' + x.n : '')).join(', ')})}));
+      return false;
+    }
+    logAdd('info', 'L' + n + ' : ' + (ls ? ED.defOf(ls) + ' (' + ls.func + ')' : t('mvStDel')));
+    return true;
+  }
+  /* choices offered in the form, in the radio's words */
+  const srcOptions = (o) => ED.srcTokens(o).map(x => Object.assign(x, {label:MR.src(x.tok, o.ctx).t}));
+  const swOptions = (o, withNone) => ED.swTokens(o, withNone).map(x => Object.assign(x, {label:x.tok === 'NONE' ? t('mvAlwaysOpt') : x.tok === 'ONE' ? 'One' : MR.sw(x.tok, o.ctx).t}));
+  const numIn = (v) => String(v).trim() === '' || !isFinite(+v) ? '' : String(Math.round(+v));
+  const fmtTime = (x) => (x / 10).toFixed(1).replace(/\.0$/, '') + ' s';
+  function pickSrc(o, val, set, id){
+    const inv = /^!/.test(val || ''), base = (val || '').replace(/^!/, '');
+    const opts = srcOptions(o);
+    if (base && !opts.some(x => x.tok === base)) opts.unshift({tok:base, label:MR.src(base, o.ctx).t});
+    const sel = h('select', {class:'mvsel', id, on:{change:() => set((cb.checked ? '!' : '') + sel.value)}}, opts.map(x => h('option', {value:x.tok, text:x.label, selected:x.tok === base})));
+    const cb = h('input', {type:'checkbox', checked:inv, on:{change:() => set((cb.checked ? '!' : '') + sel.value)}});
+    return h('span', {class:'mvpick'}, sel, h('label', {class:'mvinv'}, cb, t('mvInv')));
+  }
+  function pickSw(o, val, set, id, withNone){
+    const inv = /^!/.test(val || ''), base = (val || 'NONE').replace(/^!/, '');
+    const opts = swOptions(o, withNone);
+    if (base && !opts.some(x => x.tok === base)) opts.unshift({tok:base, label:MR.sw(base, o.ctx).t});
+    const sel = h('select', {class:'mvsel', id, on:{change:() => set((cb.checked && sel.value !== 'NONE' ? '!' : '') + sel.value)}}, opts.map(x => h('option', {value:x.tok, text:x.label, selected:x.tok === base})));
+    const cb = h('input', {type:'checkbox', checked:inv, on:{change:() => set((cb.checked && sel.value !== 'NONE' ? '!' : '') + sel.value)}});
+    return h('span', {class:'mvpick'}, sel, h('label', {class:'mvinv'}, cb, t('mvNot')));
+  }
+  function pickTime(val, set, id, extra){
+    const sel = h('select', {class:'mvsel', id, on:{change:() => set(sel.value)}}, (extra || []).map(x => h('option', {value:x.v, text:x.l, selected:String(val) === x.v})),
+      ED.TIMES.filter(x => x > 0).map(x => h('option', {value:String(x), text:fmtTime(x), selected:String(val) === String(x)})));
+    return sel;
+  }
+  const FAM_TYPES = [['ofs', 'mvTyOfs'], ['comp', 'mvTyComp'], ['bool', 'mvTyBool'], ['sticky', 'mvTySticky'], ['edge', 'mvTyEdge'], ['timer', 'mvTyTimer'], ['diff', 'mvTyDiff']];
+  const FAM_DEFAULT = {ofs:{func:'FUNC_VPOS', a:'Thr', b:'0'}, comp:{func:'FUNC_GREATER', a:'Thr', b:'Ail'}, bool:{func:'FUNC_AND', a:'SA0', b:'SB0'}, sticky:{func:'FUNC_STICKY', a:'SA2', b:'SA0'},
+    edge:{func:'FUNC_EDGE', a:'SA2', b:'0', c:'-'}, timer:{func:'FUNC_TIMER', a:'10', b:'10'}, diff:{func:'FUNC_DIFFEGREATER', a:'Thr', b:'10'}};
+  const valueRange = (a) => { const r = ED.valueRange(a); return [r[0], r[1], r[2] === 'gv' ? t('mvGvRaw') : r[2]]; };
+  function draftLine(o, n, d){
+    const fam = ED.FAMILY[d.func], def = MR.lsDef(d.func, ED.defOf(d), o.ctx), and = MR.sw(d.andsw || 'NONE', o.ctx);
+    return {n, func:d.func, sym:MR.LS_FUNCS[d.func], def, and, delay:d.delay || 0, duration:d.duration || 0, persist:fam === 'sticky' && !!d.persist};
+  }
+  function lsForm(o, n, isNew){
+    const d = V.form; const fam = ED.FAMILY[d.func];
+    const upd = (k, v) => { d[k] = v; render(); };
+    const setFam = (f) => { Object.assign(d, {c:null}, FAM_DEFAULT[f]); render(); };
+    const rows = [];
+    if (isNew){
+      const used = new Set(o.ls.map(l => l.n)); [...V.edits.keys()].forEach(k => used.add(k));
+      rows.push(h('label', {class:'mvfrow'}, h('span', {text:t('mvNumber')}), h('select', {class:'mvsel', id:'mvNum', on:{change:(e) => { V.editing = +e.target.value; render(); }}},
+        Array.from({length:64}, (_, i) => i + 1).filter(k => !used.has(k) || k === n).map(k => h('option', {value:k, text:'L' + k, selected:k === n})))));
+    }
+    rows.push(h('label', {class:'mvfrow'}, h('span', {text:t('mvType')}), h('select', {class:'mvsel', id:'mvFam', on:{change:(e) => setFam(e.target.value)}}, FAM_TYPES.map(([f, k]) => h('option', {value:f, text:t(k), selected:f === fam})))));
+    const line = [];
+    if (fam === 'ofs'){
+      const [lo, hi, unit] = valueRange(d.a);
+      line.push(pickSrc(o, d.a, (v) => upd('a', v), 'mvA'),
+        h('select', {class:'mvsel', id:'mvOp', on:{change:(e) => upd('func', e.target.value)}}, [['FUNC_VPOS', 'mvOpGt'], ['FUNC_VNEG', 'mvOpLt'], ['FUNC_VEQUAL', 'mvOpEq'], ['FUNC_VALMOSTEQUAL', 'mvOpAe'], ['FUNC_APOS', 'mvOpAgt'], ['FUNC_ANEG', 'mvOpAlt']].map(([f, k]) => h('option', {value:f, text:t(k), selected:f === d.func}))),
+        h('input', {type:'number', class:'mvnum', id:'mvB', min:lo, max:hi, step:1, value:d.b, on:{change:(e) => upd('b', numIn(e.target.value))}}), h('span', {class:'mvbits', text:unit + ' (' + t('mvValueHint', {min:lo, max:hi}) + ')'}));
+    } else if (fam === 'comp'){
+      line.push(pickSrc(o, d.a, (v) => upd('a', v), 'mvA'), h('select', {class:'mvsel', id:'mvOp', on:{change:(e) => upd('func', e.target.value)}}, [['FUNC_GREATER', 'mvOpGt'], ['FUNC_LESS', 'mvOpLt'], ['FUNC_EQUAL', 'mvOpEq']].map(([f, k]) => h('option', {value:f, text:t(k), selected:f === d.func}))), pickSrc(o, d.b, (v) => upd('b', v), 'mvB'));
+    } else if (fam === 'bool'){
+      line.push(pickSw(o, d.a, (v) => upd('a', v), 'mvA'), h('select', {class:'mvsel', id:'mvOp', on:{change:(e) => upd('func', e.target.value)}}, [['FUNC_AND', 'mvAnd'], ['FUNC_OR', 'mvOr'], ['FUNC_XOR', 'mvXor']].map(([f, k]) => h('option', {value:f, text:t(k), selected:f === d.func}))), pickSw(o, d.b, (v) => upd('b', v), 'mvB'));
+    } else if (fam === 'sticky'){
+      line.push(h('span', {text:t('mvOnWith')}), pickSw(o, d.a, (v) => upd('a', v), 'mvA', true), h('span', {text:t('mvOffWith')}), pickSw(o, d.b, (v) => upd('b', v), 'mvB', true));
+    } else if (fam === 'edge'){
+      line.push(h('span', {text:t('mvWhenSw')}), pickSw(o, d.a, (v) => upd('a', v), 'mvA'), h('span', {text:t('mvReleasedAfter')}), pickTime(d.b, (v) => upd('b', v), 'mvB', [{v:'0', l:'0 s'}]),
+        h('span', {text:t('mvAndBefore')}), pickTime(d.c, (v) => upd('c', v), 'mvC', [{v:'-', l:t('mvNoUpper')}, {v:'<', l:t('mvNoRelease')}]));
+    } else if (fam === 'timer'){
+      line.push(h('span', {text:t('mvOnFor')}), pickTime(d.a, (v) => upd('a', v), 'mvA'), h('span', {text:t('mvOffFor')}), pickTime(d.b, (v) => upd('b', v), 'mvB'));
+    } else if (fam === 'diff'){
+      line.push(pickSrc(o, d.a, (v) => upd('a', v), 'mvA'), h('select', {class:'mvsel', id:'mvOp', on:{change:(e) => upd('func', e.target.value)}}, [['FUNC_DIFFEGREATER', 'mvOpDiff'], ['FUNC_ADIFFEGREATER', 'mvOpAdiff']].map(([f, k]) => h('option', {value:f, text:t(k), selected:f === d.func}))),
+        h('input', {type:'number', class:'mvnum', id:'mvB', min:-100, max:100, step:1, value:d.b, on:{change:(e) => upd('b', numIn(e.target.value))}}), h('span', {class:'mvbits', text:'%'}));
+    }
+    rows.push(h('div', {class:'mvfline'}, line));
+    const secs = (v) => Math.max(0, Math.min(255, Math.round(+v * 10)));
+    rows.push(h('div', {class:'mvfline'}, h('span', {text:t('mvAlsoIf')}), pickSw(o, d.andsw || 'NONE', (v) => upd('andsw', v), 'mvAnd', true)));
+    rows.push(h('div', {class:'mvfline'}, h('label', {class:'mvfrow'}, h('span', {text:t('mvDelayL')}), h('input', {type:'number', class:'mvnum', id:'mvDelay', min:0, max:25.5, step:0.1, value:(d.delay || 0) / 10, on:{change:(e) => upd('delay', secs(e.target.value))}})),
+      h('label', {class:'mvfrow'}, h('span', {text:t('mvDurL')}), h('input', {type:'number', class:'mvnum', id:'mvDur', min:0, max:25.5, step:0.1, value:(d.duration || 0) / 10, on:{change:(e) => upd('duration', secs(e.target.value))}})),
+      fam === 'sticky' ? h('label', {class:'mvinv'}, h('input', {type:'checkbox', id:'mvPersist', checked:!!d.persist, on:{change:(e) => upd('persist', e.target.checked)}}), t('mvPersistL')) : null));
+    const probs = ED.problems(Object.assign({andsw:'NONE', delay:0, duration:0}, d));
+    let preview = null;
+    try { const tx = lsText(draftLine(o, n, d)); preview = h('div', {class:'mvpreview'}, h('b', {text:t('mvSentence') + ' : '}), 'L' + n + ' = ', tx.main, tx.extra.length ? h('small', {}, ' — ', tx.extra.map((e, i) => [i ? ', ' : '', e])) : null); } catch (e) {}
+    const lua = ownLs().has(n) ? h('p', {class:'mvwarn', text:t('mvLuaWarn')}) : null;
+    return card('ls:' + n, [h('b', {text:isNew ? t('mvAddTitle') : 'L' + n})], lua, rows, preview,
+      probs.length ? h('p', {class:'mvwarn', id:'mvProbs', text:t('mvPartBad', {list:probs.map(x => t('mvPart_' + x)).join(', ')})}) : null,
+      h('div', {class:'mvbtns'}, h('button', {class:'btn pri', id:'mvFormOk', disabled:!!probs.length, on:{click:() => { if (setEdit(n, Object.assign({andsw:'NONE', delay:0, duration:0}, d))){ V.editing = null; V.form = null; V.focus = 'ls:' + n; render(); } }}}, t('mvOk')),
+        h('button', {class:'btn', id:'mvFormCancel', on:{click:() => { V.editing = null; V.form = null; render(); }}}, t('mvCancel'))));
+  }
+  function startEdit(n, isNew){
+    const o = V.o, l = o.ls.find(x => x.n === n);
+    V.form = l ? ED.lsFromFile(l.raw) : Object.assign({andsw:'NONE', delay:0, duration:0}, FAM_DEFAULT.ofs);
+    V.editing = n; V.isNew = !!isNew; render();
+  }
+  async function delLs(n){
+    const u = usedBy(V.o, 'ls', n);
+    const body = h('div', {}, h('p', {text:t('mvDelQ', {n})}), u.length ? h('p', {class:'mvwarn', text:t('mvDelUsed', {n, list:u.map(x => x.t).join(', ')})}) : null);
+    const ok = await env.dialog(t('mvDelQ', {n}), body, [{l:t('mvCancel'), v:false}, {l:u.length ? t('mvDelBtnQ') : t('mvDelBtn'), v:true, pri:true, danger:true}]);
+    if (ok){ setEdit(n, null); render(); }
+  }
+  /* the review of every change, then the saving */
+  function sentenceOf(o, ls, n){ if (!ls) return t('mvNone2'); const tx = lsText(draftLine(o, n, ls)); return h('span', {}, tx.main, tx.extra.length ? h('small', {}, ' — ', tx.extra.map((e, i) => [i ? ', ' : '', e])) : null); }
+  async function review(){
+    if (!V.edits.size) return;
+    const o0 = MR.build(V.orig, V.radioText), o1 = V.o, r = V.lastApply;
+    const rows = [...V.edits.keys()].sort((a, b) => a - b).map(n => {
+      const b = origLs(n), a = V.edits.get(n);
+      const u = usedBy(a ? o1 : o0, 'ls', n);
+      return h('div', {class:'mvcard', 'data-rev':n}, h('div', {class:'mvct'}, h('b', {text:'L' + n}), ' ', h('span', {class:'mvst', text:t(lsState(n) === 'del' ? 'mvStDel' : lsState(n) === 'new' ? 'mvStNew' : 'mvStMod')})),
+        h('div', {}, h('b', {text:t('mvBefore') + ' : '}), sentenceOf(o0, b, n)), h('div', {}, h('b', {text:t('mvAfter') + ' : '}), sentenceOf(o1, a, n)),
+        u.length ? h('div', {class:'mvused', text:t('mvUsedBy2', {list:u.map(x => x.t).join(', ')})}) : null,
+        null);
+    });
+    const sd = V.fromSD && Struct.kind === 'handle' && Struct.root;
+    const base = String(V.file).split('/').pop(), zipDir = env.BACKUP_DIR + '/';
+    const diff = ED.lineDiff(V.orig, V.text);
+    const lines = h('details', {id:'mvRevLines'}, h('summary', {text:t('mvLines') + ' (' + (r && r.eolChanged ? t('mvEolAll') : diff.length) + ')'}),
+      r && r.eolChanged ? h('p', {class:'help', text:t('mvEolNote')}) : h('pre', {class:'mvpre'}, diff.slice(0, 400).map(x => h('span', {class:x.op === '+' ? 'add' : 'del', text:x.op + ' ' + String(x.n).padStart(4) + '  ' + x.text + '\n'}))));
+    const body = h('div', {}, rows, lines, r ? h('p', {class:'mvok', id:'mvRevOk', text:t('mvChecksOk', {ver:r.version, board:r.board})}) : null,
+      h('p', {class:'help', text:sd ? t('mvDestSD', {path:V.file, zip:zipDir}) : t('mvDestDl', {file:base})}), h('p', {class:'help', text:t('mvGround')}));
+    const what = await env.dialog(t('mvSaveTitle'), body, [{l:t('mvCancel'), v:null}].concat(sd ? [{l:t('mvSaveDl'), v:'dl'}, {l:t('mvSaveSD'), v:'sd', pri:true}] : [{l:t('mvSaveDl'), v:'dl', pri:true}]));
+    if (what === 'sd') await saveSD(); else if (what === 'dl') saveDl();
+  }
+  function saveDl(){
+    const name = String(V.file).split('/').pop() || 'model.yml';
+    const a = h('a', {href:URL.createObjectURL(new Blob([V.text], {type:'text/yaml'})), download:name}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    toast(t('mvSavedDl', {file:name})); logAdd('info', t('mvSavedDl', {file:name}));
+  }
+  async function saveSD(){
+    const {Busy, Fsx, enc8, dec8} = env, path = V.file, base = path.split('/').pop().replace(/\.ya?ml$/i, '');
+    Busy.open(t('mvWriteTitle'), 'write');
+    try {
+      if (!(await env.grant(Struct.root))) throw new Error('permission');
+      const now = await Fsx.read(Struct.root, path);
+      if (!now || dec8(now) !== V.orig){ await Busy.fail([t('mvChangedOnCard', {path})]); return; }
+      const res = await env.applyPlan(Struct.root, [{path, data:enc8(V.text), old:now, st:'changed', text:true, model:{}}], base, env.BACKUP_DIR);
+      const back = await Fsx.read(Struct.root, path);
+      if (!back || dec8(back) !== V.text) throw new Error('read back');
+      V.orig = V.text; V.edits = new Map(); V.lastApply = null; rebuild();
+      await Busy.done([t('mvSavedSD', {path, zip:res.zip || '—'}), t('mvGround')]);
+    } catch (e) { await Busy.fail([String(e && e.message || e)]); }
+    render();
+  }
   /* ---------- the page ---------- */
   function render(){
     const root = $('#modelview'); if (!root) return;
@@ -459,7 +695,12 @@ function MODELUI(env){
       }
     } else if (Struct.pending || Struct.canPick()) src.push(h('button', {class:'btn', id:'mvSd', on:{click:async () => { if (await needSD() || Struct.ok()) await listModels(); else if (env.pickSD){ await env.pickSD(); if (Struct.ok()) await listModels(); } }}}, t('mvSdBtn')));
     src.push(h('button', {class:'btn', id:'mvOpen', title:t('mvOpenTip'), on:{click:openFiles}}, t('mvOpenFile')));
-    const kids = [h('div', {class:'mvhead'}, head, h('div', {class:'mvsrcrow'}, src)), h('p', {class:'mvro', text:t('mvRO')})];
+    const modeSeg = V.o ? h('div', {class:'mvseg', role:'group'}, [['read', 'mvModeRead'], ['edit', 'mvModeEdit']].map(([m, k]) => h('button', {class:'btn' + ((V.edit ? 'edit' : 'read') === m ? ' on' : ''), 'data-mode':m, 'aria-pressed':String((V.edit ? 'edit' : 'read') === m),
+      on:{click:() => { V.edit = m === 'edit'; if (!V.edit){ V.editing = null; V.form = null; } if (V.edit && V.sec !== 'ls' && V.sec !== 'test') V.sec = 'ls'; render(); }}}, t(k)))) : null;
+    const kids = [h('div', {class:'mvhead'}, head, modeSeg, h('div', {class:'mvsrcrow'}, src)), h('p', {class:'mvro' + (V.edit ? ' edit' : ''), text:V.edit ? t('mvEditRO') : t('mvRO')})];
+    if (V.edits && V.edits.size) kids.push(h('div', {class:'mvpending', id:'mvPending'}, h('b', {text:t('mvPending', {n:V.edits.size})}),
+      h('button', {class:'btn pri', id:'mvReview', on:{click:review}}, t('mvSaveBtn')),
+      h('button', {class:'btn', id:'mvDropAll', on:{click:async () => { if (await env.dialog(t('mvDropAll'), h('p', {text:t('mvDropAllQ')}), [{l:t('mvCancel'), v:false}, {l:t('mvDropAll'), v:true, pri:true}])){ V.edits = new Map(); V.editing = null; V.form = null; rebuild(); render(); } }}}, t('mvDropAll'))));
     if (V.err) kids.push(h('p', {class:'mvwarn', text:V.err}));
     const o = V.o;
     if (!o){ kids.push(h('div', {class:'mvempty'}, h('p', {text:t('mvNone')}), h('p', {class:'help', text:t('mvNoneHelp')}))); root.replaceChildren(h('div', {class:'mvwrap'}, kids)); return; }
@@ -471,6 +712,6 @@ function MODELUI(env){
     root.replaceChildren(h('div', {class:'mvwrap'}, kids));
   }
 
-  return {open, close, render, setText, get on(){ return V.on; }, state:V};
+  return {open, close, render, setText, get on(){ return V.on; }, get dirty(){ return V.edits.size > 0; }, state:V};
 }
 if (typeof module !== 'undefined') module.exports = {MODELUI_TEXT, MODELUI_SF};

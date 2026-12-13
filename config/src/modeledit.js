@@ -1,0 +1,171 @@
+/* ===== MODELEDIT: changes to an EdgeTX model file, written exactly as the radio writes them =====
+   Logical switches for now. A change is applied to the file's tree (ETXYAML) and the whole file is written back with
+   the firmware's rules; then everything is checked before anything may be saved:
+   - the new file matches the radio's format, key by key, and reads back identical to the byte;
+   - each changed logical switch reads back exactly as asked;
+   - nothing else in the file changed (every other setting compared one by one).
+   A logical switch, as the editor handles it: {func:'FUNC_VNEG', a:'Thr', b:'-95', c:null, andsw:'L16', delay:0,
+   duration:0, persist:false} where a, b, c are the parts of "def" in the file's own words (a source such as "Thr",
+   "I0", "ch(4)", "gv(0)", "ls(3)"; a switch such as "SA0", "!L3", "FM1"; a number). delay and duration: tenths of a
+   second (0 to 255). Edge and Timer times: tenths of a second among the values the radio can store (TIMES). ===== */
+const MODELEDIT = (() => {
+'use strict';
+const Y = (typeof ETXYAML !== 'undefined') ? ETXYAML : require('./etxyaml.js');
+const lswTimerValue = (v) => v < -109 ? 129 + v : (v < 7 ? (113 + v) * 5 : (53 + v) * 10);
+/* the times a logical switch can hold (tenths of a second): 0.1 s steps up to 2 s, 0.5 s up to 60 s, 1 s up to 175 s */
+const TIMES = []; for (let v = -129; v <= 122; v++){ const t = lswTimerValue(v); if (!TIMES.includes(t)) TIMES.push(t); }
+const FAMILY = {FUNC_VEQUAL:'ofs', FUNC_VALMOSTEQUAL:'ofs', FUNC_VPOS:'ofs', FUNC_VNEG:'ofs', FUNC_APOS:'ofs', FUNC_ANEG:'ofs', FUNC_AND:'bool', FUNC_OR:'bool', FUNC_XOR:'bool',
+  FUNC_EDGE:'edge', FUNC_EQUAL:'comp', FUNC_GREATER:'comp', FUNC_LESS:'comp', FUNC_DIFFEGREATER:'diff', FUNC_ADIFFEGREATER:'diff', FUNC_TIMER:'timer', FUNC_STICKY:'sticky'};
+const LS_FIELDS = ['func', 'def', 'andsw', 'lsPersist', 'lsState', 'delay', 'duration'];
+const unq = (v) => v == null ? '' : String(v).trim().replace(/^"(.*)"$/, '$1');
+
+/* a logical switch of the file, in the editor's form */
+function lsFromFile(x){
+  const p = unq(x.def).split(',');
+  return {func:x.func, a:p[0] != null && p[0] !== '' ? p[0] : null, b:p[1] != null ? p[1] : null, c:p[2] != null ? p[2] : null, andsw:unq(x.andsw) || 'NONE',
+    delay:+x.delay || 0, duration:+x.duration || 0, persist:x.lsPersist === '1' || x.lsPersist === 1, state:x.lsState === '1' || x.lsState === 1};
+}
+/* is it complete and storable? returns a list of problems (empty = fine) */
+function problems(ls){
+  const out = [], fam = FAMILY[ls.func];
+  if (!fam) return ['func'];
+  const isSw = (s) => /^!?((S[A-Z]|SW\d|FL\d)[0-2]|L\d{1,2}|FM\d|ON|ONE|NONE|6P\d\d|TR\d[+-]|T\d+|Trim\w+|TELEMETRY_STREAMING|RADIO_ACTIVITY|TRAINER_CONNECTED)$/.test(s || '');
+  const isSrc = (s) => !!s && s !== 'NONE' && /^!?[\w()+-]+(,\d+)?$/.test(s) && !/,/.test(s);
+  const isInt = (s, lo, hi) => /^-?\d+$/.test(String(s)) && +s >= lo && +s <= hi;
+  const isTime = (s) => /^\d+$/.test(String(s)) && TIMES.includes(+s);
+  if (fam === 'bool'){ if (!isSw(ls.a)) out.push('a'); if (!isSw(ls.b)) out.push('b'); }
+  else if (fam === 'sticky'){ if (!isSw(ls.a)) out.push('a'); if (!isSw(ls.b)) out.push('b'); }
+  else if (fam === 'edge'){ if (!isSw(ls.a) || ls.a === 'NONE') out.push('a'); if (!isTime(ls.b)) out.push('b'); if (!(ls.c === '<' || ls.c === '-' || (isTime(ls.c) && +ls.c > +ls.b))) out.push('c'); }
+  else if (fam === 'comp'){ if (!isSrc(ls.a)) out.push('a'); if (!isSrc(ls.b)) out.push('b'); }
+  else if (fam === 'timer'){ if (!isTime(ls.a) || +ls.a === 0) out.push('a'); if (!isTime(ls.b) || +ls.b === 0) out.push('b'); }
+  else { if (!isSrc(ls.a)) out.push('a'); if (!isInt(ls.b, -32768, 32767)) out.push('b'); }
+  if (!isSw(ls.andsw)) out.push('andsw');
+  if (!isInt(ls.delay, 0, 255)) out.push('delay');
+  if (!isInt(ls.duration, 0, 255)) out.push('duration');
+  return out;
+}
+/* missing optional parts take the radio's defaults (no extra condition, no delay, no duration) */
+function norm(ls){ const o = Object.assign({}, ls); if (o.andsw == null || o.andsw === '') o.andsw = 'NONE'; if (o.delay == null) o.delay = 0; if (o.duration == null) o.duration = 0; return o; }
+function defOf(ls){
+  const fam = FAMILY[ls.func];
+  const parts = (fam === 'edge') ? [ls.a, ls.b, ls.c] : [ls.a, ls.b];
+  return parts.join(',');
+}
+const node = (key, value, kids) => ({key, value:value == null ? '' : String(value), kids:kids || []});
+function lsNode(n, ls){
+  return node(String(n - 1), '', [node('func', ls.func), node('def', '"' + defOf(ls) + '"'), node('andsw', '"' + (ls.andsw || 'NONE') + '"'),
+    node('lsPersist', ls.func === 'FUNC_STICKY' && ls.persist ? 1 : 0), node('lsState', ls.func === 'FUNC_STICKY' && ls.persist && ls.state ? 1 : 0),
+    node('delay', ls.delay || 0), node('duration', ls.duration || 0)]);
+}
+/* place of a new top-level key: in the order of the radio's format */
+function insertTop(root, key, schemaFields){
+  const order = schemaFields.map(f => f[1]), my = order.indexOf(key);
+  const n = node(key, '');
+  let at = root.kids.length;
+  for (let i = 0; i < root.kids.length; i++){ const k = order.indexOf(root.kids[i].key); if (k > my){ at = i; break; } }
+  root.kids.splice(at, 0, n);
+  return n;
+}
+/* deep copy of a plain object of the file without the given logical switches (to compare "everything else") */
+function withoutLs(o, ns){ const c = JSON.parse(JSON.stringify(o || {})); if (c.logicalSw) for (const n of ns) delete c.logicalSw[String(n - 1)]; if (c.logicalSw && !Object.keys(c.logicalSw).length) delete c.logicalSw; return c; }
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/* the choices offered by the editor (file tokens), from a model read by MODELREAD.build: sources and switches */
+function switchList(o){
+  const t = Object.assign({}, o.ctx.swType);
+  if (!Object.keys(t).some(k => /^S[A-Z]$/.test(k))) ['SA', 'SB', 'SC', 'SD', 'SE', 'SF'].forEach(k => { t[k] = '3POS'; });   /* no radio.yml: 3 positions */
+  return Object.keys(t).filter(k => t[k] && t[k] !== 'NONE').sort((a, b) => (/^SW/.test(a) - /^SW/.test(b)) || a.localeCompare(b, undefined, {numeric:true})).map(k => ({name:k, type:t[k]}));
+}
+function srcTokens(o){
+  const out = [];
+  ['Rud', 'Ele', 'Thr', 'Ail'].forEach(x => out.push({tok:x, grp:'stick'}));
+  Object.keys(Object.keys(o.ctx.potNames).length ? o.ctx.potNames : {P1:1, P2:1}).forEach(x => out.push({tok:x, grp:'pot'}));
+  switchList(o).forEach(x => out.push({tok:x.name, grp:'sw'}));
+  const ins = new Set(o.inputs.map(x => x.input)); Object.keys(o.ctx.inputs).forEach(k => ins.add(+k));
+  [...ins].sort((a, b) => a - b).forEach(n => out.push({tok:'I' + n, grp:'in'}));
+  for (let c = 0; c < 32; c++) out.push({tok:'ch(' + c + ')', grp:'ch'});
+  for (let g = 0; g < (o.gvars.length || 9); g++) out.push({tok:'gv(' + g + ')', grp:'gv'});
+  for (let l = 1; l <= 64; l++) out.push({tok:'ls(' + l + ')', grp:'ls'});
+  ['T1', 'T2', 'T3', 'T4'].forEach(x => out.push({tok:x, grp:'trim'}));
+  out.push({tok:'MAX', grp:'other'}, {tok:'MIN', grp:'other'});
+  return out;
+}
+function swTokens(o, withNone){
+  const out = [];
+  if (withNone) out.push({tok:'NONE', grp:'none'});
+  for (const x of switchList(o)) (x.type === '3POS' ? [0, 1, 2] : [0, 2]).forEach(p => out.push({tok:x.name + p, grp:'sw'}));
+  for (let l = 1; l <= 64; l++) out.push({tok:'L' + l, grp:'ls'});
+  for (let f = 0; f < 9; f++) out.push({tok:'FM' + f, grp:'fm'});
+  out.push({tok:'ON', grp:'other'}, {tok:'ONE', grp:'other'});
+  return out;
+}
+/* range of a threshold, by source: percent for sticks, pots, switches, inputs, channels; the raw value for a global variable */
+function valueRange(a){ const b = String(a || '').replace(/^!/, ''); return /^gv\(/.test(b) ? [-1024, 1024, 'gv'] : /^ch\(/.test(b) ? [-150, 150, '%'] : [-100, 100, '%']; }
+
+/* the lines that differ between two files: [{op:'-'|'+', n:line number (1-based, in its file), text}] */
+function lineDiff(a, b){
+  const x = String(a).split(/\r?\n/), y = String(b).split(/\r?\n/);
+  let p = 0; while (p < x.length && p < y.length && x[p] === y[p]) p++;
+  let q = 0; while (q < x.length - p && q < y.length - p && x[x.length - 1 - q] === y[y.length - 1 - q]) q++;
+  const X = x.slice(p, x.length - q), Yl = y.slice(p, y.length - q), n = X.length, m = Yl.length;
+  if (n * m > 4e6) return X.map((t, i) => ({op:'-', n:p + i + 1, text:t})).concat(Yl.map((t, i) => ({op:'+', n:p + i + 1, text:t})));
+  const L = Array.from({length:n + 1}, () => new Uint32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = X[i] === Yl[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < n || j < m){
+    if (i < n && j < m && X[i] === Yl[j]){ i++; j++; }
+    else if (i < n && (j === m || L[i + 1][j] >= L[i][j + 1])){ out.push({op:'-', n:p + i + 1, text:X[i]}); i++; }
+    else { out.push({op:'+', n:p + j + 1, text:Yl[j]}); j++; }
+  }
+  return out;
+}
+
+/* apply changes: [{n:1..64, ls:{...} | null (= delete)}] -> {ok, text, issues, changes:[{n, before, after}]} */
+function apply(text, changes, opts){
+  opts = opts || {};
+  const R = Y.read(text, {kind:'model', board:opts.board});
+  const issues = [];
+  if (!R.known){ return {ok:false, issues:[{id:'version', v:R.semver}]}; }
+  if (R.issues.length) return {ok:false, issues:[{id:'format', n:R.issues.length}]};
+  const doc = R.doc, root = doc.root, fields = Y.fields(R.rootIdx);
+  const before = Y.obj(root) || {};
+  const list = [];
+  for (let ch of changes){
+    const n = ch.n;
+    if (ch.ls) ch = {n, ls:norm(ch.ls)};
+    if (!(n >= 1 && n <= 64)){ issues.push({id:'number', n}); continue; }
+    if (ch.ls){ const p = problems(ch.ls); if (p.length){ issues.push({id:'incomplete', n, parts:p}); continue; } }
+    let arr = root.kids.find(k => k.key === 'logicalSw');
+    const old = arr ? arr.kids.find(k => k.key === String(n - 1)) : null;
+    list.push({n, before:old ? lsFromFile(Y.obj(old)) : null, after:ch.ls ? Object.assign({}, ch.ls) : null});
+    if (!ch.ls){ if (arr && old) arr.kids.splice(arr.kids.indexOf(old), 1); continue; }
+    if (!arr) arr = insertTop(root, 'logicalSw', fields);
+    const nn = lsNode(n, ch.ls);
+    if (old) arr.kids.splice(arr.kids.indexOf(old), 1, nn);
+    else { let at = arr.kids.length; for (let i = 0; i < arr.kids.length; i++) if (+arr.kids[i].key > n - 1){ at = i; break; } arr.kids.splice(at, 0, nn); }
+  }
+  if (issues.length) return {ok:false, issues};
+  const arr = root.kids.find(k => k.key === 'logicalSw');
+  if (arr && !arr.kids.length) root.kids.splice(root.kids.indexOf(arr), 1);
+  const eolChanged = doc.eol !== '\r\n' || !doc.endEol;
+  doc.eol = '\r\n'; doc.endEol = true;   /* written as the radio writes (a file saved by another tool may use LF) */
+  const out = Y.serialize(doc, R.rootIdx);
+  /* checks before anything may be saved */
+  const R2 = Y.read(out, {kind:'model', board:R.board});
+  if (R2.issues.length) issues.push({id:'check', list:R2.issues.slice(0, 5)});
+  if (!R2.roundTrip) issues.push({id:'reread'});
+  if (/(^|[^\r])\n/.test(out) || !/\r\n$/.test(out)) issues.push({id:'eol'});   /* the radio writes CRLF line ends, the last line included */
+  const after = Y.obj(R2.doc.root) || {};
+  for (const c of list){
+    const got = after.logicalSw && after.logicalSw[String(c.n - 1)];
+    if (!c.after){ if (got) issues.push({id:'notDeleted', n:c.n}); continue; }
+    const g = got ? lsFromFile(got) : null, w = c.after;
+    if (!g || g.func !== w.func || defOf(g) !== defOf(w) || g.andsw !== (w.andsw || 'NONE') || g.delay !== (w.delay || 0) || g.duration !== (w.duration || 0) || g.persist !== (w.func === 'FUNC_STICKY' && !!w.persist)) issues.push({id:'readBack', n:c.n});
+  }
+  if (!same(withoutLs(before, list.map(c => c.n)), withoutLs(after, list.map(c => c.n)))) issues.push({id:'other'});
+  return {ok:!issues.length, text:out, issues, changes:list, board:R.board, version:R.version, eolChanged};
+}
+
+return {apply, lineDiff, norm, problems, srcTokens, swTokens, switchList, valueRange, lsFromFile, defOf, TIMES, FAMILY, lswTimerValue};
+})();
+if (typeof module !== 'undefined') module.exports = MODELEDIT;

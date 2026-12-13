@@ -1,7 +1,7 @@
 /* Reference runner for EdgeTX Switcher Config's simulation engine (not part of EdgeTX).
    Runs only when ORACLE_SCEN is set: loads RADIO/radio.yml and a model .yml with the firmware's own YAML reader,
    then plays a scenario with the firmware's own mixer (evalMixes) and logical switches.
-   Scenario lines:  radio <path> | model <path> | reset | ana <i> <v> | sw <i> <-1|0|1> | fs <i> <0|1> | trim <fm> <i> <v>
+   Scenario lines:  radio <path> | model <path> | reset | ana <i> <v> | sw <i> <-1|0|1> | fs <i> <0|1> | trim <fm> <i> <v> | write <path>
                     step <n> (each step = 10 ms: switches read, evalMixes(1), every 10th step logicalSwitchesTimerTick()) | dump
    dump prints: D fm=<n> ch=<32 outputs> ls=<64 bits> gv=<15 values of the current flight mode> */
 #include "gtests.h"
@@ -64,6 +64,12 @@ TEST(Oracle, Run)
         g_tmr10ms++; getSwitchesPosition(false); evalMixes(1);
         if (++ticks % 10 == 0) logicalSwitchesTimerTick();
       }
+    }
+    else if (cmd == "write"){   /* the model as the firmware writes it back (same writer as the radio) */
+      std::string p; in >> p; FILE* f = fopen(p.c_str(), "wb");
+      YamlTreeWalker tree; tree.reset(get_modeldata_nodes(), (uint8_t*)&g_model);
+      tree.generate([](void* o, const char* str, size_t len) -> bool { return fwrite(str, 1, len, (FILE*)o) == len; }, f);
+      fclose(f);
     }
     else if (cmd == "dump"){
       uint8_t fm = getFlightMode();

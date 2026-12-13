@@ -76,7 +76,7 @@ ok(L('FUNC_AND', 'SB2,SF2').a.t === 'SB↓' && L('FUNC_AND', 'SB2,SF2').b.t === 
 ok(L('FUNC_STICKY', 'L8,SE0').a.t === 'L8' && L('FUNC_STICKY', 'L8,SE0').refs[0].n === 8, 'LS Sticky: set L8 (reference to L8)');
 ok(L('FUNC_VNEG', 'Thr,-95').a.t === 'Thr' && L('FUNC_VNEG', 'Thr,-95').b.t === '-95', 'LS a<x: source and value');
 ok(L('FUNC_GREATER', 'ch(0),I1').b.t === '[I2]', 'LS a>b: two sources');
-ok(L('FUNC_EDGE', 'SA2,5,<').b.t === '0.5 s' && L('FUNC_EDGE', 'SA2,5,<').c.t === '∞' && L('FUNC_EDGE', 'SA2,0,30').c.t === '3 s', 'LS Edge: times in tenths, "<" = no upper limit');
+ok(L('FUNC_EDGE', 'SA2,5,<').b.t === '0.5 s' && L('FUNC_EDGE', 'SA2,5,<').c.hold === true && !L('FUNC_EDGE', 'SA2,5,<').c.open && L('FUNC_EDGE', 'SA2,5,-').c.open === true && !L('FUNC_EDGE', 'SA2,5,-').c.hold && L('FUNC_EDGE', 'SA2,0,30').c.t === '3 s', 'LS Edge: times in tenths, "-" = no upper limit, "<" = true while held (no release awaited)');
 ok(L('FUNC_TIMER', '10,25').a.t === '1 s' && L('FUNC_TIMER', '10,25').b.t === '2.5 s', 'LS Timer: on / off times');
 ok(L('FUNC_DIFFEGREATER', 'Thr,10').fam === 'diff' && L('FUNC_VPOS', 'tele(0),30').tele, 'LS Δ≥x; telemetry value flagged as raw unit');
 

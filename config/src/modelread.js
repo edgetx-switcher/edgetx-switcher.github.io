@@ -125,7 +125,7 @@ function lsDef(func, def, ctx){
   const fam = lsFamily(func), parts = String(Y.unq(def) || '').split(','), d = {fam, a:null, b:null, c:null, refs:[]};
   const pushRef = (r) => { if (r && r.ref) d.refs.push(r.ref); return r; };
   if (fam === 'bool' || fam === 'sticky'){ d.a = pushRef(sw(parts[0], ctx)); d.b = pushRef(sw(parts[1], ctx)); }
-  else if (fam === 'edge'){ d.a = pushRef(sw(parts[0], ctx)); d.b = {t:tenth(parts[1])}; d.c = {t:parts[2] === '<' ? '∞' : parts[2] === '-' ? '−' : tenth(parts[2])}; }
+  else if (fam === 'edge'){ d.a = pushRef(sw(parts[0], ctx)); d.b = {t:tenth(parts[1])}; d.c = parts[2] === '<' ? {t:'', hold:true} : parts[2] === '-' ? {t:'', open:true} : {t:tenth(parts[2])}; }
   else if (fam === 'comp'){ d.a = pushRef(src(parts[0], ctx)); d.b = pushRef(src(parts[1], ctx)); }
   else if (fam === 'timer'){ d.a = {t:tenth(parts[0])}; d.b = {t:tenth(parts[1])}; }
   else if (fam === 'ofs' || fam === 'diff'){ d.a = pushRef(src(parts[0], ctx)); d.b = {t:parts[1] != null ? parts[1] : '—', raw:true}; d.tele = !!(d.a.ref && d.a.ref.k === 'tele'); }

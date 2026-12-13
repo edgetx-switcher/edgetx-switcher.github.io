@@ -1,0 +1,83 @@
+/* Checks the logical switch editor (src/modeledit.js) against the firmware itself, and records the result into
+   test/fixtures/edit_reference.json.gz. For seeded random changes covering every choice the editor offers
+   (every type, source, switch, time, value limits, "and only if", delay, duration, persistent, delete, add, several at once):
+   1. the editor writes the changed TinyWhoop model;
+   2. the firmware (EdgeTX compiled from its sources with zz_oracle.cpp) reads it and writes it back with the radio's own
+      writer: both files must be identical to the byte (so the radio reads exactly what the editor wrote);
+   3. the firmware runs a short random scenario with the changed model; test/modelsim.js replays it with src/modelsim.js.
+   test/modeledit.js replays every change on each test run (GitHub included) and checks the editor still writes the same bytes.
+   node tools/oracle/edits.js <gtests-radio> [cases=1200] */
+'use strict';
+const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process'), zlib = require('zlib'), crypto = require('crypto');
+const ED = require('../../src/modeledit.js'), MR = require('../../src/modelread.js'), MS = require('../../src/modelsim.js');
+const [bin, nCases = '1200'] = process.argv.slice(2);
+if (!bin){ console.error('usage: node tools/oracle/edits.js <gtests-radio> [cases]'); process.exit(2); }
+const FX = path.join(__dirname, '..', '..', 'test', 'fixtures');
+const MODEL = 'tinywhoop_20261213.yml', RADIO = 'radio_20261213.yml';
+const text = fs.readFileSync(path.join(FX, MODEL), 'latin1'), radio = fs.readFileSync(path.join(FX, RADIO), 'latin1');
+const o = MR.build(text, radio);
+let seed = 20261214;
+const rnd = (n) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; };
+const pick = (a) => a[rnd(a.length)];
+const SRC = ED.srcTokens(o).map(x => x.tok), SW = ED.swTokens(o, false).map(x => x.tok), SWN = ED.swTokens(o, true).map(x => x.tok);
+const TIMES = ED.TIMES, POS = TIMES.filter(x => x > 0);
+const inv = (x, can) => (can && x !== 'NONE' && !rnd(4) ? '!' : '') + x;
+const OFS = ['FUNC_VEQUAL', 'FUNC_VALMOSTEQUAL', 'FUNC_VPOS', 'FUNC_VNEG', 'FUNC_APOS', 'FUNC_ANEG'];
+function value(a){ const [lo, hi] = ED.valueRange(a); return String(pick([lo, hi, 0, -1, 1, lo + 1, hi - 1, rnd(hi - lo + 1) + lo, rnd(hi - lo + 1) + lo])); }
+function extras(ls){
+  ls.andsw = rnd(2) ? 'NONE' : inv(pick(SW), true);
+  ls.delay = pick([0, 0, 0, 1, 5, 10, 254, 255, rnd(256)]); ls.duration = pick([0, 0, 0, 1, 5, 10, 254, 255, rnd(256)]);
+  return ls;
+}
+/* the k-th case: walks every choice in turn, then random ones */
+function make(k){
+  const fam = ['ofs', 'comp', 'bool', 'sticky', 'edge', 'timer', 'diff'][k % 7], i = Math.floor(k / 7);
+  let ls;
+  if (fam === 'ofs'){ const a = i < SRC.length ? SRC[i] : pick(SRC); ls = {func:OFS[i % OFS.length], a:inv(a, true), b:value(a)}; }
+  else if (fam === 'comp') ls = {func:pick(['FUNC_EQUAL', 'FUNC_GREATER', 'FUNC_LESS']), a:inv(i < SRC.length ? SRC[i] : pick(SRC), true), b:inv(pick(SRC), true)};
+  else if (fam === 'bool') ls = {func:pick(['FUNC_AND', 'FUNC_OR', 'FUNC_XOR']), a:inv(i < SW.length ? SW[i] : pick(SW), true), b:inv(pick(SW), true)};
+  else if (fam === 'sticky') ls = {func:'FUNC_STICKY', a:inv(i < SWN.length ? SWN[i] : pick(SWN), true), b:inv(pick(SWN), true), persist:!!rnd(2), state:false};
+  else if (fam === 'edge'){ const b = i < TIMES.length ? TIMES[i] : pick(TIMES), up = POS.filter(x => x > b);
+    ls = {func:'FUNC_EDGE', a:inv(pick(SW), true), b:String(b), c:!up.length || rnd(3) === 0 ? pick(['-', '<']) : String(pick(up))}; }
+  else if (fam === 'timer') ls = {func:'FUNC_TIMER', a:String(i < POS.length ? POS[i] : pick(POS)), b:String(pick(POS))};
+  else { const a = i < SRC.length ? SRC[i] : pick(SRC); ls = {func:pick(['FUNC_DIFFEGREATER', 'FUNC_ADIFFEGREATER']), a, b:String(pick([-100, 100, 0, 1, -1, rnd(201) - 100]))}; }
+  extras(ls);
+  const changes = [{n:rnd(64) + 1, ls}];
+  const r = rnd(10);
+  if (r === 0) changes.push({n:pick(o.ls.map(l => l.n)), ls:null});                         /* and a delete */
+  else if (r === 1) changes.push({n:rnd(64) + 1, ls:extras({func:'FUNC_VPOS', a:'Thr', b:'50'})}); /* two at once */
+  return changes.filter((c, j) => changes.findIndex(d => d.n === c.n) === j);
+}
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oracle-edit-'));
+const cases = [], lines = ['radio ' + path.join(FX, RADIO)];
+for (let k = 0; k < +nCases; k++){
+  const changes = make(k), r = ED.apply(text, changes, {board:'tx15'});
+  if (!r.ok){ console.error('editor refused case', k, JSON.stringify(changes), JSON.stringify(r.issues)); process.exit(1); }
+  const f = path.join(dir, 'm' + k + '.yml'); fs.writeFileSync(f, r.text, 'latin1');
+  lines.push('model ' + f, 'write ' + path.join(dir, 'w' + k + '.yml'), 'reset');
+  const M = MS.create(r.text, radio).model, nAna = 4 + M.pots.length, nSw = M.swNames.length, steps = [];
+  for (let s = 0; s < 6; s++){
+    const a = rnd(3);
+    if (a === 0) steps.push('ana ' + rnd(nAna) + ' ' + (rnd(2049) - 1024));
+    else { const w = rnd(nSw); steps.push(M.isFs[w] ? 'fs ' + w + ' ' + rnd(2) : 'sw ' + w + ' ' + (rnd(3) - 1)); }
+    steps.push('step ' + pick([1, 3, 10, 25, 60]), 'dump');
+  }
+  lines.push(...steps);
+  cases.push({changes, sha:crypto.createHash('sha256').update(r.text, 'latin1').digest('hex').slice(0, 20), steps});
+}
+fs.writeFileSync(path.join(dir, 's.txt'), lines.join('\n') + '\n');
+cp.execFileSync(bin, ['--gtest_filter=Oracle.Run'], {env:Object.assign({}, process.env, {ORACLE_SCEN:path.join(dir, 's.txt'), ORACLE_OUT:path.join(dir, 'out.txt')}), stdio:'ignore'});
+const dumps = fs.readFileSync(path.join(dir, 'out.txt'), 'utf8').trim().split('\n');
+let bad = 0, d = 0;
+for (let k = 0; k < cases.length; k++){
+  const a = fs.readFileSync(path.join(dir, 'm' + k + '.yml')), b = fs.readFileSync(path.join(dir, 'w' + k + '.yml'));
+  if (!a.equals(b)){ bad++; if (bad < 6) console.error('firmware writes case', k, 'differently:', JSON.stringify(cases[k].changes)); }
+  cases[k].dumps = dumps.slice(d, d + 6); d += 6;
+}
+if (d !== dumps.length) { console.error('dump count', d, dumps.length); process.exit(1); }
+console.log(cases.length + ' changes, written back identical by the firmware: ' + (cases.length - bad) + ', different: ' + bad);
+if (bad) process.exit(1);
+const out = {firmware:'EdgeTX 2.12.5 (TX15), native build of its sources', model:MODEL, radio:RADIO, step:'10 ms', cases};
+fs.writeFileSync(path.join(FX, 'edit_reference.json.gz'), zlib.gzipSync(JSON.stringify(out), {level:9}));
+console.log('written test/fixtures/edit_reference.json.gz');
+fs.rmSync(dir, {recursive:true, force:true});

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.9.2
+Version 0.9.3
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the settings file of a model, you change it with a click, and it saves it on the SD card or in your copy of the card. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -439,7 +439,7 @@ The model file (`/MODELS/*.yml`) holds settings that EdgeTX Switcher needs. The 
 
 ## Reading a whole EdgeTX model
 
-The **Model** button of the top bar, or **Read an EdgeTX model** on the welcome screen, shows all the settings of an EdgeTX model, in plain words. It is read only: nothing is written, neither to the card nor to the file. The **Buttons** button (or Escape) brings back the button configuration, as it was.
+The **Model** button of the top bar, or **Read an EdgeTX model** on the welcome screen, shows all the settings of an EdgeTX model, in plain words. In **Read** mode nothing is written, neither to the card nor to the file; **Edit** mode lets you change the logical switches (see below). The **Buttons** button (or Escape) brings back the button configuration, as it was.
 
 ![Model part: channel CH5 and what drives it](img/editor_model.jpg)
 
@@ -470,6 +470,25 @@ The **Live test** part computes the model as the radio does, every 10 ms: move t
 ![Live test: model armed, channels and logical switches live](img/editor_model_test.jpg)
 
 This computation is the EdgeTX 2.12 firmware's: it was compared, state by state, with the firmware compiled from its sources, on your model and on test models that use every function (logical switches, flight modes with fades, global variables, inputs, curves, mixer lines, delays and slow, outputs, Override and Adjust GV functions). Telemetry, timers, Lua scripts, trainer and trim buttons are not simulated (value 0, switch off); the tool says so when the model uses them. Before flying, always check on the ground, propellers off, on the radio itself.
+
+### Editing the logical switches
+
+The **Edit** button (next to **Read**) lets you change, add or delete the logical switches of the model. Nothing is written until you confirm the saving.
+
+![Edit mode: L16 changed and waiting, L9 being edited](img/editor_model_edit.jpg)
+
+- **Edit** opens the logical switch in plain words: its type (value compared with a threshold, two values compared, two conditions combined, Sticky latch, Edge pulse, Timer blinker, change of a value), then its parts in the radio's words (source, comparison, value, switch, times), “and only if”, the delay, the duration and, for a latch, Persistent. The resulting sentence is shown as you type. **Confirm** is possible only when everything is complete and storable by the radio (the times offered are those the radio can keep: 0.1 s up to 2 s, then 0.5 s up to 60 s, then 1 s up to 175 s).
+- **Delete** removes the logical switch; if it is used elsewhere (channel, other logical switch, special function), these users are named before you confirm.
+- **+ Add a logical switch** creates one on a free number.
+- A confirmed change is **waiting**: the logical switch is marked “changed”, “new” or “deleted”, and every part (channels, live test…) already uses it. **Restore** puts a logical switch back as in the file; **Cancel all** drops every change.
+- Logical switches driven by EdgeTX Switcher (latch without trigger) are marked **Lua**: changing them changes how your buttons work. Logical switches using telemetry are changed in Companion or on the radio for now.
+
+**Review and save…** shows each change before and after, in sentences, what uses it, the lines of the file that change and the result of the checks. Then:
+
+- model opened from the SD card folder: **Save to the card** first copies the original into a zip in `/SCRIPTS/SWPAGE/BACKUP`, replaces the file, then reads it back to check it is identical. If the file changed on the card since it was opened, nothing is written;
+- model opened as a file: **Download the changed file**, then copy it into `/MODELS` of the card, in place of the original.
+
+Before anything is saved, the changed file is checked: EdgeTX format of the radio respected, file read back identical, each changed logical switch read back as asked, no other setting changed. This writing was checked with the EdgeTX 2.12.5 firmware compiled from its sources: 1400 changes covering every choice offered, each read and written back by the firmware identical to the byte. Before flying, check on the ground on the radio, propellers off.
 
 **Checks:**
 
@@ -605,6 +624,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.9.3 | Model part: **Edit** mode for the logical switches: change, add, delete in plain words, waiting changes used by every part and the live test, review before / after with the lines of the file, saving to the card with a zip copy of the original and a read-back, or download. Writing checked with the EdgeTX 2.12.5 firmware (1400 changes written back identical). Edge: “-” and “<” shown with their real meaning. |
 | 0.9.2 | Model part: **Live test**, the model computed as the radio does (sticks, switches, channels, logical switches, flight mode, global variables), computation compared with the EdgeTX firmware compiled from its sources. |
 | 0.9.1 | Model part: trims of each flight mode shown (off, own, from another mode, value); switches SW1 to SW6 named correctly (an extra “SWNaN” item appeared). |
 | 0.9.0 | New **Model** part: all the settings of an EdgeTX model in plain words (channels and what drives them, logical switches, inputs, global variables, flight modes, special functions, switches, outputs, whole file), read only, with a check of the EdgeTX 2.10 to 2.12 format for every radio. |

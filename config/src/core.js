@@ -1,4 +1,4 @@
-/* ===== EdgeTX Switcher editor — core: format v0.9.2 (parse, write, check, layout) ===== */
+/* ===== EdgeTX Switcher editor — core: format v0.9.3 (parse, write, check, layout) ===== */
 const SWP = (() => {
 'use strict';
 const FORMAT = '0.7.1';

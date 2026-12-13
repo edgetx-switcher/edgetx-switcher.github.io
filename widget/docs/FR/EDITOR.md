@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.9.2
+Version 0.9.3
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre le fichier de paramétrage d'un modèle, vous le modifiez d'un clic, et il l'enregistre sur la carte SD ou dans votre copie de la carte. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -439,7 +439,7 @@ Le fichier du modèle (`/MODELS/*.yml`) contient des réglages dont EdgeTX Switc
 
 ## Lire tout un modèle EdgeTX
 
-Le bouton **Modèle** de la barre du haut, ou **Lire un modèle EdgeTX** sur l'écran d'accueil, affiche tout le paramétrage d'un modèle EdgeTX, en clair. C'est une lecture seule : rien n'est écrit, ni sur la carte, ni dans le fichier. Le bouton **Boutons** (ou Échap) ramène à la configuration des boutons, telle qu'elle était.
+Le bouton **Modèle** de la barre du haut, ou **Lire un modèle EdgeTX** sur l'écran d'accueil, affiche tout le paramétrage d'un modèle EdgeTX, en clair. En mode **Lecture**, rien n'est écrit, ni sur la carte, ni dans le fichier ; le mode **Modification** permet de changer les inters logiques (voir plus bas). Le bouton **Boutons** (ou Échap) ramène à la configuration des boutons, telle qu'elle était.
 
 ![Partie Modèle : la voie CH5 et ce qui la commande](img/editor_model.jpg)
 
@@ -470,6 +470,25 @@ La partie **Essai en direct** calcule le modèle comme la radio, toutes les 10 m
 ![Essai en direct : modèle armé, voies et inters logiques en direct](img/editor_model_test.jpg)
 
 Ce calcul est celui du firmware EdgeTX 2.12 : il a été comparé, état par état, au firmware compilé depuis ses sources, sur votre modèle et sur des modèles d'essai qui utilisent toutes les fonctions (inters logiques, phases de vol avec fondus, variables globales, entrées, courbes, mixages, délais et ralentis, sorties, fonctions Override et Adjust GV). La télémétrie, les minuteurs, les scripts Lua, l'écolage et les boutons de trim ne sont pas simulés (valeur 0, inter éteint) ; l'outil l'indique quand le modèle les utilise. Avant de voler, vérifiez toujours au sol, hélices retirées, sur la radio elle-même.
+
+### Modifier les inters logiques
+
+Le bouton **Modification** (à côté de **Lecture**) permet de modifier, d'ajouter ou de supprimer les inters logiques du modèle. Rien n'est écrit tant que vous n'avez pas validé l'enregistrement.
+
+![Mode Modification : L16 modifié en attente, L9 en cours de modification](img/editor_model_edit.jpg)
+
+- **Modifier** ouvre l'inter en clair : son type (valeur comparée à un seuil, deux valeurs comparées, deux conditions combinées, bascule Sticky, impulsion Edge, clignotant Timer, variation d'une valeur), puis ses éléments avec les mots de la radio (source, comparaison, valeur, interrupteur, durées), « et seulement si », le délai, la durée et, pour une bascule, Persistant. La phrase obtenue s'affiche pendant la saisie. **Valider** n'est possible que si tout est complet et enregistrable par la radio (les durées proposées sont celles que la radio sait garder : 0,1 s jusqu'à 2 s, puis 0,5 s jusqu'à 60 s, puis 1 s jusqu'à 175 s).
+- **Supprimer** retire l'inter ; s'il est utilisé ailleurs (voie, autre inter, fonction spéciale), ces utilisateurs sont nommés avant de confirmer.
+- **+ Ajouter un inter logique** en crée un sur un numéro libre.
+- Une modification validée est **en attente** : l'inter est marqué « modifié », « nouveau » ou « supprimé », et toutes les parties (voies, essai en direct…) l'utilisent déjà. **Rétablir** remet un inter comme dans le fichier ; **Tout annuler** abandonne toutes les modifications.
+- Les inters pilotés par EdgeTX Switcher (bascule sans déclencheur) sont marqués **Lua** : les modifier change le comportement de vos boutons. Les inters qui utilisent la télémétrie se modifient pour l'instant dans Companion ou sur la radio.
+
+**Voir et enregistrer…** montre chaque modification avant et après, en phrases, ce qui l'utilise, les lignes du fichier qui changent et le résultat des contrôles. Ensuite :
+
+- modèle ouvert depuis le dossier de la carte SD : **Enregistrer sur la carte** copie d'abord l'original dans un zip de `/SCRIPTS/SWPAGE/BACKUP`, remplace le fichier puis le relit pour vérifier qu'il est identique. Si le fichier a changé sur la carte depuis son ouverture, rien n'est écrit ;
+- modèle ouvert comme fichier : **Télécharger le fichier modifié**, puis copiez-le dans `/MODELS` de la carte, à la place de l'original.
+
+Avant tout enregistrement, le fichier modifié est contrôlé : format EdgeTX de la radio respecté, fichier relu identique, chaque inter modifié relu tel que demandé, aucun autre réglage changé. Cette écriture a été contrôlée avec le firmware EdgeTX 2.12.5 compilé depuis ses sources : 1400 modifications couvrant tous les choix proposés, chacune relue puis réécrite par le firmware à l'identique, à l'octet près. Avant de voler, vérifiez au sol sur la radio, hélices retirées.
 
 **Contrôles :**
 
@@ -605,6 +624,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.9.3 | Partie Modèle : mode **Modification** des inters logiques : modifier, ajouter, supprimer en clair, modifications en attente utilisées par toutes les parties et l'essai en direct, revue avant / après avec les lignes du fichier, enregistrement sur la carte avec copie zip de l'original et relecture, ou téléchargement. Écriture contrôlée avec le firmware EdgeTX 2.12.5 (1400 modifications réécrites identiques). Edge : « - » et « < » affichés avec leur vrai sens. |
 | 0.9.2 | Partie Modèle : **Essai en direct**, le modèle calculé comme la radio (manches, interrupteurs, voies, inters logiques, phase de vol, variables globales), calcul comparé au firmware EdgeTX compilé depuis ses sources. |
 | 0.9.1 | Partie Modèle : trims de chaque phase de vol affichés (désactivé, propre, celui d'une autre phase, valeur) ; interrupteurs SW1 à SW6 correctement nommés (un élément « SWNaN » apparaissait en trop). |
 | 0.9.0 | Nouvelle partie **Modèle** : tout le paramétrage d'un modèle EdgeTX en clair (voies et ce qui les commande, inters logiques, entrées, variables globales, phases de vol, fonctions spéciales, interrupteurs, sorties, tout le fichier), en lecture seule, avec contrôle du format d'EdgeTX 2.10 à 2.12 pour toutes les radios. |

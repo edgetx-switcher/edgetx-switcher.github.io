@@ -3590,7 +3590,7 @@ function wire(){
     const mod = e.ctrlKey || e.metaKey;
     if (Busy.on){ e.preventDefault(); return; }
     if ($('#modal').classList.contains('open') || Tour.on) return;
-    if (MV.on){ if (e.key === 'Escape' && !typing){ e.preventDefault(); MV.close(); } return; }   /* model view: read only, none of the editing shortcuts */
+    if (MV.on){ if (e.key === 'Escape' && !typing){ e.preventDefault(); MV.close(); } return; }   /* model view: none of the editing shortcuts */
     if (mod && e.key.toLowerCase() === 's'){ e.preventDefault(); if (S.cfg){ if (e.shiftKey) saveCopy(null); else saveHere(); } return; }
     if (mod && e.key.toLowerCase() === 'o'){ e.preventDefault(); openFile(); return; }
     /* Ctrl+Shift+I stays with the browser (its developer tools) */
@@ -3622,7 +3622,7 @@ function wire(){
   window.addEventListener('dragleave', () => { dc = Math.max(0, dc - 1); if (!dc) document.body.classList.remove('dragging'); });
   window.addEventListener('dragover', (e) => { if (e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files')) e.preventDefault(); });
   window.addEventListener('drop', async (e) => { if (!e.dataTransfer || !e.dataTransfer.files.length) return; e.preventDefault(); dc = 0; document.body.classList.remove('dragging'); if (!(await confirmLoseChanges())) return; openFromInput(e.dataTransfer.files[0]); });
-  window.addEventListener('beforeunload', (e) => { if (Busy.on && Busy.state === 'run'){ e.preventDefault(); e.returnValue = ''; return; } if (S.dirty){ saveDraftNow(); e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { if (Busy.on && Busy.state === 'run'){ e.preventDefault(); e.returnValue = ''; return; } if (S.dirty){ saveDraftNow(); e.preventDefault(); e.returnValue = ''; } else if (MV.dirty){ e.preventDefault(); e.returnValue = ''; } });
   /* switch names for suggestion lists */
   const dlst = $('#swnames');
   const names = ['AUTO', 'T1-', 'T1+', 'T2-', 'T2+', 'T3-', 'T3+', 'T4-', 'T4+', 'Ail-', 'Ail+', 'Ele-', 'Ele+', 'Thr-', 'Thr+', 'Rud-', 'Rud+', 'Prf-', 'Prf+', 'Dir-', 'Dir+', 'Gaz-', 'Gaz+'];
@@ -3680,7 +3680,8 @@ async function appSetup(){
 
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */
 const TXT_BTNS = ['#bSave', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bClose'];
-const MV = MODELUI({h, t, $, toast, Struct, structModels, needSD, logAdd,
+const MV = MODELUI({h, t, $, toast, Struct, structModels, needSD, logAdd, dialog, Busy, Fsx, enc8, dec8, applyPlan, grant, BACKUP_DIR,
+  ownLs:(path) => { if (!path) return []; const o = ls.get('etxm.own', {})['struct:' + Struct.name + '|' + path.toLowerCase()]; return o ? o.ls : []; },
   pickSD:async () => { if (!Struct.canPick()) return; try { const p = await pickTree(true); if (p){ await Struct.useHandle(p.hd, true); Snd.cache.clear(); await applyBg(); } } catch (e) {} },
   onEnter:() => { MV.prev = !$('#app').hidden ? 'app' : 'welcome'; $('#app').hidden = true; $('#welcome').hidden = true; for (const id of TXT_BTNS) $(id).hidden = true; $('#fname').parentElement.hidden = true;
     const b = $('#bModel'); b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); setTimeout(fitTop, 0); },
