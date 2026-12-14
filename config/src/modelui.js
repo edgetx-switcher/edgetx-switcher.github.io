@@ -74,7 +74,7 @@ fr:{
   mvExpDl:'Télécharger le fichier', mvExpDlSub:'À copier ensuite vous-même dans /MODELS de la carte', mvExpStay:'Votre emplacement de travail, « {name} », ne change pas et vos modifications y restent en attente.',
   mvDestNew:'{path} n’existe pas dans « {name} » : il sera créé.', mvGoneHere:'{path} n’existe plus à cet emplacement. Rien n’est écrit : utilisez Exporter une copie sous… ou rouvrez le modèle.',
   mvDestDiff:'Le fichier {path} de « {name} » n’est pas la version que vous avez ouverte ({n} ligne(s) différente(s), par exemple un réglage fait sur la radio). Pour ne rien écraser, seules vos {k} modification(s) y sont appliquées, sur sa propre version. Lignes qui changeront :',
-  mvDestDiffBad:'Le fichier {path} de « {name} » est différent et vos modifications ne peuvent pas y être appliquées ({why}). Rien n’est écrit.', mvDestSame:'{path} contient déjà ces réglages : rien à écrire.', mvCarry:'Modifications reportées : {list}.', mvExpNothing:'Aucune modification faite depuis l’ouverture de ce modèle : il n’y a rien à reporter. Le fichier {path} de « {name} » est une autre version ({n} ligne(s) différente(s)) ; il n’est pas remplacé. Rien n’est écrit.',
+  mvDestDiffBad:'Le fichier {path} de « {name} » est différent et vos modifications ne peuvent pas y être appliquées ({why}). Rien n’est écrit.', mvDestSame:'{path} contient déjà ces réglages : rien à écrire.', mvCarry:'Modifications reportées : {list}.', mvExpDiff:'Le fichier {path} de « {name} » n’est pas la version que vous avez ouverte ({n} ligne(s) différente(s)). Choisissez ci-dessous ce qui y est reporté ; tout le reste y reste tel quel.', mvExpPickH:'Réglages modifiables différents sur « {name} » — cochés = écrits tels qu’ils sont ici, décochés = laissés comme sur « {name} » :', mvItSes:'modifié depuis l’ouverture', mvItDiff:'différent sur « {name} »', mvItBoth:'modifié ici, mais aussi changé sur « {name} » depuis l’ouverture : décoché, vérifiez avant de cocher', mvExpKeep:'Restent tels qu’ils sont sur « {name} » (l’éditeur ne les modifie pas encore) : {list}.', mvExpEqual:'Les inters logiques, mixages, entrées, sorties et courbes de {path} sur « {name} » sont déjà identiques à ce modèle : rien à écrire.', mvExpNoneChecked:'Rien n’est coché : rien n’est écrit.', mvAll:'Tout cocher', mvNoneAll:'Tout décocher', mvExpNothing:'Aucune modification faite depuis l’ouverture de ce modèle : il n’y a rien à reporter. Le fichier {path} de « {name} » est une autre version ({n} ligne(s) différente(s)) ; il n’est pas remplacé. Rien n’est écrit.',
   mvExported:'Copie écrite dans « {name} » : {path}, relue identique (original : {zip}). Votre emplacement de travail, « {src} », n’a pas changé.', mvReadBackBad:'{path} relu différent : l’original a été remis.',
   bzReadModel:'Lecture de « {name} »', mvHistTitle:'Versions de {file} gardées sur cet appareil', mvHistNone:'Aucune version gardée pour l’instant (une version est gardée avant et après chaque enregistrement).', mvHistSaved:'enregistré', mvHistBefore:'avant enregistrement', mvHistDl:'Télécharger',
   mvGMix:'Mixages de CH{n}', mvGInp:'Entrée I{n}', mvGOut:'Sortie CH{n}', mvGCur:'Courbe CV{n}', mvGLog:'Modifié (en attente) : {what}',
@@ -159,7 +159,7 @@ en:{
   mvExpDl:'Download the file', mvExpDlSub:'Then copy it yourself into /MODELS of the card', mvExpStay:'Your working place, “{name}”, does not change and your changes stay waiting there.',
   mvDestNew:'{path} does not exist in “{name}”: it will be created.', mvGoneHere:'{path} is no longer at this place. Nothing is written: use Export a copy as… or open the model again.',
   mvDestDiff:'The file {path} of “{name}” is not the version you opened ({n} line(s) differ, for example a setting made on the radio). So that nothing is overwritten, only your {k} change(s) are applied to it, on its own version. Lines that will change:',
-  mvDestDiffBad:'The file {path} of “{name}” is different and your changes cannot be applied to it ({why}). Nothing is written.', mvDestSame:'{path} already holds these settings: nothing to write.', mvCarry:'Changes carried over: {list}.', mvExpNothing:'No change was made since this model was opened: there is nothing to carry over. The file {path} of “{name}” is another version ({n} line(s) differ); it is not replaced. Nothing is written.',
+  mvDestDiffBad:'The file {path} of “{name}” is different and your changes cannot be applied to it ({why}). Nothing is written.', mvDestSame:'{path} already holds these settings: nothing to write.', mvCarry:'Changes carried over: {list}.', mvExpDiff:'The file {path} of “{name}” is not the version you opened ({n} line(s) differ). Choose below what is carried over to it; everything else stays as it is there.', mvExpPickH:'Editable settings that differ on “{name}” — ticked = written as they are here, unticked = left as on “{name}”:', mvItSes:'changed since opening', mvItDiff:'different on “{name}”', mvItBoth:'changed here, but also changed on “{name}” since opening: unticked, check before ticking', mvExpKeep:'Stay as they are on “{name}” (the editor does not change them yet): {list}.', mvExpEqual:'The logical switches, mixes, inputs, outputs and curves of {path} on “{name}” are already the same as this model: nothing to write.', mvExpNoneChecked:'Nothing is ticked: nothing is written.', mvAll:'Tick all', mvNoneAll:'Untick all', mvExpNothing:'No change was made since this model was opened: there is nothing to carry over. The file {path} of “{name}” is another version ({n} line(s) differ); it is not replaced. Nothing is written.',
   mvExported:'Copy written to “{name}”: {path}, read back identical (original: {zip}). Your working place, “{src}”, did not change.', mvReadBackBad:'{path} read back different: the original was put back.',
   bzReadModel:'Reading “{name}”', mvHistTitle:'Versions of {file} kept on this device', mvHistNone:'No version kept yet (one is kept before and after each saving).', mvHistSaved:'saved', mvHistBefore:'before saving', mvHistDl:'Download',
   mvGMix:'Mixes of CH{n}', mvGInp:'Input I{n}', mvGOut:'Output CH{n}', mvGCur:'Curve CV{n}', mvGLog:'Changed (waiting): {what}',
@@ -719,6 +719,48 @@ function MODELUI(env){
   const csNames = (cs) => [...cs.edits.keys()].sort((a, b) => a - b).map(n => 'L' + n)
     .concat([...cs.g.mix.keys()].sort((a, b) => a - b).map(k => groupName('mix', k)), [...cs.g.inp.keys()].sort((a, b) => a - b).map(k => groupName('inp', k)),
       [...cs.g.out.keys()].sort((a, b) => a - b).map(k => groupName('out', k)), [...cs.g.cur.keys()].sort((a, b) => a - b).map(k => groupName('cur', k)));
+  /* Export: every editable setting (logical switch, channel mixes, input, output, curve) that differs between this model
+     and the file at the destination. Changes made since opening are marked; one also changed at the destination since
+     opening is left unticked. Settings the editor does not change yet stay as they are at the destination. */
+  const EDIT_KEYS = ['logicalSw', 'mixData', 'expoData', 'inputNames', 'limitData', 'curves', 'points'];
+  function exportItems(here, there){
+    const ss = sessionSet(), st = V.startBase || {}, items = [];
+    const fileLs = (obj, n) => { const x = (obj.logicalSw || {})[String(n - 1)]; return x ? ED.norm(ED.lsFromFile(x)) : null; };
+    const lsNs = new Set([...Object.keys(here.logicalSw || {}), ...Object.keys(there.logicalSw || {})].map(k => +k + 1));
+    for (const n of [...lsNs].sort((a, b) => a - b)){
+      const a = lsKey(fileLs(here, n)), b = lsKey(fileLs(there, n));
+      if (a === b) continue;
+      const ses = ss.edits.has(n), both = ses && b !== lsKey(fileLs(st, n));
+      const x = (here.logicalSw || {})[String(n - 1)];
+      items.push({kind:'ls', key:n, val:x ? ED.lsFromFile(x) : null, ses, both, name:'L' + n});
+    }
+    const keys = {
+      mix:(o) => listOf(o, 'mixData').map(x => +x.destCh),
+      inp:(o) => listOf(o, 'expoData').map(x => +x.chn).concat(Object.keys(o.inputNames || {}).map(Number)),
+      out:(o) => Object.keys(o.limitData || {}).map(Number),
+      cur:(o) => ED.curvesFrom(o).map((c, i) => c && c.used ? i + 1 : 0).filter(Boolean)
+    };
+    for (const kind of ['mix', 'inp', 'out', 'cur']){
+      const ks = new Set([...keys[kind](here), ...keys[kind](there)]);
+      for (const k of [...ks].sort((a, b) => a - b)){
+        const a = normG(kind, grp[kind](here, k)), b = normG(kind, grp[kind](there, k));
+        if (a === b) continue;
+        const ses = ss.g[kind].has(k), both = ses && b !== normG(kind, grp[kind](st, k));
+        items.push({kind, key:k, val:grp[kind](here, k), ses, both, name:groupName(kind, k)});
+      }
+    }
+    return items;
+  }
+  function itemsSet(items){
+    const cs = {edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map()}};
+    for (const it of items){ if (it.kind === 'ls') cs.edits.set(it.key, it.val); else cs.g[it.kind].set(it.key, it.val); }
+    return cs;
+  }
+  /* top-level settings that differ and that the editor does not carry over (screens, flight modes…) */
+  function keptOther(here, there){
+    const ks = new Set([...Object.keys(here), ...Object.keys(there)]);
+    return [...ks].filter(k => !EDIT_KEYS.includes(k) && JSON.stringify(here[k]) !== JSON.stringify(there[k]));
+  }
   function rebuild(){
     if (!pend()){ V.text = V.orig; V.lastApply = null; }
     else {
@@ -1155,9 +1197,45 @@ function MODELUI(env){
     if (now === null){
       if (here){ await env.dialog(t('mvSaveTitle'), [whereBox(y, path), h('p', {class:'mvwarn', text:t('mvGoneHere', {path})})]); return; }
       if (!(await env.dialog(t('mvExpTitle'), [whereBox(y, path, 'warn'), h('p', {text:t('mvDestNew', {path, name})})], [{l:t('mvCancel'), v:false}, {l:t('mvCreate'), v:true, pri:true}]))) return;
-    } else if (here ? now !== V.orig : true){
+    } else if (!here){
+      /* exporting to a file that is another version: the editable settings that differ, to choose; the rest stays */
+      let nowObj = {}; try { nowObj = Y.obj(Y.parse(now).root) || {}; } catch (e) {}
+      const hereObj = Y.obj(Y.parse(V.text).root) || {}, items = exportItems(hereObj, nowObj), kept = keptOther(hereObj, nowObj);
+      const keepP = kept.length ? h('p', {class:'help', id:'mvKeep', text:t('mvExpKeep', {name, list:kept.join(', ')})}) : null;
+      if (!items.length){ await env.dialog(t('mvExpTitle'), [whereBox(y, path), h('p', {id:'mvEqual', text:t('mvExpEqual', {path, name})}), keepP]); return; }
+      const boxes = items.map((it, i) => { const cb = h('input', {type:'checkbox', id:'mvIt' + i}); cb.checked = !it.both; return cb; });
+      const linesBox = h('div', {});
+      const chosen = () => items.filter((it, i) => boxes[i].checked);
+      const result = () => { const c = chosen(); if (!c.length) return {none:true}; const a = applyTo(now, nowObj, itemsSet(c)); return a.ok ? {text:a.text} : {bad:a}; };
+      const showLines = () => {
+        const r = result();
+        if (r.none){ linesBox.replaceChildren(h('p', {class:'mvwarn', text:t('mvExpNoneChecked')})); return; }
+        if (r.bad){ linesBox.replaceChildren(h('p', {class:'mvwarn', text:t('mvDestDiffBad', {path, name, why:(r.bad.issues || []).map(z => z.id).join(', ')})})); return; }
+        const dd = ED.lineDiff(now, r.text);
+        linesBox.replaceChildren(h('details', {}, h('summary', {text:t('mvLines') + ' (' + dd.length + ')'}), h('pre', {class:'mvpre'}, dd.slice(0, 400).map(d => h('span', {class:d.op === '+' ? 'add' : 'del', text:d.op + ' ' + String(d.n).padStart(4) + '  ' + d.text + '\n'})))));
+      };
+      boxes.forEach(cb => cb.addEventListener('change', showLines));
+      const setAll = (v) => { boxes.forEach(cb => { cb.checked = v; }); showLines(); };
+      showLines();
+      const list = h('div', {class:'mvitems', id:'mvItems'}, items.map((it, i) => h('label', {class:'mvitem' + (it.both ? ' warn' : '')}, boxes[i], ' ', h('b', {text:it.name}), ' ',
+        h('small', {text:it.both ? t('mvItBoth', {name}) : it.ses ? t('mvItSes') : t('mvItDiff', {name})}))));
+      const ok = await env.dialog(t('mvExpTitle'), h('div', {}, h('p', {class:'mvwhereh', text:t('mvWriteTo')}), whereBox(y, path, 'other'),
+        now === V.start ? null : h('p', {class:'mvwarn', id:'mvDestDiff', text:t('mvExpDiff', {path, name, n:ED.lineDiff(V.start || '', now).length})}),
+        h('p', {class:'mvwhereh', text:t('mvExpPickH', {name})}), list,
+        h('p', {class:'mvacts'}, h('button', {class:'btn small', id:'mvAllOn', on:{click:() => setAll(true)}, text:t('mvAll')}), ' ', h('button', {class:'btn small', id:'mvAllOff', on:{click:() => setAll(false)}, text:t('mvNoneAll')})),
+        linesBox, keepP,
+        h('p', {class:'help', text:t('mvDestSD', {zip:env.BACKUP_DIR + '/'})}), h('p', {class:'help', text:t('mvExpStay', {name:srcName(V.src)})}), h('p', {class:'help', text:t('mvGround')})),
+        [{l:t('mvCancel'), v:false}, {l:t('mvWriteGo', {name}), v:true, pri:true}]);
+      if (!ok) return;
+      const r = result();
+      if (r.none){ await env.dialog(t('mvExpTitle'), [whereBox(y, path), h('p', {id:'mvNothing', text:t('mvExpNoneChecked')})]); return; }
+      if (r.bad){ await env.dialog(t('mvExpTitle'), [whereBox(y, path, 'warn'), h('p', {class:'mvwarn', text:t('mvDestDiffBad', {path, name, why:(r.bad.issues || []).map(z => z.id).join(', ')})})]); return; }
+      text = r.text;
+      if (text === now){ await env.dialog(t('mvExpTitle'), [whereBox(y, path), h('p', {text:t('mvDestSame', {path})})]); return; }
+      note = true;   /* already confirmed */
+    } else if (now !== V.orig){
       /* saving in place: the changes waiting, on the version there. Exporting: every change since the model was opened. */
-      const cs = here ? V : sessionSet(), from = here ? V.orig : V.start;
+      const cs = V, from = V.orig;
       if (!csSize(cs)){ await env.dialog(t('mvExpTitle'), [whereBox(y, path, 'warn'), h('p', {class:'mvwarn', id:'mvNothing', text:t('mvExpNothing', {path, name, n:ED.lineDiff(from, now).length})})]); return; }
       let nowObj = {}; try { nowObj = Y.obj(Y.parse(now).root) || {}; } catch (e) {}
       const cf = conflicts(nowObj, cs, here ? V.base : V.startBase);
@@ -1171,7 +1249,7 @@ function MODELUI(env){
         h('p', {id:'mvCarry', text:t('mvCarry', {list:csNames(cs).join(', ')})}),
         h('details', {}, h('summary', {text:t('mvLines') + ' (' + dd.length + ')'}), h('pre', {class:'mvpre'}, dd.slice(0, 400).map(d => h('span', {class:d.op === '+' ? 'add' : 'del', text:d.op + ' ' + String(d.n).padStart(4) + '  ' + d.text + '\n'}))))];
     }
-    if (!here || note){
+    if ((!here && note !== true) || (here && note)){
       const ok = await env.dialog(here ? t('mvSaveTitle') : t('mvExpTitle'), h('div', {}, h('p', {class:'mvwhereh', text:t('mvWriteTo')}), whereBox(y, path, here ? '' : 'other'), note, here ? changeRows() : null,
         h('p', {class:'help', text:t('mvDestSD', {zip:env.BACKUP_DIR + '/'})}), here ? null : h('p', {class:'help', text:t('mvExpStay', {name:srcName(V.src)})}), h('p', {class:'help', text:t('mvGround')})),
         [{l:t('mvCancel'), v:false}, {l:t('mvWriteGo', {name}), v:true, pri:true}]);

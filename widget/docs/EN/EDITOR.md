@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.9.5
+Version 0.9.6
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the settings file of a model, you change it with a click, and it saves it on the SD card or in your copy of the card. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -494,7 +494,7 @@ The **Edit** button (next to **Read**) lets you change, add or delete the logica
 - **Export a copy as…**: to another place (the radio in USB storage mode, the structure, another copy) or a download. The working place does not change and your changes stay waiting there;
 - **History**: the versions of the model kept on this device (before and after each saving), to download.
 
-The file at the destination is always read before writing, and it is never replaced as a whole by another version. **Save** applies your waiting changes; **Export a copy as…** carries over every change made since the model was opened, even those already saved, and names them before writing (“Changes carried over: …”). If the destination is another version (for example a setting made on the radio), these changes are applied to its own version: its other settings stay. If it changed the same things differently (the same logical switch, channel, input, output or curve), nothing is written and the tool says which ones. If there is no change to carry over, nothing is written and this is said.
+The file at the destination is always read before writing, and it is never replaced as a whole by another version. **Save** applies your waiting changes. **Export a copy as…** compares this model with the file at the destination and lists each logical switch, channel (mixes), input, output or curve that differs, with a tick box: ticked, it is written as it is here; unticked, it stays as on the destination. Everything is ticked, except a setting changed here and also changed differently on the destination since opening (shown in orange). A change saved in an earlier session is therefore carried over to the radio. The other settings of the destination (screens, flight modes, global variables, special functions, name…) stay its own, and are named. If nothing differs, or nothing is ticked, nothing is written and this is said.
 
 Before anything is saved, the changed file is checked: EdgeTX format of the radio respected, file read back identical, each changed logical switch read back as asked, no other setting changed. This writing was checked with the EdgeTX 2.12.5 firmware compiled from its sources: 1400 changes covering every choice offered, each read and written back by the firmware identical to the byte. Before flying, check on the ground on the radio, propellers off.
 
@@ -647,6 +647,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.9.6 | Model part: **Export a copy as…** compares the model with the destination and offers, one tick box each, every logical switch, channel, input, output or curve that differs (a change saved in an earlier session was not carried over: “no change”). The other settings of the destination stay its own. |
 | 0.9.5 | Model part: **Export a copy as…** carries over every change made since the model was opened, even already saved, and names them before writing (a copy exported after a saving carried nothing over, while saying the copy was made); a destination that already has these settings is no longer seen as a conflict; nothing to carry over = nothing written, and this is said. Place label “Structure” (no “PC”: the same on a phone or a Mac). |
 | 0.9.4 | Model part: editing of the **mixes**, **inputs**, **outputs** and **curves** in plain words, checked with the EdgeTX 2.12.5 firmware; box of the place always shown (structure, other place, lone file), following the file of the buttons, each change announced; **Save**, **Export a copy as…** (radio, structure, another copy, download) and **History** of the model, also from the top bar; when writing, only your changes are applied if the file changed elsewhere, refused if the same things changed; **Model / Buttons** button of the top bar (the “← Buttons” button of the page is removed). Fixed: trim of the mixes shown the wrong way round; live test wrong with a curve whose points are 0. |
 | 0.9.3 | Model part: **Edit** mode for the logical switches: change, add, delete in plain words, waiting changes used by every part and the live test, review before / after with the lines of the file, saving to the card with a zip copy of the original and a read-back, or download. Writing checked with the EdgeTX 2.12.5 firmware (1400 changes written back identical). Edge: “-” and “<” shown with their real meaning. |
