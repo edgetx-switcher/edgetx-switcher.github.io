@@ -64,8 +64,8 @@ fr:{
   mvSaveSD:'Enregistrer sur la carte', mvSaveDl:'Télécharger le fichier modifié', mvChangedOnCard:'Le fichier {path} a changé sur la carte depuis son ouverture. Rien n’a été écrit : rouvrez le modèle, puis refaites vos modifications.',
   mvSavedSD:'{path} enregistré dans « {name} » et relu identique. Copie de l’original : {zip}.', mvSavedDl:'Fichier modifié téléchargé : {file}.', mvWriteTitle:'Écriture du modèle dans « {name} »', mvGround:'Avant de voler : contrôle au sol sur la radio, hélices retirées.',
   mvUsedBy2:'Utilisé par {list}', mvAddTitle:'Nouvel inter logique',
-  mvSrcIs:'Modèles lus et enregistrés dans :', mvSaveMenu:'Sauvegarder · Exporter le modèle', mvNothing:'Aucune modification en attente', mvExpShort:'Vers la radio en stockage USB, la structure, une autre copie, ou un téléchargement', mvSrcStruct:'{name}', mvSrcStructTag:'Structure du PC', mvSrcTreeTag:'Autre emplacement', mvSrcFileTag:'Fichier seul',
-  mvSrcStructSub:'Votre copie de la carte SD sur l’ordinateur (dossier choisi dans les réglages de l’outil)', mvSrcTreeSub:'Radio en stockage USB ou autre copie de la carte',
+  mvSrcIs:'Modèles lus et enregistrés dans :', mvSaveMenu:'Sauvegarder · Exporter le modèle', mvNothing:'Aucune modification en attente', mvExpShort:'Vers la radio en stockage USB, la structure, une autre copie, ou un téléchargement', mvSrcStruct:'{name}', mvSrcStructTag:'Structure', mvSrcTreeTag:'Autre emplacement', mvSrcFileTag:'Fichier seul',
+  mvSrcStructSub:'Votre copie de la carte SD sur cet appareil (dossier choisi dans les réglages de l’outil)', mvSrcTreeSub:'Radio en stockage USB ou autre copie de la carte',
   mvSrcPick:'Choisir un dossier…', mvSrcPickSub:'La racine de la carte : radio branchée en stockage USB, ou une autre copie', mvSrcFileSub:'Un fichier .yml ; il s’enregistre par téléchargement',
   mvSrcTitle:'Où sont les modèles ?', mvSrcChange:'Changer d’emplacement…', mvSrcNone:'Aucun emplacement choisi.', mvSrcNow:'Vous travaillez maintenant sur : {name}',
   mvSrcPerm:'Accès refusé à {name}.', mvSrcDiffer:'Attention : le fichier des boutons vient de « {a} », mais ce modèle vient de « {b} ».', mvSrcGo:'Passer sur « {a} »',
@@ -74,7 +74,7 @@ fr:{
   mvExpDl:'Télécharger le fichier', mvExpDlSub:'À copier ensuite vous-même dans /MODELS de la carte', mvExpStay:'Votre emplacement de travail, « {name} », ne change pas et vos modifications y restent en attente.',
   mvDestNew:'{path} n’existe pas dans « {name} » : il sera créé.', mvGoneHere:'{path} n’existe plus à cet emplacement. Rien n’est écrit : utilisez Exporter une copie sous… ou rouvrez le modèle.',
   mvDestDiff:'Le fichier {path} de « {name} » n’est pas la version que vous avez ouverte ({n} ligne(s) différente(s), par exemple un réglage fait sur la radio). Pour ne rien écraser, seules vos {k} modification(s) y sont appliquées, sur sa propre version. Lignes qui changeront :',
-  mvDestDiffBad:'Le fichier {path} de « {name} » est différent et vos modifications ne peuvent pas y être appliquées ({why}). Rien n’est écrit.', mvDestSame:'{path} contient déjà ces réglages : rien à écrire.',
+  mvDestDiffBad:'Le fichier {path} de « {name} » est différent et vos modifications ne peuvent pas y être appliquées ({why}). Rien n’est écrit.', mvDestSame:'{path} contient déjà ces réglages : rien à écrire.', mvCarry:'Modifications reportées : {list}.', mvExpNothing:'Aucune modification faite depuis l’ouverture de ce modèle : il n’y a rien à reporter. Le fichier {path} de « {name} » est une autre version ({n} ligne(s) différente(s)) ; il n’est pas remplacé. Rien n’est écrit.',
   mvExported:'Copie écrite dans « {name} » : {path}, relue identique (original : {zip}). Votre emplacement de travail, « {src} », n’a pas changé.', mvReadBackBad:'{path} relu différent : l’original a été remis.',
   bzReadModel:'Lecture de « {name} »', mvHistTitle:'Versions de {file} gardées sur cet appareil', mvHistNone:'Aucune version gardée pour l’instant (une version est gardée avant et après chaque enregistrement).', mvHistSaved:'enregistré', mvHistBefore:'avant enregistrement', mvHistDl:'Télécharger',
   mvGMix:'Mixages de CH{n}', mvGInp:'Entrée I{n}', mvGOut:'Sortie CH{n}', mvGCur:'Courbe CV{n}', mvGLog:'Modifié (en attente) : {what}',
@@ -149,8 +149,8 @@ en:{
   mvSaveSD:'Save to the card', mvSaveDl:'Download the changed file', mvChangedOnCard:'The file {path} changed on the card since it was opened. Nothing was written: open the model again, then redo your changes.',
   mvSavedSD:'{path} saved to “{name}” and read back identical. Copy of the original: {zip}.', mvSavedDl:'Changed file downloaded: {file}.', mvWriteTitle:'Writing the model to “{name}”', mvGround:'Before flying: check on the ground on the radio, propellers off.',
   mvUsedBy2:'Used by {list}', mvAddTitle:'New logical switch',
-  mvSrcIs:'Models read from and saved to:', mvSaveMenu:'Save · Export the model', mvNothing:'No change waiting', mvExpShort:'To the radio in USB storage mode, the structure, another copy, or a download', mvSrcStruct:'{name}', mvSrcStructTag:'PC structure', mvSrcTreeTag:'Other place', mvSrcFileTag:'Lone file',
-  mvSrcStructSub:'Your copy of the SD card on the computer (folder chosen in the tool settings)', mvSrcTreeSub:'Radio in USB storage mode or another copy of the card',
+  mvSrcIs:'Models read from and saved to:', mvSaveMenu:'Save · Export the model', mvNothing:'No change waiting', mvExpShort:'To the radio in USB storage mode, the structure, another copy, or a download', mvSrcStruct:'{name}', mvSrcStructTag:'Structure', mvSrcTreeTag:'Other place', mvSrcFileTag:'Lone file',
+  mvSrcStructSub:'Your copy of the SD card on this device (folder chosen in the tool settings)', mvSrcTreeSub:'Radio in USB storage mode or another copy of the card',
   mvSrcPick:'Choose a folder…', mvSrcPickSub:'The root of the card: radio plugged in USB storage mode, or another copy', mvSrcFileSub:'A .yml file; it is saved by downloading',
   mvSrcTitle:'Where are the models?', mvSrcChange:'Change place…', mvSrcNone:'No place chosen.', mvSrcNow:'You are now working on: {name}',
   mvSrcPerm:'Access refused to {name}.', mvSrcDiffer:'Warning: the file of the buttons comes from “{a}”, but this model comes from “{b}”.', mvSrcGo:'Switch to “{a}”',
@@ -159,7 +159,7 @@ en:{
   mvExpDl:'Download the file', mvExpDlSub:'Then copy it yourself into /MODELS of the card', mvExpStay:'Your working place, “{name}”, does not change and your changes stay waiting there.',
   mvDestNew:'{path} does not exist in “{name}”: it will be created.', mvGoneHere:'{path} is no longer at this place. Nothing is written: use Export a copy as… or open the model again.',
   mvDestDiff:'The file {path} of “{name}” is not the version you opened ({n} line(s) differ, for example a setting made on the radio). So that nothing is overwritten, only your {k} change(s) are applied to it, on its own version. Lines that will change:',
-  mvDestDiffBad:'The file {path} of “{name}” is different and your changes cannot be applied to it ({why}). Nothing is written.', mvDestSame:'{path} already holds these settings: nothing to write.',
+  mvDestDiffBad:'The file {path} of “{name}” is different and your changes cannot be applied to it ({why}). Nothing is written.', mvDestSame:'{path} already holds these settings: nothing to write.', mvCarry:'Changes carried over: {list}.', mvExpNothing:'No change was made since this model was opened: there is nothing to carry over. The file {path} of “{name}” is another version ({n} line(s) differ); it is not replaced. Nothing is written.',
   mvExported:'Copy written to “{name}”: {path}, read back identical (original: {zip}). Your working place, “{src}”, did not change.', mvReadBackBad:'{path} read back different: the original was put back.',
   bzReadModel:'Reading “{name}”', mvHistTitle:'Versions of {file} kept on this device', mvHistNone:'No version kept yet (one is kept before and after each saving).', mvHistSaved:'saved', mvHistBefore:'before saving', mvHistDl:'Download',
   mvGMix:'Mixes of CH{n}', mvGInp:'Input I{n}', mvGOut:'Output CH{n}', mvGCur:'Curve CV{n}', mvGLog:'Changed (waiting): {what}',
@@ -199,7 +199,7 @@ function MODELUI(env){
   async function open(){
     const first = !V.on;
     if (first){ V.on = true; onEnter && onEnter(); $('#modelview').hidden = false; document.body.classList.add('inmodel'); }
-    /* the place of the models follows the file of the buttons (structure of the PC, radio, other copy) */
+    /* the place of the models follows the file of the buttons (structure, radio, other copy) */
     const fs = env.fileSource ? await env.fileSource() : null;
     V.srcNote = null;
     if (fs && !sameSrc(fs, V.src)){
@@ -296,6 +296,7 @@ function MODELUI(env){
   function setFile(text, radioText, file, src){
     V.text = text; V.radioText = radioText || null; V.file = file; V.err = null; V.o = null; V.focus = null;
     V.orig = text; clearEdits(); V.editing = null; V.form = null; V.gform = null; V.sim = null; V.base = null; try { V.base = Y.obj(Y.parse(text).root) || {}; } catch (e) {}
+    V.start = text; V.startBase = V.base; V.ses = {edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map()}};
     if (src) V.src = src; else if (!V.src) V.src = {kind:'file', name:file};
     try { V.o = MR.build(text, radioText); }
     catch (e) { const m = /line (\d+)/.exec(String(e && e.message)); V.err = t('mvReadErr', {line:m ? m[1] : '?'}); }
@@ -662,8 +663,8 @@ function MODELUI(env){
   };
   const sameG = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   /* the sections of a version of the file, with the changes waiting */
-  function sectionsFor(o){
-    const secs = {}, g = V.g;
+  function sectionsFor(o, cs){
+    const secs = {}, g = (cs || V).g;
     const merge = (list, key, changed, chosen) => {
       const keep = list.map((x, i) => ({x, i})).filter(e => !changed.has(+e.x[key]));
       let extra = list.length;
@@ -682,16 +683,42 @@ function MODELUI(env){
     return secs;
   }
   /* changes that cannot be put on another version, because that version changed the same thing */
-  function conflicts(o){
-    const out = [], b = V.base || {};
-    for (const n of V.edits.keys()){ const k = String(n - 1); if (!sameG((o.logicalSw || {})[k], (b.logicalSw || {})[k])) out.push('L' + n); }
-    for (const ch of V.g.mix.keys()) if (!sameG(grp.mix(o, ch), grp.mix(b, ch))) out.push(t('mvGMix', {n:ch + 1}));
-    for (const n of V.g.inp.keys()) if (!sameG(grp.inp(o, n), grp.inp(b, n))) out.push(t('mvGInp', {n:n + 1}));
-    for (const ch of V.g.out.keys()) if (!sameG(grp.out(o, ch), grp.out(b, ch))) out.push(t('mvGOut', {n:ch + 1}));
-    for (const n of V.g.cur.keys()) if (!sameG(grp.cur(o, n), grp.cur(b, n))) out.push(t('mvGCur', {n}));
+  /* a group as the file writes it, to compare a change with what a file holds */
+  function normG(kind, v){
+    try {
+      const top = Y.fields(V.o.read.rootIdx);
+      if (kind === 'mix') return JSON.stringify(Y.obj(ED.sectionNode(top, 'mixData', v || [])) || null);
+      if (kind === 'inp') return JSON.stringify([Y.obj(ED.sectionNode(top, 'expoData', (v && v.lines) || [])) || null, (v && v.name) || '']);
+      if (kind === 'out'){ const n = ED.sectionNode(top, 'limitData', v ? {0:v} : {}); return JSON.stringify(n ? Y.obj(n) : null); }
+      if (kind === 'cur'){ const c = v || {}; return JSON.stringify([+c.type || 0, +c.smooth || 0, c.count, c.name || '', (c.y || []).slice(0, c.count).map(Number), +c.type ? (c.x || []).slice(0, c.count - 2).map(Number) : []]); }
+    } catch (e) {}
+    return JSON.stringify(v);
+  }
+  const lsKey = (x) => x ? [x.func, ED.defOf(x), x.andsw || 'NONE', +x.delay || 0, +x.duration || 0, ED.FAMILY[x.func] === 'sticky' ? !!x.persist : false].join('|') : 'none';
+  /* changes that cannot be put on another version: that version changed the same thing, to something else */
+  function conflicts(o, cs, base){
+    cs = cs || V; const out = [], b = (base === undefined ? V.base : base) || {}, G = cs.g;
+    const fileLs = (obj, n) => { const x = (obj.logicalSw || {})[String(n - 1)]; return x ? ED.norm(ED.lsFromFile(x)) : null; };
+    for (const [n, ls] of cs.edits){ const there = lsKey(fileLs(o, n)); if (there !== lsKey(fileLs(b, n)) && there !== lsKey(ls && ED.norm(ls))) out.push('L' + n); }
+    for (const kind of ['mix', 'inp', 'out', 'cur']) for (const [k, v] of G[kind]){
+      const there = normG(kind, grp[kind](o, k));
+      if (there !== normG(kind, grp[kind](b, k)) && there !== normG(kind, v)) out.push(groupName(kind, k));
+    }
     return out;
   }
-  const applyTo = (text, o) => ED.apply(text, [...V.edits].map(([n, ls]) => ({n, ls})), {board:V.o && V.o.read.board, sections:sectionsFor(o)});
+  const applyTo = (text, o, cs) => ED.apply(text, [...(cs || V).edits].map(([n, ls]) => ({n, ls})), {board:V.o && V.o.read.board, sections:sectionsFor(o, cs)});
+  /* every change made since the model was opened from its place: the ones already saved there, then the ones waiting.
+     This is what "Export a copy as…" carries to another place (never the whole file over another version). */
+  function sessionSet(){
+    const S0 = V.ses || {edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map()}};
+    const cs = {edits:new Map([...S0.edits, ...V.edits]), g:{}};
+    for (const k of ['mix', 'inp', 'out', 'cur']) cs.g[k] = new Map([...S0.g[k], ...V.g[k]]);
+    return cs;
+  }
+  const csSize = (cs) => cs.edits.size + cs.g.mix.size + cs.g.inp.size + cs.g.out.size + cs.g.cur.size;
+  const csNames = (cs) => [...cs.edits.keys()].sort((a, b) => a - b).map(n => 'L' + n)
+    .concat([...cs.g.mix.keys()].sort((a, b) => a - b).map(k => groupName('mix', k)), [...cs.g.inp.keys()].sort((a, b) => a - b).map(k => groupName('inp', k)),
+      [...cs.g.out.keys()].sort((a, b) => a - b).map(k => groupName('out', k)), [...cs.g.cur.keys()].sort((a, b) => a - b).map(k => groupName('cur', k)));
   function rebuild(){
     if (!pend()){ V.text = V.orig; V.lastApply = null; }
     else {
@@ -1124,23 +1151,28 @@ function MODELUI(env){
     await Busy.close();
     const now = nowB ? dec8(nowB) : null;
     let text = V.text, note = null;
-    if (now === V.text){ await env.dialog(t('mvExpTitle'), [whereBox(y, path), h('p', {text:t('mvDestSame', {path})})]); if (here){ V.orig = V.text; V.base = Y.obj(Y.parse(V.text).root) || {}; clearEdits(); V.lastApply = null; rebuild(); render(); } return; }
+    if (now === V.text){ await env.dialog(t('mvExpTitle'), [whereBox(y, path), h('p', {text:t('mvDestSame', {path})})]); if (here){ V.ses = sessionSet(); V.orig = V.text; V.base = Y.obj(Y.parse(V.text).root) || {}; clearEdits(); V.lastApply = null; rebuild(); render(); } return; }
     if (now === null){
       if (here){ await env.dialog(t('mvSaveTitle'), [whereBox(y, path), h('p', {class:'mvwarn', text:t('mvGoneHere', {path})})]); return; }
       if (!(await env.dialog(t('mvExpTitle'), [whereBox(y, path, 'warn'), h('p', {text:t('mvDestNew', {path, name})})], [{l:t('mvCancel'), v:false}, {l:t('mvCreate'), v:true, pri:true}]))) return;
-    } else if (now !== V.orig){
+    } else if (here ? now !== V.orig : true){
+      /* saving in place: the changes waiting, on the version there. Exporting: every change since the model was opened. */
+      const cs = here ? V : sessionSet(), from = here ? V.orig : V.start;
+      if (!csSize(cs)){ await env.dialog(t('mvExpTitle'), [whereBox(y, path, 'warn'), h('p', {class:'mvwarn', id:'mvNothing', text:t('mvExpNothing', {path, name, n:ED.lineDiff(from, now).length})})]); return; }
       let nowObj = {}; try { nowObj = Y.obj(Y.parse(now).root) || {}; } catch (e) {}
-      const cf = conflicts(nowObj);
+      const cf = conflicts(nowObj, cs, here ? V.base : V.startBase);
       if (cf.length){ await env.dialog(here ? t('mvSaveTitle') : t('mvExpTitle'), [whereBox(y, path, 'warn'), h('p', {class:'mvwarn', id:'mvConflict', text:t('mvConflict', {path, name, list:cf.join(', ')})})]); return; }
-      const a = applyTo(now, nowObj);
+      const a = applyTo(now, nowObj, cs);
       if (!a.ok){ await env.dialog(t('mvExpTitle'), [whereBox(y, path, 'warn'), h('p', {class:'mvwarn', text:t('mvDestDiffBad', {path, name, why:(a.issues || []).map(z => z.id).join(', ')})})]); return; }
       text = a.text;
-      const dd = ED.lineDiff(now, text), other = ED.lineDiff(V.orig, now).length;
-      note = [h('p', {class:'mvwarn', id:'mvDestDiff', text:t('mvDestDiff', {path, name, n:other, k:pend()})}),
+      if (text === now){ await env.dialog(t('mvExpTitle'), [whereBox(y, path), h('p', {text:t('mvDestSame', {path})})]); return; }   /* never a writing that changes nothing, said as done */
+      const dd = ED.lineDiff(now, text), other = ED.lineDiff(from, now).length;
+      note = [now === from ? null : h('p', {class:'mvwarn', id:'mvDestDiff', text:t('mvDestDiff', {path, name, n:other, k:csSize(cs)})}),
+        h('p', {id:'mvCarry', text:t('mvCarry', {list:csNames(cs).join(', ')})}),
         h('details', {}, h('summary', {text:t('mvLines') + ' (' + dd.length + ')'}), h('pre', {class:'mvpre'}, dd.slice(0, 400).map(d => h('span', {class:d.op === '+' ? 'add' : 'del', text:d.op + ' ' + String(d.n).padStart(4) + '  ' + d.text + '\n'}))))];
     }
     if (!here || note){
-      const ok = await env.dialog(here ? t('mvSaveTitle') : t('mvExpTitle'), h('div', {}, h('p', {class:'mvwhereh', text:t('mvWriteTo')}), whereBox(y, path, here ? '' : 'other'), note, changeRows(),
+      const ok = await env.dialog(here ? t('mvSaveTitle') : t('mvExpTitle'), h('div', {}, h('p', {class:'mvwhereh', text:t('mvWriteTo')}), whereBox(y, path, here ? '' : 'other'), note, here ? changeRows() : null,
         h('p', {class:'help', text:t('mvDestSD', {zip:env.BACKUP_DIR + '/'})}), here ? null : h('p', {class:'help', text:t('mvExpStay', {name:srcName(V.src)})}), h('p', {class:'help', text:t('mvGround')})),
         [{l:t('mvCancel'), v:false}, {l:t('mvWriteGo', {name}), v:true, pri:true}]);
       if (!ok) return;
@@ -1153,7 +1185,7 @@ function MODELUI(env){
       const back = await Fsx.read(root, path);
       if (!back || dec8(back) !== text) throw new Error(t('mvReadBackBad', {path}));
       if (env.addModelVersion){ if (now !== null) await env.addModelVersion(fileBase(), 'beforeSave', now, name); await env.addModelVersion(fileBase(), 'saved', text, name); }
-      if (here){ V.orig = text; clearEdits(); V.lastApply = null; V.text = text; V.base = Y.obj(Y.parse(text).root) || {}; V.o = MR.build(text, V.radioText); V.sim = null; }
+      if (here){ V.ses = sessionSet(); V.orig = text; clearEdits(); V.lastApply = null; V.text = text; V.base = Y.obj(Y.parse(text).root) || {}; V.o = MR.build(text, V.radioText); V.sim = null; }
       const msg = here ? t('mvSavedSD', {path, name, zip:res.zip || '—'}) : t('mvExported', {path, name, zip:res.zip || '—', src:srcName(V.src)});
       logAdd('info', msg);
       await Busy.done([msg, t('mvGround')]);

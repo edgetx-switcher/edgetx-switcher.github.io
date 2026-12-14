@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.9.4
+Version 0.9.5
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre le fichier de paramétrage d'un modèle, vous le modifiez d'un clic, et il l'enregistre sur la carte SD ou dans votre copie de la carte. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -447,7 +447,7 @@ Le bouton **Modèle** de la barre du haut, ou **Lire un modèle EdgeTX** sur l'�
 
 Un cadre, toujours visible en haut de la partie, dit d'où viennent les modèles et où ils seront enregistrés, avec une étiquette de couleur :
 
-- **STRUCTURE DU PC** (bleu) : votre copie de la carte SD sur l'ordinateur, le dossier choisi dans les réglages de l'outil ;
+- **STRUCTURE** (bleu) : votre copie de la carte SD sur cet appareil, le dossier choisi dans les réglages de l'outil ;
 - **AUTRE EMPLACEMENT** (orange) : la radio branchée en stockage USB, ou une autre copie de la carte ;
 - **FICHIER SEUL** (gris) : un fichier `.yml` ouvert seul ; il s'enregistre par téléchargement.
 
@@ -494,7 +494,7 @@ Le bouton **Modification** (à côté de **Lecture**) permet de modifier, d'ajou
 - **Exporter une copie sous…** : vers un autre emplacement (la radio en stockage USB, la structure, une autre copie) ou un téléchargement. L'emplacement de travail ne change pas et vos modifications y restent en attente ;
 - **Historique** : les versions du modèle gardées sur cet appareil (avant et après chaque enregistrement), à télécharger.
 
-Le fichier de destination est toujours relu avant d'écrire. S'il n'est plus la version ouverte (par exemple un réglage fait sur la radio depuis), seules vos modifications sont appliquées à sa propre version, et c'est montré avant d'écrire. Si cette version a changé les mêmes choses (le même inter, la même voie, la même entrée, la même sortie ou la même courbe), rien n'est écrit et l'outil dit lesquelles : rien n'est jamais écrasé.
+Le fichier de destination est toujours relu avant d'écrire, et il n'est jamais remplacé en entier par une autre version. **Enregistrer** applique vos modifications en attente ; **Exporter une copie sous…** reporte toutes les modifications faites depuis l'ouverture du modèle, même celles déjà enregistrées, et les nomme avant d'écrire (« Modifications reportées : … »). Si la destination est une autre version (par exemple un réglage fait sur la radio), ces modifications sont appliquées à sa propre version : ses autres réglages restent. Si elle a changé les mêmes choses autrement (le même inter, la même voie, la même entrée, la même sortie ou la même courbe), rien n'est écrit et l'outil dit lesquelles. S'il n'y a aucune modification à reporter, rien n'est écrit et c'est dit.
 
 Avant tout enregistrement, le fichier modifié est contrôlé : format EdgeTX de la radio respecté, fichier relu identique, chaque inter modifié relu tel que demandé, aucun autre réglage changé. Cette écriture a été contrôlée avec le firmware EdgeTX 2.12.5 compilé depuis ses sources : 1400 modifications couvrant tous les choix proposés, chacune relue puis réécrite par le firmware à l'identique, à l'octet près. Avant de voler, vérifiez au sol sur la radio, hélices retirées.
 
@@ -647,7 +647,8 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
-| 0.9.4 | Partie Modèle : modification des **mixages**, **entrées**, **sorties** et **courbes** en clair, contrôlée avec le firmware EdgeTX 2.12.5 ; cadre de l'emplacement toujours visible (structure du PC, autre emplacement, fichier seul), qui suit le fichier des boutons, avec annonce de chaque changement ; **Enregistrer**, **Exporter une copie sous…** (radio, structure, autre copie, téléchargement) et **Historique** du modèle, aussi par la barre du haut ; à l'écriture, seules vos modifications sont appliquées si le fichier a changé ailleurs, refus si les mêmes choses ont changé ; bouton **Modèle / Boutons** de la barre du haut (le bouton « ← Boutons » de la page est retiré). Corrigé : trim des mixages affiché à l'envers ; essai en direct faux avec une courbe dont des points valent 0. |
+| 0.9.5 | Partie Modèle : **Exporter une copie sous…** reporte toutes les modifications faites depuis l'ouverture du modèle, même déjà enregistrées, et les nomme avant d'écrire (une copie exportée après un enregistrement ne reportait rien, tout en annonçant la copie faite) ; une destination qui a déjà ces réglages n'est plus vue comme un conflit ; rien à reporter = rien d'écrit, et c'est dit. Étiquette d'emplacement « Structure » (sans « PC » : même chose sur un téléphone ou un Mac). |
+| 0.9.4 | Partie Modèle : modification des **mixages**, **entrées**, **sorties** et **courbes** en clair, contrôlée avec le firmware EdgeTX 2.12.5 ; cadre de l'emplacement toujours visible (structure, autre emplacement, fichier seul), qui suit le fichier des boutons, avec annonce de chaque changement ; **Enregistrer**, **Exporter une copie sous…** (radio, structure, autre copie, téléchargement) et **Historique** du modèle, aussi par la barre du haut ; à l'écriture, seules vos modifications sont appliquées si le fichier a changé ailleurs, refus si les mêmes choses ont changé ; bouton **Modèle / Boutons** de la barre du haut (le bouton « ← Boutons » de la page est retiré). Corrigé : trim des mixages affiché à l'envers ; essai en direct faux avec une courbe dont des points valent 0. |
 | 0.9.3 | Partie Modèle : mode **Modification** des inters logiques : modifier, ajouter, supprimer en clair, modifications en attente utilisées par toutes les parties et l'essai en direct, revue avant / après avec les lignes du fichier, enregistrement sur la carte avec copie zip de l'original et relecture, ou téléchargement. Écriture contrôlée avec le firmware EdgeTX 2.12.5 (1400 modifications réécrites identiques). Edge : « - » et « < » affichés avec leur vrai sens. |
 | 0.9.2 | Partie Modèle : **Essai en direct**, le modèle calculé comme la radio (manches, interrupteurs, voies, inters logiques, phase de vol, variables globales), calcul comparé au firmware EdgeTX compilé depuis ses sources. |
 | 0.9.1 | Partie Modèle : trims de chaque phase de vol affichés (désactivé, propre, celui d'une autre phase, valeur) ; interrupteurs SW1 à SW6 correctement nommés (un élément « SWNaN » apparaissait en trop). |

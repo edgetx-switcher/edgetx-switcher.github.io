@@ -164,7 +164,7 @@ async def main():
         await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(700)
         m = await modal()
         check('Exporter une copie dans « Lecteur USB (racine) »' in m, 'drive root shown as a USB drive')
-        check('structure du PC (« SD-PC ») indique EdgeTX 2.12, la destination (« Lecteur USB (racine) ») EdgeTX 2.11' in m, 'version difference names both places')
+        check('votre structure (« SD-PC ») indique EdgeTX 2.12, la destination (« Lecteur USB (racine) ») EdgeTX 2.11' in m, 'version difference names both places')
         await pg.click('#modal >> text=Annuler'); await pg.wait_for_timeout(300)
         await pg.click('#bSave'); await pg.wait_for_timeout(300)
         await pg.locator('.xdrow').first.locator('.xforget[title="Renommer cette destination"]').click(); await pg.wait_for_timeout(300)

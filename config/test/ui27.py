@@ -145,7 +145,7 @@ async def main():
             if await pg.locator('#mvStatus').count(): break
             await pg.wait_for_timeout(200)
         box = await text(pg, '#mvSrcBox')
-        check('Structure du PC'.upper() in box.upper() and 'SD' in await text(pg, '#mvSrcName') and await pg.locator('#mvSrcBox.struct').count() == 1, 'place shown in its colour: STRUCTURE DU PC · SD')
+        check('STRUCTURE' in box.upper() and ' PC' not in box and 'SD' in await text(pg, '#mvSrcName') and await pg.locator('#mvSrcBox.struct').count() == 1, 'place shown in its colour: STRUCTURE · SD (no word about a PC: the same on a phone or a Mac)')
         check(await pg.locator('#mvSave').is_disabled() and 'Enregistrer dans « SD »' in await text(pg, '#mvSave') and await pg.locator('#mvExport').count() == 1 and await pg.locator('#mvHist').count() == 1, 'Save to “SD” (disabled with nothing to save), Export a copy as…, History')
         await pg.click('[data-mode=edit]'); await pg.wait_for_timeout(150)
         check(await pg.locator('.mvtab[data-sec=ls].on').count() == 1, 'Edit mode opens the logical switches')
@@ -154,7 +154,7 @@ async def main():
         await pg.evaluate("() => __set(__sd, 'MODELS/model1.yml', __txt(__sd, 'MODELS/model1.yml').replace('name: \"TinyWhoop\"', 'name: \"TinyWhoq\"'))")
         await pg.click('#mvSave'); await pg.wait_for_timeout(300)
         rv = await text(pg, '#modal')
-        check('Écriture dans' in rv and 'STRUCTURE DU PC' in rv.upper() and '/MODELS/model1.yml' in rv and 'BACKUP' in rv, 'review: “Writing to: PC structure SD · /MODELS/model1.yml”, original copied into BACKUP')
+        check('Écriture dans' in rv and 'STRUCTURE' in rv.upper() and 'DU PC' not in rv.upper() and '/MODELS/model1.yml' in rv and 'BACKUP' in rv, 'review: “Writing to: PC structure SD · /MODELS/model1.yml”, original copied into BACKUP')
         await pg.locator('#modal button', has_text='Enregistrer dans').click(); await pg.wait_for_timeout(500)
         m = await text(pg, '#modal')
         check('n’est pas la version que vous avez ouverte' in m and 'seules vos 1 modification(s)' in m and await pg.evaluate('window.__writes.length') == 0, 'model changed on the card since it was opened: said, only the change is offered on its version, nothing written yet')
@@ -180,10 +180,10 @@ async def main():
         check('AUTRE EMPLACEMENT' in m.upper() and 'TX15' in m and 'TinyWhoop R' not in m and 'n’est pas la version' in m, 'export to the radio (TX15): “Writing to: OTHER PLACE TX15”; its model differs (set on the radio): only the change is offered')
         await pg.locator('#modal button', has_text='Écrire dans').click(); await pg.wait_for_timeout(1200)
         rnow = await pg.evaluate("() => __txt(__radio, 'MODELS/model1.yml')")
-        rexp = await pg.evaluate("(t) => MODELEDIT.apply(t, [{n:19, ls:{func:'FUNC_VNEG', a:'P1', b:'-80'}}], {board:'tx15'}).text", RADIO_MODEL)
+        rexp = await pg.evaluate("(t) => MODELEDIT.apply(t, [{n:16, ls:{func:'FUNC_VNEG', a:'Thr', b:'-96'}}, {n:19, ls:{func:'FUNC_VNEG', a:'P1', b:'-80'}}], {board:'tx15'}).text", RADIO_MODEL)
         body = await pg.evaluate("document.body.innerText")
-        check(rnow == rexp and 'TinyWhoop R' in rnow and '"Thr,-95"' in rnow and await pg.evaluate("() => __txt(__sd, 'MODELS/model1.yml')") == sd_before and 'n’a pas changé' in body,
-              'radio written: its own version (TinyWhoop R, L16 still -95) with L19 -80 only; the structure untouched; said')
+        check(rnow == rexp and 'TinyWhoop R' in rnow and '"Thr,-96"' in rnow and 'TinyWhoq' not in rnow and await pg.evaluate("() => __txt(__sd, 'MODELS/model1.yml')") == sd_before and 'n’a pas changé' in body,
+              'radio written: its own version (TinyWhoop R) with every change made since opening (L16 -96 saved before, L19 -80 waiting), not the name changed on the card by someone else; the structure untouched; said')
         await pg.evaluate("() => { for (const b of document.querySelectorAll('#busy button, .busy button')) b.click(); }"); await pg.wait_for_timeout(300)
         check('1 modification(s)' in await text(pg, '#mvPending') and await pg.locator('#mvSrcBox.struct').count() == 1, 'still working on the structure, the change still waiting there')
         await pg.click('#mvHist'); await pg.wait_for_timeout(300)
