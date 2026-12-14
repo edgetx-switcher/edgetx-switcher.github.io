@@ -103,7 +103,7 @@ const l = n => o.lsByN[n];
 ok(o.ls.map(x => x.n).join(',') === '7,8,9,10,11,12,16,17,18,19,20,21,60', 'logical switches numbered as on the radio: L7…L21, L60');
 ok(l(9).func === 'FUNC_STICKY' && l(9).def.a.t === 'L8' && l(9).def.b.t === 'SE↑', 'L9 = Sticky set L8, reset SE↑ (SE 2 positions from radio.yml)');
 ok(l(8).def.a.t === 'SE↓' && l(8).and.t === 'L16', 'L8 = SE↓ AND SF↓, and only if L16');
-ok(l(16).def.a.t === 'Thr' && l(16).def.b.t === '-95' && l(19).def.a.t === 'P1' && l(20).def.b.t === '!SC−', 'L16 = Thr < -95, L19 = P1 < -90, L20 = L19 AND !SC−');
+ok(l(16).def.a.t === 'Thr' && l(16).def.b.t === '-95' && l(19).def.a.t === 'S1' && l(20).def.b.t === '!SC−', 'L16 = Thr < -95, L19 = S1 < -90 (P1 is labelled S1 on the TX15), L20 = L19 AND !SC−');
 ok(l(10).persist && !l(9).persist, 'L10 persistent, L9 not');
 const tree = MR.expand(o, {k:'ls', n:9}, new Set());
 ok(tree.kids[0].ls.n === 8 && tree.kids[0].kids[0].ls.n === 16, 'chain of CH5: L9 <- L8 <- L16');

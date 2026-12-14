@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.9.8
+Version 0.9.9
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the settings file of a model, you change it with a click, and it saves it on the SD card or in your copy of the card. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -439,7 +439,7 @@ The model file (`/MODELS/*.yml`) holds settings that EdgeTX Switcher needs. The 
 
 ## Reading a whole EdgeTX model
 
-The **Model** button of the top bar, or **Read an EdgeTX model** on the welcome screen, shows all the settings of an EdgeTX model, in plain words. In this part, the same button is called **Buttons**: it brings back the button configuration, as it was (Escape too); the open model and its waiting changes stay there. In **Read** mode nothing is written; **Edit** mode lets you change the logical switches, mixes, inputs, outputs and curves (see below).
+The **Model** button of the top bar, or **Read an EdgeTX model** on the welcome screen, shows all the settings of an EdgeTX model, in plain words. In this part, the same button is called **Buttons**: it brings back the button configuration, as it was (Escape too); the open model and its waiting changes stay there. In **Read** mode nothing is written; **Edit** mode lets you change the logical switches, mixes, inputs, outputs, curves, flight modes, global variables, special functions and screens (see below).
 
 ![Model part: channel CH5 and what drives it](img/editor_model.jpg)
 
@@ -461,7 +461,10 @@ The place follows the file of the buttons: if you opened the file of the buttons
 | Channels | Each channel with its mixer lines in the radio's order. Under each line, what drives it: logical switches, inputs, global variables, down to the physical switches. Example: CH5 ARM ← L9 (Sticky) ← L8 (SE↓ AND SF↓) ← L16 (Thr < −95). |
 | Logical switches | Each switch in one sentence, with its conditions (AND, duration, delay, persistent) and the list of what uses it. |
 | Inputs, global variables, flight modes and trims | Where each input comes from; value of each global variable in each flight mode; switch of each mode and setting of each trim (off, own or from another mode, value). |
-| Special functions, switches, outputs | What triggers each function; type and start position of each switch; limits, centre and reversal of each channel. |
+| Special functions | What each function does and what triggers it. |
+| Switches, pots, trims | Type and start position of each switch; each pot under the radio's name (S1 and S2 on the TX15), its type and what uses it; each trim and its setting in each flight mode. |
+| Outputs | Limits, centre and reversal of each channel. |
+| Screens | The main views of the model: layout, widgets, and what EdgeTX shows around them (top bar, flight mode, S1 / S2 sliders, trims). For the screen of the EdgeTX Switcher widget, the tool says whether it has its room. |
 | Timers, curves, telemetry | Timers, curves, sensors and modules. |
 | Whole file | The complete content of the file, as written, with a filter. |
 | Check | The result of the checks. |
@@ -470,11 +473,13 @@ The numbers are those of the radio and of Companion: L1 is the first logical swi
 
 ### Live test
 
-The **Live test** part computes the model as the radio does, every 10 ms: move the sticks and pots (sliders; double-click to centre) and the switches (SA to SF by their type, momentary SF held down, SW1 to SW6 on / off). You see each channel live (in % and µs), the logical switches that are on, the flight mode and the global variables. **All centred** puts the sticks back to the centre; **Restart** starts again as when the model is switched on (persistent logical switches in their saved state, SW1 to SW6 at their start position).
+The **Live test** part computes the model as the radio does, every 10 ms: move the sticks and the S1 and S2 pots (sliders; double-click to centre) and the switches (SA to SF by their type, momentary SF held down). You see each channel live (in % and µs), the logical switches that are on, the flight mode and the global variables. **All centred** puts the sticks back to the centre; **Restart** starts again as when the model is switched on (persistent logical switches in their saved state, buttons in their start state).
+
+**EdgeTX Switcher in the test:** when the buttons file of this model is open, SW1 to SW6 are not moved freely: they act as on the radio, through the EdgeTX Switcher pages. The **EdgeTX Switcher** box shows the current page (◀ ▶ to turn the pages) and its six buttons; a press does what the script does: RADIO or EXCLUSIVE groups, momentary buttons, Sticky logical switches toggled, global variables written (active or inactive value), page turned by the counter variable, buttons blocked while the radio is armed (lock). This behaviour was checked against the firmware compiled from its sources (3360 states with the script's calls). Without the buttons file of this model, SW1 to SW6 are moved directly, and the tool says so. The other Lua scripts of the model are named as not simulated.
 
 ![Live test: model armed, channels and logical switches live](img/editor_model_test.jpg)
 
-This computation is the EdgeTX 2.12 firmware's: it was compared, state by state, with the firmware compiled from its sources, on your model and on test models that use every function (logical switches, flight modes with fades, global variables, inputs, curves, mixer lines, delays and slow, outputs, Override and Adjust GV functions). Telemetry, timers, Lua scripts, trainer and trim buttons are not simulated (value 0, switch off); the tool says so when the model uses them. Before flying, always check on the ground, propellers off, on the radio itself.
+This computation is the EdgeTX 2.12 firmware's: it was compared, state by state, with the firmware compiled from its sources, on your model and on test models that use every function (logical switches, flight modes with fades, global variables, inputs, curves, mixer lines, delays and slow, outputs, Override and Adjust GV functions). Telemetry, timers, Lua scripts other than EdgeTX Switcher, trainer and trim buttons are not simulated (value 0, switch off); the tool says so when the model uses them. Before flying, always check on the ground, propellers off, on the radio itself.
 
 ### Editing the logical switches
 
@@ -496,7 +501,7 @@ The **Edit** button (next to **Read**) lets you change, add or delete the logica
 
 The file at the destination is always read before writing. **Save** applies your waiting changes to the version that is there. **Export a copy as…** makes a **whole copy**: the model as it is here and its EdgeTX Switcher settings file replace those of the destination, because the two go together; your working place is the reference. The confirmation says what changes on the destination (logical switches, channels, inputs, outputs, curves one by one, then the other parts: screens, flight modes, global variables, special functions…), whether your changes not yet saved are included, and whether the destination's model has changed since the last copy (import it first to keep that change). The replaced model is kept in a zip in `/SCRIPTS/SWPAGE/BACKUP`. The destination's model is the one with the same name; if the file of that name there is another model, nothing is written.
 
-Before anything is saved, the changed file is checked: EdgeTX format of the radio respected, file read back identical, each changed logical switch read back as asked, no other setting changed. This writing was checked with the EdgeTX 2.12.5 firmware compiled from its sources: 2450 changes (logical switches, mixes, inputs, outputs, curves, flight modes, global variables) covering every choice offered, each read and written back by the firmware identical to the byte. Before flying, check on the ground on the radio, propellers off.
+Before anything is saved, the changed file is checked: EdgeTX format of the radio respected, file read back identical, each changed logical switch read back as asked, no other setting changed. This writing was checked with the EdgeTX 2.12.5 firmware compiled from its sources: 2850 changes (logical switches, mixes, inputs, outputs, curves, flight modes, global variables, special functions) covering every choice offered, each read and written back by the firmware identical to the byte. Before flying, check on the ground on the radio, propellers off.
 
 ### Editing the mixes, inputs, outputs and curves
 
@@ -521,6 +526,25 @@ In **Edit** mode (EdgeTX 2.12 models):
 - **Global variables**: **Edit** on each variable, or **Set another variable…**: name (3 characters), unit (none or %), precision (1 or 0.1), minimum, maximum, value shown on the radio when it changes, and the value in each flight mode: an own value, between the minimum and the maximum, or “= FMn”, the value of another mode.
 
 As for the other parts, a change waits aside, the live test uses it at once, and **Review and save…** shows it before and after.
+
+### Editing the special functions
+
+In **Edit** mode (EdgeTX 2.12 models), the **Special functions** part offers **Edit** and **Delete** on each function, and **+ Add a special function** (on the first free number). The form follows the radio's settings:
+
+- the **trigger** (switch, logical switch, flight mode, ON, One; with inversion). The radio does not keep a function without a trigger, so it is required;
+- the **function**: all those the radio offers in a model (Override, Trainer, Instant trim, Reset, Set timer, Adjust GV, Volume, Set failsafe, Play sound, Play track, Play value, Lua script, BG music, Vario, Haptic, SD logs, Backlight, Screenshot, Racing mode, No touch, Set main screen, Audio amp off, RGB leds, Push CS), with a sentence saying what it does;
+- its **parameters**, with the radio's ranges: channel and value, timer and duration, global variable with its mode (fixed value, value of a source, raw value, another variable, increase / decrease), source, sound, file or script (1 to 8 characters), module, function switch and duration, screen, interval;
+- the **repeat** for the functions that have one (once, once except at start-up, every 1 to 60 s; continuously or once for a script);
+- **Enabled**: unticked, the function stays in the model without acting.
+
+The functions EdgeTX Switcher keeps itself (its pages script and the touch lock) are not changed here: they are set from the buttons page. A changed Adjust GV or Override function acts at once in the live test. The writing of special functions was checked against the EdgeTX 2.12.5 firmware compiled from its sources: 400 changes, every type and every parameter at its limits, read and written back identical by the firmware.
+
+### Screens: the room of the EdgeTX Switcher widget
+
+The EdgeTX Switcher widget needs the whole screen: the **1 x 1** layout with the top bar only, or **App mode** (touch mode). If the flight mode, the S1 / S2 sliders or the trims are shown on its screen, the zone is smaller and the radio shows “1x1 layout required”. This happened with a model saved elsewhere (Companion, an old copy) whose screen showed the sliders.
+
+- At each save or copy from the buttons page, EdgeTX Switcher puts its screen right: App mode if touch mode is set (`TOUCH = ON`), otherwise 1 x 1 with the top bar only; a screen already in App mode is kept. The firmware writes this result back identical.
+- In the **Screens** part, each screen shows its settings; for the screen of the widget, the tool says whether it has its room. In **Edit** mode, tick or untick the top bar, flight mode, S1 / S2 sliders, trims and mirror, or use **Give the widget its room** and **Switch to App mode / to 1 x 1**. The sliders are turned off here, screen by screen, as in Companion.
 
 **Checks:**
 
@@ -656,6 +680,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.9.9 | **Widget screen**: at each save, EdgeTX Switcher puts its screen back to 1 x 1 with the top bar only (or App mode in touch mode); a model whose screen showed the flight mode and the sliders gave “1x1 layout required”. Model part: new **Screens** part (settings of each screen, room of the widget, S1 / S2 sliders to turn off); pots named as on the radio (S1 / S2, not P1 / P2), with the trims, in **Switches, pots, trims**; **Live test**: SW1 to SW6 act through the EdgeTX Switcher pages, as the script does (groups, logical switches, global variables, pages, lock), checked against the firmware; **special function editing** (every function of a model, checked against the firmware: 400 changes). Two differences of the computation fixed: output limits from a global variable (up to ±1500 %), Adjust GV with the raw value of a source. |
 | 0.9.8 | **Export a copy as…** makes a whole copy: the EdgeTX model and the EdgeTX Switcher settings file go together and replace those of the destination (radio, structure, other copy), from the Model part as from the buttons page; the confirmation says what changes. Model part: editing of the **flight modes** (name, switch, fades, trims) and of the **global variables** (name, unit, precision, range, value per mode), checked with the EdgeTX 2.12.5 firmware. |
 | 0.9.7 | Model part, export: a setting exported to the radio, then changed again here, was offered unticked (“also changed on the radio”); it is now ticked. **See the difference** under each box: the setting here and on the destination, and the fields of the file that differ. |
 | 0.9.6 | Model part: **Export a copy as…** compares the model with the destination and offers, one tick box each, every logical switch, channel, input, output or curve that differs (a change saved in an earlier session was not carried over: “no change”). The other settings of the destination stay its own. |

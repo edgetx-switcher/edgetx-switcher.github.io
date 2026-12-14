@@ -54,6 +54,7 @@ function read(text){
   const cf = node(r, ['customFn']); if (cf) for (const [k, c] of cf.kids) o.cf[+k] = sub(c);
   const cs = node(r, ['customSwitches']); if (cs) for (const [k, c] of cs.kids) o.csw[k] = sub(c);
   const fm = node(r, ['flightModeData']); if (fm) for (const [k, c] of fm.kids) o.fm[+k] = sub(c);
+  o.scr = {}; const sc = node(r, ['screenData']); if (sc) for (const [k, c] of sc.kids) o.scr[+k] = sub(c);
   return o;
 }
 const minor = v => { const m = /^(\d+)\.(\d+)/.exec(String(v || '')); return m ? m[1] + '.' + m[2] : ''; };
@@ -82,7 +83,7 @@ function needs(cfg, U, radioYml){
       } else if ((m = /^(RUD|ELE|THR|AIL)[-+]$/.exec(it))) trims.add(STICKS[m[1]]);
     }
   }
-  return {sws, ls:[...ls].sort((a, b) => a - b), lock:lock && armed ? +lock[1] : 0, trims:[...trims].sort(), trimUnknown};
+  return {sws, ls:[...ls].sort((a, b) => a - b), lock:lock && armed ? +lock[1] : 0, trims:[...trims].sort(), trimUnknown, touch:g('TOUCH') === 'ON'};
 }
 
 /* ---------- the plan: changes (each applied separately) and problems (nothing written for them) ---------- */
@@ -144,6 +145,25 @@ function plan(cfg, U, text, o){
     const t = y.fm[fm] && y.fm[fm].trim && y.fm[fm].trim[s];
     if (!t || t.mode !== TRIM_OFF) changes.push({id:'trim', stick:s, fm:+fm, set:[{path:['flightModeData', fm, 'trim', String(s), 'mode'], v:TRIM_OFF}].concat(t ? [] : [{path:['flightModeData', fm, 'trim', String(s), 'value'], v:'0', before:'mode'}])});
   }
+  /* the view showing the widget: the widget needs the whole zone EdgeTX gives under the top bar (layout 1 x 1, top bar
+     on, flight mode, sliders and trims off: layout.cpp getMainZone), or the whole screen in touch mode (App mode) */
+  const scr = Object.entries(y.scr).find(([, c]) => c && c.layoutData && c.layoutData.zones && c.layoutData.zones['0'] && c.layoutData.zones['0'].widgetName === 'SwPage');
+  if (!scr) issues.push({sev:'warn', id:'noScreen'});
+  else {
+    const [i, c] = scr, set = [], opt = (c.layoutData.options || {});
+    /* the widget accepts both (main.lua: zone of 1 x 1 under the top bar, or the whole screen): without touch mode,
+       App mode set on the radio is kept */
+    if (nd.touch){ if (c.LayoutId !== 'Layout1x1AM') set.push({path:['screenData', i, 'LayoutId'], v:'Layout1x1AM'}); }
+    else if (c.LayoutId !== 'Layout1x1AM'){
+      if (c.LayoutId !== 'Layout1x1') set.push({path:['screenData', i, 'LayoutId'], v:'Layout1x1'});
+      [['0', '1'], ['1', '0'], ['2', '0'], ['3', '0']].forEach(([k, v]) => {
+        const x = opt[k];
+        if (!x || x.type !== 'Bool') set.push({path:['screenData', i, 'layoutData', 'options', k, 'type'], v:'Bool'});
+        if (!x || !x.value || x.value.boolValue !== v) set.push({path:['screenData', i, 'layoutData', 'options', k, 'value', 'boolValue'], v});
+      });
+    }
+    if (set.length) changes.push({id:'screen', n:+i + 1, touch:nd.touch, was:c.LayoutId, set});
+  }
   return {changes, issues, y, nd};
 }
 
@@ -186,7 +206,16 @@ function verify(before, after, changes){
   for (const c of changes) for (const s of c.set){ const n = node(r, s.path); if (!n || String(n.val) !== s.v) return false; }
   return true;
 }
-const api = {read, plan, apply, verify, needs, supported, SUPPORTED, minor};
+/* one screen (main view): its layout, and the 5 common options as the firmware writes them (layout.h:
+   top bar, flight mode, sliders, trims, mirrored); App mode has no option */
+function setScreen(text, i, v){
+  const f = split(text), set = [], base = ['screenData', String(i)];
+  if (v.layout) set.push({path:base.concat('LayoutId'), v:v.layout});
+  if (v.layout !== 'Layout1x1AM') (v.opts || []).forEach((b, k) => { set.push({path:base.concat('layoutData', 'options', String(k), 'type'), v:'Bool'}); set.push({path:base.concat('layoutData', 'options', String(k), 'value', 'boolValue'), v:String(+b ? 1 : 0)}); });
+  for (const x of set) setPath(f, x.path, x.v);
+  return {text:join(f), set};
+}
+const api = {read, plan, apply, verify, needs, supported, SUPPORTED, minor, setScreen};
 if (typeof module !== 'undefined') module.exports = api;
 return api;
 })();

@@ -5,8 +5,8 @@
 - `zz_oracle.cpp`: a scenario runner added to the firmware's own test program (`radio/src/tests/`). It reads `RADIO/radio.yml` and a model with the firmware's YAML reader, then plays a scenario with `evalMixes()`. One step is 10 ms; every 10th step runs `logicalSwitchesTimerTick()`, as on the radio.
 - `models.js`: writes the test models `config/test/fixtures/sim_*.yml`, which together use every function the engine computes.
 - `compare.js`: random scenarios, firmware and engine side by side, first differences shown.
-- `edits.js`: checks the model editor (`config/src/modeledit.js`): 1400 seeded logical switch changes covering every choice it offers, and 1050 changes of whole sections (a channel's mixes, an input's lines and name, outputs, curves and their pool of points, flight modes, global variables); each change runs in its own firmware process, so nothing is left over from another model; the firmware reads each changed model and writes it back with the radio's own writer (the `write` command), and both files must be identical to the byte; a short scenario is played with each changed model. Recorded into `config/test/fixtures/edit_reference.json.gz`, replayed by the `modeledit` test suite.
-- `record.js`: records firmware results into `config/test/fixtures/sim_reference.json.gz`. The `modelsim` test suite replays them on every run (GitHub included), without the firmware build.
+- `edits.js`: checks the model editor (`config/src/modeledit.js`): 1400 seeded logical switch changes covering every choice it offers, 1050 changes of whole sections (a channel's mixes, an input's lines and name, outputs, curves and their pool of points, flight modes, global variables) and 400 changes of special functions (every type the radio offers in a model, each parameter at its limits, enabled or not, every repeat); each change runs in its own firmware process, so nothing is left over from another model; the firmware reads each changed model and writes it back with the radio's own writer (the `write` command), and both files must be identical to the byte; a short scenario is played with each changed model. Recorded into `config/test/fixtures/edit_reference.json.gz`, replayed by the `modeledit` test suite.
+- `record.js`: records firmware results into `config/test/fixtures/sim_reference.json.gz`; with `lua` as 4th argument, scenarios that also call what the EdgeTX Switcher script calls (`setStickySwitch`, `model.setGlobalVariable`, commands `sticky` and `gvset` of `zz_oracle.cpp`) into `lua_reference.json.gz`. The `modelsim` test suite replays them on every run (GitHub included), without the firmware build.
 
 ## Build the firmware reference (Linux)
 
@@ -26,7 +26,8 @@ cd ../..
 node config/tools/oracle/models.js
 node config/tools/oracle/compare.js edgetx/build/native/gtests-radio config/test/fixtures/sim_logic.yml config/test/fixtures/radio_20261213.yml 100 1 100
 node config/tools/oracle/record.js edgetx/build/native/gtests-radio
-node config/tools/oracle/edits.js edgetx/build/native/gtests-radio 1400 1050
+node config/tools/oracle/record.js edgetx/build/native/gtests-radio 4 70 lua
+node config/tools/oracle/edits.js edgetx/build/native/gtests-radio 1400 1050 400
 ```
 
 A new EdgeTX version: build it, run `compare.js` on every model and radio of the fixtures, fix the engine until everything is identical, then `record.js` and `edits.js`.

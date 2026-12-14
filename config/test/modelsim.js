@@ -10,30 +10,40 @@ const MS = require('../src/modelsim.js');
 let bad = 0; const ok = (c, w) => { if (!c){ bad++; console.log('FAIL -', w); } else console.log('ok -', w); };
 const rd = (f) => fs.readFileSync(FIXT + f, 'latin1');
 
-const ref = JSON.parse(zlib.gunzipSync(fs.readFileSync(FIXT + 'sim_reference.json.gz')));
-const per = {};
-let states = 0, diff = 0;
-for (const run of ref.runs){
-  const mt = rd(run.model), rt = rd(run.radio);
-  let s = null; const got = [];
-  for (const l of run.lines){
-    const p = l.split(' ');
-    if (p[0] === 'reset') s = MS.create(mt, rt);
-    else if (p[0] === 'ana') s.setAnalog(+p[1], +p[2]);
-    else if (p[0] === 'sw') s.setSwitch(+p[1], +p[2] + 1);
-    else if (p[0] === 'fs') s.setFs(+p[1], +p[2]);
-    else if (p[0] === 'trim') s.setTrim(+p[1], +p[2], +p[3]);
-    else if (p[0] === 'step') s.step(+p[1]);
-    else if (p[0] === 'dump'){ const st = s.state(); got.push('D fm=' + st.fm + ' ch=' + st.out.join(',') + ' ls=' + st.ls.map(x => x ? 1 : 0).join('') + ' gv=' + st.gv.join(',')); }
+function replay(file){
+  const ref = JSON.parse(zlib.gunzipSync(fs.readFileSync(FIXT + file)));
+  const per = {};
+  let states = 0, diff = 0;
+  for (const run of ref.runs){
+    const mt = rd(run.model), rt = rd(run.radio);
+    let s = null; const got = [];
+    for (const l of run.lines){
+      const p = l.split(' ');
+      if (p[0] === 'reset') s = MS.create(mt, rt);
+      else if (p[0] === 'ana') s.setAnalog(+p[1], +p[2]);
+      else if (p[0] === 'sw') s.setSwitch(+p[1], +p[2] + 1);
+      else if (p[0] === 'fs') s.setFs(+p[1], +p[2]);
+      else if (p[0] === 'trim') s.setTrim(+p[1], +p[2], +p[3]);
+      else if (p[0] === 'sticky') s.setStickySwitch(+p[1], +p[2] === 1);
+      else if (p[0] === 'gvset') s.setGlobalVariable(+p[1], +p[2], +p[3]);
+      else if (p[0] === 'step') s.step(+p[1]);
+      else if (p[0] === 'dump'){ const st = s.state(); got.push('D fm=' + st.fm + ' ch=' + st.out.join(',') + ' ls=' + st.ls.map(x => x ? 1 : 0).join('') + ' gv=' + st.gv.join(',')); }
+    }
+    const key = run.model + ' + ' + run.radio; per[key] = per[key] || [0, 0];
+    for (let i = 0; i < run.dumps.length; i++){
+      states++; per[key][0]++;
+      if (run.dumps[i] !== got[i]){ diff++; per[key][1]++; if (diff <= 3) console.log('  firmware ' + run.dumps[i] + '\n  engine   ' + got[i]); }
+    }
   }
-  const key = run.model + ' + ' + run.radio; per[key] = per[key] || [0, 0];
-  for (let i = 0; i < run.dumps.length; i++){
-    states++; per[key][0]++;
-    if (run.dumps[i] !== got[i]){ diff++; per[key][1]++; if (diff <= 3) console.log('  firmware ' + run.dumps[i] + '\n  engine   ' + got[i]); }
-  }
+  return {per, states, diff};
 }
+let {per, states, diff} = replay('sim_reference.json.gz');
 for (const [k, v] of Object.entries(per)) ok(v[1] === 0, k + ': ' + v[0] + ' states identical to the firmware' + (v[1] ? ' (' + v[1] + ' different)' : ''));
 ok(states === 6720 && diff === 0, 'all ' + states + ' firmware states reproduced exactly');
+/* Lua (EdgeTX Switcher): setStickySwitch and model.setGlobalVariable, through the same buffer as the firmware */
+({per, states, diff} = replay('lua_reference.json.gz'));
+for (const [k, v] of Object.entries(per)) ok(v[1] === 0, 'Lua, ' + k + ': ' + v[0] + ' states identical to the firmware' + (v[1] ? ' (' + v[1] + ' different)' : ''));
+ok(states === 3360 && diff === 0, 'Lua: all ' + states + ' firmware states reproduced exactly (setStickySwitch, setGlobalVariable)');
 
 /* the user's TinyWhoop, step by step */
 const s = MS.create(rd('tinywhoop_20261213.yml'), rd('radio_20261213.yml'));

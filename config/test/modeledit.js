@@ -1,5 +1,5 @@
 /* The logical switch editor (src/modeledit.js):
-   - 2450 changes (1400 logical switches, 1050 whole sections: mixes, inputs, outputs, curves, flight modes, global variables) checked against the firmware itself (tools/oracle/edits.js, EdgeTX 2.12.5 TX15 compiled from its sources):
+   - 2850 changes (1400 logical switches, 1050 whole sections: mixes, inputs, outputs, curves, flight modes, global variables; 400 special functions) checked against the firmware itself (tools/oracle/edits.js, EdgeTX 2.12.5 TX15 compiled from its sources):
      the firmware read each changed model and wrote it back identical to the byte; the editor must still write exactly
      those bytes, and the engine (src/modelsim.js) must reproduce the firmware's states with each changed model;
    - the checks done before anything may be saved: incomplete or impossible values refused, nothing else changed,
@@ -34,8 +34,8 @@ for (const c of ref.cases){
   }
   c.dumps.forEach((d, i) => { states++; if (d !== got[i]){ sdiff++; if (sdiff <= 3) console.log('  firmware ' + d + '\n  engine   ' + got[i] + '\n  change   ' + JSON.stringify(c.changes)); } });
 }
-ok(ref.cases.length === 2450 && same === ref.cases.length, same + ' / ' + ref.cases.length + ' changes written exactly as the firmware writes them back (' + Object.entries(fams).map(([k, v]) => k + ' ' + v).join(', ') + ')');
-ok(states === 14700 && sdiff === 0, states + ' firmware states with the changed models reproduced exactly by the engine' + (sdiff ? ' (' + sdiff + ' different)' : ''));
+ok(ref.cases.length === 2850 && same === ref.cases.length, same + ' / ' + ref.cases.length + ' changes written exactly as the firmware writes them back (' + Object.entries(fams).map(([k, v]) => k + ' ' + v).join(', ') + ')');
+ok(states === 17100 && sdiff === 0, states + ' firmware states with the changed models reproduced exactly by the engine' + (sdiff ? ' (' + sdiff + ' different)' : ''));
 
 /* ---------- flight modes and global variables ---------- */
 {

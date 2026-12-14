@@ -18,7 +18,7 @@ fr:{
   mvOkFmt:'Format vérifié : {n} réglages conformes au format EdgeTX {ver} de la radio « {board} ».', mvGuess:'(radio déduite du fichier)',
   mvBadFmt:'{n} écart(s) avec le format EdgeTX {ver} de la radio « {board} » : voir Vérification.', mvUnknownVer:'Version d’EdgeTX non couverte ({ver}) : lecture sans vérification du format (versions vérifiées : {list}).',
   mvReadErr:'Ce fichier n’est pas un modèle EdgeTX lisible (ligne {line}).',
-  sChannels:'Voies', sLs:'Inters logiques', sInputs:'Entrées', sGv:'Variables globales', sFm:'Phases de vol et trims', sSf:'Fonctions spéciales', sSw:'Interrupteurs', sOut:'Sorties', sMore:'Minuteurs, courbes, télémétrie', sAll:'Tout le fichier', sCheck:'Vérification',
+  sChannels:'Voies', sLs:'Inters logiques', sInputs:'Entrées', sGv:'Variables globales', sFm:'Phases de vol et trims', sSf:'Fonctions spéciales', sSw:'Interrupteurs, potentiomètres, trims', sOut:'Sorties', sMore:'Minuteurs, courbes, télémétrie', sAll:'Tout le fichier', sCheck:'Vérification',
   mvChHelp:'Chaque voie avec ses lignes de mixage dans l’ordre de la radio, et sous chaque ligne ce qui la commande (inters logiques, entrées, variables globales), jusqu’aux interrupteurs physiques.',
   mvNoMix:'Aucune ligne de mixage.', mvOps:'ADD:+= (ajoute)|MULT:*= (multiplie)|REPL::= (remplace)',
   mvWhen:'si {sw}', mvAlways:'toujours', mvFmOff:'inactif en {list}', mvTrimOff:'sans trim', mvDelay:'délai ↑{u} ↓{d}', mvSlow:'lent ↑{u} ↓{d}', mvOffset:'décalage {v}', mvCurve:'courbe {v}',
@@ -29,8 +29,8 @@ fr:{
   mvLsNone:'Aucun inter logique.', mvLoop:'(déjà montré plus haut)', mvMissing:'(n’existe pas dans ce modèle)',
   mvInHelp:'Entrées (onglet Entrées / Inputs de la radio) : d’où vient chaque entrée I1, I2…', mvInNone:'Aucune entrée.',
   mvGvHelp:'Valeur de chaque variable globale par phase de vol. « = FM0 » : reprend la valeur de la phase 0.', mvGvRange:'de {min} à {max}', mvGvUnused:'non utilisée',
-  mvFmHelp:'Phases de vol définies, avec le réglage de chaque trim. FM0 est la phase par défaut. Un trim désactivé ne règle plus le neutre de son manche : ses boutons peuvent alors servir à autre chose, par exemple à tourner les pages d’EdgeTX Switcher.', mvFmFade:'fondu entrée {i} / sortie {o}', mvAddFm:'Ajouter une phase de vol', mvFmUsed:'FM{n} est utilisée par : {list}. Ces réglages ne la trouveront plus.', mvFm0:'phase par défaut, active quand aucune autre ne l’est', mvFmDelQ:'Supprimer la phase FM{n} ?', mvFmDelNote:'Son nom, son inter, ses fondus, ses trims et ses valeurs des variables globales sont effacés.', mvFmNoSw:'Sans inter, cette phase ne sera jamais active.', mvFFadeIn:'Fondu d’entrée', mvFFadeOut:'Fondu de sortie', mvFmTrimHelp:'« celui de FMn » : le trim de cette phase est partagé avec FMn ; « + » : avec un décalage propre à cette phase. Un trim désactivé ne règle plus le neutre de son manche.', mvTrimPlus:'+ décalage', mvGvOther:'Régler une autre variable…', mvGvPopup:'valeur affichée quand elle change', mvGvPopupL:'Afficher la valeur sur la radio quand elle change', mvGvUnit:'Unité', mvGvUnitNone:'aucune', mvGvPrec:'Précision', mvGvPrec0:'unité (1)', mvGvPrec1:'dixième (0,1)', mvGvVals:'Valeur dans chaque phase de vol', mvGvOwn:'Valeur propre', mvGvValHelp:'« = FMn » : la phase reprend la valeur de la phase n. La valeur reste comprise entre le minimum et le maximum.', mvP_range:'minimum et maximum', mvP_gvval:'valeur hors de la plage', mvP_trim:'trim', mvP_fadeIn:'fondu d’entrée', mvP_fadeOut:'fondu de sortie', mvTrimNone:'désactivé', mvTrimOwn:'propre', mvTrimFrom:'celui de FM{n}', mvTrimAdd:' (+)', mvTrims:'Trims :', mvTrim3pos:'utilisé comme inter 3 positions',
-  mvSfHelp:'Fonctions spéciales du modèle (SF1, SF2…), avec ce qui les déclenche.', mvSfNone:'Aucune fonction spéciale.', mvSfOff:'désactivée', mvRepeat:'répétition {v}',
+  mvFmHelp:'Phases de vol définies, avec le réglage de chaque trim. FM0 est la phase par défaut. Un trim désactivé ne règle plus le neutre de son manche : ses boutons peuvent alors servir à autre chose, par exemple à tourner les pages d’EdgeTX Switcher.', mvFmFade:'fondu entrée {i} / sortie {o}', mvPotsH:'Potentiomètres et curseurs', mvPotsHelp:'Leur type et leur nom se règlent dans la radio (Matériel), pour toute la radio. Les curseurs affichés à l’écran (S1 / S2) se règlent, eux, par écran du modèle : partie Écrans.', mvTrimsH:'Trims', mvTrimCard:'Trim {s}', mvPotNone:'désactivé dans la radio (aucun)', mvPotPot:'potentiomètre', mvPotDet:'potentiomètre avec cran central', mvPotSl:'curseur', mvPotMp:'sélecteur multipositions', mvPotAxis:'axe', mvPotSw:'interrupteur', mvPotUnknown:'type inconnu (pas de RADIO/radio.yml)', mvPotInv:'inversé', mvPotUnused:'utilisé par aucun réglage du modèle', mvSwPage:'Page {n} / {of}', mvSwPrev:'Page précédente', mvSwNext:'Page suivante', mvSwFooter:'Menu Footer', mvSwLocked:'Radio verrouillée (armée) : les boutons ne répondent plus, comme sur la radio.', mvNoSwitcher:'SW1–SW6 manipulés directement : ouvrez le fichier des boutons de ce modèle pour les essayer par les pages d’EdgeTX Switcher.', mvLuaOther:'scripts Lua {list}', sScr:'Écrans', mvGScr:'Écran {n}', mvScrApp:'App mode', mvScrTop:'Barre du haut', mvScrFm:'Mode de vol', mvScrSl:'Curseurs ({pots})', mvScrTr:'Trims', mvScrMir:'Miroir', mvScrEmpty:'aucun widget', mvScrAppNote:'App mode : un seul widget sur tout l’écran, sans barre du haut, curseurs ni trims d’EdgeTX (mode tactile d’EdgeTX Switcher).', mvScrHelp:'Les vues principales du modèle (écrans) : disposition, widgets, et ce qu’EdgeTX affiche autour (barre du haut, mode de vol, curseurs, trims). Chaque élément affiché réduit la place des widgets.', mvScrFitOk:'Le widget EdgeTX Switcher a la place qu’il exige.', mvScrFitBad:'Le widget EdgeTX Switcher n’a pas sa place : il exige la disposition 1 x 1 avec la barre du haut seule (sans mode de vol, curseurs {pots} ni trims), ou App mode. La radio affichera « écran en disposition 1x1 exigé ». EdgeTX Switcher le corrige à chaque sauvegarde ou copie depuis la page des boutons ; ici : « Donner sa place au widget ».', mvScrFix:'Donner sa place au widget', mvScrToApp:'Passer en App mode (mode tactile)', mvScrTo1x1:'Passer en 1 x 1 avec la barre du haut', mvAddFm:'Ajouter une phase de vol', mvFmUsed:'FM{n} est utilisée par : {list}. Ces réglages ne la trouveront plus.', mvFm0:'phase par défaut, active quand aucune autre ne l’est', mvFmDelQ:'Supprimer la phase FM{n} ?', mvFmDelNote:'Son nom, son inter, ses fondus, ses trims et ses valeurs des variables globales sont effacés.', mvFmNoSw:'Sans inter, cette phase ne sera jamais active.', mvFFadeIn:'Fondu d’entrée', mvFFadeOut:'Fondu de sortie', mvFmTrimHelp:'« celui de FMn » : le trim de cette phase est partagé avec FMn ; « + » : avec un décalage propre à cette phase. Un trim désactivé ne règle plus le neutre de son manche.', mvTrimPlus:'+ décalage', mvGvOther:'Régler une autre variable…', mvGvPopup:'valeur affichée quand elle change', mvGvPopupL:'Afficher la valeur sur la radio quand elle change', mvGvUnit:'Unité', mvGvUnitNone:'aucune', mvGvPrec:'Précision', mvGvPrec0:'unité (1)', mvGvPrec1:'dixième (0,1)', mvGvVals:'Valeur dans chaque phase de vol', mvGvOwn:'Valeur propre', mvGvValHelp:'« = FMn » : la phase reprend la valeur de la phase n. La valeur reste comprise entre le minimum et le maximum.', mvP_range:'minimum et maximum', mvP_gvval:'valeur hors de la plage', mvP_trim:'trim', mvP_fadeIn:'fondu d’entrée', mvP_fadeOut:'fondu de sortie', mvTrimNone:'désactivé', mvTrimOwn:'propre', mvTrimFrom:'celui de FM{n}', mvTrimAdd:' (+)', mvTrims:'Trims :', mvTrim3pos:'utilisé comme inter 3 positions',
+  mvAddSf:'Ajouter une fonction spéciale', mvSfOwn:'Gérée par EdgeTX Switcher (script des pages ou verrouillage tactile) : elle se règle depuis la page des boutons.', mvSfWhen:'Déclencheur', mvSfType:'Fonction', mvSfRepeat:'Répétition', mvSfActive:'Activée (sinon la fonction reste dans le modèle sans agir)', mvRepOn:'en continu', mvRep1x:'une fois', mvRepNo1x:'une fois, sauf au démarrage', mvRepEvery:'toutes les {n} s', mvSfCh:'Voie', mvSfValue:'Valeur', mvSfTrainer:'Commandes reprises', mvSfTrSticks:'tous les manches', mvSfTrChans:'les voies de l’écolage', mvSfReset:'Remettre à zéro', mvSfAll:'tout (chronos, télémesure)', mvSfTele:'la télémesure', mvSfTimer:'Chrono', mvSfSeconds:'Valeur (secondes)', mvSfGv:'Variable', mvSfGvMode:'Mode', mvSfGvM_Cst:'valeur fixe', mvSfGvM_Src:'valeur d’une source (avec ses réglages)', mvSfGvM_SrcRaw:'valeur brute d’une source', mvSfGvM_GVar:'valeur d’une autre variable', mvSfGvM_IncDec:'augmenter / diminuer', mvSfStep:'Pas (+ ou -)', mvSfFromGv:'Variable copiée', mvSfSrc:'Source', mvSfSound:'Son', mvSfFile:'Fichier (sans extension)', mvSfScript:'Script (dossier SCRIPTS/FUNCTIONS)', mvSfLed:'Script de lumières (SCRIPTS/RGBLED)', mvSfFileHint:'1 à 8 caractères : lettres, chiffres, _ ou -', mvSfModule:'Module', mvSfInt:'interne', mvSfExt:'externe', mvSfFsw:'Inter de fonction', mvSfDuration:'Durée (s)', mvSfDurHint:'0 = tant que le déclencheur est actif ; sinon 0,1 à 25,5 s', mvSfScreen:'Écran', mvSfHaptic:'Force', mvSfPeriod:'Intervalle', mvP_sfSw:'déclencheur (une fonction sans déclencheur n’est pas enregistrée par la radio)', mvP_sfFile:'nom de fichier', mvP_sfValue:'valeur', mvP_sfTime:'durée', mvP_sfRepeat:'répétition', mvSfT_OVERRIDE_CHANNEL:'Impose une valeur à une voie, à la place du mixage, tant que le déclencheur est actif.', mvSfT_TRAINER:'Écolage : l’élève reprend les commandes choisies.', mvSfT_INSTANT_TRIM:'Trim instantané : les manches deviennent le neutre des trims.', mvSfT_RESET:'Remet à zéro un chrono, la télémesure, les trims ou un capteur.', mvSfT_SET_TIMER:'Donne une valeur à un chrono.', mvSfT_ADJUST_GVAR:'Change la valeur d’une variable globale.', mvSfT_VOLUME:'Règle le volume de la radio par une source.', mvSfT_SET_FAILSAFE:'Enregistre les positions actuelles comme failsafe du module.', mvSfT_PLAY_SOUND:'Joue un son de la radio.', mvSfT_PLAY_TRACK:'Joue un fichier son de la carte SD.', mvSfT_PLAY_VALUE:'Annonce la valeur d’une source.', mvSfT_PLAY_SCRIPT:'Lance un script Lua de fonction.', mvSfT_BACKGND_MUSIC:'Joue une musique de fond.', mvSfT_BACKGND_MUSIC_PAUSE:'Met la musique de fond en pause.', mvSfT_VARIO:'Active le variomètre.', mvSfT_HAPTIC:'Fait vibrer la radio.', mvSfT_LOGS:'Enregistre la télémesure sur la carte SD.', mvSfT_BACKLIGHT:'Règle le rétroéclairage par une source.', mvSfT_SCREENSHOT:'Fait une capture d’écran.', mvSfT_RACING_MODE:'Mode course (latence réduite).', mvSfT_DISABLE_TOUCH:'Désactive l’écran tactile.', mvSfT_SET_SCREEN:'Affiche un écran principal du modèle.', mvSfT_DISABLE_AUDIO_AMP:'Coupe l’amplificateur audio.', mvSfT_RGB_LED:'Lance un script de lumières RGB.', mvSfT_PUSH_CUST_SWITCH:'Active un inter de fonction (SW1–SW6) pendant une durée.', mvSfHelp:'Fonctions spéciales du modèle (SF1, SF2…), avec ce qui les déclenche. Chacune agit tant que son déclencheur est actif.', mvSfNone:'Aucune fonction spéciale.', mvSfOff:'désactivée', mvRepeat:'répétition {v}',
   mvSwHelp:'Interrupteurs de la radio (types tirés de RADIO/radio.yml) et position attendue au démarrage du modèle.', mvSwNoRadio:'Ouvrez aussi RADIO/radio.yml pour voir les types des interrupteurs.',
   mvSwStart:'au démarrage : {p}', mvSwPos:'up:haut|mid:milieu|down:bas|none:non vérifié', mvSwTypes:'3POS:3 positions|2POS:2 positions|TOGGLE:momentané|NONE:aucun|GLOBAL:réglage de la radio',
   mvOutHelp:'Sorties des voies (onglet Sorties / Outputs). Les voies absentes du fichier sont aux réglages par défaut : -100 à 100 %, neutre 0, non inversées.', mvDefault:'par défaut',
@@ -103,7 +103,7 @@ en:{
   mvOkFmt:'Format checked: {n} settings match the EdgeTX {ver} format of the “{board}” radio.', mvGuess:'(radio worked out from the file)',
   mvBadFmt:'{n} difference(s) with the EdgeTX {ver} format of the “{board}” radio: see Check.', mvUnknownVer:'EdgeTX version not covered ({ver}): read without format check (checked versions: {list}).',
   mvReadErr:'This file is not a readable EdgeTX model (line {line}).',
-  sChannels:'Channels', sLs:'Logical switches', sInputs:'Inputs', sGv:'Global variables', sFm:'Flight modes and trims', sSf:'Special functions', sSw:'Switches', sOut:'Outputs', sMore:'Timers, curves, telemetry', sAll:'Whole file', sCheck:'Check',
+  sChannels:'Channels', sLs:'Logical switches', sInputs:'Inputs', sGv:'Global variables', sFm:'Flight modes and trims', sSf:'Special functions', sSw:'Switches, pots, trims', sOut:'Outputs', sMore:'Timers, curves, telemetry', sAll:'Whole file', sCheck:'Check',
   mvChHelp:'Each channel with its mixer lines in the radio’s order, and under each line what drives it (logical switches, inputs, global variables), down to the physical switches.',
   mvNoMix:'No mixer line.', mvOps:'ADD:+= (adds)|MULT:*= (multiplies)|REPL::= (replaces)',
   mvWhen:'if {sw}', mvAlways:'always', mvFmOff:'off in {list}', mvTrimOff:'no trim', mvDelay:'delay ↑{u} ↓{d}', mvSlow:'slow ↑{u} ↓{d}', mvOffset:'offset {v}', mvCurve:'curve {v}',
@@ -114,8 +114,8 @@ en:{
   mvLsNone:'No logical switch.', mvLoop:'(already shown above)', mvMissing:'(does not exist in this model)',
   mvInHelp:'Inputs (Inputs page of the radio): where each input I1, I2… comes from.', mvInNone:'No input.',
   mvGvHelp:'Value of each global variable in each flight mode. “= FM0”: takes the value of mode 0.', mvGvRange:'from {min} to {max}', mvGvUnused:'not used',
-  mvFmHelp:'Flight modes defined, with the setting of each trim. FM0 is the default mode. A trim that is off no longer adjusts the centre of its stick: its buttons can then be used for something else, for example to turn the EdgeTX Switcher pages.', mvFmFade:'fade in {i} / out {o}', mvAddFm:'Add a flight mode', mvFmUsed:'FM{n} is used by: {list}. These settings will no longer find it.', mvFm0:'default mode, active when no other one is', mvFmDelQ:'Delete flight mode FM{n}?', mvFmDelNote:'Its name, switch, fades, trims and global variable values are cleared.', mvFmNoSw:'Without a switch, this mode will never be active.', mvFFadeIn:'Fade in', mvFFadeOut:'Fade out', mvFmTrimHelp:'“trim of FMn”: the trim of this mode is shared with FMn; “+”: with an offset of this mode. A trim that is off no longer adjusts the centre of its stick.', mvTrimPlus:'+ offset', mvGvOther:'Set another variable…', mvGvPopup:'value shown when it changes', mvGvPopupL:'Show the value on the radio when it changes', mvGvUnit:'Unit', mvGvUnitNone:'none', mvGvPrec:'Precision', mvGvPrec0:'whole (1)', mvGvPrec1:'tenth (0.1)', mvGvVals:'Value in each flight mode', mvGvOwn:'Own value', mvGvValHelp:'“= FMn”: the mode takes the value of mode n. The value stays between the minimum and the maximum.', mvP_range:'minimum and maximum', mvP_gvval:'value out of range', mvP_trim:'trim', mvP_fadeIn:'fade in', mvP_fadeOut:'fade out', mvTrimNone:'off', mvTrimOwn:'own', mvTrimFrom:'trim of FM{n}', mvTrimAdd:' (+)', mvTrims:'Trims:', mvTrim3pos:'used as a 3-position switch',
-  mvSfHelp:'Special functions of the model (SF1, SF2…), with what triggers them.', mvSfNone:'No special function.', mvSfOff:'disabled', mvRepeat:'repeat {v}',
+  mvFmHelp:'Flight modes defined, with the setting of each trim. FM0 is the default mode. A trim that is off no longer adjusts the centre of its stick: its buttons can then be used for something else, for example to turn the EdgeTX Switcher pages.', mvFmFade:'fade in {i} / out {o}', mvPotsH:'Pots and sliders', mvPotsHelp:'Their type and name are set in the radio (Hardware), for the whole radio. The sliders shown on the screen (S1 / S2) are set per screen of the model: Screens part.', mvTrimsH:'Trims', mvTrimCard:'Trim {s}', mvPotNone:'disabled in the radio (none)', mvPotPot:'pot', mvPotDet:'pot with centre detent', mvPotSl:'slider', mvPotMp:'multi-position switch', mvPotAxis:'axis', mvPotSw:'switch', mvPotUnknown:'unknown type (no RADIO/radio.yml)', mvPotInv:'inverted', mvPotUnused:'used by no setting of the model', mvSwPage:'Page {n} / {of}', mvSwPrev:'Previous page', mvSwNext:'Next page', mvSwFooter:'Footer menu', mvSwLocked:'Radio locked (armed): the buttons no longer respond, as on the radio.', mvNoSwitcher:'SW1–SW6 moved directly: open the buttons file of this model to try them through the EdgeTX Switcher pages.', mvLuaOther:'Lua scripts {list}', sScr:'Screens', mvGScr:'Screen {n}', mvScrApp:'App mode', mvScrTop:'Top bar', mvScrFm:'Flight mode', mvScrSl:'Sliders ({pots})', mvScrTr:'Trims', mvScrMir:'Mirror', mvScrEmpty:'no widget', mvScrAppNote:'App mode: one widget on the whole screen, without the EdgeTX top bar, sliders or trims (EdgeTX Switcher touch mode).', mvScrHelp:'The main views of the model (screens): layout, widgets, and what EdgeTX shows around them (top bar, flight mode, sliders, trims). Each item shown takes room from the widgets.', mvScrFitOk:'The EdgeTX Switcher widget has the room it needs.', mvScrFitBad:'The EdgeTX Switcher widget does not have its room: it needs the 1 x 1 layout with the top bar only (no flight mode, {pots} sliders or trims), or App mode. The radio will show “1x1 layout required”. EdgeTX Switcher fixes it at each save or copy from the buttons page; here: “Give the widget its room”.', mvScrFix:'Give the widget its room', mvScrToApp:'Switch to App mode (touch mode)', mvScrTo1x1:'Switch to 1 x 1 with the top bar', mvAddFm:'Add a flight mode', mvFmUsed:'FM{n} is used by: {list}. These settings will no longer find it.', mvFm0:'default mode, active when no other one is', mvFmDelQ:'Delete flight mode FM{n}?', mvFmDelNote:'Its name, switch, fades, trims and global variable values are cleared.', mvFmNoSw:'Without a switch, this mode will never be active.', mvFFadeIn:'Fade in', mvFFadeOut:'Fade out', mvFmTrimHelp:'“trim of FMn”: the trim of this mode is shared with FMn; “+”: with an offset of this mode. A trim that is off no longer adjusts the centre of its stick.', mvTrimPlus:'+ offset', mvGvOther:'Set another variable…', mvGvPopup:'value shown when it changes', mvGvPopupL:'Show the value on the radio when it changes', mvGvUnit:'Unit', mvGvUnitNone:'none', mvGvPrec:'Precision', mvGvPrec0:'whole (1)', mvGvPrec1:'tenth (0.1)', mvGvVals:'Value in each flight mode', mvGvOwn:'Own value', mvGvValHelp:'“= FMn”: the mode takes the value of mode n. The value stays between the minimum and the maximum.', mvP_range:'minimum and maximum', mvP_gvval:'value out of range', mvP_trim:'trim', mvP_fadeIn:'fade in', mvP_fadeOut:'fade out', mvTrimNone:'off', mvTrimOwn:'own', mvTrimFrom:'trim of FM{n}', mvTrimAdd:' (+)', mvTrims:'Trims:', mvTrim3pos:'used as a 3-position switch',
+  mvAddSf:'Add a special function', mvSfOwn:'Managed by EdgeTX Switcher (pages script or touch lock): it is set from the buttons page.', mvSfWhen:'Trigger', mvSfType:'Function', mvSfRepeat:'Repeat', mvSfActive:'Enabled (otherwise the function stays in the model without acting)', mvRepOn:'continuously', mvRep1x:'once', mvRepNo1x:'once, except at start-up', mvRepEvery:'every {n} s', mvSfCh:'Channel', mvSfValue:'Value', mvSfTrainer:'Controls taken', mvSfTrSticks:'all sticks', mvSfTrChans:'the trainer channels', mvSfReset:'Reset', mvSfAll:'everything (timers, telemetry)', mvSfTele:'telemetry', mvSfTimer:'Timer', mvSfSeconds:'Value (seconds)', mvSfGv:'Variable', mvSfGvMode:'Mode', mvSfGvM_Cst:'fixed value', mvSfGvM_Src:'value of a source (with its settings)', mvSfGvM_SrcRaw:'raw value of a source', mvSfGvM_GVar:'value of another variable', mvSfGvM_IncDec:'increase / decrease', mvSfStep:'Step (+ or -)', mvSfFromGv:'Variable copied', mvSfSrc:'Source', mvSfSound:'Sound', mvSfFile:'File (no extension)', mvSfScript:'Script (SCRIPTS/FUNCTIONS folder)', mvSfLed:'Light script (SCRIPTS/RGBLED)', mvSfFileHint:'1 to 8 characters: letters, digits, _ or -', mvSfModule:'Module', mvSfInt:'internal', mvSfExt:'external', mvSfFsw:'Function switch', mvSfDuration:'Duration (s)', mvSfDurHint:'0 = while the trigger is active; otherwise 0.1 to 25.5 s', mvSfScreen:'Screen', mvSfHaptic:'Strength', mvSfPeriod:'Interval', mvP_sfSw:'trigger (a function without a trigger is not saved by the radio)', mvP_sfFile:'file name', mvP_sfValue:'value', mvP_sfTime:'duration', mvP_sfRepeat:'repeat', mvSfT_OVERRIDE_CHANNEL:'Forces a value on a channel, instead of the mix, while the trigger is active.', mvSfT_TRAINER:'Trainer: the student takes the chosen controls.', mvSfT_INSTANT_TRIM:'Instant trim: the sticks become the trim centre.', mvSfT_RESET:'Resets a timer, telemetry, the trims or a sensor.', mvSfT_SET_TIMER:'Sets a timer to a value.', mvSfT_ADJUST_GVAR:'Changes the value of a global variable.', mvSfT_VOLUME:'Sets the radio volume from a source.', mvSfT_SET_FAILSAFE:'Saves the current positions as the module failsafe.', mvSfT_PLAY_SOUND:'Plays a radio sound.', mvSfT_PLAY_TRACK:'Plays a sound file from the SD card.', mvSfT_PLAY_VALUE:'Announces the value of a source.', mvSfT_PLAY_SCRIPT:'Runs a Lua function script.', mvSfT_BACKGND_MUSIC:'Plays background music.', mvSfT_BACKGND_MUSIC_PAUSE:'Pauses the background music.', mvSfT_VARIO:'Turns the variometer on.', mvSfT_HAPTIC:'Makes the radio vibrate.', mvSfT_LOGS:'Logs telemetry to the SD card.', mvSfT_BACKLIGHT:'Sets the backlight from a source.', mvSfT_SCREENSHOT:'Takes a screenshot.', mvSfT_RACING_MODE:'Racing mode (lower latency).', mvSfT_DISABLE_TOUCH:'Turns the touch screen off.', mvSfT_SET_SCREEN:'Shows a main screen of the model.', mvSfT_DISABLE_AUDIO_AMP:'Turns the audio amplifier off.', mvSfT_RGB_LED:'Runs an RGB light script.', mvSfT_PUSH_CUST_SWITCH:'Turns a function switch (SW1–SW6) on for a while.', mvSfHelp:'Special functions of the model (SF1, SF2…), with what triggers them. Each one acts while its trigger is active.', mvSfNone:'No special function.', mvSfOff:'disabled', mvRepeat:'repeat {v}',
   mvSwHelp:'Switches of the radio (types from RADIO/radio.yml) and position expected when the model starts.', mvSwNoRadio:'Open RADIO/radio.yml as well to see the switch types.',
   mvSwStart:'at start: {p}', mvSwPos:'up:up|mid:middle|down:down|none:not checked', mvSwTypes:'3POS:3 positions|2POS:2 positions|TOGGLE:momentary|NONE:none|GLOBAL:radio setting',
   mvOutHelp:'Outputs of the channels (Outputs page). Channels absent from the file have the default settings: -100 to 100 %, centre 0, not reversed.', mvDefault:'default',
@@ -188,12 +188,12 @@ function MODELUI(env){
   const {h, t, $, toast, Struct, structModels, needSD, logAdd, onEnter, onLeave} = env;
   const ED = MODELEDIT;
   const MR = MODELREAD, Y = ETXYAML;
-  const V = {on:false, sec:'channels', file:'', text:null, radioText:null, o:null, err:null, models:null, path:'', filter:'', focus:null, orig:null, gform:null, edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map(), fm:new Map(), gv:new Map()}, base:null, edit:false, editing:null, form:null, src:null, srcNote:null};
+  const V = {on:false, sec:'channels', file:'', text:null, radioText:null, o:null, err:null, models:null, path:'', filter:'', focus:null, orig:null, gform:null, edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map(), fm:new Map(), gv:new Map(), scr:new Map(), sf:new Map()}, base:null, edit:false, editing:null, form:null, src:null, srcNote:null};
   const pick = (spec, k) => { const m = String(spec).split('|').map(x => x.split(/:(.*)/s)).find(x => x[0] === k); return m ? m[1] : k; };
   const chip = (x) => h('span', {class:'mvref' + (x && x.ref ? ' link' : ''), text:x ? x.t : '—', on:x && x.ref ? {click:() => go(x.ref)} : null});
   const secTitle = (k) => t('s' + k[0].toUpperCase() + k.slice(1));
-  const SECS = ['channels', 'test', 'ls', 'inputs', 'gv', 'fm', 'sf', 'sw', 'out', 'more', 'all', 'check'];
-  const SECKEY = {channels:'sChannels', test:'sTest', ls:'sLs', inputs:'sInputs', gv:'sGv', fm:'sFm', sf:'sSf', sw:'sSw', out:'sOut', more:'sMore', all:'sAll', check:'sCheck'};
+  const SECS = ['channels', 'test', 'ls', 'inputs', 'gv', 'fm', 'sf', 'sw', 'out', 'scr', 'more', 'all', 'check'];
+  const SECKEY = {channels:'sChannels', test:'sTest', ls:'sLs', inputs:'sInputs', gv:'sGv', fm:'sFm', sf:'sSf', sw:'sSw', out:'sOut', scr:'sScr', more:'sMore', all:'sAll', check:'sCheck'};
 
   /* ---------- entering / leaving ---------- */
   async function open(){
@@ -500,17 +500,56 @@ function MODELUI(env){
             V.g.fm.has(f.n) ? h('button', {class:'btn', 'data-fmundo':f.n, disabled:busy, on:{click:() => { setGroup('fm', f.n, undefined); render(); }}}, t('mvUndoBtn')) : null) : null))];
     },
     sf(o){
-      if (!o.sfs.length) return [h('p', {class:'help', text:t('mvSfNone')})];
-      return [h('p', {class:'help', text:t('mvSfHelp')}), o.sfs.map(s => card('sf:' + s.n, [h('b', {text:'SF' + s.n}), ' ', MODELUI_SF[s.func] || s.func],
-        h('div', {}, fill(t('mvWhen', {sw:'{sw}'}), {sw:chip(s.sw)}), s.def.params.length ? [' → ', s.def.params.map((p, i) => [i ? ', ' : '', chip(p)])] : null),
-        h('div', {class:'mvbits'}, [!s.def.active ? t('mvSfOff') : null, s.def.repeat ? t('mvRepeat', {v:s.def.repeat}) : null].filter(Boolean).join(' · ')),
-        chain(o, s.def.refs.filter(r => r.k === 'ls' || r.k === 'gv'))))];
+      const E = V.edit && canSections(), F = V.gform && V.gform.kind === 'sf' ? V.gform : null, busy = !!V.gform || V.editing != null;
+      const edit = (i, isNew) => { const c = cp(curSf(i)) || sfNew(o); V.gform = {kind:'sf', key:i, obj:c, isNew}; render(); };
+      const taken = new Set(o.sfs.map(x => x.n - 1)); for (const [i, v] of V.g.sf) if (v === null) taken.add(i);
+      const free = [...Array(64).keys()].find(i => !taken.has(i));
+      const removed = [...V.g.sf].filter(([i, v]) => v === null).map(([i]) => i);
+      const show = (s2) => card('sf:' + s2.n, [h('b', {text:'SF' + s2.n}), ' ', MODELUI_SF[s2.func] || s2.func, gState('sf', s2.n - 1) ? [' ', h('span', {class:'mvst mod', text:t(V.g.sf.has(s2.n - 1) && !grp.sf(V.base || {}, s2.n - 1) ? 'mvStNew' : 'mvStMod')})] : null],
+        h('div', {}, fill(t('mvWhen', {sw:'{sw}'}), {sw:chip(s2.sw)}), s2.def.params.length ? [' → ', s2.def.params.map((p, i) => [i ? ', ' : '', chip(p.key === 'gvMode' ? {t:t('mvSfGvM_' + p.t)} : p)])] : null),
+        h('div', {class:'mvbits'}, [!s2.def.active ? t('mvSfOff') : null, s2.def.repeat ? t('mvRepeat', {v:repeatText(s2.func, s2.def.repeat)}) : null].filter(Boolean).join(' · ')),
+        chain(o, s2.def.refs.filter(r => r.k === 'ls' || r.k === 'gv')),
+        sfOwned(s2) ? h('p', {class:'help', 'data-sfown':s2.n, text:t('mvSfOwn')}) : null,
+        E && !sfOwned(s2) ? h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-sfedit':s2.n - 1, disabled:busy, on:{click:() => edit(s2.n - 1, false)}}, t('mvEditBtn')),
+          h('button', {class:'btn', 'data-sfdel':s2.n - 1, disabled:busy, on:{click:() => { setGroup('sf', s2.n - 1, null); render(); }}}, t('mvDelBtn')),
+          V.g.sf.has(s2.n - 1) ? h('button', {class:'btn', 'data-sfundo':s2.n - 1, disabled:busy, on:{click:() => { setGroup('sf', s2.n - 1, undefined); render(); }}}, t('mvUndoBtn')) : null) : null);
+      return [h('p', {class:'help', text:t('mvSfHelp')}), V.edit && !canSections() ? h('p', {class:'mvwarn', text:t('mvSecVer')}) : null,
+        E ? h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvAddSf', disabled:busy || free === undefined, on:{click:() => edit(free, true)}}, t('mvAddSf'))) : null,
+        F && F.isNew ? sfForm(o, F.key) : null,
+        removed.map(i => card('sf:' + (i + 1), [h('b', {text:'SF' + (i + 1)}), ' ', h('span', {class:'mvst del', text:t('mvStDel')})], h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-sfundo':i, disabled:busy, on:{click:() => { setGroup('sf', i, undefined); render(); }}}, t('mvUndoBtn'))))),
+        o.sfs.length || removed.length || (F && F.isNew) ? o.sfs.map(s2 => F && !F.isNew && F.key === s2.n - 1 ? sfForm(o, F.key) : show(s2)) : h('p', {class:'help', text:t('mvSfNone')})];
     },
     sw(o){
-      if (!o.switches.length) return [h('p', {class:'help', text:t('mvSwNoRadio')})];
+      if (!o.switches.length) return [h('p', {class:'help', text:t('mvSwNoRadio')}), potsAndTrims(o)];
       return [h('p', {class:'help', text:t('mvSwHelp')}), o.radio ? null : h('p', {class:'help', text:t('mvSwNoRadio')}), o.switches.map(s => card('sw:' + s.name, [h('b', {text:s.name}), s.label ? ' ' + s.label : ''],
         h('div', {}, pick(t('mvSwTypes'), s.type)), s.warn ? h('div', {class:'mvbits', text:t('mvSwStart', {p:pick(t('mvSwPos'), s.warn)})}) : null,
-        usedSw(o, s.name)))];
+        usedSw(o, s.name))), potsAndTrims(o)];
+    },
+    scr(o){
+      const E = V.edit && canSections(), sd = (o.model && o.model.screenData) || {}, busy = !!V.gform || V.editing != null;
+      const LN = SCR_LN();
+      const OPTS = SCR_OPTS, pots = potPair();
+      const keys = Object.keys(sd).map(Number).sort((a, b) => a - b);
+      if (!keys.length) return [h('p', {class:'help', text:t('mvNoneShort')})];
+      return [h('p', {class:'help', text:t('mvScrHelp')}), V.edit && !canSections() ? h('p', {class:'mvwarn', text:t('mvSecVer')}) : null,
+        keys.map(i => {
+          const cur = grp.scr(V.base || {}, i), now = V.g.scr.has(i) ? V.g.scr.get(i) : cur, x = sd[i] || {};
+          const zones = Object.values((x.layoutData && x.layoutData.zones) || {}).map(z => z && z.widgetName).filter(Boolean);
+          const isSw = zones[0] === 'SwPage' && (((x.layoutData || {}).zones || {})[0] || {}).widgetName === 'SwPage';
+          const am = now.layout === 'Layout1x1AM';
+          const fit = am || (now.layout === 'Layout1x1' && now.opts[0] === '1' && now.opts[1] === '0' && now.opts[2] === '0' && now.opts[3] === '0');
+          const set = (v) => { setGroup('scr', i, v); render(); };
+          const box = (k) => h('label', {class:'mvinv'}, h('input', {type:'checkbox', 'data-scro':i + ':' + k, checked:now.opts[k] === '1', disabled:!E || busy || am,
+            on:{change:(e) => { const v = {layout:now.layout, opts:now.opts.slice()}; v.opts[k] = e.target.checked ? '1' : '0'; set(v); }}}), t(OPTS[k], {pots}));
+          return card('scr:' + i, [h('b', {text:t('mvGScr', {n:i + 1})}), ' · ', LN[now.layout] || now.layout, gState('scr', i) ? [' ', h('span', {class:'mvst mod', text:t('mvStMod')})] : null],
+            h('div', {}, zones.length ? zones.join(', ') : t('mvScrEmpty')),
+            am ? h('div', {class:'mvbits', text:t('mvScrAppNote')}) : h('div', {class:'mvscro'}, [0, 1, 2, 3, 4].map(box)),
+            isSw ? h('p', {class:fit ? 'mvok' : 'mvwarn', 'data-scrfit':i, text:fit ? t('mvScrFitOk') : t('mvScrFitBad', {pots})}) : null,
+            isSw && E ? h('div', {class:'mvbtns'},
+              !fit ? h('button', {class:'btn pri', 'data-scrfix':i, disabled:busy, on:{click:() => set({layout:'Layout1x1', opts:['1', '0', '0', '0', now.opts[4]]})}}, t('mvScrFix')) : null,
+              h('button', {class:'btn', 'data-scrapp':i, disabled:busy, on:{click:() => set(am ? {layout:'Layout1x1', opts:['1', '0', '0', '0', '0']} : {layout:'Layout1x1AM', opts:now.opts})}}, am ? t('mvScrTo1x1') : t('mvScrToApp'))) : null,
+            E && V.g.scr.has(i) ? h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-scrundo':i, disabled:busy, on:{click:() => set(undefined)}}, t('mvUndoBtn'))) : null);
+        })];
     },
     out(o){
       const E = V.edit && canSections(), F = V.gform && V.gform.kind === 'out' ? V.gform : null;
@@ -578,8 +617,47 @@ function MODELUI(env){
       if (!V.on || V.sec !== 'test' || !V.sim){ clearInterval(V.timer); V.timer = null; return; }
       const now = performance.now(); acc += Math.min(500, now - last); last = now;
       const n = Math.floor(acc / 10); if (n > 0){ V.sim.step(n); acc -= n * 10; }
+      luaTick();
       paintLive();
     }, 50);
+  }
+  /* EdgeTX Switcher on the radio (swpage.lua), as the engine does it: its outputs written again whenever the model
+     holds something else (logical switch: setStickySwitch; global variable: FM0 value), the page counter followed,
+     the lock following the arming channel */
+  const swApi = () => V.o && env.switcher ? env.switcher(V.o.name) : null;
+  function luaTick(){
+    const api = swApi(), sim = V.sim; if (!api || !sim) return;
+    const st = sim.state(), want = api.outputs();
+    for (const [n, on] of Object.entries(want.ls)){ const i = +n - 1; if (i >= 0 && i < 64 && !!st.ls[i] !== on && sim.model.ls[i] && sim.model.ls[i].func === 'FUNC_STICKY') sim.setStickySwitch(i, on); }
+    for (const [g, v] of Object.entries(want.gv)){ const i = +g - 1; if (i >= 0 && i < 15 && sim.getGlobalVariable(i, 0) !== v) sim.setGlobalVariable(i, 0, v); }
+    if (api.counter){
+      const v = sim.getGlobalVariable(api.counter - 1, 0);
+      if (V.gvLast === undefined) V.gvLast = v;
+      if (v !== V.gvLast){ api.turn(v - V.gvLast); V.gvLast = v; if (v > 900 || v < -900){ sim.setGlobalVariable(api.counter - 1, 0, 0); V.gvLast = 0; } paintSwitcher(); }
+    }
+    if (api.arm){ const x = st.out[api.arm.ch - 1] / 10.24; api.setArmed(api.arm.gt ? x > api.arm.thr : x < api.arm.thr); }
+  }
+  function swPress(n, isF){
+    const api = swApi(), sim = V.sim; if (!api || !sim) return;
+    if (api.locked){ toast(t('mvSwLocked')); return; }
+    /* the button is a customizable switch: each press changes its position, which the engine reads */
+    const i = sim.model.swNames.indexOf('SW' + n);
+    if (i >= 0 && sim.model.isFs[i]) sim.setFs(i, !sim.state().cfs[i]);
+    api.press(n, isF); luaTick(); paintSwitcher(); paintLive();
+  }
+  function paintSwitcher(){
+    const box = document.getElementById('mvSwitcher'), api = swApi(); if (!box || !api) return;
+    box.replaceChildren(...switcherKids(api));
+  }
+  function switcherKids(api){
+    const key = (b) => h('button', {class:'btn mvswk' + (b.on ? ' on' : ''), 'data-swk':(b.isF ? 'f' : '') + b.n, title:b.role, on:{click:() => swPress(b.n, b.isF)}}, h('small', {text:'SW' + b.n}), h('span', {text:b.txt}));
+    return [h('div', {class:'mvct'}, h('b', {text:'EdgeTX Switcher'}), ' ', h('small', {text:api.file})),
+      h('div', {class:'mvswnav'}, h('button', {class:'btn', id:'mvSwPrev', disabled:api.pages < 2, 'aria-label':t('mvSwPrev'), on:{click:() => { api.turn(-1); paintSwitcher(); }}}, '◀'),
+        h('span', {id:'mvSwPage', text:t('mvSwPage', {n:api.page + 1, of:api.pages}) + (api.name ? ' · ' + api.name : '')}),
+        h('button', {class:'btn', id:'mvSwNext', disabled:api.pages < 2, 'aria-label':t('mvSwNext'), on:{click:() => { api.turn(1); paintSwitcher(); }}}, '▶')),
+      api.locked ? h('p', {class:'mvwarn', id:'mvSwLock', text:t('mvSwLocked')}) : null,
+      h('div', {class:'mvswkeys'}, api.buttons.map(key)),
+      api.footer.length ? [h('div', {class:'mvbits', text:t('mvSwFooter')}), h('div', {class:'mvswkeys'}, api.footer.map(key))] : null];
   }
   const pct = (v) => (v / 10.24).toFixed(1);
   function paintLive(){
@@ -600,9 +678,11 @@ function MODELUI(env){
   function testSection(o){
     const sim = simGet(), M = sim.model;
     const sticks = h('div', {class:'mvctl'}, ['Rud', 'Ele', 'Thr', 'Ail'].map(n => slider(n, (v) => sim.setStick(n, v), V.simUi.sticks[n] || 0, (v) => { V.simUi.sticks[n] = v; })),
-      M.pots.map((n, i) => slider(n, (v) => sim.setPot(i, v), V.simUi.pots[n] || 0, (v) => { V.simUi.pots[n] = v; })));
+      M.pots.map((n, i) => slider(o.ctx.potLabel ? o.ctx.potLabel(n) : n, (v) => sim.setPot(i, v), V.simUi.pots[n] || 0, (v) => { V.simUi.pots[n] = v; })));
+    const api = swApi();
     const sws = h('div', {class:'mvsws'}, M.swNames.map((n, i) => {
       const ty = M.swType[i]; if (ty === 'NONE') return null;
+      if (api && /^SW[1-6]$/.test(n)) return null;   /* driven by the EdgeTX Switcher pages below */
       let btns;
       if (M.isFs[i] || ty === 'TOGGLE'){
         const hold = ty === 'TOGGLE';
@@ -624,10 +704,13 @@ function MODELUI(env){
       h('span', {class:'mvchn'}, h('b', {text:'CH' + (c + 1)}), ' ', (o.channels.find(x => x.ch === c) || {}).lines ? (o.channels.find(x => x.ch === c).lines[0].name || o.ctx.chNames[c] || '') : ''),
       h('span', {class:'mvbar'}, h('i')), h('span', {class:'mvval'}))));
     const lsl = h('div', {class:'mvlsl'}, o.ls.length ? o.ls.map(l => h('span', {class:'mvref mvlsc', 'data-lsl':l.n, title:l.sym}, 'L' + l.n)) : t('mvNoneOn'));
-    const gvs = o.gvars.filter(g => g.set);
-    const notSim = M.unsupported.concat(M.ls.some(l => l.tele) ? ['telemetry'] : []);
+    const swGv = (() => { try { const api = swApi(); return api ? Object.keys(api.outputs().gv).map(Number) : []; } catch (e) { return []; } })();
+    const gvs = o.gvars.filter(g => g.set || usedBy(o, 'gv', g.n - 1).length || swGv.includes(g.n));   /* set, used by a setting (a special function, a mix…), or written by EdgeTX Switcher */
+    const scripts = o.sfs.filter(f => f.func === 'PLAY_SCRIPT').map(f => (/^"?([^,"]+)/.exec((f.raw && f.raw.def) || '') || [])[1]).filter(x => x && !(api && /^swpage$/i.test(x)));
+    const notSim = M.unsupported.filter(x => !(api && /lua/i.test(x))).concat(M.ls.some(l => l.tele) ? ['telemetry'] : [], scripts.length ? [t('mvLuaOther', {list:[...new Set(scripts)].join(', ')})] : []);
     const box = h('div', {id:'mvLive', class:'mvlive'},
       h('div', {class:'mvlcol'}, h('div', {class:'mvct'}, h('b', {text:t('mvSticks')})), sticks, h('div', {class:'mvct'}, h('b', {text:t('mvSwitches')})), sws,
+        api ? h('div', {class:'mvswp', id:'mvSwitcher'}, switcherKids(api)) : (M.swNames.some(n => /^SW[1-6]$/.test(n)) ? h('p', {class:'help', id:'mvNoSwitcher', text:t('mvNoSwitcher')}) : null),
         h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvCenter', on:{click:() => { ['Rud', 'Ele', 'Thr', 'Ail'].forEach(n => { sim.setStick(n, 0); V.simUi.sticks[n] = 0; }); M.pots.forEach((n, i) => { sim.setPot(i, 0); V.simUi.pots[n] = 0; }); render(); }}}, t('mvCenter')),
           h('button', {class:'btn', id:'mvRestart', title:t('mvResetTip'), on:{click:() => { V.sim = null; render(); }}}, t('mvReset')))),
       h('div', {class:'mvlcol'}, h('div', {class:'mvct'}, h('b', {text:t('mvOutputs')})), outs,
@@ -673,7 +756,7 @@ function MODELUI(env){
   /* ---------- editing (logical switches): changes kept aside, applied to the original file, checked, then saved ---------- */
   /* ---------- changes waiting: logical switches one by one; mixes and inputs channel by channel / input by input; outputs and
      curves one by one. Applied to a version of the file (the one opened, or another one when saving elsewhere). ---------- */
-  const GKINDS = ['mix', 'inp', 'out', 'cur', 'fm', 'gv'];
+  const GKINDS = ['mix', 'inp', 'out', 'cur', 'fm', 'gv', 'scr', 'sf'];
   function clearEdits(){ V.edits = new Map(); V.g = {}; for (const k of GKINDS) V.g[k] = new Map(); }
   const pend = () => (V.edits ? V.edits.size : 0) + (V.g ? GKINDS.reduce((n, k) => n + V.g[k].size, 0) : 0);
   const listOf = (o, key) => Array.isArray(o && o[key]) ? o[key] : [];
@@ -685,7 +768,12 @@ function MODELUI(env){
     /* a flight mode without its global variables: trims, name, switch, fades (absent = all defaults) */
     fm:(o, i) => fmOf(((o && o.flightModeData) || {})[i]),
     /* a global variable: its settings, and its value in each flight mode (strings, as in the file; 1025 + r = another mode) */
-    gv:(o, g) => ({set:gvSet(((o && o.gvars) || {})[g]), vals:[...Array(N_FM).keys()].map(f => String(ED.fmGv(f, ((o && o.flightModeData) || {})[f], g)))})
+    gv:(o, g) => ({set:gvSet(((o && o.gvars) || {})[g]), vals:[...Array(N_FM).keys()].map(f => String(ED.fmGv(f, ((o && o.flightModeData) || {})[f], g)))}),
+    /* a screen (main view): layout and the 5 common options (top bar, flight mode, sliders, trims, mirrored) */
+    scr:(o, i) => { const x = ((o && o.screenData) || {})[i]; if (!x) return null; const op = (x.layoutData && x.layoutData.options) || {};
+      return {layout:x.LayoutId || '', opts:[0, 1, 2, 3, 4].map(k => op[k] && op[k].value && +op[k].value.boolValue ? '1' : '0')}; },
+    /* a special function: switch, type, parameters, enabled, repeat (null = none) */
+    sf:(o, i) => { const x = ((o && o.customFn) || {})[i]; return x ? ED.sfFromFile(x) : null; }
   };
   const N_FM = 9;
   const trimOf = (x) => x && (+x.value || +x.mode) ? {value:String(+x.value || 0), mode:String(+x.mode || 0)} : null;
@@ -730,6 +818,7 @@ function MODELUI(env){
       secs.flightModeData = fmd;
       if (g.gv && g.gv.size){ const gvs = JSON.parse(JSON.stringify((o && o.gvars) || {})); for (const [gi, v] of g.gv){ if (v.set) gvs[gi] = v.set; else delete gvs[gi]; } secs.gvars = gvs; }
     }
+    if (g.sf && g.sf.size){ const cf = Object.assign({}, (o && o.customFn) || {}); for (const [i, v] of g.sf){ if (v) cf[i] = v; else delete cf[i]; } secs.customFn = cf; }
     return secs;
   }
   /* changes that cannot be put on another version, because that version changed the same thing */
@@ -740,7 +829,8 @@ function MODELUI(env){
       if (kind === 'mix') return JSON.stringify(Y.obj(ED.sectionNode(top, 'mixData', v || [])) || null);
       if (kind === 'inp') return JSON.stringify([Y.obj(ED.sectionNode(top, 'expoData', (v && v.lines) || [])) || null, (v && v.name) || '']);
       if (kind === 'out'){ const n = ED.sectionNode(top, 'limitData', v ? {0:v} : {}); return JSON.stringify(n ? Y.obj(n) : null); }
-      if (kind === 'fm' || kind === 'gv') return JSON.stringify(v || null);
+      if (kind === 'fm' || kind === 'gv' || kind === 'scr') return JSON.stringify(v || null);
+      if (kind === 'sf') return JSON.stringify(v && v.swtch !== 'NONE' ? [v.swtch, v.func, ED.sfDefOf(v)] : null);
       if (kind === 'cur'){ const c = v || {}; return JSON.stringify([+c.type || 0, +c.smooth || 0, c.count, c.name || '', (c.y || []).slice(0, c.count).map(Number), +c.type ? (c.x || []).slice(0, c.count - 2).map(Number) : []]); }
     } catch (e) {}
     return JSON.stringify(v);
@@ -757,7 +847,17 @@ function MODELUI(env){
     }
     return out;
   }
-  const applyTo = (text, o, cs) => ED.apply(text, [...(cs || V).edits].map(([n, ls]) => ({n, ls})), {board:V.o && V.o.read.board, sections:sectionsFor(o, cs)});
+  function applyTo(text, o, cs){
+    const r = ED.apply(text, [...(cs || V).edits].map(([n, ls]) => ({n, ls})), {board:V.o && V.o.read.board, sections:sectionsFor(o, cs)});
+    const sc = ((cs || V).g || {}).scr;
+    if (!r.ok || !sc || !sc.size) return r;
+    /* screens: written line by line as the firmware writes them (model.js), then checked again */
+    let tx = r.text; const all = [];
+    for (const [i, v] of [...sc].sort((a, b) => a[0] - b[0])){ if (!v) continue; const q = MODEL.setScreen(tx, i, v); tx = q.text; all.push({set:q.set}); }
+    let R = null; try { R = Y.read(tx, {kind:'model', board:V.o && V.o.read.board}); } catch (e) {}
+    if (!R || !R.known || R.issues.length || !MODEL.verify(r.text, tx, all)) return {ok:false, issues:[{id:'screens'}]};
+    return Object.assign({}, r, {text:tx});
+  }
   const csSize = (cs) => cs.edits.size + GKINDS.reduce((n, k) => n + (cs.g[k] ? cs.g[k].size : 0), 0);
   const csNames = (cs) => [...cs.edits.keys()].sort((a, b) => a - b).map(n => 'L' + n)
     .concat(...GKINDS.map(kind => [...(cs.g[kind] || new Map()).keys()].sort((a, b) => a - b).map(k => groupName(kind, k))));
@@ -766,7 +866,7 @@ function MODELUI(env){
   let topOvr = null;
   const PART = {header:'mvPtHeader', customFn:'mvPtSF', flightModeData:'mvPtFM', gvars:'mvPtGV', screenData:'mvPtScreens', topbarData:'mvPtTopbar', topbarWidgetWidth:'mvPtTopbar',
     customSwitches:'mvPtSW', timers:'mvPtTimers', telemetrySensors:'mvPtSensors', moduleData:'mvPtModules', switchWarning:'mvPtSwWarn', trainerData:'mvPtTrainer', cfsGroupOn:'mvPtSW', view:'mvPtScreens'};
-  const EDIT_KEYS = ['logicalSw', 'mixData', 'expoData', 'inputNames', 'limitData', 'curves', 'points'];
+  const EDIT_KEYS = ['logicalSw', 'mixData', 'expoData', 'inputNames', 'limitData', 'curves', 'points', 'customFn'];
   function groupDiffs(here, there){
     const names = [];
     const fileLs = (obj, n) => { const x = (obj.logicalSw || {})[String(n - 1)]; return x ? ED.norm(ED.lsFromFile(x)) : null; };
@@ -776,9 +876,10 @@ function MODELUI(env){
       mix:(o) => listOf(o, 'mixData').map(x => +x.destCh),
       inp:(o) => listOf(o, 'expoData').map(x => +x.chn).concat(Object.keys(o.inputNames || {}).map(Number)),
       out:(o) => Object.keys(o.limitData || {}).map(Number),
-      cur:(o) => ED.curvesFrom(o).map((c, i) => c && c.used ? i + 1 : 0).filter(Boolean)
+      cur:(o) => ED.curvesFrom(o).map((c, i) => c && c.used ? i + 1 : 0).filter(Boolean),
+      sf:(o) => Object.keys(o.customFn || {}).map(Number)
     };
-    for (const kind of ['mix', 'inp', 'out', 'cur']){
+    for (const kind of ['mix', 'inp', 'out', 'cur', 'sf']){
       const ks = new Set([...keys[kind](here), ...keys[kind](there)]);
       for (const k of [...ks].sort((a, b) => a - b)) if (normG(kind, grp[kind](here, k)) !== normG(kind, grp[kind](there, k))) names.push(groupName(kind, k));
     }
@@ -820,7 +921,7 @@ function MODELUI(env){
     logAdd('info', t('mvGLog', {what:groupName(kind, key)}));
     return true;
   }
-  const groupName = (kind, key) => kind === 'fm' ? 'FM' + key : kind === 'gv' ? 'GV' + (key + 1) : t(kind === 'mix' ? 'mvGMix' : kind === 'inp' ? 'mvGInp' : kind === 'out' ? 'mvGOut' : 'mvGCur', {n:kind === 'cur' ? key : key + 1});
+  const groupName = (kind, key) => kind === 'sf' ? 'SF' + (key + 1) : kind === 'fm' ? 'FM' + key : kind === 'gv' ? 'GV' + (key + 1) : kind === 'scr' ? t('mvGScr', {n:key + 1}) : t(kind === 'mix' ? 'mvGMix' : kind === 'inp' ? 'mvGInp' : kind === 'out' ? 'mvGOut' : 'mvGCur', {n:kind === 'cur' ? key : key + 1});
   const origLs = (n) => { const o = Y.obj(Y.parse(V.orig).root) || {}; const x = o.logicalSw && o.logicalSw[String(n - 1)]; return x ? ED.lsFromFile(x) : null; };
   const lsState = (n) => !V.edits.has(n) ? '' : V.edits.get(n) === null ? 'del' : origLs(n) ? 'mod' : 'new';
   function ownLs(){
@@ -1108,6 +1209,32 @@ function MODELUI(env){
       h('div', {class:'mvbtns'}, h('button', {class:'btn pri', id:'mvFormOk', disabled:!!probs.length, on:{click:done}}, t('mvOk')), h('button', {class:'btn', id:'mvFormCancel', on:{click:() => { V.gform = null; render(); }}}, t('mvCancel'))));
   }
   const outFields = () => { const top = Y.fields(V.o.read.rootIdx).find(f => f[1] === 'limitData'); return Y.fields(top[3]); };
+  /* pots / sliders (radio.yml potsConfig, labels of the radio) and trims, with what uses them */
+  const POT_T = {none:'mvPotNone', without_detent:'mvPotPot', with_detent:'mvPotDet', slider:'mvPotSl', multipos_switch:'mvPotMp', axis_x:'mvPotAxis', axis_y:'mvPotAxis', switch:'mvPotSw'};
+  function rawUses(o, tok){
+    const out = [], re = new RegExp('(^|[^A-Za-z0-9])!?' + tok + '([^A-Za-z0-9]|$)');
+    for (const m of o.mixes) if (re.test(String(m.raw && m.raw.srcRaw || ''))) out.push('CH' + (m.ch + 1));
+    for (const x of o.inputs) if (re.test(String(x.raw && x.raw.srcRaw || ''))) out.push('I' + (x.input + 1));
+    for (const l of o.ls) if (re.test(String(l.raw && l.raw.def || ''))) out.push('L' + l.n);
+    for (const f of o.sfs) if (re.test(String(f.raw && f.raw.def || ''))) out.push('SF' + f.n);
+    return [...new Set(out)];
+  }
+  function potsAndTrims(o){
+    const pc = (o.radio && o.radio.potsConfig) || {};
+    const pots = Object.keys(pc).length ? Object.keys(pc) : (V.sim ? V.sim.model.pots : ['P1', 'P2']);
+    const lab = (k) => o.ctx.potLabel ? o.ctx.potLabel(k) : k;
+    const potCards = pots.map(k => { const c = pc[k] || {}, u = rawUses(o, k);
+      return card('pot:' + k, [h('b', {text:lab(k)}), c.name ? ' ' + c.name : '', lab(k) !== k ? h('small', {text:' (' + k + ')'}) : null],
+        h('div', {}, c.type ? t(POT_T[c.type] || 'mvPotPot') : t('mvPotUnknown')), c.inv && +c.inv ? h('div', {class:'mvbits', text:t('mvPotInv')}) : null,
+        h('div', {class:'mvbits', text:u.length ? t('mvUsedBy2', {list:u.join(', ')}) : t('mvPotUnused')})); });
+    const TR = ['Rud', 'Ele', 'Thr', 'Ail'];
+    const trimCards = TR.map((nm, ti) => {
+      const st = o.fms.map(f => { const x = f.trims[ti]; if (!x) return null; return 'FM' + f.n + ' ' + (x.kind === 'off' ? t('mvTrimNone') : x.kind === '3pos' ? t('mvTrim3pos') : (x.kind === 'own' ? t('mvTrimOwn') : t('mvTrimFrom', {n:x.fm})) + (x.add ? t('mvTrimAdd') : '') + (x.kind === 'own' || x.add ? ' = ' + x.value : '')); }).filter(Boolean);
+      const u = rawUses(o, 'T' + (ti + 1));
+      return card('trim:' + ti, [h('b', {text:t('mvTrimCard', {s:nm})}), h('small', {text:' (T' + (ti + 1) + ')'})], h('div', {class:'mvbits', text:st.join(' · ')}), u.length ? h('div', {class:'mvbits', text:t('mvUsedBy2', {list:u.join(', ')})}) : null);
+    });
+    return [h('h3', {class:'mvh3', text:t('mvPotsH')}), h('p', {class:'help', text:t('mvPotsHelp')}), potCards, h('h3', {class:'mvh3', text:t('mvTrimsH')}), trimCards];
+  }
   /* ---------- flight modes (step 6) ---------- */
   const curFm = (i) => V.g.fm.has(i) ? (V.g.fm.get(i) || fmOf(null)) : grp.fm(V.base || {}, i);
   const curGv = (g) => V.g.gv.has(g) ? V.g.gv.get(g) : grp.gv(V.base || {}, g);
@@ -1211,6 +1338,109 @@ function MODELUI(env){
       probs.length ? h('p', {class:'mvwarn', id:'mvProbs', text:t('mvPartBad', {list:probs.map(p => t('mvP_' + p)).join(', ')})}) : null,
       h('div', {class:'mvbtns'}, h('button', {class:'btn pri', id:'mvFormOk', disabled:!!probs.length, on:{click:done}}, t('mvOk')), h('button', {class:'btn', id:'mvFormCancel', on:{click:() => { V.gform = null; render(); }}}, t('mvCancel'))));
   }
+  /* screens: names of the layouts, the 5 common options, the labels of the two pots of the board */
+  const SCR_LN = () => ({Layout1x1:'1 x 1', Layout1x1AM:t('mvScrApp'), Layout1x2:'1 x 2', Layout1x3:'1 x 3', Layout1x4:'1 x 4', Layout2x1:'2 x 1', Layout2P1:'2 + 1', Layout1P2:'1 + 2', Layout1P3:'1 + 3', Layout2x2:'2 x 2', Layout2x3:'2 x 3', Layout4P2:'4 + 2', Layout1x6:'1 x 6'});
+  const scrLayoutName = (l) => SCR_LN()[l] || l;
+  const SCR_OPTS = ['mvScrTop', 'mvScrFm', 'mvScrSl', 'mvScrTr', 'mvScrMir'];
+  const potPair = () => V.o && V.o.ctx.potLabel ? ['P1', 'P2'].map(V.o.ctx.potLabel).join(' / ') : 'S1 / S2';
+  /* ---------- special functions (step 7) ---------- */
+  const curSf = (i) => V.g.sf.has(i) ? V.g.sf.get(i) : grp.sf(V.base || {}, i);
+  /* the functions EdgeTX Switcher keeps itself (model.js): its script, and the touch lock */
+  const sfOwned = (s2) => (s2.func === 'PLAY_SCRIPT' && /^swpage$/i.test(String((s2.def.params[0] || {}).t || ''))) || s2.func === 'DISABLE_TOUCH';
+  const SF_NAME_RE = /^[A-Za-z0-9_-]{1,8}$/;
+  const sfLim = () => +((V.o.model || {}).extendedLimits) ? 150 : 100;
+  function sfDefaults(o, func){
+    const p = {OVERRIDE_CHANNEL:['0', '0'], TRAINER:['sticks'], RESET:['Tmr1'], SET_TIMER:['Tmr1', '0'], ADJUST_GVAR:['0', 'Cst', '0'], VOLUME:['P1'], BACKLIGHT:['P1'], PLAY_VALUE:['ch(0)'],
+      PLAY_SOUND:['Bp1'], PLAY_TRACK:['track'], BACKGND_MUSIC:['music'], PLAY_SCRIPT:['script'], RGB_LED:['led'], SET_FAILSAFE:['Int'], PUSH_CUST_SWITCH:['0', '0'], SET_SCREEN:['1'], HAPTIC:['0'], LOGS:['10']}[func] || [];
+    const pot = Object.keys(o.ctx.potNames || {})[0]; if ((func === 'VOLUME' || func === 'BACKLIGHT') && pot) p[0] = pot;
+    return {p, repeat:ED.SF_REPEAT.includes(func) ? (func === 'PLAY_SCRIPT' || func === 'RGB_LED' ? 'On' : '1x') : null};
+  }
+  const sfNew = (o) => Object.assign({swtch:'ON', func:'PLAY_SOUND', active:true}, sfDefaults(o, 'PLAY_SOUND'));
+  const repeatText = (func, r) => r === 'On' ? t('mvRepOn') : r === '1x' ? t('mvRep1x') : r === '!1x' ? t('mvRepNo1x') : /^\d+$/.test(String(r)) ? t('mvRepEvery', {n:r}) : String(r);
+  function sfRanges(o, x){
+    const g = +x.p[0] || 0, st = (curGv(g) || {}).set || GVSET0(), lo = gvMin(st), hi = gvMax(st);
+    return {value:[-sfLim(), sfLim()], seconds:[0, 32399], cst:[Math.max(-1024, lo), Math.min(1024, hi)], incdec:[-Math.abs(hi - lo), Math.abs(hi - lo)], tenths:[0, 255], screen:[1, 10], haptic:[0, 3], period:[1, 255]};
+  }
+  function sfProblems(o, x){
+    const out = [], R = sfRanges(o, x), kinds = ED.SF_PARAMS[x.func] || [];
+    const int = (v, r) => /^-?\d+$/.test(String(v)) && +v >= r[0] && +v <= r[1];
+    if (!x.swtch || x.swtch === 'NONE') out.push('sfSw');
+    kinds.forEach((k, j) => {
+      const v = x.p[j];
+      if (k === 'file' && !SF_NAME_RE.test(String(v || ''))) out.push('sfFile');
+      if (k === 'value' && !int(v, R.value)) out.push('sfValue');
+      if (k === 'seconds' && !int(v, R.seconds)) out.push('sfTime');
+      if (k === 'tenths' && !int(v, R.tenths)) out.push('sfTime');
+      if (k === 'period' && !int(v, R.period)) out.push('sfTime');
+      if (k === 'screen' && !int(v, R.screen)) out.push('sfValue');
+      if (k === 'haptic' && !int(v, R.haptic)) out.push('sfValue');
+      if (k === 'gvParam' && x.p[1] === 'Cst' && !int(v, R.cst)) out.push('sfValue');
+      if (k === 'gvParam' && x.p[1] === 'IncDec' && !int(v, R.incdec)) out.push('sfValue');
+    });
+    if (x.repeat != null && !(['On', '1x', '!1x'].includes(String(x.repeat)) || (/^\d+$/.test(String(x.repeat)) && +x.repeat >= 1 && +x.repeat <= 60))) out.push('sfRepeat');
+    return [...new Set(out)];
+  }
+  function sfForm(o, i){
+    const F = V.gform, x = F.obj, R = sfRanges(o, x), probs = sfProblems(o, x);
+    const row = (label, ...kids) => h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:label}), kids);
+    const sel = (id, val, opts, set2) => h('select', {class:'mvsel', id, on:{change:(e) => { set2(e.target.value); render(); }}}, opts.map(([v2, l]) => h('option', {value:v2, text:l, selected:String(val) === String(v2)})));
+    const num = (id, val, r, set2, scale) => h('input', {type:'number', class:'mvnum', id, min:r[0] / (scale || 1), max:r[1] / (scale || 1), step:scale ? 1 / scale : 1, value:(+val || 0) / (scale || 1),
+      on:{change:(e) => { const n = Math.round(+e.target.value * (scale || 1)); set2(String(isFinite(n) ? n : 0)); render(); }}});
+    const hint = (r, unit, scale) => h('span', {class:'mvbits', text:(r[0] / (scale || 1)) + ' – ' + (r[1] / (scale || 1)) + (unit ? ' ' + unit : '')});
+    const setP = (j) => (v) => { x.p[j] = v; };
+    const srcOpts = () => { const l = srcOptions(o).filter(z => !/^!/.test(z.tok)).map(z => [z.tok, z.label]); return l; };
+    const nG = gvCount(), gvOpts = [...Array(nG).keys()].map(g => [String(g), 'GV' + (g + 1) + (o.ctx.gvNames[g] ? ' ' + o.ctx.gvNames[g] : '')]);
+    const param = (k, j) => {
+      const v = x.p[j], id = 'sfP' + j;
+      switch (k){
+        case 'ch': return row(t('mvSfCh'), sel(id, v, [...Array(32).keys()].map(c => [String(c), 'CH' + (c + 1) + (o.ctx.chNames[c] ? ' ' + o.ctx.chNames[c] : '')]), setP(j)));
+        case 'value': return row(t('mvSfValue'), num(id, v, R.value, setP(j)), hint(R.value, '%'));
+        case 'trainer': return row(t('mvSfTrainer'), sel(id, v, ED.SF_TRAINER.map(z => [z, z === 'sticks' ? t('mvSfTrSticks') : z === 'chans' ? t('mvSfTrChans') : z]), setP(j)));
+        case 'reset': return row(t('mvSfReset'), sel(id, v, ED.SF_RESET.map(z => [z, z === 'All' ? t('mvSfAll') : z === 'Tele' ? t('mvSfTele') : z === 'Trims' ? 'Trims' : 'Timer' + z.slice(3)])
+          .concat(Object.keys(o.ctx.sensors || {}).map(n => [String(n), (o.ctx.sensors[n] || 'T' + (+n + 1))])), setP(j)));
+        case 'timer': return row(t('mvSfTimer'), sel(id, v, ['Tmr1', 'Tmr2', 'Tmr3'].map(z => [z, 'Timer' + z.slice(3)]), setP(j)));
+        case 'seconds': return row(t('mvSfSeconds'), num(id, v, R.seconds, setP(j)), h('span', {class:'mvbits', text:hms(+v || 0) + ' (0 – 8:59:59)'}));
+        case 'gv': return row(t('mvSfGv'), sel(id, v, gvOpts, (n) => { x.p[0] = n; if (x.p[1] === 'GVar' && x.p[2] === 'gv(' + n + ')') x.p[2] = 'gv(' + (+n ? 0 : 1) + ')'; }));
+        case 'gvMode': return row(t('mvSfGvMode'), sel(id, v, ED.SF_GVMODES.map(z => [z, t('mvSfGvM_' + z)]), (m) => { x.p[1] = m; x.p[2] = m === 'Cst' || m === 'IncDec' ? '0' : m === 'GVar' ? 'gv(' + (+x.p[0] ? 0 : 1) + ')' : srcOpts()[0][0]; }));
+        case 'gvParam': {
+          const m = x.p[1];
+          if (m === 'Cst') return row(t('mvSfValue'), num(id, v, R.cst, setP(j)), hint(R.cst));
+          if (m === 'IncDec') return row(t('mvSfStep'), num(id, v, R.incdec, setP(j)), hint(R.incdec));
+          if (m === 'GVar') return row(t('mvSfFromGv'), sel(id, v, gvOpts.filter(([g]) => g !== String(x.p[0])).map(([g, l]) => ['gv(' + g + ')', l]), setP(j)));
+          return row(t('mvSfSrc'), sel(id, v, srcOpts(), setP(j)));
+        }
+        case 'src': return row(t('mvSfSrc'), sel(id, v, srcOpts(), setP(j)));
+        case 'sound': return row(t('mvSfSound'), sel(id, v, ED.SF_SOUNDS.map(z => [z, z]), setP(j)));
+        case 'file': return row(t(x.func === 'PLAY_SCRIPT' ? 'mvSfScript' : x.func === 'RGB_LED' ? 'mvSfLed' : 'mvSfFile'),
+          h('input', {type:'text', class:'mvtxt', id, maxlength:8, value:v || '', on:{input:(e) => { x.p[j] = e.target.value; }, change:() => render()}}), h('span', {class:'mvbits', text:t('mvSfFileHint')}));
+        case 'module': return row(t('mvSfModule'), sel(id, v, [['Int', t('mvSfInt')], ['Ext', t('mvSfExt')]], setP(j)));
+        case 'fsw': return row(t('mvSfFsw'), sel(id, v, [...Array(6).keys()].map(n => [String(n), 'SW' + (n + 1)]), setP(j)));
+        case 'tenths': return row(t('mvSfDuration'), num(id, v, R.tenths, setP(j), 10), h('span', {class:'mvbits', text:t('mvSfDurHint')}));
+        case 'screen': return row(t('mvSfScreen'), num(id, v, R.screen, setP(j)), hint(R.screen));
+        case 'haptic': return row(t('mvSfHaptic'), num(id, v, R.haptic, setP(j)), hint(R.haptic));
+        case 'period': return row(t('mvSfPeriod'), num(id, v, R.period, setP(j), 10), hint(R.period, 's', 10));
+        default: return null;
+      }
+    };
+    const repOpts = x.func === 'PLAY_SCRIPT' || x.func === 'RGB_LED' ? [['On', t('mvRepOn')], ['1x', t('mvRep1x')]]
+      : [['1x', t('mvRep1x')], ['!1x', t('mvRepNo1x')]].concat([1, 2, 3, 4, 5, 10, 15, 20, 30, 45, 60].concat(/^\d+$/.test(String(x.repeat)) ? [+x.repeat] : []).filter((n, k, a) => a.indexOf(n) === k).sort((a, b) => a - b).map(n => [String(n), t('mvRepEvery', {n})]));
+    const done = () => {
+      if (sfProblems(o, x).length) return render();
+      const v = {swtch:x.swtch, func:x.func, p:x.p.slice(0, (ED.SF_PARAMS[x.func] || []).length).map(String), active:x.active !== false, repeat:ED.SF_REPEAT.includes(x.func) ? String(x.repeat) : null};
+      if (!setGroup('sf', i, v)) return;
+      V.gform = null; V.focus = 'sf:' + (i + 1); render();
+    };
+    return h('div', {class:'mvcard mvform', id:'mvGForm'}, h('div', {class:'mvct'}, h('b', {text:'SF' + (i + 1)})),
+      row(t('mvSfWhen'), pickSw(o, x.swtch, (v) => { x.swtch = v; render(); }, 'sfSw', false)),
+      row(t('mvSfType'), sel('sfFunc', x.func, ED.SF_FUNCS.map(f => [f, MODELUI_SF[f] || f]), (f) => { const d = sfDefaults(o, f); x.func = f; x.p = d.p; x.repeat = d.repeat; })),
+      h('p', {class:'help', id:'sfTypeHelp', text:t('mvSfT_' + x.func)}),
+      (ED.SF_PARAMS[x.func] || []).map(param),
+      ED.SF_REPEAT.includes(x.func) ? row(t('mvSfRepeat'), sel('sfRep', x.repeat, repOpts, (v) => { x.repeat = v; })) : null,
+      row('', h('label', {class:'mvinv'}, h('input', {type:'checkbox', id:'sfActive', checked:x.active !== false, on:{change:(e) => { x.active = e.target.checked; }}}), t('mvSfActive'))),
+      probs.length ? h('p', {class:'mvwarn', id:'mvProbs', text:t('mvPartBad', {list:probs.map(p => t('mvP_' + p)).join(', ')})}) : null,
+      h('div', {class:'mvbtns'}, h('button', {class:'btn pri', id:'mvFormOk', disabled:!!probs.length, on:{click:done}}, t('mvOk')), h('button', {class:'btn', id:'mvFormCancel', on:{click:() => { V.gform = null; render(); }}}, t('mvCancel'))));
+  }
+  const hms = (n) => Math.floor(n / 3600) + ':' + String(Math.floor(n / 60) % 60).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
   /* curves */
   function curveProblems(c){
     const out = [];
@@ -1257,7 +1487,7 @@ function MODELUI(env){
   function groupRows(){
     const o0 = MR.build(V.orig, V.radioText), o1 = V.o, rows = [];
     const linesOf = (o, kind, key) => kind === 'mix' ? o.mixes.filter(x => x.ch === key).map(x => lineRow(x, o, 'mix')) : o.inputs.filter(x => x.input === key).map(x => lineRow(x, o, 'in'));
-    const box = (title, b, a) => h('div', {class:'mvcard', 'data-rev':title}, h('div', {class:'mvct'}, h('b', {text:title}), ' ', h('span', {class:'mvst', text:t('mvStMod')})),
+    const box = (title, b, a) => h('div', {class:'mvcard', 'data-rev':title}, h('div', {class:'mvct'}, h('b', {text:title}), ' ', h('span', {class:'mvst', text:t(b == null ? 'mvStNew' : a && a.length === 1 && a[0] === t('mvStDel') ? 'mvStDel' : 'mvStMod')})),
       h('div', {}, h('b', {text:t('mvBefore') + ' : '}), b && b.length ? b : t('mvNone2')), h('div', {}, h('b', {text:t('mvAfter') + ' : '}), a && a.length ? a : t('mvNone2')));
     for (const ch of [...V.g.mix.keys()].sort((a, b) => a - b)) rows.push(box(t('mvGMix', {n:ch + 1}), linesOf(o0, 'mix', ch), linesOf(o1, 'mix', ch)));
     for (const n of [...V.g.inp.keys()].sort((a, b) => a - b)) rows.push(box(t('mvGInp', {n:n + 1}) + (o1.ctx.inputs[n] ? ' ' + o1.ctx.inputs[n] : ''), linesOf(o0, 'inp', n), linesOf(o1, 'inp', n)));
@@ -1273,6 +1503,12 @@ function MODELUI(env){
       return [(d.name ? d.name + ' · ' : '') + t('mvGvRange', {min:d.prec ? (d.min / 10).toFixed(1) : d.min, max:d.prec ? (d.max / 10).toFixed(1) : d.max}) + (d.unit === 1 ? ' %' : ''),
         h('div', {class:'mvbits'}, d.vals.map((v, f) => shown.includes(f) ? 'FM' + f + ' ' + gvVal(d, v) : null).filter(Boolean).join(' · '))]; };
     for (const g of [...V.g.gv.keys()].sort((a, b) => a - b)) rows.push(box('GV' + (g + 1), gvTxt(o0, g), gvTxt(o1, g)));
+    const sfTxt = (o, i) => { const f = o.sfs.find(x => x.n === i + 1); if (!f) return null;
+      return [(MODELUI_SF[f.func] || f.func) + ' · ' + t('mvWhen', {sw:f.sw.t}) + (f.def.params.length ? ' → ' + f.def.params.map(p => p.key === 'gvMode' ? t('mvSfGvM_' + p.t) : p.t).join(', ') : ''),
+        h('div', {class:'mvbits'}, [!f.def.active ? t('mvSfOff') : null, f.def.repeat ? t('mvRepeat', {v:repeatText(f.func, f.def.repeat)}) : null].filter(Boolean).join(' · '))]; };
+    for (const i of [...V.g.sf.keys()].sort((a, b) => a - b)) rows.push(box('SF' + (i + 1), sfTxt(o0, i), V.g.sf.get(i) === null ? [t('mvStDel')] : sfTxt(o1, i)));
+    const scrTxt = (v) => v ? [scrLayoutName(v.layout) + ' · ' + (/AM$/.test(v.layout) ? t('mvScrApp') : SCR_OPTS.filter((k, j) => v.opts[j] === '1').map(k => t(k, {pots:potPair()})).join(', ') || t('mvNone2'))] : null;
+    for (const i of [...V.g.scr.keys()].sort((a, b) => a - b)) rows.push(box(t('mvGScr', {n:i + 1}), scrTxt(grp.scr(V.base || {}, i)), scrTxt(V.g.scr.get(i))));
     return rows;
   }
   /* the changes, in sentences (review and the confirmations of writing) */

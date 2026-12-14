@@ -152,6 +152,7 @@ function create(modelText, radioText){
     S.mixState = M.mixes.map(() => ({now:0, prev:0, delay:0})); S.act = M.mixes.map(() => 0);
     S.fpAct = new Array(MAX_FM).fill(0); S.delta = 0; S.fade = 0; S.lastFm = 255;
     S.safety = new Array(NUM_CH).fill(OVERRIDE_UNDEF); S.sfActive = {model:0n, radio:0n};
+    S.luaBuf = new Array(8).fill(0); S.luaR = 0; S.luaW = 0;   /* luaSetStickySwitchBuffer: CircularBuffer<uint8_t, 8> */
     /* logicalSwitchesInit(false) at model load: a persistent Sticky starts in its saved state */
     M.ls.forEach((l, i) => { if (l.func === 'FUNC_STICKY' && l.persist) S.lsw[S.curFm][i].lastValue = l.lsState ? 1 : 0; });
     /* function switches at start (setFSStartupPosition) */
@@ -418,6 +419,18 @@ function create(modelText, radioText){
     }
   }
   function timerTick(){   /* logicalSwitchesTimerTick, every 100 ms */
+    /* messages of Lua setStickySwitch (EdgeTX Switcher): the Sticky takes the state; its last value follows the
+       switch of that state, in every flight mode */
+    for (let msg = luaRead(); msg; msg = luaRead()){
+      const i = msg & 0x3f, st = msg >> 7, ls = M.ls[i];
+      if (ls.func !== 'FUNC_STICKY') continue;
+      for (let fm = 0; fm < MAX_FM; fm++){
+        const c = S.lsw[fm][i]; let last = (c.lastValue >> 8) & 0xff;
+        const now = getSwitch(st ? ls.v2 : ls.v1);
+        if (now) last |= 1; else last &= ~1;
+        c.lastValue = i16(((last & 0xff) << 8) | st);
+      }
+    }
     for (let fm = 0; fm < MAX_FM; fm++){
       for (let i = 0; i < NUM_LS; i++){
         const ls = M.ls[i], c = S.lsw[fm][i];
@@ -556,6 +569,7 @@ function create(modelText, radioText){
           else if (f.mode === 'GVar') setGv(f.gv, S.gvVal[gvFm(S.curFm, f.param)][f.param], S.curFm);
           else if (f.mode === 'IncDec'){ if (!(S.sfActive[key] & mask)) setGv(f.gv, lim(gmin, S.gvVal[gvFm(S.curFm, f.gv)][f.gv] + f.param, gmax), S.curFm); }
           else if (!f.trimGv && f.mode === 'Src') setGv(f.gv, lim(gmin, cRESXto100(value(f.srcv)), gmax), S.curFm);
+          else if (!f.trimGv && f.mode === 'SrcRaw') setGv(f.gv, lim(gmin, value(f.srcv), gmax), S.curFm);   /* raw value (functions.cpp: getValue without calcRESXto100) */
         }
         newActive |= mask;
       }
@@ -566,7 +580,8 @@ function create(modelText, radioText){
   function limVal(l, which, fm){
     const LSTD = 1000, LEXT = 1500, f = l[which];
     const gvPrec1 = (gv, neg, mn, mx) => { const g = M.gvars[gv]; let v = gvValue(gv, fm) * (g.prec === 0 ? 10 : 1); if (neg) v = -v; return lim(mn, v, mx); };
-    if (f.gv != null) return which === 'offset' ? gvPrec1(f.gv, f.neg, -LSTD, LSTD) : gvPrec1(f.gv, f.neg, -LEXT, LEXT);
+    /* getGVarFieldValuePrec1(val, min, max): limited to min * 10 .. max * 10 (so up to 1500 % with a large GV, as the radio) */
+    if (f.gv != null) return which === 'offset' ? gvPrec1(f.gv, f.neg, -LSTD * 10, LSTD * 10) : gvPrec1(f.gv, f.neg, -LEXT * 10, LEXT * 10);
     return which === 'max' ? f.num + LSTD : which === 'min' ? f.num - LSTD : f.num;
   }
   function applyLimits(ch, val){
@@ -637,9 +652,16 @@ function create(modelText, radioText){
       if (++S.ticks % 10 === 0) timerTick();
     }
   }
+  function luaRead(){ const v = S.luaBuf[S.luaR]; if (v){ S.luaBuf[S.luaR] = 0; S.luaR = (S.luaR + 1) % 8; } return v; }
   reset();
   return {
     model:M, reset, step,
+    /* Lua setStickySwitch(i, on), i from 0: false = written, true = buffer full (as the firmware) */
+    setStickySwitch(i, on){ const v = (1 << 6) | (on ? 1 << 7 : 0) | (i & 0x3f); if (!S.luaBuf[S.luaW]){ S.luaBuf[S.luaW] = v; S.luaW = (S.luaW + 1) % 8; return false; } return true; },
+    /* Lua model.setGlobalVariable(g, fm, v): the value of a flight mode (ignored outside -1024..1024) */
+    /* Lua model.getGlobalVariable(g, fm): the value of that mode (following its link) */
+    getGlobalVariable(g, fm){ return S.gvVal[gvFm(fm, g)][g]; },
+    setGlobalVariable(g, fm, v){ if (fm >= 0 && fm < MAX_FM && g >= 0 && g < NUM_GV && v >= -GVAR_MAX && v <= GVAR_MAX) S.gvVal[gvFm(fm, g)][g] = v; },   /* setGVarValue: follows the link to another mode */
     setAnalog(i, v){ S.ana[i] = lim(-1024, Math.round(v), 1024); },
     setStick(name, v){ const k = STICKS.indexOf(name); if (k >= 0) S.ana[MODE_LUT[Math.min(M.stickMode, 3)][k]] = lim(-1024, Math.round(v), 1024); },
     stickIndex(name){ const k = STICKS.indexOf(name); return k < 0 ? -1 : MODE_LUT[Math.min(M.stickMode, 3)][k]; },

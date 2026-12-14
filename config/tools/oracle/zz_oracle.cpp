@@ -60,6 +60,8 @@ TEST(Oracle, Run)
     else if (cmd == "ana"){ int i, v; in >> i >> v; anaSetFiltered(i, v); }
     else if (cmd == "sw"){ int i, v; in >> i >> v; simuSetSwitch(i, v); }
     else if (cmd == "fs"){ int i, v; in >> i >> v; g_model.cfsSetState(i, v); }
+    else if (cmd == "sticky"){ int i, v; in >> i >> v; uint8_t msg = (1 << 6) | (v ? (1 << 7) : 0) | (i & 0x3F); luaSetStickySwitchBuffer.write(msg); }   // Lua setStickySwitch(i, v)
+    else if (cmd == "gvset"){ int g, fm, v; in >> g >> fm >> v; if (fm < MAX_FLIGHT_MODES && g < MAX_GVARS && v >= -GVAR_MAX && v <= GVAR_MAX) SET_GVAR(g, v, fm); }   // Lua model.setGlobalVariable(g, fm, v)
     else if (cmd == "trim"){ int fm, i, v; in >> fm >> i >> v; setTrimValue(fm, i, v); }
     else if (cmd == "step"){   /* one step = 10 ms, as the radio: switches read, mixer, and every 100 ms the logical switch timers */
       int n; in >> n;

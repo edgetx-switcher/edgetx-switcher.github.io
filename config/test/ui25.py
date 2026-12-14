@@ -70,7 +70,7 @@ async def main():
         fm = await text(pg, '#mvBody')
         check('Trims' in fm and await pg.locator('.mvtrim').count() == 4 and fm.count('désactivé') >= 4, 'flight modes and trims: FM0 shows its 4 trims (off)')
         await pg.click('.mvtab[data-sec=sw]'); await pg.wait_for_timeout(100)
-        check(await pg.locator('#mvBody .mvcard').count() == 12 and 'NaN' not in await text(pg, '#mvBody'), 'switches: SA…SF and SW1…SW6, nothing else')
+        check(await pg.locator('#mvBody .mvcard[data-key^="sw:"]').count() == 12 and await pg.locator('#mvBody .mvcard[data-key^="pot:"]').count() == 2 and await pg.locator('#mvBody .mvcard[data-key^="trim:"]').count() == 4 and 'NaN' not in await text(pg, '#mvBody'), 'switches: SA…SF and SW1…SW6, nothing else; then (0.9.9) the pots S1 / S2 and the 4 trims')
         await pg.click('.mvtab[data-sec=check]'); await pg.wait_for_timeout(100)
         ck = await text(pg, '#mvBody')
         check('identique à l’octet près' in ck and 'somme de contrôle correcte' in ck and 'L8 utilise L16' in ck, 'check: rewritten identical, radio.yml checksum, remark L8 -> L16')

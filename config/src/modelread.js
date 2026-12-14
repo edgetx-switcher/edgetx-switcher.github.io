@@ -29,18 +29,22 @@ const TRIM_SW_SHOW = ['Rud←', 'Rud→', 'Ele↓', 'Ele↑', 'Thr↓', 'Thr↑'
 const RESET_P = ['Tmr1', 'Tmr2', 'Tmr3', 'All', 'Tele', 'Trims'];
 const SOUNDS = ['Bp1', 'Bp2', 'Bp3', 'Wrn1', 'Wrn2', 'Chee', 'Rata', 'Tick', 'Sirn', 'Ring', 'SciF', 'Robt', 'Chrp', 'Tada', 'Crck', 'Alrm'];
 const GV_MODES = ['Cst', 'Src', 'SrcRaw', 'GVar', 'IncDec'];
-const HAS_REPEAT = ['PLAY_SOUND', 'PLAY_TRACK', 'PLAY_VALUE', 'PLAY_SCRIPT', 'RGB_LED', 'HAPTIC'];
+const HAS_REPEAT = ['PLAY_SOUND', 'PLAY_TRACK', 'PLAY_VALUE', 'PLAY_SCRIPT', 'RGB_LED', 'HAPTIC', 'SET_SCREEN'];   /* HAS_REPEAT_PARAM (myeeprom.h) */
 
+/* labels of the pots and sliders as the radio shows them (P1 is shown S1 on a TX15): from the EdgeTX sources,
+   radio/util/hw_defs/legacy_names.py (hardware name -> label), by board */
+const POT_LABELS = {"boxer":{"P1":"S1","P2":"S2","P3":"6P"},"bumblebee":{"P1":"S1","P2":"S2"},"c14":{"P1":"S1","P2":"S2","SL1":"LS","SL2":"RS"},"commando8":{"P1":"S1","P2":"S2"},"el18":{"P1":"S1","P2":"S2"},"f16":{"P1":"S1","P2":"6POS","P3":"S2","SL1":"LS","SL2":"RS"},"gx12":{"SL1":"S1","SL2":"S2"},"gx15":{"P1":"S1","P2":"S2","SL1":"LS","SL2":"RS"},"h17":{"P1":"S1","P2":"6POS","P3":"S4","SL1":"S2","SL2":"S3"},"h747":{"P1":"S1","P2":"S2"},"h7rs":{"P1":"S1","P2":"S2"},"lr3pro":{"P1":"S1","P2":"S2"},"mt12":{"P1":"S1","P2":"S2","P3":"S3","P4":"S4"},"nb4p":{"P1":"VR1L","P2":"VR1R"},"nv14":{"P1":"S1","P2":"S2"},"pa01":{"SL1":"LS","SL2":"RS"},"pl18":{"P1":"S1","P2":"S2","P3":"S3","SL1":"LS","SL2":"RS"},"pl18ev":{"P1":"S1","P2":"S2","P3":"S3","SL1":"LS","SL2":"RS"},"pl18u":{"P1":"S1","P2":"S2","P3":"S3","SL1":"LS","SL2":"RS"},"pocket":{"P1":"S1"},"st16":{"P1":"S1","P2":"S2","SL1":"LS","SL2":"RS"},"t12":{"P1":"S1","P2":"S2"},"t12max":{"P1":"S1","P2":"S2"},"t14":{"P1":"S1","P2":"S2"},"t15":{"P1":"S1","P2":"S2"},"t15h7":{"P1":"S1","P2":"S2","SL1":"LS","SL2":"RS"},"t15pro":{"P1":"S1","P2":"S2"},"t16":{"P1":"S1","P2":"6POS","P3":"S2","SL1":"LS","SL2":"RS"},"t18":{"P1":"S1","P2":"6POS","P3":"S2","SL1":"LS","SL2":"RS"},"t18h7":{"P1":"S1","P2":"S2","P3":"S3","P4":"S4"},"t20":{"P1":"S1","P2":"S2","SL1":"S3","SL2":"S4","SL3":"SL","SL4":"SR"},"t20v2":{"P1":"S1","P2":"S2","SL1":"S3","SL2":"S4","SL3":"SL","SL4":"SR"},"t22":{"P1":"S1","P2":"S2","SL1":"S3","SL2":"S4","SL3":"SL","SL4":"SR"},"t8":{"P1":"S1","P2":"S2"},"tlite":{"P1":"S1","P2":"S2"},"tlitef4":{"P1":"S1","P2":"S2"},"tpro":{"P1":"S1","P2":"S2"},"tpros":{"P1":"S1","P2":"S2"},"tprov2":{"P1":"S1","P2":"S2"},"tx12":{"P1":"S1","P2":"S2"},"tx12mk2":{"P1":"S1","P2":"S2"},"tx15":{"P1":"S1","P2":"S2"},"tx16s":{"P1":"S1","P2":"6POS","P3":"S2","SL1":"LS","SL2":"RS"},"tx16smk3":{"P1":"S1","P2":"S2","SL1":"LS","SL2":"RS"},"v14":{"P1":"S1","P2":"S2","P3":"S3"},"v14lcd":{"P1":"S1","P2":"S2","P3":"S3"},"v16":{"P1":"S1","P2":"6POS","P3":"S2","SL1":"LS","SL2":"RS"},"x10":{"P1":"S1","P2":"6POS","P3":"S2","SL1":"LS","SL2":"RS"},"x10express":{"P1":"S1","P2":"6POS","P3":"S2","SL1":"LS","SL2":"RS"},"x12s":{"P1":"S1","P2":"6POS","P3":"S2","SL1":"LS","SL2":"RS","SL3":"L1","SL4":"L2"},"x7":{"P1":"S1","P2":"S2"},"x7access":{"P1":"S1","P2":"S2"},"x9d":{"P1":"S1","P2":"S2","P3":"S3","SL1":"LS","SL2":"RS"},"x9d+":{"P1":"S1","P2":"S2","P3":"S3","SL1":"LS","SL2":"RS"},"x9d+2019":{"P1":"S1","P2":"S2","P3":"S3","SL1":"LS","SL2":"RS"},"x9e":{"P1":"F1","P2":"F2","P3":"F3","P4":"F4","SL1":"S1","SL2":"S2","SL3":"LS","SL4":"RS"},"x9lite":{"P1":"S1"},"x9lites":{"P1":"S1"},"xlite":{"P1":"S1","P2":"S2"},"xlites":{"P1":"S1","P2":"S2"},"zorro":{"P1":"S1","P2":"S2"}};
 /* context: names that make the symbols readable (inputs, sensors, switch types from radio.yml) */
 function context(m, radio){
-  const ctx = {inputs:{}, sensors:{}, swType:{}, swName:{}, gvNames:{}, chNames:{}, potNames:{}};
+  const ctx = {inputs:{}, sensors:{}, swType:{}, swName:{}, gvNames:{}, chNames:{}, potNames:{}, potType:{}, board:radio && radio.board ? String(radio.board).replace(/"/g, '') : ''};
+  ctx.potLabel = (v) => ((POT_LABELS[ctx.board] || {})[v]) || v;
   const inn = m.inputNames || {}; for (const k of Object.keys(inn)) ctx.inputs[+k] = inn[k] && inn[k].val || '';
   const ts = m.telemetrySensors || {}; for (const k of Object.keys(ts)) ctx.sensors[+k] = ts[k] && ts[k].label || '';
   const gv = m.gvars || {}; for (const k of Object.keys(gv)) ctx.gvNames[+k] = gv[k] && gv[k].name || '';
   const lim = m.limitData || {}; for (const k of Object.keys(lim)) ctx.chNames[+k] = lim[k] && lim[k].name || '';
   if (radio){
     const sc = radio.switchConfig || {}; for (const k of Object.keys(sc)){ ctx.swType[k] = sc[k].type || ''; ctx.swName[k] = sc[k].name || ''; }
-    const pc = radio.potsConfig || {}; for (const k of Object.keys(pc)) ctx.potNames[k] = pc[k].name || '';
+    const pc = radio.potsConfig || {}; for (const k of Object.keys(pc)){ ctx.potNames[k] = pc[k].name || ''; ctx.potType[k] = pc[k].type || ''; }
   }
   /* function switches: written by name ("SW1:") in 2.12, by index in older files */
   const cs = m.customSwitches || {}; for (const k of Object.keys(cs)){ const nm = /^\d+$/.test(k) ? 'SW' + (+k + 1) : k; if (!ctx.swType[nm] && cs[k] && cs[k].type) ctx.swType[nm] = cs[k].type; }
@@ -72,7 +76,8 @@ function srcPlain(v, ctx){
   if ((m = /^T([1-8])$/.exec(v))) return {t:'T' + m[1], tag:'trim'};
   const sw = /^(S[A-Z]|SW\d|FL\d)$/.exec(v);
   if (sw) return {t:withName(v, ctx.swName[v]), ref:{k:'sw', name:v}};
-  if (ctx.potNames[v]) return {t:withName(v, ctx.potNames[v])};
+  const pl = ctx.potLabel ? ctx.potLabel(v) : v;   /* a context made by hand (tests) may have no board */
+  if ((ctx.potNames || {})[v] || pl !== v) return {t:withName(pl, (ctx.potNames || {})[v])};
   return {t:v};
 }
 /* a switch (r_swtchSrc): returns {t, ref} */

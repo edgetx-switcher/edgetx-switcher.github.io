@@ -50,5 +50,28 @@ ok(!/[^\r]\n/.test(o2), 'Windows line ends kept');
 const auto = tiny.replace(/PAGE_PREV\s*=.*\n/, '').replace(/PAGE_NEXT\s*=.*\n/, '');
 ok(M.needs(U.parse(auto), U, radio).trims.join() === '3', 'AUTO, mode 2: aileron trim (T1)');
 ok(M.needs(U.parse(auto), U, radio.replace('stickMode: 1', 'stickMode: 2')).trims.join() === '0', 'AUTO, mode 3: rudder trim (T1)');
+/* 0.9.9: the screen of the widget. The user's structure model (TinyWhoop, 14/12) shows the widget in 1 x 1 with flight
+   mode and the S1 / S2 sliders on: the widget then lacks room ("zone 465x238"). Each completion gives it back: 1 x 1 with
+   the top bar only, or App mode when TOUCH = ON. Both results were read and written back by the firmware (EdgeTX 2.12.5
+   TX15 compiled from its sources, tools/oracle) identical to the byte: their fingerprints are kept here. */
+{
+  const crypto = require('crypto'), st = fs.readFileSync(FIXT + 'tinywhoop_struct_20261214.yml', 'latin1'), rad = fs.readFileSync(FIXT + 'radio_20261213.yml', 'latin1');
+  const FW = {OFF:'8fa4be5659ef2b16bffd', ON:'4b91680d9841a35085cf'};
+  for (const touch of ['OFF', 'ON']){
+    const tx = tiny.replace(/^\[GENERAL\]\s*\n/m, '[GENERAL]\nTOUCH = ' + touch + '\n');
+    const q = M.plan(U.parse(tx), U, st, {radioYml:rad}), sc = q.changes.filter(c => c.id === 'screen');
+    const o2 = M.apply(st, q.changes), r = M.read(o2), s0 = (r.scr || {})[0] || {};
+    const opts = [0, 1, 2, 3].map(k => (((s0.layoutData || {}).options || {})[k] || {}).value);
+    ok(sc.length === 1 && sc[0].touch === (touch === 'ON') && M.verify(st, o2, q.changes), 'screen, TOUCH = ' + touch + ': one screen change, verified');
+    ok(touch === 'ON' ? s0.LayoutId === 'Layout1x1AM' : s0.LayoutId === 'Layout1x1' && opts.map(v => v && v.boolValue).join() === '1,0,0,0',
+      'screen, TOUCH = ' + touch + ': ' + (touch === 'ON' ? 'App mode' : '1 x 1, top bar only (no flight mode, sliders, trims)'));
+    ok(crypto.createHash('sha256').update(o2, 'latin1').digest('hex').slice(0, 20) === FW[touch], 'screen, TOUCH = ' + touch + ': the very bytes the firmware writes back');
+    ok(M.plan(U.parse(tx), U, o2, {radioYml:rad}).changes.filter(c => c.id === 'screen').length === 0, 'screen, TOUCH = ' + touch + ': second pass, nothing more to do');
+  }
+  const am = st.replace('LayoutId: Layout1x1\r\n', 'LayoutId: Layout1x1AM\r\n');
+  ok(am !== st && M.plan(U.parse(tiny), U, am, {radioYml:rad}).changes.filter(c => c.id === 'screen').length === 0, 'screen already in App mode, TOUCH not set: kept (the widget accepts the whole screen too)');
+  const none = st.replace(/widgetName: "SwPage"/g, 'widgetName: "Other"');
+  ok(M.plan(U.parse(tiny), U, none, {radioYml:rad}).issues.some(x => x.id === 'noScreen'), 'no screen shows the widget: said (noScreen)');
+}
 console.log(bad ? bad + ' PROBLEM(S)' : 'model OK');
 process.exit(bad ? 1 : 0);

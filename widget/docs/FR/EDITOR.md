@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.9.8
+Version 0.9.9
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre le fichier de paramétrage d'un modèle, vous le modifiez d'un clic, et il l'enregistre sur la carte SD ou dans votre copie de la carte. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -439,7 +439,7 @@ Le fichier du modèle (`/MODELS/*.yml`) contient des réglages dont EdgeTX Switc
 
 ## Lire tout un modèle EdgeTX
 
-Le bouton **Modèle** de la barre du haut, ou **Lire un modèle EdgeTX** sur l'écran d'accueil, affiche tout le paramétrage d'un modèle EdgeTX, en clair. Dans cette partie, le même bouton s'appelle **Boutons** : il ramène à la configuration des boutons, telle qu'elle était (Échap aussi) ; le modèle ouvert et ses modifications en attente restent là. En mode **Lecture**, rien n'est écrit ; le mode **Modification** permet de changer les inters logiques, les mixages, les entrées, les sorties et les courbes (voir plus bas).
+Le bouton **Modèle** de la barre du haut, ou **Lire un modèle EdgeTX** sur l'écran d'accueil, affiche tout le paramétrage d'un modèle EdgeTX, en clair. Dans cette partie, le même bouton s'appelle **Boutons** : il ramène à la configuration des boutons, telle qu'elle était (Échap aussi) ; le modèle ouvert et ses modifications en attente restent là. En mode **Lecture**, rien n'est écrit ; le mode **Modification** permet de changer les inters logiques, les mixages, les entrées, les sorties, les courbes, les phases de vol, les variables globales, les fonctions spéciales et les écrans (voir plus bas).
 
 ![Partie Modèle : la voie CH5 et ce qui la commande](img/editor_model.jpg)
 
@@ -461,7 +461,10 @@ L'emplacement suit le fichier des boutons : si vous avez ouvert le fichier des b
 | Voies | Chaque voie avec ses lignes de mixage dans l'ordre de la radio. Sous chaque ligne, ce qui la commande : inters logiques, entrées, variables globales, jusqu'aux interrupteurs physiques. Exemple : CH5 ARM ← L9 (Sticky) ← L8 (SE↓ ET SF↓) ← L16 (Thr < −95). |
 | Inters logiques | Chaque inter en une phrase, avec ses conditions (ET, durée, délai, persistant) et la liste de ce qui l'utilise. |
 | Entrées, variables globales, phases de vol et trims | D'où vient chaque entrée ; valeur de chaque variable globale dans chaque phase de vol ; interrupteur de chaque phase et réglage de chaque trim (désactivé, propre ou celui d'une autre phase, valeur). |
-| Fonctions spéciales, interrupteurs, sorties | Ce qui déclenche chaque fonction ; type et position de départ de chaque interrupteur ; limites, neutre et inversion de chaque voie. |
+| Fonctions spéciales | Ce que fait chaque fonction et ce qui la déclenche. |
+| Interrupteurs, potentiomètres, trims | Type et position de départ de chaque interrupteur ; chaque potentiomètre sous le nom de la radio (S1 et S2 sur la TX15), son type et ce qui l'utilise ; chaque trim et son réglage dans chaque phase de vol. |
+| Sorties | Limites, neutre et inversion de chaque voie. |
+| Écrans | Les vues principales du modèle : disposition, widgets, et ce qu'EdgeTX affiche autour (barre du haut, mode de vol, curseurs S1 / S2, trims). Pour l'écran du widget EdgeTX Switcher, l'outil dit s'il a sa place. |
 | Minuteurs, courbes, télémétrie | Minuteurs, courbes, capteurs et modules. |
 | Tout le fichier | Le contenu complet du fichier, tel qu'il est écrit, avec un filtre. |
 | Vérification | Le résultat des contrôles. |
@@ -470,11 +473,13 @@ Les numéros sont ceux de la radio et de Companion : L1 est le premier inter log
 
 ### Essai en direct
 
-La partie **Essai en direct** calcule le modèle comme la radio, toutes les 10 ms : bougez les manches et les potentiomètres (curseurs ; double-clic pour revenir au centre) et les interrupteurs (SA à SF selon leur type, SF momentané à maintenir appuyé, SW1 à SW6 en marche / arrêt). Vous voyez en direct chaque voie (en % et en µs), les inters logiques allumés, la phase de vol et les variables globales. **Tout au centre** remet les manches au centre ; **Redémarrer** repart comme à l'allumage du modèle (inters logiques persistants dans leur état enregistré, SW1 à SW6 à leur position de départ).
+La partie **Essai en direct** calcule le modèle comme la radio, toutes les 10 ms : bougez les manches et les potentiomètres S1 et S2 (curseurs ; double-clic pour revenir au centre) et les interrupteurs (SA à SF selon leur type, SF momentané à maintenir appuyé). Vous voyez en direct chaque voie (en % et en µs), les inters logiques allumés, la phase de vol et les variables globales. **Tout au centre** remet les manches au centre ; **Redémarrer** repart comme à l'allumage du modèle (inters logiques persistants dans leur état enregistré, boutons à leur état de départ).
+
+**EdgeTX Switcher dans l'essai :** quand le fichier des boutons de ce modèle est ouvert, SW1 à SW6 ne se manipulent pas librement : ils agissent comme sur la radio, par les pages d'EdgeTX Switcher. Le cadre **EdgeTX Switcher** montre la page en cours (◀ ▶ pour tourner les pages) et ses six boutons ; un appui fait ce que fait le script : groupes RADIO ou EXCLU, boutons momentanés, inters logiques Sticky basculés, variables globales écrites (valeur active ou inactive), page tournée par la variable de compteur, boutons bloqués quand la radio est armée (verrouillage). Ce comportement a été vérifié avec le firmware compilé depuis ses sources (3360 états avec les appels du script). Sans le fichier des boutons de ce modèle, SW1 à SW6 se manipulent directement, et c'est indiqué. Les autres scripts Lua du modèle sont nommés comme non simulés.
 
 ![Essai en direct : modèle armé, voies et inters logiques en direct](img/editor_model_test.jpg)
 
-Ce calcul est celui du firmware EdgeTX 2.12 : il a été comparé, état par état, au firmware compilé depuis ses sources, sur votre modèle et sur des modèles d'essai qui utilisent toutes les fonctions (inters logiques, phases de vol avec fondus, variables globales, entrées, courbes, mixages, délais et ralentis, sorties, fonctions Override et Adjust GV). La télémétrie, les minuteurs, les scripts Lua, l'écolage et les boutons de trim ne sont pas simulés (valeur 0, inter éteint) ; l'outil l'indique quand le modèle les utilise. Avant de voler, vérifiez toujours au sol, hélices retirées, sur la radio elle-même.
+Ce calcul est celui du firmware EdgeTX 2.12 : il a été comparé, état par état, au firmware compilé depuis ses sources, sur votre modèle et sur des modèles d'essai qui utilisent toutes les fonctions (inters logiques, phases de vol avec fondus, variables globales, entrées, courbes, mixages, délais et ralentis, sorties, fonctions Override et Adjust GV). La télémétrie, les minuteurs, les scripts Lua autres qu'EdgeTX Switcher, l'écolage et les boutons de trim ne sont pas simulés (valeur 0, inter éteint) ; l'outil l'indique quand le modèle les utilise. Avant de voler, vérifiez toujours au sol, hélices retirées, sur la radio elle-même.
 
 ### Modifier les inters logiques
 
@@ -496,7 +501,7 @@ Le bouton **Modification** (à côté de **Lecture**) permet de modifier, d'ajou
 
 Le fichier de destination est toujours relu avant d'écrire. **Enregistrer** applique vos modifications en attente à la version qui s'y trouve. **Exporter une copie sous…** fait une **copie complète** : le modèle tel qu'il est ici et son fichier de paramétrage d'EdgeTX Switcher remplacent ceux de la destination, car les deux vont ensemble ; votre emplacement de travail est la référence. La confirmation dit ce qui change sur la destination (inters logiques, voies, entrées, sorties, courbes un par un, puis les autres parties : écrans, phases de vol, variables globales, fonctions spéciales…), si vos modifications pas encore enregistrées sont comprises, et si le modèle de la destination a été changé depuis la dernière copie (importez-le d'abord pour garder ce changement). Le modèle remplacé est gardé dans un zip de `/SCRIPTS/SWPAGE/BACKUP`. Le modèle de la destination est celui qui porte le même nom ; si le fichier du même nom y est un autre modèle, rien n'est écrit.
 
-Avant tout enregistrement, le fichier modifié est contrôlé : format EdgeTX de la radio respecté, fichier relu identique, chaque inter modifié relu tel que demandé, aucun autre réglage changé. Cette écriture a été contrôlée avec le firmware EdgeTX 2.12.5 compilé depuis ses sources : 2450 modifications (inters logiques, mixages, entrées, sorties, courbes, phases de vol, variables globales) couvrant tous les choix proposés, chacune relue puis réécrite par le firmware à l'identique, à l'octet près. Avant de voler, vérifiez au sol sur la radio, hélices retirées.
+Avant tout enregistrement, le fichier modifié est contrôlé : format EdgeTX de la radio respecté, fichier relu identique, chaque inter modifié relu tel que demandé, aucun autre réglage changé. Cette écriture a été contrôlée avec le firmware EdgeTX 2.12.5 compilé depuis ses sources : 2850 modifications (inters logiques, mixages, entrées, sorties, courbes, phases de vol, variables globales, fonctions spéciales) couvrant tous les choix proposés, chacune relue puis réécrite par le firmware à l'identique, à l'octet près. Avant de voler, vérifiez au sol sur la radio, hélices retirées.
 
 ### Modifier les mixages, les entrées, les sorties et les courbes
 
@@ -521,6 +526,25 @@ En mode **Modification** (modèles EdgeTX 2.12) :
 - **Variables globales** : **Modifier** sur chaque variable, ou **Régler une autre variable…** : nom (3 caractères), unité (aucune ou %), précision (1 ou 0,1), minimum, maximum, affichage de la valeur sur la radio quand elle change, et la valeur dans chaque phase de vol : une valeur propre, comprise entre le minimum et le maximum, ou « = FMn », la valeur d'une autre phase.
 
 Comme pour les autres parties, une modification attend à part, l'essai en direct l'utilise aussitôt, et **Voir et enregistrer…** la montre avant et après.
+
+### Modifier les fonctions spéciales
+
+En mode **Modification** (modèles EdgeTX 2.12), la partie **Fonctions spéciales** propose **Modifier** et **Supprimer** sur chaque fonction, et **+ Ajouter une fonction spéciale** (sur le premier numéro libre). Le formulaire reprend les réglages de la radio :
+
+- le **déclencheur** (interrupteur, inter logique, phase de vol, ON, One ; avec inversion). Une fonction sans déclencheur n'est pas gardée par la radio : il est donc obligatoire ;
+- la **fonction** : toutes celles que la radio propose dans un modèle (Override, Trainer, Instant trim, Reset, Set timer, Adjust GV, Volume, Set failsafe, Play sound, Play track, Play value, Lua script, BG music, Vario, Haptic, SD logs, Backlight, Screenshot, Racing mode, No touch, Set main screen, Audio amp off, RGB leds, Push CS), avec une phrase qui dit ce qu'elle fait ;
+- ses **paramètres**, avec les plages de la radio : voie et valeur, chrono et durée, variable globale avec son mode (valeur fixe, valeur d'une source, valeur brute, autre variable, augmenter / diminuer), source, son, fichier ou script (1 à 8 caractères), module, inter de fonction et durée, écran, intervalle ;
+- la **répétition** pour les fonctions qui en ont une (une fois, une fois sauf au démarrage, toutes les 1 à 60 s ; en continu ou une fois pour un script) ;
+- **Activée** : décochée, la fonction reste dans le modèle sans agir.
+
+Les fonctions qu'EdgeTX Switcher garde lui-même (son script de pages et le verrouillage tactile) ne se modifient pas ici : elles se règlent depuis la page des boutons. Une fonction Adjust GV ou Override modifiée agit aussitôt dans l'essai en direct. L'écriture des fonctions spéciales a été contrôlée avec le firmware EdgeTX 2.12.5 compilé depuis ses sources : 400 modifications, chaque type et chaque paramètre à ses limites, relues puis réécrites par le firmware à l'identique.
+
+### Écrans : la place du widget EdgeTX Switcher
+
+Le widget EdgeTX Switcher exige tout l'écran : la disposition **1 x 1** avec la barre du haut seule, ou **App mode** (mode tactile). Si le mode de vol, les curseurs S1 / S2 ou les trims sont affichés sur son écran, la zone est plus petite et la radio affiche « écran en disposition 1x1 exigé ». C'est arrivé avec un modèle sauvegardé ailleurs (Companion, une ancienne copie) dont l'écran affichait les curseurs.
+
+- À chaque enregistrement ou copie depuis la page des boutons, EdgeTX Switcher remet son écran comme il faut : App mode si le mode tactile est réglé (`TOUCH = ON`), sinon 1 x 1 avec la barre du haut seule ; un écran déjà en App mode est gardé. Ce résultat a été réécrit à l’identique par le firmware.
+- Dans la partie **Écrans**, chaque écran montre ses réglages ; pour l'écran du widget, l'outil dit s'il a sa place. En mode **Modification**, cochez ou décochez la barre du haut, le mode de vol, les curseurs S1 / S2, les trims et le miroir, ou utilisez **Donner sa place au widget** et **Passer en App mode / en 1 x 1**. Les curseurs se désactivent ici, écran par écran, comme dans Companion.
 
 **Contrôles :**
 
@@ -656,6 +680,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.9.9 | **Écran du widget** : à chaque enregistrement, EdgeTX Switcher remet son écran en 1 x 1 avec la barre du haut seule (ou App mode en mode tactile) ; un modèle dont l'écran affichait le mode de vol et les curseurs donnait « écran en disposition 1x1 exigé ». Partie Modèle : nouvelle partie **Écrans** (réglages de chaque écran, place du widget, curseurs S1 / S2 à désactiver) ; potentiomètres nommés comme sur la radio (S1 / S2, et non P1 / P2), avec les trims, dans **Interrupteurs, potentiomètres, trims** ; **Essai en direct** : SW1 à SW6 agissent par les pages d'EdgeTX Switcher, comme le script (groupes, inters logiques, variables globales, pages, verrouillage), vérifié avec le firmware ; **modification des fonctions spéciales** (toutes les fonctions du modèle, vérifiée avec le firmware : 400 modifications). Deux écarts du calcul corrigés : limites de sortie par variable globale (jusqu'à ±1500 %), Adjust GV en valeur brute d'une source. |
 | 0.9.8 | **Exporter une copie sous…** fait une copie complète : le modèle EdgeTX et le fichier de paramétrage d'EdgeTX Switcher vont ensemble et remplacent ceux de la destination (radio, structure, autre copie), depuis la partie Modèle comme depuis la page des boutons ; la confirmation dit ce qui change. Partie Modèle : modification des **phases de vol** (nom, interrupteur, fondus, trims) et des **variables globales** (nom, unité, précision, plage, valeur par phase), contrôlée avec le firmware EdgeTX 2.12.5. |
 | 0.9.7 | Partie Modèle, export : un réglage exporté vers la radio, puis modifié à nouveau ici, était proposé décoché (« aussi changé sur la radio ») ; il est maintenant coché. **Voir la différence** sous chaque case : le réglage ici et sur la destination, et les champs du fichier qui diffèrent. |
 | 0.9.6 | Partie Modèle : **Exporter une copie sous…** compare le modèle avec la destination et propose, case à cocher par case, chaque inter logique, voie, entrée, sortie ou courbe différente (une modification enregistrée lors d'une séance précédente n'était pas reportée : « aucune modification »). Les autres réglages de la destination restent les siens. |

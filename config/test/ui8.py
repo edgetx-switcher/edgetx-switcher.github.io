@@ -331,7 +331,9 @@ async def main():
         await pg.keyboard.press('Control+s'); await pg.wait_for_timeout(600)
         check('déjà à jour' in await msg(pg), 'Save again: the new file is now the opened one, up to date')
         await pg.click('#bCheck'); await pg.wait_for_timeout(500)
-        check('« Plane » (/MODELS/model2.yml) : prêt' in await pg.locator('#drawer').inner_text(), 'check panel: model now ready')
+        dr = await pg.locator('#drawer').inner_text()
+        check('« Plane » (/MODELS/model2.yml) vérifié' in dr and 'n’affiche le widget SwPage' in dr and 'à compléter' not in dr,
+              'check panel: model completed; 0.9.9: its screens do not show the SwPage widget, said (no screen is changed for it)')
 
         # ---- 13. journal: dated, read only, opened from a discreet button ----
         await pg.click('#bLog'); await pg.wait_for_timeout(400)

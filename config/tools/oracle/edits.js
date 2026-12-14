@@ -8,11 +8,12 @@
    test/modeledit.js replays every change on each test run (GitHub included) and checks the editor still writes the same bytes.
    Then whole sections (mixes, inputs and their names, outputs, curves) changed as the editor changes them: a channel's
    mixes, an input's lines, outputs, curves (the shared pool of points), every field and its limits.
-   node tools/oracle/edits.js <gtests-radio> [logical switch cases=1200] [section cases=600] */
+   Then special functions (0.9.9): every type the radio offers, each parameter at its limits, enabled or not, every repeat.
+   node tools/oracle/edits.js <gtests-radio> [logical switch cases=1200] [section cases=600] [special function cases=400] */
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process'), zlib = require('zlib'), crypto = require('crypto');
 const ED = require('../../src/modeledit.js'), MR = require('../../src/modelread.js'), MS = require('../../src/modelsim.js');
-const [bin, nCases = '1200', nSec = '600'] = process.argv.slice(2);
+const [bin, nCases = '1200', nSec = '600', nSf = '400'] = process.argv.slice(2);
 if (!bin){ console.error('usage: node tools/oracle/edits.js <gtests-radio> [cases]'); process.exit(2); }
 const FX = path.join(__dirname, '..', '..', 'test', 'fixtures');
 const MODEL = 'tinywhoop_20261213.yml', RADIO = 'radio_20261213.yml';
@@ -138,11 +139,50 @@ function makeSec(k){
   }
   return secs;
 }
+/* special functions: one to four set (every type in turn, then random), or removed */
+const FCH = 'abcdefghijklmnopqrstuvwxyz0123456789_-';
+const fname = () => { let s2 = ''; const n = 1 + rnd(8); for (let i = 0; i < n; i++) s2 += FCH[rnd(FCH.length)]; return s2; };
+const SRCF = SRC.filter(x => !/^!/.test(x));
+function sfParams(func){
+  switch (func){
+    case 'OVERRIDE_CHANNEL': return [String(rnd(32)), String(pick([-150, 150, 0, -100, 100, rnd(301) - 150]))];
+    case 'TRAINER': return [pick(ED.SF_TRAINER)];
+    case 'RESET': return [rnd(4) ? pick(ED.SF_RESET) : String(rnd(3))];
+    case 'SET_TIMER': return [pick(['Tmr1', 'Tmr2', 'Tmr3']), String(pick([0, 1, 59, 60, 3599, 32399, rnd(32400)]))];
+    case 'ADJUST_GVAR': { const mode = pick(ED.SF_GVMODES), g = String(rnd(15));
+      const v = mode === 'Cst' ? String(pick([-1024, 1024, 0, 1, -1, rnd(2049) - 1024])) : mode === 'IncDec' ? String(pick([-2048, 2048, 1, -1, 10, rnd(4097) - 2048])) : mode === 'GVar' ? 'gv(' + rnd(15) + ')' : pick(SRCF);
+      return [g, mode, v]; }
+    case 'VOLUME': case 'BACKLIGHT': case 'PLAY_VALUE': return [pick(SRCF)];
+    case 'PLAY_SOUND': return [pick(ED.SF_SOUNDS)];
+    case 'PLAY_TRACK': case 'BACKGND_MUSIC': case 'PLAY_SCRIPT': case 'RGB_LED': return [fname()];
+    case 'SET_FAILSAFE': return [pick(['Int', 'Ext'])];
+    case 'PUSH_CUST_SWITCH': return [String(rnd(6)), String(pick([0, 1, 255, rnd(256)]))];
+    case 'SET_SCREEN': return [String(1 + rnd(10))];
+    case 'HAPTIC': return [String(rnd(4))];
+    case 'LOGS': return [String(pick([1, 10, 255, 1 + rnd(255)]))];
+    default: return [];
+  }
+}
+function sfRepeat(func){
+  if (!ED.SF_REPEAT.includes(func)) return null;
+  if (func === 'PLAY_SCRIPT' || func === 'RGB_LED') return pick(['On', '1x']);
+  return pick(['1x', '!1x', '1', '60', String(1 + rnd(60))]);
+}
+function makeSf(k){
+  const cf = JSON.parse(JSON.stringify(base.customFn || {}));
+  for (let j = 0; j < 1 + rnd(4); j++){
+    const i = rnd(3) ? rnd(12) : rnd(64);
+    if (rnd(10) === 0){ delete cf[i]; continue; }
+    const func = j === 0 && k < ED.SF_FUNCS.length * 4 ? ED.SF_FUNCS[k % ED.SF_FUNCS.length] : pick(ED.SF_FUNCS);
+    cf[i] = {swtch:inv(pick(SW.concat(['ON', 'ONE'])), true).replace(/^!(ON|ONE)$/, '$1'), func, p:sfParams(func), active:rnd(5) !== 0, repeat:sfRepeat(func)};
+  }
+  return {customFn:cf};
+}
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oracle-edit-'));
 const cases = [], scen = [];   /* one firmware run per change: nothing left over from another model (mixer state, flight mode fades…) */
-const N = +nCases + +nSec;
+const N = +nCases + +nSec + +nSf;
 for (let k = 0; k < N; k++){
-  const sec = k >= +nCases, changes = sec ? [] : make(k), sections = sec ? makeSec(k - +nCases) : undefined, r = ED.apply(text, changes, {board:'tx15', sections});
+  const sec = k >= +nCases, sf = k >= +nCases + +nSec, changes = sec ? [] : make(k), sections = sf ? makeSf(k - +nCases - +nSec) : sec ? makeSec(k - +nCases) : undefined, r = ED.apply(text, changes, {board:'tx15', sections});
   if (!r.ok){ console.error('editor refused case', k, JSON.stringify(changes), JSON.stringify(r.issues)); process.exit(1); }
   const f = path.join(dir, 'm' + k + '.yml'); fs.writeFileSync(f, r.text, 'latin1');
   const lines = ['radio ' + path.join(FX, RADIO), 'model ' + f, 'write ' + path.join(dir, 'w' + k + '.yml'), 'reset'];

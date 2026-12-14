@@ -127,7 +127,36 @@ function lineDiff(a, b){
    curve of a mix or an input) whose bytes are all zero. Quotes: texts, and the values of w_mixSrcRawEx and w_swtchSrc;
    w_sourceNumVal quotes a source (GV) and not a number. Checked against the firmware itself (tools/oracle/edits.js). */
 const QUOTED = new Set(['w_mixSrcRawEx', 'w_swtchSrc']);
-const SECTIONS = ['mixData', 'expoData', 'limitData', 'curves', 'points', 'inputNames', 'flightModeData', 'gvars'];
+const SECTIONS = ['mixData', 'expoData', 'limitData', 'curves', 'points', 'inputNames', 'flightModeData', 'gvars', 'customFn'];
+/* special functions (yaml_datastructs_funcs.cpp, w_customFn / r_customFn): a function is written when its switch is not
+   NONE (cfn_is_active); "def" holds the parameters of its type, then 1/0 (enabled), then the repeat for the types that
+   have one (HAS_REPEAT_PARAM): "On"/"1x" for a script or a light, otherwise "1x", "!1x" or a number of seconds (1 to 60). */
+const SF_SOUNDS = ['Bp1', 'Bp2', 'Bp3', 'Wrn1', 'Wrn2', 'Chee', 'Rata', 'Tick', 'Sirn', 'Ring', 'SciF', 'Robt', 'Chrp', 'Tada', 'Crck', 'Alrm'];
+const SF_RESET = ['Tmr1', 'Tmr2', 'Tmr3', 'All', 'Tele', 'Trims'];
+const SF_TRAINER = ['sticks', 'Rud', 'Ele', 'Thr', 'Ail', 'chans'];   /* analogGetCanonicalName of the sticks */
+const SF_GVMODES = ['Cst', 'Src', 'SrcRaw', 'GVar', 'IncDec'];
+const SF_REPEAT = ['PLAY_SOUND', 'PLAY_TRACK', 'PLAY_VALUE', 'HAPTIC', 'PLAY_SCRIPT', 'RGB_LED', 'SET_SCREEN'];
+/* the parameters of each type, in the order of "def" */
+const SF_PARAMS = {OVERRIDE_CHANNEL:['ch', 'value'], TRAINER:['trainer'], RESET:['reset'], SET_TIMER:['timer', 'seconds'], ADJUST_GVAR:['gv', 'gvMode', 'gvParam'],
+  VOLUME:['src'], BACKLIGHT:['src'], PLAY_VALUE:['src'], PLAY_SOUND:['sound'], PLAY_TRACK:['file'], BACKGND_MUSIC:['file'], PLAY_SCRIPT:['file'], RGB_LED:['file'],
+  SET_FAILSAFE:['module'], PUSH_CUST_SWITCH:['fsw', 'tenths'], SET_SCREEN:['screen'], HAPTIC:['haptic'], LOGS:['period']};
+/* the types the radio offers in a model (isAssignableFunctionAvailable, TX15: no bind / range check / test) */
+const SF_FUNCS = ['OVERRIDE_CHANNEL', 'TRAINER', 'INSTANT_TRIM', 'RESET', 'SET_TIMER', 'ADJUST_GVAR', 'VOLUME', 'SET_FAILSAFE', 'PLAY_SOUND', 'PLAY_TRACK', 'PLAY_VALUE',
+  'PLAY_SCRIPT', 'BACKGND_MUSIC', 'BACKGND_MUSIC_PAUSE', 'VARIO', 'HAPTIC', 'LOGS', 'BACKLIGHT', 'SCREENSHOT', 'RACING_MODE', 'DISABLE_TOUCH', 'SET_SCREEN', 'DISABLE_AUDIO_AMP', 'RGB_LED', 'PUSH_CUST_SWITCH'];
+const unqs = (v) => String(v == null ? '' : v).replace(/^"(.*)"$/, '$1');
+function sfFromFile(x){
+  const func = x.func, p = unqs(x.def).split(','), n = (SF_PARAMS[func] || []).length;
+  const out = {swtch:unqs(x.swtch) || 'NONE', func, p:p.slice(0, n), active:p[n] === undefined ? true : p[n] === '1', repeat:null};
+  if (SF_REPEAT.includes(func)) out.repeat = p[n + 1] === undefined ? (func === 'PLAY_SCRIPT' || func === 'RGB_LED' ? 'On' : '1x') : p[n + 1];
+  return out;
+}
+function sfDefOf(x){
+  const parts = (x.p || []).slice(0, (SF_PARAMS[x.func] || []).length).map(String);
+  parts.push(x.active === false ? '0' : '1');
+  if (SF_REPEAT.includes(x.func)) parts.push(x.repeat == null ? (x.func === 'PLAY_SCRIPT' || x.func === 'RGB_LED' ? 'On' : '1x') : String(x.repeat));
+  return parts.join(',');
+}
+const sfNode = (i, x) => node(String(i), '', [node('swtch', '"' + x.swtch + '"'), node('func', x.func), node('def', '"' + sfDefOf(x) + '"')]);
 /* flight modes (yaml_datastructs_funcs.cpp): a global variable of a flight mode is written unless it holds
    GVAR_MAX + 1 (1025 = "the value of FM0", the default of FM1..FM8; FM0's default is 0); FM0 is written unless all
    its bytes are zero; FM1..FM8 are written when a field before the global variables is not zero, or one of its
@@ -214,6 +243,7 @@ function sectionNode(topFields, key, content){
     const fmd = key === 'flightModeData';
     for (const i of keys){
       const o = content[i];
+      if (key === 'customFn'){ const x = o && (o.p ? o : sfFromFile(o)); if (x && x.swtch && x.swtch !== 'NONE') kids.push(sfNode(i, x)); continue; }
       if (fmd){ if (fmActive(i, ef, o)) kids.push(node(String(i), '', fmKids(i, ef, o))); continue; }
       if (!o || structZero(ef, o)) continue;
       kids.push(node(String(i), '', structKids(ef, o)));
@@ -318,6 +348,6 @@ function apply(text, changes, opts){
   return {ok:!issues.length, text:out, issues, changes:list, board:R.board, version:R.version, eolChanged};
 }
 
-return {apply, lineDiff, norm, sectionNode, GV_FM0, fmGv, structZero, curvesFrom, curvesTo, curveSize, SECTIONS, problems, srcTokens, swTokens, switchList, valueRange, lsFromFile, defOf, TIMES, FAMILY, lswTimerValue};
+return {apply, sfFromFile, sfDefOf, SF_PARAMS, SF_FUNCS, SF_SOUNDS, SF_RESET, SF_TRAINER, SF_GVMODES, SF_REPEAT, lineDiff, norm, sectionNode, GV_FM0, fmGv, structZero, curvesFrom, curvesTo, curveSize, SECTIONS, problems, srcTokens, swTokens, switchList, valueRange, lsFromFile, defOf, TIMES, FAMILY, lswTimerValue};
 })();
 if (typeof module !== 'undefined') module.exports = MODELEDIT;

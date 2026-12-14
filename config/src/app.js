@@ -586,6 +586,58 @@ function press(n, isF, via){
   if (role === 'SINGLE' || role === 'MOMENTARY') linkFollow(e.b, role, st, n);
   refresh('stage');
 }
+/* ---------- EdgeTX Switcher in the live test of the Model view: the pages and buttons of the buttons file of that
+   model, pressed as on the radio; the outputs the engine (swpage.lua) writes, as it writes them: setStickySwitch for
+   a logical switch, model.setGlobalVariable(gv, FM0) for a global variable (apply / consistent of swpage.lua; the
+   engine keeps them so: it writes again any output found different) ---------- */
+function switcherOutputs(){
+  const c = S.cfg, ls = {}, gvOn = {}, gvOff = {};
+  if (!c || !S.sim) return {ls, gv:{}};
+  const secs = c.pages.map((p, i) => ({sec:p, key:'p' + i, isF:false})); if (c.footer) secs.push({sec:c.footer, key:'footer', isF:true});
+  for (const x of secs){
+    const st = S.sim.secs[x.key] || {act:{}, until:{}};
+    for (let n = 1; n <= 6; n++){
+      const b = x.sec.btn[n]; if (!b || b.kind !== 'def') continue;
+      const role = U.btnRole(x.sec, n, x.isF);
+      const on = role === 'MOMENTARY' ? !!(st.until && st.until[n] > Date.now()) : !!st.act[n];
+      const gi = U.groupOf(x.sec, n), g = gi >= 0 ? x.sec.groups[gi] : null;
+      const grpOn = !on && g && g.sws.length > 1 && g.sws.some(k => k !== n && st.act[k]);
+      for (const o of b.outs || []){
+        let m;
+        if ((m = /^L0*(\d{1,2})$/.exec(o))) ls[+m[1]] = (ls[+m[1]] || false) || on;
+        else if ((m = /^GV0*(\d{1,2})=(-?\d+)(?:\/(-?\d+))?$/.exec(o))){
+          const k = +m[1];
+          if (on) gvOn[k] = +m[2];
+          else if (m[3] !== undefined && !grpOn && gvOff[k] === undefined) gvOff[k] = +m[3];
+        }
+      }
+    }
+  }
+  return {ls, gv:Object.assign({}, gvOff, gvOn)};
+}
+const plainTxt = (v) => String(v || '').replace(/£[^£]*£/g, '').replace(/\s+/g, ' ').trim();
+function switcherApi(modelName){
+  if (!S.cfg || !S.file || !modelName || S.file.toLowerCase() !== U.modelFile(modelName).toLowerCase()) return null;
+  simEnsure();
+  const c = S.cfg;
+  const row = (sec, isF, key) => { if (!sec) return []; const st = S.sim.secs[key] || {act:{}, until:{}}; const out = [];
+    for (let n = 1; n <= 6; n++){ const b = sec.btn[n]; if (!b || b.kind !== 'def') continue;
+      const role = U.btnRole(sec, n, isF);
+      out.push({n, isF, txt:plainTxt(b.txt) || 'SW' + n, role, on:role === 'MOMENTARY' ? !!(st.until && st.until[n] > Date.now()) : !!st.act[n]}); }
+    return out; };
+  return {
+    file:S.file, pages:c.pages.length, page:S.page, name:plainTxt(kvGet(c.pages[S.page], 'NAME')) || '',
+    buttons:row(c.pages[S.page], false, 'p' + S.page), footer:row(c.footer, true, 'footer'),
+    locked:isLocked(),
+    press(n, isF){ press(n, isF, 'model'); },
+    turn(d){ navPage(d); },
+    outputs:switcherOutputs,
+    counter:U.isNum(U.gval(c, 'PAGE_COUNTER_GV')) ? +U.gval(c, 'PAGE_COUNTER_GV') : 0,
+    /* the lock (LOCK_ARMED = CHn > x): the channel as the live test computes it */
+    arm:armSpec(), setArmed(on){ S.armed = !!on; },
+    reset(){ simReset(); }
+  };
+}
 /* linked buttons (same outputs, outside any group, on any page or in the Footer menu): one shared state */
 const lsigOf = (b) => (b.outs || []).filter(o => /^(L\d{1,2}|GV\d{1,2}=)/.test(o)).map(o => o.replace(/^L0*(\d+)$/, 'L$1').replace(/^GV0*(\d+)=/, 'GV$1=')).sort().join(';');
 function linkFollow(b, role, st, n){
@@ -1249,6 +1301,7 @@ function modelChangeText(c){
   if (c.id === 'cfScript') return t('mcScript', {i:c.cf + 1});
   if (c.id === 'cfTouch') return t('mcTouch', {i:c.cf + 1, n:c.n});
   if (c.id === 'trim') return t('mcTrim', {s:STICK_N()[c.stick], fm:c.fm});
+  if (c.id === 'screen') return t(c.touch ? 'mcScreenApp' : 'mcScreen1x1', {n:c.n});
   return c.id;
 }
 function modelIssueText(i){
@@ -3810,7 +3863,7 @@ async function appSetup(){
 
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */
 const TXT_BTNS = ['#bUndo', '#bRedo', '#bCheck', '#bClose'];   /* hidden in the model view; Open, Save and History act on the model there */
-const MV = MODELUI({h, t, $, toast, Struct, structModels, needSD, logAdd, dialog, Busy, Fsx, enc8, dec8, applyPlan, grant, BACKUP_DIR, copyPair,
+const MV = MODELUI({h, t, $, toast, Struct, structModels, needSD, logAdd, dialog, Busy, Fsx, enc8, dec8, applyPlan, grant, BACKUP_DIR, copyPair, switcher:switcherApi,
   destList, destRemember, destName, pickTree, fmtDate, fileSource,
   addModelVersion,
   modelVersions:async (file) => { try { return await Store.list('model:' + file); } catch (e) { return []; } },

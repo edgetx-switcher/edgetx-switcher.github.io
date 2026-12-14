@@ -5,12 +5,14 @@
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process'), zlib = require('zlib');
 const MS = require('../../src/modelsim.js');
-const [bin, nScen = '8', len = '70'] = process.argv.slice(2);
+const [bin, nScen = '8', len = '70', mode = ''] = process.argv.slice(2);
+const LUA = mode === 'lua';   /* lua: Lua setStickySwitch and model.setGlobalVariable as EdgeTX Switcher does (lua_reference.json.gz) */
 const FX = path.join(__dirname, '..', '..', 'test', 'fixtures');
 const MODELS = ['tinywhoop_20261213.yml', 'sim_logic.yml', 'sim_mixer.yml', 'sim_thrrev.yml'];
 const RADIOS = ['radio_20261213.yml', 'sim_radio_mode1.yml', 'sim_radio_mode4.yml'];
-let seed = 20261213;
+let seed = LUA ? 20261214 : 20261213;
 const rnd = (n) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; };
+const pick2 = () => [1025, -1025, 1100, 2000][rnd(4)];
 const VALS = [-1024, -1000, -980, -973, -500, -100, -1, 0, 1, 100, 512, 980, 1000, 1024];
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oracle-rec-'));
 const out = {firmware:'EdgeTX 2.12.5 (TX15), native build of its sources', step:'10 ms', runs:[]};
@@ -24,6 +26,11 @@ for (const model of MODELS) for (const radio of RADIOS){
       if (a < 4) lines.push('ana ' + rnd(nAna) + ' ' + (rnd(3) ? VALS[rnd(VALS.length)] : rnd(2049) - 1024));
       else if (a < 8){ const s = rnd(nSw); lines.push(M.isFs[s] ? 'fs ' + s + ' ' + rnd(2) : 'sw ' + s + ' ' + (rnd(3) - 1)); }
       else if (a < 9) lines.push('trim ' + rnd(9) + ' ' + rnd(4) + ' ' + (rnd(257) - 128));
+      if (LUA && rnd(2)){
+        const st = M.ls.map((l, j) => l.func === 'FUNC_STICKY' ? j : -1).filter(j => j >= 0);
+        if (rnd(3) && st.length) for (let q = 0; q < 1 + rnd(3); q++) lines.push('sticky ' + (rnd(5) ? st[rnd(st.length)] : rnd(64)) + ' ' + rnd(2));
+        else lines.push('gvset ' + rnd(15) + ' ' + (rnd(3) ? 0 : rnd(9)) + ' ' + (rnd(6) ? rnd(2049) - 1024 : pick2()));
+      }
       lines.push('step ' + [1, 1, 2, 5, 10, 15, 20, 35][rnd(8)], 'dump');
     }
     const f = path.join(dir, 's.txt');
@@ -34,5 +41,5 @@ for (const model of MODELS) for (const radio of RADIOS){
   }
 }
 const gz = zlib.gzipSync(JSON.stringify(out), {level:9});
-fs.writeFileSync(path.join(FX, 'sim_reference.json.gz'), gz);
+fs.writeFileSync(path.join(FX, LUA ? 'lua_reference.json.gz' : 'sim_reference.json.gz'), gz);
 console.log(out.runs.length + ' scenarios, ' + out.runs.reduce((a, r) => a + r.dumps.length, 0) + ' states recorded, ' + gz.length + ' octets');
