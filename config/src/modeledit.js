@@ -120,6 +120,102 @@ function lineDiff(a, b){
   return out;
 }
 
+/* ---------- whole sections (mixes, inputs, outputs, curves): written as the firmware writes them ----------
+   An item is a plain object of the file's values, unquoted (as ETXYAML.obj gives them). The firmware's writer
+   (yaml_tree_walker.cpp) writes every field of a list element (mixes, inputs) and of a table element (outputs, input
+   names, curves, curve points), skips a table element whose bytes are all zero, and skips a nested structure (the
+   curve of a mix or an input) whose bytes are all zero. Quotes: texts, and the values of w_mixSrcRawEx and w_swtchSrc;
+   w_sourceNumVal quotes a source (GV) and not a number. Checked against the firmware itself (tools/oracle/edits.js). */
+const QUOTED = new Set(['w_mixSrcRawEx', 'w_swtchSrc']);
+const SECTIONS = ['mixData', 'expoData', 'limitData', 'curves', 'points', 'inputNames'];
+function zeroOf(f){
+  const k = f[0], w = f[3];
+  if (k === 'T') return '';
+  if (k === 'E') return (Y.fields(f[3]) || [])[0];
+  if (w === 'w_mixSrcRawEx' || w === 'w_mixSrcRaw' || w === 'w_swtchSrc') return 'NONE';
+  if (w === 'w_flightModes') return '0'.repeat(+f[2] || 9);
+  return '0';
+}
+const isZeroVal = (f, v) => v == null || String(v) === String(zeroOf(f)) || (f[3] === 'w_flightModes' && /^0+$/.test(String(v)));
+function quoteOf(f, v){
+  v = v == null ? zeroOf(f) : String(v);
+  if (f[0] === 'T' || QUOTED.has(f[3])) return '"' + v + '"';
+  if (f[3] === 'w_sourceNumVal' && !/^-?\d+$/.test(v)){
+    const g = /^(-?)GV(\d+)$/i.exec(v);   /* GV1 / -GV3 (accepted when read): written by the firmware as "gv(0)" / "!gv(2)" */
+    if (g) v = (g[1] ? '!' : '') + 'gv(' + (+g[2] - 1) + ')';
+    return '"' + v + '"';
+  }
+  return v;
+}
+/* the fields of a structure, in the firmware's order */
+function structKids(fl, o){
+  const kids = [];
+  for (const f of fl){
+    const k = f[0], name = f[1];
+    if (k === 'I' || k === 'J' || k === 'C') continue;   /* index key; custom read-only fields are never written */
+    if (k === 'R'){ const sub = Y.fields(f[2]), so = o && o[name]; if (!so || structZero(sub, so)) continue; kids.push(node(name, '', structKids(sub, so))); continue; }
+    if (k === 'A' || k === 'N') throw new Error('unsupported field ' + name);
+    kids.push(node(name, quoteOf(f, o ? o[name] : null)));
+  }
+  return kids;
+}
+function structZero(fl, o){
+  for (const f of fl){
+    const k = f[0], name = f[1];
+    if (k === 'I' || k === 'J' || k === 'C') continue;
+    if (k === 'R'){ if (o && o[name] && !structZero(Y.fields(f[2]), o[name])) return false; continue; }
+    if (!isZeroVal(f, o ? o[name] : null)) return false;
+  }
+  return true;
+}
+/* the node of a whole section, or null when the firmware writes nothing for it */
+function sectionNode(topFields, key, content){
+  const f = topFields.find(x => x[1] === key); if (!f || f[0] !== 'A') throw new Error('section ' + key);
+  const ef = Y.fields(f[3]), indexed = ef[0] && ef[0][0] === 'I';
+  const kids = [];
+  if (indexed){
+    const keys = Object.keys(content || {}).map(Number).filter(n => n >= 0 && n < +f[2]).sort((a, b) => a - b);
+    for (const i of keys){ const o = content[i]; if (!o || structZero(ef, o)) continue; kids.push(node(String(i), '', structKids(ef, o))); }
+  } else {
+    for (const o of content || []) kids.push({seq:true, kids:structKids(ef, o)});
+    if (kids.length > +f[2]) throw new Error('too many ' + key);
+  }
+  return kids.length ? node(key, '', kids) : null;
+}
+/* curves: the shared pool of points, as loadCurves() reads it (curves.cpp): curve i takes 5 + points values (standard)
+   or 2 x (5 + points) - 2 (custom: the y of every point, then the x of the inner points) */
+const curveSize = (h) => { const n = 5 + (+(h && h.points) || 0); return +(h && h.type) === 1 ? 2 * n - 2 : n; };
+function curvesFrom(o){
+  const hdr = o.curves || {}, pts = o.points || {}, out = [];
+  let at = 0;
+  for (let i = 0; i < 32; i++){
+    const h = hdr[i] || {}, n = 5 + (+h.points || 0), custom = +h.type === 1, size = curveSize(h);
+    const val = (k) => +((pts[at + k] && pts[at + k].val) || 0);
+    const y = [], x = [];
+    for (let k = 0; k < n; k++) y.push(val(k));
+    if (custom) for (let k = 0; k < n - 2; k++) x.push(val(n + k));
+    out.push({n:i + 1, type:custom ? 1 : 0, smooth:+h.smooth ? 1 : 0, count:n, name:h.name || '', y, x, used:i in hdr});
+    at += size;
+  }
+  return out;
+}
+/* curves -> the "curves" and "points" sections (full content) */
+function curvesTo(list){
+  const curves = {}, points = {};
+  let at = 0;
+  for (let i = 0; i < 32; i++){
+    const c = list[i] || {type:0, smooth:0, count:5, name:'', y:[0, 0, 0, 0, 0], x:[]};
+    const n = c.count, custom = +c.type === 1;
+    if (n < 2 || n > 17 || (custom && n < 3)) throw new Error('curve points ' + (i + 1));
+    curves[i] = {type:String(custom ? 1 : 0), smooth:String(c.smooth ? 1 : 0), points:String(n - 5), name:c.name || ''};
+    const vals = c.y.slice(0, n).concat(custom ? c.x.slice(0, n - 2) : []);
+    vals.forEach((v, k) => { points[at + k] = {val:String(Math.round(+v || 0))}; });
+    at += vals.length;
+  }
+  if (at > 512) throw new Error('curve points pool');
+  return {curves, points};
+}
+
 /* apply changes: [{n:1..64, ls:{...} | null (= delete)}] -> {ok, text, issues, changes:[{n, before, after}]} */
 function apply(text, changes, opts){
   opts = opts || {};
@@ -144,6 +240,18 @@ function apply(text, changes, opts){
     if (old) arr.kids.splice(arr.kids.indexOf(old), 1, nn);
     else { let at = arr.kids.length; for (let i = 0; i < arr.kids.length; i++) if (+arr.kids[i].key > n - 1){ at = i; break; } arr.kids.splice(at, 0, nn); }
   }
+  /* whole sections */
+  const secs = opts.sections || {}, secKeys = Object.keys(secs).filter(k => SECTIONS.includes(k));
+  const want = {};
+  for (const key of secKeys){
+    let n;
+    try { n = sectionNode(fields, key, secs[key]); } catch (e) { issues.push({id:'section', key, why:String(e && e.message || e)}); continue; }
+    want[key] = n ? Y.obj(n) : undefined;
+    const old = root.kids.find(k => k.key === key);
+    if (n && old) root.kids.splice(root.kids.indexOf(old), 1, n);
+    else if (n){ const at = insertTop(root, key, fields); root.kids.splice(root.kids.indexOf(at), 1, n); }
+    else if (old) root.kids.splice(root.kids.indexOf(old), 1);
+  }
   if (issues.length) return {ok:false, issues};
   const arr = root.kids.find(k => k.key === 'logicalSw');
   if (arr && !arr.kids.length) root.kids.splice(root.kids.indexOf(arr), 1);
@@ -162,10 +270,12 @@ function apply(text, changes, opts){
     const g = got ? lsFromFile(got) : null, w = c.after;
     if (!g || g.func !== w.func || defOf(g) !== defOf(w) || g.andsw !== (w.andsw || 'NONE') || g.delay !== (w.delay || 0) || g.duration !== (w.duration || 0) || g.persist !== (w.func === 'FUNC_STICKY' && !!w.persist)) issues.push({id:'readBack', n:c.n});
   }
-  if (!same(withoutLs(before, list.map(c => c.n)), withoutLs(after, list.map(c => c.n)))) issues.push({id:'other'});
+  for (const key of secKeys) if (!same(after[key], want[key])) issues.push({id:'readBack', key});
+  const strip = (o) => { const c = withoutLs(o, list.map(x => x.n)); for (const k of secKeys) delete c[k]; return c; };
+  if (!same(strip(before), strip(after))) issues.push({id:'other'});
   return {ok:!issues.length, text:out, issues, changes:list, board:R.board, version:R.version, eolChanged};
 }
 
-return {apply, lineDiff, norm, problems, srcTokens, swTokens, switchList, valueRange, lsFromFile, defOf, TIMES, FAMILY, lswTimerValue};
+return {apply, lineDiff, norm, sectionNode, structZero, curvesFrom, curvesTo, curveSize, SECTIONS, problems, srcTokens, swTokens, switchList, valueRange, lsFromFile, defOf, TIMES, FAMILY, lswTimerValue};
 })();
 if (typeof module !== 'undefined') module.exports = MODELEDIT;

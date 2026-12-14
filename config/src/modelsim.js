@@ -114,7 +114,7 @@ function load(modelText, radioText){
   const curves = []; let off = 0;
   for (let i = 0; i < 32; i++){
     const h = (m.curves || {})[i] || {}, type = +h.type || 0, n = 5 + (+h.points || 0), size = type ? 2 * n - 2 : n;
-    curves.push({type, smooth:h.smooth === '1', n, pts:pointsArr.slice(off, off + size).map(v => v || 0)}); off += size;
+    curves.push({type, smooth:h.smooth === '1', n, pts:Array.from({length:size}, (_, k) => pointsArr[off + k] || 0)   /* points at 0 are not written in the file: holes */}); off += size;
   }
   const cf = (list) => Object.keys(list || {}).map(k => { const x = list[k], p = unq(x.def).split(','), f = x.func, d = {func:f, sw:swtch(x.swtch), i:+k};
     if (f === 'OVERRIDE_CHANNEL'){ d.ch = +p[0]; d.param = +p[1]; d.active = p[2] === undefined ? 1 : +p[2]; }

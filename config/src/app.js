@@ -26,6 +26,7 @@ const t = (k, v) => { let s = UI_TEXT[L] && typeof UI_TEXT[L][k] === 'string' ? 
 U.setLang(L);
 const icon = (n, v) => ICONS.svg(n, v);
 const SVG = {
+  keys:'<svg class="ic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="8" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="8" r="2.2"/><circle cx="5" cy="16" r="2.2"/><circle cx="12" cy="16" r="2.2"/><circle cx="19" cy="16" r="2.2"/></g></svg>',
   model:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   log:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg>',
   edit:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>',
@@ -1184,6 +1185,18 @@ async function originTree(){
   if (!S.originPath || Struct.kind !== 'handle' || !Struct.root) return null;
   if (!S.handle){ const hd = await Struct.handleOf(S.originPath); return hd ? null : {dh:Struct.root, path:S.originPath, create:true}; }
   try { const hd = await Struct.handleOf(S.originPath); if (hd && await hd.isSameEntry(S.handle)) return {dh:Struct.root, path:S.originPath}; } catch (e) {}
+  return null;
+}
+/* the place of the open file of the buttons: the structure folder, or a remembered place (radio, other copy) that holds it */
+async function fileSource(){
+  try {
+    if (S.handle){
+      if (Struct.kind === 'handle' && Struct.root && Struct.root.resolve && await Struct.root.resolve(S.handle)) return {kind:'struct'};
+      for (const d of await destList()) if (d.hd && d.hd.resolve){ try { if (await d.hd.resolve(S.handle)) return {kind:'tree', dest:d}; } catch (e) {} }
+      return null;
+    }
+    if (S.originPath && Struct.ok()) return {kind:'struct'};
+  } catch (e) {}
   return null;
 }
 /* the EdgeTX models of a tree that use the open file: what they need, as rows to write */
@@ -3488,7 +3501,10 @@ function showViewPanes(){
   $('#stageMain').hidden = text; $('#textview').hidden = !text;
   if (text) renderTextView();
 }
-function showApp(){ if (MV.on){ MV.state.on = false; $('#modelview').hidden = true; document.body.classList.remove('inmodel'); $('#bModel').classList.remove('on'); $('#bModel').setAttribute('aria-pressed', 'false'); } setTimeout(fitTop, 0); setTimeout(() => startTour(false), 400); $('#welcome').hidden = true; $('#app').hidden = false; for (const id of ['#bSave', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = false; $('#fname').parentElement.hidden = false; showViewPanes(); }
+/* the top bar button says where it goes: "Model" from the buttons, "Buttons" from the model */
+function modelBtn(){ const b = $('#bModel'); if (!b) return; const on = typeof MV !== 'undefined' && MV.on, label = on ? t('mvBack') : t('mvBtn');
+  b.innerHTML = (on ? SVG.keys : SVG.model) + '<span class="lbl">' + esc(label) + '</span>'; b.title = on ? t('mvBackTip') : t('mvBtnTip'); b.setAttribute('aria-label', label); b.classList.remove('on'); b.removeAttribute('aria-pressed'); }
+function showApp(){ if (MV.on){ MV.state.on = false; $('#modelview').hidden = true; document.body.classList.remove('inmodel'); modelBtn(); } setTimeout(fitTop, 0); setTimeout(() => startTour(false), 400); $('#welcome').hidden = true; $('#app').hidden = false; for (const id of ['#bSave', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = false; $('#fname').parentElement.hidden = false; showViewPanes(); }
 
 /* Installation help on the welcome screen: shown on the official https page when the app is not installed yet.
    The browser's own install button only exists in Chrome/Edge, so every device gets its steps here. */
@@ -3505,7 +3521,7 @@ function installHelp(){
     h('p', {text:t('instIntro')}), btn, rows.map(r => row(r[0], r[1])),
     h('p', {class:'help'}, t('instFx') + ' ', h('a', {href:PROJECT_REPO + '/releases/latest', target:'_blank', rel:'noopener noreferrer', text:t('instDl')}))));
 }
-async function showWelcome(){ if (MV.on){ MV.state.on = false; $('#modelview').hidden = true; document.body.classList.remove('inmodel'); $('#bModel').classList.remove('on'); $('#bModel').setAttribute('aria-pressed', 'false'); } setTimeout(fitTop, 0);
+async function showWelcome(){ if (MV.on){ MV.state.on = false; $('#modelview').hidden = true; document.body.classList.remove('inmodel'); modelBtn(); } setTimeout(fitTop, 0);
   $('#app').hidden = true; $('#welcome').hidden = false;
   for (const id of ['#bSave', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = true; $('#fname').parentElement.hidden = true;
   const w = $('#welcome'); w.replaceChildren();
@@ -3551,14 +3567,14 @@ function buildChrome(){
   set('#bOpen', SVG.open, t('openImp')); $('#bOpen').title = t('openImpTip') + ' (Ctrl+O / Ctrl+I)'; set('#bSave', SVG.xport, t('exportBtn'));
   /* short labels, used when the window is too narrow for the full ones (fitTop) */
   $('#bOpen').insertAdjacentHTML('beforeend', '<span class="lbs">' + esc(t('openShort')) + '</span>'); $('#bSave').insertAdjacentHTML('beforeend', '<span class="lbs">' + esc(t('saveShort')) + '</span>'); set('#bHist', SVG.hist, t('history'));
-  set('#bUndo', SVG.undo, t('undo')); set('#bRedo', SVG.redo, t('redo')); set('#bTool', SVG.gear, t('toolTitle')); set('#bLog', SVG.log, t('logTitle')); set('#bModel', SVG.model, t('mvBtn')); $('#bModel').title = t('mvBtnTip'); set('#bClose', SVG.close, t('closeFile')); set('#bInstall', SVG.plus, t('appInstall')); set('#bQuit', SVG.exit, t('quit'));
+  set('#bUndo', SVG.undo, t('undo')); set('#bRedo', SVG.redo, t('redo')); set('#bTool', SVG.gear, t('toolTitle')); set('#bLog', SVG.log, t('logTitle')); modelBtn(); set('#bClose', SVG.close, t('closeFile')); set('#bInstall', SVG.plus, t('appInstall')); set('#bQuit', SVG.exit, t('quit'));
   $('#fname').setAttribute('aria-label', t('fileName'));
   $('#drawerTitle').textContent = t('issuesTitle');
   $('#uiLang').value = L;
 }
 function wire(){
   $('#bModel').onclick = () => MV.on ? MV.close() : MV.open();
-  $('#bOpen').onclick = () => S.cfg ? openMenu() : openFile(); $('#bSave').onclick = exportMenu; $('#bHist').onclick = () => openHistory();
+  $('#bOpen').onclick = () => MV.on ? MV.openMenu() : S.cfg ? openMenu() : openFile(); $('#bSave').onclick = () => MV.on ? MV.saveMenu() : exportMenu(); $('#bHist').onclick = () => MV.on ? MV.history() : openHistory();
   $('#bUndo').onclick = undo; $('#bRedo').onclick = redo; $('#bCheck').onclick = () => $('#drawer').classList.contains('open') ? closeIssues() : openIssues();
   $('#drawerClose').onclick = closeIssues;
   $('#fileIn').onchange = (e) => openFromInput(e.target.files[0]);
@@ -3679,13 +3695,16 @@ async function appSetup(){
 }
 
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */
-const TXT_BTNS = ['#bSave', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bClose'];
+const TXT_BTNS = ['#bUndo', '#bRedo', '#bCheck', '#bClose'];   /* hidden in the model view; Open, Save and History act on the model there */
 const MV = MODELUI({h, t, $, toast, Struct, structModels, needSD, logAdd, dialog, Busy, Fsx, enc8, dec8, applyPlan, grant, BACKUP_DIR,
+  destList, destRemember, destName, pickTree, fmtDate, fileSource,
+  addModelVersion:async (file, kind, text, where) => { try { await Store.add({file:'model:' + file, name:file, ts:Date.now(), kind, text, where, bytes:U.utf8len(text)}); await purge('model:' + file); } catch (e) {} },
+  modelVersions:async (file) => { try { return await Store.list('model:' + file); } catch (e) { return []; } },
   ownLs:(path) => { if (!path) return []; const o = ls.get('etxm.own', {})['struct:' + Struct.name + '|' + path.toLowerCase()]; return o ? o.ls : []; },
   pickSD:async () => { if (!Struct.canPick()) return; try { const p = await pickTree(true); if (p){ await Struct.useHandle(p.hd, true); Snd.cache.clear(); await applyBg(); } } catch (e) {} },
-  onEnter:() => { MV.prev = !$('#app').hidden ? 'app' : 'welcome'; $('#app').hidden = true; $('#welcome').hidden = true; for (const id of TXT_BTNS) $(id).hidden = true; $('#fname').parentElement.hidden = true;
-    const b = $('#bModel'); b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); setTimeout(fitTop, 0); },
-  onLeave:() => { const b = $('#bModel'); b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); if (S.cfg) showApp(); else showWelcome(); }});
+  onEnter:() => { MV.prev = !$('#app').hidden ? 'app' : 'welcome'; $('#app').hidden = true; $('#welcome').hidden = true; for (const id of TXT_BTNS) $(id).hidden = true; $('#fname').parentElement.hidden = true; for (const id of ['#bSave', '#bHist']){ $(id).hidden = false; $(id).disabled = false; $(id).classList.remove('blocked'); } MV.dirtyMark();
+    modelBtn(); setTimeout(fitTop, 0); },
+  onLeave:() => { modelBtn(); document.body.classList.toggle('isdirty', !!S.dirty); if (S.cfg) showApp(); else showWelcome(); }});
 /* ---------- start ---------- */
 (async () => {
   buildChrome(); wire(); appSetup(); applyComfort();

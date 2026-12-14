@@ -16,6 +16,8 @@
 extern uint8_t s_mixer_first_run_done;
 extern void initCustomSwitches();
 void logicalSwitchesTimerTick();
+extern int32_t act[MAX_MIXERS];
+extern MixState mixState[MAX_MIXERS];
 
 static bool loadYaml(const std::string& path, const YamlNode* nodes, uint8_t* data, size_t size, bool model)
 {
@@ -47,6 +49,7 @@ TEST(Oracle, Run)
     if (cmd == "radio"){ std::string p; in >> p; SYSTEM_RESET(); loadYaml(p, get_radiodata_nodes(), (uint8_t*)&g_eeGeneral, sizeof(g_eeGeneral), false); }
     else if (cmd == "model"){ std::string p; in >> p; loadYaml(p, get_modeldata_nodes(), (uint8_t*)&g_model, sizeof(g_model), true); loadCurves(); }
     else if (cmd == "reset"){
+      memset(act, 0, sizeof(act)); memset(mixState, 0, sizeof(mixState));   // mixer lines as at power on (a batch loads many models in one run)
       for (int i = 0; i < MAX_ANALOG_INPUTS; i++) anaSetFiltered(i, 0);   // every stick and pot at the centre
       for (int i = 0; i < switchGetMaxAllSwitches(); i++) simuSetSwitch(i, -1);
       logicalSwitchesReset(); logicalSwitchesInit(false);   // as at model load: Sticky kept only when persistent

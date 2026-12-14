@@ -113,6 +113,8 @@ ok(o.gvars[0].name === 'GzR' && o.gvars[0].vals[0].v === 80 && o.gvars[1].vals[0
 ok(o.switches.find(s => s.name === 'SE').type === '2POS' && o.switches.find(s => s.name === 'SF').type === 'TOGGLE' && o.switches.find(s => s.name === 'SA').warn === 'up', 'switches: SE 2 positions, SF momentary, SA expected up at start');
 ok(o.switches.map(s => s.name).join(',') === 'SA,SB,SC,SD,SE,SF,SW1,SW2,SW3,SW4,SW5,SW6' && o.switches.find(s => s.name === 'SW1').fs.start === 'START_PREVIOUS', 'switches: SA…SF and SW1…SW6 by name (customSwitches written "SW1:"), no other');
 ok(o.fms[0].trims.length === 4 && o.fms[0].trims.every(x => x.kind === 'off') && o.fms[0].trims.map(x => x.name).join() === 'Rud,Ele,Thr,Ail', 'FM0 trims: Rud, Ele, Thr, Ail, all off (mode 31)');
+{ const o2 = MR.build(rd('tinywhoop_20261213.yml'), null), m0 = o2.mixes[0];
+  ok(m0.raw.carryTrim === '1' && m0.trim === false && o2.mixes.every(x => x.trim === (x.raw.carryTrim === '0')), 'mixes: carryTrim 1 = no trim added (mixer.cpp adds the trim when carryTrim is 0); the TinyWhoop mixes have none'); }
 { const T = MR.build(rd('tinywhoop_20261213.yml').replace('trim: \r\n         0:\r\n            value: 0\r\n            mode: 31', 'trim: \r\n         0:\r\n            value: 12\r\n            mode: 0'), null);
   const tr = T.fms[0].trims[0]; ok(tr.kind === 'own' && tr.value === 12, 'trim mode 0 in FM0 = own trim, value 12');
   ok(JSON.stringify(MR.build(rd('tinywhoop_20261213.yml'), null).fms[0].trims.map(x => x.kind)) === '["off","off","off","off"]', 'trims without radio.yml'); }

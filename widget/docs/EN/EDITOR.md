@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.9.3
+Version 0.9.4
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the settings file of a model, you change it with a click, and it saves it on the SD card or in your copy of the card. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -439,14 +439,19 @@ The model file (`/MODELS/*.yml`) holds settings that EdgeTX Switcher needs. The 
 
 ## Reading a whole EdgeTX model
 
-The **Model** button of the top bar, or **Read an EdgeTX model** on the welcome screen, shows all the settings of an EdgeTX model, in plain words. In **Read** mode nothing is written, neither to the card nor to the file; **Edit** mode lets you change the logical switches (see below). The **Buttons** button (or Escape) brings back the button configuration, as it was.
+The **Model** button of the top bar, or **Read an EdgeTX model** on the welcome screen, shows all the settings of an EdgeTX model, in plain words. In this part, the same button is called **Buttons**: it brings back the button configuration, as it was (Escape too); the open model and its waiting changes stay there. In **Read** mode nothing is written; **Edit** mode lets you change the logical switches, mixes, inputs, outputs and curves (see below).
 
 ![Model part: channel CH5 and what drives it](img/editor_model.jpg)
 
-**Opening a model:**
+**Where the models are:**
 
-- if the SD card folder is chosen (radio plugged in USB storage mode), choose the model in the list; if there is only one, it opens by itself;
-- otherwise, **Open a .yml file…**: choose the model file (`/MODELS/modelN.yml`). Add `RADIO/radio.yml` to the same selection: it gives the type of each switch (2 or 3 positions, momentary) and the names of the pots.
+A box, always shown at the top of the part, says where the models come from and where they will be saved, with a coloured label:
+
+- **PC STRUCTURE** (blue): your copy of the SD card on the computer, the folder chosen in the tool settings;
+- **OTHER PLACE** (orange): the radio plugged in USB storage mode, or another copy of the card;
+- **LONE FILE** (grey): a `.yml` file opened alone; it is saved by downloading.
+
+The place follows the file of the buttons: if you opened the file of the buttons from the radio, the Model part offers the models of the radio. If a model is already open from elsewhere, nothing switches by itself: a warning says so, with a button to switch to that place. Each change of place is announced (“You are now working on: …”) and written in the journal. **Change place…** (or **Open · Import** of the top bar) offers the structure, the places already used, another folder or a lone file. Then choose the model in the list; if there is only one, it opens by itself. The `RADIO/radio.yml` file of the same place is read at the same time: it gives the type of each switch (2 or 3 positions, momentary) and the names of the pots. With **Open a .yml file…**, add it in the same selection.
 
 **What is shown:**
 
@@ -483,12 +488,30 @@ The **Edit** button (next to **Read**) lets you change, add or delete the logica
 - A confirmed change is **waiting**: the logical switch is marked “changed”, “new” or “deleted”, and every part (channels, live test…) already uses it. **Restore** puts a logical switch back as in the file; **Cancel all** drops every change.
 - Logical switches driven by EdgeTX Switcher (latch without trigger) are marked **Lua**: changing them changes how your buttons work. Logical switches using telemetry are changed in Companion or on the radio for now.
 
-**Review and save…** shows each change before and after, in sentences, what uses it, the lines of the file that change and the result of the checks. Then:
+**Review and save…** shows each change before and after, in sentences, what uses it, the lines of the file that change and the result of the checks, then the exact place where the file will be written (coloured label, name of the place, path). **Save · Export** of the top bar also offers:
 
-- model opened from the SD card folder: **Save to the card** first copies the original into a zip in `/SCRIPTS/SWPAGE/BACKUP`, replaces the file, then reads it back to check it is identical. If the file changed on the card since it was opened, nothing is written;
-- model opened as a file: **Download the changed file**, then copy it into `/MODELS` of the card, in place of the original.
+- **Save to “…”**: to the place the model comes from. The original is first copied into a zip in `/SCRIPTS/SWPAGE/BACKUP`, then the file is replaced and read back to check it is identical;
+- **Export a copy as…**: to another place (the radio in USB storage mode, the structure, another copy) or a download. The working place does not change and your changes stay waiting there;
+- **History**: the versions of the model kept on this device (before and after each saving), to download.
+
+The file at the destination is always read before writing. If it is no longer the version you opened (for example a setting made on the radio since), only your changes are applied to its own version, and this is shown before writing. If that version changed the same things (the same logical switch, channel, input, output or curve), nothing is written and the tool says which ones: nothing is ever overwritten.
 
 Before anything is saved, the changed file is checked: EdgeTX format of the radio respected, file read back identical, each changed logical switch read back as asked, no other setting changed. This writing was checked with the EdgeTX 2.12.5 firmware compiled from its sources: 1400 changes covering every choice offered, each read and written back by the firmware identical to the byte. Before flying, check on the ground on the radio, propellers off.
+
+### Editing the mixes, inputs, outputs and curves
+
+In **Edit** mode (EdgeTX 2.12 models):
+
+![Editing a mixer line of CH1](img/editor_model_mix.jpg)
+
+- **Channels**: each mixer line has **Edit**, **Delete**, **↑** and **↓** (order in the channel); each channel has **+ Add a mix**, and **+ Add a mix** at the top adds a line on the channel of your choice. The form takes the settings of the radio: channel, operation (add, multiply, replace), source (with inversion), weight and offset (value or global variable), curve (differential, expo, function or curve), switch, active modes, trim, delays, slow, warning and name;
+- **Inputs**: the same buttons for the lines of each input, **+ New input**; the form adds the name of the input, the side (both, positive or negative) and the trim (none, the stick's, or another one);
+- **Outputs**: **Edit** on each channel, or **Set another channel…**: name, minimum, maximum, subtrim, PPM centre (µs), symmetrical subtrim, inverted. The limits follow the “extended limits” setting of the model (100 % or 150 %);
+- **Timers, curves, telemetry**: **Edit** on each curve, or **+ New curve** (a straight line of 5 points to start with): name, evenly spaced or free points, number of points (2 to 17), smooth, value of each point and, for free points, their position. The curve is drawn as you type. All the curves share 512 points at most, as on the radio.
+
+Only complete values within the ranges of the radio are accepted (“To complete: …” otherwise). A changed channel, input, output or curve is marked “changed”; **Restore** puts it back as in the file. The changes wait aside, as for the logical switches: the live test uses them at once, and **Review and save…** shows them before and after.
+
+The mixes, inputs, outputs and curves of an EdgeTX 2.10 or 2.11 model stay read only (this is said).
 
 **Checks:**
 
@@ -624,6 +647,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.9.4 | Model part: editing of the **mixes**, **inputs**, **outputs** and **curves** in plain words, checked with the EdgeTX 2.12.5 firmware; box of the place always shown (PC structure, other place, lone file), following the file of the buttons, each change announced; **Save**, **Export a copy as…** (radio, structure, another copy, download) and **History** of the model, also from the top bar; when writing, only your changes are applied if the file changed elsewhere, refused if the same things changed; **Model / Buttons** button of the top bar (the “← Buttons” button of the page is removed). Fixed: trim of the mixes shown the wrong way round; live test wrong with a curve whose points are 0. |
 | 0.9.3 | Model part: **Edit** mode for the logical switches: change, add, delete in plain words, waiting changes used by every part and the live test, review before / after with the lines of the file, saving to the card with a zip copy of the original and a read-back, or download. Writing checked with the EdgeTX 2.12.5 firmware (1400 changes written back identical). Edge: “-” and “<” shown with their real meaning. |
 | 0.9.2 | Model part: **Live test**, the model computed as the radio does (sticks, switches, channels, logical switches, flight mode, global variables), computation compared with the EdgeTX firmware compiled from its sources. |
 | 0.9.1 | Model part: trims of each flight mode shown (off, own, from another mode, value); switches SW1 to SW6 named correctly (an extra “SWNaN” item appeared). |

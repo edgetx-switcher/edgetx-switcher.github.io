@@ -24,7 +24,7 @@ sh widget/tools/get_edgetx.sh               # EdgeTX 2.12.5 fonts and translatio
 ```
 python3 tools/check_repo.py    # versions, embedded script copy, addresses, no network calls (seconds)
 sh widget/run_tests.sh         # radio script: 11 suites, ~1.4 million checks (a few minutes)
-sh config/run_tests.sh         # editor: 44 suites (about 11 minutes)
+sh config/run_tests.sh         # editor: 45 suites (about 12 minutes)
 ```
 
 The same tests run on GitHub for every push and pull request (`.github/workflows/tests.yml`). A suite skipped for a missing tool counts as a failure on GitHub.
@@ -53,4 +53,4 @@ Done by the maintainer from the Actions tab: workflow **Prepare a release** runs
 
 The Model view's live test uses `config/src/modelsim.js`, a port of the EdgeTX 2.12 mixer. It is checked against the firmware compiled natively from the EdgeTX sources: see `config/tools/oracle/README.md`. The `modelsim` suite replays recorded firmware results (`config/test/fixtures/sim_reference.json.gz`) on every run.
 
-The logical switch editor (`config/src/modeledit.js`) is checked the same way: the firmware reads each model changed by the editor and writes it back with the radio's own writer, which must give the same bytes (`tools/oracle/edits.js`). The `modeledit` suite replays the 1400 recorded changes (`config/test/fixtures/edit_reference.json.gz`) on every run. Any new choice offered by the editor must be added to `edits.js` and checked with the firmware before it is released.
+The logical switch editor (`config/src/modeledit.js`) is checked the same way: the firmware reads each model changed by the editor and writes it back with the radio's own writer, which must give the same bytes (`tools/oracle/edits.js`). The `modeledit` suite replays the 2000 recorded changes (logical switches, and whole sections: mixes, inputs, outputs, curves) (`config/test/fixtures/edit_reference.json.gz`) on every run. Any new choice offered by the editor must be added to `edits.js` and checked with the firmware before it is released.

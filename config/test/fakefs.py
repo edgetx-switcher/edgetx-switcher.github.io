@@ -15,7 +15,8 @@ FAKE_TREES = r'''
     async *entries(){ if (window.__slowList){ window.__lists = (window.__lists || 0) + 1; await new Promise(r => setTimeout(r, window.__slowList)); } for (const [n, x] of this.c) yield [n, x]; },
     async getDirectoryHandle(n, o){ let x = this.c.get(n); if (!x){ if (!(o && o.create)) throw new DOMException('nf', 'NotFoundError'); x = Dir(n); this.c.set(n, x); } return x; },
     async getFileHandle(n, o){ let x = this.c.get(n); if (!x){ if (!(o && o.create)) throw new DOMException('nf', 'NotFoundError'); x = Fil(n, new Uint8Array()); this.c.set(n, x); } return x; },
-    async removeEntry(n){ this.c.delete(n); window.__removed.push(n); }, async isSameEntry(o){ return o === this; }}, perm);
+    async removeEntry(n){ this.c.delete(n); window.__removed.push(n); }, async isSameEntry(o){ return o === this; },
+    async resolve(h){ const walk = (d, p) => { for (const [n, x] of d.c){ if (x === h) return p.concat(n); if (x.c){ const r = walk(x, p.concat(n)); if (r) return r; } } return null; }; return h === this ? [] : walk(this, []); }}, perm);
   window.__writes = []; window.__removed = []; window.__trees = {};
   window.__tree = (name, files) => { const root = Dir(name);
     for (const [p, txt] of Object.entries(files)){ const parts = p.split('/').filter(Boolean); let d = root;

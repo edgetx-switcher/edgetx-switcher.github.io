@@ -205,7 +205,7 @@ function build(modelText, radioText){
   /* mixer lines in file order (= order on the radio) */
   out.mixes = (Array.isArray(m.mixData) ? m.mixData : []).map((x, i) => {
     const s = src(x.srcRaw, ctx), w = numSrc(x.weight, ctx, '%'), o = numSrc(x.offset, ctx, '%'), s2 = sw(x.swtch, ctx);
-    return {i, ch:+x.destCh, name:x.name || '', src:s, weight:w, offset:o, sw:s2, mltpx:x.mltpx || 'ADD', fmOff:fmOff(x.flightModes), curve:x.curve || null, trim:x.carryTrim !== '0',
+    return {i, ch:+x.destCh, name:x.name || '', src:s, weight:w, offset:o, sw:s2, mltpx:x.mltpx || 'ADD', fmOff:fmOff(x.flightModes), curve:x.curve || null, trim:(x.carryTrim || '0') === '0',   /* carryTrim 0 = the trim is added (mixer.cpp) */
       delayUp:+x.delayUp || 0, delayDown:+x.delayDown || 0, speedUp:+x.speedUp || 0, speedDown:+x.speedDown || 0, prec:{delay:+x.delayPrec || 0, speed:+x.speedPrec || 0}, warn:+x.mixWarn || 0, raw:x,
       refs:[s.ref, w.ref, o.ref, s2.ref].filter(Boolean)};
   });

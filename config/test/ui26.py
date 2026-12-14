@@ -79,7 +79,7 @@ async def main():
         check(not any(w in body for w in ('NaN', 'undefined', '[object')) and not errs, 'no NaN / undefined, no page error')
         await pg.screenshot(path=str(SHOTS / 'ui26_pc.png'))
         await pg.click('.mvtab[data-sec=ls]'); await pg.wait_for_timeout(200)
-        await pg.click('#mvBack'); await pg.wait_for_timeout(300)
+        await pg.click('#bModel'); await pg.wait_for_timeout(300)
         check(not errs, 'leaving the live test: no error')
         await ctx.close()
 
@@ -95,7 +95,7 @@ async def main():
         check(sw <= iw and wide == 0, 'phone: nothing wider than the screen')
         cdp = await ctx.new_cdp_session(pg)
         async def swipe(sel, dy):
-            await pg.evaluate("() => { document.querySelector('#modelview').scrollTop = 0; }"); await pg.wait_for_timeout(150)
+            await pg.evaluate("(s) => { document.querySelector('#modelview').scrollTop = 0; const e = document.querySelector(s); const r = e.getBoundingClientRect(); document.querySelector('#modelview').scrollTop = Math.max(0, r.top - innerHeight / 2); }", sel); await pg.wait_for_timeout(150)
             box = await pg.locator(sel).first.bounding_box()
             before = await pg.evaluate("() => document.querySelector('#modelview').scrollTop")
             x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2

@@ -1,5 +1,5 @@
 /* The logical switch editor (src/modeledit.js):
-   - 1400 changes checked against the firmware itself (tools/oracle/edits.js, EdgeTX 2.12.5 TX15 compiled from its sources):
+   - 2000 changes (1400 logical switches, 600 whole sections: mixes, inputs, outputs, curves) checked against the firmware itself (tools/oracle/edits.js, EdgeTX 2.12.5 TX15 compiled from its sources):
      the firmware read each changed model and wrote it back identical to the byte; the editor must still write exactly
      those bytes, and the engine (src/modelsim.js) must reproduce the firmware's states with each changed model;
    - the checks done before anything may be saved: incomplete or impossible values refused, nothing else changed,
@@ -16,10 +16,11 @@ const TW = rd('tinywhoop_20261213.yml'), RAD = rd('radio_20261213.yml');
 const ref = JSON.parse(zlib.gunzipSync(fs.readFileSync(FIXT + 'edit_reference.json.gz')));
 let same = 0, states = 0, sdiff = 0; const fams = {};
 for (const c of ref.cases){
-  const r = ED.apply(TW, c.changes, {board:'tx15'});
+  const r = ED.apply(TW, c.changes, {board:'tx15', sections:c.sections});
   const sha = r.ok ? crypto.createHash('sha256').update(r.text, 'latin1').digest('hex').slice(0, 20) : '';
   if (sha === c.sha) same++; else if (same + 3 > ref.cases.length) console.log('  different bytes:', JSON.stringify(c.changes));
   c.changes.forEach(x => { const f = x.ls ? ED.FAMILY[x.ls.func] : 'delete'; fams[f] = (fams[f] || 0) + 1; });
+  for (const k of Object.keys(c.sections || {})) fams[k] = (fams[k] || 0) + 1;
   if (!r.ok) continue;
   let s = null; const got = [];
   for (const l of ['reset'].concat(c.steps)){
@@ -33,8 +34,8 @@ for (const c of ref.cases){
   }
   c.dumps.forEach((d, i) => { states++; if (d !== got[i]){ sdiff++; if (sdiff <= 3) console.log('  firmware ' + d + '\n  engine   ' + got[i] + '\n  change   ' + JSON.stringify(c.changes)); } });
 }
-ok(ref.cases.length === 1400 && same === ref.cases.length, same + ' / ' + ref.cases.length + ' changes written exactly as the firmware writes them back (' + Object.entries(fams).map(([k, v]) => k + ' ' + v).join(', ') + ')');
-ok(states === 8400 && sdiff === 0, states + ' firmware states with the changed models reproduced exactly by the engine' + (sdiff ? ' (' + sdiff + ' different)' : ''));
+ok(ref.cases.length === 2000 && same === ref.cases.length, same + ' / ' + ref.cases.length + ' changes written exactly as the firmware writes them back (' + Object.entries(fams).map(([k, v]) => k + ' ' + v).join(', ') + ')');
+ok(states === 12000 && sdiff === 0, states + ' firmware states with the changed models reproduced exactly by the engine' + (sdiff ? ' (' + sdiff + ' different)' : ''));
 
 /* ---------- one change: only its lines ---------- */
 const L16 = {func:'FUNC_VNEG', a:'Thr', b:'-96', andsw:'NONE', delay:0, duration:0};
@@ -67,6 +68,41 @@ const d16 = ED.lineDiff(TW, ED.apply(TW, [{n:16, ls:L16}], {board:'tx15'}).text)
 ok(d16.length === 2 && d16[0].op === '-' && d16[0].text.includes('Thr,-95') && d16[1].op === '+' && d16[1].text.includes('Thr,-96') && d16[0].n === d16[1].n, 'lines shown for the review: line ' + (d16[0] && d16[0].n) + ' "Thr,-95" replaced by "Thr,-96"');
 const d7 = ED.lineDiff(TW, ED.apply(TW, [{n:7, ls:null}], {board:'tx15'}).text);
 ok(d7.length === 8 && d7.every(x => x.op === '-'), 'lines shown for a delete: the 8 lines of L7, removed');
+
+/* ---------- whole sections ---------- */
+const TWo = Y.obj(Y.parse(TW).root);
+{ const mixes = JSON.parse(JSON.stringify(TWo.mixData)); mixes[0].weight = '80';
+  const r = ED.apply(TW, [], {board:'tx15', sections:{mixData:mixes}}), d = ED.lineDiff(TW, r.text);
+  ok(r.ok && d.length === 2 && d[1].text === '   weight: 80', 'a mix weight 100 -> 80: exactly one line of the file changes'); }
+{ const mixes = TWo.mixData.concat([{destCh:'20', srcRaw:'SA', weight:'-GV2', offset:'0', curve:{type:'0', value:'0'}}]);
+  const r = ED.apply(TW, [], {board:'tx15', sections:{mixData:mixes}}), t2 = r.text.split('\r\n');
+  const at = t2.findIndex(l => l === '   destCh: 20'), item = t2.slice(at - 1, at + 17);
+  ok(r.ok && item[0] === ' -' && item.includes('   srcRaw: "SA"') && item.includes('   weight: "!gv(1)"') && !item.some(l => /curve/.test(l)) && item.includes('   mltpx: ADD') && item.includes('   name: ""'),
+     'a new mix: every field written in the firmware order, -GV2 written "!gv(1)", a zero curve not written'); }
+{ const lim = {4:{min:'100', max:'-100', ppmCenter:'20', offset:'-15', symetrical:'0', revert:'1', curve:'0', name:'ARM'}};
+  const r = ED.apply(TW, [], {board:'tx15', sections:{limitData:lim}}), o2 = MR.build(r.text, RAD).outputs[4];
+  ok(r.ok && o2.min === '-90.0' && o2.max === '90.0' && o2.offset === '-1.5' && o2.ppmCenter === 1520 && o2.revert && o2.name === 'ARM', 'output CH5: -90 % to 90 %, subtrim -1.5 %, PPM 1520 µs, inverted, named ARM (read back as the radio shows it)');
+  const r0 = ED.apply(r.text, [], {board:'tx15', sections:{limitData:{4:{min:'0', max:'0', ppmCenter:'0', offset:'0', symetrical:'0', revert:'0', curve:'0', name:''}}}});
+  ok(r0.ok && r0.text === TW, 'an output put back to its defaults: not written at all, as the firmware does (file identical to the original)'); }
+/* curves: the layout of the shared pool, against the engine (firmware-checked loadCurves) */
+{ let seed = 7; const rnd = (n) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; };
+  let good = 0, runs = 0;
+  for (let k = 0; k < 60; k++){
+    const list = ED.curvesFrom(TWo);
+    for (let j = 0; j < 1 + rnd(6); j++){ const i = rnd(32), custom = rnd(2), n = custom ? 3 + rnd(15) : 2 + rnd(16), xs = [];
+      let last = -100; for (let q = 0; q < n - 2; q++){ last = Math.min(last + 1 + rnd(10), 100 - (n - 2 - q)); xs.push(last); }
+      list[i] = {n:i + 1, type:custom, smooth:rnd(2), count:n, name:'', y:[...Array(n)].map(() => rnd(201) - 100), x:xs}; }
+    let secs; try { secs = ED.curvesTo(list); } catch (e) { continue; }
+    runs++;
+    const r = ED.apply(TW, [], {board:'tx15', sections:secs}); if (!r.ok) continue;
+    const M = MS.create(r.text, RAD).model, back = ED.curvesFrom(Y.obj(Y.parse(r.text).root));
+    const sameAll = list.every((c, i) => { const m = M.curves[i]; return m.type === (c.type ? 1 : 0) && m.n === c.count && m.smooth === !!c.smooth && JSON.stringify(m.pts) === JSON.stringify(c.y.slice(0, c.count).concat(c.type ? c.x.slice(0, c.count - 2) : []))
+      && JSON.stringify(back[i].y) === JSON.stringify(c.y.slice(0, c.count)) && JSON.stringify(back[i].x) === JSON.stringify(c.type ? c.x.slice(0, c.count - 2) : []); });
+    if (sameAll) good++;
+  }
+  ok(runs > 50 && good === runs, good + ' / ' + runs + ' random sets of curves: every point at its place, as the engine (loadCurves of the firmware) reads them'); }
+try { ED.curvesTo(ED.curvesFrom(TWo).map((c, i) => Object.assign({}, c, {type:1, count:17, y:Array(17).fill(0), x:[...Array(15).keys()].map(q => q * 10 - 70)}))); ok(false, 'pool limit'); }
+catch (e) { ok(/pool/.test(String(e.message)), 'curves using more than the 512 points of the radio: refused'); }
 
 /* ---------- refused ---------- */
 const refuse = (ls, part, what) => { const p = ED.problems(ED.norm(ls)); const a = ED.apply(TW, [{n:20, ls}], {board:'tx15'}); ok(p.includes(part) && !a.ok && a.issues[0].id === 'incomplete', 'refused: ' + what); };
