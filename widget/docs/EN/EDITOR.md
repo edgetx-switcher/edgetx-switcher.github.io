@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.9.6
+Version 0.9.8
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the settings file of a model, you change it with a click, and it saves it on the SD card or in your copy of the card. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -381,10 +381,10 @@ Updates another tree: **the radio plugged in by USB** (USB Storage mode) or anot
 - **Folder check.** If you choose a subfolder (for example `SCRIPTS`) or the folder above, the editor says which one to take. A folder not recognised can be used anyway: it is taken as the root. A folder named `SWPAGE` receives the file directly.
 - **The confirmation** shows the EdgeTX version of the destination, and warns if it differs from the one of your structure. It lists:
   - the settings file;
-  - the models of the destination that use it, with the settings to complete;
+  - the **EdgeTX model** that goes with it: the one of your working place, completed, replaces the destination's model of the same name (whole copy), and the confirmation says what changes there; if the file of that name there is another model, or if the model of your working place cannot be checked (unknown EdgeTX version), nothing is written; a destination without a `MODELS` folder only receives the settings file;
   - the **installation or update of EdgeTX Switcher**, when the script is missing or older;
   - the **announcements** used that are missing on the destination or different there.
-- **File changed on the destination** since the last copy (by the radio or another tool): it is flagged.
+- **File changed on the destination** since the last copy (by the radio or another tool): it is flagged; import it first to keep that change.
 - **Backups**: before writing, the replaced files are put into a `.zip` archive in the `/SCRIPTS/SWPAGE/BACKUP/` folder of the destination. The last 5 archives are kept.
 - **Safe writing**: each file is read back after writing; on a failure, the files already written are put back as they were.
 - **You stay on your tree**: after a copy to the radio, “Save” still writes where the file was opened.
@@ -491,12 +491,12 @@ The **Edit** button (next to **Read**) lets you change, add or delete the logica
 **Review and save…** shows each change before and after, in sentences, what uses it, the lines of the file that change and the result of the checks, then the exact place where the file will be written (coloured label, name of the place, path). **Save · Export** of the top bar also offers:
 
 - **Save to “…”**: to the place the model comes from. The original is first copied into a zip in `/SCRIPTS/SWPAGE/BACKUP`, then the file is replaced and read back to check it is identical;
-- **Export a copy as…**: to another place (the radio in USB storage mode, the structure, another copy) or a download. The working place does not change and your changes stay waiting there;
+- **Export a copy as…**: a whole copy of the model and of its settings file to another place (the radio in USB storage mode, the structure, another copy), or a download of the model. The working place does not change and your changes stay waiting there;
 - **History**: the versions of the model kept on this device (before and after each saving), to download.
 
-The file at the destination is always read before writing, and it is never replaced as a whole by another version. **Save** applies your waiting changes. **Export a copy as…** compares this model with the file at the destination and lists each logical switch, channel (mixes), input, output or curve that differs, with a tick box: ticked, it is written as it is here; unticked, it stays as on the destination. Everything is ticked, except a setting changed here and also changed differently on the destination since opening (shown in orange). A change saved in an earlier session is therefore carried over to the radio. The other settings of the destination (screens, flight modes, global variables, special functions, name…) stay its own, and are named. If nothing differs, or nothing is ticked, nothing is written and this is said.
+The file at the destination is always read before writing. **Save** applies your waiting changes to the version that is there. **Export a copy as…** makes a **whole copy**: the model as it is here and its EdgeTX Switcher settings file replace those of the destination, because the two go together; your working place is the reference. The confirmation says what changes on the destination (logical switches, channels, inputs, outputs, curves one by one, then the other parts: screens, flight modes, global variables, special functions…), whether your changes not yet saved are included, and whether the destination's model has changed since the last copy (import it first to keep that change). The replaced model is kept in a zip in `/SCRIPTS/SWPAGE/BACKUP`. The destination's model is the one with the same name; if the file of that name there is another model, nothing is written.
 
-Before anything is saved, the changed file is checked: EdgeTX format of the radio respected, file read back identical, each changed logical switch read back as asked, no other setting changed. This writing was checked with the EdgeTX 2.12.5 firmware compiled from its sources: 1400 changes covering every choice offered, each read and written back by the firmware identical to the byte. Before flying, check on the ground on the radio, propellers off.
+Before anything is saved, the changed file is checked: EdgeTX format of the radio respected, file read back identical, each changed logical switch read back as asked, no other setting changed. This writing was checked with the EdgeTX 2.12.5 firmware compiled from its sources: 2450 changes (logical switches, mixes, inputs, outputs, curves, flight modes, global variables) covering every choice offered, each read and written back by the firmware identical to the byte. Before flying, check on the ground on the radio, propellers off.
 
 ### Editing the mixes, inputs, outputs and curves
 
@@ -512,6 +512,15 @@ In **Edit** mode (EdgeTX 2.12 models):
 Only complete values within the ranges of the radio are accepted (“To complete: …” otherwise). A changed channel, input, output or curve is marked “changed”; **Restore** puts it back as in the file. The changes wait aside, as for the logical switches: the live test uses them at once, and **Review and save…** shows them before and after.
 
 The mixes, inputs, outputs and curves of an EdgeTX 2.10 or 2.11 model stay read only (this is said).
+
+### Editing the flight modes and the global variables
+
+In **Edit** mode (EdgeTX 2.12 models):
+
+- **Flight modes**: **Edit** on each mode, **Delete** (except FM0), or **+ Add a flight mode**. The form follows the radio's settings: name, switch (FM0, the default mode, has none; without a switch, another mode is never active), fade in and fade out (0 to 25 s), and for each trim: off, used as a 3-position switch, own trim of the mode (with its value), or the trim of another mode, with or without an offset of its own. Deleting a mode also clears its values of the global variables;
+- **Global variables**: **Edit** on each variable, or **Set another variable…**: name (3 characters), unit (none or %), precision (1 or 0.1), minimum, maximum, value shown on the radio when it changes, and the value in each flight mode: an own value, between the minimum and the maximum, or “= FMn”, the value of another mode.
+
+As for the other parts, a change waits aside, the live test uses it at once, and **Review and save…** shows it before and after.
 
 **Checks:**
 
@@ -647,6 +656,8 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.9.8 | **Export a copy as…** makes a whole copy: the EdgeTX model and the EdgeTX Switcher settings file go together and replace those of the destination (radio, structure, other copy), from the Model part as from the buttons page; the confirmation says what changes. Model part: editing of the **flight modes** (name, switch, fades, trims) and of the **global variables** (name, unit, precision, range, value per mode), checked with the EdgeTX 2.12.5 firmware. |
+| 0.9.7 | Model part, export: a setting exported to the radio, then changed again here, was offered unticked (“also changed on the radio”); it is now ticked. **See the difference** under each box: the setting here and on the destination, and the fields of the file that differ. |
 | 0.9.6 | Model part: **Export a copy as…** compares the model with the destination and offers, one tick box each, every logical switch, channel, input, output or curve that differs (a change saved in an earlier session was not carried over: “no change”). The other settings of the destination stay its own. |
 | 0.9.5 | Model part: **Export a copy as…** carries over every change made since the model was opened, even already saved, and names them before writing (a copy exported after a saving carried nothing over, while saying the copy was made); a destination that already has these settings is no longer seen as a conflict; nothing to carry over = nothing written, and this is said. Place label “Structure” (no “PC”: the same on a phone or a Mac). |
 | 0.9.4 | Model part: editing of the **mixes**, **inputs**, **outputs** and **curves** in plain words, checked with the EdgeTX 2.12.5 firmware; box of the place always shown (structure, other place, lone file), following the file of the buttons, each change announced; **Save**, **Export a copy as…** (radio, structure, another copy, download) and **History** of the model, also from the top bar; when writing, only your changes are applied if the file changed elsewhere, refused if the same things changed; **Model / Buttons** button of the top bar (the “← Buttons” button of the page is removed). Fixed: trim of the mixes shown the wrong way round; live test wrong with a curve whose points are 0. |

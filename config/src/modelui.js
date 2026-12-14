@@ -29,7 +29,7 @@ fr:{
   mvLsNone:'Aucun inter logique.', mvLoop:'(déjà montré plus haut)', mvMissing:'(n’existe pas dans ce modèle)',
   mvInHelp:'Entrées (onglet Entrées / Inputs de la radio) : d’où vient chaque entrée I1, I2…', mvInNone:'Aucune entrée.',
   mvGvHelp:'Valeur de chaque variable globale par phase de vol. « = FM0 » : reprend la valeur de la phase 0.', mvGvRange:'de {min} à {max}', mvGvUnused:'non utilisée',
-  mvFmHelp:'Phases de vol définies, avec le réglage de chaque trim. FM0 est la phase par défaut. Un trim désactivé ne règle plus le neutre de son manche : ses boutons peuvent alors servir à autre chose, par exemple à tourner les pages d’EdgeTX Switcher.', mvFmFade:'fondu entrée {i} / sortie {o}', mvTrimNone:'désactivé', mvTrimOwn:'propre', mvTrimFrom:'celui de FM{n}', mvTrimAdd:' (+)', mvTrims:'Trims :', mvTrim3pos:'utilisé comme inter 3 positions',
+  mvFmHelp:'Phases de vol définies, avec le réglage de chaque trim. FM0 est la phase par défaut. Un trim désactivé ne règle plus le neutre de son manche : ses boutons peuvent alors servir à autre chose, par exemple à tourner les pages d’EdgeTX Switcher.', mvFmFade:'fondu entrée {i} / sortie {o}', mvAddFm:'Ajouter une phase de vol', mvFmUsed:'FM{n} est utilisée par : {list}. Ces réglages ne la trouveront plus.', mvFm0:'phase par défaut, active quand aucune autre ne l’est', mvFmDelQ:'Supprimer la phase FM{n} ?', mvFmDelNote:'Son nom, son inter, ses fondus, ses trims et ses valeurs des variables globales sont effacés.', mvFmNoSw:'Sans inter, cette phase ne sera jamais active.', mvFFadeIn:'Fondu d’entrée', mvFFadeOut:'Fondu de sortie', mvFmTrimHelp:'« celui de FMn » : le trim de cette phase est partagé avec FMn ; « + » : avec un décalage propre à cette phase. Un trim désactivé ne règle plus le neutre de son manche.', mvTrimPlus:'+ décalage', mvGvOther:'Régler une autre variable…', mvGvPopup:'valeur affichée quand elle change', mvGvPopupL:'Afficher la valeur sur la radio quand elle change', mvGvUnit:'Unité', mvGvUnitNone:'aucune', mvGvPrec:'Précision', mvGvPrec0:'unité (1)', mvGvPrec1:'dixième (0,1)', mvGvVals:'Valeur dans chaque phase de vol', mvGvOwn:'Valeur propre', mvGvValHelp:'« = FMn » : la phase reprend la valeur de la phase n. La valeur reste comprise entre le minimum et le maximum.', mvP_range:'minimum et maximum', mvP_gvval:'valeur hors de la plage', mvP_trim:'trim', mvP_fadeIn:'fondu d’entrée', mvP_fadeOut:'fondu de sortie', mvTrimNone:'désactivé', mvTrimOwn:'propre', mvTrimFrom:'celui de FM{n}', mvTrimAdd:' (+)', mvTrims:'Trims :', mvTrim3pos:'utilisé comme inter 3 positions',
   mvSfHelp:'Fonctions spéciales du modèle (SF1, SF2…), avec ce qui les déclenche.', mvSfNone:'Aucune fonction spéciale.', mvSfOff:'désactivée', mvRepeat:'répétition {v}',
   mvSwHelp:'Interrupteurs de la radio (types tirés de RADIO/radio.yml) et position attendue au démarrage du modèle.', mvSwNoRadio:'Ouvrez aussi RADIO/radio.yml pour voir les types des interrupteurs.',
   mvSwStart:'au démarrage : {p}', mvSwPos:'up:haut|mid:milieu|down:bas|none:non vérifié', mvSwTypes:'3POS:3 positions|2POS:2 positions|TOGGLE:momentané|NONE:aucun|GLOBAL:réglage de la radio',
@@ -70,11 +70,11 @@ fr:{
   mvSrcTitle:'Où sont les modèles ?', mvSrcChange:'Changer d’emplacement…', mvSrcNone:'Aucun emplacement choisi.', mvSrcNow:'Vous travaillez maintenant sur : {name}',
   mvSrcPerm:'Accès refusé à {name}.', mvSrcDiffer:'Attention : le fichier des boutons vient de « {a} », mais ce modèle vient de « {b} ».', mvSrcGo:'Passer sur « {a} »',
   mvSaveHere:'Enregistrer dans « {name} »', mvExport:'Exporter une copie sous…', mvHist:'Historique', mvWriteTo:'Écriture dans :', mvWriteGo:'Écrire dans « {name} »', mvCreate:'Créer le fichier',
-  mvExpTitle:'Exporter une copie du modèle', mvExpSub:'Le modèle {file} est écrit à l’emplacement choisi. Votre emplacement de travail, « {name} », ne change pas.', mvExpCur:'C’est l’emplacement de travail : utilisez Enregistrer',
+  mvExpTitle:'Exporter une copie du modèle', mvExpSub:'Copie complète : ce modèle tel qu’il est ici ({file}) et son fichier des boutons remplacent ceux de l’emplacement choisi (une copie de ce qui est remplacé est gardée). Votre emplacement de travail, « {name} », ne change pas.', mvPtHeader:'nom et image du modèle', mvPtSF:'fonctions spéciales', mvPtFM:'phases de vol et valeurs des variables globales', mvPtGV:'réglages des variables globales', mvPtScreens:'écrans', mvPtTopbar:'barre du haut', mvPtSW:'boutons SW1–SW6', mvPtTimers:'minuteurs', mvPtSensors:'capteurs de télémétrie', mvPtModules:'modules radio', mvPtSwWarn:'alertes d’interrupteurs', mvPtTrainer:'écolage', mvExpCur:'C’est l’emplacement de travail : utilisez Enregistrer',
   mvExpDl:'Télécharger le fichier', mvExpDlSub:'À copier ensuite vous-même dans /MODELS de la carte', mvExpStay:'Votre emplacement de travail, « {name} », ne change pas et vos modifications y restent en attente.',
   mvDestNew:'{path} n’existe pas dans « {name} » : il sera créé.', mvGoneHere:'{path} n’existe plus à cet emplacement. Rien n’est écrit : utilisez Exporter une copie sous… ou rouvrez le modèle.',
   mvDestDiff:'Le fichier {path} de « {name} » n’est pas la version que vous avez ouverte ({n} ligne(s) différente(s), par exemple un réglage fait sur la radio). Pour ne rien écraser, seules vos {k} modification(s) y sont appliquées, sur sa propre version. Lignes qui changeront :',
-  mvDestDiffBad:'Le fichier {path} de « {name} » est différent et vos modifications ne peuvent pas y être appliquées ({why}). Rien n’est écrit.', mvDestSame:'{path} contient déjà ces réglages : rien à écrire.', mvCarry:'Modifications reportées : {list}.', mvExpDiff:'Le fichier {path} de « {name} » n’est pas la version que vous avez ouverte ({n} ligne(s) différente(s)). Choisissez ci-dessous ce qui y est reporté ; tout le reste y reste tel quel.', mvExpPickH:'Réglages modifiables différents sur « {name} » — cochés = écrits tels qu’ils sont ici, décochés = laissés comme sur « {name} » :', mvItSes:'modifié depuis l’ouverture', mvItDiff:'différent sur « {name} »', mvItBoth:'modifié ici, mais aussi changé sur « {name} » depuis l’ouverture : décoché, vérifiez avant de cocher', mvExpKeep:'Restent tels qu’ils sont sur « {name} » (l’éditeur ne les modifie pas encore) : {list}.', mvExpEqual:'Les inters logiques, mixages, entrées, sorties et courbes de {path} sur « {name} » sont déjà identiques à ce modèle : rien à écrire.', mvExpNoneChecked:'Rien n’est coché : rien n’est écrit.', mvAll:'Tout cocher', mvNoneAll:'Tout décocher', mvExpNothing:'Aucune modification faite depuis l’ouverture de ce modèle : il n’y a rien à reporter. Le fichier {path} de « {name} » est une autre version ({n} ligne(s) différente(s)) ; il n’est pas remplacé. Rien n’est écrit.',
+  mvDestDiffBad:'Le fichier {path} de « {name} » est différent et vos modifications ne peuvent pas y être appliquées ({why}). Rien n’est écrit.', mvDestSame:'{path} contient déjà ces réglages : rien à écrire.', mvCarry:'Modifications reportées : {list}.',
   mvExported:'Copie écrite dans « {name} » : {path}, relue identique (original : {zip}). Votre emplacement de travail, « {src} », n’a pas changé.', mvReadBackBad:'{path} relu différent : l’original a été remis.',
   bzReadModel:'Lecture de « {name} »', mvHistTitle:'Versions de {file} gardées sur cet appareil', mvHistNone:'Aucune version gardée pour l’instant (une version est gardée avant et après chaque enregistrement).', mvHistSaved:'enregistré', mvHistBefore:'avant enregistrement', mvHistDl:'Télécharger',
   mvGMix:'Mixages de CH{n}', mvGInp:'Entrée I{n}', mvGOut:'Sortie CH{n}', mvGCur:'Courbe CV{n}', mvGLog:'Modifié (en attente) : {what}',
@@ -114,7 +114,7 @@ en:{
   mvLsNone:'No logical switch.', mvLoop:'(already shown above)', mvMissing:'(does not exist in this model)',
   mvInHelp:'Inputs (Inputs page of the radio): where each input I1, I2… comes from.', mvInNone:'No input.',
   mvGvHelp:'Value of each global variable in each flight mode. “= FM0”: takes the value of mode 0.', mvGvRange:'from {min} to {max}', mvGvUnused:'not used',
-  mvFmHelp:'Flight modes defined, with the setting of each trim. FM0 is the default mode. A trim that is off no longer adjusts the centre of its stick: its buttons can then be used for something else, for example to turn the EdgeTX Switcher pages.', mvFmFade:'fade in {i} / out {o}', mvTrimNone:'off', mvTrimOwn:'own', mvTrimFrom:'trim of FM{n}', mvTrimAdd:' (+)', mvTrims:'Trims:', mvTrim3pos:'used as a 3-position switch',
+  mvFmHelp:'Flight modes defined, with the setting of each trim. FM0 is the default mode. A trim that is off no longer adjusts the centre of its stick: its buttons can then be used for something else, for example to turn the EdgeTX Switcher pages.', mvFmFade:'fade in {i} / out {o}', mvAddFm:'Add a flight mode', mvFmUsed:'FM{n} is used by: {list}. These settings will no longer find it.', mvFm0:'default mode, active when no other one is', mvFmDelQ:'Delete flight mode FM{n}?', mvFmDelNote:'Its name, switch, fades, trims and global variable values are cleared.', mvFmNoSw:'Without a switch, this mode will never be active.', mvFFadeIn:'Fade in', mvFFadeOut:'Fade out', mvFmTrimHelp:'“trim of FMn”: the trim of this mode is shared with FMn; “+”: with an offset of this mode. A trim that is off no longer adjusts the centre of its stick.', mvTrimPlus:'+ offset', mvGvOther:'Set another variable…', mvGvPopup:'value shown when it changes', mvGvPopupL:'Show the value on the radio when it changes', mvGvUnit:'Unit', mvGvUnitNone:'none', mvGvPrec:'Precision', mvGvPrec0:'whole (1)', mvGvPrec1:'tenth (0.1)', mvGvVals:'Value in each flight mode', mvGvOwn:'Own value', mvGvValHelp:'“= FMn”: the mode takes the value of mode n. The value stays between the minimum and the maximum.', mvP_range:'minimum and maximum', mvP_gvval:'value out of range', mvP_trim:'trim', mvP_fadeIn:'fade in', mvP_fadeOut:'fade out', mvTrimNone:'off', mvTrimOwn:'own', mvTrimFrom:'trim of FM{n}', mvTrimAdd:' (+)', mvTrims:'Trims:', mvTrim3pos:'used as a 3-position switch',
   mvSfHelp:'Special functions of the model (SF1, SF2…), with what triggers them.', mvSfNone:'No special function.', mvSfOff:'disabled', mvRepeat:'repeat {v}',
   mvSwHelp:'Switches of the radio (types from RADIO/radio.yml) and position expected when the model starts.', mvSwNoRadio:'Open RADIO/radio.yml as well to see the switch types.',
   mvSwStart:'at start: {p}', mvSwPos:'up:up|mid:middle|down:down|none:not checked', mvSwTypes:'3POS:3 positions|2POS:2 positions|TOGGLE:momentary|NONE:none|GLOBAL:radio setting',
@@ -155,11 +155,11 @@ en:{
   mvSrcTitle:'Where are the models?', mvSrcChange:'Change place…', mvSrcNone:'No place chosen.', mvSrcNow:'You are now working on: {name}',
   mvSrcPerm:'Access refused to {name}.', mvSrcDiffer:'Warning: the file of the buttons comes from “{a}”, but this model comes from “{b}”.', mvSrcGo:'Switch to “{a}”',
   mvSaveHere:'Save to “{name}”', mvExport:'Export a copy as…', mvHist:'History', mvWriteTo:'Writing to:', mvWriteGo:'Write to “{name}”', mvCreate:'Create the file',
-  mvExpTitle:'Export a copy of the model', mvExpSub:'The model {file} is written to the chosen place. Your working place, “{name}”, does not change.', mvExpCur:'This is the working place: use Save',
+  mvExpTitle:'Export a copy of the model', mvExpSub:'A whole copy: this model as it is here ({file}) and its buttons file replace those of the chosen place (a copy of what is replaced is kept). Your working place, “{name}”, does not change.', mvPtHeader:'model name and image', mvPtSF:'special functions', mvPtFM:'flight modes and global variable values', mvPtGV:'global variable settings', mvPtScreens:'screens', mvPtTopbar:'top bar', mvPtSW:'buttons SW1–SW6', mvPtTimers:'timers', mvPtSensors:'telemetry sensors', mvPtModules:'radio modules', mvPtSwWarn:'switch warnings', mvPtTrainer:'trainer', mvExpCur:'This is the working place: use Save',
   mvExpDl:'Download the file', mvExpDlSub:'Then copy it yourself into /MODELS of the card', mvExpStay:'Your working place, “{name}”, does not change and your changes stay waiting there.',
   mvDestNew:'{path} does not exist in “{name}”: it will be created.', mvGoneHere:'{path} is no longer at this place. Nothing is written: use Export a copy as… or open the model again.',
   mvDestDiff:'The file {path} of “{name}” is not the version you opened ({n} line(s) differ, for example a setting made on the radio). So that nothing is overwritten, only your {k} change(s) are applied to it, on its own version. Lines that will change:',
-  mvDestDiffBad:'The file {path} of “{name}” is different and your changes cannot be applied to it ({why}). Nothing is written.', mvDestSame:'{path} already holds these settings: nothing to write.', mvCarry:'Changes carried over: {list}.', mvExpDiff:'The file {path} of “{name}” is not the version you opened ({n} line(s) differ). Choose below what is carried over to it; everything else stays as it is there.', mvExpPickH:'Editable settings that differ on “{name}” — ticked = written as they are here, unticked = left as on “{name}”:', mvItSes:'changed since opening', mvItDiff:'different on “{name}”', mvItBoth:'changed here, but also changed on “{name}” since opening: unticked, check before ticking', mvExpKeep:'Stay as they are on “{name}” (the editor does not change them yet): {list}.', mvExpEqual:'The logical switches, mixes, inputs, outputs and curves of {path} on “{name}” are already the same as this model: nothing to write.', mvExpNoneChecked:'Nothing is ticked: nothing is written.', mvAll:'Tick all', mvNoneAll:'Untick all', mvExpNothing:'No change was made since this model was opened: there is nothing to carry over. The file {path} of “{name}” is another version ({n} line(s) differ); it is not replaced. Nothing is written.',
+  mvDestDiffBad:'The file {path} of “{name}” is different and your changes cannot be applied to it ({why}). Nothing is written.', mvDestSame:'{path} already holds these settings: nothing to write.', mvCarry:'Changes carried over: {list}.',
   mvExported:'Copy written to “{name}”: {path}, read back identical (original: {zip}). Your working place, “{src}”, did not change.', mvReadBackBad:'{path} read back different: the original was put back.',
   bzReadModel:'Reading “{name}”', mvHistTitle:'Versions of {file} kept on this device', mvHistNone:'No version kept yet (one is kept before and after each saving).', mvHistSaved:'saved', mvHistBefore:'before saving', mvHistDl:'Download',
   mvGMix:'Mixes of CH{n}', mvGInp:'Input I{n}', mvGOut:'Output CH{n}', mvGCur:'Curve CV{n}', mvGLog:'Changed (waiting): {what}',
@@ -188,7 +188,7 @@ function MODELUI(env){
   const {h, t, $, toast, Struct, structModels, needSD, logAdd, onEnter, onLeave} = env;
   const ED = MODELEDIT;
   const MR = MODELREAD, Y = ETXYAML;
-  const V = {on:false, sec:'channels', file:'', text:null, radioText:null, o:null, err:null, models:null, path:'', filter:'', focus:null, orig:null, gform:null, edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map()}, base:null, edit:false, editing:null, form:null, src:null, srcNote:null};
+  const V = {on:false, sec:'channels', file:'', text:null, radioText:null, o:null, err:null, models:null, path:'', filter:'', focus:null, orig:null, gform:null, edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map(), fm:new Map(), gv:new Map()}, base:null, edit:false, editing:null, form:null, src:null, srcNote:null};
   const pick = (spec, k) => { const m = String(spec).split('|').map(x => x.split(/:(.*)/s)).find(x => x[0] === k); return m ? m[1] : k; };
   const chip = (x) => h('span', {class:'mvref' + (x && x.ref ? ' link' : ''), text:x ? x.t : '—', on:x && x.ref ? {click:() => go(x.ref)} : null});
   const secTitle = (k) => t('s' + k[0].toUpperCase() + k.slice(1));
@@ -296,7 +296,7 @@ function MODELUI(env){
   function setFile(text, radioText, file, src){
     V.text = text; V.radioText = radioText || null; V.file = file; V.err = null; V.o = null; V.focus = null;
     V.orig = text; clearEdits(); V.editing = null; V.form = null; V.gform = null; V.sim = null; V.base = null; try { V.base = Y.obj(Y.parse(text).root) || {}; } catch (e) {}
-    V.start = text; V.startBase = V.base; V.ses = {edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map()}};
+    V.start = text; V.startBase = V.base;
     if (src) V.src = src; else if (!V.src) V.src = {kind:'file', name:file};
     try { V.o = MR.build(text, radioText); }
     catch (e) { const m = /line (\d+)/.exec(String(e && e.message)); V.err = t('mvReadErr', {line:m ? m[1] : '?'}); }
@@ -465,18 +465,39 @@ function MODELUI(env){
         F && F.key === n && F.idx < 0 ? lineForm(o, 'inp', n, -1) : null, usedLine(o, 'in', n), E ? groupActs('inp', n) : null))];
     },
     gv(o){
-      const rows = o.gvars.filter(g => g.set || usedBy(o, 'gv', g.n - 1).length || g.vals.some(v => v.v));
-      return [h('p', {class:'help', text:t('mvGvHelp')}), rows.length ? rows.map(g => card('gv:' + (g.n - 1), [h('b', {text:'GV' + g.n}), g.name ? ' ' + g.name : ''],
-        h('div', {class:'mvgv'}, g.vals.map((v, f) => (f === 0 || o.fms.some(x => x.n === f)) ? h('span', {class:'mvfmv'}, 'FM' + f + ' ', h('b', {text:gvVal(g, v)})) : null)),
-        h('div', {class:'mvbits', text:t('mvGvRange', {min:g.prec ? (g.min / 10).toFixed(1) : g.min, max:g.prec ? (g.max / 10).toFixed(1) : g.max}) + (g.unit === 1 ? ' %' : '')}),
-        usedLine(o, 'gv', g.n - 1))) : h('p', {class:'help', text:t('mvNoneShort')})];
+      const E = V.edit && canSections(), F = V.gform && V.gform.kind === 'gv' ? V.gform : null, busy = !!V.gform || V.editing != null;
+      const nG = gvCount();
+      const rows = o.gvars.filter(g => g.n <= nG && (g.set || usedBy(o, 'gv', g.n - 1).length || g.vals.some(v => v.v || v.link != null) || V.g.gv.has(g.n - 1)));
+      const edit = (g) => { const c = cp(curGv(g)); V.gform = {kind:'gv', key:g, obj:{set:c.set || GVSET0(), vals:c.vals}}; render(); };
+      const fmShown = (f) => f === 0 || o.fms.some(x => x.n === f);
+      return [h('p', {class:'help', text:t('mvGvHelp')}), V.edit && !canSections() ? h('p', {class:'mvwarn', text:t('mvSecVer')}) : null,
+        F ? gvForm(o, F.key) : null,
+        E ? h('div', {class:'mvbtns'}, h('select', {class:'mvsel', id:'mvGvPick', disabled:busy, on:{change:(e) => { if (e.target.value !== '') edit(+e.target.value); }}}, h('option', {value:'', text:t('mvGvOther')}), [...Array(nG).keys()].map(g => h('option', {value:String(g), text:'GV' + (g + 1) + (o.ctx.gvNames[g] ? ' ' + o.ctx.gvNames[g] : '')})))) : null,
+        rows.length ? rows.map(g => card('gv:' + (g.n - 1), [h('b', {text:'GV' + g.n}), g.name ? ' ' + g.name : '', gState('gv', g.n - 1) ? [' ', h('span', {class:'mvst mod', text:t('mvStMod')})] : null],
+          h('div', {class:'mvgv'}, g.vals.map((v, f) => fmShown(f) ? h('span', {class:'mvfmv', 'data-gvv':(g.n - 1) + ':' + f}, 'FM' + f + ' ', h('b', {text:gvVal(g, v)})) : null)),
+          h('div', {class:'mvbits', text:t('mvGvRange', {min:g.prec ? (g.min / 10).toFixed(1) : g.min, max:g.prec ? (g.max / 10).toFixed(1) : g.max}) + (g.unit === 1 ? ' %' : '') + (g.popup ? ' · ' + t('mvGvPopup') : '')}),
+          usedLine(o, 'gv', g.n - 1),
+          E ? h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-gvedit':g.n - 1, disabled:busy, on:{click:() => edit(g.n - 1)}}, t('mvEditBtn')),
+            V.g.gv.has(g.n - 1) ? h('button', {class:'btn', 'data-gvundo':g.n - 1, disabled:busy, on:{click:() => { setGroup('gv', g.n - 1, undefined); render(); }}}, t('mvUndoBtn')) : null) : null)) : h('p', {class:'help', text:t('mvNoneShort')})];
     },
     fm(o){
-      return [h('p', {class:'help', text:t('mvFmHelp')}), o.fms.map(f => card('fm:' + f.n, [h('b', {text:'FM' + f.n}), f.name ? ' ' + f.name : ''],
-        h('div', {}, f.n ? chip(f.sw) : t('mvAlways')), (f.fadeIn || f.fadeOut) ? h('div', {class:'mvbits', text:t('mvFmFade', {i:(f.fadeIn / 10) + ' s', o:(f.fadeOut / 10) + ' s'})}) : null,
-        h('div', {class:'mvtrims'}, h('span', {class:'mvbits', text:t('mvTrims')}), f.trims.map(x => h('span', {class:'mvtrim', 'data-trim':x.name},
-          h('b', {text:x.name}), ' ', x.kind === 'off' ? t('mvTrimNone') : x.kind === '3pos' ? t('mvTrim3pos') : [(x.kind === 'own' ? t('mvTrimOwn') : t('mvTrimFrom', {n:x.fm})) + (x.add ? t('mvTrimAdd') : ''), x.kind === 'own' || x.add ? ' = ' + x.value : '']))),
-        usedLine(o, 'fm', f.n)))];
+      const E = V.edit && canSections(), F = V.gform && V.gform.kind === 'fm' ? V.gform : null, busy = !!V.gform || V.editing != null;
+      const edit = (i) => { V.gform = {kind:'fm', key:i, obj:cp(curFm(i))}; render(); };
+      const shown = new Set(o.fms.map(f => f.n));
+      const free = [...Array(N_FM).keys()].find(i => i > 0 && !shown.has(i));
+      const removed = [...V.g.fm].filter(([i, v]) => v === null && i > 0).map(([i]) => i);
+      return [h('p', {class:'help', text:t('mvFmHelp')}), V.edit && !canSections() ? h('p', {class:'mvwarn', text:t('mvSecVer')}) : null,
+        F && !shown.has(F.key) ? fmForm(o, F.key) : null,
+        E ? h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvAddFm', disabled:busy || free === undefined, on:{click:() => edit(free)}}, t('mvAddFm'))) : null,
+        removed.map(i => card('fm:' + i, [h('b', {text:'FM' + i}), ' ', h('span', {class:'mvst del', text:t('mvStDel')})], h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-fmundo':i, disabled:busy, on:{click:() => { setGroup('fm', i, undefined); render(); }}}, t('mvUndoBtn'))))),
+        o.fms.map(f => F && F.key === f.n ? fmForm(o, f.n) : card('fm:' + f.n, [h('b', {text:'FM' + f.n}), f.name ? ' ' + f.name : '', gState('fm', f.n) ? [' ', h('span', {class:'mvst mod', text:t('mvStMod')})] : null],
+          h('div', {}, f.n ? chip(f.sw) : t('mvAlways')), (f.fadeIn || f.fadeOut) ? h('div', {class:'mvbits', text:t('mvFmFade', {i:(f.fadeIn / 10) + ' s', o:(f.fadeOut / 10) + ' s'})}) : null,
+          h('div', {class:'mvtrims'}, h('span', {class:'mvbits', text:t('mvTrims')}), f.trims.slice(0, trimCount(o)).map(x => h('span', {class:'mvtrim', 'data-trim':x.name},
+            h('b', {text:x.name}), ' ', x.kind === 'off' ? t('mvTrimNone') : x.kind === '3pos' ? t('mvTrim3pos') : [(x.kind === 'own' ? t('mvTrimOwn') : t('mvTrimFrom', {n:x.fm})) + (x.add ? t('mvTrimAdd') : ''), x.kind === 'own' || x.add ? ' = ' + x.value : '']))),
+          usedLine(o, 'fm', f.n),
+          E ? h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-fmedit':f.n, disabled:busy, on:{click:() => edit(f.n)}}, t('mvEditBtn')),
+            f.n ? h('button', {class:'btn', 'data-fmdel':f.n, disabled:busy, on:{click:() => delFm(o, f.n)}}, t('mvDelBtn')) : null,
+            V.g.fm.has(f.n) ? h('button', {class:'btn', 'data-fmundo':f.n, disabled:busy, on:{click:() => { setGroup('fm', f.n, undefined); render(); }}}, t('mvUndoBtn')) : null) : null))];
     },
     sf(o){
       if (!o.sfs.length) return [h('p', {class:'help', text:t('mvSfNone')})];
@@ -652,15 +673,31 @@ function MODELUI(env){
   /* ---------- editing (logical switches): changes kept aside, applied to the original file, checked, then saved ---------- */
   /* ---------- changes waiting: logical switches one by one; mixes and inputs channel by channel / input by input; outputs and
      curves one by one. Applied to a version of the file (the one opened, or another one when saving elsewhere). ---------- */
-  function clearEdits(){ V.edits = new Map(); V.g = {mix:new Map(), inp:new Map(), out:new Map(), cur:new Map()}; }
-  const pend = () => (V.edits ? V.edits.size : 0) + (V.g ? V.g.mix.size + V.g.inp.size + V.g.out.size + V.g.cur.size : 0);
+  const GKINDS = ['mix', 'inp', 'out', 'cur', 'fm', 'gv'];
+  function clearEdits(){ V.edits = new Map(); V.g = {}; for (const k of GKINDS) V.g[k] = new Map(); }
+  const pend = () => (V.edits ? V.edits.size : 0) + (V.g ? GKINDS.reduce((n, k) => n + V.g[k].size, 0) : 0);
   const listOf = (o, key) => Array.isArray(o && o[key]) ? o[key] : [];
   const grp = {
     mix:(o, ch) => listOf(o, 'mixData').filter(x => +x.destCh === ch),
     inp:(o, n) => ({lines:listOf(o, 'expoData').filter(x => +x.chn === n), name:((o && o.inputNames || {})[n] || {}).val || ''}),
     out:(o, ch) => ((o && o.limitData) || {})[ch] || null,
-    cur:(o, n) => ED.curvesFrom(o || {})[n - 1]
+    cur:(o, n) => ED.curvesFrom(o || {})[n - 1],
+    /* a flight mode without its global variables: trims, name, switch, fades (absent = all defaults) */
+    fm:(o, i) => fmOf(((o && o.flightModeData) || {})[i]),
+    /* a global variable: its settings, and its value in each flight mode (strings, as in the file; 1025 + r = another mode) */
+    gv:(o, g) => ({set:gvSet(((o && o.gvars) || {})[g]), vals:[...Array(N_FM).keys()].map(f => String(ED.fmGv(f, ((o && o.flightModeData) || {})[f], g)))})
   };
+  const N_FM = 9;
+  const trimOf = (x) => x && (+x.value || +x.mode) ? {value:String(+x.value || 0), mode:String(+x.mode || 0)} : null;
+  function fmOf(x){
+    const trim = {}; for (const [k, v] of Object.entries((x && x.trim) || {})){ const t2 = trimOf(v); if (t2) trim[k] = t2; }
+    return {trim, name:(x && x.name) || '', swtch:(x && x.swtch) || 'NONE', fadeIn:String(+(x && x.fadeIn) || 0), fadeOut:String(+(x && x.fadeOut) || 0)};
+  }
+  function gvSet(x){
+    if (!x) return null;
+    const v = {name:x.name || '', min:String(+x.min || 0), max:String(+x.max || 0), popup:String(+x.popup || 0), prec:String(+x.prec || 0), unit:String(+x.unit || 0)};
+    return v.name || +v.min || +v.max || +v.popup || +v.prec || +v.unit ? v : null;
+  }
   const sameG = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   /* the sections of a version of the file, with the changes waiting */
   function sectionsFor(o, cs){
@@ -680,16 +717,30 @@ function MODELUI(env){
     }
     if (g.out.size){ const lim = Object.assign({}, (o && o.limitData) || {}); for (const [ch, v] of g.out){ if (v) lim[ch] = v; else delete lim[ch]; } secs.limitData = lim; }
     if (g.cur.size){ const list = ED.curvesFrom(o || {}); for (const [n, c] of g.cur) list[n - 1] = c; Object.assign(secs, ED.curvesTo(list)); }
+    if ((g.fm && g.fm.size) || (g.gv && g.gv.size)){
+      const fmd = JSON.parse(JSON.stringify((o && o.flightModeData) || {}));
+      for (const [i, v] of g.fm || []){
+        if (!v){ delete fmd[i]; continue; }   /* a flight mode removed: its fields and its own values of the global variables */
+        const gv = fmd[i] && fmd[i].gvars;
+        fmd[i] = Object.assign(JSON.parse(JSON.stringify(v)), gv ? {gvars:gv} : {});
+      }
+      for (const [gi, v] of g.gv || []) for (let f = 0; f < N_FM; f++){
+        const e = fmd[f] || (fmd[f] = {}); e.gvars = e.gvars || {}; e.gvars[gi] = {val:String(v.vals[f])};
+      }
+      secs.flightModeData = fmd;
+      if (g.gv && g.gv.size){ const gvs = JSON.parse(JSON.stringify((o && o.gvars) || {})); for (const [gi, v] of g.gv){ if (v.set) gvs[gi] = v.set; else delete gvs[gi]; } secs.gvars = gvs; }
+    }
     return secs;
   }
   /* changes that cannot be put on another version, because that version changed the same thing */
   /* a group as the file writes it, to compare a change with what a file holds */
   function normG(kind, v){
     try {
-      const top = Y.fields(V.o.read.rootIdx);
+      const top = topOvr || Y.fields(V.o.read.rootIdx);
       if (kind === 'mix') return JSON.stringify(Y.obj(ED.sectionNode(top, 'mixData', v || [])) || null);
       if (kind === 'inp') return JSON.stringify([Y.obj(ED.sectionNode(top, 'expoData', (v && v.lines) || [])) || null, (v && v.name) || '']);
       if (kind === 'out'){ const n = ED.sectionNode(top, 'limitData', v ? {0:v} : {}); return JSON.stringify(n ? Y.obj(n) : null); }
+      if (kind === 'fm' || kind === 'gv') return JSON.stringify(v || null);
       if (kind === 'cur'){ const c = v || {}; return JSON.stringify([+c.type || 0, +c.smooth || 0, c.count, c.name || '', (c.y || []).slice(0, c.count).map(Number), +c.type ? (c.x || []).slice(0, c.count - 2).map(Number) : []]); }
     } catch (e) {}
     return JSON.stringify(v);
@@ -700,40 +751,27 @@ function MODELUI(env){
     cs = cs || V; const out = [], b = (base === undefined ? V.base : base) || {}, G = cs.g;
     const fileLs = (obj, n) => { const x = (obj.logicalSw || {})[String(n - 1)]; return x ? ED.norm(ED.lsFromFile(x)) : null; };
     for (const [n, ls] of cs.edits){ const there = lsKey(fileLs(o, n)); if (there !== lsKey(fileLs(b, n)) && there !== lsKey(ls && ED.norm(ls))) out.push('L' + n); }
-    for (const kind of ['mix', 'inp', 'out', 'cur']) for (const [k, v] of G[kind]){
+    for (const kind of GKINDS) for (const [k, v] of G[kind] || []){
       const there = normG(kind, grp[kind](o, k));
       if (there !== normG(kind, grp[kind](b, k)) && there !== normG(kind, v)) out.push(groupName(kind, k));
     }
     return out;
   }
   const applyTo = (text, o, cs) => ED.apply(text, [...(cs || V).edits].map(([n, ls]) => ({n, ls})), {board:V.o && V.o.read.board, sections:sectionsFor(o, cs)});
-  /* every change made since the model was opened from its place: the ones already saved there, then the ones waiting.
-     This is what "Export a copy as…" carries to another place (never the whole file over another version). */
-  function sessionSet(){
-    const S0 = V.ses || {edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map()}};
-    const cs = {edits:new Map([...S0.edits, ...V.edits]), g:{}};
-    for (const k of ['mix', 'inp', 'out', 'cur']) cs.g[k] = new Map([...S0.g[k], ...V.g[k]]);
-    return cs;
-  }
-  const csSize = (cs) => cs.edits.size + cs.g.mix.size + cs.g.inp.size + cs.g.out.size + cs.g.cur.size;
+  const csSize = (cs) => cs.edits.size + GKINDS.reduce((n, k) => n + (cs.g[k] ? cs.g[k].size : 0), 0);
   const csNames = (cs) => [...cs.edits.keys()].sort((a, b) => a - b).map(n => 'L' + n)
-    .concat([...cs.g.mix.keys()].sort((a, b) => a - b).map(k => groupName('mix', k)), [...cs.g.inp.keys()].sort((a, b) => a - b).map(k => groupName('inp', k)),
-      [...cs.g.out.keys()].sort((a, b) => a - b).map(k => groupName('out', k)), [...cs.g.cur.keys()].sort((a, b) => a - b).map(k => groupName('cur', k)));
-  /* Export: every editable setting (logical switch, channel mixes, input, output, curve) that differs between this model
-     and the file at the destination. Changes made since opening are marked; one also changed at the destination since
-     opening is left unticked. Settings the editor does not change yet stay as they are at the destination. */
+    .concat(...GKINDS.map(kind => [...(cs.g[kind] || new Map()).keys()].sort((a, b) => a - b).map(k => groupName(kind, k))));
+  /* What differs between two versions of a model, in words: the editable groups one by one (logical switch, a channel's
+     mixes, an input, an output, a curve), then the other parts of the file by name. Shown before a whole copy. */
+  let topOvr = null;
+  const PART = {header:'mvPtHeader', customFn:'mvPtSF', flightModeData:'mvPtFM', gvars:'mvPtGV', screenData:'mvPtScreens', topbarData:'mvPtTopbar', topbarWidgetWidth:'mvPtTopbar',
+    customSwitches:'mvPtSW', timers:'mvPtTimers', telemetrySensors:'mvPtSensors', moduleData:'mvPtModules', switchWarning:'mvPtSwWarn', trainerData:'mvPtTrainer', cfsGroupOn:'mvPtSW', view:'mvPtScreens'};
   const EDIT_KEYS = ['logicalSw', 'mixData', 'expoData', 'inputNames', 'limitData', 'curves', 'points'];
-  function exportItems(here, there){
-    const ss = sessionSet(), st = V.startBase || {}, items = [];
+  function groupDiffs(here, there){
+    const names = [];
     const fileLs = (obj, n) => { const x = (obj.logicalSw || {})[String(n - 1)]; return x ? ED.norm(ED.lsFromFile(x)) : null; };
     const lsNs = new Set([...Object.keys(here.logicalSw || {}), ...Object.keys(there.logicalSw || {})].map(k => +k + 1));
-    for (const n of [...lsNs].sort((a, b) => a - b)){
-      const a = lsKey(fileLs(here, n)), b = lsKey(fileLs(there, n));
-      if (a === b) continue;
-      const ses = ss.edits.has(n), both = ses && b !== lsKey(fileLs(st, n));
-      const x = (here.logicalSw || {})[String(n - 1)];
-      items.push({kind:'ls', key:n, val:x ? ED.lsFromFile(x) : null, ses, both, name:'L' + n});
-    }
+    for (const n of [...lsNs].sort((a, b) => a - b)) if (lsKey(fileLs(here, n)) !== lsKey(fileLs(there, n))) names.push('L' + n);
     const keys = {
       mix:(o) => listOf(o, 'mixData').map(x => +x.destCh),
       inp:(o) => listOf(o, 'expoData').map(x => +x.chn).concat(Object.keys(o.inputNames || {}).map(Number)),
@@ -742,24 +780,21 @@ function MODELUI(env){
     };
     for (const kind of ['mix', 'inp', 'out', 'cur']){
       const ks = new Set([...keys[kind](here), ...keys[kind](there)]);
-      for (const k of [...ks].sort((a, b) => a - b)){
-        const a = normG(kind, grp[kind](here, k)), b = normG(kind, grp[kind](there, k));
-        if (a === b) continue;
-        const ses = ss.g[kind].has(k), both = ses && b !== normG(kind, grp[kind](st, k));
-        items.push({kind, key:k, val:grp[kind](here, k), ses, both, name:groupName(kind, k)});
-      }
+      for (const k of [...ks].sort((a, b) => a - b)) if (normG(kind, grp[kind](here, k)) !== normG(kind, grp[kind](there, k))) names.push(groupName(kind, k));
     }
-    return items;
+    return names;
   }
-  function itemsSet(items){
-    const cs = {edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map()}};
-    for (const it of items){ if (it.kind === 'ls') cs.edits.set(it.key, it.val); else cs.g[it.kind].set(it.key, it.val); }
-    return cs;
-  }
-  /* top-level settings that differ and that the editor does not carry over (screens, flight modes…) */
-  function keptOther(here, there){
-    const ks = new Set([...Object.keys(here), ...Object.keys(there)]);
-    return [...ks].filter(k => !EDIT_KEYS.includes(k) && JSON.stringify(here[k]) !== JSON.stringify(there[k]));
+  /* {groups, parts} or null when a text cannot be read */
+  function diffNames(hereText, thereText){
+    let here, there, idx;
+    try { const r = MR.build(hereText, null); idx = r.read.rootIdx; here = Y.obj(Y.parse(hereText).root) || {}; there = Y.obj(Y.parse(thereText).root) || {}; } catch (e) { return null; }
+    topOvr = Y.fields(idx);
+    try {
+      const groups = groupDiffs(here, there);
+      const parts = [...new Set([...new Set([...Object.keys(here), ...Object.keys(there)])].filter(k => !EDIT_KEYS.includes(k) && JSON.stringify(here[k]) !== JSON.stringify(there[k]))
+        .map(k => PART[k] ? t(PART[k]) : k))];
+      return {groups, parts};
+    } finally { topOvr = null; }
   }
   function rebuild(){
     if (!pend()){ V.text = V.orig; V.lastApply = null; }
@@ -785,7 +820,7 @@ function MODELUI(env){
     logAdd('info', t('mvGLog', {what:groupName(kind, key)}));
     return true;
   }
-  const groupName = (kind, key) => t(kind === 'mix' ? 'mvGMix' : kind === 'inp' ? 'mvGInp' : kind === 'out' ? 'mvGOut' : 'mvGCur', {n:kind === 'cur' ? key : key + 1});
+  const groupName = (kind, key) => kind === 'fm' ? 'FM' + key : kind === 'gv' ? 'GV' + (key + 1) : t(kind === 'mix' ? 'mvGMix' : kind === 'inp' ? 'mvGInp' : kind === 'out' ? 'mvGOut' : 'mvGCur', {n:kind === 'cur' ? key : key + 1});
   const origLs = (n) => { const o = Y.obj(Y.parse(V.orig).root) || {}; const x = o.logicalSw && o.logicalSw[String(n - 1)]; return x ? ED.lsFromFile(x) : null; };
   const lsState = (n) => !V.edits.has(n) ? '' : V.edits.get(n) === null ? 'del' : origLs(n) ? 'mod' : 'new';
   function ownLs(){
@@ -1073,6 +1108,109 @@ function MODELUI(env){
       h('div', {class:'mvbtns'}, h('button', {class:'btn pri', id:'mvFormOk', disabled:!!probs.length, on:{click:done}}, t('mvOk')), h('button', {class:'btn', id:'mvFormCancel', on:{click:() => { V.gform = null; render(); }}}, t('mvCancel'))));
   }
   const outFields = () => { const top = Y.fields(V.o.read.rootIdx).find(f => f[1] === 'limitData'); return Y.fields(top[3]); };
+  /* ---------- flight modes (step 6) ---------- */
+  const curFm = (i) => V.g.fm.has(i) ? (V.g.fm.get(i) || fmOf(null)) : grp.fm(V.base || {}, i);
+  const curGv = (g) => V.g.gv.has(g) ? V.g.gv.get(g) : grp.gv(V.base || {}, g);
+  const gvCount = () => { try { const f = Y.fields(V.o.read.rootIdx).find(x => x[1] === 'gvars'); return f ? +f[2] : 9; } catch (e) { return 9; } };
+  const trimCount = (o) => Math.max(4, ...o.fms.map(f => f.trims.filter(x => x.i < 8 && (x.mode || x.value)).map(x => x.i + 1)).flat(), 0);
+  const trimMax = () => +((V.o.model || {}).extendedTrims) ? 512 : 128;
+  const TRIM_LABEL = ['Rud', 'Ele', 'Thr', 'Ail', 'T5', 'T6', 'T7', 'T8'];
+  /* the modes a trim can take in flight mode i (model_flightmodes.cpp): off, 3 positions, own trim, the trim of another
+     mode, the trim of another mode with an offset of its own */
+  function trimModes(i){
+    const out = [['31', t('mvTrimNone')], ['18', t('mvTrim3pos')], [String(2 * i), t('mvTrimOwn')]];
+    if (i > 0) for (let k = 0; k < N_FM; k++) if (k !== i){ out.push([String(2 * k), t('mvTrimFrom', {n:k})]); out.push([String(2 * k + 1), t('mvTrimFrom', {n:k}) + ' ' + t('mvTrimPlus')]); }
+    return out;
+  }
+  function fmProblems(i, x){
+    const out = [];
+    if (!nameOk(x.name || '', fieldMax('flightModeData', 'name'))) out.push('name');
+    for (const k of ['fadeIn', 'fadeOut']) if (!/^\d+$/.test(String(x[k])) || +x[k] > 250) out.push(k);
+    const M = trimMax();
+    for (const v of Object.values(x.trim || {})) if (!/^-?\d+$/.test(String(v.value)) || Math.abs(+v.value) > M) out.push('trim');
+    return [...new Set(out)];
+  }
+  async function delFm(o, i){
+    const u = usedBy(o, 'fm', i);
+    if (!(await env.dialog(t('mvTitle'), [h('p', {text:t('mvFmDelQ', {n:i})}), h('p', {class:'help', text:t('mvFmDelNote')}), u.length ? h('p', {class:'mvwarn', text:t('mvFmUsed', {n:i, list:u.map(x => x.t).join(', ')})}) : null],
+      [{l:t('mvCancel'), v:false}, {l:t('mvDelBtnQ'), v:true, pri:true}]))) return;
+    setGroup('fm', i, null); render();
+  }
+  function fmForm(o, i){
+    const F = V.gform, x = F.obj, upd = (k, v) => { x[k] = v; render(); };
+    const probs = fmProblems(i, x), M = trimMax();
+    const row = (label, ...kids) => h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:label}), kids);
+    const sec = (k) => h('input', {type:'number', class:'mvnum', id:'ff' + k, min:0, max:25, step:0.1, value:(+x[k] || 0) / 10, on:{change:(e) => upd(k, String(Math.max(0, Math.round(+e.target.value * 10))))}});
+    const trimRow = (ti) => {
+      const v = (x.trim || {})[ti] || {value:'0', mode:'0'}, mode = String(+v.mode || 0);
+      const setT = (m, val) => { x.trim = x.trim || {}; x.trim[ti] = {value:String(val), mode:String(m)}; render(); };
+      const showVal = (i === 0 && mode !== '18' && mode !== '31') || (+mode !== 31 && +mode !== 18 && ((+mode & 1) || (+mode >> 1) === i));
+      return row(TRIM_LABEL[ti] || 'T' + (ti + 1),
+        h('select', {class:'mvsel', id:'ffT' + ti, on:{change:(e) => setT(e.target.value, v.value || 0)}}, trimModes(i).map(([m, l]) => h('option', {value:m, text:l, selected:m === mode}))),
+        showVal ? h('input', {type:'number', class:'mvnum', id:'ffV' + ti, min:-M, max:M, step:1, value:+v.value || 0, on:{change:(e) => setT(mode, String(Math.round(+e.target.value) || 0))}}) : null,
+        showVal ? h('span', {class:'mvbits', text:t('mvValueHint', {min:-M, max:M})}) : null);
+    };
+    const done = () => {
+      if (fmProblems(i, x).length) return render();
+      const v = fmOf(x); if (i === 0) v.swtch = 'NONE';
+      if (!setGroup('fm', i, v)) return;
+      V.gform = null; V.focus = 'fm:' + i; render();
+    };
+    return h('div', {class:'mvcard mvform', id:'mvGForm'}, h('div', {class:'mvct'}, h('b', {text:'FM' + i}), i === 0 ? ' · ' + t('mvFm0') : ''),
+      row(t('mvFName'), pickName(x.name, (v) => { x.name = v; }, 'ffName', fieldMax('flightModeData', 'name'))),
+      i > 0 ? row(t('mvFSw'), pickSw(o, x.swtch || 'NONE', (v) => upd('swtch', v), 'ffSw', true)) : null,
+      i > 0 && (x.swtch || 'NONE') === 'NONE' ? h('p', {class:'mvwarn', id:'ffNoSw', text:t('mvFmNoSw')}) : null,
+      row(t('mvFFadeIn'), sec('fadeIn'), h('span', {class:'mvbits', text:'s (0 – 25)'})),
+      row(t('mvFFadeOut'), sec('fadeOut'), h('span', {class:'mvbits', text:'s (0 – 25)'})),
+      h('div', {class:'mvct'}, h('b', {text:t('mvTrims')})),
+      [...Array(trimCount(o)).keys()].map(trimRow),
+      h('p', {class:'help', text:t('mvFmTrimHelp')}),
+      probs.length ? h('p', {class:'mvwarn', id:'mvProbs', text:t('mvPartBad', {list:probs.map(p => t('mvP_' + p)).join(', ')})}) : null,
+      h('div', {class:'mvbtns'}, h('button', {class:'btn pri', id:'mvFormOk', disabled:!!probs.length, on:{click:done}}, t('mvOk')), h('button', {class:'btn', id:'mvFormCancel', on:{click:() => { V.gform = null; render(); }}}, t('mvCancel'))));
+  }
+  /* ---------- global variables (step 6) ---------- */
+  const GVSET0 = () => ({name:'', min:'0', max:'0', popup:'0', prec:'0', unit:'0'});
+  /* min and max are kept in the file as distances to -1024 and 1024 (gvars.h) */
+  const gvMin = (s2) => -1024 + (+s2.min || 0), gvMax = (s2) => 1024 - (+s2.max || 0);
+  function gvProblems(x){
+    const out = [], st = x.set, lo = gvMin(st), hi = gvMax(st);
+    if (!nameOk(st.name || '', fieldMax('gvars', 'name'))) out.push('name');
+    if (!(lo >= -1024 && hi <= 1024 && lo <= hi)) out.push('range');
+    x.vals.forEach((v, f) => { const n = +v; if (f > 0 && n > 1024) return; if (!/^-?\d+$/.test(String(v)) || n < lo || n > hi) out.push('gvval'); });
+    return [...new Set(out)];
+  }
+  function gvForm(o, g){
+    const F = V.gform, x = F.obj, st = x.set, prec = st.prec === '1', sc = prec ? 10 : 1;
+    const probs = gvProblems(x);
+    const row = (label, ...kids) => h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:label}), kids);
+    const shownFm = [...new Set([0, ...o.fms.map(f => f.n)])].sort((a, b) => a - b);
+    const numIn = (id, val, set2) => h('input', {type:'number', class:'mvnum', id, min:-1024 / sc, max:1024 / sc, step:prec ? 0.1 : 1, value:val / sc, on:{change:(e) => { const n = Math.round(+e.target.value * sc); set2(isFinite(n) ? n : 0); render(); }}});
+    const valRow = (f) => {
+      const v = +x.vals[f], link = f > 0 && v > 1024;
+      const target = link ? (() => { let r = v - 1025; if (r >= f) r++; return r; })() : -1;
+      const sel = f > 0 ? h('select', {class:'mvsel', id:'gfL' + f, on:{change:(e) => { const val = e.target.value; if (val === 'own'){ x.vals[f] = String(Math.max(gvMin(st), Math.min(gvMax(st), 0))); } else { const k = +val; x.vals[f] = String(1025 + (k < f ? k : k - 1)); } render(); }}},
+        h('option', {value:'own', text:t('mvGvOwn'), selected:!link}), [...Array(N_FM).keys()].filter(k => k !== f).map(k => h('option', {value:String(k), text:'= FM' + k, selected:target === k}))) : null;
+      return row('FM' + f + ((o.fms.find(z => z.n === f) || {}).name ? ' ' + o.fms.find(z => z.n === f).name : ''), sel, link ? null : numIn('gfV' + f, v, (n) => { x.vals[f] = String(n); }), link ? null : h('span', {class:'mvbits', text:st.unit === '1' ? '%' : ''}));
+    };
+    const done = () => {
+      if (gvProblems(x).length) return render();
+      const v = {set:gvSet(x.set), vals:x.vals.map(String)};
+      if (!setGroup('gv', g, v)) return;
+      V.gform = null; V.focus = 'gv:' + g; render();
+    };
+    return h('div', {class:'mvcard mvform', id:'mvGForm'}, h('div', {class:'mvct'}, h('b', {text:'GV' + (g + 1)})),
+      row(t('mvFName'), pickName(st.name, (v) => { st.name = v; }, 'gfName', fieldMax('gvars', 'name'))),
+      row(t('mvGvUnit'), h('select', {class:'mvsel', id:'gfUnit', on:{change:(e) => { st.unit = e.target.value; render(); }}}, [['0', t('mvGvUnitNone')], ['1', '%']].map(([v2, l]) => h('option', {value:v2, text:l, selected:st.unit === v2})))),
+      row(t('mvGvPrec'), h('select', {class:'mvsel', id:'gfPrec', on:{change:(e) => { st.prec = e.target.value; render(); }}}, [['0', t('mvGvPrec0')], ['1', t('mvGvPrec1')]].map(([v2, l]) => h('option', {value:v2, text:l, selected:st.prec === v2})))),
+      row(t('mvFMin'), numIn('gfMin', gvMin(st), (n) => { st.min = String(n + 1024); })),
+      row(t('mvFMax'), numIn('gfMax', gvMax(st), (n) => { st.max = String(1024 - n); })),
+      row('', h('label', {class:'mvinv'}, h('input', {type:'checkbox', id:'gfPopup', checked:st.popup === '1', on:{change:(e) => { st.popup = e.target.checked ? '1' : '0'; }}}), t('mvGvPopupL'))),
+      h('div', {class:'mvct'}, h('b', {text:t('mvGvVals')})),
+      shownFm.map(valRow),
+      h('p', {class:'help', text:t('mvGvValHelp')}),
+      probs.length ? h('p', {class:'mvwarn', id:'mvProbs', text:t('mvPartBad', {list:probs.map(p => t('mvP_' + p)).join(', ')})}) : null,
+      h('div', {class:'mvbtns'}, h('button', {class:'btn pri', id:'mvFormOk', disabled:!!probs.length, on:{click:done}}, t('mvOk')), h('button', {class:'btn', id:'mvFormCancel', on:{click:() => { V.gform = null; render(); }}}, t('mvCancel'))));
+  }
   /* curves */
   function curveProblems(c){
     const out = [];
@@ -1127,6 +1265,14 @@ function MODELUI(env){
     for (const ch of [...V.g.out.keys()].sort((a, b) => a - b)) rows.push(box(t('mvGOut', {n:ch + 1}), outTxt(o0, ch), outTxt(o1, ch)));
     const cvTxt = (c) => [h('span', {}, (c.name ? c.name + ' · ' : '') + t(c.type ? 'mvCvFree' : 'mvCvStd') + ' · ' + c.count + ' pts' + (c.smooth ? ' · ' + t('mvFCvSmooth') : '') + ' : ' + c.y.slice(0, c.count).join(' '))];
     for (const n of [...V.g.cur.keys()].sort((a, b) => a - b)) rows.push(box(t('mvGCur', {n}), cvTxt(grp.cur(V.base || {}, n)), cvTxt(V.g.cur.get(n))));
+    const fmTxt = (o, i) => { const f = o.fms.find(x => x.n === i); if (!f) return null;
+      return [[f.name || '', i ? (f.sw && f.sw.t) || '' : t('mvAlways'), (f.fadeIn || f.fadeOut) ? t('mvFmFade', {i:(f.fadeIn / 10) + ' s', o:(f.fadeOut / 10) + ' s'}) : ''].filter(Boolean).join(' · '),
+        h('div', {class:'mvbits'}, f.trims.slice(0, trimCount(o)).map(x => x.name + ' ' + (x.kind === 'off' ? t('mvTrimNone') : x.kind === '3pos' ? t('mvTrim3pos') : (x.kind === 'own' ? t('mvTrimOwn') : t('mvTrimFrom', {n:x.fm})) + (x.add ? t('mvTrimAdd') : '') + (x.kind === 'own' || x.add ? ' = ' + x.value : ''))).join(' · '))]; };
+    for (const i of [...V.g.fm.keys()].sort((a, b) => a - b)) rows.push(box('FM' + i, fmTxt(o0, i), V.g.fm.get(i) === null ? [t('mvStDel')] : fmTxt(o1, i)));
+    const gvTxt = (o, g) => { const d = o.gvars[g]; if (!d) return null; const shown = [0, ...o.fms.map(f => f.n)];
+      return [(d.name ? d.name + ' · ' : '') + t('mvGvRange', {min:d.prec ? (d.min / 10).toFixed(1) : d.min, max:d.prec ? (d.max / 10).toFixed(1) : d.max}) + (d.unit === 1 ? ' %' : ''),
+        h('div', {class:'mvbits'}, d.vals.map((v, f) => shown.includes(f) ? 'FM' + f + ' ' + gvVal(d, v) : null).filter(Boolean).join(' · '))]; };
+    for (const g of [...V.g.gv.keys()].sort((a, b) => a - b)) rows.push(box('GV' + (g + 1), gvTxt(o0, g), gvTxt(o1, g)));
     return rows;
   }
   /* the changes, in sentences (review and the confirmations of writing) */
@@ -1176,7 +1322,8 @@ function MODELUI(env){
     if (r.dl) return saveDl();
     let y = r;
     if (r.pick){ const tr = await env.pickTree(false); if (!tr) return; const d = await env.destRemember(tr.hd, tr.chk.ver, tr.chk); await env.Busy.close(); y = {kind:'tree', dest:d}; }
-    await writeTo(y, '/MODELS/' + fileBase(), false);
+    /* a whole copy: this model as shown here, and its buttons file, replace those of the destination */
+    await env.copyPair({to:y.kind === 'struct' ? {struct:true} : {dest:y.dest}, model:{text:V.text, file:fileBase(), srcRoot:srcRoot(V.src), srcName:srcName(V.src), pending:pend(), name:V.o.name}});
   }
   /* writing: never over a version that is not the one opened. The file there is read first:
      - the version opened: the changed model is written;
@@ -1193,52 +1340,15 @@ function MODELUI(env){
     await Busy.close();
     const now = nowB ? dec8(nowB) : null;
     let text = V.text, note = null;
-    if (now === V.text){ await env.dialog(t('mvExpTitle'), [whereBox(y, path), h('p', {text:t('mvDestSame', {path})})]); if (here){ V.ses = sessionSet(); V.orig = V.text; V.base = Y.obj(Y.parse(V.text).root) || {}; clearEdits(); V.lastApply = null; rebuild(); render(); } return; }
+    if (now === V.text){ await env.dialog(t('mvExpTitle'), [whereBox(y, path), h('p', {text:t('mvDestSame', {path})})]); if (here){ V.orig = V.text; V.base = Y.obj(Y.parse(V.text).root) || {}; clearEdits(); V.lastApply = null; rebuild(); render(); } return; }
     if (now === null){
-      if (here){ await env.dialog(t('mvSaveTitle'), [whereBox(y, path), h('p', {class:'mvwarn', text:t('mvGoneHere', {path})})]); return; }
-      if (!(await env.dialog(t('mvExpTitle'), [whereBox(y, path, 'warn'), h('p', {text:t('mvDestNew', {path, name})})], [{l:t('mvCancel'), v:false}, {l:t('mvCreate'), v:true, pri:true}]))) return;
-    } else if (!here){
-      /* exporting to a file that is another version: the editable settings that differ, to choose; the rest stays */
-      let nowObj = {}; try { nowObj = Y.obj(Y.parse(now).root) || {}; } catch (e) {}
-      const hereObj = Y.obj(Y.parse(V.text).root) || {}, items = exportItems(hereObj, nowObj), kept = keptOther(hereObj, nowObj);
-      const keepP = kept.length ? h('p', {class:'help', id:'mvKeep', text:t('mvExpKeep', {name, list:kept.join(', ')})}) : null;
-      if (!items.length){ await env.dialog(t('mvExpTitle'), [whereBox(y, path), h('p', {id:'mvEqual', text:t('mvExpEqual', {path, name})}), keepP]); return; }
-      const boxes = items.map((it, i) => { const cb = h('input', {type:'checkbox', id:'mvIt' + i}); cb.checked = !it.both; return cb; });
-      const linesBox = h('div', {});
-      const chosen = () => items.filter((it, i) => boxes[i].checked);
-      const result = () => { const c = chosen(); if (!c.length) return {none:true}; const a = applyTo(now, nowObj, itemsSet(c)); return a.ok ? {text:a.text} : {bad:a}; };
-      const showLines = () => {
-        const r = result();
-        if (r.none){ linesBox.replaceChildren(h('p', {class:'mvwarn', text:t('mvExpNoneChecked')})); return; }
-        if (r.bad){ linesBox.replaceChildren(h('p', {class:'mvwarn', text:t('mvDestDiffBad', {path, name, why:(r.bad.issues || []).map(z => z.id).join(', ')})})); return; }
-        const dd = ED.lineDiff(now, r.text);
-        linesBox.replaceChildren(h('details', {}, h('summary', {text:t('mvLines') + ' (' + dd.length + ')'}), h('pre', {class:'mvpre'}, dd.slice(0, 400).map(d => h('span', {class:d.op === '+' ? 'add' : 'del', text:d.op + ' ' + String(d.n).padStart(4) + '  ' + d.text + '\n'})))));
-      };
-      boxes.forEach(cb => cb.addEventListener('change', showLines));
-      const setAll = (v) => { boxes.forEach(cb => { cb.checked = v; }); showLines(); };
-      showLines();
-      const list = h('div', {class:'mvitems', id:'mvItems'}, items.map((it, i) => h('label', {class:'mvitem' + (it.both ? ' warn' : '')}, boxes[i], ' ', h('b', {text:it.name}), ' ',
-        h('small', {text:it.both ? t('mvItBoth', {name}) : it.ses ? t('mvItSes') : t('mvItDiff', {name})}))));
-      const ok = await env.dialog(t('mvExpTitle'), h('div', {}, h('p', {class:'mvwhereh', text:t('mvWriteTo')}), whereBox(y, path, 'other'),
-        now === V.start ? null : h('p', {class:'mvwarn', id:'mvDestDiff', text:t('mvExpDiff', {path, name, n:ED.lineDiff(V.start || '', now).length})}),
-        h('p', {class:'mvwhereh', text:t('mvExpPickH', {name})}), list,
-        h('p', {class:'mvacts'}, h('button', {class:'btn small', id:'mvAllOn', on:{click:() => setAll(true)}, text:t('mvAll')}), ' ', h('button', {class:'btn small', id:'mvAllOff', on:{click:() => setAll(false)}, text:t('mvNoneAll')})),
-        linesBox, keepP,
-        h('p', {class:'help', text:t('mvDestSD', {zip:env.BACKUP_DIR + '/'})}), h('p', {class:'help', text:t('mvExpStay', {name:srcName(V.src)})}), h('p', {class:'help', text:t('mvGround')})),
-        [{l:t('mvCancel'), v:false}, {l:t('mvWriteGo', {name}), v:true, pri:true}]);
-      if (!ok) return;
-      const r = result();
-      if (r.none){ await env.dialog(t('mvExpTitle'), [whereBox(y, path), h('p', {id:'mvNothing', text:t('mvExpNoneChecked')})]); return; }
-      if (r.bad){ await env.dialog(t('mvExpTitle'), [whereBox(y, path, 'warn'), h('p', {class:'mvwarn', text:t('mvDestDiffBad', {path, name, why:(r.bad.issues || []).map(z => z.id).join(', ')})})]); return; }
-      text = r.text;
-      if (text === now){ await env.dialog(t('mvExpTitle'), [whereBox(y, path), h('p', {text:t('mvDestSame', {path})})]); return; }
-      note = true;   /* already confirmed */
+      await env.dialog(t('mvSaveTitle'), [whereBox(y, path), h('p', {class:'mvwarn', text:t('mvGoneHere', {path})})]); return;
     } else if (now !== V.orig){
       /* saving in place: the changes waiting, on the version there. Exporting: every change since the model was opened. */
       const cs = V, from = V.orig;
-      if (!csSize(cs)){ await env.dialog(t('mvExpTitle'), [whereBox(y, path, 'warn'), h('p', {class:'mvwarn', id:'mvNothing', text:t('mvExpNothing', {path, name, n:ED.lineDiff(from, now).length})})]); return; }
+      if (!csSize(cs)){ toast(t('mvNothing')); return; }
       let nowObj = {}; try { nowObj = Y.obj(Y.parse(now).root) || {}; } catch (e) {}
-      const cf = conflicts(nowObj, cs, here ? V.base : V.startBase);
+      const cf = conflicts(nowObj, cs, V.base);
       if (cf.length){ await env.dialog(here ? t('mvSaveTitle') : t('mvExpTitle'), [whereBox(y, path, 'warn'), h('p', {class:'mvwarn', id:'mvConflict', text:t('mvConflict', {path, name, list:cf.join(', ')})})]); return; }
       const a = applyTo(now, nowObj, cs);
       if (!a.ok){ await env.dialog(t('mvExpTitle'), [whereBox(y, path, 'warn'), h('p', {class:'mvwarn', text:t('mvDestDiffBad', {path, name, why:(a.issues || []).map(z => z.id).join(', ')})})]); return; }
@@ -1249,7 +1359,7 @@ function MODELUI(env){
         h('p', {id:'mvCarry', text:t('mvCarry', {list:csNames(cs).join(', ')})}),
         h('details', {}, h('summary', {text:t('mvLines') + ' (' + dd.length + ')'}), h('pre', {class:'mvpre'}, dd.slice(0, 400).map(d => h('span', {class:d.op === '+' ? 'add' : 'del', text:d.op + ' ' + String(d.n).padStart(4) + '  ' + d.text + '\n'}))))];
     }
-    if ((!here && note !== true) || (here && note)){
+    if (note){
       const ok = await env.dialog(here ? t('mvSaveTitle') : t('mvExpTitle'), h('div', {}, h('p', {class:'mvwhereh', text:t('mvWriteTo')}), whereBox(y, path, here ? '' : 'other'), note, here ? changeRows() : null,
         h('p', {class:'help', text:t('mvDestSD', {zip:env.BACKUP_DIR + '/'})}), here ? null : h('p', {class:'help', text:t('mvExpStay', {name:srcName(V.src)})}), h('p', {class:'help', text:t('mvGround')})),
         [{l:t('mvCancel'), v:false}, {l:t('mvWriteGo', {name}), v:true, pri:true}]);
@@ -1263,7 +1373,7 @@ function MODELUI(env){
       const back = await Fsx.read(root, path);
       if (!back || dec8(back) !== text) throw new Error(t('mvReadBackBad', {path}));
       if (env.addModelVersion){ if (now !== null) await env.addModelVersion(fileBase(), 'beforeSave', now, name); await env.addModelVersion(fileBase(), 'saved', text, name); }
-      if (here){ V.ses = sessionSet(); V.orig = text; clearEdits(); V.lastApply = null; V.text = text; V.base = Y.obj(Y.parse(text).root) || {}; V.o = MR.build(text, V.radioText); V.sim = null; }
+      if (here){ V.orig = text; clearEdits(); V.lastApply = null; V.text = text; V.base = Y.obj(Y.parse(text).root) || {}; V.o = MR.build(text, V.radioText); V.sim = null; }
       const msg = here ? t('mvSavedSD', {path, name, zip:res.zip || '—'}) : t('mvExported', {path, name, zip:res.zip || '—', src:srcName(V.src)});
       logAdd('info', msg);
       await Busy.done([msg, t('mvGround')]);
@@ -1334,6 +1444,6 @@ function MODELUI(env){
     root.replaceChildren(h('div', {class:'mvwrap'}, kids));
   }
 
-  return {open, close, render, setText, openMenu:srcMenu, saveMenu, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V};
+  return {open, close, render, setText, openMenu:srcMenu, saveMenu, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
 }
 if (typeof module !== 'undefined') module.exports = {MODELUI_TEXT, MODELUI_SF};

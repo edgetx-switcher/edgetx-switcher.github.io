@@ -161,11 +161,14 @@ async def main():
 
         # ---- 8b. root of a USB drive ("\\" on Windows), other EdgeTX version, renamed destination ----
         await pg.evaluate('([n, f]) => { window.__drv = __tree(n, f); __pick = __drv; }', ['\\', {'/edgetx.sdcard.version': '2.11', '/MODELS/model1.yml': 'header: \n   name: "TinyWhoop"\n', '/RADIO/radio.yml': 'x'}])
+        stub = await pg.evaluate('__txt(__struct, "/MODELS/model1.yml")')
+        await pg.evaluate('() => __set(__struct, "/MODELS/model1.yml", "semver: 2.12.5\\nheader: \\n   name: \\"TinyWhoop\\"\\n   labels: \\"\\"\\n")')   # a model the editor can check
         await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(700)
         m = await modal()
         check('Exporter une copie dans « Lecteur USB (racine) »' in m, 'drive root shown as a USB drive')
         check('votre structure (« SD-PC ») indique EdgeTX 2.12, la destination (« Lecteur USB (racine) ») EdgeTX 2.11' in m, 'version difference names both places')
         await pg.click('#modal >> text=Annuler'); await pg.wait_for_timeout(300)
+        await pg.evaluate('(t) => __set(__struct, "/MODELS/model1.yml", t)', stub)
         await pg.click('#bSave'); await pg.wait_for_timeout(300)
         await pg.locator('.xdrow').first.locator('.xforget[title="Renommer cette destination"]').click(); await pg.wait_for_timeout(300)
         await pg.fill('#modal input.in', 'TX15'); await pg.click('#modal button.pri'); await pg.wait_for_timeout(400)
@@ -255,6 +258,12 @@ async def main():
         bare = 'semver: 2.12.5\nheader: \n   name: "TinyWhoop"\n   labels: ""\nlogicalSw: \n   9:\n      func: FUNC_AND\n      def: "SA0,SB0"\n      andsw: "NONE"\n      lsPersist: 0\n      lsState: 0\n      delay: 0\n      duration: 0\nflightModeData: \n   0:\n      trim: \n         3:\n            value: 0\n            mode: 0\n      name: ""\nview: 0\n'
         radio_yml = open(FIXT / 'radio.yml', encoding='utf-8').read()
         await pg.evaluate('([b, r]) => { window.__m = __tree("TX15B", {"/edgetx.sdcard.version": "2.12", "/MODELS/model3.yml": b, "/MODELS/other.yml": "semver: 2.12.5\\nheader: \\n   name: \\"Plane\\"\\n", "/RADIO/radio.yml": r}); __pick = __m; }', [bare, radio_yml])
+        # the structure's own model of this file cannot be checked (no EdgeTX version): it is never copied over the radio's
+        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(800)
+        check(await pg.locator('#cpStop').count() == 1 and 'ne peut pas être contrôlé' in await modal() and await pg.evaluate('__txt(__m, "/MODELS/model3.yml")') == bare, 'a model of the structure that cannot be checked: not copied, nothing written')
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
+        # without a model of its own in the structure, the file is copied and the models of the destination that use it are completed
+        await pg.evaluate('() => __get(__struct, "/MODELS").c.delete("model1.yml")')
         await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(800)
         m = await modal()
         check('/MODELS/model3.yml' in m and 'à compléter' in m and 'other.yml' not in m, 'model: only the model using this file is listed')

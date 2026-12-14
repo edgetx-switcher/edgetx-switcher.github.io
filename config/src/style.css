@@ -737,3 +737,7 @@ body.isdirty #bSave::after{content:'';position:absolute;top:.15rem;right:.15rem;
 .mvitem input{width:1.15rem;height:1.15rem;flex:none}
 .mvitem small{opacity:.8}
 .mvitem.warn small{color:#e8a33a;opacity:1}
+.mvitd{flex-basis:100%;margin:.1rem 0 .3rem 1.6rem;font-size:.9em}
+.mvitd summary{cursor:pointer;opacity:.85}
+.mvitd > div{margin:.15rem 0}
+.mvitf code{white-space:normal;word-break:break-word;font-size:.85em}

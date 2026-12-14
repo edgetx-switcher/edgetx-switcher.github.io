@@ -253,9 +253,9 @@ const delayOf = (k, d) => { const v = U.gval(S.cfg, k); return U.isNum(v) ? +v :
 const voiceDir = () => { const m = /^\/SOUNDS\/([^/]+)\//i.exec(U.soundDir(S.cfg)); return m ? m[1] : (U.LANG_DIR[U.lang(S.cfg)] || 'en'); };
 const voiceLang = () => ({jp:'ja', cn:'zh', cz:'cs', se:'sv'}[voiceDir()] || voiceDir());
 const numPath = (n) => '/SOUNDS/' + voiceDir() + '/SYSTEM/' + String(n).padStart(4, '0') + '.wav';
-const sndPath = (name) => name ? U.soundDir(S.cfg) + name + '.wav' : null;
-const spOf = (b) => (b.opts || []).some(o => o.k === 'MUTE' && o.v === undefined) ? null : sndPath(b.ann);
-const spOffOf = (b) => { const o = (b.opts || []).find(x => x.k === 'SOUND_OFF'); return o && o.v ? sndPath(o.v) : null; };
+const sndPath = (name, cfg) => name ? U.soundDir(cfg || S.cfg) + name + '.wav' : null;
+const spOf = (b, cfg) => (b.opts || []).some(o => o.k === 'MUTE' && o.v === undefined) ? null : sndPath(b.ann, cfg);
+const spOffOf = (b, cfg) => { const o = (b.opts || []).find(x => x.k === 'SOUND_OFF'); return o && o.v ? sndPath(o.v, cfg) : null; };
 /* ---------- announcement files: what the radio reads, conversion, names ---------- */
 /* WAV header: format, channels, rate, bits, length; null when the file is not a WAV */
 function wavInfo(ab){
@@ -298,10 +298,10 @@ function playBytes(ab){ if (!Snd.ready()) return; const b = decodeWav(ab.slice(0
 const sndMaxName = () => Math.max(1, 42 - U.soundDir(S.cfg).length - 4);
 const sndClean = (n) => String(n || '').replace(/\.[^.]*$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_\-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, sndMaxName()) || 'son';
 /* all the sound files the configuration uses */
-function soundsUsed(){
-  const c = S.cfg, out = new Set(), add = (n) => { if (n && n !== '-') out.add(sndPath(n)); };
+function soundsUsed(cfg){
+  const c = cfg || S.cfg, out = new Set(), add = (n) => { if (n && n !== '-') out.add(sndPath(n, c)); };
   for (const sec of [...c.pages, c.footer].filter(Boolean)){
-    for (const b of Object.values(sec.btn || {})) if (b && b.kind === 'def'){ const p = spOf(b); if (p) out.add(p); const q = spOffOf(b); if (q) out.add(q); }
+    for (const b of Object.values(sec.btn || {})) if (b && b.kind === 'def'){ const p = spOf(b, c); if (p) out.add(p); const q = spOffOf(b, c); if (q) out.add(q); }
     if (sec.kv && sec.kv.SOUND) add(String(sec.kv.SOUND.v).trim());
   }
   if (c.status && c.status.cells) for (const cell of Object.values(c.status.cells)) for (const v of cell.vals || []) add(v.ann);
@@ -1461,67 +1461,181 @@ async function pickTree(forStruct){
     if (r !== 'again') return null;
   }
 }
-/* Save a copy as: pick the root of an EdgeTX tree (radio in USB storage mode, or another copy); the open file
-   and its place stay as they are */
-async function saveCopy(dest){
-  const text = await readyText(); if (text === null) return;
-  if (!Struct.canPick()) return downloadCopy(text);
-  const tr = await getTree(dest, t('exCopy')); if (!tr) return;
-  const {hd, chk} = tr;
-  const d = await destRemember(hd, chk.ver, chk), dname = destName(d);
-  const base = chk.direct ? '' : '/SCRIPTS/SWPAGE', bdir = base + '/BACKUP', cfgPath = base + '/' + S.file;
-  Busy.open(t('bzRead', {name:dname}), 'read');
-  let rows, inst, pkg, offer, prow, sv, sameTree = false, srows = [];
-  try {
-  rows = (await planOn(hd, [{path:cfgPath, data:enc8(text), text:true}], d.id)).concat(chk.direct ? [] : await modelRows(hd, text, 'dest:' + d.id));
-  /* the script itself: install, update, or leave a newer one alone */
-  Busy.step('/SCRIPTS/SWPAGE/swlib.lua');
-  inst = await swInstalled(hd); pkg = await swPackage();
-  offer = !pkg || chk.direct ? null : inst === null ? 'install' : (inst === '?' || verCmp(inst, SWPKG.version) < 0) ? 'update' : verCmp(inst, SWPKG.version) > 0 ? 'replace' : null;
-  prow = offer ? await planOn(hd, Object.entries(pkg).map(([p, s]) => ({path:p, data:enc8(s), text:true, pkg:true})), d.id) : [];
-  sv = await structVer();
-  /* announcement files of the structure that the destination lacks or has in another version */
-  try { sameTree = !!(Struct.root && await Struct.root.isSameEntry(hd)); } catch (e) {}
-  if (Struct.ok() && !chk.direct && !sameTree){
-    const files = [];
-    for (const p of soundsUsed()){ const f = await Struct.file(p); if (f && f.size < 4000000) files.push({path:p, data:new Uint8Array(await f.arrayBuffer())}); }
-    srows = (await planOn(hd, files, d.id)).filter(x => x.st !== 'same');
+/* versions of a model kept on this device (before and after each writing) */
+async function addModelVersion(file, kind, text, where){ try { await Store.add({file:'model:' + file, name:file, ts:Date.now(), kind, text, where, bytes:U.utf8len(text)}); await purge('model:' + file); } catch (e) {} }
+/* ---------- Export a copy: the buttons file and its EdgeTX model go together. A copy to another tree (radio in USB
+   storage mode, the structure, another copy) replaces both there, whole: the working place is the reference.
+   The replaced files go to a zip in BACKUP first; the open file and its place stay as they are. ---------- */
+/* the EdgeTX models of a tree: [{path, name, bytes, text}], or null without a MODELS folder */
+async function treeModels(dh){
+  if (typeof MODEL === 'undefined') return null;
+  let d = null; try { d = await Fsx.get(dh, 'MODELS'); } catch (e) {}
+  if (!d || d.kind !== 'directory') return null;
+  const out = [];
+  for (const [n, x] of await Fsx.kids(d)){
+    if (x.kind !== 'file' || !/\.ya?ml$/i.test(n)) continue;
+    Busy.step('/MODELS/' + x.name);
+    let b; try { b = new Uint8Array(await (await x.getFile()).arrayBuffer()); } catch (e) { continue; }
+    if (b.length > 600000) continue;
+    const text = dec8(b), info = MODEL.read(text);
+    if (info.ok) out.push({path:'/MODELS/' + x.name, name:info.name, bytes:b, text});
   }
+  return out;
+}
+const modelFor = (list, file) => (list || []).find(m => U.modelFile(m.name).toLowerCase() === String(file).toLowerCase()) || null;
+async function readText(dh, path){ try { const b = await Fsx.read(dh, path); return b ? dec8(b) : null; } catch (e) { return null; } }
+function saveCopy(dest){ return copyPair({to:dest ? {dest} : null}); }
+/* opts.to: {dest} (remembered tree), {struct:true}, or null (pick a folder);
+   opts.model (from the model view): {text, file, srcRoot, srcName, pending, name} */
+async function copyPair(opts){
+  opts = opts || {};
+  const fromModel = !!opts.model;
+  /* 1. the buttons file */
+  let file, text = null, cfg = null, txtNote = null;
+  if (!fromModel){
+    file = S.file; text = await readyText(); if (text === null) return; cfg = S.cfg;
+    if (!Struct.canPick()) return downloadCopy(text);
+  } else {
+    file = U.modelFile(opts.model.name);
+    if (S.cfg && S.file.toLowerCase() === file.toLowerCase()){ text = await readyText(); if (text === null) return; cfg = S.cfg; }
+  }
+  /* 2. where the files come from */
+  let srcRoot = null, srcName = '', srcKey = '';
+  if (fromModel){ srcRoot = opts.model.srcRoot; srcName = opts.model.srcName; }
+  else {
+    const fs = await fileSource();
+    if (fs && fs.kind === 'struct' && Struct.root){ srcRoot = Struct.root; srcName = Struct.name; }
+    else if (fs && fs.kind === 'tree' && fs.dest && fs.dest.hd){ srcRoot = fs.dest.hd; srcName = destName(fs.dest); }
+  }
+  if (srcRoot && !(await grant(srcRoot))) srcRoot = null;
+  if (srcRoot){ try { srcKey = Struct.root && await Struct.root.isSameEntry(srcRoot) ? 'struct:' + Struct.name : ''; } catch (e) {} if (!srcKey){ for (const d of await destList()){ try { if (d.hd && await d.hd.isSameEntry(srcRoot)){ srcKey = 'dest:' + d.id; break; } } catch (e) {} } } }
+  /* 3. the destination */
+  let hd, chk, d = null, dname, dkey;
+  if (opts.to && opts.to.struct){
+    hd = Struct.root; if (!hd || !(await grant(hd))){ dialog(t('exCopy'), h('p', {text:t('exPerm', {name:Struct.name})})); return; }
+    Busy.open(t('bzRead', {name:Struct.name}), 'read'); chk = await treeCheck(hd); if (!chk.ok) chk = {ok:true, ver:'', forced:true};
+    dname = Struct.name; dkey = 'struct:' + Struct.name;
+  } else {
+    const tr = await getTree(opts.to && opts.to.dest, t('exCopy')); if (!tr) return;
+    hd = tr.hd; chk = tr.chk; d = await destRemember(hd, chk.ver, chk); dname = destName(d); dkey = d.id;
+  }
+  let sameTree = false; try { sameTree = !!(srcRoot && await srcRoot.isSameEntry(hd)); } catch (e) {}
+  if (sameTree){ await Busy.close(); dialog(t('exCopy'), h('p', {text:t('cpSameTree', {name:dname})})); return; }
+  const base = chk.direct ? '' : '/SCRIPTS/SWPAGE', bdir = base + '/BACKUP', cfgPath = base + '/' + file;
+  Busy.open(t('bzRead', {name:dname}), 'read');
+  let rows = [], inst, pkg, offer, prow, sv, srows = [], mrow = null, mdiff = null, stop = null, ytxtSrc = null, yname = '', mplan = null, oldModel = null, noModels = null;
+  try {
+    /* the buttons file of the working place, when it is not the one open here */
+    if (text === null && srcRoot){ Busy.step('/SCRIPTS/SWPAGE/' + file); text = await readText(srcRoot, '/SCRIPTS/SWPAGE/' + file); if (text !== null){ try { cfg = U.parse(text); } catch (e) { cfg = null; } } }
+    if (text === null) txtNote = t('cpNoTxt', {file, name:srcName || '—'});
+    /* the model: shown in the model view, or the working place's own */
+    if (fromModel){ ytxtSrc = opts.model.text; yname = opts.model.file; }
+    else {
+      const cur = MV && MV.current && MV.current();
+      if (cur && U.modelFile(cur.name).toLowerCase() === file.toLowerCase()){ ytxtSrc = cur.text; yname = cur.file; }
+      else if (srcRoot){ const m = modelFor(await treeModels(srcRoot), file); if (m){ ytxtSrc = m.text; yname = m.path.split('/').pop(); } }
+    }
+    if (text !== null) rows = await planOn(hd, [{path:cfgPath, data:enc8(text), text:true}], dkey);
+    const dlist = ytxtSrc !== null && !chk.direct ? await treeModels(hd) : null;
+    /* a model the editor cannot check (unknown EdgeTX version, format errors) is never copied over another one */
+    if (dlist){ let R = null; try { R = ETXYAML.read(ytxtSrc, {kind:'model'}); } catch (e) {} if (!R || !R.known || R.issues.length) stop = t('cpBadModel', {path:'/MODELS/' + yname, name:srcName || '—'}); }
+    if (stop){}
+    else if (ytxtSrc !== null && !chk.direct){
+      /* completed for the buttons file, as when saving */
+      let out = ytxtSrc;
+      if (cfg){
+        let radioYml = ''; if (srcRoot) radioYml = (await readText(srcRoot, '/RADIO/radio.yml')) || '';
+        const own = ls.get('etxm.own', {}), okey = srcKey + '|/models/' + yname.toLowerCase();
+        mplan = MODEL.plan(cfg, U, ytxtSrc, {radioYml, owned:own[okey] || {ls:[], cf:[]}});
+        if (mplan.changes.length){ out = MODEL.apply(ytxtSrc, mplan.changes); if (!MODEL.verify(ytxtSrc, out, mplan.changes)){ mplan.issues.push({sev:'error', id:'verifyFail'}); mplan.changes = []; out = ytxtSrc; } }
+      }
+      const dl = dlist;
+      let path = null;
+      const same = modelFor(dl, file);
+      if (!dl) noModels = t('cpNoModels', {name:dname});   /* not an EdgeTX card (a folder used anyway): no model written there */
+      else if (same) path = same.path;
+      else {
+        const p = '/MODELS/' + yname, other = (dl || []).find(x => x.path.toLowerCase() === p.toLowerCase());
+        if (other) stop = t('cpTaken', {path:p, name:dname, other:other.name || '—', file});
+        else path = p;
+      }
+      if (path){
+        mrow = (await planOn(hd, [{path, data:enc8(out), text:true}], dkey))[0];
+        mrow.whole = true; mrow.model = {changes:mplan ? mplan.changes : [], issues:mplan ? mplan.issues : [], okey:dkey.replace(/^(?!struct:)/, 'dest:') + '|' + path.toLowerCase(), srcOkey:srcKey + '|/models/' + yname.toLowerCase(), name:yname, whole:true};
+        oldModel = mrow.old ? dec8(mrow.old) : null;
+        if (oldModel !== null && mrow.st !== 'same') mdiff = MV && MV.diffNames ? MV.diffNames(out, oldModel) : null;
+        rows.push(mrow);
+      }
+    } else if (!chk.direct && !fromModel && text !== null){
+      /* no model with the buttons file (a lone file): the models of the destination that use it are completed */
+      rows = rows.concat(await modelRows(hd, text, 'dest:' + dkey));
+    }
+    /* the script itself: install, update, or leave a newer one alone */
+    Busy.step('/SCRIPTS/SWPAGE/swlib.lua');
+    inst = await swInstalled(hd); pkg = await swPackage();
+    offer = !pkg || chk.direct ? null : inst === null ? 'install' : (inst === '?' || verCmp(inst, SWPKG.version) < 0) ? 'update' : verCmp(inst, SWPKG.version) > 0 ? 'replace' : null;
+    prow = offer ? await planOn(hd, Object.entries(pkg).map(([p, s2]) => ({path:p, data:enc8(s2), text:true, pkg:true})), dkey) : [];
+    sv = await structVer();
+    /* announcement files of the working place that the destination lacks or has in another version */
+    if (srcRoot && cfg && !chk.direct){
+      const files = [];
+      for (const p of soundsUsed(cfg)){ try { const b = await Fsx.read(srcRoot, p); if (b && b.length < 4000000) files.push({path:p, data:b}); } catch (e) {} }
+      srows = (await planOn(hd, files, dkey)).filter(x => x.st !== 'same');
+    }
   } catch (e){ await Busy.close(); dialog(t('exCopy'), h('p', {text:t('impReadErr', {e:e.message || e})})); return; }
   await Busy.close();
-  const used = chk.direct || !chk.models || rows.some(r => r.model);
+  if (stop){ await dialog(t('exConfTitle', {name:dname}), h('p', {class:'warn', id:'cpStop', text:stop})); return; }
+  if (!rows.length){ await dialog(t('exCopy'), h('p', {text:txtNote || t('cpNothing', {file})})); return; }
   const count = st => prow.filter(r => r.st === st).length;
   const cb = offer ? h('input', {type:'checkbox', class:'tog', id:'xinst', checked:!chk.forced && offer !== 'replace'}) : null;
   const scb = srows.length ? h('input', {type:'checkbox', class:'tog', id:'xsnd', checked:true}) : null;
   const scount = st => srows.filter(x => x.st === st).length;
+  const unsaved = fromModel ? (opts.model.pending ? t('cpPendingModel', {name:srcName}) : null) : (S.dirty ? t('cpPendingTxt', {file}) : null);
+  const used = chk.direct || rows.some(r => r.model);
   const body = [
+    h('p', {id:'cpIntro', text:mrow ? t('cpIntro', {file, model:mrow.path, src:srcName || '—', name:dname}) : t('cpIntroTxt', {file, name:dname})}),
     h('p', {text:chk.direct ? t('exDirect', {name:dirName(hd)}) : chk.forced ? t('exForced', {name:dirName(hd)}) : chk.ver ? t('exEdgetx', {v:chk.ver}) : t('exEdgetxUnknown')}),
     sv && chk.ver && sv !== chk.ver ? h('p', {class:'hint warn', text:t('exVerDiff', {a:sv, b:chk.ver, s:Struct.name, d:dname})}) : null,
     h('ul', {class:'xplan'}, rows.map(rowLine)),
+    mdiff && (mdiff.groups.length || mdiff.parts.length) ? h('div', {class:'hint', id:'cpWhat'}, h('b', {text:t('cpWhat', {name:dname}) + ' '}),
+      [mdiff.groups.join(', '), mdiff.parts.join(', ')].filter(Boolean).join(' ; ') + '.') : null,
+    txtNote ? h('p', {class:'hint warn', text:txtNote}) : null,
+    noModels ? h('p', {class:'hint', id:'cpNoModels', text:noModels}) : null,
+    unsaved ? h('p', {class:'hint', id:'cpUnsaved', text:unsaved}) : null,
     offer ? h('div', {class:'xinst'}, h('label', {class:'togrow'}, cb, h('span', {text:offer === 'install' ? t('inDo', {v:SWPKG.version}) : offer === 'replace' ? t('inRepl', {a:inst, v:SWPKG.version}) : t('inUpd', {a:inst, v:SWPKG.version})})),
       h('details', null, h('summary', {text:t('inFiles', {n:prow.length, a:count('new'), b:count('changed'), c:count('same')})}), h('ul', {class:'xplan small'}, prow.map(rowLine)))) : null,
     srows.length ? h('div', {class:'xinst'}, h('label', {class:'togrow'}, scb, h('span', {text:t('sndCopyAll', {a:scount('new'), b:scount('changed')})})),
       h('details', null, h('summary', {text:t('sndCopyList', {n:srows.length})}), h('ul', {class:'xplan small'}, srows.map(rowLine)))) : null,
     !offer && inst && pkg && verCmp(inst, SWPKG.version) > 0 ? h('p', {class:'hint', text:t('inNewer', {a:inst})}) : null,
     !offer && !inst && !pkg && !chk.direct ? h('p', {class:'hint warn', text:t('inNone')}) : null,
-    !used ? h('p', {class:'hint warn', text:t('exNoModel', {file:S.file, name:dname})}) : null,
-    rows.some(r => r.model && r.st !== 'same') ? h('p', {class:'hint', text:t('exModelNote')}) : null,
+    !used ? h('p', {class:'hint warn', text:t('exNoModel', {file, name:dname})}) : null,
+    rows.some(r => r.model && !r.whole && r.st !== 'same') ? h('p', {class:'hint', text:t('exModelNote')}) : null,
     h('p', {class:'hint', id:'xbak', text:t('exBackup', {zip:bdir + '/', n:BACKUP_KEEP})}),
-    rows.some(r => r.elsewhere) ? h('p', {class:'hint warn', text:t('exElsewhere')}) : null];
+    rows.some(r => r.elsewhere) ? h('p', {class:'hint warn', id:'cpElsewhere', text:t('cpElsewhere', {name:dname})}) : null,
+    mrow ? h('p', {class:'hint', text:t('mvGround')}) : null];
   const r = await dialog(t('exConfTitle', {name:dname}), body, [{l:t('cancel'), v:null}, {l:t('exWrite'), v:() => ({inst:!!(cb && cb.checked), snd:!!(scb && scb.checked)}), pri:true}]);
   if (!r) return;
   const all = rows.concat(r.inst ? prow : [], r.snd ? srows : []);
-  if (!all.some(x => x.st !== 'same')){ dsyncSet(d.id, all.filter(x => !x.model)); toast(t('exAllSame', {name:dname})); return; }
+  if (!all.some(x => x.st !== 'same')){ dsyncSet(dkey, all.filter(x => !x.model || x.whole)); toast(t('exAllSame', {name:dname})); return; }
   let res;
   Busy.open(t('bzWrite', {name:dname}), 'write');
-  try { res = await applyPlan(hd, all, S.file.replace(/\.txt$/i, ''), bdir); }
+  try { res = await applyPlan(hd, all, file.replace(/\.txt$/i, ''), bdir); }
   catch (e){ await Busy.fail([t('exFail', {e:e.message || e})]); return; }
-  dsyncSet(d.id, all.filter(x => !x.model)); ownRecord(all);
+  dsyncSet(dkey, all.filter(x => !x.model || x.whole));
+  /* what the editor created in the model of the working place is also its own in the copy */
+  if (mrow && mrow.st !== 'same'){
+    const own = ls.get('etxm.own', {}), src = own[mrow.model.srcOkey] || {ls:[], cf:[]};
+    own[mrow.model.okey] = {ls:[...src.ls], cf:[...src.cf]}; ls.set('etxm.own', own);
+    try { if (oldModel !== null) await addModelVersion(yname, 'beforeSave', oldModel, dname); await addModelVersion(yname, 'saved', dec8(mrow.data), dname); } catch (e) {}
+  }
+  ownRecord(all.filter(x => x.model && !x.whole));
+  if (mrow) ownRecord([mrow]);
   if (Struct.root){ try { if (await Struct.root.isSameEntry(hd)){ Struct.dirs = new Map(); chSrc.key = ''; } } catch (e) {} }
-  /* the copy landed on the open file itself (same tree): it is saved */
+  /* the copy landed on the open file itself: it is saved */
   let same = false; try { const f = S.handle && await Fsx.get(hd, cfgPath); same = !!(f && await f.isSameEntry(S.handle)); } catch (e) {}
-  if (same){ await addVersion('saved', text); syncSet(S.file, text); cleanNow(); ls.del('etxm.draft'); refresh('top'); }
-  await Busy.done([t('exDone', {name:dname, n:res.n}), res.zip ? t('exBackupDone', {dir:res.zip.replace(/\/[^/]+$/, '')}) : '']);
+  if (same && text !== null && S.cfg && file === S.file){ await addVersion('saved', text); syncSet(S.file, text); cleanNow(); ls.del('etxm.draft'); refresh('top'); }
+  logAdd('info', t('exDone', {name:dname, n:res.n}));
+  await Busy.done([t('exDone', {name:dname, n:res.n}), res.zip ? t('exBackupDone', {dir:res.zip.replace(/\/[^/]+$/, '')}) : '', mrow ? t('mvGround') : '']);
 }
 /* browsers that cannot write in a folder: the copy is downloaded */
 async function downloadCopy(text){
@@ -3696,9 +3810,9 @@ async function appSetup(){
 
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */
 const TXT_BTNS = ['#bUndo', '#bRedo', '#bCheck', '#bClose'];   /* hidden in the model view; Open, Save and History act on the model there */
-const MV = MODELUI({h, t, $, toast, Struct, structModels, needSD, logAdd, dialog, Busy, Fsx, enc8, dec8, applyPlan, grant, BACKUP_DIR,
+const MV = MODELUI({h, t, $, toast, Struct, structModels, needSD, logAdd, dialog, Busy, Fsx, enc8, dec8, applyPlan, grant, BACKUP_DIR, copyPair,
   destList, destRemember, destName, pickTree, fmtDate, fileSource,
-  addModelVersion:async (file, kind, text, where) => { try { await Store.add({file:'model:' + file, name:file, ts:Date.now(), kind, text, where, bytes:U.utf8len(text)}); await purge('model:' + file); } catch (e) {} },
+  addModelVersion,
   modelVersions:async (file) => { try { return await Store.list('model:' + file); } catch (e) { return []; } },
   ownLs:(path) => { if (!path) return []; const o = ls.get('etxm.own', {})['struct:' + Struct.name + '|' + path.toLowerCase()]; return o ? o.ls : []; },
   pickSD:async () => { if (!Struct.canPick()) return; try { const p = await pickTree(true); if (p){ await Struct.useHandle(p.hd, true); Snd.cache.clear(); await applyBg(); } } catch (e) {} },

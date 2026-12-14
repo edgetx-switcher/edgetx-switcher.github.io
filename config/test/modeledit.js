@@ -1,5 +1,5 @@
 /* The logical switch editor (src/modeledit.js):
-   - 2000 changes (1400 logical switches, 600 whole sections: mixes, inputs, outputs, curves) checked against the firmware itself (tools/oracle/edits.js, EdgeTX 2.12.5 TX15 compiled from its sources):
+   - 2450 changes (1400 logical switches, 1050 whole sections: mixes, inputs, outputs, curves, flight modes, global variables) checked against the firmware itself (tools/oracle/edits.js, EdgeTX 2.12.5 TX15 compiled from its sources):
      the firmware read each changed model and wrote it back identical to the byte; the editor must still write exactly
      those bytes, and the engine (src/modelsim.js) must reproduce the firmware's states with each changed model;
    - the checks done before anything may be saved: incomplete or impossible values refused, nothing else changed,
@@ -34,8 +34,25 @@ for (const c of ref.cases){
   }
   c.dumps.forEach((d, i) => { states++; if (d !== got[i]){ sdiff++; if (sdiff <= 3) console.log('  firmware ' + d + '\n  engine   ' + got[i] + '\n  change   ' + JSON.stringify(c.changes)); } });
 }
-ok(ref.cases.length === 2000 && same === ref.cases.length, same + ' / ' + ref.cases.length + ' changes written exactly as the firmware writes them back (' + Object.entries(fams).map(([k, v]) => k + ' ' + v).join(', ') + ')');
-ok(states === 12000 && sdiff === 0, states + ' firmware states with the changed models reproduced exactly by the engine' + (sdiff ? ' (' + sdiff + ' different)' : ''));
+ok(ref.cases.length === 2450 && same === ref.cases.length, same + ' / ' + ref.cases.length + ' changes written exactly as the firmware writes them back (' + Object.entries(fams).map(([k, v]) => k + ' ' + v).join(', ') + ')');
+ok(states === 14700 && sdiff === 0, states + ' firmware states with the changed models reproduced exactly by the engine' + (sdiff ? ' (' + sdiff + ' different)' : ''));
+
+/* ---------- flight modes and global variables ---------- */
+{
+  const o = Y.obj(Y.parse(TW).root);
+  let q = ED.apply(TW, [], {board:'tx15', sections:{flightModeData:o.flightModeData, gvars:o.gvars || {}}});
+  ok(q.ok && q.text === TW, 'flight modes and global variables written again as they are: file identical');
+  const fmd = JSON.parse(JSON.stringify(o.flightModeData));
+  fmd[1] = {trim:{}, name:'', swtch:'NONE', fadeIn:'0', fadeOut:'0', gvars:{}};   /* all defaults: FM1 is not written */
+  q = ED.apply(TW, [], {board:'tx15', sections:{flightModeData:fmd}});
+  ok(q.ok && q.text === TW, 'FM1 with only default values (global variables = FM0): not written, as the firmware does');
+  fmd[1] = {trim:{}, name:'Lent', swtch:'SA0', fadeIn:'10', fadeOut:'0', gvars:{0:{val:'1025'}, 1:{val:'50'}}};
+  q = ED.apply(TW, [], {board:'tx15', sections:{flightModeData:fmd}});
+  const r1 = q.ok ? Y.obj(Y.parse(q.text).root).flightModeData[1] : null;
+  ok(r1 && r1.name === 'Lent' && r1.swtch === 'SA0' && r1.gvars && !r1.gvars[0] && r1.gvars[1].val === '50' && !r1.trim, 'FM1 Lent on SA0: GV1 = FM0 not written, GV2 = 50 written, no trim table');
+  q = ED.apply(TW, [], {board:'tx15', sections:{gvars:{2:{name:'Vit', min:'924', max:'924', popup:'1', prec:'1', unit:'1'}}}});
+  ok(q.ok && /gvars: \r\n   2:\r\n      name: "Vit"\r\n      min: 924\r\n      max: 924\r\n      popup: 1\r\n      prec: 1\r\n      unit: 1\r\n/.test(q.text), 'GV3 Vit, range -100..100, popup, 0.1, %: written as the firmware writes it');
+}
 
 /* ---------- one change: only its lines ---------- */
 const L16 = {func:'FUNC_VNEG', a:'Thr', b:'-96', andsw:'NONE', delay:0, duration:0};

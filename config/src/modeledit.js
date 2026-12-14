@@ -127,7 +127,35 @@ function lineDiff(a, b){
    curve of a mix or an input) whose bytes are all zero. Quotes: texts, and the values of w_mixSrcRawEx and w_swtchSrc;
    w_sourceNumVal quotes a source (GV) and not a number. Checked against the firmware itself (tools/oracle/edits.js). */
 const QUOTED = new Set(['w_mixSrcRawEx', 'w_swtchSrc']);
-const SECTIONS = ['mixData', 'expoData', 'limitData', 'curves', 'points', 'inputNames'];
+const SECTIONS = ['mixData', 'expoData', 'limitData', 'curves', 'points', 'inputNames', 'flightModeData', 'gvars'];
+/* flight modes (yaml_datastructs_funcs.cpp): a global variable of a flight mode is written unless it holds
+   GVAR_MAX + 1 (1025 = "the value of FM0", the default of FM1..FM8; FM0's default is 0); FM0 is written unless all
+   its bytes are zero; FM1..FM8 are written when a field before the global variables is not zero, or one of its
+   global variables is not 1025. A nested table (the trims) is written without its zero elements, and not at all when
+   none is left. */
+const GV_FM0 = 1025;
+const fmGv = (i, o, g) => { const x = o && o.gvars && o.gvars[g]; return x && x.val !== undefined && x.val !== '' ? +x.val : (i === 0 ? 0 : GV_FM0); };
+function fmActive(i, fl, o){
+  if (!o) return false;
+  const gf = fl.find(f => f[1] === 'gvars'), n = gf ? +gf[2] : 0;
+  if (!structZero(fl.filter(f => f[1] !== 'gvars'), o)) return true;
+  for (let g = 0; g < n; g++){ const v = fmGv(i, o, g); if (i === 0 ? v !== 0 : v !== GV_FM0) return true; }
+  return false;
+}
+function fmKids(i, fl, o){
+  const kids = [];
+  for (const f of fl){
+    if (f[0] === 'I') continue;
+    if (f[1] === 'gvars'){
+      const g2 = [];
+      for (let g = 0; g < +f[2]; g++){ const v = fmGv(i, o, g); if (v !== GV_FM0) g2.push(node(String(g), '', [node('val', String(v))])); }
+      if (g2.length) kids.push(node('gvars', '', g2));
+      continue;
+    }
+    kids.push(...structKids([f], o));
+  }
+  return kids;
+}
 function zeroOf(f){
   const k = f[0], w = f[3];
   if (k === 'T') return '';
@@ -154,7 +182,14 @@ function structKids(fl, o){
     const k = f[0], name = f[1];
     if (k === 'I' || k === 'J' || k === 'C') continue;   /* index key; custom read-only fields are never written */
     if (k === 'R'){ const sub = Y.fields(f[2]), so = o && o[name]; if (!so || structZero(sub, so)) continue; kids.push(node(name, '', structKids(sub, so))); continue; }
-    if (k === 'A' || k === 'N') throw new Error('unsupported field ' + name);
+    if (k === 'A'){   /* a nested table, indexed: its zero elements are not written, nor the table when none is left */
+      const ef = Y.fields(f[3]), c = o && o[name], sub = [];
+      if (!ef[0] || ef[0][0] !== 'I') throw new Error('unsupported field ' + name);
+      for (let i = 0; i < +f[2]; i++){ const e = c && c[i]; if (e && !structZero(ef, e)) sub.push(node(String(i), '', structKids(ef, e))); }
+      if (sub.length) kids.push(node(name, '', sub));
+      continue;
+    }
+    if (k === 'N') throw new Error('unsupported field ' + name);
     kids.push(node(name, quoteOf(f, o ? o[name] : null)));
   }
   return kids;
@@ -164,6 +199,7 @@ function structZero(fl, o){
     const k = f[0], name = f[1];
     if (k === 'I' || k === 'J' || k === 'C') continue;
     if (k === 'R'){ if (o && o[name] && !structZero(Y.fields(f[2]), o[name])) return false; continue; }
+    if (k === 'A'){ const ef = Y.fields(f[3]), c = o && o[name]; if (c) for (const e of Object.values(c)) if (e && !structZero(ef, e)) return false; continue; }
     if (!isZeroVal(f, o ? o[name] : null)) return false;
   }
   return true;
@@ -175,7 +211,13 @@ function sectionNode(topFields, key, content){
   const kids = [];
   if (indexed){
     const keys = Object.keys(content || {}).map(Number).filter(n => n >= 0 && n < +f[2]).sort((a, b) => a - b);
-    for (const i of keys){ const o = content[i]; if (!o || structZero(ef, o)) continue; kids.push(node(String(i), '', structKids(ef, o))); }
+    const fmd = key === 'flightModeData';
+    for (const i of keys){
+      const o = content[i];
+      if (fmd){ if (fmActive(i, ef, o)) kids.push(node(String(i), '', fmKids(i, ef, o))); continue; }
+      if (!o || structZero(ef, o)) continue;
+      kids.push(node(String(i), '', structKids(ef, o)));
+    }
   } else {
     for (const o of content || []) kids.push({seq:true, kids:structKids(ef, o)});
     if (kids.length > +f[2]) throw new Error('too many ' + key);
@@ -276,6 +318,6 @@ function apply(text, changes, opts){
   return {ok:!issues.length, text:out, issues, changes:list, board:R.board, version:R.version, eolChanged};
 }
 
-return {apply, lineDiff, norm, sectionNode, structZero, curvesFrom, curvesTo, curveSize, SECTIONS, problems, srcTokens, swTokens, switchList, valueRange, lsFromFile, defOf, TIMES, FAMILY, lswTimerValue};
+return {apply, lineDiff, norm, sectionNode, GV_FM0, fmGv, structZero, curvesFrom, curvesTo, curveSize, SECTIONS, problems, srcTokens, swTokens, switchList, valueRange, lsFromFile, defOf, TIMES, FAMILY, lswTimerValue};
 })();
 if (typeof module !== 'undefined') module.exports = MODELEDIT;

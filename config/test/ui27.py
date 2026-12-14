@@ -136,7 +136,7 @@ async def main():
         await pg.goto(url); await pg.wait_for_timeout(300)
         RTXT = open(RADIO, encoding='latin1', newline='').read()
         RADIO_MODEL = TW.replace('   name: "TinyWhoop"', '   name: "TinyWhoop R"', 1)   # the radio's model differs (named on the radio)
-        files = {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':TW, 'MODELS/labels.yml':'Labels:\n', 'RADIO/radio.yml':RTXT}
+        files = {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':TW, 'MODELS/labels.yml':'Labels:\n', 'RADIO/radio.yml':RTXT, 'SCRIPTS/SWPAGE/TinyWhoq.txt':'[GENERAL]\n'}
         rfiles = {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':RADIO_MODEL, 'RADIO/radio.yml':RTXT, 'SCRIPTS/SWPAGE/TinyWhoop.txt':'[GENERAL]\n'}
         await pg.evaluate('([f, r]) => { window.__sd = __tree("SD", f); window.__radio = __tree("TX15", r); __pick = __sd; }', [files, rfiles])
         await pg.click('#wModel'); await pg.wait_for_timeout(150)
@@ -168,24 +168,42 @@ async def main():
         check(z.read(z.namelist()[0]).decode('latin1') == TW.replace('name: "TinyWhoop"', 'name: "TinyWhoq"'), 'the zip holds the version that was replaced, byte for byte')
         await pg.evaluate("() => { for (const b of document.querySelectorAll('#busy button, .busy button')) b.click(); }"); await pg.wait_for_timeout(300)
         check(await pg.locator('#mvPending').count() == 0 and await pg.locator('#mvSave').is_disabled(), 'after saving: nothing waiting')
-        # a new change, exported to the radio (another place): the radio's own version, the structure untouched
+        # a new change, then Export a copy as… to the radio: a whole copy of the model and of its buttons file
         await pg.click('[data-edit="19"]'); await pg.wait_for_timeout(150)
         await pg.fill('#mvB', '-80'); await pg.press('#mvB', 'Tab'); await pg.click('#mvFormOk'); await pg.wait_for_timeout(200)
         sd_before = await pg.evaluate("() => __txt(__sd, 'MODELS/model1.yml')")
         await pg.evaluate("() => { __pick = __radio; }")
+        wb = await pg.evaluate('window.__writes.length')
         await pg.click('#mvExport'); await pg.wait_for_timeout(250)
-        check('ne change pas' in await text(pg, '#modal') and await pg.locator('#mvExpS').is_disabled(), 'export: the working place is said to stay, and cannot be chosen as the copy')
-        await pg.click('#mvExpPick'); await pg.wait_for_timeout(900)
         m = await text(pg, '#modal')
-        check('AUTRE EMPLACEMENT' in m.upper() and 'TX15' in m and 'TinyWhoop R' not in m and 'n’est pas la version' in m, 'export to the radio (TX15): “Writing to: OTHER PLACE TX15”; its model differs (set on the radio): only the change is offered')
-        await pg.locator('#modal button', has_text='Écrire dans').click(); await pg.wait_for_timeout(1200)
+        check('ne change pas' in m and 'Copie complète' in m and await pg.locator('#mvExpS').is_disabled(), 'export: a whole copy (model and buttons file), the working place stays and cannot be chosen as the copy')
+        await pg.click('#mvExpPick'); await pg.wait_for_timeout(900)
+        # the radio's model1.yml is another model (TinyWhoop R) and no model of the radio uses TinyWhoq.txt: nothing written
+        check(await pg.locator('#cpStop').count() == 1 and 'autre modèle' in await text(pg, '#cpStop') and 'TinyWhoop R' in await text(pg, '#cpStop') and await pg.evaluate('window.__writes.length') == wb,
+              'the file of that name on the radio is another model: said, nothing written')
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
+        # the radio holds an older version of this model (same name, L16 -95, another screen layout): replaced whole
+        RADIO_OLD = TW.replace('name: "TinyWhoop"', 'name: "TinyWhoq"').replace('LayoutId: Layout1x1AM', 'LayoutId: Layout2x1', 1)
+        await pg.evaluate("(t) => __set(__radio, 'MODELS/model1.yml', t)", RADIO_OLD)
+        await pg.click('#mvExport'); await pg.wait_for_timeout(250); await pg.click('#mvExpD0'); await pg.wait_for_timeout(900)
+        m = await text(pg, '#modal')
+        what = await text(pg, '#cpWhat') if await pg.locator('#cpWhat').count() else ''
+        check('Copie complète' in m and '/SCRIPTS/SWPAGE/TinyWhoq.txt' in m and '/MODELS/model1.yml' in m and 'L16' in what and 'L19' in what and 'écrans' in what and await pg.locator('#cpUnsaved').count() == 1,
+              'confirmation: the buttons file and the model, what changes on the radio (L16, L19, screens), and that the change not yet saved is included: ' + what)
+        await pg.locator('#modal footer button.pri').click(); await pg.wait_for_timeout(1500)
         rnow = await pg.evaluate("() => __txt(__radio, 'MODELS/model1.yml')")
-        rexp = await pg.evaluate("(t) => MODELEDIT.apply(t, [{n:16, ls:{func:'FUNC_VNEG', a:'Thr', b:'-96'}}, {n:19, ls:{func:'FUNC_VNEG', a:'P1', b:'-80'}}], {board:'tx15'}).text", RADIO_MODEL)
-        body = await pg.evaluate("document.body.innerText")
-        check(rnow == rexp and 'TinyWhoop R' in rnow and '"Thr,-96"' in rnow and 'TinyWhoq' not in rnow and await pg.evaluate("() => __txt(__sd, 'MODELS/model1.yml')") == sd_before and 'n’a pas changé' in body,
-              'radio written: its own version (TinyWhoop R) with every change made since opening (L16 -96 saved before, L19 -80 waiting), not the name changed on the card by someone else; the structure untouched; said')
+        here = await pg.evaluate("() => MODELEDIT.apply(__txt(__sd, 'MODELS/model1.yml'), [{n:19, ls:{func:'FUNC_VNEG', a:'P1', b:'-80'}}], {board:'tx15'}).text")
+        rtxt = await pg.evaluate("() => __txt(__radio, 'SCRIPTS/SWPAGE/TinyWhoq.txt')")
+        bk = await pg.evaluate("() => __ls(__radio, 'SCRIPTS/SWPAGE/BACKUP') || []")
+        check(rnow == here and 'Layout2x1' not in rnow and rtxt == '[GENERAL]\n' and len(bk) == 1 and await pg.evaluate("() => __txt(__sd, 'MODELS/model1.yml')") == sd_before,
+              'radio: the model is now exactly the one shown here (L16 -96, L19 -80, the structure\'s screens), the buttons file copied with it, the replaced model kept in a zip, the structure untouched')
         await pg.evaluate("() => { for (const b of document.querySelectorAll('#busy button, .busy button')) b.click(); }"); await pg.wait_for_timeout(300)
         check('1 modification(s)' in await text(pg, '#mvPending') and await pg.locator('#mvSrcBox.struct').count() == 1, 'still working on the structure, the change still waiting there')
+        # copied again: nothing to write
+        w0 = await pg.evaluate('window.__writes.length')
+        await pg.click('#mvExport'); await pg.wait_for_timeout(250); await pg.click('#mvExpD0'); await pg.wait_for_timeout(900)
+        await pg.locator('#modal footer button.pri').click(); await pg.wait_for_timeout(600)
+        check(await pg.evaluate('window.__writes.length') == w0, 'copied again with nothing different: nothing written')
         await pg.click('#mvHist'); await pg.wait_for_timeout(300)
         check(await pg.locator('#mvHistList [data-hdl]').count() == 4, 'History: 4 versions kept (before / after each of the two writings)')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)

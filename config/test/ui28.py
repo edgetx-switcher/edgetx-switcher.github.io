@@ -55,8 +55,8 @@ async def main():
         await ctx.add_init_script(NO_TOUR); await ctx.add_init_script(FAKE_TREES); await ctx.add_init_script(LANG('fr'))
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        files = {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':TW, 'RADIO/radio.yml':RTXT}
-        RADIO_MODEL = TW.replace('   name: "TinyWhoop"', '   name: "TinyWhoop R"', 1)
+        files = {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':TW, 'RADIO/radio.yml':RTXT, 'SCRIPTS/SWPAGE/TinyWhoop.txt':'[GENERAL]\n'}
+        RADIO_MODEL = TW.replace('def: "Thr,-95"', 'def: "Thr,-90"', 1)   # the radio's model differs (set on the radio)
         await open_sd(pg, url, files, {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':RADIO_MODEL, 'RADIO/radio.yml':RTXT})
         before = await live_ch1(pg, 50)
         check(before.startswith('50.0'), 'live test before: Ail at 50 %, CH1 at 50 % (' + before + ')')
@@ -127,66 +127,38 @@ async def main():
         check(o['w'] == ['80%'] and o['ch12'] == ['SA 50%'] and o['in4'] == 'Roll' and o['side'] == [2] and o['out5'] == ['90.0', 1520, True] and o['cv'] == ['1Thrcustom5'] and o['cvp']['x'] == [-50, 10, 50] and o['name'] == 'TinyWhoop',
               'saved to the structure, read back as asked: ' + str(o))
         await pg.evaluate("() => { for (const b of document.querySelectorAll('#busy button, .busy button')) b.click(); }"); await pg.wait_for_timeout(300)
-        # export to the radio after saving in the structure, nothing waiting (a radio whose model differs: named on the radio):
-        # every change made since the model was opened is carried over, on the radio's own version
+        # Export a copy to the radio after saving in the structure: the model and its buttons file replace the radio's, whole
         await pg.evaluate("() => { __pick = __radio; }")
         await pg.click('#mvExport'); await pg.wait_for_timeout(250); await pg.click('#mvExpPick'); await pg.wait_for_timeout(900)
-        m = await text(pg, '#modal')
-        items = await text(pg, '#mvItems')
-        check('n’est pas la version' in m and all(x in items for x in ('Mixages de CH1', 'Mixages de CH20', 'Entrée I4', 'Sortie CH5', 'Courbe CV1')) and 'modifié depuis l’ouverture' in items
-              and await pg.locator('#mvItems input:checked').count() == 5 and await pg.locator('#mvItems input').count() == 5 and 'TinyWhoop R' not in items and 'header' in await text(pg, '#mvKeep'),
-              'saved first, then exported to the radio: the 5 changes since opening listed, ticked; the name set on the radio is kept (not offered)')
-        await pg.locator('#modal button', has_text='Écrire dans').click(); await pg.wait_for_timeout(1200)
+        what = await text(pg, '#cpWhat')
+        check(all(x in what for x in ('L16', 'Mixages de CH1', 'Mixages de CH20', 'Entrée I4', 'Sortie CH5', 'Courbe CV1')) and await pg.locator('#cpUnsaved').count() == 0,
+              'saved, then copied to the radio: what changes there is listed (its own L16 too, set on the radio): ' + what)
+        await pg.locator('#modal footer button.pri').click(); await pg.wait_for_timeout(1500)
         RQ = "() => { const t = __txt(__radio, 'MODELS/model1.yml'); const o = MODELREAD.build(t, null); return [o.name, o.mixes.filter(x => x.ch === 0).map(x => x.weight.t), o.mixes.filter(x => x.ch === 1).map(x => x.weight.t), o.mixes.filter(x => x.ch === 19).map(x => x.src.t + ' ' + x.weight.t), o.ctx.inputs[3], o.outputs[4].max, o.curves.map(x => x.n + x.name)]; }"
+        same = await pg.evaluate("() => __txt(__radio, 'MODELS/model1.yml') === __txt(__sd, 'MODELS/model1.yml') && __txt(__radio, 'SCRIPTS/SWPAGE/TinyWhoop.txt') === __txt(__sd, 'SCRIPTS/SWPAGE/TinyWhoop.txt')")
         r = await pg.evaluate(RQ)
-        check(r == ['TinyWhoop R', ['80%'], ['100%'], ['SA 50%'], 'Roll', '90.0', ['1Thr']], 'radio: its own name kept, CH1 80 %, CH20, I4 Roll, CH5 max 90 %, CV1: ' + str(r))
+        check(same and r == ['TinyWhoop', ['80%'], ['100%'], ['SA 50%'], 'Roll', '90.0', ['1Thr']], 'radio: model and buttons file now identical to the structure (CH1 80 %, CH20, I4 Roll, CH5 90 %, CV1): ' + str(r))
         await pg.evaluate("() => { for (const b of document.querySelectorAll('#busy button, .busy button')) b.click(); }"); await pg.wait_for_timeout(300)
-        # a new change, exported again: what the radio already has is not a conflict
+        # the user's sequence (14/12/2026): weight 1 % saved and copied, then 100 % saved and copied: the radio follows each time
+        async def save_here():
+            await pg.click('#mvReview'); await pg.wait_for_timeout(300)
+            await pg.locator('#modal button', has_text='Enregistrer dans').click(); await pg.wait_for_timeout(1500)
+            await pg.evaluate("() => { for (const b of document.querySelectorAll('#busy button, .busy button')) b.click(); }"); await pg.wait_for_timeout(300)
+        async def copy_radio():
+            await pg.click('#mvExport'); await pg.wait_for_timeout(250); await pg.click('#mvExpD0'); await pg.wait_for_timeout(900)
+            await pg.locator('#modal footer button.pri').click(); await pg.wait_for_timeout(1500)
+            await pg.evaluate("() => { for (const b of document.querySelectorAll('#busy button, .busy button')) b.click(); }"); await pg.wait_for_timeout(300)
         await sec(pg, 'channels')
-        await pg.click('[data-gedit="mix:1:0"]'); await pg.wait_for_timeout(150); await fill(pg, '#mfW', 90); await pg.click('#mvFormOk'); await pg.wait_for_timeout(250)
+        for w, exp in ((1, '1%'), (100, '100%')):
+            await pg.click('[data-gedit="mix:1:0"]'); await pg.wait_for_timeout(150); await fill(pg, '#mfW', w); await pg.click('#mvFormOk'); await pg.wait_for_timeout(250)
+            await save_here(); await copy_radio()
+            r = await pg.evaluate(RQ)
+            check(r[2] == [exp], 'CH2 set to %d %%, saved, copied: %s on the radio' % (w, r[2]))
+        # changed on the radio meanwhile (CH2 70 %): said before being replaced, the replaced model kept
+        await pg.evaluate("() => __set(__radio, 'MODELS/model1.yml', __txt(__radio, 'MODELS/model1.yml').replace('   weight: 100\\r\\n   offset: 0\\r\\n   swtch: \\\"NONE\\\"\\r\\n', '   weight: 70\\r\\n   offset: 0\\r\\n   swtch: \\\"NONE\\\"\\r\\n'))")
         await pg.click('#mvExport'); await pg.wait_for_timeout(250); await pg.click('#mvExpD0'); await pg.wait_for_timeout(900)
-        await pg.locator('#modal button', has_text='Écrire dans').click(); await pg.wait_for_timeout(1200)
-        r = await pg.evaluate(RQ)
-        check(r == ['TinyWhoop R', ['80%'], ['90%'], ['SA 50%'], 'Roll', '90.0', ['1Thr']], 'exported again with CH2 at 90 %: added, the rest unchanged: ' + str(r))
-        await pg.evaluate("() => { for (const b of document.querySelectorAll('#busy button, .busy button')) b.click(); }"); await pg.wait_for_timeout(300)
-        # conflict: the radio changed CH2 to something else since opening -> offered, unticked, nothing written by default
-        await pg.evaluate("() => __set(__radio, 'MODELS/model1.yml', __txt(__radio, 'MODELS/model1.yml').replace('   weight: 90', '   weight: 70'))")
-        w0 = await pg.evaluate("window.__writes.length")
-        await pg.click('#mvExport'); await pg.wait_for_timeout(250); await pg.click('#mvExpD0'); await pg.wait_for_timeout(900)
-        items = await text(pg, '#mvItems')
-        check('Mixages de CH2' in items and 'aussi changé' in items and await pg.locator('#mvItems input').count() == 1 and await pg.locator('#mvItems input:checked').count() == 0 and 'Rien n’est coché' in await text(pg, '#modal'),
-              'the radio changed CH2 to something else: offered, unticked, said')
-        await pg.locator('#modal button', has_text='Écrire dans').click(); await pg.wait_for_timeout(600)
-        check('rien n’est écrit' in await text(pg, '#modal') and await pg.evaluate("window.__writes.length") == w0, 'written with nothing ticked: nothing written, said')
+        check(await pg.locator('#cpElsewhere').count() == 1, 'the radio\'s model changed since the last copy: said before writing (import it first to keep that change)')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
-        # the user's case: the change was saved in the structure in an earlier session; the model just opened,
-        # nothing changed since: the difference with the radio is offered, ticked, and written
-        await pg.click('#mvSrc'); await pg.wait_for_timeout(250)
-        await pg.locator('#modal button', has_text='Abandonner').click(); await pg.wait_for_timeout(300)   # the CH2 change waiting is dropped first
-        await pg.click('#mvSrcS'); await pg.wait_for_timeout(1200)
-        await pg.click('#mvExport'); await pg.wait_for_timeout(250); await pg.click('#mvExpD0'); await pg.wait_for_timeout(900)
-        items = await text(pg, '#mvItems')
-        check('Mixages de CH2' in items and 'différent sur' in items and await pg.locator('#mvItems input:checked').count() == 1, 'model just opened, the radio differs on CH2: offered as “different on the radio”, ticked')
-        await pg.locator('#modal button', has_text='Écrire dans').click(); await pg.wait_for_timeout(1200)
-        r = await pg.evaluate(RQ)
-        check(r == ['TinyWhoop R', ['80%'], ['100%'], ['SA 50%'], 'Roll', '90.0', ['1Thr']] and await pg.evaluate("window.__writes.length") > w0, 'radio: CH2 back to 100 % as in the structure, its own name and everything else kept: ' + str(r))
-        await pg.evaluate("() => { for (const b of document.querySelectorAll('#busy button, .busy button')) b.click(); }"); await pg.wait_for_timeout(300)
-        # once the same: nothing to write, said
-        w1 = await pg.evaluate("window.__writes.length")
-        await pg.click('#mvExport'); await pg.wait_for_timeout(250); await pg.click('#mvExpD0'); await pg.wait_for_timeout(900)
-        check(await pg.locator('#mvEqual').count() == 1 and await pg.evaluate("window.__writes.length") == w1, 'exported again: already the same, nothing written, said')
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
-        # untick everything / tick everything
-        await pg.click('[data-gedit="mix:0:0"]'); await pg.wait_for_timeout(150); await fill(pg, '#mfW', 1); await pg.click('#mvFormOk'); await pg.wait_for_timeout(250)
-        await pg.click('#mvExport'); await pg.wait_for_timeout(250); await pg.click('#mvExpD0'); await pg.wait_for_timeout(900)
-        await pg.click('#mvAllOff'); await pg.wait_for_timeout(100)
-        c0 = await pg.locator('#mvItems input:checked').count()
-        await pg.click('#mvAllOn'); await pg.wait_for_timeout(100)
-        check(c0 == 0 and await pg.locator('#mvItems input:checked').count() == 1, 'Untick all / Tick all')
-        await pg.locator('#modal button', has_text='Écrire dans').click(); await pg.wait_for_timeout(1200)
-        r = await pg.evaluate(RQ)
-        check(r[1] == ['1%'], 'a weight of 1 % exported to the radio: ' + str(r))
-        await pg.evaluate("() => { for (const b of document.querySelectorAll('#busy button, .busy button')) b.click(); }"); await pg.wait_for_timeout(300)
         check(not errs, 'no page error')
         await ctx.close()
 

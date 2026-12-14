@@ -76,8 +76,42 @@ function inLine(n){
     curve:curveRef(), chn:String(n), flightModes:fmBits(), name:name(6)};
 }
 const byKey = (list, key) => list.map((x, i) => ({x, i})).sort((a, b) => (+a.x[key] - +b.x[key]) || (a.i - b.i)).map(e => e.x);
+/* flight modes: trims (own / another mode's trim, added or not / 3 positions / off), name, switch, fades, global
+   variable values (own value, or the value of another flight mode: 1025 + its rank among the other modes) */
+function fmData(i){
+  const trim = {};
+  for (let t = 0; t < 8; t++){
+    if (rnd(3) === 0) continue;
+    let mode;
+    const r = rnd(6);
+    if (r === 0) mode = 31; else if (r === 1) mode = 18;
+    else if (i === 0) mode = 0;
+    else { do { mode = rnd(18); } while ((mode & 1) && (mode >> 1) === i); }
+    trim[t] = {value:String(pick([0, 0, 1, -1, 128, -128, 512, -512, rnd(1025) - 512])), mode:String(mode)};
+  }
+  const gvars = {};
+  for (let g = 0; g < 15; g++){
+    const r = rnd(5);
+    if (r === 0) continue;   /* default: 0 in FM0, the value of FM0 in the others */
+    gvars[g] = {val:String(i > 0 && r === 1 ? 1025 + rnd(8) : pick([0, 1, -1, 1024, -1024, 100, -100, rnd(2049) - 1024]))};
+  }
+  return {trim, name:name(10), swtch:i === 0 || rnd(3) === 0 ? 'NONE' : inv(pick(SW), true), fadeIn:String(rnd(3) ? 0 : rnd(251)), fadeOut:String(rnd(3) ? 0 : rnd(251)), gvars};
+}
 function makeSec(k){
-  const kind = k % 5, secs = {};
+  const kind = k % 7, secs = {};
+  if (kind === 5){   /* flight modes: one to three of them set again, or removed */
+    const fmd = JSON.parse(JSON.stringify(base.flightModeData || {}));
+    for (let j = 0; j < 1 + rnd(3); j++){ const i = rnd(3) ? rnd(3) : rnd(9); if (rnd(8) === 0) delete fmd[i]; else fmd[i] = fmData(i); }
+    secs.flightModeData = fmd;
+  }
+  if (kind === 6){   /* global variables: name, range, popup, precision, unit */
+    const gvs = JSON.parse(JSON.stringify(base.gvars || {}));
+    for (let j = 0; j < 1 + rnd(4); j++){ const g = rnd(15);
+      if (rnd(6) === 0){ delete gvs[g]; continue; }
+      const lo = rnd(4) ? 0 : rnd(2048), hi = rnd(4) ? 0 : rnd(2048 - lo);
+      gvs[g] = {name:name(3), min:String(lo), max:String(hi), popup:String(rnd(2)), prec:String(rnd(2)), unit:String(rnd(2))}; }
+    secs.gvars = gvs;
+  }
   if (kind === 0 || kind === 4){   /* one channel's mixes replaced (0 to 4 lines) */
     const ch = rnd(3) ? rnd(8) : rnd(32), lines = [...Array(rnd(5))].map(() => mixLine(ch));
     secs.mixData = byKey((base.mixData || []).filter(x => +x.destCh !== ch).concat(lines), 'destCh');
