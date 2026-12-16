@@ -1,6 +1,6 @@
 # 0.9.0: the EdgeTX model view (read only), on a computer and a phone, in French and English:
 #  - opened from the welcome screen and from the top bar; the button configuration is hidden, then comes back as it was;
-#  - a model and RADIO/radio.yml opened together, or found on the SD card folder (the only model opens by itself);
+#  - 0.10.0: the model of the set of the working place (with its RADIO/radio.yml); a lone .yml or a bad file imported;
 #  - status: format checked (910 settings of the TinyWhoop, EdgeTX 2.12.5, TX15), file rewritten identical;
 #  - channels with their chains (CH5 ARM <- L9 <- L8 <- L16), a reference opens its item, every section shows;
 #  - the editing shortcuts do nothing in this view, Escape leaves it; nothing is ever written (no write, no download);
@@ -9,7 +9,7 @@ import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import SHOTS, TINY, FIXT, launch_args, NO_TOUR, serve_dist
-from fakefs import FAKE_TREES
+from fakefs import FAKE_TREES, BUSY_AUTO, place_with
 
 def check(cond, what):
     if not cond: raise AssertionError(what)
@@ -20,10 +20,19 @@ MODEL, RADIO = str(FIXT / 'tinywhoop_20261213.yml'), str(FIXT / 'radio_20261213.
 LANG = lambda l: "try { localStorage.setItem('etxm.lang', JSON.stringify('%s')); } catch (e) {}" % l
 NO_WRITE = "window.__dl = 0; const _c = URL.createObjectURL; URL.createObjectURL = (b) => { window.__dl++; return _c(b); };"
 
-async def load_files(pg, files):
-    async with pg.expect_file_chooser() as fc:
-        await pg.click('#mvOpen')
-    await (await fc.value).set_files(files); await pg.wait_for_timeout(500)
+TINYTXT = open(TINY, encoding='utf-8').read()
+def card(with_txt=True):
+    f = {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':open(MODEL, encoding='latin1', newline='').read(), 'MODELS/labels.yml':'Labels:\n', 'RADIO/radio.yml':open(RADIO, encoding='latin1', newline='').read()}
+    if with_txt: f['SCRIPTS/SWPAGE/TinyWhoop.txt'] = TINYTXT
+    return f
+
+async def import_file(pg, path):
+    """a lone file imported from the menu Open · Import (Import a complete backup… also takes a .yml)"""
+    await pg.click('#bOpen'); await pg.wait_for_timeout(250)
+    async with pg.expect_file_chooser() as fc: await pg.click('#iArch')
+    await (await fc.value).set_files(path); await pg.wait_for_timeout(1200)
+    if await pg.locator('#wsPick').count(): await pg.click('#wsPick .omodel >> nth=0'); await pg.wait_for_timeout(1200)
+    if await pg.locator('#wsImpList').count(): await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(600)
 
 async def text(pg, sel):
     return await pg.locator(sel).inner_text()
@@ -41,18 +50,25 @@ async def main():
         b = await p.chromium.launch(**launch_args())
         # ---------- computer, French ----------
         ctx = await b.new_context(viewport={'width':1400, 'height':900})
-        await ctx.add_init_script(NO_TOUR); await ctx.add_init_script(NO_PICK); await ctx.add_init_script(LANG('fr')); await ctx.add_init_script(NO_WRITE)
+        for s_ in (NO_TOUR, FAKE_TREES, BUSY_AUTO, LANG('fr'), NO_WRITE): await ctx.add_init_script(s_)
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(url); await pg.wait_for_timeout(400)
         await pg.click('#wModel'); await pg.wait_for_timeout(200)
         check(await pg.is_visible('#modelview') and not await pg.is_visible('#welcome') and not await pg.is_visible('#app'), 'welcome > Lire un modèle EdgeTX: the model view replaces the page')
-        check('Lecture seule' in await text(pg, '#modelview') and 'Aucun modèle ouvert' in await text(pg, '#modelview'), 'read only said; empty state explained')
+        check('Aucun modèle ouvert' in await text(pg, '#modelview') and 'lieu de travail' in await text(pg, '#mvEmpty') and await pg.locator('#mvOpenMenu').count() == 1, 'empty state explained, with the way to open a working place')
         check(await pg.get_attribute('#bModel', 'aria-label') == 'Boutons' and await pg.locator('#mvBack').count() == 0, 'top bar: the button now says where it goes, Boutons (no second back button in the page)')
-        await load_files(pg, [MODEL, RADIO])
+        await pg.click('#mvOpenMenu'); await pg.wait_for_timeout(250)
+        check(await pg.locator('#wsOpenMenu').count() == 1, 'the empty state opens the menu Open · Import')
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
+        await place_with(pg, 'SD', card())
+        pages = await pg.locator('#navlist .pagegrid > *').count()
+        await pg.click('#bModel'); await pg.wait_for_timeout(400)
+        check('Lecture seule' in await text(pg, '#modelview'), 'read only said')
         st = await text(pg, '#mvStatus')
         check('910' in st and 'tx15' in st and '2.12.5' in st, 'status: format checked, 910 settings, EdgeTX 2.12.5, TX15: ' + st)
-        check('avec RADIO/radio.yml' in await text(pg, '.mvsum'), 'radio.yml taken from the same selection')
+        check('avec RADIO/radio.yml' in await text(pg, '.mvsum') and 'lieu de travail : SD' in await text(pg, '.mvsum'), 'the model of the set, with the radio.yml of the working place')
         ch5 = await text(pg, '[data-key="ch:4"]')
         check('ARM' in ch5 and 'L9' in ch5 and 'L8' in ch5 and 'L16' in ch5 and 'Thr' in ch5 and 'SE' in ch5, 'CH5 ARM: chain L9 <- L8 <- L16, down to the switches')
         ch3 = await text(pg, '[data-key="ch:2"]')
@@ -81,68 +97,51 @@ async def main():
         await sections(pg, errs)
         await pg.screenshot(path=str(SHOTS / 'ui25_pc_check.png'))
         await pg.click('.mvtab[data-sec=channels]')
+        check(not await pg.is_visible('#app') and not await pg.is_visible('#bUndo') and not await pg.is_visible('#bCheck') and await pg.is_visible('#bSave') and await pg.is_visible('#bOpen'), 'the model view hides the button configuration and its own buttons; Open and Save stay')
+        await pg.click('#bSave'); await pg.wait_for_timeout(250)
+        check(await pg.locator('#wsSaveMenu').count() == 1 and 'SD' in await text(pg, '#wsPlaceNow'), 'Save · Export of the top bar: the same menu as on the buttons page, for the whole set')
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
         # shortcuts do nothing, Escape leaves
         await pg.keyboard.press('t'); await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(100)
         check(await pg.is_visible('#modelview'), 'editing shortcuts ignored in the model view')
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        check(not await pg.is_visible('#modelview') and await pg.is_visible('#welcome') and await pg.get_attribute('#bModel', 'aria-label') == 'Modèle', 'Escape: back to the welcome screen, the button says Modèle again')
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
+        check(not await pg.is_visible('#modelview') and await pg.is_visible('#app') and await pg.get_attribute('#bModel', 'aria-label') == 'Modèle' and await pg.locator('#navlist .pagegrid > *').count() == pages, 'Escape: back to the buttons as they were (%d pages), the button says Modèle again' % pages)
         # language change keeps the view
         await pg.click('#bModel'); await pg.wait_for_timeout(150)
         await pg.select_option('#uiLang', 'en'); await pg.wait_for_timeout(200)
         check(await pg.is_visible('#modelview') and 'Read only' in await text(pg, '#modelview') and 'Channels' in await text(pg, '.mvnav'), 'language changed in the view: stays, in English, model kept')
         await pg.select_option('#uiLang', 'fr'); await pg.wait_for_timeout(200)
-        # bad files
+        # files imported alone: unreadable, older EdgeTX
         bad = str(SHOTS / 'ui25_bad.yml'); open(bad, 'w').write('semver: 2.12.5\n:::\nnot yaml\n')
-        await load_files(pg, [bad])
+        await import_file(pg, bad)
         check('n’est pas un modèle EdgeTX lisible' in await text(pg, '#modelview'), 'unreadable file: said, with its line')
         old = str(SHOTS / 'ui25_old.yml'); open(old, 'wb').write(open(MODEL, 'rb').read().replace(b'semver: 2.12.5', b'semver: 2.9.4'))
-        await load_files(pg, [old])
+        await import_file(pg, old)
         check('non couverte (2.9.4)' in await text(pg, '#mvStatus') and await pg.locator('.mvcard').count() > 5, 'EdgeTX 2.9: read without format check, content still shown')
-        check(await pg.evaluate('window.__dl') == 0 and not errs, 'nothing downloaded, no page error')
-        # from the button configuration and back: the open file is as it was
-        async with pg.expect_file_chooser() as fc:
-            await pg.click('#bModel'); await pg.wait_for_timeout(200); await pg.click('text=Ouvrir mon fichier')
-        await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
-        pages = await pg.locator('#navlist .pagegrid > *').count()
-        await pg.click('#bModel'); await pg.wait_for_timeout(200)
-        check(not await pg.is_visible('#app') and not await pg.is_visible('#bUndo') and not await pg.is_visible('#bCheck') and await pg.is_visible('#bSave') and await pg.is_visible('#bOpen'), 'from an open file: the model view hides the button configuration and its own buttons; Open and Save stay, for the model')
-        await pg.click('#bSave'); await pg.wait_for_timeout(250)
-        check('Sauvegarder · Exporter le modèle' in await pg.locator('#modal').inner_text(), 'Save · Export of the top bar acts on the model in this view')
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
-        await pg.click('#bOpen'); await pg.wait_for_timeout(250)
-        check('Où sont les modèles' in await pg.locator('#modal').inner_text(), 'Open · Import of the top bar: where the models are')
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
-        check('TinyWhoop' in await text(pg, '.mvsum'), 'the model read before is still there')
-        await pg.click('#bModel'); await pg.wait_for_timeout(300)
-        check(await pg.is_visible('#app') and await pg.is_visible('#bSave') and await pg.locator('#navlist .pagegrid > *').count() == pages, 'Back: the configuration comes back as it was (%d pages)' % pages)
+        check(await pg.evaluate('window.__dl') == 0 and await pg.evaluate('window.__writes.length') == 0 and not errs, 'nothing downloaded, nothing written, no page error')
         await ctx.close()
 
-        # ---------- SD card folder: the only model opens by itself, with radio.yml ----------
+        # ---------- a model of the working place without buttons file: opens with a new one ----------
         ctx = await b.new_context(viewport={'width':1280, 'height':860})
-        await ctx.add_init_script(NO_TOUR); await ctx.add_init_script(FAKE_TREES); await ctx.add_init_script(LANG('fr'))
+        for s_ in (NO_TOUR, FAKE_TREES, BUSY_AUTO, LANG('fr')): await ctx.add_init_script(s_)
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(url); await pg.wait_for_timeout(300)
-        files = {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':open(MODEL, encoding='latin1').read(), 'MODELS/labels.yml':'Labels:\n', 'RADIO/radio.yml':open(RADIO, encoding='latin1').read()}
-        await pg.evaluate('(f) => { window.__sd = __tree("SD", f); __pick = __sd; }', files)
-        await pg.click('#wModel'); await pg.wait_for_timeout(150)
-        await pg.click('#mvSd'); await pg.wait_for_timeout(900)
-        for _ in range(10):
-            if await pg.locator('#mvStatus').count(): break
-            await pg.wait_for_timeout(200)
+        await place_with(pg, 'SD', card(False))
+        await pg.click('#bModel'); await pg.wait_for_timeout(500)
         sm = await text(pg, '.mvsum')
-        check('TinyWhoop' in sm and 'avec RADIO/radio.yml' in sm and '910' in sm, 'SD card folder: the only model opens by itself, with RADIO/radio.yml')
+        check('TinyWhoop' in sm and 'avec RADIO/radio.yml' in sm and '910' in sm, 'the only model opens by itself, with RADIO/radio.yml, and a new buttons file for it')
         check(await pg.evaluate('window.__writes.length') == 0 and not errs, 'nothing written on the card, no page error')
         await ctx.close()
 
         # ---------- phone, English ----------
         ctx = await b.new_context(viewport={'width':412, 'height':915}, is_mobile=True, has_touch=True, device_scale_factor=2.6)
-        await ctx.add_init_script(NO_TOUR); await ctx.add_init_script(NO_PICK); await ctx.add_init_script(LANG('en'))
+        for s_ in (NO_TOUR, FAKE_TREES, BUSY_AUTO, LANG('en')): await ctx.add_init_script(s_)
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(url); await pg.wait_for_timeout(400)
-        await pg.click('#wModel'); await pg.wait_for_timeout(200)
-        await load_files(pg, [MODEL, RADIO])
+        await place_with(pg, 'SD', card())
+        await pg.click('#bModel'); await pg.wait_for_timeout(400)
         check('910' in await text(pg, '#mvStatus'), 'phone: model read, format checked')
         for sec in ['channels', 'ls', 'gv', 'sf', 'out', 'check']:
             await pg.locator('.mvtab[data-sec=%s]' % sec).scroll_into_view_if_needed(); await pg.locator('.mvtab[data-sec=%s]' % sec).tap(); await pg.wait_for_timeout(120)
@@ -151,7 +150,7 @@ async def main():
             check(sw <= iw and ov == 0 and await pg.get_attribute('.mvtab.on', 'data-sec') == sec, 'phone %s: tab touched, no card wider than the screen' % sec)
         await pg.screenshot(path=str(SHOTS / 'ui25_phone.png'))
         await pg.locator('#bModel').tap(); await pg.wait_for_timeout(200)
-        check(await pg.is_visible('#welcome') and not errs, 'phone: Buttons brings the welcome screen back, no page error')
+        check(await pg.is_visible('#app') and not errs, 'phone: Buttons brings the buttons page back, no page error')
         await ctx.close()
         await b.close()
     srv.shutdown()

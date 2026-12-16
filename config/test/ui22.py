@@ -86,7 +86,7 @@ async def main():
         await pg.locator('#bSave').screenshot(path=f'{SHOTS}/221_pc_dirty.png')
         async with pg.expect_download() as dl:
             await pg.click('#bSave'); await pg.wait_for_timeout(300)
-            await pg.click('#modal b:text-is("Exporter une copie sous…")')
+            await pg.click('#modal #xSave')
             await pg.wait_for_timeout(400)
             if await pg.locator('#modal.open footer button.pri').count(): await pg.click('#modal footer button.pri')
         await dl.value; await pg.wait_for_timeout(500)

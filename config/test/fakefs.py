@@ -59,3 +59,43 @@ async def msg(pg):
     t = await pg.locator('#toast').inner_text()
     b = await pg.evaluate('() => { const x = window.__busy || []; window.__busy = []; return x.join("\\n"); }')
     return t + '\n' + b
+
+
+async def place_with(pg, name, files, wait=1200):
+    """a fake EdgeTX card made the working place from the welcome page; its only set opens at once"""
+    await pg.evaluate('([n, f]) => { const t = __tree(n, f); window["__" + n.toLowerCase().replace(/[^a-z0-9]/g, "")] = t; window.__pick = t; }', [name, files])
+    await pg.click('#wPlace'); await pg.wait_for_timeout(300)
+    await pg.click('#wsPickDir'); await pg.wait_for_timeout(wait)
+
+
+async def model_place(pg, files, txt=None, name='SD'):
+    """0.10.0: a model is read from the working place, with its buttons file (the reference TinyWhoop.txt by default,
+    which the TinyWhoop models of the fixtures already satisfy: nothing for EdgeTX Switcher to complete), then the
+    model view is opened"""
+    from paths import TINY
+    files = dict(files)
+    if not any(k.upper().startswith('SCRIPTS/SWPAGE/') and k.endswith('.txt') for k in files):
+        files['SCRIPTS/SWPAGE/TinyWhoop.txt'] = txt if txt is not None else open(TINY, encoding='utf-8').read()
+    await place_with(pg, name, files)
+    await pg.click('#bModel'); await pg.wait_for_timeout(400)
+    for _ in range(15):
+        if await pg.locator('#mvStatus').count(): break
+        await pg.wait_for_timeout(200)
+
+async def mv_review(pg):
+    """the changes waiting, before / after (button of the waiting bar)"""
+    await pg.click('#mvSeeAll'); await pg.wait_for_selector('#mvChanges'); t = await pg.locator('#modal').inner_text()
+    await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(200)
+    return t
+
+async def mv_save(pg, go=True):
+    """Save of the waiting bar: the whole set, written into the working place after its confirmation"""
+    await pg.click('#mvSaveSet'); await pg.wait_for_selector('#wsList, #wsAllSame, #wsStop', timeout=20000); await pg.wait_for_timeout(200)
+    t = await pg.locator('#modal').inner_text()
+    if go and await pg.locator('#wsList').count() and not await pg.locator('#wsAllSame').count():
+        await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(300)
+        await pg.wait_for_function('() => { const b = document.getElementById("busy"); return !b || !b.classList.contains("open") || b.classList.contains("done") || b.classList.contains("fail"); }', timeout=20000)
+        await pg.evaluate("() => { const o = document.getElementById('busyOk'); if (o) o.click(); }"); await pg.wait_for_timeout(300)
+    elif await pg.locator('#modal.open').count():
+        await pg.click('#modal footer button >> nth=0'); await pg.wait_for_timeout(200)
+    return t

@@ -752,3 +752,11 @@ body.isdirty #bSave::after{content:'';position:absolute;top:.15rem;right:.15rem;
 .mvswk small{opacity:.7;font-size:.72em}
 .mvswk span{overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
 .mvswk.on{background:#2f8f46;border-color:#3fae5a;color:#fff}
+/* the working place, shown at the top of the two menus */
+.wsplace{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .5rem;padding:.6rem .8rem;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--pri) 6%,var(--panel))}
+.wsplace .wsplacel{opacity:.8}
+.wsplace small{flex-basis:100%;opacity:.8}
+.xplan .wslab{margin-right:6px}
+.xdest.cur{opacity:.7}
+#mvPending .btn{margin-left:6px}
+.wsnotes{display:grid;gap:.3rem}.wsnotes p{margin:0}.wsnotes .warn{color:var(--warn)}

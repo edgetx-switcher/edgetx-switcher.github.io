@@ -13,7 +13,7 @@ import asyncio, shutil
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import FIXT, launch_args, NO_TOUR, serve_dist
-from fakefs import FAKE_TREES
+from fakefs import FAKE_TREES, model_place, mv_review, mv_save
 
 def check(cond, what):
     if not cond: raise AssertionError(what)
@@ -36,23 +36,13 @@ async def fill(pg, sel, v):
     await pg.fill(sel, str(v)); await pg.press(sel, 'Tab'); await pg.wait_for_timeout(120)
 
 async def start(pg, url, label):
+    """0.10.0: the structure is the working place; its set (model, radio.yml, buttons file) opens at once"""
     await pg.goto(url); await pg.wait_for_timeout(400)
-    shutil.copy(BTN, '/tmp/TinyWhoop.txt')
-    async with pg.expect_file_chooser() as fc:
-        await pg.click('text=' + label)
-    await (await fc.value).set_files('/tmp/TinyWhoop.txt'); await pg.wait_for_timeout(900)
-    await pg.evaluate('(f) => { window.__sd = __tree("SD", f); __pick = __sd; }', FILES)
-    await pg.click('#bModel'); await pg.wait_for_timeout(400)
-    await pg.click('#mvSd'); await pg.wait_for_timeout(1200)
-    for _ in range(10):
-        if await pg.locator('#mvStatus').count(): break
-        await pg.wait_for_timeout(200)
+    await model_place(pg, FILES)
 
 async def save(pg):
-    await pg.click('#mvReview'); await pg.wait_for_timeout(300)
-    rv = await text(pg, '#modal')
-    await pg.locator('#modal button', has_text='Enregistrer dans').click(); await pg.wait_for_timeout(1500)
-    await pg.evaluate("() => { for (const b of document.querySelectorAll('#busy button, .busy button')) b.click(); }"); await pg.wait_for_timeout(300)
+    rv = await mv_review(pg)
+    await mv_save(pg)
     return rv
 
 READ = """() => { const t = __txt(__sd, 'MODELS/model1.yml'), R = ETXYAML.read(t, {kind:'model', board:'tx15'}), m = ETXYAML.obj(R.doc.root);

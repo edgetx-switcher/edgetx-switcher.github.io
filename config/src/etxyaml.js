@@ -185,6 +185,10 @@ function obj(n){
   return o;
 }
 
-return {parse, serialize, check, checksum, declaredChecksum, read, schemaFor, versions, fields, field, kid, at, unq, obj, minor};
+/* differences the radio reads anyway: text without quotes and keys of another radio, as EdgeTX Companion writes them
+   (the firmware's reader takes plain text and skips unknown keys); they never stop a reading, a change or a writing */
+const MILD = ['quote', 'key'];
+const serious = (l) => (l || []).filter(i => !MILD.includes(i.id));
+return {parse, serialize, check, checksum, declaredChecksum, read, schemaFor, versions, fields, field, kid, at, unq, obj, minor, serious};
 })();
 if (typeof module !== 'undefined') module.exports = ETXYAML;

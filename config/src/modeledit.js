@@ -294,7 +294,7 @@ function apply(text, changes, opts){
   const R = Y.read(text, {kind:'model', board:opts.board});
   const issues = [];
   if (!R.known){ return {ok:false, issues:[{id:'version', v:R.semver}]}; }
-  if (R.issues.length) return {ok:false, issues:[{id:'format', n:R.issues.length}]};
+  if (Y.serious(R.issues).length) return {ok:false, issues:[{id:'format', n:Y.serious(R.issues).length}]};
   const doc = R.doc, root = doc.root, fields = Y.fields(R.rootIdx);
   const before = Y.obj(root) || {};
   const list = [];
@@ -332,7 +332,8 @@ function apply(text, changes, opts){
   const out = Y.serialize(doc, R.rootIdx);
   /* checks before anything may be saved */
   const R2 = Y.read(out, {kind:'model', board:R.board});
-  if (R2.issues.length) issues.push({id:'check', list:R2.issues.slice(0, 5)});
+  /* the changes may not bring a difference of their own (the mild ones of a Companion file stay as they were) */
+  if (Y.serious(R2.issues).length || R2.issues.length > R.issues.length) issues.push({id:'check', list:R2.issues.slice(0, 5)});
   if (!R2.roundTrip) issues.push({id:'reread'});
   if (/(^|[^\r])\n/.test(out) || !/\r\n$/.test(out)) issues.push({id:'eol'});   /* the radio writes CRLF line ends, the last line included */
   const after = Y.obj(R2.doc.root) || {};

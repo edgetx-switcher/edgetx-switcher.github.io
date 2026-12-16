@@ -32,8 +32,8 @@ async def main():
 
         # structure folder
         await pg.click('#bTool'); await pg.wait_for_timeout(300)
-        await pg.click('#modal >> text=Choisir le répertoire…'); await pg.wait_for_timeout(500)
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
+        await pg.click('#modal >> text=Choisir le lieu de travail…'); await pg.wait_for_timeout(400)
+        await pg.click('#wsPickDir'); await pg.wait_for_timeout(1200)
 
         # ---- 1. open from the structure: reading shown, nothing to answer ----
         await pg.evaluate('() => { __slowRead = 250; }')
@@ -56,7 +56,8 @@ async def main():
         await pg.click('.key >> nth=0'); await pg.wait_for_timeout(150)
         await pg.locator('#insp input.in').first.fill('ARMB'); await pg.wait_for_timeout(250)
         await pg.evaluate('() => { __pick = __radio; __slowRead = 15; }')
-        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(60)
+        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300)
+        await pg.click('#wsPickDir'); await pg.wait_for_timeout(60)
         t = await busy.inner_text()
         check('Lecture de « TX15 »' in t, 'copy: reading of the destination shown first')
         await pg.wait_for_selector('#modal.open', timeout=20000); await pg.wait_for_timeout(200)
@@ -97,7 +98,8 @@ async def main():
         await pg.locator('#insp input.in').first.fill('ARMC'); await pg.wait_for_timeout(250)
         before = await pg.evaluate('__txt(__radio, "/SCRIPTS/SWPAGE/TinyWhoop.txt")')
         await pg.evaluate('() => { __slow = 0; __failOn = "TinyWhoop.txt"; }')
-        await pg.click('#bSave'); await pg.wait_for_timeout(300); await pg.click('.xdest'); await pg.wait_for_selector('#modal.open'); await pg.wait_for_timeout(300)
+        await pg.click('#bSave'); await pg.wait_for_timeout(300); await pg.click('#xCopy'); await pg.wait_for_timeout(300)
+        await pg.locator('#wsPlaces .xdest', has_text='TX15').click(); await pg.wait_for_selector('#modal.open'); await pg.wait_for_timeout(300)
         await pg.click('#modal button.pri')
         await pg.wait_for_function('() => document.getElementById("busy").classList.contains("fail")', timeout=10000)
         t = await busy.inner_text()
@@ -120,7 +122,8 @@ async def main():
         # ---- 5. Import from the radio: reading shown ----
         await pg.evaluate('() => { __slow = 0; __slowRead = 300; }')
         await pg.keyboard.press('Control+i'); await pg.wait_for_selector('#modal.open'); await pg.wait_for_timeout(200)
-        await pg.click('#modal .xdest'); await pg.wait_for_timeout(120)
+        await pg.click('#iFrom'); await pg.wait_for_timeout(300)
+        await pg.locator('#wsPlaces .xdest', has_text='TX15').click(); await pg.wait_for_timeout(120)
         t = await busy.inner_text()
         check('read' in await cls() and 'Lecture de « TX15 »' in t and 'rien n’est écrit' in t, 'import: reading shown [%s]' % t.replace('\n', ' | '))
         await pg.wait_for_selector('#modal.open', timeout=10000)

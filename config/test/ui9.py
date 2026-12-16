@@ -43,9 +43,8 @@ async def main():
         modal = lambda: pg.locator('#modal').inner_text()
         # structure folder, then the model file from it
         await pg.click('#bTool'); await pg.wait_for_timeout(300)
-        await pg.click('#modal >> text=Choisir le répertoire…'); await pg.wait_for_timeout(500)
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        await pg.keyboard.press('Control+o'); await pg.wait_for_selector('#modal.open'); await pg.wait_for_timeout(300)
+        await pg.click('#modal >> text=Choisir le lieu de travail…'); await pg.wait_for_timeout(400)
+        await pg.click('#wsPickDir'); await pg.wait_for_selector('#wsPick'); await pg.wait_for_timeout(300)
         await pg.click('#modal .omodel >> nth=0'); await pg.wait_for_timeout(900)
         await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
 
@@ -92,40 +91,40 @@ async def main():
         check('Le remplacer ?' in await modal(), 'same name: replacing is confirmed')
         await pg.click('#modal >> text=Annuler'); await pg.wait_for_timeout(300)
 
-        # ---- 4. Save a copy as: the announcements the radio lacks ----
+        # ---- 4. Export a copy: the announcements used that the radio lacks go with the set ----
         await pg.evaluate('() => { __pick = __radio; }')
-        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(900)
-        m = await modal()
-        mm = re.search(r'Copier les annonces : (\d+) nouvelle\(s\), (\d+) modifiée\(s\)', m)
-        check(mm and int(mm.group(1)) == 1, 'copy: missing announcements offered [%s]' % (mm.group(0) if mm else m[:300]))
-        check(await pg.locator('#xsnd').is_checked(), 'copy: announcements ticked')
-        await pg.click('#modal button.pri'); await pg.wait_for_timeout(1200)
+        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300)
+        await pg.click('#wsPickDir'); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(300)
+        used = await pg.locator('#wsList [data-ws=used]').inner_text()
+        check('/SOUNDS/fr/Mon_Son_e.wav' in used and 'led_on' not in used, 'copy: the announcement used that the radio lacks is in the set [%s]' % used.replace('\n', ' | '))
+        await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(1500)
         check(await pg.evaluate('!!__get(__radio, "/SOUNDS/fr/Mon_Son_e.wav") && !__get(__radio, "/SOUNDS/fr/led_on.wav")'), 'copy: the used announcement written on the radio, the unused one not')
 
-        # ---- 5. Import: from the radio (recent), the file stays tied to the structure ----
+        # ---- 5. Import: from the radio (recent), the working place stays the structure ----
         await pg.evaluate('() => { __set(__radio, "/SCRIPTS/SWPAGE/TinyWhoop.txt", __txt(__radio, "/SCRIPTS/SWPAGE/TinyWhoop.txt") + "# changed on the radio\\n"); }')
         await pg.click('#bOpen'); await pg.wait_for_timeout(300)
         m = await modal()
-        check('Relire là où il a été ouvert' in m and 'SD/SCRIPTS/SWPAGE/TinyWhoop.txt' in m and 'Importer depuis' in m and 'TX15' in m, 'import menu: origin, other tree, recent radio')
+        check('Relire SD' in m and 'Importer depuis' in m and 'SD' in await pg.locator('#wsPlaceNow').inner_text(), 'import menu: the working place, read again, import from')
         await pg.screenshot(path=f'{SHOTS}/92_import_menu.png')
-        await pg.click('.xdest >> text=TX15'); await pg.wait_for_timeout(600)
+        await pg.click('#iFrom'); await pg.wait_for_timeout(300)
+        await pg.click('#wsPlaces .xdest >> text=TX15'); await pg.wait_for_selector('#wsImpList'); await pg.wait_for_timeout(300)
         m = await modal()
-        check('La version de TinyWhoop.txt dans « TX15 » diffère de la vôtre : 1 ligne' in m and 'reste lié à SD/SCRIPTS/SWPAGE/TinyWhoop.txt' in m, 'import from the radio: difference and place said')
+        check('modifié : 1 ligne' in await pg.locator('#wsImpList [data-ws=txt]').inner_text() and 'Le lieu de travail reste SD' in m, 'import from the radio: difference and working place said')
         await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(600)
-        check('importée' in await msg(pg) and await pg.locator('#dirty').is_visible(), 'imported, to save')
-        await pg.keyboard.press('Control+s'); await pg.wait_for_timeout(600)
-        check('Enregistrer dans SD/SCRIPTS/SWPAGE/TinyWhoop.txt' in await modal(), 'Save still writes the structure')
-        await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(700)
+        check('Importé depuis TX15' in await msg(pg) and await pg.locator('#dirty').is_visible(), 'imported, to save')
+        await pg.keyboard.press('Control+s'); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(300)
+        check('Sauvegarder dans « SD »' in await modal(), 'Save still writes the structure')
+        await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(1200)
         check('# changed on the radio' in await pg.evaluate('__txt(__sd, "/SCRIPTS/SWPAGE/TinyWhoop.txt")'), 'the radio version is now in the structure')
         # nothing on the other tree
         await pg.evaluate('() => { window.__empty = __tree("EMPTY", {"/MODELS": null, "/SCRIPTS": null}); __pick = __empty; }')
-        await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#iFrom'); await pg.wait_for_timeout(600)
-        check('Pas de TinyWhoop.txt dans « EMPTY »' in await modal(), 'import from a tree without the file: said')
+        await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#iFrom'); await pg.wait_for_timeout(300); await pg.click('#wsPickDir'); await pg.wait_for_timeout(900)
+        check('EMPTY ne contient ni modèle EdgeTX ni fichier de boutons' in await modal(), 'import from a tree without the file: said')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
 
         # ---- 6. ready-made profile: questions, outputs that avoid the model, file created in the structure ----
         await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#oNew'); await pg.wait_for_timeout(300)
-        if 'exportées' in (await modal()):
+        if 'pas sauvegardées' in (await modal()):
             await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(400)
         await pg.click('#modal footer >> text=Partir d’un profil…'); await pg.wait_for_timeout(400)
         check(await pg.locator('.pfcard').count() == 15, 'profiles: 15 offered')
@@ -142,10 +141,10 @@ async def main():
         check(not set(lsn) & set(hand), 'profile: logical switches avoid those of the model %r / %r' % (lsn, hand))
         check('existe déjà dans la structure' in m and 'rien prendre au modèle « TinyWhoop »' in m, 'profile: existing file and model said')
         await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(300)
-        await pg.keyboard.press('Control+s'); await pg.wait_for_timeout(700)
+        await pg.keyboard.press('Control+s'); await pg.wait_for_selector('#wsList', timeout=20000); await pg.wait_for_timeout(300)
         m = await modal()
         check('/SCRIPTS/SWPAGE/TinyWhoop.txt' in m and 'modifié' in m, 'profile: Save replaces the file, after confirmation')
-        await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(700)
+        await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(1500)
         q = await pg.evaluate('__txt(__sd, "/SCRIPTS/SWPAGE/TinyWhoop.txt")')
         check(q and re.search(r'(?m)^LOCK_ARMED\s*=\s*CH5 > 50', q) and 'NAME   = MODES' in q, 'profile: file written with the lock and the pages')
 

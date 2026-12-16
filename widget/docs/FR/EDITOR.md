@@ -1,10 +1,10 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.9.9
+Version 0.10.0
 
-**Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre le fichier de paramétrage d'un modèle, vous le modifiez d'un clic, et il l'enregistre sur la carte SD ou dans votre copie de la carte. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
+**Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre l'ensemble d'un modèle (fichier des boutons, modèle EdgeTX, réglages de la radio) depuis votre copie de la carte ou depuis la radio, vous le modifiez d'un clic, et il sauvegarde tout ensemble. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
-**Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.** L'éditeur fonctionne entièrement sans connexion, même en mode avion.
+**Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.** L'éditeur fonctionne entièrement sans connexion, même en mode avion. Avant d'écrire, il lit seulement le numéro de sa dernière version, pour se mettre à jour au besoin.
 
 **Sommaire**
 
@@ -17,20 +17,21 @@ Version 0.9.9
 7. [Le mode tactile et la barre du haut](#le-mode-tactile-et-la-barre-du-haut)
 8. [Radios à sélecteur 6 positions](#radios-à-sélecteur-6-positions)
 9. [Vérifier](#vérifier)
-10. [Exporter : sauvegarder, copier sur la radio](#exporter--sauvegarder-copier-sur-la-radio)
+10. [Le lieu de travail et l'ensemble](#le-lieu-de-travail-et-lensemble)
 11. [Ouvrir ou importer](#ouvrir-ou-importer)
-12. [Le modèle EdgeTX](#le-modèle-edgetx)
-13. [Lire tout un modèle EdgeTX](#lire-tout-un-modèle-edgetx)
-14. [Les profils prêts à l'emploi](#les-profils-prêts-à-lemploi)
-15. [L'historique](#lhistorique)
-16. [Le journal](#le-journal)
-17. [Quitter](#quitter)
-18. [Les réglages de l'outil](#les-réglages-de-loutil)
-19. [Raccourcis clavier](#raccourcis-clavier)
-20. [Mettre à jour, désinstaller](#mettre-à-jour-désinstaller)
-21. [Questions fréquentes](#questions-fréquentes)
-22. [Signaler un problème](#signaler-un-problème)
-23. [Historique des versions](#historique-des-versions)
+12. [Sauvegarder ou exporter](#sauvegarder-ou-exporter)
+13. [Le modèle EdgeTX](#le-modèle-edgetx)
+14. [Lire tout un modèle EdgeTX](#lire-tout-un-modèle-edgetx)
+15. [Les profils prêts à l'emploi](#les-profils-prêts-à-lemploi)
+16. [L'historique](#lhistorique)
+17. [Le journal](#le-journal)
+18. [Quitter](#quitter)
+19. [Les réglages de l'outil](#les-réglages-de-loutil)
+20. [Raccourcis clavier](#raccourcis-clavier)
+21. [Mettre à jour, désinstaller](#mettre-à-jour-désinstaller)
+22. [Questions fréquentes](#questions-fréquentes)
+23. [Signaler un problème](#signaler-un-problème)
+24. [Historique des versions](#historique-des-versions)
 
 ## En bref
 
@@ -39,7 +40,7 @@ Version 0.9.9
 | 👀 **Vous voyez le résultat** | L'aperçu reproduit l'écran de la radio au pixel près, avec les mêmes polices et la même mise en page. |
 | 🎮 **Vous l'essayez avant de voler** | En mode TEST, les boutons, les pages, le menu Footer, le verrouillage et le mode tactile réagissent comme sur la radio, annonces vocales comprises. |
 | ✅ **Vous enregistrez sans erreur** | Le fichier est contrôlé exactement comme sur la radio, avec les mêmes messages. Le modèle EdgeTX est contrôlé aussi. |
-| 💾 **Vous écrivez au bon endroit** | « Sauvegarder » écrit le fichier là où il a été ouvert ; « Exporter une copie sous… » met à jour la radio ou une autre copie de la carte, après confirmation. |
+| 💾 **Tout va ensemble** | L'éditeur travaille sur un lieu de travail (la structure de Companion ou la radio) : EdgeTX Switcher, boutons, modèle EdgeTX, réglages de la radio et fichiers utilisés sont lus, sauvegardés et copiés ensemble, jamais à moitié. |
 | 🧩 **Le modèle est complété** | Boutons SW1 à SW6, inters logiques, fonctions spéciales et trims des pages sont réglés pour vous, sans toucher à ce que vous avez réglé à la main. |
 | 🕒 **Vous ne perdez rien** | Chaque ouverture et chaque enregistrement gardent une version datée ; un journal garde chaque message. |
 | 📝 **Votre fichier reste le vôtre** | Seules les lignes modifiées changent ; vos commentaires sont conservés. |
@@ -153,7 +154,7 @@ C'est fini. Ouvrez désormais l'éditeur depuis son icône : il n'a plus besoin 
 
 ### Vérifier que rien ne passe par Internet
 
-Après l'installation, coupez le Wi-Fi (ou passez en mode avion), puis ouvrez l'éditeur depuis son icône : il fonctionne normalement. L'éditeur n'utilise aucun service en ligne : pas de statistiques, pas de publicité, pas de compte. Le site qui héberge la page de l'éditeur voit seulement qu'elle a été ouverte, comme n'importe quelle page ; il ne voit jamais vos fichiers.
+Après l'installation, coupez le Wi-Fi (ou passez en mode avion), puis ouvrez l'éditeur depuis son icône : il fonctionne normalement. L'éditeur n'utilise aucun service en ligne : pas de statistiques, pas de publicité, pas de compte. Sa seule lecture sur Internet est le numéro de sa dernière version, avant chaque écriture, pour rester à jour. Le site qui héberge la page de l'éditeur voit seulement qu'elle a été ouverte, comme n'importe quelle page ; il ne voit jamais vos fichiers.
 
 ### Sans rien installer
 
@@ -168,22 +169,23 @@ Sur un ordinateur, un double-clic sur `index.html` ouvre l'éditeur dans le navi
 
 ## Premiers pas
 
-À l'ouverture, l'éditeur propose quatre points de départ.
+À l'ouverture, l'éditeur propose ces points de départ.
 
 | Choix | Pour |
 | --- | --- |
-| 📂 **Ouvrir mon fichier** | Modifier le paramétrage d'un modèle. Avec un dossier de structure, la liste montre les modèles de la carte avec leur fichier, et ceux qui n'en ont pas encore. |
+| 📂 **Ouvrir mon lieu de travail** | Choisir la structure de Companion ou la radio branchée en USB : boutons, modèle et réglages sont lus ensemble. La liste montre les modèles de la carte avec leur fichier, et ceux qui n'en ont pas encore ; s'il n'y en a qu'un, il s'ouvre tout seul. |
+| 📄 **Ouvrir mon fichier** | Un autre modèle du lieu de travail, ou, sans lieu de travail, un fichier de boutons `.txt` seul. |
 | ⭐ **Partir de l'exemple** | Démarrer avec l'exemple commenté : cinq pages, un menu Footer et un tableau d'état. |
 | 🧩 **Partir d'un profil** | Choisir un profil prêt à l'emploi : quad, tinywhoop, avion, planeur, hélicoptère, voiture… |
 | ➕ **Nouveau fichier** | Partir d'une page de six boutons seuls. |
 
 ![L'accueil de l'éditeur](img/editor_home.jpg)
 
-Plus tard, **Nouveau fichier** se trouve aussi dans le menu **Ouvrir · Importer** de la barre du haut. Vous pouvez aussi déposer un fichier `.txt` sur la page. Au premier lancement, une courte visite guidée présente l'écran ; elle peut être revue depuis les réglages de l'outil.
+Plus tard, tout se trouve dans les deux menus de la barre du haut, **Ouvrir · Importer** et **Sauvegarder · Exporter**, les mêmes sur la page des boutons et dans la partie Modèle. Vous pouvez aussi déposer sur la page un fichier `.txt` ou une sauvegarde complète. Au premier lancement, une courte visite guidée présente l'écran ; elle peut être revue depuis les réglages de l'outil.
 
 Pour atteindre la carte SD, branchez la radio en USB et choisissez le mode **Stockage USB** sur la radio : la carte apparaît comme une clé USB.
 
-**Le dossier de structure.** Dans les réglages de l'outil (⚙️), choisissez le dossier de votre carte SD ou de sa copie sur l'ordinateur, par exemple celle d'EdgeTX Companion. L'éditeur y trouve vos modèles, vos sons et vos fonds d'écran, et y enregistre directement. Il vérifie que le dossier choisi est bien la racine d'une carte EdgeTX (fichier `edgetx.sdcard.version`, dossiers `MODELS`, `SCRIPTS`…) ; sinon, il le signale, et **Utiliser quand même** le prend tel quel.
+**Le lieu de travail.** C'est le dossier d'où l'éditeur lit tout, et où **Sauvegarder** écrit tout : la structure d'EdgeTX Companion sur l'ordinateur, ou la carte SD de la radio elle-même (un lecteur comme `E:`). Choisissez-le avec **Ouvrir mon lieu de travail**, le menu **Ouvrir · Importer** ou les réglages de l'outil (⚙️). L'éditeur vérifie que le dossier choisi est bien la racine d'une carte EdgeTX (fichier `edgetx.sdcard.version`, dossiers `MODELS`, `SCRIPTS`…) ; sinon, il le signale, et **Utiliser quand même** le prend tel quel. Voir [Le lieu de travail et l'ensemble](#le-lieu-de-travail-et-lensemble).
 
 **L'écran de travail** se lit de gauche à droite :
 
@@ -351,70 +353,86 @@ Les profils tiennent compte de ce sélecteur : un groupe de choix par page, sans
 
 En haut, l'indicateur ✅ confirme que le fichier sera accepté par la radio. Sinon, il indique le nombre d'erreurs : cliquez dessus pour les voir. Les messages sont ceux de la radio, dans la langue du fichier. Les points « à vérifier » n'empêchent pas d'enregistrer.
 
-Avec un dossier de structure, le panneau montre aussi l'état du **modèle EdgeTX** qui utilise le fichier :
+Quand l'ensemble a un modèle EdgeTX, le panneau montre aussi son état :
 
 - prêt, ou le nombre de réglages qui seront complétés à la sauvegarde ;
 - les réglages faits à la main qui gênent, sur le bouton concerné, par exemple un inter logique réglé en AND ;
 - les ressources du modèle : inters logiques utilisés sur 64, variables globales utilisées, avec une alerte à l'approche des limites.
 
-## Exporter : sauvegarder, copier sur la radio
+## Le lieu de travail et l'ensemble
 
-Le bouton **Sauvegarder · Exporter** propose deux choix : **Sauvegarder** et **Exporter une copie sous…**. Un point orange sur ce bouton signale des modifications pas encore sauvegardées ; il disparaît si vous annulez toutes vos modifications. Sur un téléphone, ou pour un fichier ouvert sans emplacement modifiable, le téléchargement de la copie vaut sauvegarde. Rien n'est écrit sans votre confirmation : la liste des fichiers concernés s'affiche d'abord, avec leur état (nouveau, identique, modifié).
+L'éditeur travaille toujours sur **un ensemble**, celui d'un modèle :
 
-**Pendant une lecture ou une écriture**, une fenêtre reste au premier plan (aussi pour Ouvrir, Importer et la copie d'une annonce) :
+| Partie | Fichier sur la carte |
+| --- | --- |
+| EdgeTX Switcher (script et widget) | `/SCRIPTS/SWPAGE/`, `/SCRIPTS/FUNCTIONS/swpage.lua`, `/WIDGETS/SwPage/`, `/WIDGETS/SwPgNum/` |
+| Le fichier des boutons | `/SCRIPTS/SWPAGE/<modèle>.txt` |
+| Le modèle EdgeTX | `/MODELS/<fichier>.yml`, celui qui porte le nom du modèle |
+| Les réglages de la radio | `/RADIO/radio.yml` |
+| Les fichiers utilisés | l'image du modèle (`/IMAGES/`), les annonces des boutons et des fonctions spéciales (`/SOUNDS/`), les scripts des fonctions spéciales, des LED et des mixages, les widgets Lua des écrans |
+
+Cet ensemble vient d'un seul endroit, le **lieu de travail** : la structure de Companion, ou la radio branchée en USB. Il est rappelé en haut des deux menus, avec l'état « tout est sauvegardé » ou « modifications non sauvegardées ».
+
+Trois règles simples :
+
+- **Sauvegarder** écrit tout l'ensemble dans le lieu de travail ;
+- **Exporter une copie sous…** écrit tout l'ensemble ailleurs (la radio, une autre copie) : le lieu de travail ne change pas ;
+- **Importer** remplace l'ensemble de l'éditeur par celui d'un autre endroit ou d'une sauvegarde complète : le lieu de travail ne change pas, et rien n'y est écrit avant **Sauvegarder**.
+
+Ainsi, rien n'est jamais copié à moitié : après une copie, la radio a exactement ce que montre l'éditeur.
+
+**Pendant une lecture ou une écriture**, une fenêtre reste au premier plan :
 - en lecture, elle indique que rien n'est écrit ;
 - en écriture, un bandeau rouge rappelle **« Ne débranchez pas la radio et ne fermez pas cette page. »** ; le fichier en cours et son numéro s'affichent, avec une barre de progression ; le reste de l'outil est bloqué ;
 - à la fin, le résultat reste affiché jusqu'à **OK** (ou Entrée) : nombre de fichiers écrits et relus, dossier des sauvegardes, et le rappel d'éjecter la radio avant de la débrancher. En cas d'échec, la même fenêtre le dit : les fichiers déjà écrits ont été remis dans leur état d'origine.
 
 ![La fenêtre d'écriture sur la radio](img/editor_busy.jpg)
 
-![Le menu Exporter](img/editor_export.jpg)
+## Ouvrir ou importer
 
-### Sauvegarder (Ctrl+S)
+Le bouton **Ouvrir · Importer** a deux cadres :
 
-Écrit le fichier là où il a été ouvert, puis le relit pour vérification. Si rien n'a changé, rien n'est écrit. Quand le fichier vient du dossier de structure, le modèle EdgeTX de la structure est complété en même temps (voir [Le modèle EdgeTX](#le-modèle-edgetx)). La version remplacée reste dans l'historique.
+| Cadre | Choix |
+| --- | --- |
+| 📂 **Ouvrir** (change le lieu de travail) | **Ouvrir un lieu de travail…** : la structure ou la radio ; tout l'ensemble est lu. **Ouvrir un autre modèle de …** : un autre modèle du même lieu de travail. **Nouveau fichier** : un autre fichier de boutons (vide, exemple ou profil). |
+| 📥 **Importer** (garde le lieu de travail) | **Importer depuis…** : l'ensemble de la radio branchée en USB ou d'une autre copie. **Importer une sauvegarde complète…** : un fichier `.tar.gz` créé par l'éditeur, ou une sauvegarde `.etx` de Companion. **Importer un fichier de boutons seul (.txt)…**. **Relire …** : reprend tout le lieu de travail et abandonne les modifications non sauvegardées. |
 
-### Exporter une copie sous… (Ctrl+Maj+S)
+Pour choisir un dossier, la fenêtre propose les **endroits récents** (5) en un clic ; le crayon les renomme (par exemple « TX15 »), la croix les oublie. **Choisir un dossier…** en ajoute un.
 
-Met à jour une autre arborescence : **la radio branchée en USB** (mode Stockage USB) ou une autre copie de la carte. Choisissez sa racine.
+Avant d'importer, l'éditeur montre ce qui change, ligne par ligne : fichier des boutons, modèle (avec les parties qui changent), réglages de la radio, fichiers utilisés. Une partie absente de la source est gardée : une sauvegarde `.etx` de Companion, par exemple, n'a pas de fichier de boutons. La version actuelle reste dans l'historique.
 
-- **Contrôle du dossier.** Si vous choisissez un sous-dossier (par exemple `SCRIPTS`) ou le dossier du dessus, l'éditeur indique lequel prendre. Un dossier non reconnu peut être utilisé quand même : il est pris comme racine. Un dossier nommé `SWPAGE` reçoit le fichier directement.
-- **La confirmation** indique la version d'EdgeTX de la destination, et prévient si elle diffère de celle de votre structure. Elle liste :
-  - le fichier de paramétrage ;
-  - le **modèle EdgeTX** qui va avec : celui de votre emplacement de travail, complété, remplace sur la destination le modèle du même nom (copie complète), et la confirmation dit ce qui y change ; si le fichier du même nom y est un autre modèle, ou si le modèle de votre emplacement ne peut pas être contrôlé (version d'EdgeTX inconnue), rien n'est écrit ; une destination sans dossier `MODELS` ne reçoit que le fichier de paramétrage ;
-  - l'**installation ou la mise à jour d'EdgeTX Switcher**, quand le script manque ou est plus ancien ;
-  - les **annonces** utilisées qui manquent sur la destination ou y sont différentes.
-- **Fichier modifié sur la destination** depuis la dernière copie (par la radio ou un autre outil) : il est signalé ; importez-le d'abord pour garder ce changement.
-- **Sauvegardes** : avant d'écrire, les fichiers remplacés sont rangés dans une archive `.zip` du dossier `/SCRIPTS/SWPAGE/BACKUP/` de la destination. Les 5 dernières archives sont gardées.
-- **Écriture sûre** : chaque fichier est relu après écriture ; en cas d'échec, les fichiers déjà écrits sont remis dans leur état d'origine.
-- **Vous restez sur votre arborescence** : après une copie sur la radio, « Sauvegarder » écrit toujours là où le fichier a été ouvert.
+## Sauvegarder ou exporter
+
+Le bouton **Sauvegarder · Exporter** propose trois choix. Un point orange sur ce bouton signale des modifications pas encore sauvegardées, dans les boutons comme dans le modèle.
+
+![Le menu Sauvegarder · Exporter](img/editor_export.jpg)
+
+| Choix | Effet |
+| --- | --- |
+| **Sauvegarder** (Ctrl+S) | Écrit tout l'ensemble dans le lieu de travail. |
+| **Exporter une copie sous…** (Ctrl+Maj+S) | Écrit tout l'ensemble dans un autre dossier : la radio branchée en USB, ou une autre copie. Le lieu de travail ne change pas. |
+| **Sauvegarde complète (.tar.gz)** | Crée un seul fichier avec tout l'ensemble, rangé comme sur la carte SD, à garder ou à réimporter plus tard. Une case ajoute toute la carte du lieu de travail (tous les modèles, sons, images). |
+
+**Avant d'écrire**, l'éditeur :
+
+1. **vérifie sur Internet qu'il est à jour.** Si une version plus récente existe, il propose de la mettre à jour d'abord : la page se recharge et votre travail revient tel quel, modifications comprises. Sans connexion, il écrit quand même et le dit (« version non vérifiée ») ;
+2. **compare chaque partie** avec la destination et montre une ligne par partie : EdgeTX Switcher (déjà à jour, installé, ou mis à jour d'une version à l'autre), fichier des boutons, modèle (avec les parties qui changent et ce qu'EdgeTX Switcher y complète), réglages de la radio, fichiers utilisés (nouveaux, remplacés, identiques). Si tout est déjà identique, rien n'est écrit, et c'est dit.
+
+**Règles d'écriture :**
+
+- le modèle de la destination est celui qui porte le même nom ; si son fichier y est déjà pris par un autre modèle, rien n'est écrit ;
+- les réglages de la radio ne sont jamais copiés sur une radio d'un autre type (par exemple ceux d'une TX15 sur une TX16S) : c'est dit, et ceux de la destination restent ;
+- avant d'écrire, les fichiers remplacés sont rangés dans une archive `.zip` de `/SCRIPTS/SWPAGE/BACKUP/` de la destination (les 5 dernières sont gardées) ;
+- chaque fichier est relu après écriture ; en cas d'échec, les fichiers déjà écrits sont remis dans leur état d'origine ;
+- un dossier non reconnu comme une carte EdgeTX peut être utilisé quand même : il est pris comme racine.
 
 ![La confirmation d'une copie sur la radio](img/editor_copy.jpg)
 
-Les **radios et structures récentes** (5) sont listées sous les deux choix, pour y revenir en un clic. Le crayon les renomme (par exemple « TX15 »), la croix les oublie.
-
 Ensuite, éjectez la carte et **redémarrez la radio** ou sélectionnez de nouveau le modèle.
 
-**Sans écriture dans un dossier** (téléphone, Firefox) : la copie est téléchargée. Placez-la dans `/SCRIPTS/SWPAGE/` de la carte SD, sous le nom exact du modèle.
+**Sans écriture dans un dossier** (téléphone, Firefox) : le lieu de travail est en lecture seule ; utilisez **Sauvegarde complète**, puis copiez son contenu sur la carte SD.
 
 > ⚠️ Après chaque modification, essayez chaque bouton sur la radio, hélices retirées.
-
-## Ouvrir ou importer
-
-Le bouton **Ouvrir · Importer** propose deux actions bien distinctes :
-
-| Action | Effet |
-| --- | --- |
-| 📂 **Ouvrir un autre fichier** (cadre bleu) | **Change le fichier de travail** : le fichier choisi remplace celui à l'écran, et « Sauvegarder » écrira à son emplacement. Le fichier précédent n'est pas modifié. Le même cadre propose **Nouveau fichier** (vide, exemple ou profil). |
-| 📥 **Importer dans le fichier ouvert** (cadre orange) | **Garde le fichier de travail** : son contenu est remplacé par celui de la source choisie. Rien n'est écrit avant « Sauvegarder », et la version actuelle reste dans l'historique. |
-
-Pour importer :
-
-- **Relire là où il a été ouvert** : reprend la version du fichier d'origine, par exemple modifiée par un autre outil ;
-- **Importer depuis…** : prend la version de la radio branchée en USB ou d'une autre structure. Elle remplace votre contenu, qui reste dans l'historique, et le fichier reste lié à son emplacement d'origine : « Sauvegarder » l'y écrira ;
-- les **radios et structures récentes**, les mêmes que pour l'export.
-
-L'éditeur indique d'abord le nombre de lignes qui diffèrent, et prévient si les deux versions ont changé depuis le dernier échange.
 
 ## Le modèle EdgeTX
 
@@ -435,7 +453,11 @@ Le fichier du modèle (`/MODELS/*.yml`) contient des réglages dont EdgeTX Switc
 - le fichier est relu après modification ; au moindre doute, il n'est pas écrit ;
 - seuls les modèles des versions 2.10 à 2.12 d'EdgeTX sont écrits ; les autres sont laissés tels quels, avec un message.
 
-> ⚠️ **Avec EdgeTX Companion** : écrire sur la radio une ancienne copie du modèle efface ces réglages. Relisez d'abord la radio dans Companion.
+Ces réglages sont faits à chaque sauvegarde et à chaque copie, dans le modèle de l'ensemble.
+
+Les fichiers écrits par Companion (textes sans guillemets, réglages d'une autre radio) sont lus, modifiés et écrits normalement : la radio les lit sans problème.
+
+> ⚠️ **Avec EdgeTX Companion** : écrire sur la radio une ancienne copie du modèle efface ces réglages. Relisez d'abord la radio dans Companion, ou importez-la dans l'éditeur.
 
 ## Lire tout un modèle EdgeTX
 
@@ -443,15 +465,7 @@ Le bouton **Modèle** de la barre du haut, ou **Lire un modèle EdgeTX** sur l'�
 
 ![Partie Modèle : la voie CH5 et ce qui la commande](img/editor_model.jpg)
 
-**Où sont les modèles :**
-
-Un cadre, toujours visible en haut de la partie, dit d'où viennent les modèles et où ils seront enregistrés, avec une étiquette de couleur :
-
-- **STRUCTURE** (bleu) : votre copie de la carte SD sur cet appareil, le dossier choisi dans les réglages de l'outil ;
-- **AUTRE EMPLACEMENT** (orange) : la radio branchée en stockage USB, ou une autre copie de la carte ;
-- **FICHIER SEUL** (gris) : un fichier `.yml` ouvert seul ; il s'enregistre par téléchargement.
-
-L'emplacement suit le fichier des boutons : si vous avez ouvert le fichier des boutons depuis la radio, la partie Modèle propose les modèles de la radio. Si un modèle est déjà ouvert depuis ailleurs, rien ne bascule tout seul : un avertissement le dit, avec un bouton pour passer sur cet emplacement. Chaque changement d'emplacement est annoncé (« Vous travaillez maintenant sur : … ») et noté dans le journal. **Changer d'emplacement…** (ou **Ouvrir · Importer** de la barre du haut) propose la structure, les emplacements déjà utilisés, un autre dossier ou un fichier seul. Choisissez ensuite le modèle dans la liste ; s'il n'y en a qu'un, il s'ouvre tout seul. Le fichier `RADIO/radio.yml` du même emplacement est lu en même temps : il donne le type de chaque interrupteur (2 ou 3 positions, momentané) et le nom des potentiomètres. Avec **Ouvrir un fichier .yml…**, ajoutez-le dans la même sélection.
+**Le modèle affiché** est celui de l'ensemble : le modèle EdgeTX qui porte le nom du fichier des boutons, dans le lieu de travail (ou celui importé). Le haut de la partie rappelle son nom, son fichier et le lieu de travail. Le fichier `RADIO/radio.yml` de l'ensemble donne le type de chaque interrupteur (2 ou 3 positions, momentané) et le nom des potentiomètres. Pour ouvrir un autre modèle, ou importer celui de la radio, utilisez **Ouvrir · Importer** de la barre du haut : c'est le même menu que sur la page des boutons.
 
 **Ce qui est affiché :**
 
@@ -493,13 +507,7 @@ Le bouton **Modification** (à côté de **Lecture**) permet de modifier, d'ajou
 - Une modification validée est **en attente** : l'inter est marqué « modifié », « nouveau » ou « supprimé », et toutes les parties (voies, essai en direct…) l'utilisent déjà. **Rétablir** remet un inter comme dans le fichier ; **Tout annuler** abandonne toutes les modifications.
 - Les inters pilotés par EdgeTX Switcher (bascule sans déclencheur) sont marqués **Lua** : les modifier change le comportement de vos boutons. Les inters qui utilisent la télémétrie se modifient pour l'instant dans Companion ou sur la radio.
 
-**Voir et enregistrer…** montre chaque modification avant et après, en phrases, ce qui l'utilise, les lignes du fichier qui changent et le résultat des contrôles, puis l'endroit exact où le fichier sera écrit (étiquette de couleur, nom de l'emplacement, chemin). **Sauvegarder · Exporter** de la barre du haut propose aussi :
-
-- **Enregistrer dans « … »** : à l'emplacement d'où vient le modèle. L'original est d'abord copié dans un zip de `/SCRIPTS/SWPAGE/BACKUP`, puis le fichier est remplacé et relu pour vérifier qu'il est identique ;
-- **Exporter une copie sous…** : une copie complète du modèle et de son fichier de paramétrage vers un autre emplacement (la radio en stockage USB, la structure, une autre copie), ou un téléchargement du modèle. L'emplacement de travail ne change pas et vos modifications y restent en attente ;
-- **Historique** : les versions du modèle gardées sur cet appareil (avant et après chaque enregistrement), à télécharger.
-
-Le fichier de destination est toujours relu avant d'écrire. **Enregistrer** applique vos modifications en attente à la version qui s'y trouve. **Exporter une copie sous…** fait une **copie complète** : le modèle tel qu'il est ici et son fichier de paramétrage d'EdgeTX Switcher remplacent ceux de la destination, car les deux vont ensemble ; votre emplacement de travail est la référence. La confirmation dit ce qui change sur la destination (inters logiques, voies, entrées, sorties, courbes un par un, puis les autres parties : écrans, phases de vol, variables globales, fonctions spéciales…), si vos modifications pas encore enregistrées sont comprises, et si le modèle de la destination a été changé depuis la dernière copie (importez-le d'abord pour garder ce changement). Le modèle remplacé est gardé dans un zip de `/SCRIPTS/SWPAGE/BACKUP`. Le modèle de la destination est celui qui porte le même nom ; si le fichier du même nom y est un autre modèle, rien n'est écrit.
+Les modifications attendent dans l'éditeur, avec le rappel « pas encore sauvegardées ». **Voir les modifications** montre chacune avant et après, en phrases, avec ce qui l'utilise. **Sauvegarder** (ou Ctrl+S, ou le menu **Sauvegarder · Exporter**) les écrit avec tout l'ensemble, comme pour les boutons ; **Exporter une copie sous…** les écrit avec l'ensemble sur la radio ou une autre copie. **Historique** (barre du haut, dans cette partie) garde les versions du modèle sur cet appareil, avant et après chaque écriture, à télécharger.
 
 Avant tout enregistrement, le fichier modifié est contrôlé : format EdgeTX de la radio respecté, fichier relu identique, chaque inter modifié relu tel que demandé, aucun autre réglage changé. Cette écriture a été contrôlée avec le firmware EdgeTX 2.12.5 compilé depuis ses sources : 2850 modifications (inters logiques, mixages, entrées, sorties, courbes, phases de vol, variables globales, fonctions spéciales) couvrant tous les choix proposés, chacune relue puis réécrite par le firmware à l'identique, à l'octet près. Avant de voler, vérifiez au sol sur la radio, hélices retirées.
 
@@ -514,7 +522,7 @@ En mode **Modification** (modèles EdgeTX 2.12) :
 - **Sorties** : **Modifier** sur chaque voie, ou **Régler une autre voie…** : nom, minimum, maximum, sous-trim, centre PPM (µs), sous-trim symétrique, inversion. Les limites suivent le réglage « limites étendues » du modèle (100 % ou 150 %) ;
 - **Minuteurs, courbes, télémétrie** : **Modifier** sur chaque courbe, ou **+ Nouvelle courbe** (une droite de 5 points pour commencer) : nom, points répartis ou libres, nombre de points (2 à 17), lissée, valeur de chaque point et, pour des points libres, leur position. La courbe est dessinée pendant la saisie. Toutes les courbes partagent 512 points au plus, comme sur la radio.
 
-Seules des valeurs complètes et dans les plages de la radio sont acceptées (« À compléter : … » sinon). Une voie, une entrée, une sortie ou une courbe modifiée est marquée « modifié » ; **Rétablir** la remet comme dans le fichier. Les modifications attendent à part, comme pour les inters logiques : l'essai en direct les utilise aussitôt, et **Voir et enregistrer…** les montre avant et après.
+Seules des valeurs complètes et dans les plages de la radio sont acceptées (« À compléter : … » sinon). Une voie, une entrée, une sortie ou une courbe modifiée est marquée « modifié » ; **Rétablir** la remet comme dans le fichier. Les modifications attendent à part, comme pour les inters logiques : l'essai en direct les utilise aussitôt, et **Voir les modifications** les montre avant et après.
 
 Les mixages, entrées, sorties et courbes d'un modèle EdgeTX 2.10 ou 2.11 restent en lecture seule (c'est indiqué).
 
@@ -525,7 +533,7 @@ En mode **Modification** (modèles EdgeTX 2.12) :
 - **Phases de vol** : **Modifier** sur chaque phase, **Supprimer** (sauf FM0), ou **+ Ajouter une phase de vol**. Le formulaire reprend les réglages de la radio : nom, interrupteur (FM0, la phase par défaut, n'en a pas ; sans interrupteur, une autre phase n'est jamais active), fondus d'entrée et de sortie (0 à 25 s), et pour chaque trim : désactivé, utilisé comme inter 3 positions, trim propre à la phase (avec sa valeur), ou celui d'une autre phase, avec ou sans décalage propre. Supprimer une phase efface aussi ses valeurs des variables globales ;
 - **Variables globales** : **Modifier** sur chaque variable, ou **Régler une autre variable…** : nom (3 caractères), unité (aucune ou %), précision (1 ou 0,1), minimum, maximum, affichage de la valeur sur la radio quand elle change, et la valeur dans chaque phase de vol : une valeur propre, comprise entre le minimum et le maximum, ou « = FMn », la valeur d'une autre phase.
 
-Comme pour les autres parties, une modification attend à part, l'essai en direct l'utilise aussitôt, et **Voir et enregistrer…** la montre avant et après.
+Comme pour les autres parties, une modification attend à part, l'essai en direct l'utilise aussitôt, et **Voir les modifications** la montre avant et après.
 
 ### Modifier les fonctions spéciales
 
@@ -613,7 +621,7 @@ La roue dentée ⚙️, en haut à droite, ouvre les réglages de l'éditeur. Il
 | 🌐 **Langue** | Langue de l'éditeur (aussi par le menu FR / EN en haut à droite). La langue des messages de la radio se règle dans les réglages généraux du fichier. |
 | 👓 **Confort** | Grands caractères, aides toujours visibles, revoir la visite guidée, liste des raccourcis clavier. |
 | 🔘 **Forme des boutons sous l'écran** | Chaque forme est montrée par son dessin : ronds, carrés, rectangles, rectangles verticaux ou flèches. L'option **Espace au centre** laisse un petit espace entre les deux moitiés de la rangée (3 et 3 boutons, ou 2 et 2 sur une radio à 4 boutons), pour toutes les formes. L'exemple montre le résultat. |
-| 💾 **Répertoire de la structure** | Le dossier de votre carte SD, ou de sa copie. Facultatif, mais nécessaire pour les modèles, les annonces et l'enregistrement direct. |
+| 💾 **Lieu de travail** | La structure de Companion, ou la carte SD de la radio : le même choix que **Ouvrir un lieu de travail…**. Il sert aussi aux annonces et aux fonds d'écran. |
 | 🔊 **Annonces vocales** | Active les annonces en TEST et règle leur volume. |
 | 🖼️ **Fond d'écran de l'aperçu** | Affiche l'image de fond de votre radio, pour juger la lisibilité des textes. Les images de la carte SD sont lues après l'ouverture des réglages, puis gardées : sur un téléphone, la liste peut mettre quelques secondes à se remplir la première fois. |
 | 📐 **Radio et tailles d'écran** | La radio de l'aperçu. **Voir l'aperçu sur toutes les tailles d'écran** montre la page sur les quatre tailles d'écran d'EdgeTX (dessinées seulement quand vous l'ouvrez). |
@@ -645,18 +653,20 @@ Sur Mac, Ctrl correspond à la touche ⌘.
 
 ## Mettre à jour, désinstaller
 
-**Mettre à jour l'application.** Installée depuis la page de l'éditeur, elle se met à jour toute seule, lors d'une ouverture avec Internet ; pour vérifier tout de suite, utilisez **Rechercher une mise à jour** dans les réglages de l'outil. Les nouvelles versions sont sur la [page de téléchargement](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest). Installée depuis le fichier zip : remplacez `index.html` dans le dossier de l'application par la nouvelle version, lancez une fois le lanceur, puis ouvrez l'application. Vos réglages et votre historique sont conservés.
+**Mettre à jour l'application.** Installée depuis la page de l'éditeur, elle se met à jour toute seule, lors d'une ouverture avec Internet. Avant chaque écriture (Sauvegarder, Exporter, Sauvegarde complète), elle vérifie aussi qu'elle est la dernière version, et propose la mise à jour si besoin, sans perdre votre travail. Pour vérifier tout de suite, utilisez **Rechercher une mise à jour** dans les réglages de l'outil. Les nouvelles versions sont sur la [page de téléchargement](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest). Installée depuis le fichier zip : remplacez `index.html` dans le dossier de l'application par la nouvelle version, lancez une fois le lanceur, puis ouvrez l'application. Vos réglages et votre historique sont conservés.
 
 **Désinstaller.** Dans l'application, ouvrez le menu ⋮ puis **Désinstaller** (sur téléphone : appui long sur l'icône, puis **Désinstaller** ou **Supprimer**). Si vous aviez utilisé le fichier zip, supprimez aussi son dossier. Les fichiers de vos modèles sur la radio ne sont pas touchés.
 
 ## Questions fréquentes
 
-**Faut-il une connexion Internet ?** Non. L'éditeur fonctionne entièrement sur votre appareil. Le script EdgeTX Switcher installé par l'éditeur est celui qu'il contient.
+**Faut-il une connexion Internet ?** Non pour travailler : l'éditeur fonctionne entièrement sur votre appareil, et le script EdgeTX Switcher qu'il installe est celui qu'il contient. Avant d'écrire, il lit seulement sur Internet le numéro de sa dernière version, pour se mettre à jour au besoin ; rien n'est envoyé. Sans connexion, il écrit quand même et le dit.
 
 
 **Mon fichier n'apparaît pas sur la radio.** Vérifiez qu'il est dans `/SCRIPTS/SWPAGE/`, qu'il porte le nom exact du modèle, puis redémarrez la radio.
 
-**« Sauvegarder » est grisé.** Le fichier n'a pas d'emplacement modifiable (exemple, historique, ou navigateur qui ne le permet pas) : utilisez « Exporter une copie sous… ».
+**« Sauvegarder » est grisé.** Aucun lieu de travail n'est ouvert, ou ce navigateur ne peut pas y écrire : ouvrez un lieu de travail, ou utilisez « Exporter une copie sous… » ou « Sauvegarde complète ».
+
+**Le modèle de la radio n'est pas celui de l'éditeur.** Importez-le (**Ouvrir · Importer** › **Importer depuis…**, choisissez la radio), vérifiez, puis **Sauvegarder** : le lieu de travail et la radio ont alors le même ensemble.
 
 **Mon dossier n'est pas reconnu.** Choisissez la racine de la carte, celle qui contient `MODELS` et `SCRIPTS`. Sur la radio branchée en USB, c'est le lecteur lui-même. Un autre dossier peut être utilisé quand même.
 
@@ -680,6 +690,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.10.0 | **Un lieu de travail, un ensemble** : EdgeTX Switcher, fichier des boutons, modèle EdgeTX, réglages de la radio et fichiers utilisés (image du modèle, sons, scripts, widgets) sont lus, sauvegardés, copiés et importés ensemble. **Sauvegarder** écrit tout dans le lieu de travail ; **Exporter une copie sous…** écrit tout ailleurs ; **Importer** prend tout d'ailleurs sans changer de lieu de travail. Les deux menus sont les mêmes sur la page des boutons et dans la partie Modèle, qui perd son propre cadre de chargement et d'enregistrement. Nouveau : **Sauvegarde complète** (.tar.gz) et son import, import des sauvegardes `.etx` de Companion, vérification de la version de l'éditeur avant d'écrire (mise à jour sans perte du travail). Corrigé : les fichiers écrits par Companion (textes sans guillemets) étaient refusés ; l'image du modèle se perdait sur la radio ; « null » et « [object HTMLDivElement] » dans l'essai en direct, page 2. |
 | 0.9.9 | **Écran du widget** : à chaque enregistrement, EdgeTX Switcher remet son écran en 1 x 1 avec la barre du haut seule (ou App mode en mode tactile) ; un modèle dont l'écran affichait le mode de vol et les curseurs donnait « écran en disposition 1x1 exigé ». Partie Modèle : nouvelle partie **Écrans** (réglages de chaque écran, place du widget, curseurs S1 / S2 à désactiver) ; potentiomètres nommés comme sur la radio (S1 / S2, et non P1 / P2), avec les trims, dans **Interrupteurs, potentiomètres, trims** ; **Essai en direct** : SW1 à SW6 agissent par les pages d'EdgeTX Switcher, comme le script (groupes, inters logiques, variables globales, pages, verrouillage), vérifié avec le firmware ; **modification des fonctions spéciales** (toutes les fonctions du modèle, vérifiée avec le firmware : 400 modifications). Deux écarts du calcul corrigés : limites de sortie par variable globale (jusqu'à ±1500 %), Adjust GV en valeur brute d'une source. |
 | 0.9.8 | **Exporter une copie sous…** fait une copie complète : le modèle EdgeTX et le fichier de paramétrage d'EdgeTX Switcher vont ensemble et remplacent ceux de la destination (radio, structure, autre copie), depuis la partie Modèle comme depuis la page des boutons ; la confirmation dit ce qui change. Partie Modèle : modification des **phases de vol** (nom, interrupteur, fondus, trims) et des **variables globales** (nom, unité, précision, plage, valeur par phase), contrôlée avec le firmware EdgeTX 2.12.5. |
 | 0.9.7 | Partie Modèle, export : un réglage exporté vers la radio, puis modifié à nouveau ici, était proposé décoché (« aussi changé sur la radio ») ; il est maintenant coché. **Voir la différence** sous chaque case : le réglage ici et sur la destination, et les champs du fichier qui diffèrent. |

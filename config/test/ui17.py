@@ -41,7 +41,7 @@ async def iphone(b, lang):
     await pg.locator('#app').evaluate('e => e.scrollTo(0, 0)'); await pg.wait_for_timeout(200)
     await pg.click('#bSave'); await pg.wait_for_timeout(300)
     async with pg.expect_download() as dl:
-        await pg.click('#xCopy')
+        await pg.click('#xSave')
     d = await dl.value; p = await d.path(); txt = open(p, encoding='utf-8', errors='replace').read()
     orig = open(TINY, encoding='utf-8', errors='replace').read()
     check(d.suggested_filename.endswith('.txt') and txt != orig and len(txt) > 1000 and 'LANGUAGE' in txt, '%s iPhone: export = the .txt file downloaded (%s)' % (lang, d.suggested_filename))

@@ -11,7 +11,7 @@ import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import FIXT, launch_args, NO_TOUR, serve_dist
-from fakefs import FAKE_TREES
+from fakefs import FAKE_TREES, model_place, mv_review, mv_save
 
 def check(cond, what):
     if not cond: raise AssertionError(what)
@@ -33,12 +33,7 @@ async def fill(pg, sel, v):
 
 async def open_sd(pg, url, files):
     await pg.goto(url); await pg.wait_for_timeout(300)
-    await pg.evaluate('(f) => { window.__sd = __tree("SD", f); __pick = __sd; }', files)
-    await pg.click('#wModel'); await pg.wait_for_timeout(150)
-    await pg.click('#mvSd'); await pg.wait_for_timeout(900)
-    for _ in range(10):
-        if await pg.locator('#mvStatus').count(): break
-        await pg.wait_for_timeout(200)
+    await model_place(pg, files)
 
 READ = """() => { const t = __txt(__sd, 'MODELS/model1.yml'); const o = MODELREAD.build(t, null), m = ETXYAML.obj(ETXYAML.parse(t).root);
   const f1 = o.fms.find(f => f.n === 1), g = o.gvars[1];
@@ -98,11 +93,9 @@ async def main():
         check('2 modification(s)' in await text(pg, '#mvPending'), 'pending: FM1 and GV2')
 
         # ---------- review and save ----------
-        await pg.click('#mvReview'); await pg.wait_for_timeout(300)
-        rv = await text(pg, '#modal')
+        rv = await mv_review(pg)
         check('FM1' in rv and 'GV2' in rv and 'Lent' in rv and 'Vit' in rv and 'Avant' in rv and 'Après' in rv, 'review: FM1 and GV2, before and after')
-        await pg.locator('#modal button', has_text='Enregistrer dans').click(); await pg.wait_for_timeout(1500)
-        await pg.evaluate("() => { for (const b of document.querySelectorAll('#busy button, .busy button')) b.click(); }"); await pg.wait_for_timeout(300)
+        await mv_save(pg)
         r = await pg.evaluate(READ)
         check(r['rt'] and r['issues'] == 0 and r['f1'] == ['Lent', 'SA↑', 15, 0, 'own', 20, 'from', 0], 'saved: FM1 Lent, SA up, fade in 1.5 s, Rud own trim 20, Ele = FM0\'s trim; the file reads back clean: ' + str(r['f1']))
         check(r['gv'] == ['Vit', -1000, 1000, True, 1, True, 500, -200, None], 'saved: GV2 Vit, -100.0 to 100.0 %, popup, FM0 50.0, FM1 -20.0: ' + str(r['gv']))
@@ -118,9 +111,7 @@ async def main():
         check('FM1' in await text(pg, '#modal'), 'delete FM1: asked first')
         await pg.locator('#modal footer button.pri').click(); await pg.wait_for_timeout(250)
         check(await pg.locator('[data-fmundo="1"]').count() == 1 and 'supprim' in (await text(pg, '[data-key="fm:1"]')).lower(), 'FM1 shown as deleted, with Restore')
-        await pg.click('#mvReview'); await pg.wait_for_timeout(300)
-        await pg.locator('#modal button', has_text='Enregistrer dans').click(); await pg.wait_for_timeout(1500)
-        await pg.evaluate("() => { for (const b of document.querySelectorAll('#busy button, .busy button')) b.click(); }"); await pg.wait_for_timeout(300)
+        await mv_save(pg)
         r = await pg.evaluate(READ)
         check(r['rt'] and r['f1'] is None and not r['fm1raw'], 'FM1 deleted: gone from the file, with its values of the global variables: ' + str(r))
         check(not errs, 'no page error')

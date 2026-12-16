@@ -17,12 +17,26 @@ NO_PICK = 'delete window.showSaveFilePicker; delete window.showOpenFilePicker; d
 MODEL, RADIO = str(FIXT / 'tinywhoop_20261213.yml'), str(FIXT / 'radio_20261213.yml')
 LANG = lambda l: "try { localStorage.setItem('etxm.lang', JSON.stringify('%s')); } catch (e) {}" % l
 
+def backup():
+    """a complete backup holding only the model and the radio settings (no buttons file for this model)"""
+    import tarfile, io, gzip
+    from paths import SHOTS
+    raw = io.BytesIO()
+    with tarfile.open(fileobj=raw, mode='w') as tf:
+        for name, path in (('MODELS/model1.yml', MODEL), ('RADIO/radio.yml', RADIO)):
+            data = open(path, 'rb').read(); ti = tarfile.TarInfo(name); ti.size = len(data); tf.addfile(ti, io.BytesIO(data))
+    p = str(SHOTS / 'ui26_backup.tar.gz'); open(p, 'wb').write(gzip.compress(raw.getvalue())); return p
+
 async def open_test(pg, url):
+    """0.10.0: the example open (no buttons file of this model: SW1-SW6 are free switches), the model and radio.yml imported"""
     await pg.goto(url); await pg.wait_for_timeout(400)
-    await pg.click('#wModel'); await pg.wait_for_timeout(150)
-    async with pg.expect_file_chooser() as fc:
-        await pg.click('#mvOpen')
-    await (await fc.value).set_files([MODEL, RADIO]); await pg.wait_for_timeout(400)
+    await pg.locator('.choice', has_text='exemple').or_(pg.locator('.choice', has_text='example')).first.click(); await pg.wait_for_timeout(500)
+    await pg.click('#bOpen'); await pg.wait_for_timeout(250)
+    async with pg.expect_file_chooser() as fc: await pg.click('#iArch')
+    await (await fc.value).set_files(backup()); await pg.wait_for_timeout(1200)
+    await pg.click('#wsPick .omodel >> nth=0'); await pg.wait_for_timeout(1200)
+    await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(600)
+    await pg.click('#bModel'); await pg.wait_for_timeout(400)
     await pg.locator('.mvtab[data-sec=test]').click(); await pg.wait_for_timeout(300)
 
 async def stick(pg, name, v):

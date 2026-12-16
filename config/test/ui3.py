@@ -46,7 +46,7 @@ async def main():
     await pg.locator('#insp input.in >> nth=0').fill('TinyWhoopX'); await pg.wait_for_timeout(300)
     await pg.click('#bSave'); await pg.wait_for_timeout(300)
     async with pg.expect_download() as dl:
-        await pg.click('#xCopy')
+        await pg.click('#xSave')
     await pg.wait_for_timeout(500)
     print('after save dialog:', await pg.locator('#modal').inner_text())
     print(errs)

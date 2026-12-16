@@ -4,8 +4,9 @@
    test use them; MODELEDIT applies them to the original file and checks them; the review shows each change before / after,
    then the model is saved on the card (after a zip copy of the original, read back identical) or downloaded.
    Data from MODELREAD (decoding), ETXYAML (format check), MODELEDIT (changes), MODELSIM (live test).
-   Created by app.js with its helpers: MODELUI({h, t, $, toast, Struct, structModels, needSD, logAdd, dialog, Busy, Fsx, enc8, dec8,
-   applyPlan, grant, BACKUP_DIR, ownLs, pickSD, onEnter, onLeave}). ===== */
+   The model is the one of the set of the editor (app.js): read from the working place or imported, saved with the
+   whole set by the menus of the top bar. Created by app.js: MODELUI({h, t, $, toast, Struct, needSD, logAdd, dialog,
+   Busy, enc8, dec8, BACKUP_DIR, save, openMenu, hasSet, placeName, ensureModel, modelChanged, ownLs, onEnter, onLeave}). ===== */
 const MODELUI_TEXT = {
 fr:{
   mvBtn:'Modèle', mvBtnTip:'Lire tout le paramétrage d’un modèle EdgeTX (.yml), en clair', mvBack:'Boutons', mvBackTip:'Revenir à la configuration des boutons (le modèle ouvert et ses modifications en attente restent là)',
@@ -16,7 +17,7 @@ fr:{
   mvWelcome:'Lire un modèle EdgeTX', mvWelcomeSub:'Tout le paramétrage d’un modèle, en clair',
   mvHead:'{name} · EdgeTX {ver}', mvFile:'Fichier : {file}', mvRadioFile:'avec RADIO/radio.yml', mvNoRadio:'sans RADIO/radio.yml (positions des interrupteurs affichées en 3 positions)',
   mvOkFmt:'Format vérifié : {n} réglages conformes au format EdgeTX {ver} de la radio « {board} ».', mvGuess:'(radio déduite du fichier)',
-  mvBadFmt:'{n} écart(s) avec le format EdgeTX {ver} de la radio « {board} » : voir Vérification.', mvUnknownVer:'Version d’EdgeTX non couverte ({ver}) : lecture sans vérification du format (versions vérifiées : {list}).',
+  mvMild:'(écrit par un autre outil, comme Companion : {n} texte(s) sans guillemets ou réglage(s) d’une autre radio, que la radio lit sans problème)', mvBadFmt:'{n} écart(s) avec le format EdgeTX {ver} de la radio « {board} » : voir Vérification.', mvUnknownVer:'Version d’EdgeTX non couverte ({ver}) : lecture sans vérification du format (versions vérifiées : {list}).',
   mvReadErr:'Ce fichier n’est pas un modèle EdgeTX lisible (ligne {line}).',
   sChannels:'Voies', sLs:'Inters logiques', sInputs:'Entrées', sGv:'Variables globales', sFm:'Phases de vol et trims', sSf:'Fonctions spéciales', sSw:'Interrupteurs, potentiomètres, trims', sOut:'Sorties', sMore:'Minuteurs, courbes, télémétrie', sAll:'Tout le fichier', sCheck:'Vérification',
   mvChHelp:'Chaque voie avec ses lignes de mixage dans l’ordre de la radio, et sous chaque ligne ce qui la commande (inters logiques, entrées, variables globales), jusqu’aux interrupteurs physiques.',
@@ -44,7 +45,8 @@ fr:{
   mvTestHelp:'Bougez les manches et les interrupteurs : les voies, les inters logiques, la phase de vol et les variables globales sont calculés comme sur la radio, toutes les 10 ms (calcul identique au firmware EdgeTX 2.12, vérifié en le comparant au firmware compilé depuis ses sources).',
   mvSticks:'Manches et potentiomètres', mvSwitches:'Interrupteurs', mvOutputs:'Voies', mvLsLive:'Inters logiques allumés', mvFmLive:'Phase de vol', mvGvLive:'Variables globales', mvCenter:'Tout au centre', mvReset:'Redémarrer', mvResetTip:'Repart comme à l’allumage du modèle : états enregistrés des inters logiques persistants, interrupteurs SW1–SW6 à leur position de départ.',
   mvModeRead:'Lecture', mvModeEdit:'Modification', mvEditRO:'Modification : rien n’est écrit tant que vous n’avez pas validé l’enregistrement (avec une copie de l’original).',
-  mvPending:'{n} modification(s) en attente', mvSaveBtn:'Voir et enregistrer…', mvDropAll:'Tout annuler', mvDropAllQ:'Annuler toutes les modifications en attente ?', mvDropQ:'{n} modification(s) en attente ne sont pas enregistrées. Les abandonner pour ouvrir un autre modèle ?', mvDropGo:'Abandonner',
+  mvPtOther:'autres réglages', mvSaveSet:'Sauvegarder', mvSeeChanges:'Voir les modifications', mvSaveHow:'Elles sont écrites avec tout l’ensemble par « Sauvegarder » (menu Sauvegarder · Exporter, en haut).', mvNoneSet:'Aucun modèle EdgeTX ne va avec ce fichier de boutons dans {place}.', mvNoneOpen:'Aucun modèle ouvert. Ouvrez d’abord un lieu de travail : la structure de Companion ou la radio branchée en USB.', mvOpenMenu:'Ouvrir · Importer…', mvPlace:'lieu de travail : {place}',
+  mvPending:'{n} modification(s) en attente, pas encore sauvegardée(s)', mvSaveBtn:'Voir et enregistrer…', mvDropAll:'Tout annuler', mvDropAllQ:'Annuler toutes les modifications en attente ?', mvDropQ:'{n} modification(s) en attente ne sont pas enregistrées. Les abandonner pour ouvrir un autre modèle ?', mvDropGo:'Abandonner',
   mvEditBtn:'Modifier', mvDelBtn:'Supprimer', mvUndoBtn:'Rétablir', mvAddLs:'+ Ajouter un inter logique', mvNumber:'Numéro', mvOk:'Valider', mvCancel:'Annuler',
   mvStNew:'nouveau', mvStMod:'modifié', mvStDel:'supprimé', mvDeleted:'Supprimé (sera retiré à l’enregistrement).',
   mvType:'Type', mvTyOfs:'Valeur comparée à un seuil', mvTyComp:'Deux valeurs comparées', mvTyBool:'Deux conditions combinées', mvTySticky:'Bascule (Sticky)', mvTyEdge:'Impulsion au relâchement (Edge)', mvTyTimer:'Clignotant (Timer)', mvTyDiff:'Variation d’une valeur',
@@ -101,7 +103,7 @@ en:{
   mvWelcome:'Read an EdgeTX model', mvWelcomeSub:'All the settings of a model, in plain words',
   mvHead:'{name} · EdgeTX {ver}', mvFile:'File: {file}', mvRadioFile:'with RADIO/radio.yml', mvNoRadio:'without RADIO/radio.yml (switch positions shown as 3 positions)',
   mvOkFmt:'Format checked: {n} settings match the EdgeTX {ver} format of the “{board}” radio.', mvGuess:'(radio worked out from the file)',
-  mvBadFmt:'{n} difference(s) with the EdgeTX {ver} format of the “{board}” radio: see Check.', mvUnknownVer:'EdgeTX version not covered ({ver}): read without format check (checked versions: {list}).',
+  mvMild:'(written by another tool, such as Companion: {n} text(s) without quotes or setting(s) of another radio, which the radio reads without trouble)', mvBadFmt:'{n} difference(s) with the EdgeTX {ver} format of the “{board}” radio: see Check.', mvUnknownVer:'EdgeTX version not covered ({ver}): read without format check (checked versions: {list}).',
   mvReadErr:'This file is not a readable EdgeTX model (line {line}).',
   sChannels:'Channels', sLs:'Logical switches', sInputs:'Inputs', sGv:'Global variables', sFm:'Flight modes and trims', sSf:'Special functions', sSw:'Switches, pots, trims', sOut:'Outputs', sMore:'Timers, curves, telemetry', sAll:'Whole file', sCheck:'Check',
   mvChHelp:'Each channel with its mixer lines in the radio’s order, and under each line what drives it (logical switches, inputs, global variables), down to the physical switches.',
@@ -129,7 +131,8 @@ en:{
   mvTestHelp:'Move the sticks and switches: channels, logical switches, flight mode and global variables are computed as on the radio, every 10 ms (same computation as the EdgeTX 2.12 firmware, checked against the firmware compiled from its sources).',
   mvSticks:'Sticks and pots', mvSwitches:'Switches', mvOutputs:'Channels', mvLsLive:'Logical switches on', mvFmLive:'Flight mode', mvGvLive:'Global variables', mvCenter:'All centred', mvReset:'Restart', mvResetTip:'Starts again as when the model is switched on: saved states of persistent logical switches, switches SW1–SW6 at their start position.',
   mvModeRead:'Read', mvModeEdit:'Edit', mvEditRO:'Edit: nothing is written until you confirm the saving (with a copy of the original).',
-  mvPending:'{n} change(s) waiting', mvSaveBtn:'Review and save…', mvDropAll:'Cancel all', mvDropAllQ:'Cancel every change waiting?', mvDropQ:'{n} change(s) waiting are not saved. Drop them to open another model?', mvDropGo:'Drop',
+  mvPtOther:'other settings', mvSaveSet:'Save', mvSeeChanges:'See the changes', mvSaveHow:'They are written with the whole set by “Save” (menu Save · Export, at the top).', mvNoneSet:'No EdgeTX model goes with this buttons file in {place}.', mvNoneOpen:'No model open. First open a working place: the structure of Companion or the radio plugged in by USB.', mvOpenMenu:'Open · Import…', mvPlace:'working place: {place}',
+  mvPending:'{n} change(s) waiting, not saved yet', mvSaveBtn:'Review and save…', mvDropAll:'Cancel all', mvDropAllQ:'Cancel every change waiting?', mvDropQ:'{n} change(s) waiting are not saved. Drop them to open another model?', mvDropGo:'Drop',
   mvEditBtn:'Edit', mvDelBtn:'Delete', mvUndoBtn:'Restore', mvAddLs:'+ Add a logical switch', mvNumber:'Number', mvOk:'Confirm', mvCancel:'Cancel',
   mvStNew:'new', mvStMod:'changed', mvStDel:'deleted', mvDeleted:'Deleted (removed when saving).',
   mvType:'Type', mvTyOfs:'Value compared with a threshold', mvTyComp:'Two values compared', mvTyBool:'Two conditions combined', mvTySticky:'Latch (Sticky)', mvTyEdge:'Pulse on release (Edge)', mvTyTimer:'Blinker (Timer)', mvTyDiff:'Change of a value',
@@ -185,10 +188,10 @@ if (typeof UI_TEXT !== 'undefined'){ Object.assign(UI_TEXT.fr, MODELUI_TEXT.fr);
 
 function MODELUI(env){
   'use strict';
-  const {h, t, $, toast, Struct, structModels, needSD, logAdd, onEnter, onLeave} = env;
+  const {h, t, $, toast, Struct, logAdd, onEnter, onLeave} = env;
   const ED = MODELEDIT;
   const MR = MODELREAD, Y = ETXYAML;
-  const V = {on:false, sec:'channels', file:'', text:null, radioText:null, o:null, err:null, models:null, path:'', filter:'', focus:null, orig:null, gform:null, edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map(), fm:new Map(), gv:new Map(), scr:new Map(), sf:new Map()}, base:null, edit:false, editing:null, form:null, src:null, srcNote:null};
+  const V = {on:false, sec:'channels', file:'', text:null, radioText:null, o:null, err:null, models:null, path:'', filter:'', focus:null, orig:null, gform:null, edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map(), fm:new Map(), gv:new Map(), scr:new Map(), sf:new Map()}, base:null, edit:false, editing:null, form:null};
   const pick = (spec, k) => { const m = String(spec).split('|').map(x => x.split(/:(.*)/s)).find(x => x[0] === k); return m ? m[1] : k; };
   const chip = (x) => h('span', {class:'mvref' + (x && x.ref ? ' link' : ''), text:x ? x.t : '—', on:x && x.ref ? {click:() => go(x.ref)} : null});
   const secTitle = (k) => t('s' + k[0].toUpperCase() + k.slice(1));
@@ -199,14 +202,7 @@ function MODELUI(env){
   async function open(){
     const first = !V.on;
     if (first){ V.on = true; onEnter && onEnter(); $('#modelview').hidden = false; document.body.classList.add('inmodel'); }
-    /* the place of the models follows the file of the buttons (structure, radio, other copy) */
-    const fs = env.fileSource ? await env.fileSource() : null;
-    V.srcNote = null;
-    if (fs && !sameSrc(fs, V.src)){
-      if (!V.text || !V.src) await useSrc(fs, true);
-      else V.srcNote = {to:fs};   /* a model is open from elsewhere: said, never switched by itself */
-    }
-    else if (!V.src && Struct.ok()) await useSrc({kind:'struct'}, false);
+    if (!V.text && env.ensureModel) await env.ensureModel();
     render();
   }
   function close(){
@@ -214,94 +210,25 @@ function MODELUI(env){
     V.on = false; $('#modelview').hidden = true; document.body.classList.remove('inmodel');
     onLeave && onLeave();
   }
-  /* ---------- where the models are: one place at a time, always shown ---------- */
-  const sameSrc = (a, b) => !!a && !!b && a.kind === b.kind && (a.kind !== 'tree' || a.dest.id === b.dest.id) && (a.kind !== 'file' || a.name === b.name);
-  const srcName = (x) => !x ? '' : x.kind === 'struct' ? t('mvSrcStruct', {name:Struct.name}) : x.kind === 'tree' ? env.destName(x.dest) : x.name;
-  const srcTag = (x) => !x ? '' : t(x.kind === 'struct' ? 'mvSrcStructTag' : x.kind === 'tree' ? 'mvSrcTreeTag' : 'mvSrcFileTag');
-  const srcRoot = (x) => !x ? null : x.kind === 'struct' ? (Struct.kind === 'handle' ? Struct.root : null) : x.kind === 'tree' ? x.dest.hd : null;
-  async function srcText(x, path){
-    if (x.kind === 'struct' && Struct.kind !== 'handle'){ const f = await Struct.file(path); return f ? await f.text() : null; }
-    const r = srcRoot(x); if (!r) return null;
-    const b = await env.Fsx.read(r, path); return b ? env.dec8(b) : null;
-  }
-  async function srcModels(x){
-    if (x.kind === 'struct') return await structModels();
-    const out = [], dir = await env.Fsx.get(x.dest.hd, '/MODELS'); if (!dir) return out;
-    for (const [n, hd] of await env.Fsx.kids(dir)){
-      if (hd.kind !== 'file' || !/\.ya?ml$/i.test(n) || /^labels\.ya?ml$/i.test(n)) continue;
-      try { const head = await (await hd.getFile()).slice(0, 800).text(); if (!/^semver:|^header:/m.test(head)) continue;
-        const m = /^header:[ \t]*\r?\n(?:[ \t]+.*\r?\n)*?[ \t]+name:[ \t]*"?([^"\r\n]*)"?/m.exec(head);
-        out.push({name:m ? m[1] : '', file:hd.name, path:'/MODELS/' + hd.name}); } catch (e) {}
-    }
-    return out.sort((a, b) => a.file.localeCompare(b.file, undefined, {numeric:true}));
-  }
-  /* change the place: said in the page, a message and the journal */
-  async function useSrc(x, announce){
-    if (x.kind === 'tree' && !(await env.grant(x.dest.hd))){ toast(t('mvSrcPerm', {name:env.destName(x.dest)})); return false; }
-    const was = V.src;
-    V.src = x; V.models = 'loading'; V.text = null; V.o = null; V.orig = null; V.file = ''; clearEdits(); V.err = null; V.srcNote = null;
-    if (announce || (was && !sameSrc(was, x))){ const msg = t('mvSrcNow', {name:srcTag(x) + ' · ' + srcName(x)}); toast(msg); logAdd('info', msg); V.flash = Date.now(); }
-    render();
-    try { V.models = await srcModels(x); } catch (e) { V.models = []; }
-    if (V.models.length === 1) await loadModel(V.models[0].path, true); else render();
-    return true;
-  }
-  async function listModels(){ return useSrc(V.src || {kind:'struct'}, false); }
-  /* changes waiting: asked before another model or place replaces them */
+  /* ---------- the model of the set: given by app.js (opened, imported, saved) ---------- */
+  function loadSet(text, radioText, path){ V.edit = V.edit && !!text; setFile(text, radioText, path, null); V.lastPend = 0; }
+  function clearSet(){ V.text = null; V.o = null; V.orig = null; V.file = ''; V.err = null; V.base = null; V.sim = null; clearEdits(); V.editing = null; V.form = null; V.gform = null; V.lastPend = 0; if (V.on) render(); }
+  function setRadio(radioText){ V.radioText = radioText || null; if (V.text){ try { V.o = MR.build(V.text, V.radioText); } catch (e) {} V.sim = null; } if (V.on) render(); }
+  function getSet(){ return V.text ? {text:V.text, path:V.file, name:V.o ? V.o.name : '', radio:V.radioText} : null; }
+  /* after the set was written: what is in the working place is the new start */
+  function afterSave(text){ V.orig = text; V.text = text; clearEdits(); V.lastApply = null; V.editing = null; V.form = null; V.gform = null; try { V.base = Y.obj(Y.parse(text).root) || {}; } catch (e) {} try { V.o = MR.build(text, V.radioText); } catch (e) {} V.sim = null; V.lastPend = 0; if (V.on) render(); }
   async function dropOk(){
     if (!pend()) return true;
     return !!(await env.dialog(t('mvDropAll'), h('p', {text:t('mvDropQ', {n:pend()})}), [{l:t('mvCancel'), v:false}, {l:t('mvDropGo'), v:true, pri:true, danger:true}]));
-  }
-  async function loadModel(path, noAsk){
-    if (!noAsk && !(await dropOk())){ render(); return; }
-    try { const txt = await srcText(V.src, path); if (txt == null) return toast(t('mvNoModels'));
-      const rad = await srcText(V.src, '/RADIO/radio.yml').catch(() => null); setFile(txt, rad, path, V.src); } catch (e) { toast(String(e && e.message || e)); }
-  }
-  const loadFromSD = (path) => loadModel(path);
-  /* the menu of places: the structure, the remembered places (radio, other copies), another folder, a lone file */
-  async function srcMenu(){
-    if (!(await dropOk())) return;
-    const dests = env.destList ? await env.destList() : [];
-    const opt = (id, tag, name, sub, v, cur) => h('button', {class:'xopt mvsrcopt' + (cur ? ' cur' : ''), id, on:{click:() => close(v)}}, h('span', {class:'xtx'}, h('b', {}, h('span', {class:'mvsrctag ' + (v.kind || 'pick'), text:tag}), ' ', name), h('small', {text:sub})));
-    let close;
-    const r = await env.dialog(t('mvSrcTitle'), (c) => { close = c; return h('div', {class:'xmenu'},
-      Struct.ok() ? opt('mvSrcS', t('mvSrcStructTag'), Struct.name, t('mvSrcStructSub'), {kind:'struct'}, V.src && V.src.kind === 'struct') : null,
-      dests.map((d, i) => opt('mvSrcD' + i, t('mvSrcTreeTag'), env.destName(d), (d.ver ? 'EdgeTX ' + d.ver + ' · ' : '') + t('mvSrcTreeSub'), {kind:'tree', dest:d}, V.src && V.src.kind === 'tree' && V.src.dest.id === d.id)),
-      Struct.canPick() ? opt('mvSrcPick', '+', t('mvSrcPick'), t('mvSrcPickSub'), 'pick') : null,
-      opt('mvSrcFile', t('mvSrcFileTag'), t('mvOpenFile'), t('mvSrcFileSub'), 'file')); }, [{l:t('mvCancel'), v:null}], {nolog:true});
-    if (!r) return;
-    clearEdits();
-    if (r === 'file') return openFiles(true);
-    if (r === 'pick'){ const tr = await env.pickTree(false); if (!tr) return; const d = await env.destRemember(tr.hd, tr.chk.ver, tr.chk); await env.Busy.close(); return useSrc({kind:'tree', dest:d}, true); }
-    return useSrc(r, true);
-  }
-  async function openFiles(asked){
-    if (!asked && !(await dropOk())) return;
-    const use = async (files) => {
-      let model = null, radio = null;
-      for (const f of files){ const txt = await f.text(); if (/^checksum: |^board: /m.test(txt) && !/^header:/m.test(txt)) radio = txt; else if (!model) model = {txt, name:f.name}; }
-      if (!model) return toast(t('mvNone'));
-      if (!radio && Struct.ok()) radio = await srcText({kind:'struct'}, '/RADIO/radio.yml').catch(() => null);
-      const x = {kind:'file', name:model.name}, was = V.src;
-      setFile(model.txt, radio, model.name, x);
-      if (!sameSrc(was, x)){ const msg = t('mvSrcNow', {name:srcTag(x) + ' · ' + model.name}); toast(msg); logAdd('info', msg); V.flash = Date.now(); render(); }
-    };
-    if (window.showOpenFilePicker && window.self === window.top){
-      try { const hs = await window.showOpenFilePicker({multiple:true, types:[{description:'EdgeTX', accept:{'text/yaml':['.yml', '.yaml']}}]}); await use(await Promise.all(hs.map(x => x.getFile()))); return; }
-      catch (e) { if (e && e.name === 'AbortError') return; }
-    }
-    const inp = h('input', {type:'file', accept:'.yml,.yaml', multiple:true, hidden:true, on:{change:async () => { await use([...inp.files]); inp.remove(); }}});
-    document.body.append(inp); inp.click();
   }
   function setFile(text, radioText, file, src){
     V.text = text; V.radioText = radioText || null; V.file = file; V.err = null; V.o = null; V.focus = null;
     V.orig = text; clearEdits(); V.editing = null; V.form = null; V.gform = null; V.sim = null; V.base = null; try { V.base = Y.obj(Y.parse(text).root) || {}; } catch (e) {}
     V.start = text; V.startBase = V.base;
-    if (src) V.src = src; else if (!V.src) V.src = {kind:'file', name:file};
     try { V.o = MR.build(text, radioText); }
     catch (e) { const m = /line (\d+)/.exec(String(e && e.message)); V.err = t('mvReadErr', {line:m ? m[1] : '?'}); }
     if (V.o) logAdd('info', t('mvHead', {name:V.o.name || file, ver:V.o.semver}) + ' · ' + t('mvFile', {file}) + ' · ' + statusLine(V.o));
-    render();
+    if (V.on) render();
   }
   function setText(text, radioText, file){ setFile(text, radioText, file || 'model.yml', {kind:'file', name:file || 'model.yml'}); }   /* for the tests */
 
@@ -309,8 +236,8 @@ function MODELUI(env){
   function statusLine(o){
     const r = o.read;
     if (!r.known) return t('mvUnknownVer', {ver:o.semver || '?', list:Y.versions().join(', ')});
-    if (r.issues.length) return t('mvBadFmt', {n:r.issues.length, ver:r.version, board:r.board});
-    return t('mvOkFmt', {n:r.stats.fields, ver:r.version, board:r.board}) + (r.boardGuessed ? ' ' + t('mvGuess') : '');
+    if (Y.serious(r.issues).length) return t('mvBadFmt', {n:Y.serious(r.issues).length, ver:r.version, board:r.board});
+    return t('mvOkFmt', {n:r.stats.fields, ver:r.version, board:r.board}) + (r.boardGuessed ? ' ' + t('mvGuess') : '') + (r.issues.length ? ' ' + t('mvMild', {n:r.issues.length}) : '');
   }
 
   /* ---------- navigation to an item ---------- */
@@ -592,10 +519,10 @@ function MODELUI(env){
     test(o){ return testSection(o); },
     check(o){
       const r = o.read, lst = [];
-      lst.push(h('p', {class:r.known && !r.issues.length ? 'mvok' : 'mvwarn', text:statusLine(o)}));
+      lst.push(h('p', {class:r.known && !Y.serious(r.issues).length ? 'mvok' : 'mvwarn', text:statusLine(o)}));
       if (r.roundTrip != null) lst.push(h('p', {class:r.roundTrip ? 'mvok' : 'mvwarn', text:t(r.roundTrip ? 'mvRT' : 'mvRTko')}));
       if (o.radioRead){ const ok = Y.declaredChecksum(V.radioText) === null || Y.declaredChecksum(V.radioText) === Y.checksum(V.radioText); lst.push(h('p', {class:ok ? 'mvok' : 'mvwarn', text:t('mvRadioSum', {ok:t(ok ? 'mvSumOk' : 'mvSumBad')})})); }
-      r.issues.slice(0, 50).forEach(x => lst.push(h('p', {class:'mvwarn', text:t('mvIssue', {path:x.path, what:t('mvIss_' + (['key', 'int', 'range', 'enum', 'quote', 'index', 'kids'].includes(x.id) ? x.id : 'other')) + (x.v != null ? ' (' + x.v + ')' : '')})})));
+      r.issues.slice(0, 50).forEach(x => lst.push(h('p', {class:['quote', 'key'].includes(x.id) ? 'help' : 'mvwarn', text:t('mvIssue', {path:x.path, what:t('mvIss_' + (['key', 'int', 'range', 'enum', 'quote', 'index', 'kids'].includes(x.id) ? x.id : 'other')) + (x.v != null ? ' (' + x.v + ')' : '')})})));
       const w = o.warnings.map(x => x.id === 'lsMissing' ? t('mvW_lsMissing', {n:x.n, where:x.where.k === 'mix' ? 'CH' + x.where.ch : x.where.k === 'ls' ? 'L' + x.where.n : x.where.k === 'sf' ? 'SF' + x.where.n : 'I' + x.where.n})
         : t('mvW_lsLater', {n:x.n, to:x.to.map(n => 'L' + n).join(', ')}));
       lst.push(h('div', {class:'mvct'}, h('b', {text:t('mvRemarks')})));
@@ -647,7 +574,7 @@ function MODELUI(env){
   }
   function paintSwitcher(){
     const box = document.getElementById('mvSwitcher'), api = swApi(); if (!box || !api) return;
-    box.replaceChildren(...switcherKids(api));
+    box.replaceChildren(...switcherKids(api).flat(Infinity).filter(Boolean));
   }
   function switcherKids(api){
     const key = (b) => h('button', {class:'btn mvswk' + (b.on ? ' on' : ''), 'data-swk':(b.isF ? 'f' : '') + b.n, title:b.role, on:{click:() => swPress(b.n, b.isF)}}, h('small', {text:'SW' + b.n}), h('span', {text:b.txt}));
@@ -855,7 +782,7 @@ function MODELUI(env){
     let tx = r.text; const all = [];
     for (const [i, v] of [...sc].sort((a, b) => a[0] - b[0])){ if (!v) continue; const q = MODEL.setScreen(tx, i, v); tx = q.text; all.push({set:q.set}); }
     let R = null; try { R = Y.read(tx, {kind:'model', board:V.o && V.o.read.board}); } catch (e) {}
-    if (!R || !R.known || R.issues.length || !MODEL.verify(r.text, tx, all)) return {ok:false, issues:[{id:'screens'}]};
+    if (!R || !R.known || Y.serious(R.issues).length || !MODEL.verify(r.text, tx, all)) return {ok:false, issues:[{id:'screens'}]};
     return Object.assign({}, r, {text:tx});
   }
   const csSize = (cs) => cs.edits.size + GKINDS.reduce((n, k) => n + (cs.g[k] ? cs.g[k].size : 0), 0);
@@ -893,7 +820,7 @@ function MODELUI(env){
     try {
       const groups = groupDiffs(here, there);
       const parts = [...new Set([...new Set([...Object.keys(here), ...Object.keys(there)])].filter(k => !EDIT_KEYS.includes(k) && JSON.stringify(here[k]) !== JSON.stringify(there[k]))
-        .map(k => PART[k] ? t(PART[k]) : k))];
+        .map(k => PART[k] ? t(PART[k]) : t('mvPtOther')))];
       return {groups, parts};
     } finally { topOvr = null; }
   }
@@ -925,7 +852,7 @@ function MODELUI(env){
   const origLs = (n) => { const o = Y.obj(Y.parse(V.orig).root) || {}; const x = o.logicalSw && o.logicalSw[String(n - 1)]; return x ? ED.lsFromFile(x) : null; };
   const lsState = (n) => !V.edits.has(n) ? '' : V.edits.get(n) === null ? 'del' : origLs(n) ? 'mod' : 'new';
   function ownLs(){
-    const set = new Set(env.ownLs ? env.ownLs(V.src && V.src.kind === 'struct' ? V.file : null) : []);
+    const set = new Set(env.ownLs ? env.ownLs(V.file || null) : []);
     (V.o ? V.o.ls : []).forEach(l => { if (l.func === 'FUNC_STICKY' && l.def.a && l.def.b && l.def.a.t === '—' && l.def.b.t === '—') set.add(l.n); });
     return set;
   }
@@ -1522,111 +1449,14 @@ function MODELUI(env){
         u.length ? h('div', {class:'mvused', text:t('mvUsedBy2', {list:u.map(x => x.t).join(', ')})}) : null);
     }).concat(groupRows());
   }
-  const whereBox = (x, path, cls) => h('p', {class:'mvwhere ' + (cls || ''), id:'mvWhere'}, h('span', {class:'mvsrctag ' + x.kind, text:srcTag(x)}), ' ', h('b', {text:srcName(x)}), h('span', {class:'mvpath', text:' · ' + path}));
-  /* Save: into the place the model was read from */
-  async function review(){
-    if (!pend()) return;
-    const r = V.lastApply, diff = ED.lineDiff(V.orig, V.text), x = V.src, can = !!srcRoot(x);
-    const lines = h('details', {id:'mvRevLines'}, h('summary', {text:t('mvLines') + ' (' + (r && r.eolChanged ? t('mvEolAll') : diff.length) + ')'}),
-      r && r.eolChanged ? h('p', {class:'help', text:t('mvEolNote')}) : h('pre', {class:'mvpre'}, diff.slice(0, 400).map(d => h('span', {class:d.op === '+' ? 'add' : 'del', text:d.op + ' ' + String(d.n).padStart(4) + '  ' + d.text + '\n'}))));
-    const body = h('div', {}, can ? [h('p', {class:'mvwhereh', text:t('mvWriteTo')}), whereBox(x, V.file)] : h('p', {class:'help', text:t('mvDestDl', {file:fileBase()})}),
-      changeRows(), lines, r ? h('p', {class:'mvok', id:'mvRevOk', text:t('mvChecksOk', {ver:r.version, board:r.board})}) : null,
-      can ? h('p', {class:'help', text:t('mvDestSD', {zip:env.BACKUP_DIR + '/'})}) : null, h('p', {class:'help', text:t('mvGround')}));
-    const what = await env.dialog(t('mvSaveTitle'), body, [{l:t('mvCancel'), v:null}, {l:t('mvExport'), v:'exp'}].concat(can ? [{l:t('mvSaveHere', {name:srcName(x)}), v:'here', pri:true}] : [{l:t('mvSaveDl'), v:'dl', pri:true}]));
-    if (what === 'here') await writeTo(x, V.file, true); else if (what === 'dl') saveDl(); else if (what === 'exp') await exportMenu();
-  }
   const fileBase = () => String(V.file).split('/').pop() || 'model.yml';
-  function saveDl(text){
-    const name = fileBase();
-    const a = h('a', {href:URL.createObjectURL(new Blob([text || V.text], {type:'text/yaml'})), download:name}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-    toast(t('mvSavedDl', {file:name})); logAdd('info', t('mvSavedDl', {file:name}));
+  /* the changes waiting, each before / after */
+  async function seeChanges(){ await env.dialog(t('mvSeeChanges'), h('div', {id:'mvChanges'}, changeRows(), h('p', {class:'help', text:t('mvSaveHow')})), [{l:'OK', v:true, pri:true}], {nolog:true}); }
+  function dirtyMark(){
+    const p = pend();
+    if (p !== (V.lastPend || 0)){ V.lastPend = p; env.modelChanged && env.modelChanged(); }
+    document.body.classList.toggle('isdirty', !!(V.on && (p || (env.isDirtyTxt && env.isDirtyTxt()))));
   }
-  /* Export a copy as: another place (radio in USB storage mode, the structure, another copy) or a download; the place
-     being worked on does not change */
-  async function exportMenu(){
-    if (!V.o) return;
-    const dests = env.destList ? await env.destList() : [];
-    const isCur = (y) => sameSrc(y, V.src);
-    let close;
-    const opt = (id, y, tag, name, sub) => h('button', {class:'xopt mvsrcopt', id, disabled:!!(y.kind && isCur(y)), on:{click:() => close(y)}}, h('span', {class:'xtx'}, h('b', {}, h('span', {class:'mvsrctag ' + (y.kind || 'pick'), text:tag}), ' ', name), h('small', {text:y.kind && isCur(y) ? t('mvExpCur') : sub})));
-    const r = await env.dialog(t('mvExpTitle'), (c) => { close = c; return h('div', {class:'xmenu'}, h('p', {class:'help', text:t('mvExpSub', {file:fileBase(), name:srcName(V.src)})}),
-      Struct.ok() && Struct.kind === 'handle' ? opt('mvExpS', {kind:'struct'}, t('mvSrcStructTag'), Struct.name, t('mvSrcStructSub')) : null,
-      dests.map((d, i) => opt('mvExpD' + i, {kind:'tree', dest:d}, t('mvSrcTreeTag'), env.destName(d), (d.ver ? 'EdgeTX ' + d.ver + ' · ' : '') + t('mvSrcTreeSub'))),
-      Struct.canPick() ? opt('mvExpPick', {pick:true}, '+', t('mvSrcPick'), t('mvSrcPickSub')) : null,
-      opt('mvExpDl', {dl:true}, '⇩', t('mvExpDl'), t('mvExpDlSub'))); }, [{l:t('mvCancel'), v:null}], {nolog:true});
-    if (!r) return;
-    if (r.dl) return saveDl();
-    let y = r;
-    if (r.pick){ const tr = await env.pickTree(false); if (!tr) return; const d = await env.destRemember(tr.hd, tr.chk.ver, tr.chk); await env.Busy.close(); y = {kind:'tree', dest:d}; }
-    /* a whole copy: this model as shown here, and its buttons file, replace those of the destination */
-    await env.copyPair({to:y.kind === 'struct' ? {struct:true} : {dest:y.dest}, model:{text:V.text, file:fileBase(), srcRoot:srcRoot(V.src), srcName:srcName(V.src), pending:pend(), name:V.o.name}});
-  }
-  /* writing: never over a version that is not the one opened. The file there is read first:
-     - the version opened: the changed model is written;
-     - already the changed model: nothing to write;
-     - another version (changed on the radio, older copy…): only the changes are applied to it, checked again, and shown;
-     - absent: created, after a question.
-     Then a zip copy of what is replaced (BACKUP), writing, reading back identical. */
-  async function writeTo(y, path, here){
-    const {Busy, Fsx, enc8, dec8} = env, root = srcRoot(y), name = srcName(y), base = path.split('/').pop().replace(/\.ya?ml$/i, '');
-    if (!root) return saveDl();
-    if (!(await env.grant(root))){ toast(t('mvSrcPerm', {name})); return; }
-    Busy.open(t('bzReadModel', {name}), 'read'); Busy.step(path);
-    let nowB = null; try { nowB = await Fsx.read(root, path); } catch (e) {}
-    await Busy.close();
-    const now = nowB ? dec8(nowB) : null;
-    let text = V.text, note = null;
-    if (now === V.text){ await env.dialog(t('mvExpTitle'), [whereBox(y, path), h('p', {text:t('mvDestSame', {path})})]); if (here){ V.orig = V.text; V.base = Y.obj(Y.parse(V.text).root) || {}; clearEdits(); V.lastApply = null; rebuild(); render(); } return; }
-    if (now === null){
-      await env.dialog(t('mvSaveTitle'), [whereBox(y, path), h('p', {class:'mvwarn', text:t('mvGoneHere', {path})})]); return;
-    } else if (now !== V.orig){
-      /* saving in place: the changes waiting, on the version there. Exporting: every change since the model was opened. */
-      const cs = V, from = V.orig;
-      if (!csSize(cs)){ toast(t('mvNothing')); return; }
-      let nowObj = {}; try { nowObj = Y.obj(Y.parse(now).root) || {}; } catch (e) {}
-      const cf = conflicts(nowObj, cs, V.base);
-      if (cf.length){ await env.dialog(here ? t('mvSaveTitle') : t('mvExpTitle'), [whereBox(y, path, 'warn'), h('p', {class:'mvwarn', id:'mvConflict', text:t('mvConflict', {path, name, list:cf.join(', ')})})]); return; }
-      const a = applyTo(now, nowObj, cs);
-      if (!a.ok){ await env.dialog(t('mvExpTitle'), [whereBox(y, path, 'warn'), h('p', {class:'mvwarn', text:t('mvDestDiffBad', {path, name, why:(a.issues || []).map(z => z.id).join(', ')})})]); return; }
-      text = a.text;
-      if (text === now){ await env.dialog(t('mvExpTitle'), [whereBox(y, path), h('p', {text:t('mvDestSame', {path})})]); return; }   /* never a writing that changes nothing, said as done */
-      const dd = ED.lineDiff(now, text), other = ED.lineDiff(from, now).length;
-      note = [now === from ? null : h('p', {class:'mvwarn', id:'mvDestDiff', text:t('mvDestDiff', {path, name, n:other, k:csSize(cs)})}),
-        h('p', {id:'mvCarry', text:t('mvCarry', {list:csNames(cs).join(', ')})}),
-        h('details', {}, h('summary', {text:t('mvLines') + ' (' + dd.length + ')'}), h('pre', {class:'mvpre'}, dd.slice(0, 400).map(d => h('span', {class:d.op === '+' ? 'add' : 'del', text:d.op + ' ' + String(d.n).padStart(4) + '  ' + d.text + '\n'}))))];
-    }
-    if (note){
-      const ok = await env.dialog(here ? t('mvSaveTitle') : t('mvExpTitle'), h('div', {}, h('p', {class:'mvwhereh', text:t('mvWriteTo')}), whereBox(y, path, here ? '' : 'other'), note, here ? changeRows() : null,
-        h('p', {class:'help', text:t('mvDestSD', {zip:env.BACKUP_DIR + '/'})}), here ? null : h('p', {class:'help', text:t('mvExpStay', {name:srcName(V.src)})}), h('p', {class:'help', text:t('mvGround')})),
-        [{l:t('mvCancel'), v:false}, {l:t('mvWriteGo', {name}), v:true, pri:true}]);
-      if (!ok) return;
-    }
-    Busy.open(t('mvWriteTitle', {name}), 'write');
-    try {
-      const again = await Fsx.read(root, path);
-      if ((again ? dec8(again) : null) !== now){ await Busy.fail([t('mvChangedOnCard', {path})]); return; }
-      const res = await env.applyPlan(root, [{path, data:enc8(text), old:nowB, st:nowB ? 'changed' : 'new', text:true, model:{}}], base, env.BACKUP_DIR);
-      const back = await Fsx.read(root, path);
-      if (!back || dec8(back) !== text) throw new Error(t('mvReadBackBad', {path}));
-      if (env.addModelVersion){ if (now !== null) await env.addModelVersion(fileBase(), 'beforeSave', now, name); await env.addModelVersion(fileBase(), 'saved', text, name); }
-      if (here){ V.orig = text; clearEdits(); V.lastApply = null; V.text = text; V.base = Y.obj(Y.parse(text).root) || {}; V.o = MR.build(text, V.radioText); V.sim = null; }
-      const msg = here ? t('mvSavedSD', {path, name, zip:res.zip || '—'}) : t('mvExported', {path, name, zip:res.zip || '—', src:srcName(V.src)});
-      logAdd('info', msg);
-      await Busy.done([msg, t('mvGround')]);
-    } catch (e) { await Busy.fail([String(e && e.message || e)]); }
-    render();
-  }
-  /* Save · Export of the top bar, in the model view: the same two ways as for the buttons file */
-  async function saveMenu(){
-    if (!V.o) return srcMenu();
-    let close;
-    const x = V.src, can = !!srcRoot(x);
-    const r = await env.dialog(t('mvSaveMenu'), (c) => { close = c; return h('div', {class:'xmenu'}, h('p', {class:'mvwhereh', text:t('mvSrcIs')}), whereBox(x, V.file || fileBase()),
-      h('button', {class:'xopt', id:'mvSmSave', disabled:!pend(), on:{click:() => close('save')}}, h('span', {class:'xtx'}, h('b', {text:can ? t('mvSaveHere', {name:srcName(x)}) : t('mvSaveDl')}), h('small', {text:pend() ? t('mvPending', {n:pend()}) : t('mvNothing')}))),
-      h('button', {class:'xopt', id:'mvSmExp', on:{click:() => close('exp')}}, h('span', {class:'xtx'}, h('b', {text:t('mvExport')}), h('small', {text:t('mvExpShort')})))); }, [{l:t('mvCancel'), v:null}], {nolog:true});
-    if (r === 'save') return review(); if (r === 'exp') return exportMenu();
-  }
-  function dirtyMark(){ document.body.classList.toggle('isdirty', !!(V.on && pend())); }
   /* versions of the model kept on this device (before and after each writing) */
   async function history(){
     const list = env.modelVersions ? await env.modelVersions(fileBase()) : [];
@@ -1640,46 +1470,28 @@ function MODELUI(env){
     const root = $('#modelview'); if (!root) return;
     dirtyMark();
     const head = [h('h1', {text:t('mvTitle')})];
-    /* where the models are: always shown, in its colour */
-    const x = V.src, srcbar = [];
-    if (x){
-      srcbar.push(h('span', {class:'mvsrctag ' + x.kind, text:srcTag(x)}), h('b', {class:'mvsrcname', id:'mvSrcName', text:srcName(x)}));
-      if (x.kind !== 'file'){
-        if (V.models === 'loading') srcbar.push(h('span', {class:'help', text:t('mvLoading')}));
-        else if (Array.isArray(V.models)){
-          if (V.models.length){ const sel = h('select', {id:'mvModels', 'aria-label':t('mvPick'), on:{change:() => { if (sel.value) loadModel(sel.value); }}}, h('option', {value:'', text:t('mvPick') + '…'}), V.models.map(m => h('option', {value:m.path, text:(m.name || m.file) + ' — ' + m.file, selected:V.file === m.path})));
-            srcbar.push(sel); }
-          else srcbar.push(h('span', {class:'help', text:t('mvNoModels')}));
-        }
-      }
-    } else srcbar.push(h('span', {class:'help', text:t('mvSrcNone')}));
-    srcbar.push(h('button', {class:'btn', id:'mvSrc', on:{click:srcMenu}}, t('mvSrcChange')));
-    if (!Struct.ok() && !x && (Struct.pending || Struct.canPick())) srcbar.push(h('button', {class:'btn', id:'mvSd', on:{click:async () => { if (await needSD() || Struct.ok()) await useSrc({kind:'struct'}, true); else if (env.pickSD){ await env.pickSD(); if (Struct.ok()) await useSrc({kind:'struct'}, true); } }}}, t('mvSdBtn')));
-    srcbar.push(h('button', {class:'btn', id:'mvOpen', title:t('mvOpenTip'), on:{click:() => openFiles(false)}}, t('mvOpenFile')));
-    const acts = V.o ? h('div', {class:'mvacts'},
-      srcRoot(x) ? h('button', {class:'btn' + (pend() ? ' pri' : ''), id:'mvSave', disabled:!pend(), on:{click:review}}, t('mvSaveHere', {name:srcName(x)})) : h('button', {class:'btn' + (pend() ? ' pri' : ''), id:'mvSave', disabled:!pend(), on:{click:review}}, t('mvSaveDl')),
-      h('button', {class:'btn', id:'mvExport', on:{click:exportMenu}}, t('mvExport')),
-      env.modelVersions ? h('button', {class:'btn', id:'mvHist', on:{click:history}}, t('mvHist')) : null) : null;
-    const flash = V.flash && Date.now() - V.flash < 2500;
-    const srcBox = h('div', {class:'mvsrc ' + (x ? x.kind : 'none') + (flash ? ' flash' : ''), id:'mvSrcBox'}, h('div', {class:'mvsrcl', text:t('mvSrcIs')}), h('div', {class:'mvsrcrow'}, srcbar), acts,
-      V.srcNote ? h('p', {class:'mvwarn', id:'mvSrcNote'}, t('mvSrcDiffer', {a:srcName(V.srcNote.to), b:srcName(x)}), ' ', h('button', {class:'btn', id:'mvSrcGo', on:{click:async () => { if (await dropOk()) await useSrc(V.srcNote.to, true); }}}, t('mvSrcGo', {a:srcName(V.srcNote.to)}))) : null);
     const modeSeg = V.o ? h('div', {class:'mvseg', role:'group'}, [['read', 'mvModeRead'], ['edit', 'mvModeEdit']].map(([m, k]) => h('button', {class:'btn' + ((V.edit ? 'edit' : 'read') === m ? ' on' : ''), 'data-mode':m, 'aria-pressed':String((V.edit ? 'edit' : 'read') === m),
       on:{click:() => { V.edit = m === 'edit'; if (!V.edit){ V.editing = null; V.form = null; } if (V.edit && V.sec !== 'ls' && V.sec !== 'test') V.sec = 'ls'; render(); }}}, t(k)))) : null;
-    const kids = [h('div', {class:'mvhead'}, head, modeSeg), srcBox, h('p', {class:'mvro' + (V.edit ? ' edit' : ''), text:V.edit ? t('mvEditRO') : t('mvRO')})];
-    if (pend()) kids.push(h('div', {class:'mvpending', id:'mvPending'}, h('b', {text:t('mvPending', {n:pend()})}), x ? h('span', {class:'mvpendwhere'}, h('span', {class:'mvsrctag ' + x.kind, text:srcTag(x)}), ' ', srcName(x)) : null,
-      h('button', {class:'btn pri', id:'mvReview', on:{click:review}}, t('mvSaveBtn')),
+    const kids = [h('div', {class:'mvhead'}, head, modeSeg)];
+    if (V.o) kids.push(h('p', {class:'mvro' + (V.edit ? ' edit' : ''), text:V.edit ? t('mvEditRO') : t('mvRO')}));
+    /* the changes wait in the editor: saved with the whole set (menu Save · Export of the top bar) */
+    if (pend()) kids.push(h('div', {class:'mvpending', id:'mvPending'}, h('b', {text:t('mvPending', {n:pend()})}),
+      h('button', {class:'btn pri', id:'mvSaveSet', on:{click:() => env.save && env.save()}}, t('mvSaveSet')),
+      h('button', {class:'btn', id:'mvSeeAll', on:{click:seeChanges}}, t('mvSeeChanges')),
       h('button', {class:'btn', id:'mvDropAll', on:{click:async () => { if (await env.dialog(t('mvDropAll'), h('p', {text:t('mvDropAllQ')}), [{l:t('mvCancel'), v:false}, {l:t('mvDropAll'), v:true, pri:true}])){ clearEdits(); V.editing = null; V.form = null; rebuild(); render(); } }}}, t('mvDropAll'))));
     if (V.err) kids.push(h('p', {class:'mvwarn', text:V.err}));
     const o = V.o;
-    if (!o){ kids.push(h('div', {class:'mvempty'}, h('p', {text:t('mvNone')}), h('p', {class:'help', text:t('mvNoneHelp')}))); root.replaceChildren(h('div', {class:'mvwrap'}, kids)); return; }
-    kids.push(h('div', {class:'mvsum'}, h('b', {text:t('mvHead', {name:o.name || V.file, ver:o.semver})}), h('span', {class:'help', text:' · ' + t('mvFile', {file:V.file}) + ' · ' + (o.radio ? t('mvRadioFile') : t('mvNoRadio'))}),
-      h('div', {class:o.read.known && !o.read.issues.length ? 'mvok' : 'mvwarn', id:'mvStatus', text:statusLine(o)})));
+    if (!o){ kids.push(h('div', {class:'mvempty', id:'mvEmpty'}, h('p', {text:env.hasSet && env.hasSet() ? t('mvNoneSet', {place:(env.placeName && env.placeName()) || '—'}) : t('mvNoneOpen')}),
+      h('button', {class:'btn pri', id:'mvOpenMenu', on:{click:() => env.openMenu && env.openMenu()}}, t('mvOpenMenu')))); root.replaceChildren(h('div', {class:'mvwrap'}, kids)); return; }
+    const pl = env.placeName ? env.placeName() : '';
+    kids.push(h('div', {class:'mvsum'}, h('b', {text:t('mvHead', {name:o.name || V.file, ver:o.semver})}), h('span', {class:'help', id:'mvWhere', text:' · ' + t('mvFile', {file:V.file}) + (pl ? ' · ' + t('mvPlace', {place:pl}) : '') + ' · ' + (o.radio ? t('mvRadioFile') : t('mvNoRadio'))}),
+      h('div', {class:o.read.known && !Y.serious(o.read.issues).length ? 'mvok' : 'mvwarn', id:'mvStatus', text:statusLine(o)})));
     const nav = h('nav', {class:'mvnav', role:'tablist'}, SECS.map(k => h('button', {class:'mvtab' + (V.sec === k ? ' on' : ''), role:'tab', 'aria-selected':String(V.sec === k), 'data-sec':k, on:{click:() => { V.sec = k; V.focus = null; render(); }}}, t(SECKEY[k]))));
     const body = h('section', {class:'mvbody', id:'mvBody'}, h('h2', {text:t(SECKEY[V.sec])}), S[V.sec](o));
     kids.push(h('div', {class:'mvmain'}, nav, body));
     root.replaceChildren(h('div', {class:'mvwrap'}, kids));
   }
 
-  return {open, close, render, setText, openMenu:srcMenu, saveMenu, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
+  return {open, close, render, setText, loadSet, clearSet, setRadio, getSet, afterSave, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, changeRows, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
 }
 if (typeof module !== 'undefined') module.exports = {MODELUI_TEXT, MODELUI_SF};

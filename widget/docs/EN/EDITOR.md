@@ -1,10 +1,10 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.9.9
+Version 0.10.0
 
-**Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the settings file of a model, you change it with a click, and it saves it on the SD card or in your copy of the card. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
+**Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
-**Your files and settings never leave your device. Nothing is sent over the Internet.** The editor works entirely without a connection, even in airplane mode.
+**Your files and settings never leave your device. Nothing is sent over the Internet.** The editor works entirely without a connection, even in airplane mode. Before writing, it only reads the number of its latest version, to update itself if needed.
 
 **Contents**
 
@@ -17,20 +17,21 @@ Version 0.9.9
 7. [Touch mode and the top bar](#touch-mode-and-the-top-bar)
 8. [Radios with a 6-position selector](#radios-with-a-6-position-selector)
 9. [Checking](#checking)
-10. [Export: saving, copying to the radio](#export-saving-copying-to-the-radio)
+10. [The working place and the set](#the-working-place-and-the-set)
 11. [Open or import](#open-or-import)
-12. [The EdgeTX model](#the-edgetx-model)
-13. [Reading a whole EdgeTX model](#reading-a-whole-edgetx-model)
-14. [Ready-made profiles](#ready-made-profiles)
-15. [History](#history)
-16. [The log](#the-log)
-17. [Quitting](#quitting)
-18. [Tool settings](#tool-settings)
-19. [Keyboard shortcuts](#keyboard-shortcuts)
-20. [Updating, uninstalling](#updating-uninstalling)
-21. [Frequently asked questions](#frequently-asked-questions)
-22. [Reporting a problem](#reporting-a-problem)
-23. [Version history](#version-history)
+12. [Save or export](#save-or-export)
+13. [The EdgeTX model](#the-edgetx-model)
+14. [Reading a whole EdgeTX model](#reading-a-whole-edgetx-model)
+15. [Ready-made profiles](#ready-made-profiles)
+16. [History](#history)
+17. [The log](#the-log)
+18. [Quitting](#quitting)
+19. [Tool settings](#tool-settings)
+20. [Keyboard shortcuts](#keyboard-shortcuts)
+21. [Updating, uninstalling](#updating-uninstalling)
+22. [Frequently asked questions](#frequently-asked-questions)
+23. [Reporting a problem](#reporting-a-problem)
+24. [Version history](#version-history)
 
 ## At a glance
 
@@ -39,7 +40,7 @@ Version 0.9.9
 | 👀 **You see the result** | The preview copies the radio screen pixel for pixel, with the same fonts and the same layout. |
 | 🎮 **You try it before flying** | In TEST mode, the buttons, pages, Footer menu, lock and touch mode react as on the radio, voice announcements included. |
 | ✅ **You save without errors** | The file is checked exactly as on the radio, with the same messages. The EdgeTX model is checked too. |
-| 💾 **You write at the right place** | “Save” writes the file where it was opened; “Export a copy to…” updates the radio or another copy of the card, after confirmation. |
+| 💾 **Everything goes together** | The editor works on a working place (the structure of Companion or the radio): EdgeTX Switcher, buttons, EdgeTX model, radio settings and files used are read, saved and copied together, never half. |
 | 🧩 **The model is completed** | Buttons SW1 to SW6, logical switches, special functions and page trims are set for you, without touching what you set by hand. |
 | 🕒 **You lose nothing** | Each opening and each save keeps a dated version; a log keeps every message. |
 | 📝 **Your file stays yours** | Only the changed lines change; your comments are kept. |
@@ -153,7 +154,7 @@ That's it. From now on, open the editor from its icon: it no longer needs the bl
 
 ### Checking that nothing goes over the Internet
 
-After installing, turn off Wi-Fi (or switch to airplane mode), then open the editor from its icon: it works normally. The editor uses no online service: no statistics, no advertising, no account. The site that hosts the editor page only sees that the page was opened, like any page; it never sees your files.
+After installing, turn off Wi-Fi (or switch to airplane mode), then open the editor from its icon: it works normally. The editor uses no online service: no statistics, no advertising, no account. Its only reading on the Internet is the number of its latest version, before each writing, to stay up to date. The site that hosts the editor page only sees that the page was opened, like any page; it never sees your files.
 
 ### Without installing anything
 
@@ -168,22 +169,23 @@ On a computer, double-clicking `index.html` opens the editor in the browser. It 
 
 ## First steps
 
-At opening, the editor offers four starting points.
+At opening, the editor offers these starting points.
 
 | Choice | For |
 | --- | --- |
-| 📂 **Open my file** | Change the settings of a model. With a structure folder, the list shows the models of the card with their file, and those that have none yet. |
+| 📂 **Open my working place** | Choose the structure of Companion or the radio plugged in by USB: buttons, model and settings are read together. The list shows the models of the card with their file, and those that have none yet; if there is only one, it opens by itself. |
+| 📄 **Open my file** | Another model of the working place, or, without a working place, a lone `.txt` buttons file. |
 | ⭐ **Start from the example** | Start with the commented example: five pages, a Footer menu and a status table. |
 | 🧩 **Start from a profile** | Choose a ready-made profile: quad, tinywhoop, plane, glider, helicopter, car… |
 | ➕ **New file** | Start from a page of six single buttons. |
 
 ![The home screen of the editor](img/editor_home.jpg)
 
-Later, **New file** is also in the **Open · Import** menu of the top bar. You can also drop a `.txt` file on the page. At the first start, a short guided tour presents the screen; it can be shown again from the tool settings.
+Later, everything is in the two menus of the top bar, **Open · Import** and **Save · Export**, the same on the buttons page and in the Model part. You can also drop a `.txt` file or a complete backup on the page. At the first start, a short guided tour presents the screen; it can be shown again from the tool settings.
 
 To reach the SD card, plug the radio in by USB and choose **USB Storage** mode on the radio: the card appears as a USB stick.
 
-**The structure folder.** In the tool settings (⚙️), choose the folder of your SD card or of its copy on the computer, for example the one of EdgeTX Companion. The editor finds your models, sounds and backgrounds there, and saves there directly. It checks that the chosen folder is the root of an EdgeTX card (file `edgetx.sdcard.version`, folders `MODELS`, `SCRIPTS`…); if not, it says so, and **Use anyway** takes it as it is.
+**The working place.** It is the folder the editor reads everything from, and where **Save** writes everything: the structure of EdgeTX Companion on the computer, or the SD card of the radio itself (a drive such as `E:`). Choose it with **Open my working place**, the **Open · Import** menu or the tool settings (⚙️). The editor checks that the chosen folder is the root of an EdgeTX card (file `edgetx.sdcard.version`, folders `MODELS`, `SCRIPTS`…); if not, it says so, and **Use anyway** takes it as it is. See [The working place and the set](#the-working-place-and-the-set).
 
 **The working screen** reads from left to right:
 
@@ -351,70 +353,86 @@ Profiles take this selector into account: one group of choices per page, no sing
 
 At the top, the ✅ indicator confirms that the radio will accept the file. If not, it shows the number of errors: click it to see them. The messages are those of the radio, in the language of the file. Points “to check” do not prevent saving.
 
-With a structure folder, the panel also shows the state of the **EdgeTX model** that uses the file:
+When the set has an EdgeTX model, the panel also shows its state:
 
 - ready, or the number of settings that will be completed when saving;
 - settings made by hand that get in the way, on the button concerned, for example a logical switch set to AND;
 - the resources of the model: logical switches used out of 64, global variables used, with a warning near the limits.
 
-## Export: saving, copying to the radio
+## The working place and the set
 
-The **Save · Export** button offers two choices: **Save** and **Export a copy to…**. An orange dot on this button means there are changes not saved yet; it goes if you undo all your changes. On a phone, or for a file opened with no place that can be written, downloading the copy counts as saving it. Nothing is written without your confirmation: the list of the files concerned is shown first, with their state (new, identical, changed).
+The editor always works on **one set**, that of a model:
 
-**While files are read or written**, a window stays on top (also for Open, Import and copying an announcement):
+| Part | File on the card |
+| --- | --- |
+| EdgeTX Switcher (script and widget) | `/SCRIPTS/SWPAGE/`, `/SCRIPTS/FUNCTIONS/swpage.lua`, `/WIDGETS/SwPage/`, `/WIDGETS/SwPgNum/` |
+| The buttons file | `/SCRIPTS/SWPAGE/<model>.txt` |
+| The EdgeTX model | `/MODELS/<file>.yml`, the one that has the name of the model |
+| The radio settings | `/RADIO/radio.yml` |
+| The files used | the picture of the model (`/IMAGES/`), the announcements of the buttons and of the special functions (`/SOUNDS/`), the scripts of the special functions, LEDs and mixes, the Lua widgets of the screens |
+
+This set comes from one place, the **working place**: the structure of Companion, or the radio plugged in by USB. It is shown at the top of both menus, with the state “everything is saved” or “changes not saved”.
+
+Three simple rules:
+
+- **Save** writes the whole set into the working place;
+- **Export a copy to…** writes the whole set elsewhere (the radio, another copy): the working place does not change;
+- **Import** replaces the set of the editor by that of another place or of a complete backup: the working place does not change, and nothing is written there before **Save**.
+
+So nothing is ever copied half: after a copy, the radio holds exactly what the editor shows.
+
+**While reading or writing**, a window stays in front:
 - when reading, it says that nothing is written;
-- when writing, a red band says **“Do not unplug the radio and do not close this page.”**; the file being written and its number are shown, with a progress bar; the rest of the tool is blocked;
-- at the end, the result stays until **OK** (or Enter): number of files written and read back, backup folder, and a reminder to eject the radio before unplugging it. On a failure, the same window says so: the files already written were put back as they were.
+- when writing, a red banner reminds **“Do not unplug the radio and do not close this page.”**; the file being written and its number are shown, with a progress bar; the rest of the tool is blocked;
+- at the end, the result stays until **OK** (or Enter): number of files written and read back, folder of the backups, and the reminder to eject the radio before unplugging it. On a failure, the same window says so: the files already written were put back as they were.
 
-![The window while writing to the radio](img/editor_busy.jpg)
-
-![The Export menu](img/editor_export.jpg)
-
-### Save (Ctrl+S)
-
-Writes the file where it was opened, then reads it back to check. If nothing changed, nothing is written. When the file comes from the structure folder, the EdgeTX model of the structure is completed at the same time (see [The EdgeTX model](#the-edgetx-model)). The replaced version stays in the history.
-
-### Export a copy to… (Ctrl+Shift+S)
-
-Updates another tree: **the radio plugged in by USB** (USB Storage mode) or another copy of the card. Choose its root.
-
-- **Folder check.** If you choose a subfolder (for example `SCRIPTS`) or the folder above, the editor says which one to take. A folder not recognised can be used anyway: it is taken as the root. A folder named `SWPAGE` receives the file directly.
-- **The confirmation** shows the EdgeTX version of the destination, and warns if it differs from the one of your structure. It lists:
-  - the settings file;
-  - the **EdgeTX model** that goes with it: the one of your working place, completed, replaces the destination's model of the same name (whole copy), and the confirmation says what changes there; if the file of that name there is another model, or if the model of your working place cannot be checked (unknown EdgeTX version), nothing is written; a destination without a `MODELS` folder only receives the settings file;
-  - the **installation or update of EdgeTX Switcher**, when the script is missing or older;
-  - the **announcements** used that are missing on the destination or different there.
-- **File changed on the destination** since the last copy (by the radio or another tool): it is flagged; import it first to keep that change.
-- **Backups**: before writing, the replaced files are put into a `.zip` archive in the `/SCRIPTS/SWPAGE/BACKUP/` folder of the destination. The last 5 archives are kept.
-- **Safe writing**: each file is read back after writing; on a failure, the files already written are put back as they were.
-- **You stay on your tree**: after a copy to the radio, “Save” still writes where the file was opened.
-
-![The confirmation of a copy to the radio](img/editor_copy.jpg)
-
-The **recent radios and structures** (5) are listed under both choices, to go back to them with one click. The pencil renames them (for example “TX15”), the cross forgets them.
-
-Then eject the card and **restart the radio** or select the model again.
-
-**Without writing in a folder** (phone, Firefox): the copy is downloaded. Put it into `/SCRIPTS/SWPAGE/` of the SD card, under the exact name of the model.
-
-> ⚠️ After each change, try each button on the radio, propellers removed.
+![The writing window on the radio](img/editor_busy.jpg)
 
 ## Open or import
 
-The **Open · Import** button offers two clearly separate actions:
+The **Open · Import** button has two boxes:
 
-| Action | Effect |
+| Box | Choices |
 | --- | --- |
-| 📂 **Open another file** (blue frame) | **Changes the working file**: the chosen file replaces the one on the screen, and “Save” will write where it is. The previous file is not changed. The same frame offers **New file** (empty, sample or profile). |
-| 📥 **Import into the open file** (orange frame) | **Keeps the working file**: its content is replaced by that of the chosen source. Nothing is written before “Save”, and the current version stays in the history. |
+| 📂 **Open** (changes the working place) | **Open a working place…**: the structure or the radio; the whole set is read. **Open another model of …**: another model of the same working place. **New file**: another buttons file (empty, example or profile). |
+| 📥 **Import** (keeps the working place) | **Import from…**: the set of the radio plugged in by USB or of another copy. **Import a complete backup…**: a `.tar.gz` file made by the editor, or an `.etx` backup of Companion. **Import a lone buttons file (.txt)…**. **Read … again**: takes the whole working place again and drops the changes not saved. |
 
-To import:
+To choose a folder, the window offers the **recent places** (5) in one click; the pencil renames them (for example “TX15”), the cross forgets them. **Choose a folder…** adds one.
 
-- **Read again where it was opened**: takes the version of the original file, changed by another tool for example;
-- **Import from…**: takes the version of the radio plugged in by USB or of another structure. It replaces your content, which stays in the history, and the file stays tied to where it was opened: “Save” writes it there;
-- the **recent radios and structures**, the same as for export.
+Before importing, the editor shows what changes, line by line: buttons file, model (with the parts that change), radio settings, files used. A part missing in the source is kept: an `.etx` backup of Companion, for example, has no buttons file. The current version stays in the history.
 
-The editor first shows the number of lines that differ, and warns if both versions have changed since the last exchange.
+## Save or export
+
+The **Save · Export** button offers three choices. An orange dot on this button means changes not saved yet, in the buttons as in the model.
+
+![The Save · Export menu](img/editor_export.jpg)
+
+| Choice | Effect |
+| --- | --- |
+| **Save** (Ctrl+S) | Writes the whole set into the working place. |
+| **Export a copy to…** (Ctrl+Shift+S) | Writes the whole set into another folder: the radio plugged in by USB, or another copy. The working place does not change. |
+| **Complete backup (.tar.gz)** | Makes one file with the whole set, laid out as on the SD card, to keep or to import again later. A box adds the whole card of the working place (every model, sound, picture). |
+
+**Before writing**, the editor:
+
+1. **checks on the Internet that it is up to date.** If a newer version exists, it offers to update first: the page reloads and your work comes back as it was, changes included. Without a connection, it writes anyway and says so (“version not checked”);
+2. **compares each part** with the destination and shows one line per part: EdgeTX Switcher (already up to date, installed, or updated from one version to the other), buttons file, model (with the parts that change and what EdgeTX Switcher completes there), radio settings, files used (new, replaced, same). If everything is already the same, nothing is written, and it is said.
+
+**Writing rules:**
+
+- the model of the destination is the one that has the same name; if its file is already taken there by another model, nothing is written;
+- the radio settings are never copied onto a radio of another type (for example those of a TX15 onto a TX16S): it is said, and those of the destination stay;
+- before writing, the replaced files are put in a `.zip` archive of `/SCRIPTS/SWPAGE/BACKUP/` on the destination (the last 5 are kept);
+- each file is read back after writing; on a failure, the files already written are put back as they were;
+- a folder not recognised as an EdgeTX card can be used anyway: it is taken as the root.
+
+![The confirmation of a copy to the radio](img/editor_copy.jpg)
+
+Then eject the card and **restart the radio** or select the model again.
+
+**Without writing in a folder** (phone, Firefox): the working place is read only; use **Complete backup**, then copy its content to the SD card.
+
+> ⚠️ After each change, try every button on the radio, props off.
 
 ## The EdgeTX model
 
@@ -435,7 +453,11 @@ The model file (`/MODELS/*.yml`) holds settings that EdgeTX Switcher needs. The 
 - the file is read back after the change; at the slightest doubt, it is not written;
 - only models of EdgeTX versions 2.10 to 2.12 are written; the others are left as they are, with a message.
 
-> ⚠️ **With EdgeTX Companion**: writing an old copy of the model to the radio erases these settings. Read the radio in Companion first.
+These settings are made at each save and each copy, in the model of the set.
+
+The files written by Companion (texts without quotes, settings of another radio) are read, changed and written normally: the radio reads them without trouble.
+
+> ⚠️ **With EdgeTX Companion**: writing an old copy of the model to the radio erases these settings. Read the radio in Companion first, or import it into the editor.
 
 ## Reading a whole EdgeTX model
 
@@ -443,15 +465,7 @@ The **Model** button of the top bar, or **Read an EdgeTX model** on the welcome 
 
 ![Model part: channel CH5 and what drives it](img/editor_model.jpg)
 
-**Where the models are:**
-
-A box, always shown at the top of the part, says where the models come from and where they will be saved, with a coloured label:
-
-- **STRUCTURE** (blue): your copy of the SD card on this device, the folder chosen in the tool settings;
-- **OTHER PLACE** (orange): the radio plugged in USB storage mode, or another copy of the card;
-- **LONE FILE** (grey): a `.yml` file opened alone; it is saved by downloading.
-
-The place follows the file of the buttons: if you opened the file of the buttons from the radio, the Model part offers the models of the radio. If a model is already open from elsewhere, nothing switches by itself: a warning says so, with a button to switch to that place. Each change of place is announced (“You are now working on: …”) and written in the journal. **Change place…** (or **Open · Import** of the top bar) offers the structure, the places already used, another folder or a lone file. Then choose the model in the list; if there is only one, it opens by itself. The `RADIO/radio.yml` file of the same place is read at the same time: it gives the type of each switch (2 or 3 positions, momentary) and the names of the pots. With **Open a .yml file…**, add it in the same selection.
+**The model shown** is the one of the set: the EdgeTX model that has the name of the buttons file, in the working place (or the one imported). The top of the part gives its name, its file and the working place. The file `RADIO/radio.yml` of the set gives the type of each switch (2 or 3 positions, momentary) and the name of the pots. To open another model, or to import the one of the radio, use **Open · Import** of the top bar: it is the same menu as on the buttons page.
 
 **What is shown:**
 
@@ -493,13 +507,7 @@ The **Edit** button (next to **Read**) lets you change, add or delete the logica
 - A confirmed change is **waiting**: the logical switch is marked “changed”, “new” or “deleted”, and every part (channels, live test…) already uses it. **Restore** puts a logical switch back as in the file; **Cancel all** drops every change.
 - Logical switches driven by EdgeTX Switcher (latch without trigger) are marked **Lua**: changing them changes how your buttons work. Logical switches using telemetry are changed in Companion or on the radio for now.
 
-**Review and save…** shows each change before and after, in sentences, what uses it, the lines of the file that change and the result of the checks, then the exact place where the file will be written (coloured label, name of the place, path). **Save · Export** of the top bar also offers:
-
-- **Save to “…”**: to the place the model comes from. The original is first copied into a zip in `/SCRIPTS/SWPAGE/BACKUP`, then the file is replaced and read back to check it is identical;
-- **Export a copy as…**: a whole copy of the model and of its settings file to another place (the radio in USB storage mode, the structure, another copy), or a download of the model. The working place does not change and your changes stay waiting there;
-- **History**: the versions of the model kept on this device (before and after each saving), to download.
-
-The file at the destination is always read before writing. **Save** applies your waiting changes to the version that is there. **Export a copy as…** makes a **whole copy**: the model as it is here and its EdgeTX Switcher settings file replace those of the destination, because the two go together; your working place is the reference. The confirmation says what changes on the destination (logical switches, channels, inputs, outputs, curves one by one, then the other parts: screens, flight modes, global variables, special functions…), whether your changes not yet saved are included, and whether the destination's model has changed since the last copy (import it first to keep that change). The replaced model is kept in a zip in `/SCRIPTS/SWPAGE/BACKUP`. The destination's model is the one with the same name; if the file of that name there is another model, nothing is written.
+The changes wait in the editor, with the reminder “not saved yet”. **See the changes** shows each one before and after, in sentences, with what uses it. **Save** (or Ctrl+S, or the **Save · Export** menu) writes them with the whole set, as for the buttons; **Export a copy to…** writes them with the set to the radio or another copy. **History** (top bar, in this part) keeps the versions of the model on this device, before and after each writing, to download.
 
 Before anything is saved, the changed file is checked: EdgeTX format of the radio respected, file read back identical, each changed logical switch read back as asked, no other setting changed. This writing was checked with the EdgeTX 2.12.5 firmware compiled from its sources: 2850 changes (logical switches, mixes, inputs, outputs, curves, flight modes, global variables, special functions) covering every choice offered, each read and written back by the firmware identical to the byte. Before flying, check on the ground on the radio, propellers off.
 
@@ -514,7 +522,7 @@ In **Edit** mode (EdgeTX 2.12 models):
 - **Outputs**: **Edit** on each channel, or **Set another channel…**: name, minimum, maximum, subtrim, PPM centre (µs), symmetrical subtrim, inverted. The limits follow the “extended limits” setting of the model (100 % or 150 %);
 - **Timers, curves, telemetry**: **Edit** on each curve, or **+ New curve** (a straight line of 5 points to start with): name, evenly spaced or free points, number of points (2 to 17), smooth, value of each point and, for free points, their position. The curve is drawn as you type. All the curves share 512 points at most, as on the radio.
 
-Only complete values within the ranges of the radio are accepted (“To complete: …” otherwise). A changed channel, input, output or curve is marked “changed”; **Restore** puts it back as in the file. The changes wait aside, as for the logical switches: the live test uses them at once, and **Review and save…** shows them before and after.
+Only complete values within the ranges of the radio are accepted (“To complete: …” otherwise). A changed channel, input, output or curve is marked “changed”; **Restore** puts it back as in the file. The changes wait aside, as for the logical switches: the live test uses them at once, and **See the changes** shows them before and after.
 
 The mixes, inputs, outputs and curves of an EdgeTX 2.10 or 2.11 model stay read only (this is said).
 
@@ -525,7 +533,7 @@ In **Edit** mode (EdgeTX 2.12 models):
 - **Flight modes**: **Edit** on each mode, **Delete** (except FM0), or **+ Add a flight mode**. The form follows the radio's settings: name, switch (FM0, the default mode, has none; without a switch, another mode is never active), fade in and fade out (0 to 25 s), and for each trim: off, used as a 3-position switch, own trim of the mode (with its value), or the trim of another mode, with or without an offset of its own. Deleting a mode also clears its values of the global variables;
 - **Global variables**: **Edit** on each variable, or **Set another variable…**: name (3 characters), unit (none or %), precision (1 or 0.1), minimum, maximum, value shown on the radio when it changes, and the value in each flight mode: an own value, between the minimum and the maximum, or “= FMn”, the value of another mode.
 
-As for the other parts, a change waits aside, the live test uses it at once, and **Review and save…** shows it before and after.
+As for the other parts, a change waits aside, the live test uses it at once, and **See the changes** shows it before and after.
 
 ### Editing the special functions
 
@@ -613,7 +621,7 @@ The gear ⚙️, top right, opens the settings of the editor. They change nothin
 | 🌐 **Language** | Language of the editor (also from the FR / EN menu, top right). The language of the radio messages is set in the general settings of the file. |
 | 👓 **Comfort** | Large text, help always shown, show the guided tour again, list of keyboard shortcuts. |
 | 🔘 **Shape of the keys under the screen** | Each shape is shown by its drawing: round, square, rectangles, vertical rectangles or arrows. The **Space in the middle** option leaves a small space between the two halves of the row (3 and 3 buttons, or 2 and 2 on a radio with 4 buttons), for every shape. The example shows the result. |
-| 💾 **Structure folder** | The folder of your SD card, or of its copy. Optional, but needed for the models, the announcements and direct saving. |
+| 💾 **Working place** | The structure of Companion, or the SD card of the radio: the same choice as **Open a working place…**. It is also used for the announcements and the backgrounds. |
 | 🔊 **Voice announcements** | Turns the announcements on in TEST and sets their volume. |
 | 🖼️ **Preview background** | Shows the background image of your radio, to judge how readable the texts are. The pictures of the SD card are read after the settings open, then kept: on a phone, the list may take a few seconds to fill the first time. |
 | 📐 **Radio and screen sizes** | The radio of the preview. **See the preview on every screen size** shows the page on the four EdgeTX screen sizes (drawn only when you open it). |
@@ -645,18 +653,20 @@ On a Mac, Ctrl is the ⌘ key.
 
 ## Updating, uninstalling
 
-**Updating the app.** Installed from the editor page, it updates by itself when opened with Internet; to check at once, use **Check for an update** in the tool settings. New versions are on the [download page](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest). Installed from the zip file: replace `index.html` in the app folder with the new version, start the launcher once, then open the app. Your settings and history are kept.
+**Updating the app.** Installed from the editor page, it updates by itself when opened with Internet. Before each writing (Save, Export, Complete backup), it also checks that it is the latest version, and offers the update if needed, without losing your work. To check at once, use **Check for an update** in the tool settings. New versions are on the [download page](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest). Installed from the zip file: replace `index.html` in the app folder with the new version, start the launcher once, then open the app. Your settings and history are kept.
 
 **Uninstalling.** In the app, open the ⋮ menu then **Uninstall** (on a phone: long press on the icon, then **Uninstall** or **Remove**). If you used the zip file, also delete its folder. Your model files on the radio are not touched.
 
 ## Frequently asked questions
 
-**Is an Internet connection needed?** No. The editor works entirely on your device. The EdgeTX Switcher script installed by the editor is the one it carries.
+**Is an Internet connection needed?** Not to work: the editor works entirely on your device, and the EdgeTX Switcher script it installs is the one it carries. Before writing, it only reads on the Internet the number of its latest version, to update itself if needed; nothing is sent. Without a connection, it writes anyway and says so.
 
 
 **My file does not appear on the radio.** Check that it is in `/SCRIPTS/SWPAGE/`, that it has the exact name of the model, then restart the radio.
 
-**“Save” is greyed out.** The file has no place that can be written (example, history, or a browser that does not allow it): use “Export a copy to…”.
+**“Save” is greyed out.** No working place is open, or this browser cannot write there: open a working place, or use “Export a copy to…” or “Complete backup”.
+
+**The model of the radio is not the one of the editor.** Import it (**Open · Import** › **Import from…**, choose the radio), check, then **Save**: the working place and the radio then hold the same set.
 
 **My folder is not recognised.** Choose the root of the card, the one that holds `MODELS` and `SCRIPTS`. On the radio plugged in by USB, it is the drive itself. Another folder can be used anyway.
 
@@ -680,6 +690,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.10.0 | **One working place, one set**: EdgeTX Switcher, buttons file, EdgeTX model, radio settings and files used (model picture, sounds, scripts, widgets) are read, saved, copied and imported together. **Save** writes everything into the working place; **Export a copy to…** writes everything elsewhere; **Import** takes everything from elsewhere without changing the working place. Both menus are the same on the buttons page and in the Model part, which loses its own loading and saving box. New: **Complete backup** (.tar.gz) and its import, import of the `.etx` backups of Companion, check of the editor version before writing (update without losing the work). Fixed: files written by Companion (texts without quotes) were refused; the picture of the model got lost on the radio; “null” and “[object HTMLDivElement]” in the live test, page 2. |
 | 0.9.9 | **Widget screen**: at each save, EdgeTX Switcher puts its screen back to 1 x 1 with the top bar only (or App mode in touch mode); a model whose screen showed the flight mode and the sliders gave “1x1 layout required”. Model part: new **Screens** part (settings of each screen, room of the widget, S1 / S2 sliders to turn off); pots named as on the radio (S1 / S2, not P1 / P2), with the trims, in **Switches, pots, trims**; **Live test**: SW1 to SW6 act through the EdgeTX Switcher pages, as the script does (groups, logical switches, global variables, pages, lock), checked against the firmware; **special function editing** (every function of a model, checked against the firmware: 400 changes). Two differences of the computation fixed: output limits from a global variable (up to ±1500 %), Adjust GV with the raw value of a source. |
 | 0.9.8 | **Export a copy as…** makes a whole copy: the EdgeTX model and the EdgeTX Switcher settings file go together and replace those of the destination (radio, structure, other copy), from the Model part as from the buttons page; the confirmation says what changes. Model part: editing of the **flight modes** (name, switch, fades, trims) and of the **global variables** (name, unit, precision, range, value per mode), checked with the EdgeTX 2.12.5 firmware. |
 | 0.9.7 | Model part, export: a setting exported to the radio, then changed again here, was offered unticked (“also changed on the radio”); it is now ticked. **See the difference** under each box: the setting here and on the destination, and the fields of the file that differ. |
