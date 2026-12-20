@@ -1270,6 +1270,23 @@ const normP = p => '/' + String(p).split('/').filter(Boolean).join('/');
 const placeOk = () => Struct.kind === 'handle' && !!Struct.root;
 const boardOf = (y) => (/^board:[ \t]*"?([\w-]+)/m.exec(y || '') || [])[1] || '';
 function anyDirty(){ return !!((S.cfg && S.dirty) || MV.dirty || W.imported); }
+/* the radio settings of the set: those of the working place, with the changes made in the Model view */
+function radioOut(){ const m = MV.getSet(); return m && m.radio != null ? m.radio : W.radio; }
+/* two radio.yml compared setting by setting (the checksum and the way the file is written aside):
+   {same, list:[{path, a, b}]} (a: the first file, b: the second) */
+function radioCompare(a, b){
+  let A, B; try { A = ETXYAML.obj(ETXYAML.parse(a).root) || {}; B = ETXYAML.obj(ETXYAML.parse(b).root) || {}; } catch (e) { return {same:a === b, list:[]}; }
+  const flat = (o, pre, out) => { for (const [k, v] of Object.entries(o || {})){ if (!pre && (k === 'checksum' || k === 'manuallyEdited')) continue; const p = pre ? pre + '/' + k : k; if (v && typeof v === 'object') flat(v, p, out); else out.set(p, v == null ? '' : String(v)); } return out; };
+  const fa = flat(A, '', new Map()), fb = flat(B, '', new Map()), list = [];
+  for (const k of new Set([...fa.keys(), ...fb.keys()])) if (fa.get(k) !== fb.get(k)) list.push({path:k, a:fa.has(k) ? fa.get(k) : null, b:fb.has(k) ? fb.get(k) : null});
+  return {same:!list.length, list};
+}
+/* a radio setting in words: its name in the Model view when it has one */
+function radioSetText(d){
+  const top = d.path.split('/')[0], lab = t('mvK_rad_' + top), name = lab !== 'mvK_rad_' + top && !d.path.includes('/') ? lab : d.path;
+  const v = (x) => x === null ? t('wsRadAbsent') : x === '' ? '""' : x;
+  return name + ' : ' + v(d.a) + ' → ' + v(d.b);
+}
 function resetSet(){ W.extra = new Map(); W.imported = false; }
 
 /* ---------- places to read: a folder, the files of a folder (read only), a backup held in memory ---------- */
@@ -1482,7 +1499,7 @@ async function importSet(src){
   }
   const stTxt = set.txt === null ? (local === null ? 'absent' : 'keep') : local === null ? 'new' : set.txt === local ? 'same' : 'changed';
   const stMod = !set.model ? (cur ? 'keep' : 'absent') : !cur ? 'new' : set.model.text === cur.text ? 'same' : 'changed';
-  const stRad = set.radio === null ? (W.radio ? 'keep' : 'absent') : !W.radio ? 'new' : set.radio === W.radio ? 'same' : 'changed';
+  const stRad = set.radio === null ? (W.radio ? 'keep' : 'absent') : !W.radio ? 'new' : set.radio === W.radio || radioCompare(W.radio, set.radio).same ? 'same' : 'changed';
   const md = stMod === 'changed' && MV.diffNames ? MV.diffNames(set.model.text, cur.text) : null;
   if (![stTxt, stMod, stRad].some(s => s === 'new' || s === 'changed') && !extra.size){ await dialog(title, [h('p', {id:'wsImpSame', text:t('wsImpSame', {name:src.name})})]); return; }
   const body = [h('p', {id:'wsImpIntro', text:t('wsImpIntro', {name:src.name})}),
@@ -1492,8 +1509,9 @@ async function importSet(src){
       setLine('radio', t('wsRadio'), '/RADIO/radio.yml', stRad, []),
       setLine('used', t('wsUsed'), '', extra.size ? 'changed' : set.used.size ? 'same' : 'absent', extra.size ? [t('wsUsedN', {n:extra.size}), ...[...extra.values()].slice(0, 12).map(x => x.path)] : [])),
     S.dirty || MV.dirty ? h('p', {class:'hint warn', text:t('wsImpDirty')}) : null,
-    h('p', {class:'hint', id:'wsImpKeep', text:Struct.ok() ? t('wsImpKeep', {place:Struct.name}) : t('wsImpNoPlace')})];
-  if (!(await dialog(title, body, [{l:t('cancel'), v:null}, {l:t('wsImpGo'), v:true, pri:true}]))) return;
+    stRad === 'changed' ? h('div', {class:'hint warn', id:'wsImpRad'}, h('p', {text:t('wsImpRadDiff')}), h('ul', {class:'xsub'}, radioCompare(W.radio, set.radio).list.slice(0, 15).map(d => h('li', {text:radioSetText(d)})))) : null,
+    h('p', {class:'hint', id:'wsImpKeep', text:placeOk() ? t('wsImpWrite', {place:Struct.name}) : t('wsImpNoWrite')})];
+  if (!(await dialog(title, body, [{l:t('cancel'), v:null}, {l:placeOk() ? t('wsImpGoWrite', {place:Struct.name}) : t('wsImpGo'), v:true, pri:true}]))) return;
   if (local !== null) await addVersion('beforeImport', local);
   if (set.txt !== null){
     if (S.cfg && sel.file.toLowerCase() === S.file.toLowerCase()){
@@ -1505,16 +1523,24 @@ async function importSet(src){
     const c = U.newCfg(); c.general.kv.LANGUAGE = {v:L === 'fr' ? 'FR' : 'EN', pre:[], cm:''};
     await loadText(U.serialize(c), sel.file, null, null, true);
   }
-  if (set.radio !== null) W.radio = set.radio;
+  if (set.radio !== null && stRad !== 'same') W.radio = set.radio;
   if (set.model){
     /* the model keeps its place in the working place: the file it was read from there */
     MV.loadSet(set.model.text, W.radio, cur ? cur.path : set.model.path);
-  } else if (set.radio !== null) MV.setRadio(W.radio);
+  } else if (set.radio !== null && stRad !== 'same') MV.setRadio(W.radio);
   for (const [k, x] of extra) W.extra.set(k, x);
   W.imported = true; S.dirty = true; S.cleanText = null; chSrc.key = '';
-  saveDraftSoon(); refresh('all'); if (MV.on) MV.render();
+  refresh('all'); if (MV.on) MV.render();
   logAdd('info', t('wsImpDone', {name:src.name, place:Struct.name || '—'}));
-  toast(t('wsImpDone', {name:src.name, place:Struct.name || '—'}));
+  /* the working place takes the imported set at once: nothing is left to save */
+  if (placeOk()){
+    const done = await writeSetTo(Struct.root, {ok:true, ver:await structVer()}, Struct.name, 'struct:' + Struct.name, true, {auto:true});
+    if (!done){ saveDraftSoon(); await dialog(title, h('p', {class:'warn', id:'wsImpNotWritten', text:t('wsImpNotWritten', {place:Struct.name})})); }
+  } else {
+    /* no working place this browser can write in: the editor holds the set; Export or Complete backup write it */
+    W.imported = false; cleanNow(); ls.del('etxm.draft'); refresh('all'); if (MV.on) MV.render();
+    toast(t('wsImpHeld', {name:src.name}));
+  }
 }
 async function importPlace(){
   if (!Struct.canPick()){
@@ -1581,7 +1607,7 @@ const gateLine = (c) => h('p', {class:c.state === 'ok' ? '' : 'warn', id:'wsVer'
 async function stashWork(){
   if (!S.cfg) return;
   const m = MV.getSet();
-  try { await Store.kvSet('wsStash', {file:S.file, text:U.serialize(S.cfg), dirty:!!S.dirty, model:m ? {text:m.text, path:m.path} : null, radio:W.radio, extra:[...W.extra.values()].map(x => ({path:x.path, data:x.data})), imported:W.imported || MV.dirty, ts:Date.now()}); } catch (e) {}
+  try { await Store.kvSet('wsStash', {file:S.file, text:U.serialize(S.cfg), dirty:!!S.dirty, model:m ? {text:m.text, path:m.path} : null, radio:radioOut(), extra:[...W.extra.values()].map(x => ({path:x.path, data:x.data})), imported:W.imported || MV.dirty, ts:Date.now()}); } catch (e) {}
 }
 async function unstashWork(){
   let s = null; try { s = await Store.kvGet('wsStash'); } catch (e) {}
@@ -1615,14 +1641,15 @@ async function outSet(withUsed){
     if (!R || !R.known || ETXYAML.serious(R.issues).length) return {stop:t('wsBadModel', {path:m.path})};
     files.push({path:m.path, data:enc8(mout), text:true, kind:'model', mname:m.name, model:{changes:mplan.changes, issues:mplan.issues, name:m.path.split('/').pop(), whole:true}});
   }
-  if (W.radio) files.push({path:'/RADIO/radio.yml', data:enc8(W.radio), text:true, kind:'radio'});
+  const rad = radioOut();
+  if (rad) files.push({path:'/RADIO/radio.yml', data:enc8(rad), text:true, kind:'radio'});
   const pkg = await swPackage();
   if (pkg) for (const [p, s2] of Object.entries(pkg)) files.push({path:p, data:enc8(s2), text:true, kind:'pkg'});
   let used = new Map();
-  if (withUsed){ const pl = srcStruct(); if (pl){ Busy.open(t('bzRead', {name:pl.name}), 'read'); try { used = await readUsed(pl, S.cfg, mout, W.radio); } finally { await Busy.close(); } } }
+  if (withUsed){ const pl = srcStruct(); if (pl){ Busy.open(t('bzRead', {name:pl.name}), 'read'); try { used = await readUsed(pl, S.cfg, mout, rad); } finally { await Busy.close(); } } }
   for (const [k, x] of W.extra) used.set(k, x);
   for (const x of used.values()) files.push({path:x.path, data:x.data, kind:'used'});
-  return {files, text, mplan, mout, model:m, pkg:!!pkg};
+  return {files, text, mplan, mout, model:m, pkg:!!pkg, radio:rad};
 }
 /* what writing does, in a few lines: one per part of the set */
 function setRows(rows, o){
@@ -1640,17 +1667,18 @@ function setRows(rows, o){
     setLine('pkg', t('wsPkg'), SWDIR, pst, pst === 'same' ? [t('wsPkgSame', {v:SWPKG.version})] : pst === 'changed' ? [t('wsPkgUpd', {a:o.inst, v:SWPKG.version, n:pk.filter(r => r.st !== 'same').length})] : pst === 'new' ? [t('wsPkgNew', {v:SWPKG.version})] : [t('inNone')]),
     tx ? setLine('txt', t('wsTxt'), tx.path, tx.st, tx.st === 'changed' && tx.n ? [t('stChanged', {n:tx.n})] : []) : null,
     mo ? setLine('model', t('wsModel'), mo.path, mo.st, mExtra) : lone.length ? lone.map(rowLine) : setLine('model', t('wsModel'), '', 'absent', [t('wsNoModelSet')]),
-    ra ? setLine('radio', t('wsRadio'), ra.path, ra.st, []) : setLine('radio', t('wsRadio'), '/RADIO/radio.yml', o.radioNote ? 'keep' : 'absent', o.radioNote ? [o.radioNote] : []),
+    ra ? setLine('radio', t('wsRadio'), ra.path, ra.st, []) : o.radioSame ? setLine('radio', t('wsRadio'), '/RADIO/radio.yml', 'same', [t('wsRadSameSet')]) : setLine('radio', t('wsRadio'), '/RADIO/radio.yml', o.radioNote ? 'keep' : 'absent', o.radioNote ? [o.radioNote] : []),
     setLine('used', t('wsUsed'), '', ust, us.length ? [t('wsUsedCount', {a:un('new'), b:un('changed'), c:un('same')}), ...us.filter(r => r.st !== 'same').slice(0, 15).map(r => r.path)] : []));
 }
-async function writeSetTo(hd, chk, dname, dkey, asPlace){
-  const gate = await editorGate(); if (!gate) return;
-  const set = await outSet(!asPlace); if (!set) return;
+async function writeSetTo(hd, chk, dname, dkey, asPlace, opts){
+  opts = opts || {};   /* auto: after an import, already confirmed: no second question */
+  const gate = await editorGate(); if (!gate) return false;
+  const set = await outSet(!asPlace); if (!set) return false;
   const title = t(asPlace ? 'wsSaveT' : 'wsCopyT', {name:dname});
   if (set.stop){ await dialog(title, h('p', {class:'warn', id:'wsStop', text:set.stop})); return; }
   if (!(await grant(hd))){ await dialog(title, h('p', {text:t('exPerm', {name:dname})})); return; }
   Busy.open(t('bzRead', {name:dname}), 'read');
-  let rows = [], stop = null, radioNote = '', inst = null; const sv = await structVer();
+  let rows = [], stop = null, radioNote = '', inst = null, radioSame = false, radioDiff = null, radioDest = null; const sv = await structVer();
   try {
     let files = set.files;
     const mf = files.find(f => f.kind === 'model');
@@ -1661,8 +1689,17 @@ async function writeSetTo(hd, chk, dname, dkey, asPlace){
       else { const other = dl.find(x => x.path.toLowerCase() === mf.path.toLowerCase()); if (other) stop = t('cpTaken', {path:mf.path, name:dname, other:other.name || '—', file:S.file}); }
     }
     const rf = files.find(f => f.kind === 'radio');
-    if (rf){ const ob = await Fsx.read(hd, '/RADIO/radio.yml').catch(() => null), b1 = boardOf(W.radio), b0 = ob ? boardOf(dec8(ob)) : '';
-      if (b0 && b1 && b0 !== b1){ files = files.filter(f => f !== rf); radioNote = t('wsRadioOther', {a:b1, b:b0}); } }
+    if (rf){ const ob = await Fsx.read(hd, '/RADIO/radio.yml').catch(() => null), b1 = boardOf(set.radio), b0 = ob ? boardOf(dec8(ob)) : '';
+      if (b0 && b1 && b0 !== b1){ files = files.filter(f => f !== rf); radioNote = t('wsRadioOther', {a:b1, b:b0}); }
+      else if (ob && !sameBytes(ob, rf.data)){
+        const cmp = radioCompare(dec8(ob), set.radio), ms = MV.getSet(), rbase = ms && ms.radioBase != null ? ms.radioBase : W.radio;
+        /* the same settings, written another way (another tool, line ends): nothing to write */
+        if (cmp.same){ files = files.filter(f => f !== rf); radioSame = true; }
+        /* the destination holds what the editor started from: the differences are the editor's own changes, no question */
+        else if (rbase && (dec8(ob) === rbase || radioCompare(dec8(ob), rbase).same)){}
+        /* the destination holds settings the editor does not know: shown one by one, the user chooses */
+        else { radioDiff = cmp.list; radioDest = dec8(ob); }
+      } }
     inst = await swInstalled(hd);
     rows = await planOn(hd, files, dkey);
     if (!mf) rows = rows.concat(await modelRows(hd, set.text, asPlace ? 'struct:' + Struct.name : 'dest:' + dkey));
@@ -1670,12 +1707,12 @@ async function writeSetTo(hd, chk, dname, dkey, asPlace){
   } catch (e){ await Busy.close(); await dialog(title, h('p', {text:t('impReadErr', {e:e.message || e})})); return; }
   await Busy.close();
   if (stop){ await dialog(title, h('p', {class:'warn', id:'wsStop', text:stop})); return; }
-  const list = setRows(rows, {inst, radioNote});
+  const list = setRows(rows, {inst, radioNote, radioSame});
   const todo = rows.filter(r => r.st !== 'same');
   if (!todo.length){
-    await dialog(title, [h('p', {id:'wsAllSame', text:t('wsAllSame', {name:dname})}), list, h('div', {class:'hint wsnotes'}, gateLine(gate))]);
+    if (!opts.auto) await dialog(title, [h('p', {id:'wsAllSame', text:t('wsAllSame', {name:dname})}), list, h('div', {class:'hint wsnotes'}, gateLine(gate))]);
     if (asPlace){ await afterPlaceSave(set, rows); refresh('all'); }
-    return;
+    return true;
   }
   /* one block of short notes under the list, the warnings in colour */
   const body = [h('p', {id:'wsIntro', text:t(asPlace ? 'wsSaveIntro' : 'wsCopyIntro', {name:dname, place:Struct.name || '—'})}),
@@ -1687,23 +1724,43 @@ async function writeSetTo(hd, chk, dname, dkey, asPlace){
       gateLine(gate),
       h('p', {id:'xbak', text:t('wsBackup', {zip:SWDIR + 'BACKUP/', n:BACKUP_KEEP})}),
       h('p', {text:t('mvGround')}))];
-  if (!(await dialog(title, body, [{l:t('cancel'), v:null}, {l:t('wsWriteGo', {name:dname}), v:true, pri:true}]))) return;
+  /* the radio settings differ: shown one by one, and the user chooses (nothing preselected) */
+  let radioPick = null;
+  if (radioDiff){
+    const goBtn = () => document.querySelector('#modal footer .btn.pri');
+    const choose = (v) => { radioPick = v; const b = goBtn(); if (b) b.disabled = false; };
+    body.splice(2, 0, h('div', {class:'wsradio', id:'wsRadDiff'}, h('p', {class:'warn', text:t(asPlace ? 'wsRadDiffPlace' : 'wsRadDiff', {name:dname, n:radioDiff.length})}),
+      h('ul', {class:'xsub', id:'wsRadList'}, radioDiff.slice(0, 15).map(d => h('li', {text:radioSetText(d)})), radioDiff.length > 15 ? h('li', {text:t('wsRadMore', {n:radioDiff.length - 15})}) : null),
+      h('label', {class:'wsopt'}, h('input', {type:'radio', name:'wsrad', id:'wsRadReplace', on:{change:() => choose('replace')}}), t('wsRadReplace', {name:dname})),
+      h('label', {class:'wsopt'}, h('input', {type:'radio', name:'wsrad', id:'wsRadKeep', on:{change:() => choose('keep')}}), t(asPlace ? 'wsRadKeepPlace' : 'wsRadKeep', {name:dname}))));
+    setTimeout(() => { const b = goBtn(); if (b && !radioPick) b.disabled = true; }, 0);
+  }
+  if (opts.auto) radioPick = radioDiff ? 'replace' : null;
+  else {
+    if (!(await dialog(title, body, [{l:t('cancel'), v:null}, {l:t('wsWriteGo', {name:dname}), v:true, pri:true}]))) return false;
+    if (radioDiff && !radioPick) return false;
+  }
+  if (radioPick === 'keep'){ rows = rows.filter(r => r.kind !== 'radio'); if (asPlace) set.keptRadio = radioDest; }
+  logAdd('info', radioDiff ? t('wsRadLog', {c:radioPick, n:radioDiff.length}) : t('wsRadLogNone'));
   let res;
   Busy.open(t('bzWrite', {name:dname}), 'write');
   try { res = await applyPlan(hd, rows, S.file.replace(/\.txt$/i, ''), SWDIR + 'BACKUP'); }
-  catch (e){ await Busy.fail([t('exFail', {e:e.message || e})]); return; }
+  catch (e){ await Busy.fail([t('exFail', {e:e.message || e})]); return false; }
   ownRecord(rows.filter(r => r.model));
   const mrow = rows.find(r => r.kind === 'model');
   if (mrow && mrow.st !== 'same'){ try { if (mrow.old) await addModelVersion(mrow.path.split('/').pop(), 'beforeSave', dec8(mrow.old), dname); await addModelVersion(mrow.path.split('/').pop(), 'saved', dec8(mrow.data), dname); } catch (e) {} }
   if (asPlace) await afterPlaceSave(set, rows);
   else { try { if (Struct.root && await Struct.root.isSameEntry(hd)){ Struct.dirs = new Map(); chSrc.key = ''; } } catch (e) {} }
   logAdd('info', t('exDone', {name:dname, n:res.n}));
-  await Busy.done([t(asPlace ? 'wsSaved' : 'wsCopied', {name:dname, n:res.n, place:Struct.name || '—'}), res.zip ? t('exBackupDone', {dir:res.zip.replace(/\/[^/]+$/, '')}) : '', t('mvGround')]);
+  await Busy.done([t(opts.auto ? 'wsImpWritten' : asPlace ? 'wsSaved' : 'wsCopied', {name:dname, n:res.n, place:Struct.name || '—'}), res.zip ? t('exBackupDone', {dir:res.zip.replace(/\/[^/]+$/, '')}) : '', t('mvGround')]);
   refresh('all'); if (MV.on) MV.render();
+  return true;
 }
 /* after saving in the working place: the editor holds what is there now */
 async function afterPlaceSave(set, rows){
   await addVersion('saved', set.text); syncSet(S.file, set.text);
+  if (set.keptRadio !== undefined){ W.radio = set.keptRadio; MV.setRadio(W.radio); }
+  else if (set.radio) W.radio = set.radio;
   if (set.model && set.mout !== null) MV.afterSave(set.mout);
   resetSet(); cleanNow(); ls.del('etxm.draft');
   Struct.dirs = new Map(); chSrc.key = '';

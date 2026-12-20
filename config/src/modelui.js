@@ -180,6 +180,9 @@ en:{
   mvFCvType:'Type', mvCvStd:'Evenly spaced points', mvCvFree:'Free points', mvFCvN:'Number of points', mvFCvSmooth:'Smooth', mvAddCv:'+ New curve',
   mvHold:'hold', mvNotSim:'Not simulated here (value 0, switch off): {list}.', mvNoneOn:'none', mvUs:'µs', mvCompare:'To compare with the radio: the numbers (L1, CH1, GV1, SF1, I1) are those shown by the radio and by Companion.'
 }};
+/* 0.11.0: timers, model settings, trainer, signal alerts, modules, telemetry sensors, radio settings */
+Object.assign(MODELUI_TEXT.fr, {"sRadio": "Réglages de la radio", "sMore": "Minuteurs, réglages, modules, télémétrie", "mvRO": "Lecture seule : rien n’est écrit. Le bouton Modification permet de changer les réglages.", "mvEditRO": "Modification : vos changements attendent dans l’éditeur ; Sauvegarder les écrit avec tout l’ensemble (avec une copie de ce qui est remplacé).", "mvYes": "oui", "mvNo": "non", "mvTmrUp": "chronomètre (compte le temps écoulé)", "mvTimeFmt": "minutes:secondes (ou h:mm:ss) ; 0:00 = chronomètre", "mvMoreHelp": "Minuteurs, réglages généraux du modèle, écolage, alertes de signal, modules radio et capteurs de télémétrie. En mode Modification, chaque carte a un bouton Modifier.", "mvTmrHelp": "Les trois minuteurs du modèle. Un minuteur avance quand son mode et son interrupteur le permettent.", "mvTmrOff": "non utilisé", "mvTmrFormHelp": "Une durée donne un compte à rebours ; 0:00 donne un chronomètre. Le minuteur avance quand le mode le permet et que l’interrupteur est actif (aucun interrupteur : toujours).", "mvModHelp": "Le module radio du modèle (par exemple ELRS) : voies envoyées, failsafe et armement. Le type de module se choisit sur la radio.", "mvSenHelp": "Les capteurs trouvés par la radio. Vous pouvez les renommer, régler leurs décimales et leur enregistrement, ou supprimer un capteur qui n’existe plus (la radio le retrouve à la prochaine découverte s’il existe toujours).", "mvGTmr": "Minuteur {n}", "mvGSet0": "Réglages du modèle", "mvGSet1": "Écolage (modèle)", "mvGSet2": "Alertes de signal faible", "mvGModInt": "Module interne", "mvGModExt": "Module externe", "mvGSen": "Capteur T{n}", "mvGRad0": "Réglages généraux de la radio", "mvGRad1": "Écolage (radio)", "mvP_chRange": "voies (au-delà de CH32)", "mvP_rfOrder": "l’alerte critique doit être plus basse que l’alerte faible", "mvCrsfT": "Armement ELRS", "mvCrsfWarn": "L’armement autorise le moteur à tourner. Après un changement, faites un essai au sol, hélices retirées.", "mvFsT": "Positions du failsafe", "mvFsHelp": "Positions envoyées quand le signal est perdu, voie par voie : une valeur, garder la dernière position, ou plus de signal.", "mvFs_val": "valeur", "mvFs_hold": "garder", "mvFs_none": "plus de signal", "mvRadNone": "Ce lieu de travail n’a pas de fichier RADIO/radio.yml : les réglages de la radio ne sont pas disponibles.", "mvRadVer": "Ce fichier radio.yml n’est pas au format EdgeTX 2.12 vérifié : ses réglages sont en lecture seule.", "mvRadInfo": "Radio", "mvRadBoard": "radio « {b} »", "mvRadStick": "manches en mode {n}", "mvRadTheme": "thème « {v} »", "mvRadCur": "modèle sélectionné : {v}", "mvRadInfoHelp": "Le mode des manches, le thème et l’étalonnage se règlent sur la radio ; l’éditeur les garde tels quels.", "mvRadHelp": "Les réglages de la radio elle-même (RADIO/radio.yml), communs à tous les modèles. Ils sont écrits avec l’ensemble quand vous sauvegardez ou exportez ; la radio vérifie le fichier à son démarrage (somme de contrôle recalculée).", "mvRTrHelp": "Pour chaque manche du maître : la voie de l’élève qui le commande, comment elle agit, et son poids.", "mvRTrRow": "CH{ch} de l’élève · {mode} · {w} %", "mvRG_sound": "Son", "mvRG_haptic": "Vibreur", "mvRG_start": "Démarrage et langue", "mvRG_screen": "Écran", "mvRG_alarms": "Alertes et batterie", "mvRG_misc": "Divers", "mvK_tmr_mode": "Mode", "mvK_tmr_swtch": "Interrupteur", "mvK_tmr_start": "Durée", "mvK_tmr_showElapsed": "Afficher le temps écoulé au lieu du temps restant", "mvK_tmr_minuteBeep": "Bip à chaque minute", "mvK_tmr_countdownBeep": "Compte à rebours", "mvK_tmr_extraHaptic": "Avec vibration", "mvK_tmr_countdownStart": "Début du compte à rebours", "mvK_tmr_persistent": "Mémoriser", "mvK_tmr_name": "Nom", "mvV_tmr_mode_OFF": "arrêté", "mvV_tmr_mode_ON": "en marche", "mvV_tmr_mode_START": "démarre à la 1re activation, puis continue", "mvV_tmr_mode_THR": "quand les gaz sont au-dessus du ralenti", "mvV_tmr_mode_THR_REL": "proportionnel aux gaz", "mvV_tmr_mode_THR_START": "démarre au 1er coup de gaz, puis continue", "mvV_tmr_countdownBeep_0": "silencieux", "mvV_tmr_countdownBeep_1": "bips", "mvV_tmr_countdownBeep_2": "voix", "mvV_tmr_countdownStart_-2": "5 s", "mvV_tmr_countdownStart_-1": "10 s", "mvV_tmr_countdownStart_0": "20 s", "mvV_tmr_countdownStart_1": "30 s", "mvV_tmr_persistent_0": "non", "mvV_tmr_persistent_1": "jusqu’à la remise à zéro du vol", "mvV_tmr_persistent_2": "jusqu’à une remise à zéro manuelle", "mvK_set0_extendedLimits": "Limites étendues (jusqu’à 150 %)", "mvK_set0_extendedTrims": "Trims étendus", "mvK_set0_displayTrims": "Valeurs des trims à l’écran", "mvK_set0_trimInc": "Pas des trims", "mvK_set0_thrTrim": "Trim des gaz actif au ralenti seulement", "mvK_set0_throttleReversed": "Gaz inversés", "mvK_set0_disableThrottleWarning": "Pas d’alerte des gaz au démarrage", "mvK_set0_enableCustomThrottleWarning": "Alerte des gaz à une position choisie", "mvK_set0_customThrottleWarningPosition": "Position des gaz pour l’alerte", "mvK_set0_disableTelemetryWarning": "Pas d’alerte de télémétrie", "mvK_set0_potsWarnMode": "Alerte des potentiomètres au démarrage", "mvK_set0_jitterFilter": "Filtre anti-tremblement", "mvV_set0_displayTrims_0": "jamais", "mvV_set0_displayTrims_1": "pendant le réglage", "mvV_set0_displayTrims_2": "toujours", "mvV_set0_trimInc_-2": "exponentiel", "mvV_set0_trimInc_-1": "très fin", "mvV_set0_trimInc_0": "fin", "mvV_set0_trimInc_1": "moyen", "mvV_set0_trimInc_2": "grossier", "mvV_set0_potsWarnMode_WARN_OFF": "aucune", "mvV_set0_potsWarnMode_WARN_MANUAL": "positions enregistrées à la main", "mvV_set0_potsWarnMode_WARN_AUTO": "positions enregistrées automatiquement", "mvV_set0_jitterFilter_GLOBAL": "comme la radio", "mvV_set0_jitterFilter_OFF": "désactivé", "mvV_set0_jitterFilter_ON": "activé", "mvK_set1_mode": "Mode", "mvK_set1_channelsStart": "Première voie", "mvK_set1_channelsCount": "Nombre de voies", "mvV_set1_mode_OFF": "désactivé", "mvV_set1_mode_MASTER_TRAINER_JACK": "maître (prise écolage)", "mvV_set1_mode_SLAVE": "élève (prise écolage)", "mvV_set1_mode_MASTER_SBUS_EXT": "maître SBUS (module externe)", "mvV_set1_mode_MASTER_CPPM_EXT": "maître CPPM (module externe)", "mvV_set1_mode_MASTER_SERIAL": "maître (port série)", "mvV_set1_mode_MASTER_BT": "maître Bluetooth", "mvV_set1_mode_SLAVE_BT": "élève Bluetooth", "mvV_set1_mode_MASTER_MULTI": "maître (module multi)", "mvV_set1_mode_MASTER_CRSF": "maître CRSF", "mvK_set2_warning": "Alerte de signal faible", "mvK_set2_critical": "Alerte de signal critique", "mvK_mod_channelsStart": "Première voie", "mvK_mod_channelsCount": "Nombre de voies", "mvK_mod_failsafeMode": "Failsafe", "mvV_mod_failsafeMode_NOT_SET": "non réglé", "mvV_mod_failsafeMode_HOLD": "garder les dernières positions", "mvV_mod_failsafeMode_CUSTOM": "positions choisies", "mvV_mod_failsafeMode_NOPULSES": "plus de signal", "mvV_mod_failsafeMode_RECEIVER": "réglé dans le récepteur", "mvK_crsf_crsfArmingMode": "Armement", "mvK_crsf_crsfArmingTrigger": "Interrupteur d’armement", "mvV_crsf_crsfArmingMode_0": "par la voie 5 (CH5)", "mvV_crsf_crsfArmingMode_1": "par un interrupteur", "mvK_sen_label": "Nom", "mvK_sen_prec": "Décimales", "mvK_sen_logs": "Enregistré dans les journaux", "mvK_sen_persistent": "Valeur gardée à l’extinction", "mvK_sen_filter": "Filtré", "mvK_sen_autoOffset": "Décalage automatique", "mvK_sen_onlyPositive": "Valeurs positives seulement", "mvK_rad_beepMode": "Bips", "mvK_rad_speakerVolume": "Volume général", "mvK_rad_beepVolume": "Volume des bips", "mvK_rad_wavVolume": "Volume des annonces", "mvK_rad_varioVolume": "Volume du vario", "mvK_rad_backgroundVolume": "Volume de la musique", "mvK_rad_beepLength": "Durée des bips", "mvK_rad_hapticMode": "Vibreur", "mvK_rad_hapticStrength": "Force", "mvK_rad_hapticLength": "Durée", "mvK_rad_dontPlayHello": "Pas d’annonce au démarrage", "mvK_rad_disablePwrOnOffHaptic": "Pas de vibration à l’allumage et à l’extinction", "mvK_rad_ttsLanguage": "Langue des annonces", "mvK_rad_backlightMode": "Rétroéclairage", "mvK_rad_lightAutoOff": "Extinction de l’écran après", "mvK_rad_vBatWarn": "Alerte de batterie", "mvK_rad_inactivityTimer": "Alerte d’inactivité (0 = jamais)", "mvK_rad_disableAlarmWarning": "Pas d’alerte « son coupé »", "mvK_rad_disableRssiPoweroffAlarm": "Pas d’alerte de signal à l’extinction", "mvK_rad_disableTrainerPoweroffAlarm": "Pas d’alerte d’écolage à l’extinction", "mvK_rad_disableRtcWarning": "Pas d’alerte de pile de l’horloge", "mvK_rad_timezone": "Fuseau horaire", "mvK_rad_imperial": "Unités impériales", "mvK_rad_ownerRegistrationID": "Identifiant du propriétaire", "mvV_rad_beepMode_mode_quiet": "aucun", "mvV_rad_beepMode_mode_alarms": "alertes seulement", "mvV_rad_beepMode_mode_nokeys": "sans les touches", "mvV_rad_beepMode_mode_all": "tous", "mvV_rad_hapticMode_mode_quiet": "aucun", "mvV_rad_hapticMode_mode_alarms": "alertes seulement", "mvV_rad_hapticMode_mode_nokeys": "sans les touches", "mvV_rad_hapticMode_mode_all": "tous", "mvV_rad_backlightMode_backlight_mode_off": "éteint", "mvV_rad_backlightMode_backlight_mode_keys": "touches", "mvV_rad_backlightMode_backlight_mode_sticks": "manches", "mvV_rad_backlightMode_backlight_mode_all": "touches et manches", "mvV_rad_backlightMode_backlight_mode_on": "toujours allumé", "mvK_rtr_srcChn": "Voie", "mvK_rtr_mode": "Action", "mvK_rtr_studWeight": "Poids", "mvV_rtr_mode_OFF": "désactivé", "mvV_rtr_mode_ADD": "ajoute", "mvV_rtr_mode_REPL": "remplace", "mvV_rad_ttsLanguage_en": "anglais", "mvV_rad_ttsLanguage_fr": "français", "mvV_rad_ttsLanguage_de": "allemand", "mvV_rad_ttsLanguage_it": "italien", "mvV_rad_ttsLanguage_es": "espagnol", "mvV_rad_ttsLanguage_pt": "portugais", "mvV_rad_ttsLanguage_cz": "tchèque", "mvV_rad_ttsLanguage_sk": "slovaque", "mvV_rad_ttsLanguage_pl": "polonais", "mvV_rad_ttsLanguage_hu": "hongrois", "mvV_rad_ttsLanguage_nl": "néerlandais", "mvV_rad_ttsLanguage_se": "suédois", "mvV_rad_ttsLanguage_da": "danois", "mvV_rad_ttsLanguage_fi": "finnois", "mvV_rad_ttsLanguage_ru": "russe", "mvV_rad_ttsLanguage_ua": "ukrainien", "mvV_rad_ttsLanguage_jp": "japonais", "mvV_rad_ttsLanguage_cn": "chinois", "mvV_rad_ttsLanguage_tw": "chinois (Taïwan)", "mvV_rad_ttsLanguage_ko": "coréen", "mvV_rad_ttsLanguage_he": "hébreu", "mvV_rad_ttsLanguage_tr": "turc", "mvV_rad_ttsLanguage_gr": "grec"});
+Object.assign(MODELUI_TEXT.en, {"sRadio": "Radio settings", "sMore": "Timers, settings, modules, telemetry", "mvRO": "Read only: nothing is written. The Edit button lets you change the settings.", "mvEditRO": "Edit: your changes wait in the editor; Save writes them with the whole set (with a copy of what is replaced).", "mvYes": "yes", "mvNo": "no", "mvTmrUp": "stopwatch (counts the time elapsed)", "mvTimeFmt": "minutes:seconds (or h:mm:ss); 0:00 = stopwatch", "mvMoreHelp": "Timers, general model settings, trainer, signal alerts, radio modules and telemetry sensors. In Edit mode, each card has an Edit button.", "mvTmrHelp": "The three timers of the model. A timer runs when its mode and its switch allow it.", "mvTmrOff": "not used", "mvTmrFormHelp": "A duration gives a countdown; 0:00 gives a stopwatch. The timer runs when the mode allows it and the switch is active (no switch: always).", "mvModHelp": "The radio module of the model (for example ELRS): channels sent, failsafe and arming. The type of module is chosen on the radio.", "mvSenHelp": "The sensors found by the radio. You can rename them, set their decimals and logging, or delete a sensor that no longer exists (the radio finds it again at the next discovery if it still exists).", "mvGTmr": "Timer {n}", "mvGSet0": "Model settings", "mvGSet1": "Trainer (model)", "mvGSet2": "Low signal alerts", "mvGModInt": "Internal module", "mvGModExt": "External module", "mvGSen": "Sensor T{n}", "mvGRad0": "General radio settings", "mvGRad1": "Trainer (radio)", "mvP_chRange": "channels (beyond CH32)", "mvP_rfOrder": "the critical alert must be lower than the low alert", "mvCrsfT": "ELRS arming", "mvCrsfWarn": "Arming lets the motor spin. After a change, do a ground check, props off.", "mvFsT": "Failsafe positions", "mvFsHelp": "Positions sent when the signal is lost, channel by channel: a value, hold the last position, or no signal.", "mvFs_val": "value", "mvFs_hold": "hold", "mvFs_none": "no signal", "mvRadNone": "This working place has no RADIO/radio.yml file: the radio settings are not available.", "mvRadVer": "This radio.yml file is not in the checked EdgeTX 2.12 format: its settings are read only.", "mvRadInfo": "Radio", "mvRadBoard": "radio “{b}”", "mvRadStick": "sticks in mode {n}", "mvRadTheme": "theme “{v}”", "mvRadCur": "selected model: {v}", "mvRadInfoHelp": "The stick mode, the theme and the calibration are set on the radio; the editor keeps them as they are.", "mvRadHelp": "The settings of the radio itself (RADIO/radio.yml), shared by every model. They are written with the set when you save or export; the radio checks the file when it starts (checksum recomputed).", "mvRTrHelp": "For each stick of the master: the student channel that drives it, how it acts, and its weight.", "mvRTrRow": "student CH{ch} · {mode} · {w} %", "mvRG_sound": "Sound", "mvRG_haptic": "Vibration", "mvRG_start": "Start-up and language", "mvRG_screen": "Screen", "mvRG_alarms": "Alerts and battery", "mvRG_misc": "Other", "mvK_tmr_mode": "Mode", "mvK_tmr_swtch": "Switch", "mvK_tmr_start": "Duration", "mvK_tmr_showElapsed": "Show the time elapsed instead of the time left", "mvK_tmr_minuteBeep": "Beep every minute", "mvK_tmr_countdownBeep": "Countdown", "mvK_tmr_extraHaptic": "With vibration", "mvK_tmr_countdownStart": "Countdown starts at", "mvK_tmr_persistent": "Keep", "mvK_tmr_name": "Name", "mvV_tmr_mode_OFF": "stopped", "mvV_tmr_mode_ON": "running", "mvV_tmr_mode_START": "starts at the 1st activation, then keeps running", "mvV_tmr_mode_THR": "when the throttle is above idle", "mvV_tmr_mode_THR_REL": "proportional to the throttle", "mvV_tmr_mode_THR_START": "starts at the 1st throttle, then keeps running", "mvV_tmr_countdownBeep_0": "silent", "mvV_tmr_countdownBeep_1": "beeps", "mvV_tmr_countdownBeep_2": "voice", "mvV_tmr_countdownStart_-2": "5 s", "mvV_tmr_countdownStart_-1": "10 s", "mvV_tmr_countdownStart_0": "20 s", "mvV_tmr_countdownStart_1": "30 s", "mvV_tmr_persistent_0": "no", "mvV_tmr_persistent_1": "until the flight reset", "mvV_tmr_persistent_2": "until a manual reset", "mvK_set0_extendedLimits": "Extended limits (up to 150 %)", "mvK_set0_extendedTrims": "Extended trims", "mvK_set0_displayTrims": "Trim values on screen", "mvK_set0_trimInc": "Trim step", "mvK_set0_thrTrim": "Throttle trim active at idle only", "mvK_set0_throttleReversed": "Throttle reversed", "mvK_set0_disableThrottleWarning": "No throttle warning at start-up", "mvK_set0_enableCustomThrottleWarning": "Throttle warning at a chosen position", "mvK_set0_customThrottleWarningPosition": "Throttle position for the warning", "mvK_set0_disableTelemetryWarning": "No telemetry warning", "mvK_set0_potsWarnMode": "Pots warning at start-up", "mvK_set0_jitterFilter": "Jitter filter", "mvV_set0_displayTrims_0": "never", "mvV_set0_displayTrims_1": "while changing", "mvV_set0_displayTrims_2": "always", "mvV_set0_trimInc_-2": "exponential", "mvV_set0_trimInc_-1": "extra fine", "mvV_set0_trimInc_0": "fine", "mvV_set0_trimInc_1": "medium", "mvV_set0_trimInc_2": "coarse", "mvV_set0_potsWarnMode_WARN_OFF": "none", "mvV_set0_potsWarnMode_WARN_MANUAL": "positions saved by hand", "mvV_set0_potsWarnMode_WARN_AUTO": "positions saved automatically", "mvV_set0_jitterFilter_GLOBAL": "as the radio", "mvV_set0_jitterFilter_OFF": "off", "mvV_set0_jitterFilter_ON": "on", "mvK_set1_mode": "Mode", "mvK_set1_channelsStart": "First channel", "mvK_set1_channelsCount": "Number of channels", "mvV_set1_mode_OFF": "off", "mvV_set1_mode_MASTER_TRAINER_JACK": "master (trainer jack)", "mvV_set1_mode_SLAVE": "student (trainer jack)", "mvV_set1_mode_MASTER_SBUS_EXT": "master SBUS (external module)", "mvV_set1_mode_MASTER_CPPM_EXT": "master CPPM (external module)", "mvV_set1_mode_MASTER_SERIAL": "master (serial port)", "mvV_set1_mode_MASTER_BT": "master Bluetooth", "mvV_set1_mode_SLAVE_BT": "student Bluetooth", "mvV_set1_mode_MASTER_MULTI": "master (multi module)", "mvV_set1_mode_MASTER_CRSF": "master CRSF", "mvK_set2_warning": "Low signal alert", "mvK_set2_critical": "Critical signal alert", "mvK_mod_channelsStart": "First channel", "mvK_mod_channelsCount": "Number of channels", "mvK_mod_failsafeMode": "Failsafe", "mvV_mod_failsafeMode_NOT_SET": "not set", "mvV_mod_failsafeMode_HOLD": "hold the last positions", "mvV_mod_failsafeMode_CUSTOM": "chosen positions", "mvV_mod_failsafeMode_NOPULSES": "no signal", "mvV_mod_failsafeMode_RECEIVER": "set in the receiver", "mvK_crsf_crsfArmingMode": "Arming", "mvK_crsf_crsfArmingTrigger": "Arming switch", "mvV_crsf_crsfArmingMode_0": "by channel 5 (CH5)", "mvV_crsf_crsfArmingMode_1": "by a switch", "mvK_sen_label": "Name", "mvK_sen_prec": "Decimals", "mvK_sen_logs": "Recorded in the logs", "mvK_sen_persistent": "Value kept at power off", "mvK_sen_filter": "Filtered", "mvK_sen_autoOffset": "Automatic offset", "mvK_sen_onlyPositive": "Positive values only", "mvK_rad_beepMode": "Beeps", "mvK_rad_speakerVolume": "Main volume", "mvK_rad_beepVolume": "Beep volume", "mvK_rad_wavVolume": "Announcement volume", "mvK_rad_varioVolume": "Vario volume", "mvK_rad_backgroundVolume": "Music volume", "mvK_rad_beepLength": "Beep length", "mvK_rad_hapticMode": "Vibration", "mvK_rad_hapticStrength": "Strength", "mvK_rad_hapticLength": "Length", "mvK_rad_dontPlayHello": "No announcement at start-up", "mvK_rad_disablePwrOnOffHaptic": "No vibration at power on and off", "mvK_rad_ttsLanguage": "Announcement language", "mvK_rad_backlightMode": "Backlight", "mvK_rad_lightAutoOff": "Screen off after", "mvK_rad_vBatWarn": "Battery alert", "mvK_rad_inactivityTimer": "Inactivity alert (0 = never)", "mvK_rad_disableAlarmWarning": "No “sound off” alert", "mvK_rad_disableRssiPoweroffAlarm": "No signal alert at power off", "mvK_rad_disableTrainerPoweroffAlarm": "No trainer alert at power off", "mvK_rad_disableRtcWarning": "No clock battery alert", "mvK_rad_timezone": "Time zone", "mvK_rad_imperial": "Imperial units", "mvK_rad_ownerRegistrationID": "Owner ID", "mvV_rad_beepMode_mode_quiet": "none", "mvV_rad_beepMode_mode_alarms": "alerts only", "mvV_rad_beepMode_mode_nokeys": "without the keys", "mvV_rad_beepMode_mode_all": "all", "mvV_rad_hapticMode_mode_quiet": "none", "mvV_rad_hapticMode_mode_alarms": "alerts only", "mvV_rad_hapticMode_mode_nokeys": "without the keys", "mvV_rad_hapticMode_mode_all": "all", "mvV_rad_backlightMode_backlight_mode_off": "off", "mvV_rad_backlightMode_backlight_mode_keys": "keys", "mvV_rad_backlightMode_backlight_mode_sticks": "sticks", "mvV_rad_backlightMode_backlight_mode_all": "keys and sticks", "mvV_rad_backlightMode_backlight_mode_on": "always on", "mvK_rtr_srcChn": "Channel", "mvK_rtr_mode": "Action", "mvK_rtr_studWeight": "Weight", "mvV_rtr_mode_OFF": "off", "mvV_rtr_mode_ADD": "adds", "mvV_rtr_mode_REPL": "replaces", "mvV_rad_ttsLanguage_en": "English", "mvV_rad_ttsLanguage_fr": "French", "mvV_rad_ttsLanguage_de": "German", "mvV_rad_ttsLanguage_it": "Italian", "mvV_rad_ttsLanguage_es": "Spanish", "mvV_rad_ttsLanguage_pt": "Portuguese", "mvV_rad_ttsLanguage_cz": "Czech", "mvV_rad_ttsLanguage_sk": "Slovak", "mvV_rad_ttsLanguage_pl": "Polish", "mvV_rad_ttsLanguage_hu": "Hungarian", "mvV_rad_ttsLanguage_nl": "Dutch", "mvV_rad_ttsLanguage_se": "Swedish", "mvV_rad_ttsLanguage_da": "Danish", "mvV_rad_ttsLanguage_fi": "Finnish", "mvV_rad_ttsLanguage_ru": "Russian", "mvV_rad_ttsLanguage_ua": "Ukrainian", "mvV_rad_ttsLanguage_jp": "Japanese", "mvV_rad_ttsLanguage_cn": "Chinese", "mvV_rad_ttsLanguage_tw": "Chinese (Taiwan)", "mvV_rad_ttsLanguage_ko": "Korean", "mvV_rad_ttsLanguage_he": "Hebrew", "mvV_rad_ttsLanguage_tr": "Turkish", "mvV_rad_ttsLanguage_gr": "Greek"});
 /* special functions: names as on the radio (English, like the firmware's menus) */
 const MODELUI_SF = {OVERRIDE_CHANNEL:'Override', TRAINER:'Trainer', INSTANT_TRIM:'Instant trim', RESET:'Reset', SET_TIMER:'Set timer', ADJUST_GVAR:'Adjust GV', VOLUME:'Volume', SET_FAILSAFE:'Set failsafe', RANGECHECK:'Range check', BIND:'Module bind',
   PLAY_SOUND:'Play sound', PLAY_TRACK:'Play track', PLAY_VALUE:'Play value', PLAY_SCRIPT:'Lua script', BACKGND_MUSIC:'BG music', BACKGND_MUSIC_PAUSE:'BG music pause', VARIO:'Vario', HAPTIC:'Haptic', LOGS:'SD logs', BACKLIGHT:'Backlight',
@@ -191,12 +194,12 @@ function MODELUI(env){
   const {h, t, $, toast, Struct, logAdd, onEnter, onLeave} = env;
   const ED = MODELEDIT;
   const MR = MODELREAD, Y = ETXYAML;
-  const V = {on:false, sec:'channels', file:'', text:null, radioText:null, o:null, err:null, models:null, path:'', filter:'', focus:null, orig:null, gform:null, edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map(), fm:new Map(), gv:new Map(), scr:new Map(), sf:new Map()}, base:null, edit:false, editing:null, form:null};
+  const V = {on:false, sec:'channels', file:'', text:null, radioText:null, o:null, err:null, models:null, path:'', filter:'', focus:null, orig:null, gform:null, edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map(), fm:new Map(), gv:new Map(), scr:new Map(), sf:new Map(), tmr:new Map(), set:new Map(), mod:new Map(), sen:new Map()}, rg:new Map(), radioOrig:null, base:null, edit:false, editing:null, form:null};
   const pick = (spec, k) => { const m = String(spec).split('|').map(x => x.split(/:(.*)/s)).find(x => x[0] === k); return m ? m[1] : k; };
   const chip = (x) => h('span', {class:'mvref' + (x && x.ref ? ' link' : ''), text:x ? x.t : '—', on:x && x.ref ? {click:() => go(x.ref)} : null});
   const secTitle = (k) => t('s' + k[0].toUpperCase() + k.slice(1));
-  const SECS = ['channels', 'test', 'ls', 'inputs', 'gv', 'fm', 'sf', 'sw', 'out', 'scr', 'more', 'all', 'check'];
-  const SECKEY = {channels:'sChannels', test:'sTest', ls:'sLs', inputs:'sInputs', gv:'sGv', fm:'sFm', sf:'sSf', sw:'sSw', out:'sOut', scr:'sScr', more:'sMore', all:'sAll', check:'sCheck'};
+  const SECS = ['channels', 'test', 'ls', 'inputs', 'gv', 'fm', 'sf', 'sw', 'out', 'scr', 'more', 'radio', 'all', 'check'];
+  const SECKEY = {channels:'sChannels', test:'sTest', ls:'sLs', inputs:'sInputs', gv:'sGv', fm:'sFm', sf:'sSf', sw:'sSw', out:'sOut', scr:'sScr', more:'sMore', radio:'sRadio', all:'sAll', check:'sCheck'};
 
   /* ---------- entering / leaving ---------- */
   async function open(){
@@ -213,16 +216,16 @@ function MODELUI(env){
   /* ---------- the model of the set: given by app.js (opened, imported, saved) ---------- */
   function loadSet(text, radioText, path){ V.edit = V.edit && !!text; setFile(text, radioText, path, null); V.lastPend = 0; }
   function clearSet(){ V.text = null; V.o = null; V.orig = null; V.file = ''; V.err = null; V.base = null; V.sim = null; clearEdits(); V.editing = null; V.form = null; V.gform = null; V.lastPend = 0; if (V.on) render(); }
-  function setRadio(radioText){ V.radioText = radioText || null; if (V.text){ try { V.o = MR.build(V.text, V.radioText); } catch (e) {} V.sim = null; } if (V.on) render(); }
-  function getSet(){ return V.text ? {text:V.text, path:V.file, name:V.o ? V.o.name : '', radio:V.radioText} : null; }
+  function setRadio(radioText){ V.radioText = radioText || null; V.radioOrig = V.radioText; V.rg = new Map(); if (V.text){ try { V.o = MR.build(V.text, V.radioText); } catch (e) {} V.sim = null; } if (V.on) render(); }
+  function getSet(){ return V.text ? {text:V.text, path:V.file, name:V.o ? V.o.name : '', radio:V.radioText, radioBase:V.radioOrig, radioChanged:V.radioText !== V.radioOrig} : null; }
   /* after the set was written: what is in the working place is the new start */
-  function afterSave(text){ V.orig = text; V.text = text; clearEdits(); V.lastApply = null; V.editing = null; V.form = null; V.gform = null; try { V.base = Y.obj(Y.parse(text).root) || {}; } catch (e) {} try { V.o = MR.build(text, V.radioText); } catch (e) {} V.sim = null; V.lastPend = 0; if (V.on) render(); }
+  function afterSave(text){ V.orig = text; V.text = text; V.radioOrig = V.radioText; clearEdits(); V.lastApply = null; V.editing = null; V.form = null; V.gform = null; try { V.base = Y.obj(Y.parse(text).root) || {}; } catch (e) {} try { V.o = MR.build(text, V.radioText); } catch (e) {} V.sim = null; V.lastPend = 0; if (V.on) render(); }
   async function dropOk(){
     if (!pend()) return true;
     return !!(await env.dialog(t('mvDropAll'), h('p', {text:t('mvDropQ', {n:pend()})}), [{l:t('mvCancel'), v:false}, {l:t('mvDropGo'), v:true, pri:true, danger:true}]));
   }
   function setFile(text, radioText, file, src){
-    V.text = text; V.radioText = radioText || null; V.file = file; V.err = null; V.o = null; V.focus = null;
+    V.text = text; V.radioText = radioText || null; V.radioOrig = V.radioText; V.file = file; V.err = null; V.o = null; V.focus = null;
     V.orig = text; clearEdits(); V.editing = null; V.form = null; V.gform = null; V.sim = null; V.base = null; try { V.base = Y.obj(Y.parse(text).root) || {}; } catch (e) {}
     V.start = text; V.startBase = V.base;
     try { V.o = MR.build(text, radioText); }
@@ -503,12 +506,57 @@ function MODELUI(env){
             E && V.g.cur.has(c.n) ? h('button', {class:'btn', 'data-cundo':c.n, disabled:busy, on:{click:() => { setGroup('cur', c.n, undefined); render(); }}}, t('mvUndoBtn')) : null)) : h('div', {class:'mvbits', text:t('mvNoneShort')}),
           E ? h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvAddCv', disabled:busy || list.every(c => c.used || V.g.cur.has(c.n)), on:{click:() => { const c = list.find(x => !x.used && !V.g.cur.has(x.n)); if (c){ edit(c.n); V.gform.obj.y = [-100, -50, 0, 50, 100]; render(); } }}}, t('mvAddCv'))) : null);
       };
-      const kv = (title, list) => card(null, h('b', {text:title}), list.length ? list.map(x => h('div', {}, x)) : h('div', {class:'mvbits', text:t('mvNoneShort')}));
-      const mods = Object.keys(o.model.moduleData || {}).map(k => { const m = o.model.moduleData[k]; return [h('b', {text:k === '0' ? 'Int.' : 'Ext.'}), ' ', String(m.type || '').replace(/^TYPE_/, ''), ' · CH' + (+m.channelsStart + 1) + '–' + (+m.channelsStart + (+m.channelsCount || 0)), m.failsafeMode ? ' · failsafe ' + m.failsafeMode : '']; });
-      return [kv(t('mvTimers'), o.timers.map(x => ['Tmr' + x.n + ' ', x.name ? x.name + ' ' : '', String(x.mode || ''), ' · ', chip(x.sw)])),
-        curvesCard(o),
-        kv(t('mvSensors'), o.sensors.map(x => h('span', {'data-key':'tele:' + (x.n - 1)}, 'T' + x.n + ' ' + x.label))),
-        kv(t('mvModules'), mods)];
+      const E = V.edit && canSections(), busy = !!V.gform || V.editing != null, base = V.base || {};
+      const st = (kind, key) => gState(kind, key) ? [' ', h('span', {class:'mvst ' + (V.g[kind].get(key) === null ? 'del' : 'mod'), text:t(V.g[kind].get(key) === null ? 'mvStDel' : 'mvStMod')})] : null;
+      const undo = (kind, key, id) => E && V.g[kind].has(key) ? h('button', {class:'btn', 'data-undo2':id, disabled:busy, on:{click:() => { setGroup(kind, key, undefined); render(); }}}, t('mvUndoBtn')) : null;
+      const editBtn = (kind, key, id, obj) => E ? h('button', {class:'btn', 'data-sedit':id, disabled:busy, on:{click:() => { V.gform = {kind, key, obj:cp(obj)}; render(); }}}, t('mvEditBtn')) : null;
+      const cur = (kind, key) => V.g[kind].has(key) ? V.g[kind].get(key) : grp[kind](base, key);
+      const isF = (kind, key) => V.gform && V.gform.kind === kind && V.gform.key === key;
+      /* timers */
+      const timers = card('tmr', h('b', {text:t('mvTimers')}), V.edit && !canSections() ? h('p', {class:'mvwarn', text:t('mvSecVer')}) : null, h('p', {class:'help', text:t('mvTmrHelp')}),
+        [0, 1, 2].map(i => { const v = cur('tmr', i);
+          if (isF('tmr', i)) return specForm(o, 'tmr', i, t('mvGTmr', {n:i + 1}), ED.SET_TIMER);
+          return h('div', {class:'mvsrow', 'data-key':'tmr:' + i}, h('b', {text:t('mvGTmr', {n:i + 1})}), st('tmr', i), ' ', v && v.mode !== 'OFF' ? specLine('tmr', ED.SET_TIMER, v, ['name', 'mode', 'swtch', 'start']) : h('span', {class:'mvbits', text:t('mvTmrOff')}),
+            h('span', {class:'mvbtns'}, editBtn('tmr', i, 'tmr' + i, v || Object.assign({}, ED.TIMER0, {mode:'ON'})), E && v ? h('button', {class:'btn', 'data-sdel':'tmr' + i, disabled:busy, on:{click:() => { setGroup('tmr', i, null); render(); }}}, t('mvDelBtn')) : null, undo('tmr', i, 'tmr' + i)));
+        }));
+      /* model settings, trainer, RF alarms */
+      const setCard = (i) => { const v = cur('set', i);
+        if (isF('set', i)) return specForm(o, 'set', i, t('mvGSet' + i), SET_OF[i]);
+        return card('set:' + i, [h('b', {text:t('mvGSet' + i)}), st('set', i)], h('div', {class:'mvbits'}, specLine('set' + i, SET_OF[i], v)), h('div', {class:'mvbtns'}, editBtn('set', i, 'set' + i, v), undo('set', i, 'set' + i)));
+      };
+      /* modules */
+      const modKeys = Object.keys(base.moduleData || {}).map(Number).sort((x, y) => x - y);
+      const mods = card('mod', h('b', {text:t('mvModules')}), h('p', {class:'help', text:t('mvModHelp')}), modKeys.length ? modKeys.map(i => { const v = cur('mod', i);
+        if (isF('mod', i)) return specForm(o, 'mod', i, t(i ? 'mvGModExt' : 'mvGModInt'), ED.SET_MODULE);
+        return h('div', {class:'mvsrow', 'data-key':'mod:' + i}, h('b', {text:t(i ? 'mvGModExt' : 'mvGModInt')}), st('mod', i), ' ', h('span', {text:String(v.type).replace(/^TYPE_/, '').replace('CROSSFIRE', 'CRSF / ELRS')}), ' · ', specLine('mod', ED.SET_MODULE, v),
+          v.crsf ? [' · ', specLine('crsf', ED.SET_CRSF, v.crsf, v.crsf.crsfArmingMode === '1' ? null : ['crsfArmingMode'])] : null,
+          h('span', {class:'mvbtns'}, editBtn('mod', i, 'mod' + i, v), undo('mod', i, 'mod' + i)));
+      }) : h('div', {class:'mvbits', text:t('mvNoneShort')}));
+      /* telemetry sensors */
+      const senKeys = Object.keys(base.telemetrySensors || {}).map(Number).sort((x, y) => x - y);
+      const sens = card('sen', h('b', {text:t('mvSensors')}), h('p', {class:'help', text:t('mvSenHelp')}), senKeys.length ? senKeys.map(i => { const v = cur('sen', i);
+        if (isF('sen', i)) return specForm(o, 'sen', i, t('mvGSen', {n:i + 1}), ED.SET_SENSOR);
+        return h('div', {class:'mvsrow', 'data-key':'tele:' + i}, h('b', {text:'T' + (i + 1)}), ' ', v ? h('span', {}, v.label || '—', ' ', h('small', {class:'mvbits', text:specLine('sen', ED.SET_SENSOR.filter(x => x.k !== 'label'), v)})) : null, st('sen', i),
+          h('span', {class:'mvbtns'}, v ? editBtn('sen', i, 'sen' + i, v) : null, E && v ? h('button', {class:'btn', 'data-sdel':'sen' + i, disabled:busy, on:{click:() => { setGroup('sen', i, null); render(); }}}, t('mvDelBtn')) : null, undo('sen', i, 'sen' + i)));
+      }) : h('div', {class:'mvbits', text:t('mvNoneShort')}));
+      return [h('p', {class:'help', text:t('mvMoreHelp')}), timers, setCard(0), setCard(1), setCard(2), mods, sens, curvesCard(o)];
+    },
+    radio(o){
+      if (!V.radioOrig) return [h('p', {class:'help', id:'mvRadNone', text:t('mvRadNone')})];
+      let R0 = null; try { R0 = Y.read(V.radioOrig, {kind:'radio'}); } catch (e) {}
+      const E = V.edit && R0 && R0.known && /^2\.12\./.test(R0.version || '') && !Y.serious(R0.issues).length, busy = !!V.gform || V.editing != null;
+      const ro = radioObj(V.radioText) || {};
+      const isF = (key) => V.gform && V.gform.kind === 'rad' && V.gform.key === key;
+      const st = (key) => V.rg.has(key) ? [' ', h('span', {class:'mvst mod', text:t('mvStMod')})] : null;
+      const btns = (key) => h('div', {class:'mvbtns'}, E ? h('button', {class:'btn', 'data-redit':key, disabled:busy, on:{click:() => { V.gform = {kind:'rad', key, obj:cp(grpR(radioObj(V.radioText), key))}; render(); }}}, t('mvEditBtn')) : null,
+        E && V.rg.has(key) ? h('button', {class:'btn', 'data-rundo':key, disabled:busy, on:{click:() => { setRadioGroup(key, undefined); render(); }}}, t('mvUndoBtn')) : null);
+      const info = card('radinfo', h('b', {text:t('mvRadInfo')}), h('div', {class:'mvbits', id:'mvRadInfo'}, [t('mvRadBoard', {b:ro.board || '?'}), 'EdgeTX ' + (ro.semver || '?'), t('mvRadStick', {n:(+ro.stickMode || 0) + 1}), ro.selectedTheme ? t('mvRadTheme', {v:ro.selectedTheme}) : null, ro.currModelFilename ? t('mvRadCur', {v:ro.currModelFilename}) : null].filter(Boolean).join(' · ')),
+        h('p', {class:'help', text:t('mvRadInfoHelp')}));
+      const gen = isF(0) ? specForm(o, 'rad', 0, t('mvGRad0'), ED.SET_RADIO) : card('rad:0', [h('b', {text:t('mvGRad0')}), st(0)],
+        RAD_GROUPS.map(([gk, keys]) => h('div', {class:'mvbits', 'data-rgrp':gk}, h('b', {text:t('mvRG_' + gk) + ' : '}), specLine('rad', ED.SET_RADIO.filter(x => keys.includes(x.k)), grpR(ro, 0)))), btns(0));
+      const tr = isF(1) ? trainerForm() : card('rad:1', [h('b', {text:t('mvGRad1')}), st(1)], h('p', {class:'help', text:t('mvRTrHelp')}),
+        grpR(ro, 1).map((x, c) => h('div', {class:'mvbits', 'data-rtr':c}, h('b', {text:STICKS[c] + ' : '}), t('mvRTrRow', {ch:+x.srcChn + 1, mode:t('mvV_rtr_mode_' + x.mode), w:x.studWeight}))), btns(1));
+      return [h('p', {class:'help', text:t('mvRadHelp')}), V.edit && !E ? h('p', {class:'mvwarn', text:t('mvRadVer')}) : null, info, gen, tr];
     },
     all(o){
       const box = h('div', {class:'mvraw'});
@@ -683,9 +731,9 @@ function MODELUI(env){
   /* ---------- editing (logical switches): changes kept aside, applied to the original file, checked, then saved ---------- */
   /* ---------- changes waiting: logical switches one by one; mixes and inputs channel by channel / input by input; outputs and
      curves one by one. Applied to a version of the file (the one opened, or another one when saving elsewhere). ---------- */
-  const GKINDS = ['mix', 'inp', 'out', 'cur', 'fm', 'gv', 'scr', 'sf'];
-  function clearEdits(){ V.edits = new Map(); V.g = {}; for (const k of GKINDS) V.g[k] = new Map(); }
-  const pend = () => (V.edits ? V.edits.size : 0) + (V.g ? GKINDS.reduce((n, k) => n + V.g[k].size, 0) : 0);
+  const GKINDS = ['mix', 'inp', 'out', 'cur', 'fm', 'gv', 'scr', 'sf', 'tmr', 'set', 'mod', 'sen'];
+  function clearEdits(){ V.edits = new Map(); V.g = {}; for (const k of GKINDS) V.g[k] = new Map(); V.rg = new Map(); V.radioText = V.radioOrig; }
+  const pend = () => (V.edits ? V.edits.size : 0) + (V.g ? GKINDS.reduce((n, k) => n + V.g[k].size, 0) : 0) + (V.rg ? V.rg.size : 0);
   const listOf = (o, key) => Array.isArray(o && o[key]) ? o[key] : [];
   const grp = {
     mix:(o, ch) => listOf(o, 'mixData').filter(x => +x.destCh === ch),
@@ -700,8 +748,23 @@ function MODELUI(env){
     scr:(o, i) => { const x = ((o && o.screenData) || {})[i]; if (!x) return null; const op = (x.layoutData && x.layoutData.options) || {};
       return {layout:x.LayoutId || '', opts:[0, 1, 2, 3, 4].map(k => op[k] && op[k].value && +op[k].value.boolValue ? '1' : '0')}; },
     /* a special function: switch, type, parameters, enabled, repeat (null = none) */
-    sf:(o, i) => { const x = ((o && o.customFn) || {})[i]; return x ? ED.sfFromFile(x) : null; }
+    sf:(o, i) => { const x = ((o && o.customFn) || {})[i]; return x ? ED.sfFromFile(x) : null; },
+    /* a timer: its settings (absent = not used) */
+    tmr:(o, i) => { const x = ((o && o.timers) || {})[i]; if (!x) return null; const v = {}; for (const k of Object.keys(ED.TIMER0)) v[k] = x[k] != null ? String(x[k]) : ED.TIMER0[k]; return v; },
+    /* model settings (0), trainer (1), RF alarms (2): the values of the file, a missing one at its default */
+    set:(o, i) => { const src = i === 0 ? (o || {}) : i === 1 ? ((o && o.trainerData) || {}) : ((o && o.rfAlarms) || {warning:'45', critical:'42'}); const v = {};
+      for (const sp of SET_OF[i]) v[sp.k] = src[sp.k] != null ? String(src[sp.k]) : specDefault(sp); return v; },
+    /* a radio module: channels, failsafe, ELRS arming, and (internal module) the failsafe positions */
+    mod:(o, i) => { const x = ((o && o.moduleData) || {})[i]; if (!x) return null; const v = {type:String(x.type || '')};
+      for (const sp of ED.SET_MODULE) v[sp.k] = x[sp.k] != null ? String(x[sp.k]) : specDefault(sp);
+      const c = x.mod && x.mod.crsf; v.crsf = c ? {crsfArmingMode:String(c.crsfArmingMode || '0'), crsfArmingTrigger:String(c.crsfArmingTrigger || 'NONE')} : null;
+      if (i === 0){ const f = (o && o.failsafeChannels) || {}; v.fs = [...Array(32).keys()].map(c2 => String((f[c2] && f[c2].val) || '0')); }
+      return v; },
+    /* a telemetry sensor (null = deleted) */
+    sen:(o, i) => { const x = ((o && o.telemetrySensors) || {})[i]; if (!x) return null; const v = {}; for (const sp of ED.SET_SENSOR) v[sp.k] = x[sp.k] != null ? String(x[sp.k]) : specDefault(sp); return v; }
   };
+  const SET_OF = [ED.SET_MODEL, ED.SET_TRAINER, ED.SET_RF];
+  const specDefault = (sp) => sp.t === 'bool' ? '0' : sp.t === 'enum' ? sp.v[0] : sp.t === 'int' ? String(Math.max(sp.r[0], Math.min(0, sp.r[1]))) : sp.t === 'sw' ? 'NONE' : '';
   const N_FM = 9;
   const trimOf = (x) => x && (+x.value || +x.mode) ? {value:String(+x.value || 0), mode:String(+x.mode || 0)} : null;
   function fmOf(x){
@@ -746,7 +809,27 @@ function MODELUI(env){
       if (g.gv && g.gv.size){ const gvs = JSON.parse(JSON.stringify((o && o.gvars) || {})); for (const [gi, v] of g.gv){ if (v.set) gvs[gi] = v.set; else delete gvs[gi]; } secs.gvars = gvs; }
     }
     if (g.sf && g.sf.size){ const cf = Object.assign({}, (o && o.customFn) || {}); for (const [i, v] of g.sf){ if (v) cf[i] = v; else delete cf[i]; } secs.customFn = cf; }
+    if (g.tmr && g.tmr.size){ const tm = JSON.parse(JSON.stringify((o && o.timers) || {})); for (const [i, v] of g.tmr){ if (v) tm[i] = Object.assign({}, ED.TIMER0, tm[i] || {}, v); else delete tm[i]; } secs.timers = tm; }
+    const m0 = g.mod && g.mod.get(0);
+    if (m0 && m0.fs){ const now = grp.mod(o, 0); if (!now || JSON.stringify(now.fs) !== JSON.stringify(m0.fs)){ const fc = {}; m0.fs.forEach((v, c) => { if (+v) fc[c] = {val:String(v)}; }); secs.failsafeChannels = fc; } }
     return secs;
+  }
+  /* the settings changed one by one: only the values that differ from the file are written */
+  function patchesFor(o, cs){
+    const g = (cs || V).g, out = [];
+    const diff = (path, specs, now, want) => { for (const sp of specs){ const a = now ? now[sp.k] : undefined, b = want[sp.k]; if (b != null && String(a) !== String(b)) out.push({path:path.concat(sp.k), value:String(b)}); } };
+    for (const [i, v] of g.set || []) diff(i === 0 ? [] : i === 1 ? ['trainerData'] : ['rfAlarms'], SET_OF[i], i === 0 ? (o || {}) : i === 1 ? ((o && o.trainerData) || null) : ((o && o.rfAlarms) || null), v);
+    for (const [i, v] of g.mod || []){
+      const x = ((o && o.moduleData) || {})[i]; if (!x || !v) continue;
+      diff(['moduleData', i], ED.SET_MODULE, x, v);
+      if (v.crsf && x.mod && x.mod.crsf) diff(['moduleData', i, 'mod', 'crsf'], ED.SET_CRSF, x.mod.crsf, v.crsf);
+    }
+    for (const [i, v] of g.sen || []){
+      const x = ((o && o.telemetrySensors) || {})[i]; if (!x) continue;
+      if (!v){ out.push({path:['telemetrySensors', i], del:true}); continue; }
+      diff(['telemetrySensors', i], ED.SET_SENSOR, x, v);
+    }
+    return out;
   }
   /* changes that cannot be put on another version, because that version changed the same thing */
   /* a group as the file writes it, to compare a change with what a file holds */
@@ -775,7 +858,7 @@ function MODELUI(env){
     return out;
   }
   function applyTo(text, o, cs){
-    const r = ED.apply(text, [...(cs || V).edits].map(([n, ls]) => ({n, ls})), {board:V.o && V.o.read.board, sections:sectionsFor(o, cs)});
+    const r = ED.apply(text, [...(cs || V).edits].map(([n, ls]) => ({n, ls})), {board:V.o && V.o.read.board, sections:sectionsFor(o, cs), patches:patchesFor(o, cs)});
     const sc = ((cs || V).g || {}).scr;
     if (!r.ok || !sc || !sc.size) return r;
     /* screens: written line by line as the firmware writes them (model.js), then checked again */
@@ -848,7 +931,7 @@ function MODELUI(env){
     logAdd('info', t('mvGLog', {what:groupName(kind, key)}));
     return true;
   }
-  const groupName = (kind, key) => kind === 'sf' ? 'SF' + (key + 1) : kind === 'fm' ? 'FM' + key : kind === 'gv' ? 'GV' + (key + 1) : kind === 'scr' ? t('mvGScr', {n:key + 1}) : t(kind === 'mix' ? 'mvGMix' : kind === 'inp' ? 'mvGInp' : kind === 'out' ? 'mvGOut' : 'mvGCur', {n:kind === 'cur' ? key : key + 1});
+  const groupName = (kind, key) => kind === 'tmr' ? t('mvGTmr', {n:key + 1}) : kind === 'set' ? t('mvGSet' + key) : kind === 'mod' ? t(key ? 'mvGModExt' : 'mvGModInt') : kind === 'sen' ? t('mvGSen', {n:key + 1}) : kind === 'rad' ? t('mvGRad' + key) : kind === 'sf' ? 'SF' + (key + 1) : kind === 'fm' ? 'FM' + key : kind === 'gv' ? 'GV' + (key + 1) : kind === 'scr' ? t('mvGScr', {n:key + 1}) : t(kind === 'mix' ? 'mvGMix' : kind === 'inp' ? 'mvGInp' : kind === 'out' ? 'mvGOut' : 'mvGCur', {n:kind === 'cur' ? key : key + 1});
   const origLs = (n) => { const o = Y.obj(Y.parse(V.orig).root) || {}; const x = o.logicalSw && o.logicalSw[String(n - 1)]; return x ? ED.lsFromFile(x) : null; };
   const lsState = (n) => !V.edits.has(n) ? '' : V.edits.get(n) === null ? 'del' : origLs(n) ? 'mod' : 'new';
   function ownLs(){
@@ -1411,6 +1494,155 @@ function MODELUI(env){
       h('div', {class:'mvbtns'}, h('button', {class:'btn pri', id:'mvFormOk', disabled:!!probs.length, on:{click:done}}, t('mvOk')), h('button', {class:'btn', id:'mvFormCancel', on:{click:() => { V.gform = null; render(); }}}, t('mvCancel'))));
   }
   /* review: the groups changed, before / after */
+  /* ---------- settings one by one (0.11.0): timers, model settings, trainer, RF alarms, modules, sensors, radio ----------
+     A setting is shown with the words of the radio; its value is kept as the file holds it (modeledit.js SET_*).
+     VIEW: how a stored value is shown and typed (shown = stored × mul + add). */
+  const VIEW = {'set1.channelsStart':{add:1}, 'set1.channelsCount':{add:8}, 'mod.channelsStart':{add:1}, 'rad.vBatWarn':{mul:0.1, unit:'V', step:0.1},
+    'rad.lightAutoOff':{mul:5, unit:'s', step:5}, 'tmr.start':{time:true}, 'set0.customThrottleWarningPosition':{unit:'%'}, 'rad.inactivityTimer':{unit:'min'}, 'rad.timezone':{unit:'h'}, 'rtr.studWeight':{unit:'%'}};
+  const STICKS = ['Rud', 'Ele', 'Thr', 'Ail'];
+  const RAD_GROUPS = [['sound', ['beepMode', 'speakerVolume', 'beepVolume', 'wavVolume', 'varioVolume', 'backgroundVolume', 'beepLength']], ['haptic', ['hapticMode', 'hapticStrength', 'hapticLength']],
+    ['start', ['dontPlayHello', 'disablePwrOnOffHaptic', 'ttsLanguage']], ['screen', ['backlightMode', 'lightAutoOff']],
+    ['alarms', ['vBatWarn', 'inactivityTimer', 'disableAlarmWarning', 'disableRssiPoweroffAlarm', 'disableTrainerPoweroffAlarm', 'disableRtcWarning']], ['misc', ['timezone', 'imperial', 'ownerRegistrationID']]];
+  const vk = (kind, key) => kind === 'set' ? 'set' + key : kind;
+  const fmtSec = (n) => { n = +n || 0; const hh = Math.floor(n / 3600), mm = Math.floor(n / 60) % 60, ss = n % 60, z = (x) => String(x).padStart(2, '0'); return (hh ? hh + ':' + z(mm) : mm) + ':' + z(ss); };
+  const parseSec = (v) => { const m = /^\s*(?:(\d+):)?(\d+)(?::(\d+))?\s*$/.exec(String(v)); if (!m) return null; return m[3] !== undefined ? (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3] : m[1] !== undefined ? +m[1] * 60 + +m[2] : +m[2]; };
+  const labOf = (k2, k) => t('mvK_' + k2 + '_' + k);
+  /* the words of a value */
+  function valText(k2, sp, v){
+    const view = VIEW[k2 + '.' + sp.k] || {};
+    if (sp.t === 'bool') return t(v === '1' ? 'mvYes' : 'mvNo');
+    if (sp.t === 'sw') return V.o ? MR.sw(v || 'NONE', V.o.ctx).t : v;
+    if (sp.t === 'text') return v ? '« ' + v + ' »' : '—';
+    if (view.time) return +v ? fmtSec(v) : t('mvTmrUp');
+    if (sp.t === 'enum'){ const w = t('mvV_' + k2 + '_' + sp.k + '_' + v); if (w !== 'mvV_' + k2 + '_' + sp.k + '_' + v) return w; const g = t('mvV_' + sp.k + '_' + v); if (g !== 'mvV_' + sp.k + '_' + v) return g; if (/^[0-4]$/.test(v) && sp.v.length === 5 && sp.v[0] === '0') return ['−2', '−1', '0', '+1', '+2'][+v]; return v; }
+    const n = (+v) * (view.mul || 1) + (view.add || 0);
+    return (view.step && view.step < 1 ? n.toFixed(1) : String(Math.round(n))) + (view.unit ? ' ' + view.unit : '');
+  }
+  /* one line of words: "Mode : En marche · Interrupteur : SF↓ …" (only: the keys to show) */
+  function specLine(k2, specs, v, only){
+    if (!v) return '—';
+    return specs.filter(sp => !only || only.includes(sp.k)).map(sp => labOf(k2, sp.k) + ' : ' + valText(k2, sp, v[sp.k])).join(' · ');
+  }
+  /* the input of one setting */
+  function specInput(o, k2, sp, obj, id, onSet){
+    const v = obj[sp.k], view = VIEW[k2 + '.' + sp.k] || {}, set = (x) => { obj[sp.k] = x; onSet(); };
+    if (sp.t === 'bool') return h('label', {class:'mvinv'}, h('input', {type:'checkbox', id, checked:v === '1', on:{change:(e) => set(e.target.checked ? '1' : '0')}}), labOf(k2, sp.k));
+    if (sp.t === 'enum') return h('select', {class:'mvsel', id, on:{change:(e) => set(e.target.value)}}, sp.v.map(x => h('option', {value:x, text:valText(k2, sp, x), selected:x === v})));
+    if (sp.t === 'sw') return pickSw(o, v, set, id, true);
+    if (sp.t === 'text') return h('input', {type:'text', class:'mvname', id, maxlength:sp.n, value:v || '', on:{change:(e) => set(e.target.value.trim())}});
+    if (view.time) return h('span', {}, h('input', {type:'text', class:'mvnum', id, value:fmtSec(v), inputmode:'numeric', on:{change:(e) => { const n = parseSec(e.target.value); set(n === null ? 'x' : String(n)); }}}), h('span', {class:'mvbits', text:t('mvTimeFmt')}));
+    const mul = view.mul || 1, add = view.add || 0, lo = sp.r[0] * mul + add, hi = sp.r[1] * mul + add;
+    return h('span', {}, h('input', {type:'number', class:'mvnum', id, min:lo, max:hi, step:view.step || mul, value:(+v) * mul + add, on:{change:(e) => { const x = (+e.target.value - add) / mul; set(Number.isFinite(x) && e.target.value !== '' ? String(Math.round(x)) : 'x'); }}}),
+      h('span', {class:'mvbits', text:(view.unit ? view.unit + ' ' : '') + '(' + (view.step && view.step < 1 ? lo.toFixed(1) : lo) + ' – ' + (view.step && view.step < 1 ? hi.toFixed(1) : hi) + ')'}));
+  }
+  /* what cannot be stored, by name */
+  function specProblems(kind, key, x){
+    const out = [], specs = kind === 'set' ? SET_OF[key] : kind === 'tmr' ? ED.SET_TIMER : kind === 'mod' ? ED.SET_MODULE : kind === 'sen' ? ED.SET_SENSOR : ED.SET_RADIO;
+    for (const sp of specs) if (!ED.validSetting(sp, x[sp.k])) out.push(labOf(vk(kind, key), sp.k));
+    if (kind === 'mod'){
+      if (+x.channelsStart + +x.channelsCount > 32) out.push(t('mvP_chRange'));
+      if (x.crsf) for (const sp of ED.SET_CRSF) if (!ED.validSetting(sp, x.crsf[sp.k])) out.push(labOf('crsf', sp.k));
+      if (x.fs) x.fs.forEach((v, c) => { if (!/^-?\d+$/.test(v) || !((+v >= -1024 && +v <= 1024) || +v === ED.FS_HOLD || +v === ED.FS_NOPULSE)) out.push('CH' + (c + 1)); });
+    }
+    if (kind === 'set' && key === 2 && +x.critical >= +x.warning) out.push(t('mvP_rfOrder'));
+    if (kind === 'sen' && !x.label) out.push(labOf('sen', 'label'));
+    return out;
+  }
+  /* the form of a group of settings (kind tmr / set / mod / sen / rad) */
+  function specForm(o, kind, key, title, specs){
+    const F = V.gform, x = F.obj, k2 = vk(kind, key), again = () => render();
+    const probs = specProblems(kind, key, x);
+    const row = (label, ...kids) => h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:label}), kids);
+    const one = (sp) => row(sp.t === 'bool' ? '' : labOf(k2, sp.k), specInput(o, k2, sp, x, 'sf_' + sp.k, again));
+    const groups = kind === 'rad' ? RAD_GROUPS.map(([gk, keys]) => [h('div', {class:'mvct'}, h('b', {text:t('mvRG_' + gk)})), specs.filter(sp => keys.includes(sp.k)).map(one)]) : specs.map(one);
+    const extra = [];
+    if (kind === 'mod' && x.crsf){ extra.push(h('div', {class:'mvct'}, h('b', {text:t('mvCrsfT')})), h('p', {class:'mvwarn', text:t('mvCrsfWarn')}), row(labOf('crsf', 'crsfArmingMode'), specInput(o, 'crsf', ED.SET_CRSF[0], x.crsf, 'sf_crsfArmingMode', again)));
+      if (x.crsf.crsfArmingMode === '1') extra.push(row(labOf('crsf', 'crsfArmingTrigger'), specInput(o, 'crsf', ED.SET_CRSF[1], x.crsf, 'sf_crsfArmingTrigger', again))); }
+    if (kind === 'mod' && x.fs && x.failsafeMode === 'CUSTOM'){
+      const n0 = +x.channelsStart, n = Math.min(+x.channelsCount, 32 - n0);
+      extra.push(h('div', {class:'mvct'}, h('b', {text:t('mvFsT')})), h('p', {class:'help', text:t('mvFsHelp')}));
+      for (let c = n0; c < n0 + n; c++){
+        const v = x.fs[c], kindV = +v === ED.FS_HOLD ? 'hold' : +v === ED.FS_NOPULSE ? 'none' : 'val';
+        const sel = h('select', {class:'mvsel', 'data-fsk':c, on:{change:(e) => { x.fs[c] = e.target.value === 'hold' ? String(ED.FS_HOLD) : e.target.value === 'none' ? String(ED.FS_NOPULSE) : '0'; again(); }}}, ['val', 'hold', 'none'].map(k => h('option', {value:k, text:t('mvFs_' + k), selected:k === kindV})));
+        extra.push(row('CH' + (c + 1) + (o.ctx.chNames[c] ? ' ' + o.ctx.chNames[c] : ''), sel, kindV === 'val' ? h('span', {}, h('input', {type:'number', class:'mvnum', 'data-fsv':c, min:-100, max:100, step:0.1, value:(+v / 10.24).toFixed(1), on:{change:(e) => { const p2 = +e.target.value; x.fs[c] = Number.isFinite(p2) && e.target.value !== '' ? String(Math.round(Math.max(-100, Math.min(100, p2)) * 10.24)) : 'x'; again(); }}}), h('span', {class:'mvbits', text:'%'})) : null));
+      }
+    }
+    if (kind === 'tmr') extra.push(h('p', {class:'help', text:t('mvTmrFormHelp')}));
+    const done = () => {
+      if (specProblems(kind, key, x).length) return render();
+      const ok = kind === 'rad' ? setRadioGroup(key, cp(x)) : setGroup(kind, key, cp(x));
+      if (!ok) return; V.gform = null; render();
+    };
+    return h('div', {class:'mvcard mvform', id:'mvGForm', 'data-form':kind + ':' + key}, h('div', {class:'mvct'}, h('b', {text:title})), groups, extra,
+      probs.length ? h('p', {class:'mvwarn', id:'mvProbs', text:t('mvPartBad', {list:probs.join(', ')})}) : null,
+      h('div', {class:'mvbtns'}, h('button', {class:'btn pri', id:'mvFormOk', disabled:!!probs.length, on:{click:done}}, t('mvOk')), h('button', {class:'btn', id:'mvFormCancel', on:{click:() => { V.gform = null; render(); }}}, t('mvCancel'))));
+  }
+  /* ---------- the radio settings (radio.yml): changed in the editor, written with the whole set ---------- */
+  const radioObj = (txt) => { try { return txt ? Y.obj(Y.parse(txt).root) || {} : null; } catch (e) { return null; } };
+  function grpR(ro, key){
+    ro = ro || {};
+    if (key === 0){ const v = {}; for (const sp of ED.SET_RADIO) v[sp.k] = ro[sp.k] != null ? String(ro[sp.k]) : specDefault(sp); return v; }
+    const mix = (ro.trainer && ro.trainer.mix) || {};
+    return [0, 1, 2, 3].map(c => { const x = mix[c] || {}; return {srcChn:String(x.srcChn != null ? x.srcChn : c), mode:String(x.mode || 'OFF'), studWeight:String(x.studWeight != null ? x.studWeight : 0)}; });
+  }
+  function radioPatches(){
+    const ro = radioObj(V.radioOrig) || {}, out = [];
+    for (const [key, v] of V.rg){
+      if (key === 0){ for (const sp of ED.SET_RADIO){ const a = ro[sp.k]; if (v[sp.k] != null && String(a) !== String(v[sp.k])) out.push({path:[sp.k], value:String(v[sp.k])}); } continue; }
+      const now = grpR(ro, 1);
+      v.forEach((x, c) => { for (const sp of ED.SET_RTRAINER) if (String(now[c][sp.k]) !== String(x[sp.k])) out.push({path:['trainer', 'mix', c, sp.k], value:String(x[sp.k])}); });
+    }
+    return out;
+  }
+  function setRadioGroup(key, val){
+    const had = V.rg.has(key), prev = V.rg.get(key);
+    if (val === undefined || sameG(val, grpR(radioObj(V.radioOrig), key))) V.rg.delete(key); else V.rg.set(key, val);
+    const p = radioPatches();
+    let r = {ok:true, text:V.radioOrig};
+    if (p.length) r = ED.applyRadio(V.radioOrig, p, {board:V.o && V.o.read.board});
+    if (!r.ok){
+      if (had) V.rg.set(key, prev); else V.rg.delete(key);
+      env.dialog(t('mvTitle'), h('p', {text:t('mvApplyFail', {why:(r.issues || []).map(x => x.id + (x.path ? ' ' + x.path : '')).join(', ')})}));
+      return false;
+    }
+    V.radioText = p.length ? r.text : V.radioOrig;
+    try { V.o = MR.build(V.text, V.radioText); } catch (e) {}
+    V.sim = null;
+    logAdd('info', t('mvGLog', {what:groupName('rad', key)}));
+    return true;
+  }
+  function trainerForm(){
+    const F = V.gform, x = F.obj, again = () => render();
+    const probs = []; x.forEach((r, c) => { for (const sp of ED.SET_RTRAINER) if (!ED.validSetting(sp, r[sp.k])) probs.push(STICKS[c] + ' ' + labOf('rtr', sp.k)); });
+    return h('div', {class:'mvcard mvform', id:'mvGForm', 'data-form':'rad:1'}, h('div', {class:'mvct'}, h('b', {text:t('mvGRad1')})), h('p', {class:'help', text:t('mvRTrHelp')}),
+      x.map((r, c) => h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:STICKS[c]}), ED.SET_RTRAINER.map(sp => h('span', {class:'mvrtr'}, h('small', {text:labOf('rtr', sp.k) + ' '}),
+        sp.k === 'srcChn' ? h('select', {class:'mvsel', 'data-rtrf':c + ':' + sp.k, on:{change:(e) => { r.srcChn = e.target.value; again(); }}}, sp.v.map(v => h('option', {value:v, text:'CH' + (+v + 1), selected:v === r.srcChn})))
+          : specInput(null, 'rtr', sp, r, 'rtr_' + c + '_' + sp.k, again))))),
+      probs.length ? h('p', {class:'mvwarn', id:'mvProbs', text:t('mvPartBad', {list:probs.join(', ')})}) : null,
+      h('div', {class:'mvbtns'}, h('button', {class:'btn pri', id:'mvFormOk', disabled:!!probs.length, on:{click:() => { if (setRadioGroup(1, cp(x))){ V.gform = null; render(); } }}}, t('mvOk')), h('button', {class:'btn', id:'mvFormCancel', on:{click:() => { V.gform = null; render(); }}}, t('mvCancel'))));
+  }
+  /* before / after of the settings changed one by one (only the values that change) */
+  function specRows(box){
+    const rows = [], base = V.base || {};
+    const pair = (k2, specs, b, a) => { const ch = specs.filter(sp => !b || !a || String(b[sp.k]) !== String(a[sp.k]));
+      return [b ? ch.map(sp => labOf(k2, sp.k) + ' : ' + valText(k2, sp, b[sp.k])).join(' · ') || '—' : null, a ? ch.map(sp => labOf(k2, sp.k) + ' : ' + valText(k2, sp, a[sp.k])).join(' · ') || '—' : null]; };
+    const put = (title, pr, del) => rows.push(box(title, pr[0] === null ? null : [pr[0]], del ? [t('mvStDel')] : pr[1] === null ? null : [pr[1]]));
+    for (const [i, v] of [...V.g.tmr].sort((a, b) => a[0] - b[0])) put(t('mvGTmr', {n:i + 1}), pair('tmr', ED.SET_TIMER, grp.tmr(base, i), v), v === null);
+    for (const [i, v] of [...V.g.set].sort((a, b) => a[0] - b[0])) put(t('mvGSet' + i), pair('set' + i, SET_OF[i], grp.set(base, i), v));
+    for (const [i, v] of [...V.g.mod].sort((a, b) => a[0] - b[0])){ const b0 = grp.mod(base, i), pr = pair('mod', ED.SET_MODULE, b0, v);
+      if (v.crsf && b0.crsf){ const q = pair('crsf', ED.SET_CRSF, b0.crsf, v.crsf); if (q[1] !== '—'){ pr[0] = [pr[0], q[0]].filter(x => x && x !== '—').join(' · ') || '—'; pr[1] = [pr[1], q[1]].filter(x => x && x !== '—').join(' · ') || '—'; } }
+      if (v.fs && b0.fs){ const cs = v.fs.map((x, c) => x !== b0.fs[c] ? c : -1).filter(c => c >= 0); if (cs.length){ const fsv = (x) => +x === ED.FS_HOLD ? t('mvFs_hold') : +x === ED.FS_NOPULSE ? t('mvFs_none') : (+x / 10.24).toFixed(1) + ' %';
+        pr[0] = [pr[0] !== '—' ? pr[0] : null, cs.map(c => 'CH' + (c + 1) + ' ' + fsv(b0.fs[c])).join(', ')].filter(Boolean).join(' · '); pr[1] = [pr[1] !== '—' ? pr[1] : null, cs.map(c => 'CH' + (c + 1) + ' ' + fsv(v.fs[c])).join(', ')].filter(Boolean).join(' · '); } }
+      put(t(i ? 'mvGModExt' : 'mvGModInt'), pr); }
+    for (const [i, v] of [...V.g.sen].sort((a, b) => a[0] - b[0])) put(t('mvGSen', {n:i + 1}) + ' ' + ((grp.sen(base, i) || {}).label || ''), pair('sen', ED.SET_SENSOR, grp.sen(base, i), v), v === null);
+    const ro = radioObj(V.radioOrig);
+    for (const [key, v] of [...V.rg].sort((a, b) => a[0] - b[0])){
+      if (key === 0) put(t('mvGRad0'), pair('rad', ED.SET_RADIO, grpR(ro, 0), v));
+      else { const b = grpR(ro, 1), c2 = v.map((x, c) => JSON.stringify(x) !== JSON.stringify(b[c]) ? c : -1).filter(c => c >= 0), tx = (x, c) => STICKS[c] + ' ' + t('mvRTrRow', {ch:+x.srcChn + 1, mode:t('mvV_rtr_mode_' + x.mode), w:x.studWeight});
+        put(t('mvGRad1'), [c2.map(c => tx(b[c], c)).join(' · '), c2.map(c => tx(v[c], c)).join(' · ')]); }
+    }
+    return rows;
+  }
   function groupRows(){
     const o0 = MR.build(V.orig, V.radioText), o1 = V.o, rows = [];
     const linesOf = (o, kind, key) => kind === 'mix' ? o.mixes.filter(x => x.ch === key).map(x => lineRow(x, o, 'mix')) : o.inputs.filter(x => x.input === key).map(x => lineRow(x, o, 'in'));
@@ -1436,6 +1668,7 @@ function MODELUI(env){
     for (const i of [...V.g.sf.keys()].sort((a, b) => a - b)) rows.push(box('SF' + (i + 1), sfTxt(o0, i), V.g.sf.get(i) === null ? [t('mvStDel')] : sfTxt(o1, i)));
     const scrTxt = (v) => v ? [scrLayoutName(v.layout) + ' · ' + (/AM$/.test(v.layout) ? t('mvScrApp') : SCR_OPTS.filter((k, j) => v.opts[j] === '1').map(k => t(k, {pots:potPair()})).join(', ') || t('mvNone2'))] : null;
     for (const i of [...V.g.scr.keys()].sort((a, b) => a - b)) rows.push(box(t('mvGScr', {n:i + 1}), scrTxt(grp.scr(V.base || {}, i)), scrTxt(V.g.scr.get(i))));
+    rows.push(...specRows(box));
     return rows;
   }
   /* the changes, in sentences (review and the confirmations of writing) */
@@ -1471,7 +1704,7 @@ function MODELUI(env){
     dirtyMark();
     const head = [h('h1', {text:t('mvTitle')})];
     const modeSeg = V.o ? h('div', {class:'mvseg', role:'group'}, [['read', 'mvModeRead'], ['edit', 'mvModeEdit']].map(([m, k]) => h('button', {class:'btn' + ((V.edit ? 'edit' : 'read') === m ? ' on' : ''), 'data-mode':m, 'aria-pressed':String((V.edit ? 'edit' : 'read') === m),
-      on:{click:() => { V.edit = m === 'edit'; if (!V.edit){ V.editing = null; V.form = null; } if (V.edit && V.sec !== 'ls' && V.sec !== 'test') V.sec = 'ls'; render(); }}}, t(k)))) : null;
+      on:{click:() => { V.edit = m === 'edit'; if (!V.edit){ V.editing = null; V.form = null; } if (V.edit && (V.sec === 'all' || V.sec === 'check')) V.sec = 'ls'; render(); }}}, t(k)))) : null;
     const kids = [h('div', {class:'mvhead'}, head, modeSeg)];
     if (V.o) kids.push(h('p', {class:'mvro' + (V.edit ? ' edit' : ''), text:V.edit ? t('mvEditRO') : t('mvRO')}));
     /* the changes wait in the editor: saved with the whole set (menu Save · Export of the top bar) */

@@ -33,6 +33,9 @@ async def import_file(pg, path):
     await (await fc.value).set_files(path); await pg.wait_for_timeout(1200)
     if await pg.locator('#wsPick').count(): await pg.click('#wsPick .omodel >> nth=0'); await pg.wait_for_timeout(1200)
     if await pg.locator('#wsImpList').count(): await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(600)
+    # 0.11.0: an import is written at once; a model that does not pass the checks is never written (said in a window)
+    for _ in range(3):
+        if await pg.locator('#modal.open').count(): await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
 
 async def text(pg, sel):
     return await pg.locator(sel).inner_text()

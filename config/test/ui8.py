@@ -267,6 +267,7 @@ async def main():
         check('lancer le script swpage' in m and 'couper l’écran tactile quand L60' in m and 'Trim des ailerons : désactivé' in m, 'model: special functions and page trim listed')
         check('L10 est réglé à la main (AND)' in m, 'model: hand-made L10 reported, left alone')
         await pg.locator('.dlg').screenshot(path=f'{SHOTS}/86_model_plan.png')
+        if await pg.locator('#wsRadKeep').count(): await pg.click('#wsRadKeep')   # 0.11.0: radio settings that differ: keep those of the destination
         await pg.click('#modal button.pri'); await pg.wait_for_timeout(1200)
         y = await pg.evaluate('__txt(__m, "/MODELS/model3.yml")')
         check('func: FUNC_AND' in y and 'def: "SA0,SB0"' in y, 'model: hand-made L10 unchanged')

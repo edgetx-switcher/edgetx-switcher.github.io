@@ -59,7 +59,7 @@ async def main():
         check('relâché' not in await text(pg, '#mvBody'), 'no Edge in this model (display checked in the unit tests)')
         check(not await l16_live(pg), 'live test, original model: throttle at -93 %, L16 (Thr < -95) off')
         await pg.click('[data-mode=edit]'); await pg.wait_for_timeout(150)
-        check(await pg.locator('[data-edit]').count() == 13 and await pg.locator('[data-del]').count() == 13 and 'rien n’est écrit tant que' in await text(pg, '.mvro'), 'Edit mode: Edit / Delete on each of the 13 logical switches; nothing written until saved')
+        check(await pg.locator('[data-edit]').count() == 13 and await pg.locator('[data-del]').count() == 13 and 'attendent dans l’éditeur' in await text(pg, '.mvro'), 'Edit mode: Edit / Delete on each of the 13 logical switches; nothing written until saved')
         check(await pg.locator('[data-key="ls:10"] .mvst.lua').count() == 1 and await pg.locator('[data-key="ls:16"] .mvst.lua').count() == 0, 'L10 (Sticky without trigger, driven by EdgeTX Switcher): flagged "Lua"')
         await edit_l16(pg, -90)
         check('L16 = Thr < -90' in (await text(pg, '.mvpreview')).replace('\n', ' '), 'the sentence follows what is typed: L16 = Thr < -90')
@@ -166,6 +166,7 @@ async def main():
         await pg.goto(url); await pg.wait_for_timeout(400)
         await model_place(pg, files)
         await pg.tap('[data-mode=edit]'); await pg.wait_for_timeout(200)
+        await pg.tap('.mvtab[data-sec=ls]'); await pg.wait_for_timeout(200)   # 0.11.0: Edit mode keeps the section shown
         await pg.tap('[data-edit="9"]'); await pg.wait_for_timeout(200)
         check(await pg.locator('#mvFam').input_value() == 'sticky' and 'turned on by' in await text(pg, '[data-key="ls:9"]'), 'phone: L9 Sticky opens as a latch, in English')
         await pg.check('#mvPersist'); await pg.wait_for_timeout(150)

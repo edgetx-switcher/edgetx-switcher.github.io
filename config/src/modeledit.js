@@ -127,7 +127,7 @@ function lineDiff(a, b){
    curve of a mix or an input) whose bytes are all zero. Quotes: texts, and the values of w_mixSrcRawEx and w_swtchSrc;
    w_sourceNumVal quotes a source (GV) and not a number. Checked against the firmware itself (tools/oracle/edits.js). */
 const QUOTED = new Set(['w_mixSrcRawEx', 'w_swtchSrc']);
-const SECTIONS = ['mixData', 'expoData', 'limitData', 'curves', 'points', 'inputNames', 'flightModeData', 'gvars', 'customFn'];
+const SECTIONS = ['mixData', 'expoData', 'limitData', 'curves', 'points', 'inputNames', 'flightModeData', 'gvars', 'customFn', 'timers', 'failsafeChannels'];
 /* special functions (yaml_datastructs_funcs.cpp, w_customFn / r_customFn): a function is written when its switch is not
    NONE (cfn_is_active); "def" holds the parameters of its type, then 1/0 (enabled), then the repeat for the types that
    have one (HAS_REPEAT_PARAM): "On"/"1x" for a script or a light, otherwise "1x", "!1x" or a number of seconds (1 to 60). */
@@ -191,6 +191,7 @@ function zeroOf(f){
   if (k === 'E') return (Y.fields(f[3]) || [])[0];
   if (w === 'w_mixSrcRawEx' || w === 'w_mixSrcRaw' || w === 'w_swtchSrc') return 'NONE';
   if (w === 'w_flightModes') return '0'.repeat(+f[2] || 9);
+  if (w === 'w_trainerMode') return 'OFF';
   return '0';
 }
 const isZeroVal = (f, v) => v == null || String(v) === String(zeroOf(f)) || (f[3] === 'w_flightModes' && /^0+$/.test(String(v)));
@@ -288,6 +289,165 @@ function curvesTo(list){
   return {curves, points};
 }
 
+/* ---------- settings changed one by one, in place ("patches") ----------
+   A patch: {path:['moduleData', 0, 'failsafeMode'], value:'HOLD'} (the value as the file holds it, unquoted) or
+   {path:['telemetrySensors', 5], del:true}. Only the named value changes; it is written with the quotes of its format.
+   A structure or a table element left with all its values at zero is removed, and a table left empty too, as the
+   firmware's writer does (it writes neither). Used for the timers' neighbours (model settings, trainer, modules,
+   telemetry sensors) and for the radio settings (radio.yml). */
+function chainOf(rootFl, path){
+  let fl = rootFl; const chain = [];
+  for (let i = 0; i < path.length; i++){
+    const k = String(path[i]), f = Y.field(fl, k);
+    if (!f) throw new Error('field ' + path.slice(0, i + 1).join('/'));
+    chain.push({key:k, f, fl});
+    if (f[0] === 'A'){
+      const ef = Y.fields(f[3]); if (!ef || !ef[0] || ef[0][0] !== 'I') throw new Error('table ' + k);
+      i++; if (i >= path.length) break;
+      chain.push({key:String(path[i]), f:null, fl:ef, elem:true, af:f}); fl = ef; continue;
+    }
+    if (f[0] === 'R'){ fl = Y.fields(f[2]); continue; }
+    if (f[0] === 'N'){
+      const mem = Y.fields(f[2]); i++; if (i >= path.length) break;
+      const mf = Y.field(mem, String(path[i])); if (!mf || mf[0] !== 'R') throw new Error('variant ' + path[i]);
+      chain.push({key:String(path[i]), f:mf, fl:mem, variant:true}); fl = Y.fields(mf[2]); continue;
+    }
+    if (i < path.length - 1) throw new Error('value ' + k);
+  }
+  return chain;
+}
+function placeKid(parent, key, fl, numeric){
+  const n = node(key, ''); let at = parent.kids.length;
+  if (numeric){ for (let i = 0; i < parent.kids.length; i++) if (+parent.kids[i].key > +key){ at = i; break; } }
+  else { const order = (fl || []).map(f => f[1]), my = order.indexOf(key); for (let i = 0; i < parent.kids.length; i++){ const k = order.indexOf(parent.kids[i].key); if (k > my){ at = i; break; } } }
+  parent.kids.splice(at, 0, n); return n;
+}
+const isScalarF = (f) => f && !['A', 'R', 'N', 'I', 'J'].includes(f[0]);
+/* the same value changed twice: the last one counts */
+function lastOnly(patches){ const m = new Map(); for (const p of patches || []) { const k = p.path.join('/'); m.delete(k); m.set(k, p); } return [...m.values()]; }
+function patchTree(root, rootFl, patches){
+  const removed = [];
+  for (const p of patches){
+    const chain = chainOf(rootFl, p.path), nodes = [root];
+    let n = root;
+    for (let i = 0; i < chain.length; i++){
+      const c = chain[i], last = i === chain.length - 1;
+      let k = Y.kid(n, c.key);
+      if (last && p.del){ if (k) n.kids.splice(n.kids.indexOf(k), 1); break; }
+      if (!k){ if (p.del) break; k = placeKid(n, c.key, c.fl, c.elem); }
+      n = k; nodes.push(n);
+    }
+    if (p.del) continue;
+    const lf = chain[chain.length - 1].f;
+    if (!isScalarF(lf)) throw new Error('not a value ' + p.path.join('/'));
+    if (lf[0] === 'C') throw new Error('read only ' + p.path.join('/'));
+    n.value = quoteOf(lf, p.value);
+    /* from the value up: an element or a structure all at zero goes, as the firmware writes neither */
+    for (let i = chain.length - 2; i >= 0; i--){
+      const c = chain[i], nd = nodes[i + 1], par = nodes[i];
+      if (c.variant) break;
+      const fl = c.elem ? c.fl : c.f[0] === 'R' ? Y.fields(c.f[2]) : null;
+      if (!fl || fl.some(f => f[0] === 'N')) break;
+      if (structZero(fl, Y.obj(nd) || {})){ par.kids.splice(par.kids.indexOf(nd), 1); removed.push(p.path.slice(0, i + 1)); }
+      else break;
+    }
+  }
+  /* a table without elements is not written */
+  for (const k of root.kids.slice()) if (Y.field(rootFl, k.key) && Y.field(rootFl, k.key)[0] === 'A' && !k.kids.length && k.value === '') root.kids.splice(root.kids.indexOf(k), 1);
+  return removed;
+}
+const getPath = (o, path) => { let x = o; for (const k of path){ if (x == null || typeof x !== 'object') return undefined; x = x[String(k)]; } return x; };
+function delPath(o, path){ let x = o; for (let i = 0; i < path.length - 1; i++){ if (x == null || typeof x !== 'object') return; x = x[String(path[i])]; } if (x && typeof x === 'object') delete x[String(path[path.length - 1])]; }
+/* empty objects left after the patched values are taken out, removed */
+function prune(o){ if (!o || typeof o !== 'object') return o; for (const k of Object.keys(o)){ const v = prune(o[k]); if (v && typeof v === 'object' && !Object.keys(v).length) delete o[k]; } return o; }
+function stripPatched(o, patches, removed){
+  const c = JSON.parse(JSON.stringify(o || {}));
+  for (const p of patches) delPath(c, p.path);
+  for (const r of removed || []) delPath(c, r);
+  return prune(c);
+}
+/* is every patch read back? */
+function patchProblems(after, patches){
+  const out = [];
+  for (const p of patches){
+    const got = getPath(after, p.path);
+    if (p.del){ if (got !== undefined) out.push({id:'notDeleted', path:p.path.join('/')}); continue; }
+    if (got === undefined){ continue; }   /* removed with its structure at zero: checked by the firmware reference */
+    if (String(got) !== String(p.value)) out.push({id:'readBack', path:p.path.join('/')});
+  }
+  return out;
+}
+
+/* the radio settings (radio.yml): changed in place, written as the radio writes them, its checksum recomputed */
+function applyRadio(text, patches, opts){
+  opts = opts || {}; patches = lastOnly(patches);
+  let R; try { R = Y.read(text, {kind:'radio', board:opts.board}); } catch (e) { return {ok:false, issues:[{id:'format', n:1}]}; }
+  if (!R.known) return {ok:false, issues:[{id:'version', v:R.semver}]};
+  if (Y.serious(R.issues).length) return {ok:false, issues:[{id:'format', n:Y.serious(R.issues).length}]};
+  const doc = R.doc, root = doc.root, fl = Y.fields(R.rootIdx), issues = [];
+  const before = Y.obj(root) || {};
+  const ck = root.kids.find(k => k.key === 'checksum'); if (ck) root.kids.splice(root.kids.indexOf(ck), 1);
+  let removed = [];
+  try { removed = patchTree(root, fl, patches.concat(Y.kid(root, 'manuallyEdited') ? [{path:['manuallyEdited'], value:'0'}] : [])); }
+  catch (e) { return {ok:false, issues:[{id:'patch', why:String(e && e.message || e)}]}; }
+  doc.eol = '\r\n'; doc.endEol = true;
+  const body = Y.serialize(doc, R.rootIdx);
+  const sum = Y.checksum(body);
+  const out = 'checksum: ' + sum + '\r\n' + body;
+  const R2 = Y.read(out, {kind:'radio', board:R.board});
+  if (Y.serious(R2.issues).length || R2.issues.length > R.issues.length) issues.push({id:'check', list:R2.issues.slice(0, 5)});
+  if (!R2.roundTrip) issues.push({id:'reread'});
+  if (Y.declaredChecksum(out) !== Y.checksum(out)) issues.push({id:'checksum'});
+  if (/(^|[^\r])\n/.test(out) || !/\r\n$/.test(out)) issues.push({id:'eol'});
+  const after = Y.obj(R2.doc.root) || {};
+  issues.push(...patchProblems(after, patches));
+  const strip = (o) => { const c = stripPatched(o, patches.concat([{path:['manuallyEdited']}, {path:['checksum']}]), removed); return c; };
+  if (!same(strip(before), strip(after))) issues.push({id:'other'});
+  return {ok:!issues.length, text:out, issues, board:R.board, version:R.version};
+}
+
+/* ---------- the settings the editor offers, one by one (file values, as the radio writes them) ----------
+   t: 'bool' (0/1), 'int' [lo, hi], 'enum' [values], 'text' (max length), 'sw' (a switch, NONE allowed). Shared by the
+   view (modelui.js) and the firmware reference (tools/oracle/settings.js). */
+const BOOL = {t:'bool'};
+const SET_MODEL = [
+  {k:'extendedLimits', ...BOOL}, {k:'extendedTrims', ...BOOL}, {k:'displayTrims', t:'enum', v:['0', '1', '2']}, {k:'trimInc', t:'enum', v:['-2', '-1', '0', '1', '2']},
+  {k:'thrTrim', ...BOOL}, {k:'throttleReversed', ...BOOL}, {k:'disableThrottleWarning', ...BOOL}, {k:'enableCustomThrottleWarning', ...BOOL},
+  {k:'customThrottleWarningPosition', t:'int', r:[-100, 100]}, {k:'disableTelemetryWarning', ...BOOL}, {k:'potsWarnMode', t:'enum', v:['WARN_OFF', 'WARN_MANUAL', 'WARN_AUTO']},
+  {k:'jitterFilter', t:'enum', v:['GLOBAL', 'OFF', 'ON']}];
+const SET_RF = [{k:'warning', t:'int', r:[10, 100]}, {k:'critical', t:'int', r:[10, 100]}];
+const SET_TRAINER = [{k:'mode', t:'enum', v:['OFF', 'MASTER_TRAINER_JACK', 'SLAVE', 'MASTER_SBUS_EXT', 'MASTER_CPPM_EXT', 'MASTER_SERIAL', 'MASTER_BT', 'SLAVE_BT', 'MASTER_MULTI', 'MASTER_CRSF']},
+  {k:'channelsStart', t:'int', r:[0, 31]}, {k:'channelsCount', t:'int', r:[-4, 8]}];
+const SET_TIMER = [{k:'mode', t:'enum', v:['OFF', 'ON', 'START', 'THR', 'THR_REL', 'THR_START']}, {k:'swtch', t:'sw'}, {k:'start', t:'int', r:[0, 86399]},
+  {k:'showElapsed', ...BOOL}, {k:'minuteBeep', ...BOOL}, {k:'countdownBeep', t:'enum', v:['0', '1', '2']}, {k:'extraHaptic', ...BOOL},
+  {k:'countdownStart', t:'enum', v:['-2', '-1', '0', '1']}, {k:'persistent', t:'enum', v:['0', '1', '2']}, {k:'name', t:'text', n:8}];
+const SET_MODULE = [{k:'channelsStart', t:'int', r:[0, 31]}, {k:'channelsCount', t:'int', r:[1, 16]}, {k:'failsafeMode', t:'enum', v:['NOT_SET', 'HOLD', 'CUSTOM', 'NOPULSES', 'RECEIVER']}];
+const SET_CRSF = [{k:'crsfArmingMode', t:'enum', v:['0', '1']}, {k:'crsfArmingTrigger', t:'sw'}];
+const SET_SENSOR = [{k:'label', t:'text', n:4}, {k:'prec', t:'enum', v:['0', '1', '2']}, {k:'logs', ...BOOL}, {k:'persistent', ...BOOL}, {k:'filter', ...BOOL}, {k:'autoOffset', ...BOOL}, {k:'onlyPositive', ...BOOL}];
+const FS_HOLD = 2000, FS_NOPULSE = 2001;
+const TIMER0 = {mode:'OFF', swtch:'NONE', start:'0', value:'0', showElapsed:'0', minuteBeep:'0', countdownBeep:'0', extraHaptic:'0', countdownStart:'0', persistent:'0', name:''};
+const TTS = ['en', 'fr', 'de', 'it', 'es', 'pt', 'cz', 'sk', 'pl', 'hu', 'nl', 'se', 'da', 'fi', 'ru', 'ua', 'jp', 'cn', 'tw', 'ko', 'he', 'tr', 'gr'];
+const SET_RADIO = [
+  {k:'beepMode', t:'enum', v:['mode_quiet', 'mode_alarms', 'mode_nokeys', 'mode_all']}, {k:'speakerVolume', t:'int', r:[0, 23]},
+  {k:'beepVolume', t:'enum', v:['0', '1', '2', '3', '4']}, {k:'wavVolume', t:'enum', v:['0', '1', '2', '3', '4']}, {k:'varioVolume', t:'enum', v:['0', '1', '2', '3', '4']},
+  {k:'backgroundVolume', t:'enum', v:['0', '1', '2', '3', '4']}, {k:'beepLength', t:'enum', v:['0', '1', '2', '3', '4']},
+  {k:'hapticMode', t:'enum', v:['mode_quiet', 'mode_alarms', 'mode_nokeys', 'mode_all']}, {k:'hapticStrength', t:'enum', v:['0', '1', '2', '3', '4']}, {k:'hapticLength', t:'enum', v:['0', '1', '2', '3', '4']},
+  {k:'dontPlayHello', ...BOOL}, {k:'disablePwrOnOffHaptic', ...BOOL}, {k:'ttsLanguage', t:'enum', v:TTS},
+  {k:'backlightMode', t:'enum', v:['backlight_mode_off', 'backlight_mode_keys', 'backlight_mode_sticks', 'backlight_mode_all', 'backlight_mode_on']}, {k:'lightAutoOff', t:'int', r:[1, 120]},
+  {k:'vBatWarn', t:'int', r:[30, 120]}, {k:'inactivityTimer', t:'int', r:[0, 250]}, {k:'disableAlarmWarning', ...BOOL}, {k:'disableRssiPoweroffAlarm', ...BOOL}, {k:'disableTrainerPoweroffAlarm', ...BOOL},
+  {k:'disableRtcWarning', ...BOOL}, {k:'timezone', t:'int', r:[-12, 14]}, {k:'imperial', ...BOOL}, {k:'ownerRegistrationID', t:'text', n:8}];
+const SET_RTRAINER = [{k:'srcChn', t:'enum', v:['0', '1', '2', '3']}, {k:'mode', t:'enum', v:['OFF', 'ADD', 'REPL']}, {k:'studWeight', t:'int', r:[-100, 100]}];
+/* a value checked against its setting: true when the radio can store it */
+function validSetting(spec, v, extra){
+  v = v == null ? '' : String(v);
+  if (spec.t === 'bool') return v === '0' || v === '1';
+  if (spec.t === 'enum') return spec.v.includes(v);
+  if (spec.t === 'int') return /^-?\d+$/.test(v) && +v >= spec.r[0] && +v <= spec.r[1];
+  if (spec.t === 'text') return v.length <= spec.n && /^[A-Za-z0-9 _\-.+#]*$/.test(v);
+  if (spec.t === 'sw') return /^!?((S[A-Z]|SW\d)[0-2]|L\d{1,2}|FM\d|ON|ONE|NONE|TR\d[+-])$/.test(v) && !(v.startsWith('!') && /NONE|ONE/.test(v));
+  return false;
+}
+
 /* apply changes: [{n:1..64, ls:{...} | null (= delete)}] -> {ok, text, issues, changes:[{n, before, after}]} */
 function apply(text, changes, opts){
   opts = opts || {};
@@ -324,6 +484,10 @@ function apply(text, changes, opts){
     else if (n){ const at = insertTop(root, key, fields); root.kids.splice(root.kids.indexOf(at), 1, n); }
     else if (old) root.kids.splice(root.kids.indexOf(old), 1);
   }
+  /* settings changed one by one */
+  const patches = lastOnly(opts.patches);
+  let removed = [];
+  if (patches.length){ try { removed = patchTree(root, fields, patches); } catch (e) { issues.push({id:'patch', why:String(e && e.message || e)}); } }
   if (issues.length) return {ok:false, issues};
   const arr = root.kids.find(k => k.key === 'logicalSw');
   if (arr && !arr.kids.length) root.kids.splice(root.kids.indexOf(arr), 1);
@@ -344,11 +508,12 @@ function apply(text, changes, opts){
     if (!g || g.func !== w.func || defOf(g) !== defOf(w) || g.andsw !== (w.andsw || 'NONE') || g.delay !== (w.delay || 0) || g.duration !== (w.duration || 0) || g.persist !== (w.func === 'FUNC_STICKY' && !!w.persist)) issues.push({id:'readBack', n:c.n});
   }
   for (const key of secKeys) if (!same(after[key], want[key])) issues.push({id:'readBack', key});
-  const strip = (o) => { const c = withoutLs(o, list.map(x => x.n)); for (const k of secKeys) delete c[k]; return c; };
+  issues.push(...patchProblems(after, patches));
+  const strip = (o) => { let c = withoutLs(o, list.map(x => x.n)); for (const k of secKeys) delete c[k]; if (patches.length) c = stripPatched(c, patches, removed); return c; };
   if (!same(strip(before), strip(after))) issues.push({id:'other'});
   return {ok:!issues.length, text:out, issues, changes:list, board:R.board, version:R.version, eolChanged};
 }
 
-return {apply, sfFromFile, sfDefOf, SF_PARAMS, SF_FUNCS, SF_SOUNDS, SF_RESET, SF_TRAINER, SF_GVMODES, SF_REPEAT, lineDiff, norm, sectionNode, GV_FM0, fmGv, structZero, curvesFrom, curvesTo, curveSize, SECTIONS, problems, srcTokens, swTokens, switchList, valueRange, lsFromFile, defOf, TIMES, FAMILY, lswTimerValue};
+return {apply, applyRadio, patchTree, chainOf, validSetting, SET_MODEL, SET_RF, SET_TRAINER, SET_TIMER, SET_MODULE, SET_CRSF, SET_SENSOR, SET_RADIO, SET_RTRAINER, TIMER0, FS_HOLD, FS_NOPULSE, TTS, sfFromFile, sfDefOf, SF_PARAMS, SF_FUNCS, SF_SOUNDS, SF_RESET, SF_TRAINER, SF_GVMODES, SF_REPEAT, lineDiff, norm, sectionNode, GV_FM0, fmGv, structZero, curvesFrom, curvesTo, curveSize, SECTIONS, problems, srcTokens, swTokens, switchList, valueRange, lsFromFile, defOf, TIMES, FAMILY, lswTimerValue};
 })();
 if (typeof module !== 'undefined') module.exports = MODELEDIT;

@@ -6,8 +6,8 @@
 #  - Export a copy to the radio: EdgeTX Switcher updated (0.7.0 → current), buttons file, model, radio.yml and the
 #    files used (model picture, scripts, sounds) all written; replaced files zipped first; the working place untouched;
 #    a second copy finds everything the same (nothing half copied);
-#  - Import from the radio: the set of the radio replaces that of the editor (shown first), the working place stays;
-#    Save then writes it into the working place; both places then hold the same set;
+#  - Import from the radio: the set of the radio replaces that of the editor (shown first) and is written at once into
+#    the working place (0.11.0): nothing is left to save; both places then hold the same set;
 #  - complete backup (.tar.gz): the whole set in the layout of the SD card; imported into an empty place then saved;
 #  - Companion .etx imported: model and radio settings taken, the buttons file kept;
 #  - a radio of another type: its radio.yml is not replaced;
@@ -126,6 +126,11 @@ async def main():
         print('   used:', rows['used'].replace('\n', ' | '))
         check('Air75_V2.png' in rows['used'] and '3 nouveau' in rows['used'] and 'fm-1.wav' in rows['used'] and 'AudioSC' in rows['used'], 'the files used that the radio lacks are written: the model picture (not lost any more), a sound, the Lua widget of the top bar')
         check('Éditeur v' in d and 'non vérifiée' in d, 'the version of the editor is said (copy outside the official site: not checked)')
+        rl = await pg.locator('#wsRadList').inner_text() if await pg.locator('#wsRadList').count() else ''
+        check('Alerte de batterie : 66 → 70' in rl, 'the radio settings of the radio differ from the editor: listed one by one, in words (battery alert 66 on the radio → 70)')
+        check(await pg.locator('#modal footer .btn.pri').is_disabled(), 'nothing preselected for the radio settings: the writing waits for the choice')
+        await pg.click('#wsRadReplace')
+        check(not await pg.locator('#modal footer .btn.pri').is_disabled(), 'replace chosen: the writing can go on')
         await btn(pg, 'Écrire dans « TX15 »')
         for k in ['MODELS/model1.yml', 'SCRIPTS/SWPAGE/TinyWhoop.txt', 'RADIO/radio.yml']:
             check(await T(pg, 'TX15', k) == await T(pg, 'STRUCT', k), 'the radio now holds the same %s as the working place' % k)
@@ -151,16 +156,16 @@ async def main():
         d = await dlg(pg)
         rows = {k: await pg.locator('#wsImpList [data-ws=%s]' % k).inner_text() for k in ['txt', 'model', 'radio', 'used']}
         check('Importer depuis « TX15 »' in d and 'remplacé' in rows['txt'] and 'remplacé' in rows['radio'] and 'identique' in rows['model'], 'Import from the radio: what changes is shown first (buttons and radio settings changed, model the same)')
-        check('Air75_V2.png' in rows['used'] and 'Le lieu de travail reste STRUCT' in d, 'the picture changed on the radio is taken too; the working place stays the structure')
-        await btn(pg, 'Importer')
-        check(await pg.locator('#dirty').is_visible() and await T(pg, 'STRUCT', 'RADIO/radio.yml') == before['RADIO/radio.yml'], 'imported: the editor shows changes not saved, nothing written in the working place yet')
-        await pg.keyboard.press('Control+s'); await pg.wait_for_timeout(1500)
-        d = await dlg(pg)
-        check('Sauvegarder dans « STRUCT »' in d and 'le lieu de travail' in d, 'Ctrl+S: saving into the working place, shown first')
-        await btn(pg, 'Écrire dans « STRUCT »')
+        check('Air75_V2.png' in rows['used'] and 'écrit tout de suite dans STRUCT' in d, 'the picture changed on the radio is taken too; the import is said to be written at once into the working place')
+        check('Alerte de batterie : 70 → 64' in await pg.locator('#wsImpRad').inner_text(), 'the radio settings that change are listed in words before importing (70 → 64)')
+        check(await pg.locator('#modal footer .btn.pri').inner_text() == 'Importer et écrire dans STRUCT', 'the button says what it does: import and write into the working place')
+        await btn(pg, 'Importer et écrire')
+        await pg.wait_for_timeout(800)
         for k in ['MODELS/model1.yml', 'SCRIPTS/SWPAGE/TinyWhoop.txt', 'RADIO/radio.yml', 'IMAGES/Air75_V2.png']:
-            check(await T(pg, 'STRUCT', k) == await T(pg, 'TX15', k), 'saved: the working place holds the set of the radio (%s)' % k)
-        check(not await pg.locator('#dirty').is_visible(), 'after saving: nothing left to save')
+            check(await T(pg, 'STRUCT', k) == await T(pg, 'TX15', k), 'imported: the working place holds the set of the radio at once (%s)' % k)
+        check(not await pg.locator('#dirty').is_visible(), 'after importing: nothing left to save (no orange dot)')
+        bk2 = await LS(pg, 'STRUCT', 'SCRIPTS/SWPAGE/BACKUP')
+        check(bk2 and len(bk2) == 1, 'what the import replaced in the working place was zipped first')
         await copy_to(pg, 'TX15', recent=True)
         check('Tout est déjà identique dans TX15' in await dlg(pg), 'radio and working place hold the same set')
         await btn(pg, 'OK')
@@ -202,10 +207,9 @@ async def main():
         async with pg.expect_file_chooser() as fc: await pg.click('#iArch')
         await (await fc.value).set_files(str(tmp)); await pg.wait_for_timeout(1500)
         d = await dlg(pg)
-        check('Importer depuis « TinyWhoop_sauvegarde' in d and 'Le lieu de travail reste EMPTY' in d, 'the backup imported: the working place stays the empty card')
-        await btn(pg, 'Importer')
-        await pg.keyboard.press('Control+s'); await pg.wait_for_timeout(1500)
-        await btn(pg, 'Écrire dans « EMPTY »')
+        check('Importer depuis « TinyWhoop_sauvegarde' in d and 'écrit tout de suite dans EMPTY' in d, 'the backup imported: written at once into the working place (the empty card)')
+        await btn(pg, 'Importer et écrire'); await pg.wait_for_timeout(800)
+        check(not await pg.locator('#dirty').is_visible(), 'backup imported into the empty card: nothing left to save')
         for k in ['MODELS/model1.yml', 'SCRIPTS/SWPAGE/TinyWhoop.txt', 'RADIO/radio.yml', 'IMAGES/Air75_V2.png', 'SCRIPTS/SWPAGE/swlib.lua']:
             check(await T(pg, 'EMPTY', k) == await T(pg, 'STRUCT', k), 'backup → empty card: %s identical to the structure' % k)
 
@@ -216,14 +220,14 @@ async def main():
         await (await fc.value).set_files(ETX); await pg.wait_for_timeout(1500)
         rows = {k: await pg.locator('#wsImpList [data-ws=%s]' % k).inner_text() for k in ['txt', 'model', 'radio']}
         check('gardé' in rows['txt'] and 'remplacé' in rows['model'] and 'remplacé' in rows['radio'], 'Companion .etx: model and radio settings taken, the buttons file kept (not in a Companion backup)')
-        await btn(pg, 'Importer')
+        await btn(pg, 'Importer et écrire'); await pg.wait_for_timeout(800)
         await pg.click('#bModel'); await pg.wait_for_timeout(300); await pg.click('.mvtab[data-sec=ls]'); await pg.wait_for_timeout(200)
         check('-95' in await pg.locator('[data-key="ls:16"]').inner_text(), 'the model of the .etx is the one shown (L16 at -95 again)')
         await pg.click('#bModel'); await pg.wait_for_timeout(300)
-        await pg.click('#bOpen'); await pg.wait_for_timeout(200); await pg.click('#iHere'); await pg.wait_for_timeout(300)
-        check('abandonnées' in await dlg(pg), 'Read the working place again: the changes not saved are said to be dropped')
-        await btn(pg, 'Relire'); await pg.wait_for_timeout(800)
-        check(not await pg.locator('#dirty').is_visible(), 'read again: the editor is the working place again')
+        check('-95' in await T(pg, 'STRUCT', 'MODELS/model1.yml') and await T(pg, 'STRUCT', 'SCRIPTS/SWPAGE/TinyWhoop.txt') is not None and not await pg.locator('#dirty').is_visible(), 'Companion .etx: written at once into the working place (model with L16 at -95), the buttons file kept, nothing left to save')
+        await pg.evaluate('() => { const r = __trees.STRUCT; __set(r, "RADIO/radio.yml", __txt(r, "RADIO/radio.yml").replace(/vBatWarn: \\d+/, "vBatWarn: 61")); }')
+        await pg.click('#bOpen'); await pg.wait_for_timeout(200); await pg.click('#iHere'); await pg.wait_for_timeout(1200)
+        check(await dlg(pg) == '' and not await pg.locator('#dirty').is_visible(), 'Read the working place again with nothing unsaved: no question asked')
 
         # ---------- a radio of another type: its settings are not replaced ----------
         await mk(pg, 'T16', {'edgetx.sdcard.version': '2.12\n', 'RADIO/radio.yml': C_RADIO.replace('board: tx15', 'board: tx16s'), 'MODELS': None})
@@ -249,9 +253,8 @@ async def main():
         newer['v'] = '99.0.0'
         await pg.click('#bOpen'); await pg.wait_for_timeout(200)
         async with pg.expect_file_chooser() as fc: await pg.click('#iArch')
-        await (await fc.value).set_files(ETX); await pg.wait_for_timeout(1500); await btn(pg, 'Importer')
-        await pg.keyboard.press('Control+s'); await pg.wait_for_timeout(1200)
-        check('99.0.0' in await dlg(pg) and 'gardé' in await dlg(pg), 'a newer editor (99.0.0): asked to update before writing, the work kept')
+        await (await fc.value).set_files(ETX); await pg.wait_for_timeout(1500); await btn(pg, 'Importer et écrire'); await pg.wait_for_timeout(1200)
+        check('99.0.0' in await dlg(pg) and 'gardé' in await dlg(pg), 'a newer editor (99.0.0): asked to update before the import is written, the work kept')
         await btn(pg, 'Mettre à jour'); await pg.wait_for_timeout(2500)
         check('travail est revenu' in await pg.locator('#toast').inner_text() and await pg.locator('#dirty').is_visible(), 'after the update (page reloaded): the work is back, still not saved')
         await pg.click('#bModel'); await pg.wait_for_timeout(400); await pg.click('.mvtab[data-sec=ls]'); await pg.wait_for_timeout(200)

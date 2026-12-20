@@ -1,7 +1,7 @@
 /* Reference runner for EdgeTX Switcher Config's simulation engine (not part of EdgeTX).
    Runs only when ORACLE_SCEN is set: loads RADIO/radio.yml and a model .yml with the firmware's own YAML reader,
    then plays a scenario with the firmware's own mixer (evalMixes) and logical switches.
-   Scenario lines:  radio <path> | model <path> | reset | ana <i> <v> | sw <i> <-1|0|1> | fs <i> <0|1> | trim <fm> <i> <v> | write <path>
+   Scenario lines:  radio <path> | model <path> | reset | ana <i> <v> | sw <i> <-1|0|1> | fs <i> <0|1> | trim <fm> <i> <v> | write <path> | writeradio <path>
                     step <n> (each step = 10 ms: switches read, evalMixes(1), every 10th step logicalSwitchesTimerTick()) | dump
    dump prints: D fm=<n> ch=<32 outputs> ls=<64 bits> gv=<15 values of the current flight mode> */
 #include "gtests.h"
@@ -9,6 +9,7 @@
 #include "storage/yaml/yaml_parser.h"
 #include "storage/yaml/yaml_datastructs.h"
 #include "curves.h"
+#include "crc.h"
 #include <fstream>
 #include <sstream>
 #include <cstdlib>
@@ -75,6 +76,14 @@ TEST(Oracle, Run)
       YamlTreeWalker tree; tree.reset(get_modeldata_nodes(), (uint8_t*)&g_model);
       tree.generate([](void* o, const char* str, size_t len) -> bool { return fwrite(str, 1, len, (FILE*)o) == len; }, f);
       fclose(f);
+    }
+    else if (cmd == "writeradio"){   /* radio.yml as the radio writes it: "checksum: N" (CRC16 of what follows), then the YAML */
+      std::string p; in >> p; std::string body;
+      g_eeGeneral.manuallyEdited = 0;
+      YamlTreeWalker tree; tree.reset(get_radiodata_nodes(), (uint8_t*)&g_eeGeneral);
+      tree.generate([](void* o, const char* str, size_t len) -> bool { ((std::string*)o)->append(str, len); return true; }, &body);
+      uint16_t sum = crc16(0, (const uint8_t*)body.data(), body.size(), 0xFFFF);
+      FILE* f = fopen(p.c_str(), "wb"); fprintf(f, "checksum: %u\r\n", (unsigned)sum); fwrite(body.data(), 1, body.size(), f); fclose(f);
     }
     else if (cmd == "dump"){
       uint8_t fm = getFlightMode();
