@@ -116,7 +116,7 @@ async def main():
         await ctx2.add_init_script('delete window.showSaveFilePicker; delete window.showOpenFilePicker; delete window.showDirectoryPicker;')
         await ctx2.add_init_script("localStorage.setItem('etxm.prefs', JSON.stringify({big:true}))")
         pg = await opened(ctx2, URL, errs)
-        for sel in ('#bOpen', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bSave', '#bClose', '#bTool'):
+        for sel in ('#bOpen', '#bUndo', '#bRedo', '#bCheck', '#bSave', '#bClose', '#bTool'):
             bb = await pg.locator(sel).bounding_box()
             check(bb and bb['x'] >= 0 and bb['x'] + bb['width'] <= 412.5 and bb['width'] >= 30, 'large text: %s inside the screen (%r)' % (sel, bb and round(bb['x'] + bb['width'])))
         rows = await pg.evaluate("() => [...document.querySelectorAll('#stagebar .seg, #stagebar .togrow')].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top + r.height / 2), Math.round(r.right)]; })")

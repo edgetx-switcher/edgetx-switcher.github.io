@@ -213,7 +213,7 @@ async def main():
         await pg.set_viewport_size({'width': 412, 'height': 860}); await pg.reload(); await pg.wait_for_timeout(900)
         if await pg.locator('.card.resume button.pri').count():
             await pg.click('.card.resume button.pri'); await pg.wait_for_timeout(900)
-        for sel in ('#bOpen', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bSave', '#bClose', '#bTool', '#bQuit'):
+        for sel in ('#bOpen', '#bUndo', '#bRedo', '#bCheck', '#bSave', '#bClose', '#bTool', '#bQuit'):
             bb = await pg.locator(sel).bounding_box()
             check(bb and bb['x'] >= 0 and bb['x'] + bb['width'] <= 412.5 and bb['width'] >= 28, 'narrow computer window, large text: %s inside (%r)' % (sel, bb and round(bb['x'] + bb['width'])))
         await pg.screenshot(path=f'{SHOTS}/216_pc_narrow_big.png')

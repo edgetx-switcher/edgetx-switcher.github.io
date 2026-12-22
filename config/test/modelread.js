@@ -60,7 +60,7 @@ ok((() => { let c = 0xFFFF; for (const b of Buffer.from('123456789')){ c ^= b <<
 const ctx = {inputs:{0:'Rud', 3:'Ail'}, sensors:{0:'1RSS', 2:'RQly'}, swType:{}, swName:{}, gvNames:{0:'GzR'}, chNames:{4:'ARM'}, potNames:{}};
 const S = (x) => MR.src(x, ctx).t, W = (x) => MR.sw(x, ctx).t;
 const srcCases = {'"I0"':'[I1] Rud', 'I3':'[I4] Ail', 'I5':'[I6]', 'ls(18)':'L18', 'ch(4)':'CH5 ARM', 'gv(0)':'GV1 GzR', 'gv(2)':'GV3', 'tr(0)':'TR1', 'tele(0)':'1RSS', 'tele(-2)':'RQly-', 'tele(+2)':'RQly+',
-  'CYC2':'CYC2', 'Tmr1':'Tmr1', 'TIMER2':'Tmr2', 'T1':'T1', 'Thr':'Thr', 'SA':'SA', 'SW3':'SW3', 'P1':'P1', 'MAX':'MAX', 'NONE':'—', 'lua(0,2)':'LUA1:3', 'GR1':'GR1', '!SB':'!SB', '!ls(3)':'!L3', 'TX_VOLTAGE':'TX_VOLTAGE'};
+  'CYC2':'CYC2', 'Tmr1':'Tmr1', 'TIMER2':'Tmr2', 'T1':'Trim Rud', 'Thr':'Thr', 'SA':'SA', 'SW3':'SW3', 'P1':'P1', 'MAX':'MAX', 'NONE':'—', 'lua(0,2)':'LUA1:3', 'GR1':'GR1', '!SB':'!SB', '!ls(3)':'!L3', 'TX_VOLTAGE':'TX_VOLTAGE'};
 for (const [k, v] of Object.entries(srcCases)) ok(S(k) === v, 'source ' + k + ' -> ' + v + ' (' + S(k) + ')');
 ok(MR.src('ls(18)', ctx).ref.n === 18 && MR.src('ch(4)', ctx).ref.n === 4 && MR.src('gv(0)', ctx).ref.n === 0 && MR.src('I3', ctx).ref.n === 3, 'source references (L18 = file 17, CH5 = ch(4), GV1 = gv(0), I4 = I3)');
 const swCases = {'"SA0"':'SA↑', 'SA1':'SA−', 'SB2':'SB↓', '!SC1':'!SC−', 'SW12':'SW1↓', 'SW10':'SW1↑', 'L9':'L9', '!L21':'!L21', 'FM0':'FM0', 'FM3':'FM3', 'T1':'1RSS', 'T3':'RQly', 'ON':'ON', 'NONE':'—', 'TR2+':'TR2+', 'TrimEleUp':'Ele↑', '6P02':'6P1-3', 'TELEMETRY_STREAMING':'Tele'};

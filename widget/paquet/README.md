@@ -1,4 +1,4 @@
-# EdgeTX Switcher 0.7.1
+# EdgeTX Switcher 0.7.2
 
 Pages of buttons for the six customizable switches SW1–SW6 of EdgeTX colour radios.
 

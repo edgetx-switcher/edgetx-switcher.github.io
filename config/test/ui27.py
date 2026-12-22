@@ -13,7 +13,7 @@ import asyncio, io, zipfile, base64
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import FIXT, launch_args, NO_TOUR, serve_dist
-from fakefs import FAKE_TREES, BUSY_AUTO, model_place, mv_review, mv_save
+from fakefs import FAKE_TREES, BUSY_AUTO, model_place, mv_review, mv_save, panel, histories
 
 def check(cond, what):
     if not cond: raise AssertionError(what)
@@ -55,11 +55,11 @@ async def main():
         await pg.goto(url); await pg.wait_for_timeout(400)
         await model_place(pg, files)
         await pg.click('.mvtab[data-sec=ls]'); await pg.wait_for_timeout(150)
-        check(await pg.locator('[data-edit]').count() == 0 and await pg.locator('[data-mode=read]').get_attribute('aria-pressed') == 'true', 'Read mode: nothing can be changed')
+        check(await pg.locator('[data-edit]').count() == 0 and await pg.locator('#bMode').get_attribute('aria-pressed') == 'false', 'Read mode: nothing can be changed')
         check('relâché' not in await text(pg, '#mvBody'), 'no Edge in this model (display checked in the unit tests)')
         check(not await l16_live(pg), 'live test, original model: throttle at -93 %, L16 (Thr < -95) off')
         await pg.click('[data-mode=edit]'); await pg.wait_for_timeout(150)
-        check(await pg.locator('[data-edit]').count() == 13 and await pg.locator('[data-del]').count() == 13 and 'attendent dans l’éditeur' in await text(pg, '.mvro'), 'Edit mode: Edit / Delete on each of the 13 logical switches; nothing written until saved')
+        check(await pg.locator('[data-edit]').count() == 13 and await pg.locator('[data-del]').count() == 13 and 'attendent dans l’éditeur' in await panel(pg), 'Edit mode: Edit / Delete on each of the 13 logical switches; nothing written until saved')
         check(await pg.locator('[data-key="ls:10"] .mvst.lua').count() == 1 and await pg.locator('[data-key="ls:16"] .mvst.lua').count() == 0, 'L10 (Sticky without trigger, driven by EdgeTX Switcher): flagged "Lua"')
         await edit_l16(pg, -90)
         check('L16 = Thr < -90' in (await text(pg, '.mvpreview')).replace('\n', ' '), 'the sentence follows what is typed: L16 = Thr < -90')
@@ -149,7 +149,7 @@ async def main():
         await pg.locator('#wsPlaces .xdest', has_text='TX15').click(); await pg.wait_for_selector('#wsAllSame', timeout=20000)
         check(await pg.evaluate('window.__writes.length') == w0, 'copied again with nothing different: nothing written')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
-        await pg.click('#bHist'); await pg.wait_for_timeout(300)
+        await histories(pg, 'hModel')
         check(await pg.locator('#mvHistList [data-hdl]').count() == 4, 'History: 4 versions kept (before / after each of the two writings)')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
         await pg.click('#mvDropAll'); await pg.wait_for_timeout(150)

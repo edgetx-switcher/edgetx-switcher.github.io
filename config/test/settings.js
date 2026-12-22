@@ -43,6 +43,23 @@ ok(ref.cases.length === 2000 && same === ref.cases.length, same + ' / ' + ref.ca
   const r6 = ED.apply(MODEL, [], {patches:[{path:['thrTrim'], value:'1'}, {path:['thrTrim'], value:'0'}, {path:['thrTrim'], value:'1'}]});
   ok(r6.ok && /^thrTrim: 1\r$/m.test(r6.text), 'the same value changed several times: the last one counts');
 }
+/* 0.12.0: what belongs to one radio stays there; what the flight depends on is recognised */
+{
+  const RAD = rd('radio_20261213.yml'), TW = rd('tinywhoop_20261213.yml'), CO = rd('user_20261215/companion_radio.yml');
+  const other = RAD.replace('mid: 1067', 'mid: 1501').replace('internalModuleBaudrate: 3', 'internalModuleBaudrate: 1').replace('currModelFilename: "model1.yml"', 'currModelFilename: "model9.yml"').replace('speakerVolume: 20', 'speakerVolume: 3');
+  const k = ED.radioKeepOwn(other, RAD), O = (t) => Y.obj(Y.parse(t).root);
+  ok(k && !/1501|model9/.test(k) && /speakerVolume: 3\r/.test(k) && /internalModuleBaudrate: 3\r/.test(k) && Y.declaredChecksum(k) === Y.checksum(k), 'radio.yml of another radio: calibration, module speed and selected model of the destination, the rest taken, checksum right');
+  ok(ED.radioKeepOwn(RAD, RAD) === RAD, 'the same radio: not a byte changed');
+  const noCal = RAD.replace(/calib: \r\n(?:   .*\r\n)+/, ''), k2 = ED.radioKeepOwn(noCal, RAD);
+  ok(k2 && JSON.stringify(O(k2).calib) === JSON.stringify(O(RAD).calib) && k2.indexOf('calib:') < k2.indexOf('vBatWarn:'), 'no calibration in the new file: that of the destination is put in its place');
+  const k3 = ED.radioKeepOwn(RAD, CO), k4 = ED.radioKeepOwn(CO, RAD);
+  ok(k3 && k4 && JSON.stringify(O(k3).calib || null) === JSON.stringify(O(CO).calib || null) && JSON.stringify(O(k4).calib) === JSON.stringify(O(RAD).calib), 'with the radio.yml written by Companion, both ways');
+  const d = (m, r) => ED.criticalDiff({model:TW, radio:RAD}, {model:m || TW, radio:r || RAD}).join();
+  const cases = [[TW.replace('Thr,-95', 'Thr,-90'), 0, 'arm'], [TW.replace('swtch: "L9"', 'swtch: "SA2"'), 0, 'arm'], [TW.replace('type: TYPE_CROSSFIRE', 'type: TYPE_GHOST'), 0, 'module'], [TW.replace('crsfArmingMode: 0', 'crsfArmingMode: 1'), 0, 'arm,module'],
+    [TW.replace('weight: "gv(0)"', 'weight: 100'), 0, 'thr,sticks'], [TW.replace(/disableThrottleWarning: 0/, 'disableThrottleWarning: 1'), 0, 'warn'], [0, RAD.replace('stickMode: 1', 'stickMode: 0'), 'sticks'], [TW.replace('trimInc: 0', 'trimInc: 1'), RAD.replace('speakerVolume: 20', 'speakerVolume: 3'), '']];
+  for (const [m, r, want] of cases) ok(d(m, r) === want, 'flight settings changed: ' + (want || 'none') + ' (' + d(m, r) + ')');
+  ok(!ED.failsafeUsed({type:'TYPE_CROSSFIRE'}) && ED.failsafeUsed({type:'TYPE_ISRM_PXX2'}) && ED.failsafeUsed({type:'TYPE_XJT_PXX1', subType:'0'}) && !ED.failsafeUsed({type:'TYPE_XJT_PXX1', subType:'1'}) && !ED.failsafeUsed({type:'TYPE_GHOST'}), 'failsafe: only the modules whose failsafe the firmware sends');
+}
 /* every value offered is valid, and only those */
 {
   let n = 0, wrong = 0;

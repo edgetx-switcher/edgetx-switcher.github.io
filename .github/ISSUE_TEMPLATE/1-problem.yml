@@ -42,7 +42,7 @@ body:
     attributes:
       label: EdgeTX Switcher version / Version d'EdgeTX Switcher
       description: Shown by the gear of the Footer menu in the shipped file, or in the editor ⚙️. / Affichée par la roue dentée du menu Footer du fichier livré, ou dans l'éditeur ⚙️.
-      placeholder: "0.7.1"
+      placeholder: "0.7.2"
   - type: textarea
     id: info
     attributes:

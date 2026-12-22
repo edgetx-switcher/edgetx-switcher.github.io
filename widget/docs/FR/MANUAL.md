@@ -1,6 +1,6 @@
 # EdgeTX Switcher — Manuel d'utilisation
 
-Version 0.7.1
+Version 0.7.2
 
 ![Les six boutons de la radio et leur page à l'écran](../img/radio.png)
 
@@ -610,7 +610,8 @@ EdgeTX Switcher est conçu pour ne jamais laisser une sortie dans un état incon
 - **Pendant le verrouillage en vol**, ni les boutons, ni le toucher, ni les touches du widget n'agissent.
 - **Un groupe RADIO a toujours une sortie active.** La nouvelle sortie s'active avant que l'ancienne se coupe.
 - **L'écran montre l'état réel.** Une sortie modifiée ailleurs dans le modèle est rétablie aussitôt.
-- **La radio ne démarre jamais verrouillée**, et désarmer déverrouille toujours.
+- **La radio ne démarre jamais verrouillée**, et désarmer déverrouille toujours, même si le script rencontre une erreur. Si la voie d'armement est un instant illisible en vol, la radio reste verrouillée.
+- **Si la radio redémarre d'elle-même en vol** (coupure ou blocage), EdgeTX repart sans lancer les scripts Lua. Les inters logiques Bistables gardent leur état : vos fonctions restent comme avant la coupure, mais les boutons SW1 à SW6 et leur affichage n'agissent plus. Posez-vous, puis éteignez et rallumez la radio.
 
 > ⚠️ **Précautions**
 >
@@ -689,4 +690,5 @@ Les signalements sont publics : n'y mettez rien de personnel.
 
 | Version | Apports |
 | --- | --- |
+| 0.7.2 | Verrouillage en vol plus sûr : si la voie d’armement est un instant illisible, la radio reste verrouillée ; en cas d’erreur du script, désarmer rend toujours l’écran tactile. |
 | 0.7.1 | Première version publiée : EdgeTX Switcher (le script de la radio) et son éditeur EdgeTX Switcher Config. |

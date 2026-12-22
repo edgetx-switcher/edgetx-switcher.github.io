@@ -53,6 +53,9 @@ TEST(Oracle, Run)
       memset(act, 0, sizeof(act)); memset(mixState, 0, sizeof(mixState));   // mixer lines as at power on (a batch loads many models in one run)
       for (int i = 0; i < MAX_ANALOG_INPUTS; i++) anaSetFiltered(i, 0);   // every stick and pot at the centre
       for (int i = 0; i < switchGetMaxAllSwitches(); i++) simuSetSwitch(i, -1);
+      for (int i = 0; i < 2 * MAX_TRIMS; i++) simuSetTrim(i, false);
+      for (int i = 0; i < 10; i++) keysPollingCycle();
+      getTrimEvent();   // every trim button released
       logicalSwitchesReset(); logicalSwitchesInit(false);   // as at model load: Sticky kept only when persistent
       setFSStartupPosition();
       s_mixer_first_run_done = false;
@@ -64,6 +67,20 @@ TEST(Oracle, Run)
     else if (cmd == "sticky"){ int i, v; in >> i >> v; uint8_t msg = (1 << 6) | (v ? (1 << 7) : 0) | (i & 0x3F); luaSetStickySwitchBuffer.write(msg); }   // Lua setStickySwitch(i, v)
     else if (cmd == "gvset"){ int g, fm, v; in >> g >> fm >> v; if (fm < MAX_FLIGHT_MODES && g < MAX_GVARS && v >= -GVAR_MAX && v <= GVAR_MAX) SET_GVAR(g, v, fm); }   // Lua model.setGlobalVariable(g, fm, v)
     else if (cmd == "trim"){ int fm, i, v; in >> fm >> i >> v; setTrimValue(fm, i, v); }
+    else if (cmd == "trimkey"){ int idx, up, v; in >> idx >> up >> v; simuSetTrim(inputMappingConvertMode(idx) * 2 + up, v != 0); }   // a trim button (idx: Rud Ele Thr Ail)
+    else if (cmd == "stept"){   /* as step, with the trim buttons: keys read, mixer, then checkTrims() (mixer.cpp doMixerPeriodicUpdates) */
+      int n; in >> n;
+      for (int k = 0; k < n; k++){
+        g_tmr10ms++; keysPollingCycle(); getSwitchesPosition(false); evalMixes(1);
+        if (++ticks % 10 == 0) logicalSwitchesTimerTick();
+        checkTrims();
+      }
+    }
+    else if (cmd == "dumpt"){   /* the value of each trim in each flight mode */
+      fprintf(out, "T");
+      for (int f = 0; f < MAX_FLIGHT_MODES; f++) for (int i = 0; i < 4; i++) fprintf(out, " %d", getTrimValue(f, i));
+      fprintf(out, "\n");
+    }
     else if (cmd == "step"){   /* one step = 10 ms, as the radio: switches read, mixer, and every 100 ms the logical switch timers */
       int n; in >> n;
       for (int k = 0; k < n; k++){

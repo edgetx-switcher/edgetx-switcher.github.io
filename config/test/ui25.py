@@ -9,7 +9,7 @@ import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import SHOTS, TINY, FIXT, launch_args, NO_TOUR, serve_dist
-from fakefs import FAKE_TREES, BUSY_AUTO, place_with
+from fakefs import FAKE_TREES, BUSY_AUTO, place_with, panel
 
 def check(cond, what):
     if not cond: raise AssertionError(what)
@@ -68,10 +68,10 @@ async def main():
         await place_with(pg, 'SD', card())
         pages = await pg.locator('#navlist .pagegrid > *').count()
         await pg.click('#bModel'); await pg.wait_for_timeout(400)
-        check('Lecture seule' in await text(pg, '#modelview'), 'read only said')
-        st = await text(pg, '#mvStatus')
-        check('910' in st and 'tx15' in st and '2.12.5' in st, 'status: format checked, 910 settings, EdgeTX 2.12.5, TX15: ' + st)
-        check('avec RADIO/radio.yml' in await text(pg, '.mvsum') and 'lieu de travail : SD' in await text(pg, '.mvsum'), 'the model of the set, with the radio.yml of the working place')
+        st = await panel(pg)
+        check('Lecture : rien ne peut être changé' in st and await text(pg, '#bMode .mf') == 'Lecture' and 'Tout est en ordre' in st and 'ok' in await pg.get_attribute('#bCheck', 'class'), 'read only said; green check: everything in order')
+        check('910' in st and 'tx15' in st and '2.12.5' in st, 'status: format checked, 910 settings, EdgeTX 2.12.5, TX15')
+        check('avec RADIO/radio.yml' in st and 'lieu de travail : SD' in st, 'the model of the set, with the radio.yml of the working place')
         ch5 = await text(pg, '[data-key="ch:4"]')
         check('ARM' in ch5 and 'L9' in ch5 and 'L8' in ch5 and 'L16' in ch5 and 'Thr' in ch5 and 'SE' in ch5, 'CH5 ARM: chain L9 <- L8 <- L16, down to the switches')
         ch3 = await text(pg, '[data-key="ch:2"]')
@@ -100,7 +100,7 @@ async def main():
         await sections(pg, errs)
         await pg.screenshot(path=str(SHOTS / 'ui25_pc_check.png'))
         await pg.click('.mvtab[data-sec=channels]')
-        check(not await pg.is_visible('#app') and not await pg.is_visible('#bUndo') and not await pg.is_visible('#bCheck') and await pg.is_visible('#bSave') and await pg.is_visible('#bOpen'), 'the model view hides the button configuration and its own buttons; Open and Save stay')
+        check(not await pg.is_visible('#app') and not await pg.is_visible('#bUndo') and await pg.is_visible('#bCheck') and await pg.is_visible('#bSave') and await pg.is_visible('#bOpen'), 'the model view hides the button configuration and its own buttons; Open, Save and the check stay')
         await pg.click('#bSave'); await pg.wait_for_timeout(250)
         check(await pg.locator('#wsSaveMenu').count() == 1 and 'SD' in await text(pg, '#wsPlaceNow'), 'Save · Export of the top bar: the same menu as on the buttons page, for the whole set')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
@@ -112,7 +112,7 @@ async def main():
         # language change keeps the view
         await pg.click('#bModel'); await pg.wait_for_timeout(150)
         await pg.select_option('#uiLang', 'en'); await pg.wait_for_timeout(200)
-        check(await pg.is_visible('#modelview') and 'Read only' in await text(pg, '#modelview') and 'Channels' in await text(pg, '.mvnav'), 'language changed in the view: stays, in English, model kept')
+        check(await pg.is_visible('#modelview') and (await text(pg, '#bMode')).strip() == 'Read' and 'Channels' in await text(pg, '.mvnav'), 'language changed in the view: stays, in English, model kept')
         await pg.select_option('#uiLang', 'fr'); await pg.wait_for_timeout(200)
         # files imported alone: unreadable, older EdgeTX
         bad = str(SHOTS / 'ui25_bad.yml'); open(bad, 'w').write('semver: 2.12.5\n:::\nnot yaml\n')
@@ -120,7 +120,7 @@ async def main():
         check('n’est pas un modèle EdgeTX lisible' in await text(pg, '#modelview'), 'unreadable file: said, with its line')
         old = str(SHOTS / 'ui25_old.yml'); open(old, 'wb').write(open(MODEL, 'rb').read().replace(b'semver: 2.12.5', b'semver: 2.9.4'))
         await import_file(pg, old)
-        check('non couverte (2.9.4)' in await text(pg, '#mvStatus') and await pg.locator('.mvcard').count() > 5, 'EdgeTX 2.9: read without format check, content still shown')
+        check('non couverte (2.9.4)' in await panel(pg) and await pg.locator('.mvcard').count() > 5, 'EdgeTX 2.9: read without format check, content still shown')
         check(await pg.evaluate('window.__dl') == 0 and await pg.evaluate('window.__writes.length') == 0 and not errs, 'nothing downloaded, nothing written, no page error')
         await ctx.close()
 
@@ -132,7 +132,7 @@ async def main():
         await pg.goto(url); await pg.wait_for_timeout(300)
         await place_with(pg, 'SD', card(False))
         await pg.click('#bModel'); await pg.wait_for_timeout(500)
-        sm = await text(pg, '.mvsum')
+        sm = await panel(pg)
         check('TinyWhoop' in sm and 'avec RADIO/radio.yml' in sm and '910' in sm, 'the only model opens by itself, with RADIO/radio.yml, and a new buttons file for it')
         check(await pg.evaluate('window.__writes.length') == 0 and not errs, 'nothing written on the card, no page error')
         await ctx.close()
@@ -145,7 +145,7 @@ async def main():
         await pg.goto(url); await pg.wait_for_timeout(400)
         await place_with(pg, 'SD', card())
         await pg.click('#bModel'); await pg.wait_for_timeout(400)
-        check('910' in await text(pg, '#mvStatus'), 'phone: model read, format checked')
+        check('910' in await panel(pg), 'phone: model read, format checked')
         for sec in ['channels', 'ls', 'gv', 'sf', 'out', 'check']:
             await pg.locator('.mvtab[data-sec=%s]' % sec).scroll_into_view_if_needed(); await pg.locator('.mvtab[data-sec=%s]' % sec).tap(); await pg.wait_for_timeout(120)
             sw, iw = await pg.evaluate('[document.documentElement.scrollWidth, innerWidth]')

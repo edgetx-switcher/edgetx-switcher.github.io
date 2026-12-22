@@ -187,6 +187,19 @@ Object.assign(MODELUI_TEXT.en, {"sRadio": "Radio settings", "sMore": "Timers, se
 const MODELUI_SF = {OVERRIDE_CHANNEL:'Override', TRAINER:'Trainer', INSTANT_TRIM:'Instant trim', RESET:'Reset', SET_TIMER:'Set timer', ADJUST_GVAR:'Adjust GV', VOLUME:'Volume', SET_FAILSAFE:'Set failsafe', RANGECHECK:'Range check', BIND:'Module bind',
   PLAY_SOUND:'Play sound', PLAY_TRACK:'Play track', PLAY_VALUE:'Play value', PLAY_SCRIPT:'Lua script', BACKGND_MUSIC:'BG music', BACKGND_MUSIC_PAUSE:'BG music pause', VARIO:'Vario', HAPTIC:'Haptic', LOGS:'SD logs', BACKLIGHT:'Backlight',
   SCREENSHOT:'Screenshot', RACING_MODE:'Racing mode', DISABLE_TOUCH:'No touch', SET_SCREEN:'Set main screen', DISABLE_AUDIO_AMP:'Audio amp off', RGB_LED:'RGB leds', PUSH_CUST_SWITCH:'Push CS', TEST:'Test'};
+/* 0.12.0 */
+Object.assign(MODELUI_TEXT.fr, {
+  mvHold:'maintenir', mvHoldTip:'{s} : actif tant que vous appuyez', mvLockTip:'Garder {s} enfoncé', mvUnlockTip:'Relâcher {s}', mvUnlockAll:'Tout relâcher',
+  mvTrimsLive:'Trims', mvLockHelp:'Le cadenas garde enfoncé un interrupteur momentané ou un trim, pour l’essayer avec d’autres commandes.', mvTrOff:'désactivé', mvTr3:'3 positions',
+  mvTrimPlace:'T{n} sur la radio'
+});
+Object.assign(MODELUI_TEXT.en, {
+  mvHold:'hold', mvHoldTip:'{s}: active while you press', mvLockTip:'Keep {s} pressed', mvUnlockTip:'Release {s}', mvUnlockAll:'Release all',
+  mvTrimsLive:'Trims', mvLockHelp:'The padlock keeps a momentary switch or a trim pressed, to try it together with other controls.', mvTrOff:'off', mvTr3:'3 positions',
+  mvTrimPlace:'T{n} on the radio'
+});
+Object.assign(MODELUI_TEXT.fr, {"mvModeRead": "Lecture", "mvModeEdit": "Écriture", "mvModeReadTip": "Lecture : rien ne peut être changé. Cliquez pour passer en écriture.", "mvModeEditTip": "Écriture : les réglages peuvent être changés. Cliquez pour revenir en lecture.", "mvRO": "Lecture : rien ne peut être changé.", "mvEditRO": "Écriture : vos changements attendent dans l’éditeur ; Sauvegarder les écrit avec tout l’ensemble.", "mvMoreHelp": "Minuteurs, réglages généraux du modèle, écolage, alertes de signal, modules radio et capteurs de télémétrie. En écriture, chaque carte a un bouton Modifier.", "mvPending": "{n} modification(s) en attente, pas encore sauvegardée(s)", "mvPendN": "{n} modification(s) en attente", "mvPend2": ", pas encore sauvegardée(s)", "mvFlMode": "mode {n}", "mvSeeChanges": "Voir", "mvCheckTip": "Cliquez pour le détail", "mvPanelT": "Contrôle du modèle", "mvStOk": "Tout est en ordre", "mvStPoints": "{n} point(s) à vérifier", "mvStNoRadio": "Pas de RADIO/radio.yml : types des interrupteurs et réglages de la radio inconnus.", "mvStSaved": "Aucune modification en attente", "mvStDetail": "Vérification détaillée", "mvFlT": "Réglages dont dépend le vol", "mvFlSticks": "Manches", "mvFlThr": "Gaz", "mvFlNoThr": "aucune voie ne suit le manche des gaz", "mvFlArm": "Armement", "mvFlNone": "aucune ligne de mixage", "mvFlWarn": "Alerte gaz au démarrage", "mvFlWarnOn": "active", "mvFlWarnOff": "désactivée", "mvRoomT": "Place utilisée", "mvOpenForm": "Une modification est ouverte et n’a pas été validée avec OK. Passer en lecture l’abandonne.", "mvOpenFormGo": "Abandonner et passer en lecture", "mvHistLoad": "Reprendre", "mvHistAsk": "La version du {date} remplace le modèle dans l’éditeur. Rien n’est écrit avant « Sauvegarder », qui montre ce qui change.", "mvHistLoaded": "Version du {date} reprise dans l’éditeur : à sauvegarder.", "mvHistBad": "Cette version ne passe pas les contrôles : elle ne peut pas être reprise.", "mvFsRx": "réglé dans le récepteur", "mvFsRxHelp": "Failsafe : avec ce module (ELRS / Crossfire), la radio n’envoie aucun réglage de failsafe. Il se règle dans le récepteur et dans le contrôleur de vol (Betaflight).", "mvModHelp": "Le module radio du modèle (par exemple ELRS) : voies envoyées et armement ; failsafe pour les modules dont la radio le gère. Le type de module se choisit sur la radio.", "mvRadInfoHelp": "Le mode des manches et l’étalonnage se règlent sur la radio. L’étalonnage d’une radio n’est jamais remplacé ; un changement du mode des manches est signalé avant toute écriture.", "mvGRad2": "Thème de l’écran", "mvThNone": "thème par défaut", "mvThHelp": "Le thème donne les couleurs des menus et l’image de fond de la radio.", "mvThPick": "Choisissez un thème du lieu de travail, ou créez-en un à partir d’une photo.", "mvThLoad": "Lecture des thèmes…", "mvThFresh": "nouveau, à sauvegarder", "mvThGone": "introuvable dans THEMES", "mvThNew": "Créer un thème à partir d’une photo…", "mvThNewHelp": "La photo devient l’image de fond de la radio, au format de son écran ({w} × {h}).", "mvThPhotoL": "Photo", "mvThFromFile": "Choisir un fichier…", "mvThFromPlace": "ou une image du lieu de travail ({n})", "mvThZoom": "Agrandir", "mvThMove": "glissez la photo pour la placer", "mvThNameL": "Nom du thème", "mvThBaseL": "Couleurs reprises de", "mvThMake": "Créer", "mvThNoImg": "Choisissez une photo.", "mvThBadName": "Nom : 1 à 20 caractères, lettres sans accent, chiffres, espace, - ou _.", "mvThTaken": "Ce nom est déjà pris.", "mvThBadImg": "Cette image ne peut pas être lue."});
+Object.assign(MODELUI_TEXT.en, {"mvModeRead": "Read", "mvModeEdit": "Write", "mvModeReadTip": "Read: nothing can be changed. Click to switch to writing.", "mvModeEditTip": "Write: the settings can be changed. Click to go back to reading.", "mvRO": "Read: nothing can be changed.", "mvEditRO": "Write: your changes wait in the editor; Save writes them with the whole set.", "mvMoreHelp": "Timers, general model settings, trainer, signal alerts, radio modules and telemetry sensors. In Write mode, each card has an Edit button.", "mvPending": "{n} change(s) waiting, not saved yet", "mvPendN": "{n} change(s) waiting", "mvPend2": ", not saved yet", "mvFlMode": "mode {n}", "mvSeeChanges": "View", "mvCheckTip": "Click for the details", "mvPanelT": "Model check", "mvStOk": "Everything is in order", "mvStPoints": "{n} point(s) to check", "mvStNoRadio": "No RADIO/radio.yml: switch types and radio settings unknown.", "mvStSaved": "No change waiting", "mvStDetail": "Detailed check", "mvFlT": "Settings the flight depends on", "mvFlSticks": "Sticks", "mvFlThr": "Throttle", "mvFlNoThr": "no channel follows the throttle stick", "mvFlArm": "Arming", "mvFlNone": "no mix line", "mvFlWarn": "Throttle warning at start-up", "mvFlWarnOn": "on", "mvFlWarnOff": "off", "mvRoomT": "Room used", "mvOpenForm": "A change is open and was not confirmed with OK. Switching to Read drops it.", "mvOpenFormGo": "Drop it and switch to Read", "mvHistLoad": "Take back", "mvHistAsk": "The version of {date} replaces the model in the editor. Nothing is written before “Save”, which shows what changes.", "mvHistLoaded": "Version of {date} taken back in the editor: to be saved.", "mvHistBad": "This version does not pass the checks: it cannot be taken back.", "mvFsRx": "set in the receiver", "mvFsRxHelp": "Failsafe: with this module (ELRS / Crossfire), the radio sends no failsafe setting. It is set in the receiver and in the flight controller (Betaflight).", "mvModHelp": "The radio module of the model (for example ELRS): channels sent and arming; failsafe for the modules whose failsafe the radio handles. The type of module is chosen on the radio.", "mvRadInfoHelp": "The stick mode and the calibration are set on the radio. The calibration of a radio is never replaced; a change of the stick mode is pointed out before anything is written.", "mvGRad2": "Screen theme", "mvThNone": "default theme", "mvThHelp": "The theme gives the colours of the menus and the background picture of the radio.", "mvThPick": "Choose a theme of the working place, or make one from a photo.", "mvThLoad": "Reading the themes…", "mvThFresh": "new, to be saved", "mvThGone": "not found in THEMES", "mvThNew": "Make a theme from a photo…", "mvThNewHelp": "The photo becomes the background picture of the radio, at the size of its screen ({w} × {h}).", "mvThPhotoL": "Photo", "mvThFromFile": "Choose a file…", "mvThFromPlace": "or a picture of the working place ({n})", "mvThZoom": "Enlarge", "mvThMove": "drag the photo to place it", "mvThNameL": "Name of the theme", "mvThBaseL": "Colours taken from", "mvThMake": "Make", "mvThNoImg": "Choose a photo.", "mvThBadName": "Name: 1 to 20 characters, plain letters, digits, space, - or _.", "mvThTaken": "This name is already taken.", "mvThBadImg": "This picture cannot be read."});
 if (typeof UI_TEXT !== 'undefined'){ Object.assign(UI_TEXT.fr, MODELUI_TEXT.fr); Object.assign(UI_TEXT.en, MODELUI_TEXT.en); }
 
 function MODELUI(env){
@@ -219,12 +232,13 @@ function MODELUI(env){
   function setRadio(radioText){ V.radioText = radioText || null; V.radioOrig = V.radioText; V.rg = new Map(); if (V.text){ try { V.o = MR.build(V.text, V.radioText); } catch (e) {} V.sim = null; } if (V.on) render(); }
   function getSet(){ return V.text ? {text:V.text, path:V.file, name:V.o ? V.o.name : '', radio:V.radioText, radioBase:V.radioOrig, radioChanged:V.radioText !== V.radioOrig} : null; }
   /* after the set was written: what is in the working place is the new start */
-  function afterSave(text){ V.orig = text; V.text = text; V.radioOrig = V.radioText; clearEdits(); V.lastApply = null; V.editing = null; V.form = null; V.gform = null; try { V.base = Y.obj(Y.parse(text).root) || {}; } catch (e) {} try { V.o = MR.build(text, V.radioText); } catch (e) {} V.sim = null; V.lastPend = 0; if (V.on) render(); }
+  function afterSave(text){ themeList = null; V.orig = text; V.text = text; V.radioOrig = V.radioText; clearEdits(); V.lastApply = null; V.editing = null; V.form = null; V.gform = null; try { V.base = Y.obj(Y.parse(text).root) || {}; } catch (e) {} try { V.o = MR.build(text, V.radioText); } catch (e) {} V.sim = null; V.lastPend = 0; if (V.on) render(); }
   async function dropOk(){
     if (!pend()) return true;
     return !!(await env.dialog(t('mvDropAll'), h('p', {text:t('mvDropQ', {n:pend()})}), [{l:t('mvCancel'), v:false}, {l:t('mvDropGo'), v:true, pri:true, danger:true}]));
   }
   function setFile(text, radioText, file, src){
+    themeList = null;
     V.text = text; V.radioText = radioText || null; V.radioOrig = V.radioText; V.file = file; V.err = null; V.o = null; V.focus = null;
     V.orig = text; clearEdits(); V.editing = null; V.form = null; V.gform = null; V.sim = null; V.base = null; try { V.base = Y.obj(Y.parse(text).root) || {}; } catch (e) {}
     V.start = text; V.startBase = V.base;
@@ -527,8 +541,8 @@ function MODELUI(env){
       /* modules */
       const modKeys = Object.keys(base.moduleData || {}).map(Number).sort((x, y) => x - y);
       const mods = card('mod', h('b', {text:t('mvModules')}), h('p', {class:'help', text:t('mvModHelp')}), modKeys.length ? modKeys.map(i => { const v = cur('mod', i);
-        if (isF('mod', i)) return specForm(o, 'mod', i, t(i ? 'mvGModExt' : 'mvGModInt'), ED.SET_MODULE);
-        return h('div', {class:'mvsrow', 'data-key':'mod:' + i}, h('b', {text:t(i ? 'mvGModExt' : 'mvGModInt')}), st('mod', i), ' ', h('span', {text:String(v.type).replace(/^TYPE_/, '').replace('CROSSFIRE', 'CRSF / ELRS')}), ' · ', specLine('mod', ED.SET_MODULE, v),
+        if (isF('mod', i)) return specForm(o, 'mod', i, t(i ? 'mvGModExt' : 'mvGModInt'), modSpecs(v));
+        return h('div', {class:'mvsrow', 'data-key':'mod:' + i}, h('b', {text:t(i ? 'mvGModExt' : 'mvGModInt')}), st('mod', i), ' ', h('span', {text:modName(v.type)}), ' · ', specLine('mod', modSpecs(v), v), ED.failsafeUsed(v) ? null : ' · ' + t('mvK_mod_failsafeMode') + ' : ' + t('mvFsRx'),
           v.crsf ? [' · ', specLine('crsf', ED.SET_CRSF, v.crsf, v.crsf.crsfArmingMode === '1' ? null : ['crsfArmingMode'])] : null,
           h('span', {class:'mvbtns'}, editBtn('mod', i, 'mod' + i, v), undo('mod', i, 'mod' + i)));
       }) : h('div', {class:'mvbits', text:t('mvNoneShort')}));
@@ -556,7 +570,8 @@ function MODELUI(env){
         RAD_GROUPS.map(([gk, keys]) => h('div', {class:'mvbits', 'data-rgrp':gk}, h('b', {text:t('mvRG_' + gk) + ' : '}), specLine('rad', ED.SET_RADIO.filter(x => keys.includes(x.k)), grpR(ro, 0)))), btns(0));
       const tr = isF(1) ? trainerForm() : card('rad:1', [h('b', {text:t('mvGRad1')}), st(1)], h('p', {class:'help', text:t('mvRTrHelp')}),
         grpR(ro, 1).map((x, c) => h('div', {class:'mvbits', 'data-rtr':c}, h('b', {text:STICKS[c] + ' : '}), t('mvRTrRow', {ch:+x.srcChn + 1, mode:t('mvV_rtr_mode_' + x.mode), w:x.studWeight}))), btns(1));
-      return [h('p', {class:'help', text:t('mvRadHelp')}), V.edit && !E ? h('p', {class:'mvwarn', text:t('mvRadVer')}) : null, info, gen, tr];
+      const th = isF(2) ? themeForm(o) : card('rad:2', [h('b', {text:t('mvGRad2')}), st(2)], h('div', {class:'mvth1'}, themeCanvas(grpR(ro, 2).name), h('div', {}, h('b', {id:'mvThNow', text:grpR(ro, 2).name || t('mvThNone')}), h('p', {class:'help', text:t('mvThHelp')}))), btns(2));
+      return [h('p', {class:'help', text:t('mvRadHelp')}), V.edit && !E ? h('p', {class:'mvwarn', text:t('mvRadVer')}) : null, info, th, gen, tr];
     },
     all(o){
       const box = h('div', {class:'mvraw'});
@@ -582,7 +597,7 @@ function MODELUI(env){
 
   /* ---------- live test: the mixer of the radio, computed here (modelsim.js) ---------- */
   function simGet(){
-    if (!V.sim || V.simText !== V.text || V.simRadio !== V.radioText){ V.sim = MODELSIM.create(V.text, V.radioText); V.simText = V.text; V.simRadio = V.radioText; V.simUi = {sticks:{}, pots:{}}; }
+    if (!V.sim || V.simText !== V.text || V.simRadio !== V.radioText){ V.sim = MODELSIM.create(V.text, V.radioText); V.simText = V.text; V.simRadio = V.radioText; V.simUi = {sticks:{}, pots:{}}; V.navWas = null; V.gvLast = undefined; }
     return V.sim;
   }
   function simLoop(){
@@ -610,7 +625,27 @@ function MODELUI(env){
       if (V.gvLast === undefined) V.gvLast = v;
       if (v !== V.gvLast){ api.turn(v - V.gvLast); V.gvLast = v; if (v > 900 || v < -900){ sim.setGlobalVariable(api.counter - 1, 0, 0); V.gvLast = 0; } paintSwitcher(); }
     }
+    else if (api.nav && api.pages > 1){   /* PAGE_PREV / PAGE_NEXT: a switch, a trim or a logical switch that comes on turns the page */
+      const on = (list) => list.some(x => !(api.locked && /^(AUTO|T\d|RUD|ELE|THR|AIL|DIR|PRF|GAZ)/i.test(x) && !/^!/.test(x)) && navOn(sim, st, x));
+      const p = on(api.nav.prev), n = on(api.nav.next), was = V.navWas || {}, lk = !!api.locked;
+      if (V.navWas && was.lk === lk){ if (n && !was.n && !p){ api.turn(1); paintSwitcher(); } else if (p && !was.p && !n){ api.turn(-1); paintSwitcher(); } }
+      V.navWas = {p, n, lk};
+    }
     if (api.arm){ const x = st.out[api.arm.ch - 1] / 10.24; api.setArmed(api.arm.gt ? x > api.arm.thr : x < api.arm.thr); }
+  }
+  /* is a switch named in the buttons file active in the test? (T1- … T4+ by place, AUTO, stick names, L1…, SA^ SA- SA_, !) */
+  function navOn(sim, st, x){
+    let m, neg = false; x = String(x).trim(); if (x[0] === '!'){ neg = true; x = x.slice(1); }
+    let r = null;
+    if ((m = /^L0*(\d+)$/i.exec(x))) r = !!st.ls[+m[1] - 1];
+    else if ((m = /^(T([1-8])|RUD|ELE|THR|AIL|DIR|PRF|GAZ)([-+])$/i.exec(x))){
+      const k = m[2] ? (+m[2] > 4 ? +m[2] - 1 : TRIMPOS[+m[2] - 1][stickMode()]) : {RUD:0, DIR:0, ELE:1, PRF:1, THR:2, GAZ:2, AIL:3}[m[1].toUpperCase()];
+      r = sim.trimKey(k, m[3] === '+');
+    } else if ((m = /^(S[A-Z]|SW\d)([\^\-_])$/i.exec(x))){
+      const i = sim.model.swNames.indexOf(m[1].toUpperCase()), pos = {'^':0, '-':1, '_':2}[m[2]];
+      if (i >= 0) r = sim.model.isFs[i] ? (pos === 2) === st.cfs[i] && pos !== 1 : st.hw[i] === pos;
+    }
+    return r === null ? false : neg ? !r : r;
   }
   function swPress(n, isF){
     const api = swApi(), sim = V.sim; if (!api || !sim) return;
@@ -648,7 +683,9 @@ function MODELUI(env){
     const fm = o.fms.find(f => f.n === st.fm);
     const fmEl = root.querySelector('#mvFmNow'); if (fmEl) fmEl.textContent = 'FM' + st.fm + (fm && fm.name ? ' ' + fm.name : '');
     root.querySelectorAll('[data-gvl]').forEach(el => { const g = +el.dataset.gvl, d = o.gvars[g]; el.textContent = (d.prec ? (st.gv[g] / 10).toFixed(1) : st.gv[g]) + (d.unit === 1 ? ' %' : ''); });
-    root.querySelectorAll('[data-swb]').forEach(b => { const [i, p] = b.dataset.swb.split(':').map(Number); b.classList.toggle('on', sim.model.isFs[i] ? (p === 2) === st.cfs[i] : st.hw[i] === p); });
+    root.querySelectorAll('[data-trv]').forEach(el => { const x = sim.trimState(+el.dataset.trv); const s2 = x.mode === 'off' ? t('mvTrOff') : x.mode === '3pos' ? t('mvTr3') : x.mode === 'gv' ? 'GV' + (x.gv + 1) + ' = ' + x.v : String(x.v); if (el.textContent !== s2) el.textContent = s2; });
+    const ul = root.querySelector('#mvUnlockAll'); if (ul) ul.disabled = !Object.values((V.simUi && V.simUi.lock) || {}).some(Boolean);
+    root.querySelectorAll('[data-swb]:not(.hold)').forEach(b => { const [i, p] = b.dataset.swb.split(':').map(Number); b.classList.toggle('on', sim.model.isFs[i] ? (p === 2) === st.cfs[i] : st.hw[i] === p); });
   }
   function testSection(o){
     const sim = simGet(), M = sim.model;
@@ -659,21 +696,20 @@ function MODELUI(env){
       const ty = M.swType[i]; if (ty === 'NONE') return null;
       if (api && /^SW[1-6]$/.test(n)) return null;   /* driven by the EdgeTX Switcher pages below */
       let btns;
-      if (M.isFs[i] || ty === 'TOGGLE'){
-        const hold = ty === 'TOGGLE';
-        const b = h('button', {class:'btn mvswb' + (hold ? ' hold' : ''), 'data-swb':i + ':2', title:hold ? t('mvHold') : ''}, hold ? '● ' + t('mvHold') : 'ON / OFF');
-        if (hold){
-          const set = (on) => { if (M.isFs[i]) sim.setFs(i, on); else sim.setSwitch(i, on ? 2 : 0); paintLive(); };
-          b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture && b.setPointerCapture(e.pointerId); set(true); });
-          ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, () => set(false)));
-        } else b.addEventListener('click', () => { sim.setFs(i, !sim.state().cfs[i]); paintLive(); });
-        btns = [b];
-      } else {
+      if (ty === 'TOGGLE') btns = momentary('sw:' + i, n, t('mvHold'), {'data-swb':i + ':2'}, (on) => { if (M.isFs[i]) sim.setFs(i, on); else sim.setSwitch(i, on ? 2 : 0); });
+      else if (M.isFs[i]) btns = [h('button', {class:'btn mvswb', 'data-swb':i + ':2', on:{click:() => { sim.setFs(i, !sim.state().cfs[i]); paintLive(); }}}, 'ON / OFF')];
+      else {
         const poss = ty === '2POS' ? [0, 2] : [0, 1, 2];
         btns = poss.map(p => h('button', {class:'btn mvswb', 'data-swb':i + ':' + p, on:{click:() => { sim.setSwitch(i, p); paintLive(); }}}, ['↑', '−', '↓'][p]));
       }
       return h('div', {class:'mvsw'}, h('b', {text:n}), btns);
     }));
+    /* the trims: two momentary buttons each, named by their place on the radio (T1 to T4) and their stick */
+    const nT = trimCount(o), order = [...Array(nT).keys()].sort((a, b) => trimPlace(a) - trimPlace(b));
+    const trims = h('div', {class:'mvtrs', id:'mvTrimsLive'}, order.map(ti => h('div', {class:'mvtr', 'data-tr':ti}, h('b', {}, trimTag(ti)),
+      momentary('tr:' + ti + ':0', trimTag(ti) + ' −', '−', {'data-trk':ti + ':0'}, (on) => sim.setTrimKey(ti, false, on)),
+      h('span', {class:'mvtrv', 'data-trv':ti}),
+      momentary('tr:' + ti + ':1', trimTag(ti) + ' +', '+', {'data-trk':ti + ':1'}, (on) => sim.setTrimKey(ti, true, on)))));
     const used = new Set(o.channels.map(c => c.ch)); o.outputs.forEach((x, c) => { if (x.set) used.add(c); });
     const outs = h('div', {class:'mvouts'}, [...used].sort((a, b) => a - b).map(c => h('div', {class:'mvoutrow', 'data-ch':c},
       h('span', {class:'mvchn'}, h('b', {text:'CH' + (c + 1)}), ' ', (o.channels.find(x => x.ch === c) || {}).lines ? (o.channels.find(x => x.ch === c).lines[0].name || o.ctx.chNames[c] || '') : ''),
@@ -685,9 +721,11 @@ function MODELUI(env){
     const notSim = M.unsupported.filter(x => !(api && /lua/i.test(x))).concat(M.ls.some(l => l.tele) ? ['telemetry'] : [], scripts.length ? [t('mvLuaOther', {list:[...new Set(scripts)].join(', ')})] : []);
     const box = h('div', {id:'mvLive', class:'mvlive'},
       h('div', {class:'mvlcol'}, h('div', {class:'mvct'}, h('b', {text:t('mvSticks')})), sticks, h('div', {class:'mvct'}, h('b', {text:t('mvSwitches')})), sws,
+        h('div', {class:'mvct'}, h('b', {text:t('mvTrimsLive')})), trims, h('p', {class:'help', text:t('mvLockHelp')}),
+        h('div', {class:'mvbtns'}, h('button', {class:'btn small', id:'mvUnlockAll', on:{click:() => { for (const f of Object.values(V.simUi.free || {})) f(); paintLive(); }}}, t('mvUnlockAll'))),
         api ? h('div', {class:'mvswp', id:'mvSwitcher'}, switcherKids(api)) : (M.swNames.some(n => /^SW[1-6]$/.test(n)) ? h('p', {class:'help', id:'mvNoSwitcher', text:t('mvNoSwitcher')}) : null),
         h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvCenter', on:{click:() => { ['Rud', 'Ele', 'Thr', 'Ail'].forEach(n => { sim.setStick(n, 0); V.simUi.sticks[n] = 0; }); M.pots.forEach((n, i) => { sim.setPot(i, 0); V.simUi.pots[n] = 0; }); render(); }}}, t('mvCenter')),
-          h('button', {class:'btn', id:'mvRestart', title:t('mvResetTip'), on:{click:() => { V.sim = null; render(); }}}, t('mvReset')))),
+          h('button', {class:'btn', id:'mvRestart', title:t('mvResetTip'), on:{click:() => { V.sim = null; const a = swApi(); if (a){ a.reset(); a.setArmed(false); } render(); }}}, t('mvReset')))),
       h('div', {class:'mvlcol'}, h('div', {class:'mvct'}, h('b', {text:t('mvOutputs')})), outs,
         h('div', {class:'mvct'}, h('b', {text:t('mvFmLive')}), ' ', h('span', {id:'mvFmNow', class:'mvref'})),
         h('div', {class:'mvct'}, h('b', {text:t('mvLsLive')})), lsl,
@@ -695,6 +733,31 @@ function MODELUI(env){
     setTimeout(() => { paintLive(); simLoop(); }, 0);
     return [h('p', {class:'help', text:t('mvTestHelp')}), notSim.length ? h('p', {class:'mvnote', text:t('mvNotSim', {list:notSim.join(', ')})}) : null, box];
   }
+  /* a momentary control (SF, a trim button): held while pressed; its padlock keeps it pressed, to try it together with
+     others. The lock belongs to the test running (Restart releases everything) */
+  const LOCK_SVG = (on) => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M5 11h14v10H5z' + (on ? 'M8 11V7a4 4 0 0 1 8 0v4' : 'M8 11V7a4 4 0 0 1 7.6-1.7') + '"/></svg>';
+  function momentary(id, name, label, data, apply){
+    const U2 = V.simUi; U2.lock = U2.lock || {}; U2.free = U2.free || {}; U2.show = U2.show || {};
+    let down = false;
+    const now = () => { apply(down || !!U2.lock[id]); show(); paintLive(); };
+    const b = h('button', Object.assign({class:'btn mvswb hold', title:t('mvHoldTip', {s:name}), 'aria-label':name}, data), label);
+    const k = h('button', {class:'btn mvlk', 'data-lk':id, on:{click:() => { U2.lock[id] = !U2.lock[id]; now(); }}});
+    const show = () => { const on = !!U2.lock[id]; k.innerHTML = LOCK_SVG(on); k.classList.toggle('on', on); k.setAttribute('aria-pressed', String(on)); k.title = t(on ? 'mvUnlockTip' : 'mvLockTip', {s:name}); k.setAttribute('aria-label', k.title); b.classList.toggle('on', down || on); };
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} down = true; now(); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, () => { if (down){ down = false; now(); } }));
+    b.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat){ e.preventDefault(); down = true; now(); } });
+    ['keyup', 'blur'].forEach(ev => b.addEventListener(ev, () => { if (down){ down = false; now(); } }));
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+    U2.free[id] = () => { down = false; U2.lock[id] = false; apply(false); show(); };
+    apply(!!U2.lock[id]); show();
+    return [b, k];
+  }
+  /* place of a trim on the radio (T1 right horizontal, T2 right vertical, T3 left vertical, T4 left horizontal), by stick mode:
+     the numbers printed on the radio and used by the buttons file; T5 and more keep their number */
+  const TRIMPOS = [[3, 3, 0, 0], [2, 1, 2, 1], [1, 2, 1, 2], [0, 0, 3, 3]], TR_NAMES = ['Rud', 'Ele', 'Thr', 'Ail'];
+  const stickMode = () => { const r = radioObj(V.radioText); return Math.max(0, Math.min(3, r ? +r.stickMode || 0 : 1)); };
+  const trimPlace = (ti) => ti > 3 ? ti + 1 : TRIMPOS.findIndex(r => r[stickMode()] === ti) + 1;
+  const trimTag = (ti) => ti > 3 ? 'T' + (ti + 1) : 'T' + trimPlace(ti) + ' (' + TR_NAMES[ti] + ')';
   function slider(name, set, val, keep){
     const out = h('output', {text:String(val)});
     const r = h('input', {type:'range', min:-100, max:100, step:1, value:val, 'aria-label':name, 'data-stick':name, on:{input:() => { const v = +r.value; out.textContent = v; set(v * 10.24); keep(v); paintLive(); }, dblclick:() => { r.value = 0; r.dispatchEvent(new Event('input')); }}});
@@ -755,7 +818,7 @@ function MODELUI(env){
     set:(o, i) => { const src = i === 0 ? (o || {}) : i === 1 ? ((o && o.trainerData) || {}) : ((o && o.rfAlarms) || {warning:'45', critical:'42'}); const v = {};
       for (const sp of SET_OF[i]) v[sp.k] = src[sp.k] != null ? String(src[sp.k]) : specDefault(sp); return v; },
     /* a radio module: channels, failsafe, ELRS arming, and (internal module) the failsafe positions */
-    mod:(o, i) => { const x = ((o && o.moduleData) || {})[i]; if (!x) return null; const v = {type:String(x.type || '')};
+    mod:(o, i) => { const x = ((o && o.moduleData) || {})[i]; if (!x) return null; const v = {type:String(x.type || ''), subType:String(x.subType || '0')};
       for (const sp of ED.SET_MODULE) v[sp.k] = x[sp.k] != null ? String(x[sp.k]) : specDefault(sp);
       const c = x.mod && x.mod.crsf; v.crsf = c ? {crsfArmingMode:String(c.crsfArmingMode || '0'), crsfArmingTrigger:String(c.crsfArmingTrigger || 'NONE')} : null;
       if (i === 0){ const f = (o && o.failsafeChannels) || {}; v.fs = [...Array(32).keys()].map(c2 => String((f[c2] && f[c2].val) || '0')); }
@@ -1237,11 +1300,11 @@ function MODELUI(env){
       return card('pot:' + k, [h('b', {text:lab(k)}), c.name ? ' ' + c.name : '', lab(k) !== k ? h('small', {text:' (' + k + ')'}) : null],
         h('div', {}, c.type ? t(POT_T[c.type] || 'mvPotPot') : t('mvPotUnknown')), c.inv && +c.inv ? h('div', {class:'mvbits', text:t('mvPotInv')}) : null,
         h('div', {class:'mvbits', text:u.length ? t('mvUsedBy2', {list:u.join(', ')}) : t('mvPotUnused')})); });
-    const TR = ['Rud', 'Ele', 'Thr', 'Ail'];
+    const TR = TR_NAMES;
     const trimCards = TR.map((nm, ti) => {
       const st = o.fms.map(f => { const x = f.trims[ti]; if (!x) return null; return 'FM' + f.n + ' ' + (x.kind === 'off' ? t('mvTrimNone') : x.kind === '3pos' ? t('mvTrim3pos') : (x.kind === 'own' ? t('mvTrimOwn') : t('mvTrimFrom', {n:x.fm})) + (x.add ? t('mvTrimAdd') : '') + (x.kind === 'own' || x.add ? ' = ' + x.value : '')); }).filter(Boolean);
-      const u = rawUses(o, 'T' + (ti + 1));
-      return card('trim:' + ti, [h('b', {text:t('mvTrimCard', {s:nm})}), h('small', {text:' (T' + (ti + 1) + ')'})], h('div', {class:'mvbits', text:st.join(' · ')}), u.length ? h('div', {class:'mvbits', text:t('mvUsedBy2', {list:u.join(', ')})}) : null);
+      const u = [...new Set([...rawUses(o, 'T' + (ti + 1)), ...rawUses(o, MR.TRIM_SW[ti * 2]), ...rawUses(o, MR.TRIM_SW[ti * 2 + 1])])];
+      return card('trim:' + ti, [h('b', {text:t('mvTrimCard', {s:nm})}), h('small', {text:' · ' + t('mvTrimPlace', {n:trimPlace(ti)})})], h('div', {class:'mvbits', text:st.join(' · ')}), u.length ? h('div', {class:'mvbits', text:t('mvUsedBy2', {list:u.join(', ')})}) : null);
     });
     return [h('h3', {class:'mvh3', text:t('mvPotsH')}), h('p', {class:'help', text:t('mvPotsHelp')}), potCards, h('h3', {class:'mvh3', text:t('mvTrimsH')}), trimCards];
   }
@@ -1549,6 +1612,8 @@ function MODELUI(env){
     return out;
   }
   /* the form of a group of settings (kind tmr / set / mod / sen / rad) */
+  /* the failsafe is offered only for the modules whose failsafe the radio sends */
+  const modSpecs = (v) => ED.SET_MODULE.filter(sp => sp.k !== 'failsafeMode' || ED.failsafeUsed(v));
   function specForm(o, kind, key, title, specs){
     const F = V.gform, x = F.obj, k2 = vk(kind, key), again = () => render();
     const probs = specProblems(kind, key, x);
@@ -1558,7 +1623,8 @@ function MODELUI(env){
     const extra = [];
     if (kind === 'mod' && x.crsf){ extra.push(h('div', {class:'mvct'}, h('b', {text:t('mvCrsfT')})), h('p', {class:'mvwarn', text:t('mvCrsfWarn')}), row(labOf('crsf', 'crsfArmingMode'), specInput(o, 'crsf', ED.SET_CRSF[0], x.crsf, 'sf_crsfArmingMode', again)));
       if (x.crsf.crsfArmingMode === '1') extra.push(row(labOf('crsf', 'crsfArmingTrigger'), specInput(o, 'crsf', ED.SET_CRSF[1], x.crsf, 'sf_crsfArmingTrigger', again))); }
-    if (kind === 'mod' && x.fs && x.failsafeMode === 'CUSTOM'){
+    if (kind === 'mod' && !ED.failsafeUsed(x)) extra.unshift(h('p', {class:'help', id:'mvFsRx', text:t('mvFsRxHelp')}));
+    if (kind === 'mod' && x.fs && x.failsafeMode === 'CUSTOM' && ED.failsafeUsed(x)){
       const n0 = +x.channelsStart, n = Math.min(+x.channelsCount, 32 - n0);
       extra.push(h('div', {class:'mvct'}, h('b', {text:t('mvFsT')})), h('p', {class:'help', text:t('mvFsHelp')}));
       for (let c = n0; c < n0 + n; c++){
@@ -1582,6 +1648,7 @@ function MODELUI(env){
   function grpR(ro, key){
     ro = ro || {};
     if (key === 0){ const v = {}; for (const sp of ED.SET_RADIO) v[sp.k] = ro[sp.k] != null ? String(ro[sp.k]) : specDefault(sp); return v; }
+    if (key === 2) return {name:String(ro.selectedTheme || '')};
     const mix = (ro.trainer && ro.trainer.mix) || {};
     return [0, 1, 2, 3].map(c => { const x = mix[c] || {}; return {srcChn:String(x.srcChn != null ? x.srcChn : c), mode:String(x.mode || 'OFF'), studWeight:String(x.studWeight != null ? x.studWeight : 0)}; });
   }
@@ -1589,6 +1656,7 @@ function MODELUI(env){
     const ro = radioObj(V.radioOrig) || {}, out = [];
     for (const [key, v] of V.rg){
       if (key === 0){ for (const sp of ED.SET_RADIO){ const a = ro[sp.k]; if (v[sp.k] != null && String(a) !== String(v[sp.k])) out.push({path:[sp.k], value:String(v[sp.k])}); } continue; }
+      if (key === 2){ if (String(ro.selectedTheme || '') !== v.name) out.push({path:['selectedTheme'], value:v.name}); continue; }
       const now = grpR(ro, 1);
       v.forEach((x, c) => { for (const sp of ED.SET_RTRAINER) if (String(now[c][sp.k]) !== String(x[sp.k])) out.push({path:['trainer', 'mix', c, sp.k], value:String(x[sp.k])}); });
     }
@@ -1610,6 +1678,72 @@ function MODELUI(env){
     V.sim = null;
     logAdd('info', t('mvGLog', {what:groupName('rad', key)}));
     return true;
+  }
+  /* ---------- the theme of the radio: chosen among those of the working place, or made from a photo ---------- */
+  const DEF_THEME = 'EdgeTX Default', THEME_W = 480, THEME_H = 320;
+  const lcdSize = () => { const b = V.o && V.o.read.board; return /^(tx16s|x10|x12s|t16|t18|tx16smk3)/.test(b || '') ? [480, 272] : [THEME_W, THEME_H]; };
+  let themeList = null;
+  const themesLoad = async (again) => { if (!themeList || again){ try { themeList = env.themes ? await env.themes.list() : []; } catch (e) { themeList = []; } } return themeList; };
+  /* a small picture of the theme: its background, and the bar with its colours */
+  function themeCanvas(name, wide){
+    const c = h('canvas', {class:'mvthc', width:240, height:160, 'data-thc':name, role:'img', 'aria-label':name}); 
+    (async () => {
+      const x = (await themesLoad()).find(q => q.name === name), g = c.getContext('2d'), col = (k, d) => '#' + ((x && x.colors[k]) || d);
+      g.fillStyle = name === DEF_THEME || !x ? '#E4EEFF' : col('SECONDARY3', 'E4EEFF'); g.fillRect(0, 0, 240, 160);
+      if (x){ const [w, hh] = lcdSize(); let b = null; for (const f of ['background_' + w + 'x' + hh + '.png', 'background.png']){ b = await env.themes.file('/THEMES/' + x.folder + '/' + f); if (b) break; }
+        if (b){ try { const im = await createImageBitmap(new Blob([b])); const r = Math.max(240 / im.width, 160 / im.height); g.drawImage(im, (240 - im.width * r) / 2, (160 - im.height * r) / 2, im.width * r, im.height * r); } catch (e) {} } }
+      g.fillStyle = col('SECONDARY1', '125E99'); g.fillRect(0, 0, 240, 22);
+      ['FOCUS', 'EDIT', 'ACTIVE', 'WARNING'].forEach((k, i) => { g.fillStyle = col(k, ['14A1E5', '009909', 'FFDE00', 'E00000'][i]); g.fillRect(150 + i * 21, 5, 17, 12); });
+    })();
+    return c;
+  }
+  function themeForm(o){
+    const F = V.gform, x = F.obj, box = h('div', {class:'mvths', id:'mvThs'}, t('mvThLoad'));
+    themesLoad().then(list => {
+      const all = [{name:DEF_THEME, builtin:true}, ...list.filter(q => q.name !== DEF_THEME)];
+      if (x.name && !all.some(q => q.name === x.name)) all.push({name:x.name, gone:true});
+      box.replaceChildren(...all.map(q => h('button', {class:'mvth' + (q.name === x.name ? ' on' : ''), 'data-th':q.name, 'aria-pressed':String(q.name === x.name), disabled:q.gone || q.name.length > 26, on:{click:() => { x.name = q.name; render(); }}}, themeCanvas(q.name), h('b', {text:q.name}), q.fresh ? h('small', {text:t('mvThFresh')}) : q.gone ? h('small', {text:t('mvThGone')}) : null)));
+    });
+    return h('div', {class:'mvcard mvform', id:'mvGForm', 'data-form':'rad:2'}, h('div', {class:'mvct'}, h('b', {text:t('mvGRad2')})), h('p', {class:'help', text:t('mvThPick')}), box,
+      h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvThNew', on:{click:() => newTheme()}}, t('mvThNew'))),
+      h('div', {class:'mvbtns'}, h('button', {class:'btn pri', id:'mvFormOk', on:{click:() => { if (setRadioGroup(2, cp(x))){ V.gform = null; render(); } }}}, t('mvOk')), h('button', {class:'btn', id:'mvFormCancel', on:{click:() => { V.gform = null; render(); }}}, t('mvCancel'))));
+  }
+  /* a theme made from a photo: the photo cut to the screen, the colours of an existing theme */
+  async function newTheme(){
+    const list = await themesLoad(), [W2, H2] = lcdSize(), cv = h('canvas', {width:W2, height:H2, class:'mvthbig', id:'mvThBig'}), g = cv.getContext('2d');
+    let im = null, dx = .5, dy = .5, zoom = 1;
+    const draw = () => { g.fillStyle = '#111'; g.fillRect(0, 0, W2, H2); if (!im) return; const r = Math.max(W2 / im.width, H2 / im.height) * zoom, w = im.width * r, hh = im.height * r; g.drawImage(im, (W2 - w) * dx, (H2 - hh) * dy, w, hh); };
+    const take = async (blob, nm) => { try { im = await createImageBitmap(blob, {imageOrientation:'from-image'}); dx = dy = .5; draw(); if (!nameIn.value){ nameIn.value = String(nm || '').split('/').pop().replace(/\.[^.]*$/, '').normalize('NFD').replace(/[^A-Za-z0-9 _-]/g, '').slice(0, 20); } ready(); } catch (e) { toast(t('mvThBadImg')); } };
+    const fileIn = h('input', {type:'file', accept:'image/*', hidden:true, id:'mvThFile', on:{change:() => { const f = fileIn.files[0]; if (f) take(f, f.name); }}});
+    const nameIn = h('input', {class:'mvtxt', id:'mvThName', maxlength:20, style:'width:14rem', on:{input:() => ready()}});
+    const base = h('select', {class:'mvsel', id:'mvThBase'}, [DEF_THEME, ...list.map(q => q.name).filter(n => n !== DEF_THEME)].map(n => h('option', {value:n, text:n, selected:n === V.gform.obj.name})));
+    const why = h('p', {class:'mvwarn', id:'mvThWhy'});
+    const folder = (n) => n.trim().replace(/\s+/g, '_');
+    const bad = () => { const n = nameIn.value.trim(); return !im ? t('mvThNoImg') : !/^[A-Za-z0-9][A-Za-z0-9 _-]{0,19}$/.test(n) ? t('mvThBadName') : n === DEF_THEME || /^edgetx$/i.test(folder(n)) || list.some(q => !q.fresh && (q.name.toLowerCase() === n.toLowerCase() || q.folder.toLowerCase() === folder(n).toLowerCase())) ? t('mvThTaken') : ''; };
+    const ready = () => { const w = bad(); why.textContent = w; const b = document.querySelector('#modal footer .btn.pri'); if (b) b.disabled = !!w; };
+    let last = null;
+    cv.addEventListener('pointerdown', (e) => { last = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', (e) => { if (!last || !im) return; const r = Math.max(W2 / im.width, H2 / im.height) * zoom, k = W2 / cv.clientWidth, ox = W2 - im.width * r, oy = H2 - im.height * r; if (ox) dx = Math.max(0, Math.min(1, dx + (e.clientX - last[0]) * k / ox)); if (oy) dy = Math.max(0, Math.min(1, dy + (e.clientY - last[1]) * k / oy)); last = [e.clientX, e.clientY]; draw(); });
+    ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, () => { last = null; }));
+    let photos = []; try { photos = await env.themes.photos(); } catch (e) {}
+    photos = photos.filter(p => !/\/(screenshot\d*|logo)\.png$/i.test(p.path)).sort((a, b) => a.name.localeCompare(b.name));
+    const phSel = photos.length ? h('select', {class:'mvsel', id:'mvThPhoto', on:{change:async (e) => { const p = photos[+e.target.value]; if (!p) return; const f = await env.themes.photo(p.path); if (f) take(f, /\/background[^/]*$/i.test(p.path) ? p.path.split('/').slice(-2)[0] : p.name); }}}, h('option', {value:'', text:t('mvThFromPlace', {n:photos.length})}), photos.map((p, i) => h('option', {value:i, text:p.name}))) : null;
+    draw(); setTimeout(ready, 0);
+    const line = (label, ...k) => h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:label}), k);
+    const ok = await env.dialog(t('mvThNew'), [h('p', {class:'help', text:t('mvThNewHelp', {w:W2, h:H2})}), line(t('mvThPhotoL'), h('button', {class:'btn', id:'mvThPickFile', on:{click:() => fileIn.click()}}, t('mvThFromFile')), phSel, fileIn), cv,
+      line(t('mvThZoom'), h('input', {type:'range', min:100, max:300, value:100, id:'mvThZoom', 'aria-label':t('mvThZoom'), on:{input:(e) => { zoom = +e.target.value / 100; draw(); }}}), h('span', {class:'mvbits', text:t('mvThMove')})),
+      line(t('mvThNameL'), nameIn), line(t('mvThBaseL'), base), why], [{l:t('mvCancel'), v:null}, {l:t('mvThMake'), v:() => bad() ? null : {name:nameIn.value.trim(), base:base.value}, pri:true}], {nolog:true});
+    if (!ok) return;
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png')), png = new Uint8Array(await blob.arrayBuffer());
+    const sm = h('canvas', {width:240, height:Math.round(240 * H2 / W2)}); sm.getContext('2d').drawImage(cv, 0, 0, sm.width, sm.height);
+    const logo = new Uint8Array(await (await new Promise(r => sm.toBlob(r, 'image/png'))).arrayBuffer());
+    const from = list.find(q => q.name === ok.base), dir = '/THEMES/' + folder(ok.name) + '/', C = ['PRIMARY1', 'PRIMARY2', 'PRIMARY3', 'SECONDARY1', 'SECONDARY2', 'SECONDARY3', 'FOCUS', 'EDIT', 'ACTIVE', 'WARNING', 'DISABLED', 'QM_BG', 'QM_FG'];
+    const yml = ['---', 'summary: ', '   name: "' + ok.name + '"', '   author: "EdgeTX Switcher Config"', '   info: "' + ok.base + '"'].concat(from ? ['colors: '].concat(C.filter(k => from.colors[k]).map(k => '   ' + k + ': 0x' + from.colors[k])) : []).join('\r\n') + '\r\n';
+    env.themes.drop(folder(ok.name));
+    env.themes.add([{path:dir + 'theme.yml', data:new TextEncoder().encode(yml)}, {path:dir + 'background.png', data:png}, {path:dir + 'logo.png', data:logo}]);
+    await themesLoad(true);
+    if (V.gform && V.gform.key === 2) V.gform.obj.name = ok.name;
+    render();
   }
   function trainerForm(){
     const F = V.gform, x = F.obj, again = () => render();
@@ -1638,6 +1772,7 @@ function MODELUI(env){
     const ro = radioObj(V.radioOrig);
     for (const [key, v] of [...V.rg].sort((a, b) => a[0] - b[0])){
       if (key === 0) put(t('mvGRad0'), pair('rad', ED.SET_RADIO, grpR(ro, 0), v));
+      else if (key === 2) put(t('mvGRad2'), [grpR(ro, 2).name || t('mvThNone'), v.name || t('mvThNone')]);
       else { const b = grpR(ro, 1), c2 = v.map((x, c) => JSON.stringify(x) !== JSON.stringify(b[c]) ? c : -1).filter(c => c >= 0), tx = (x, c) => STICKS[c] + ' ' + t('mvRTrRow', {ch:+x.srcChn + 1, mode:t('mvV_rtr_mode_' + x.mode), w:x.studWeight});
         put(t('mvGRad1'), [c2.map(c => tx(b[c], c)).join(' · '), c2.map(c => tx(v[c], c)).join(' · ')]); }
     }
@@ -1696,35 +1831,98 @@ function MODELUI(env){
     let close;
     await env.dialog(t('mvHistTitle', {file:fileBase()}), (c) => { close = c; return list.length ? h('div', {class:'xmenu', id:'mvHistList'}, list.map((v, i) => h('div', {class:'xdrow'},
       h('span', {class:'xtx'}, h('b', {text:env.fmtDate(v.ts)}), h('small', {text:t(v.kind === 'saved' ? 'mvHistSaved' : 'mvHistBefore') + (v.where ? ' · ' + v.where : '')})),
+      h('button', {class:'btn', 'data-hld':i, on:{click:async () => { if (!(await loadVersion(v))) return; }}}, t('mvHistLoad')),
       h('button', {class:'btn', 'data-hdl':i, on:{click:() => { const a = h('a', {href:URL.createObjectURL(new Blob([v.text], {type:'text/yaml'})), download:fileBase().replace(/\.ya?ml$/i, '') + '_' + new Date(v.ts).toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.yml'}); document.body.append(a); a.click(); setTimeout(() => a.remove(), 2000); }}}, t('mvHistDl'))))) : h('p', {class:'help', text:t('mvHistNone')}); }, [{l:'OK', v:true, pri:true}], {nolog:true});
+  }
+  /* an older version of the model taken back: nothing is written before the next Save, which shows what changes */
+  async function loadVersion(v){
+    let R = null; try { R = Y.read(v.text, {kind:'model'}); } catch (e) {}
+    if (!R || !R.known || Y.serious(R.issues).length){ toast(t('mvHistBad')); return false; }
+    if (!(await env.dialog(t('mvHistLoad'), [h('p', {id:'mvHistAsk', text:t('mvHistAsk', {date:env.fmtDate(v.ts)})}), V.text ? env.crit(ED.criticalDiff({model:V.text}, {model:v.text})) : null], [{l:t('mvCancel'), v:false}, {l:t('mvHistLoad'), v:true, pri:true}]))) return false;
+    const ed = V.edit, rt = V.radioOrig, rn = V.radioText; setFile(v.text, rt, V.file, null); V.edit = ed; if (rn !== rt){ V.radioText = rn; V.radioOrig = rt; }
+    env.taken && env.taken(); render(); toast(t('mvHistLoaded', {date:env.fmtDate(v.ts)}));
+    return true;
+  }
+  /* Read / Write (button of the top bar). Leaving Write keeps the changes validated; a form still open is asked about */
+  async function setMode(on){
+    if (!V.o || V.edit === !!on) return;
+    if (!on && (V.gform || V.editing != null) && !(await env.dialog(t('mvModeRead'), h('p', {id:'mvOpenForm', text:t('mvOpenForm')}), [{l:t('mvCancel'), v:false}, {l:t('mvOpenFormGo'), v:true, pri:true}]))) return;
+    V.edit = !!on; V.editing = null; V.form = null; V.gform = null;
+    if (V.edit && (V.sec === 'all' || V.sec === 'check')) V.sec = 'ls';
+    render();
+  }
+  /* ---------- the check button of the top bar: what is wrong, in the order of gravity ---------- */
+  function status(){
+    const o = V.o, list = [];
+    if (V.err) list.push({sev:'err', text:V.err});
+    if (o){
+      const r = o.read, bad = Y.serious(r.issues).length;
+      if (!r.known) list.push({sev:'warn', text:t('mvUnknownVer', {ver:o.semver || '?', list:Y.versions().join(', ')}), sec:'check'});
+      else if (bad) list.push({sev:'err', text:statusLine(o), sec:'check'});
+      if (r.known && r.roundTrip === false) list.push({sev:'err', text:t('mvRTko'), sec:'check'});
+      if (V.radioText){ const d = Y.declaredChecksum(V.radioText); if (d !== null && d !== Y.checksum(V.radioText)) list.push({sev:'warn', text:t('mvRadioSum', {ok:t('mvSumBad')}), sec:'check'}); }
+      else list.push({sev:'info', text:t('mvStNoRadio'), sec:'radio'});
+      for (const x of o.warnings) if (x.id === 'lsMissing') list.push({sev:'warn', text:t('mvW_lsMissing', {n:x.n, where:x.where.k === 'mix' ? 'CH' + x.where.ch : x.where.k === 'ls' ? 'L' + x.where.n : x.where.k === 'sf' ? 'SF' + x.where.n : 'I' + x.where.n}), sec:x.where.k === 'mix' ? 'channels' : x.where.k === 'sf' ? 'sf' : x.where.k === 'ls' ? 'ls' : 'inputs'});
+    }
+    const n = list.filter(x => x.sev !== 'info').length, level = list.some(x => x.sev === 'err') ? 'err' : n ? 'warn' : 'ok';
+    const head = !o && !V.err ? '' : n ? t('mvStPoints', {n}) : t('mvStOk');
+    const pl = env.placeName ? env.placeName() : '';
+    const where = o ? t('mvHead', {name:o.name || V.file, ver:o.semver}) + ' · ' + t('mvFile', {file:V.file}) + (pl ? ' · ' + t('mvPlace', {place:pl}) : '') : '';
+    return {has:!!(o || V.err), level, list, head, where, tip:[head, where, pend() ? t('mvPending', {n:pend()}) : ''].filter(Boolean).join('\n')};
+  }
+  /* what the flight depends on, in one glance */
+  function flightLines(o){
+    const base = Y.obj(o.read.doc.root) || {}, ro = radioObj(V.radioText) || {}, c = ED.critical(base, ro), out = [];
+    const chan = (ch) => { const x = o.channels.find(q => q.ch === ch); return x && x.lines && x.lines.length ? x.lines : null; };
+    const m = (base.moduleData || {})[0] || (base.moduleData || {})[1], cr = m && m.mod && m.mod.crsf;
+    if (V.radioText) out.push([t('mvFlSticks'), t('mvFlMode', {n:(+ro.stickMode || 0) + 1}), 'radio']);
+    out.push([t('mvFlThr'), c.thrCh.length ? c.thrCh.map(x => 'CH' + (x + 1)).join(', ') + (base.throttleReversed === '1' ? ' · ' + t('mvK_set0_throttleReversed') : '') : t('mvFlNoThr'), 'channels']);
+    const l5 = chan(4);
+    out.push([t('mvFlArm'), cr && String(cr.crsfArmingMode) === '1' ? t('mvV_crsf_crsfArmingMode_1') + ' : ' + MR.sw(cr.crsfArmingTrigger || 'NONE', o.ctx).t
+      : 'CH5' + (l5 ? ' · ' + l5.map(q => (q.name ? q.name + ' : ' : '') + q.src.t + (q.sw && !q.sw.none && q.sw.t !== '—' ? ' ' + t('mvWhen', {sw:q.sw.t}) : '')).join(' ; ') : ' · ' + t('mvFlNone')), 'channels']);
+    if (m) out.push([t('mvModules'), modName(m.type) + ' · CH' + (+m.channelsStart + 1) + '–CH' + (+m.channelsStart + (+m.channelsCount || 16)), 'more']);
+    if (m) out.push([t('mvK_mod_failsafeMode'), ED.failsafeUsed(m) ? t('mvV_mod_failsafeMode_' + (m.failsafeMode || 'NOT_SET')) : t('mvFsRx'), 'more']);
+    out.push([t('mvFlWarn'), base.disableThrottleWarning === '1' ? t('mvFlWarnOff') : t('mvFlWarnOn'), 'more']);
+    return out;
+  }
+  const modName = (ty) => String(ty || '').replace(/^TYPE_/, '').replace('CROSSFIRE', 'CRSF / ELRS').replace(/_/g, ' ');
+  /* the panel opened by the check button */
+  function panel(close){
+    const s2 = status(), o = V.o, goSec = (sec) => { V.sec = sec; V.focus = null; if (window.innerWidth < 900) close(); render(); };
+    const out = [h('p', {class:'mvpst ' + s2.level, id:'mvStatus'}, h('b', {text:s2.head}))];
+    for (const x of s2.list) out.push(h(x.sec ? 'button' : 'p', {class:'iss ' + (x.sev === 'err' ? 'error' : x.sev), 'data-iss':x.sec || '', on:x.sec ? {click:() => goSec(x.sec)} : null}, h('span', {text:x.text})));
+    if (!o) return out;
+    out.push(h('div', {class:'mvpc mvsum'}, h('b', {text:t('mvHead', {name:o.name || V.file, ver:o.semver})}), h('div', {class:'mvbits', id:'mvWhere', text:[t('mvFile', {file:V.file}), env.placeName && env.placeName() ? t('mvPlace', {place:env.placeName()}) : '', o.radio ? t('mvRadioFile') : t('mvNoRadio')].filter(Boolean).join(' · ')}),
+      h('div', {class:'mvbits', text:pend() ? t('mvPending', {n:pend()}) : t('mvStSaved')}), h('div', {class:'mvbits', id:'mvModeText', text:t(V.edit ? 'mvEditRO' : 'mvRO')})));
+    out.push(h('div', {class:'mvpc', id:'mvFlight'}, h('b', {text:t('mvFlT')}), h('dl', {class:'mvdl'}, flightLines(o).map(([a, b, sec]) => [h('dt', {text:a}), h('dd', {}, h('button', {class:'linkbtn', 'data-fl':sec, on:{click:() => goSec(sec)}}, b))]))));
+    const used = [[t('sLs'), o.ls.length, 64], [t('sSf'), o.sfs.length, 64], [t('sGv'), o.gvars.filter(g => g.set || usedBy(o, 'gv', g.n - 1).length).length, 15]];
+    out.push(h('div', {class:'mvpc'}, h('b', {text:t('mvRoomT')}), h('div', {class:'mvbits', text:used.map(([a, n, m]) => a + ' : ' + n + ' / ' + m).join(' · ')})));
+    out.push(h('div', {class:'mvpc'}, h('b', {text:t('sCheck')}), h('p', {class:'mvbits', text:statusLine(o)}), h('button', {class:'btn small', id:'mvPanelCheck', on:{click:() => goSec('check')}}, t('mvStDetail'))));
+    return out;
   }
   /* ---------- the page ---------- */
   function render(){
     const root = $('#modelview'); if (!root) return;
     dirtyMark();
-    const head = [h('h1', {text:t('mvTitle')})];
-    const modeSeg = V.o ? h('div', {class:'mvseg', role:'group'}, [['read', 'mvModeRead'], ['edit', 'mvModeEdit']].map(([m, k]) => h('button', {class:'btn' + ((V.edit ? 'edit' : 'read') === m ? ' on' : ''), 'data-mode':m, 'aria-pressed':String((V.edit ? 'edit' : 'read') === m),
-      on:{click:() => { V.edit = m === 'edit'; if (!V.edit){ V.editing = null; V.form = null; } if (V.edit && (V.sec === 'all' || V.sec === 'check')) V.sec = 'ls'; render(); }}}, t(k)))) : null;
-    const kids = [h('div', {class:'mvhead'}, head, modeSeg)];
-    if (V.o) kids.push(h('p', {class:'mvro' + (V.edit ? ' edit' : ''), text:V.edit ? t('mvEditRO') : t('mvRO')}));
+    env.onRender && env.onRender();
+    const kids = [];
     /* the changes wait in the editor: saved with the whole set (menu Save · Export of the top bar) */
-    if (pend()) kids.push(h('div', {class:'mvpending', id:'mvPending'}, h('b', {text:t('mvPending', {n:pend()})}),
+    if (pend()) kids.push(h('div', {class:'mvpending', id:'mvPending'}, h('b', {}, t('mvPendN', {n:pend()}), h('span', {class:'mvpend2', text:t('mvPend2')})),
       h('button', {class:'btn pri', id:'mvSaveSet', on:{click:() => env.save && env.save()}}, t('mvSaveSet')),
       h('button', {class:'btn', id:'mvSeeAll', on:{click:seeChanges}}, t('mvSeeChanges')),
       h('button', {class:'btn', id:'mvDropAll', on:{click:async () => { if (await env.dialog(t('mvDropAll'), h('p', {text:t('mvDropAllQ')}), [{l:t('mvCancel'), v:false}, {l:t('mvDropAll'), v:true, pri:true}])){ clearEdits(); V.editing = null; V.form = null; rebuild(); render(); } }}}, t('mvDropAll'))));
-    if (V.err) kids.push(h('p', {class:'mvwarn', text:V.err}));
+    if (V.err) kids.push(h('p', {class:'mvwarn', id:'mvErr', text:V.err}));
     const o = V.o;
     if (!o){ kids.push(h('div', {class:'mvempty', id:'mvEmpty'}, h('p', {text:env.hasSet && env.hasSet() ? t('mvNoneSet', {place:(env.placeName && env.placeName()) || '—'}) : t('mvNoneOpen')}),
       h('button', {class:'btn pri', id:'mvOpenMenu', on:{click:() => env.openMenu && env.openMenu()}}, t('mvOpenMenu')))); root.replaceChildren(h('div', {class:'mvwrap'}, kids)); return; }
-    const pl = env.placeName ? env.placeName() : '';
-    kids.push(h('div', {class:'mvsum'}, h('b', {text:t('mvHead', {name:o.name || V.file, ver:o.semver})}), h('span', {class:'help', id:'mvWhere', text:' · ' + t('mvFile', {file:V.file}) + (pl ? ' · ' + t('mvPlace', {place:pl}) : '') + ' · ' + (o.radio ? t('mvRadioFile') : t('mvNoRadio'))}),
-      h('div', {class:o.read.known && !Y.serious(o.read.issues).length ? 'mvok' : 'mvwarn', id:'mvStatus', text:statusLine(o)})));
     const nav = h('nav', {class:'mvnav', role:'tablist'}, SECS.map(k => h('button', {class:'mvtab' + (V.sec === k ? ' on' : ''), role:'tab', 'aria-selected':String(V.sec === k), 'data-sec':k, on:{click:() => { V.sec = k; V.focus = null; render(); }}}, t(SECKEY[k]))));
     const body = h('section', {class:'mvbody', id:'mvBody'}, h('h2', {text:t(SECKEY[V.sec])}), S[V.sec](o));
     kids.push(h('div', {class:'mvmain'}, nav, body));
     root.replaceChildren(h('div', {class:'mvwrap'}, kids));
+    /* narrow screens: the tabs are one line; the one shown stays in sight */
+    const on = nav.querySelector('.mvtab.on'); if (on && nav.scrollWidth > nav.clientWidth + 2) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
   }
 
-  return {open, close, render, setText, loadSet, clearSet, setRadio, getSet, afterSave, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, changeRows, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
+  return {open, close, render, setEdit:setMode, status, panel, themesChanged:() => { themeList = null; }, setText, loadSet, clearSet, setRadio, getSet, afterSave, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, changeRows, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
 }
 if (typeof module !== 'undefined') module.exports = {MODELUI_TEXT, MODELUI_SF};

@@ -73,7 +73,7 @@ function srcPlain(v, ctx){
   if ((m = /^tele\(([-+]?)(\d+)\)$/.exec(v))) { const n = +m[2]; return {t:(ctx.sensors[n] || ('T' + (n + 1))) + (m[1] === '-' ? '-' : m[1] === '+' ? '+' : ''), ref:{k:'tele', n}}; }
   if ((m = /^CYC([1-3])$/.exec(v))) return {t:'CYC' + m[1]};
   if ((m = /^Tmr([1-9])$/.exec(v)) || (m = /^TIMER([1-9])$/.exec(v))) return {t:'Tmr' + m[1], ref:{k:'tmr', n:+m[1] - 1}};
-  if ((m = /^T([1-8])$/.exec(v))) return {t:'T' + m[1], tag:'trim'};
+  if ((m = /^T([1-8])$/.exec(v))) return {t:'Trim ' + (TRIM_NAMES[+m[1] - 1] || 'T' + m[1]), tag:'trim'};
   const sw = /^(S[A-Z]|SW\d|FL\d)$/.exec(v);
   if (sw) return {t:withName(v, ctx.swName[v]), ref:{k:'sw', name:v}};
   const pl = ctx.potLabel ? ctx.potLabel(v) : v;   /* a context made by hand (tests) may have no board */
@@ -305,6 +305,6 @@ function warnings(o){
   return w;
 }
 
-return {build, expand, src, sw, numSrc, lsDef, cfDef, lsFamily, fmOff, LS_FUNCS};
+return {build, TRIM_SW, expand, src, sw, numSrc, lsDef, cfDef, lsFamily, fmOff, LS_FUNCS};
 })();
 if (typeof module !== 'undefined') module.exports = MODELREAD;

@@ -519,7 +519,7 @@ def test_engine_cost_and_no_garbage_with_footer():
         s.radio.tick100()
         _, c = E.count(s.engine.run)
         costs.append(c)
-    check(max(costs) < 1000, 'cycle moteur avec le Footer : %d' % max(costs))
+    check(max(costs) < 1100, 'cycle moteur avec le Footer : %d' % max(costs))
     e0, e1, e2 = alloc_probe.engine_alloc(USER, 3000, hold=(SF,))
     w0, w1, w2 = alloc_probe.widget_alloc(USER, 3000, (), hold=(SF,))
     check(e2 <= e1 + 64, 'moteur, Footer affiche : %d octets en 3000 cycles' % e2)

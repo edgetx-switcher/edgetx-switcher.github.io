@@ -103,7 +103,7 @@ async def main():
         await pg.click('#modal button.pri')
         await pg.wait_for_function('() => document.getElementById("busy").classList.contains("fail")', timeout=10000)
         t = await busy.inner_text()
-        check('Écriture interrompue' in t and 'remis dans leur état d’origine' in t and 'éjectez' not in t, 'failure: said, files put back [%s]' % t.replace('\n', ' | '))
+        check('Écriture interrompue' in t and 'remis comme avant' in t and 'éjectez' not in t, 'failure: said, files put back [%s]' % t.replace('\n', ' | '))
         check(await pg.evaluate('__txt(__radio, "/SCRIPTS/SWPAGE/TinyWhoop.txt")') == before, 'failure: radio file as before')
         await pg.screenshot(path=f'{SHOTS}/133_busy_fail.png')
         await pg.click('#busyOk'); await pg.wait_for_timeout(150)

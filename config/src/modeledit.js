@@ -406,6 +406,85 @@ function applyRadio(text, patches, opts){
   return {ok:!issues.length, text:out, issues, board:R.board, version:R.version};
 }
 
+/* ---------- what belongs to one physical radio ----------
+   Stick calibration, battery voltage calibration, type and speed of the internal module, the model selected, the
+   radio's own running time: never taken from another radio.yml. The firmware does not question a calibration read from
+   the file (its checksum is computed again on loading), so a wrong one would only show in the air. */
+const RADIO_OWN = ['calib', 'txVoltageCalibration', 'internalModule', 'internalModuleBaudrate', 'currModelFilename', 'currModel', 'globalTimer'];
+/* newText with the settings above taken from destText (the radio.yml already in the place written). null: not possible */
+function radioKeepOwn(newText, destText){
+  let N, D; try { N = Y.read(newText, {kind:'radio'}); D = Y.parse(destText); } catch (e) { return null; }
+  const nr = N.doc.root, dr = D.root, order = N.known ? Y.fields(N.rootIdx).map(f => f[1]) : [];
+  const own = (o) => { const x = Y.obj(o) || {}, r = {}; for (const k of RADIO_OWN) if (x[k] !== undefined) r[k] = x[k]; return r; };
+  if (same(own(nr), own(dr))) return newText;
+  if (!N.known || Y.serious(N.issues).length) return null;
+  const rest = (o) => { const x = Object.assign({}, Y.obj(o) || {}); for (const k of RADIO_OWN.concat(['checksum', 'manuallyEdited'])) delete x[k]; return x; }, before = rest(nr);
+  for (const k of RADIO_OWN){
+    const dn = dr.kids.find(x => x.key === k), at = nr.kids.findIndex(x => x.key === k);
+    if (at >= 0){ if (dn) nr.kids.splice(at, 1, dn); else nr.kids.splice(at, 1); continue; }
+    if (!dn) continue;
+    const my = order.indexOf(k); let pos = nr.kids.length;
+    for (let i = 0; i < nr.kids.length; i++) if (order.indexOf(nr.kids[i].key) > my){ pos = i; break; }
+    nr.kids.splice(pos, 0, dn);
+  }
+  const ck = nr.kids.findIndex(k => k.key === 'checksum'); if (ck >= 0) nr.kids.splice(ck, 1);
+  N.doc.eol = '\r\n'; N.doc.endEol = true;
+  const body = Y.serialize(N.doc, N.rootIdx), out = 'checksum: ' + Y.checksum(body) + '\r\n' + body;
+  const R2 = Y.read(out, {kind:'radio', board:N.board});
+  if (!R2.known || Y.serious(R2.issues).length || Y.declaredChecksum(out) !== Y.checksum(out)) return null;
+  if (!same(own(R2.doc.root), own(dr)) || !same(rest(R2.doc.root), before)) return null;
+  return out;
+}
+
+/* ---------- what the flight depends on ----------
+   The settings behind each critical function, gathered as text: two files are compared function by function, and a
+   difference means "check it on the ground". Wide on purpose: a line used only indirectly counts. */
+function critical(o, r){
+  o = o || {}; r = r || {};
+  const arr = (x) => Array.isArray(x) ? x : Object.values(x || {}), J = (x) => JSON.stringify(x === undefined ? null : x);
+  /* everything a channel needs: its lines, inputs, logical switches, global variables, curves */
+  const chain = (chs) => {
+    const out = {mix:[], inp:[], ls:{}, gv:{}, lim:{}}, inps = new Set(), seen = new Set(), todo = [];
+    const scan = (x) => { const s = J(x); let m;
+      for (const re of [/"!?L(\d+)"/g, /ls\((\d+)\)/g, /[",]!?L(\d+)(?=[",])/g]) while ((m = re.exec(s))) if (!seen.has(+m[1])){ seen.add(+m[1]); todo.push(+m[1]); }
+      for (const re of [/gv\((\d+)\)/g]) while ((m = re.exec(s))) out.gv[m[1]] = 1;
+      const g2 = /-?GV(\d+)/g; while ((m = g2.exec(s))) out.gv[+m[1] - 1] = 1;
+      const i2 = /"I(\d+)"/g; while ((m = i2.exec(s))) inps.add(+m[1]); };
+    for (const x of arr(o.mixData)) if (chs.includes(+x.destCh)){ out.mix.push(x); scan(x); }
+    for (const c of chs){ const l = (o.limitData || {})[c]; if (l){ out.lim[c] = l; scan(l); } }
+    const add = () => { for (const x of arr(o.expoData)) if (inps.has(+x.chn) && !out.inp.includes(x)){ out.inp.push(x); scan(x); } };
+    add();
+    while (todo.length){ const n = todo.pop(), l = (o.logicalSw || {})[String(n - 1)]; out.ls[n] = l || null; if (l){ scan(l); scan(String(l.def || '').split(',')); } add(); }
+    for (const g of Object.keys(out.gv)) out.gv[g] = [(o.gvars || {})[g] || null, Object.values(o.flightModeData || {}).map(f => (f && f.gvars && f.gvars[g]) || null)];
+    return out;
+  };
+  const m0 = (o.moduleData || {})[0], m1 = (o.moduleData || {})[1], c0 = m0 && m0.mod && m0.mod.crsf;
+  const thrIn = new Set(arr(o.expoData).filter(x => x.srcRaw === 'Thr').map(x => 'I' + x.chn));
+  const thrCh = [...new Set(arr(o.mixData).filter(x => x.srcRaw === 'Thr' || thrIn.has(x.srcRaw)).map(x => +x.destCh))].sort((a, b) => a - b);
+  const armLs = c0 && String(c0.crsfArmingMode) === '1' ? c0.crsfArmingTrigger : '';
+  const sf = arr(o.customFn).filter(f => f && ['OVERRIDE_CHANNEL', 'TRAINER', 'INSTANT_TRIM', 'SET_FAILSAFE', 'RANGECHECK', 'BIND'].includes(f.func));
+  return {thrCh, keys:{
+    arm:J([chain([4]), c0 ? [c0.crsfArmingMode, armLs] : null]),
+    thr:J([chain(thrCh), o.throttleReversed || '0', o.thrTraceSrc || null, o.thrTrim || '0', o.thrTrimSw || '0']),
+    sticks:J([chain([0, 1, 2, 3]), r.stickMode === undefined ? null : r.stickMode]),
+    module:J([m0 || null, m1 || null]),
+    over:J(sf),
+    warn:J([o.disableThrottleWarning || '0', o.switchWarning || null])}};
+}
+/* the critical functions that differ between two sets: ['arm', 'thr', ...] */
+function criticalDiff(a, b){
+  const rd = (t) => { try { return t ? Y.obj(Y.parse(t).root) || {} : {}; } catch (e) { return {}; } };
+  const A = critical(rd(a.model), rd(a.radio)).keys, B = critical(rd(b.model), rd(b.radio)).keys;
+  return Object.keys(A).filter(k => A[k] !== B[k]);
+}
+/* does the firmware use the failsafe setting of this module? (isModuleFailsafeAvailable, EdgeTX 2.12: not for ELRS /
+   Crossfire, whose failsafe is set in the receiver and the flight controller) */
+function failsafeUsed(m){
+  const ty = String((m && m.type) || '');
+  return ty === 'TYPE_ISRM_PXX2' || ty === 'TYPE_R9M_PXX1' || ty === 'TYPE_R9M_LITE_PXX1' || ty === 'TYPE_R9M_PXX2' || ty === 'TYPE_R9M_LITE_PXX2' || ty === 'TYPE_R9M_LITE_PRO_PXX2'
+    || ty === 'TYPE_MULTIMODULE' || ty === 'TYPE_FLYSKY_AFHDS2A' || ty === 'TYPE_FLYSKY_AFHDS3' || ((ty === 'TYPE_XJT_PXX1' || ty === 'TYPE_XJT_LITE_PXX2') && String(m.subType || '0') === '0');
+}
+
 /* ---------- the settings the editor offers, one by one (file values, as the radio writes them) ----------
    t: 'bool' (0/1), 'int' [lo, hi], 'enum' [values], 'text' (max length), 'sw' (a switch, NONE allowed). Shared by the
    view (modelui.js) and the firmware reference (tools/oracle/settings.js). */
@@ -514,6 +593,6 @@ function apply(text, changes, opts){
   return {ok:!issues.length, text:out, issues, changes:list, board:R.board, version:R.version, eolChanged};
 }
 
-return {apply, applyRadio, patchTree, chainOf, validSetting, SET_MODEL, SET_RF, SET_TRAINER, SET_TIMER, SET_MODULE, SET_CRSF, SET_SENSOR, SET_RADIO, SET_RTRAINER, TIMER0, FS_HOLD, FS_NOPULSE, TTS, sfFromFile, sfDefOf, SF_PARAMS, SF_FUNCS, SF_SOUNDS, SF_RESET, SF_TRAINER, SF_GVMODES, SF_REPEAT, lineDiff, norm, sectionNode, GV_FM0, fmGv, structZero, curvesFrom, curvesTo, curveSize, SECTIONS, problems, srcTokens, swTokens, switchList, valueRange, lsFromFile, defOf, TIMES, FAMILY, lswTimerValue};
+return {apply, applyRadio, radioKeepOwn, RADIO_OWN, critical, criticalDiff, failsafeUsed, patchTree, chainOf, validSetting, SET_MODEL, SET_RF, SET_TRAINER, SET_TIMER, SET_MODULE, SET_CRSF, SET_SENSOR, SET_RADIO, SET_RTRAINER, TIMER0, FS_HOLD, FS_NOPULSE, TTS, sfFromFile, sfDefOf, SF_PARAMS, SF_FUNCS, SF_SOUNDS, SF_RESET, SF_TRAINER, SF_GVMODES, SF_REPEAT, lineDiff, norm, sectionNode, GV_FM0, fmGv, structZero, curvesFrom, curvesTo, curveSize, SECTIONS, problems, srcTokens, swTokens, switchList, valueRange, lsFromFile, defOf, TIMES, FAMILY, lswTimerValue};
 })();
 if (typeof module !== 'undefined') module.exports = MODELEDIT;

@@ -5,13 +5,15 @@
    compiled from the EdgeTX sources (config/tools/oracle/): same scenarios, same outputs (test/modelsim.js).
    One step = 10 ms: mixer (switches read as they are now), and every 10th step the logical switch timers
    (Timer, Sticky, Edge, delays and durations: 100 ms units, as on the radio).
-   Not simulated (value 0, switch off): telemetry, timers, Lua scripts, trainer, 6-position pots, trim buttons. ===== */
+   Not simulated (value 0, switch off): telemetry, timers, Lua scripts, trainer, 6-position pots. The trim buttons are: checkTrims() of edgetx.cpp and the key repeat of keys.cpp. ===== */
 const MODELSIM = (() => {
 'use strict';
 const Y = (typeof ETXYAML !== 'undefined') ? ETXYAML : require('./etxyaml.js');
 const RESX = 1024, MAX_FM = 9, NUM_CH = 32, NUM_LS = 64, NUM_GV = 15, DELAY_POS_MARGIN = 3, STICK_TOLERANCE = 64;
 const CS_INIT = -32768, GVAR_MAX = 1024, OVERRIDE_UNDEF = -4096, MAX_ACT = 0xffff, TRIM_NONE = 31, TRIM_3POS = 18;
 const STICKS = ['Rud', 'Ele', 'Thr', 'Ail'];
+/* the trim buttons as switches (yaml_datastructs_funcs.cpp): 2 per trim, minus then plus */
+const TRIM_KEYS = ['TrimRudLeft', 'TrimRudRight', 'TrimEleDown', 'TrimEleUp', 'TrimThrDown', 'TrimThrUp', 'TrimAilLeft', 'TrimAilRight', 'TrimT5Down', 'TrimT5Up', 'TrimT6Down', 'TrimT6Up', 'TrimT7Down', 'TrimT7Up', 'TrimT8Down', 'TrimT8Up'];
 const MODE_LUT = [[0, 1, 2, 3], [0, 2, 1, 3], [3, 1, 2, 0], [3, 2, 1, 0]];
 /* C helpers */
 const tr = Math.trunc;
@@ -70,6 +72,7 @@ function load(modelText, radioText){
     if ((x = /^((?:S[W-Z]|FL)\d)([0-2])$/.exec(s)) || (x = /^(S[A-Z])([0-2])$/.exec(s))) k = {k:'pos', n:swNames.indexOf(x[1]), pos:+x[2]};
     else if ((x = /^L(\d+)$/.exec(s))) k = {k:'ls', n:+x[1] - 1};
     else if ((x = /^FM(\d)$/.exec(s))) k = {k:'fm', n:+x[1]};
+    else if (TRIM_KEYS.includes(s)) k = {k:'trimkey', n:TRIM_KEYS.indexOf(s)};
     else if (s === 'ON') k = {k:'on'};
     else if (s === 'ONE') k = {k:'one'};
     else { k = {k:'off', name:s}; unsupported.add(s); }
@@ -127,12 +130,13 @@ function load(modelText, radioText){
   const fsStart = swNames.map((n, i) => { if (!isFs[i]) return null; const c = cs[n] || cs[String(+n.slice(2) - 1)] || {}; return {start:c.start || 'START_OFF', state:c.state === '1', type:c.type, group:+c.group || 0}; });
   const ovr = (f) => ({model:{GLOBAL:0, OFF:1, ON:2}[m[f]] || 0, radio:+r[f] || 0});
   return {expos, mixes, ls, fms, gvars, limits, curves, sfs:cf(m.customFn), gfs:cf(r.customFn), swNames, swType, isFs, fsStart, pots, stickMode,
-    thrReversed:m.throttleReversed === '1', thrTrim:m.thrTrim === '1', extendedTrims:m.extendedTrims === '1', thrTrimSw:+m.thrTrimSw || 0,
+    thrReversed:m.throttleReversed === '1', thrTrim:m.thrTrim === '1', extendedTrims:m.extendedTrims === '1', thrTrimSw:+m.thrTrimSw || 0, trimInc:+m.trimInc || 0,
     sfFlag:ovr('modelSFDisabled'), gfFlag:ovr('radioGFDisabled'), switchesDelay:+r.switchesDelay || 0, unsupported:[...unsupported]};
 }
 
 /* ---------- the engine ---------- */
-function create(modelText, radioText){
+function create(modelText, radioText, opts){
+  const KEY_FILTER = (1 << ((opts && opts.keyFilter) || 4)) - 1;   /* debounce of the keys: 4 reads on the radio, 1 in EdgeTX's own simulator build */
   const M = load(modelText, radioText);
   const S = {};
   const feature = (f) => (f.model === 0 && f.radio === 0) || f.model === 2;   /* FEATURE_ENABLED */
@@ -152,6 +156,7 @@ function create(modelText, radioText){
     S.mixState = M.mixes.map(() => ({now:0, prev:0, delay:0})); S.act = M.mixes.map(() => 0);
     S.fpAct = new Array(MAX_FM).fill(0); S.delta = 0; S.fade = 0; S.lastFm = 255;
     S.safety = new Array(NUM_CH).fill(OVERRIDE_UNDEF); S.sfActive = {model:0n, radio:0n};
+    S.tkeys = TRIM_KEYS.map(() => ({on:false, vals:0, cnt:0, state:0, killed:false})); S.trimEvt = null; S.trimGvar = new Array(8).fill(-1);
     S.luaBuf = new Array(8).fill(0); S.luaR = 0; S.luaW = 0;   /* luaSetStickySwitchBuffer: CircularBuffer<uint8_t, 8> */
     /* logicalSwitchesInit(false) at model load: a persistent Sticky starts in its saved state */
     M.ls.forEach((l, i) => { if (l.func === 'FUNC_STICKY' && l.persist) S.lsw[S.curFm][i].lastValue = l.lsState ? 1 : 0; });
@@ -185,6 +190,7 @@ function create(modelText, radioText){
       }
       case 'ls': r = S.lsw[S.curFm][s.n].state; break;
       case 'fm': r = s.n === S.curFm; break;
+      case 'trimkey': r = S.tkeys[s.n].on; break;   /* trimDown(): the button read now */
       default: r = false;
     }
     return s.neg ? !r : r;
@@ -221,7 +227,7 @@ function create(modelText, radioText){
       case 'pot': v = S.cal[4 + s.n]; break;
       case 'max': v = RESX; break;
       case 'min': v = -RESX; break;
-      case 'trim': v = M.fms[S.curFm].trims[s.n].mode === TRIM_3POS ? 0 : 8 * getTrimValue(S.curFm, s.n); break;
+      case 'trim': v = M.fms[S.curFm].trims[s.n].mode === TRIM_3POS ? (S.tkeys[s.n * 2].on ? -RESX : S.tkeys[s.n * 2 + 1].on ? RESX : 0) : 8 * getTrimValue(S.curFm, s.n); break;
       case 'sw': {
         const i = s.n;
         if (M.isFs[i]) v = S.cfs[i] ? RESX : -RESX;
@@ -555,6 +561,7 @@ function create(modelText, radioText){
   /* ----- special functions: Override channel, Adjust GV ----- */
   function setGv(gv, val, fm){ fm = gvFm(fm, gv); S.gvVal[fm][gv] = val; }
   function evalFunctions(list, key){
+    S.trimGvar.fill(-1);
     S.safety.fill(OVERRIDE_UNDEF);   /* each list starts by clearing the overrides, as in the firmware: the model's functions clear those of the radio */
     let newActive = 0n;
     for (let i = 0; i < list.length; i++){
@@ -568,6 +575,7 @@ function create(modelText, radioText){
           if (f.mode === 'Cst') setGv(f.gv, f.param, S.curFm);
           else if (f.mode === 'GVar') setGv(f.gv, S.gvVal[gvFm(S.curFm, f.param)][f.param], S.curFm);
           else if (f.mode === 'IncDec'){ if (!(S.sfActive[key] & mask)) setGv(f.gv, lim(gmin, S.gvVal[gvFm(S.curFm, f.gv)][f.gv] + f.param, gmax), S.curFm); }
+          else if (f.trimGv) S.trimGvar[f.srcv.n] = f.gv;   /* the trim buttons move this global variable */
           else if (!f.trimGv && f.mode === 'Src') setGv(f.gv, lim(gmin, cRESXto100(value(f.srcv)), gmax), S.curFm);
           else if (!f.trimGv && f.mode === 'SrcRaw') setGv(f.gv, lim(gmin, value(f.srcv), gmax), S.curFm);   /* raw value (functions.cpp: getValue without calcRESXto100) */
         }
@@ -575,6 +583,62 @@ function create(modelText, radioText){
       }
     }
     S.sfActive[key] = newActive;
+  }
+  /* ----- trim buttons ----- */
+  function keyInput(k){   /* Key::input(), every 10 ms: 0, 'first', 'rept' (keys.cpp) */
+    let evt = '';
+    k.vals = ((k.vals << 1) | (k.on ? 1 : 0)) & 0xff; k.cnt = (k.cnt + 1) & 0xff;
+    if ((k.state || k.killed) && k.vals === 0){ evt = k.killed ? '' : 'brk'; k.state = 0; k.cnt = 0; k.killed = false; return evt; }
+    if (k.killed) return '';
+    if (k.state === 0){ if (k.vals === KEY_FILTER){ k.state = 97; k.cnt = 0; } }
+    else if (k.state === 97){ evt = 'first'; k.state = 95; k.cnt = 0; }
+    else if (k.state === 95){ if (k.cnt === 32) evt = 'long'; if (k.cnt === 40){ k.state = 16; k.cnt = 0; } }
+    else if (k.state === 98){ if (k.cnt >= 64){ k.state = 8; k.cnt = 0; } }
+    else {
+      if (k.state > 1 && k.cnt >= 48){ k.state >>= 1; k.cnt = 0; }
+      if ((k.cnt & (k.state - 1)) === 0) evt = 'rept';
+    }
+    return evt;
+  }
+  function pollTrims(){   /* in the order of the hardware buttons: the last event of a cycle is the one the radio keeps */
+    const lut = MODE_LUT[Math.min(M.stickMode, 3)];
+    for (let p = 0; p < S.tkeys.length; p++){ const h = p >> 1, i = (h < 4 ? lut[h] : h) * 2 + (p & 1), e = keyInput(S.tkeys[i]); if (e) S.trimEvt = {i, e}; }
+  }
+  const thrTrimIdx = () => M.thrTrimSw === 0 ? 2 : M.thrTrimSw === 2 ? 0 : M.thrTrimSw;   /* getThrottleStickTrimSource */
+  function checkTrims(){
+    const ev = S.trimEvt; S.trimEvt = null;
+    if (!ev || (ev.e !== 'first' && ev.e !== 'rept')) return;
+    const key = S.tkeys[ev.i], idx = ev.i >> 1, up = ev.i & 1, mode = M.fms[S.curFm].trims[idx].mode, g = S.trimGvar[idx];
+    let phase, before, thro = false;
+    if (g >= 0){ phase = gvFm(S.curFm, g); before = S.gvVal[phase][g]; }
+    else { phase = S.curFm; before = getTrimValue(phase, idx); thro = M.thrTrim && idx === thrTrimIdx(); }
+    const inc = M.trimInc + 1;
+    let v = inc === -1 ? Math.min(32, tr(Math.abs(before) / 4) + 1) : 1 << inc;
+    if (thro) v = 4;
+    if (g >= 0) v = mode === TRIM_3POS ? RESX : 1;
+    let after = i16(up ? before + v : before - v);
+    if (!thro && before !== 0 && mode !== TRIM_3POS && ((!(after < 0) === (before < 0)) || after === 0)){ after = 0; key.state = 98; key.cnt = 0; }
+    const kill = () => { if (key.state) key.killed = true; };
+    if (g >= 0){
+      const lo = -GVAR_MAX + M.gvars[g].min, hi = GVAR_MAX - M.gvars[g].max;
+      if (after < lo){ after = lo; kill(); } else if (after > hi){ after = hi; kill(); }
+      setGv(g, after, S.curFm);
+    } else {
+      const hi = M.extendedTrims ? 512 : 128, lo = -hi;
+      if (before >= lo && after <= lo) kill(); else if (before <= hi && after >= hi) kill();
+      setTrimValue(phase, idx, lim(lo, after, hi));
+    }
+  }
+  function setTrimValue(phase, idx, trim){   /* the trim moved in a flight mode changes the trim that mode uses */
+    for (let k = 0; k < MAX_FM; k++){
+      const t = M.fms[phase].trims[idx];
+      if (t.mode === TRIM_NONE || t.mode === TRIM_3POS) return false;
+      const p = t.mode >> 1;
+      if (p === phase || phase === 0){ S.trimVal[phase][idx] = trim; break; }
+      else if (t.mode % 2 === 0) phase = p;
+      else { S.trimVal[phase][idx] = lim(-512, trim - getTrimValue(p, idx), 512); break; }
+    }
+    return true;
   }
   /* ----- outputs ----- */
   function limVal(l, which, fm){
@@ -648,8 +712,9 @@ function create(modelText, radioText){
   /* ----- public ----- */
   function step(n){
     for (let k = 0; k < (n || 1); k++){
-      S.tmr = u16(S.tmr + 1); readSwitches(false); evalMixes(1);
+      S.tmr = u16(S.tmr + 1); pollTrims(); readSwitches(false); evalMixes(1);
       if (++S.ticks % 10 === 0) timerTick();
+      checkTrims();
     }
   }
   function luaRead(){ const v = S.luaBuf[S.luaR]; if (v){ S.luaBuf[S.luaR] = 0; S.luaR = (S.luaR + 1) % 8; } return v; }
@@ -668,21 +733,20 @@ function create(modelText, radioText){
     setPot(i, v){ S.ana[4 + i] = lim(-1024, Math.round(v), 1024); },
     setSwitch(i, pos){ S.hw[i] = pos; },           /* pos 0 up, 1 middle, 2 down */
     setFs(i, on){ S.cfs[i] = !!on; },
-    setTrim(phase, idx, trim){   /* setTrimValue: the trim moved in a flight mode changes the trim that mode uses */
-      for (let k = 0; k < MAX_FM; k++){
-        const t = M.fms[phase].trims[idx];
-        if (t.mode === TRIM_NONE || t.mode === TRIM_3POS) return false;
-        const p = t.mode >> 1;
-        if (p === phase || phase === 0){ S.trimVal[phase][idx] = trim; break; }
-        else if (t.mode % 2 === 0) phase = p;
-        else { S.trimVal[phase][idx] = lim(-512, trim - getTrimValue(p, idx), 512); break; }
-      }
-      return true;
-    },
+    setTrim:setTrimValue,
+    /* a trim button: idx 0..7 (Rud, Ele, Thr, Ail, T5…), up: plus; held until set to false */
+    setTrimKey(idx, up, on){ S.tkeys[idx * 2 + (up ? 1 : 0)].on = !!on; },
+    trimKey(idx, up){ return S.tkeys[idx * 2 + (up ? 1 : 0)].on; },
+    trimValue(fm, idx){ return getTrimValue(fm, idx); },
+    /* what a trim does now: {mode:'off'|'3pos'|'gv'|'trim', v, max, fm, gv} */
+    trimState(idx){ const f = S.curFm, m = M.fms[f].trims[idx].mode, g = S.trimGvar[idx];
+      if (g >= 0) return {mode:'gv', gv:g, v:gvValue(g, f), max:GVAR_MAX};
+      if (m === TRIM_NONE) return {mode:'off', v:0, max:128}; if (m === TRIM_3POS) return {mode:'3pos', v:0, max:128};
+      return {mode:'trim', v:getTrimValue(f, idx), max:M.extendedTrims ? 512 : 128}; },
     state(){ const fm = getFlightMode(); return {fm, out:S.out.slice(), ls:S.lsw[S.curFm].map(c => c.state), gv:M.gvars.map((g, i) => gvValue(i, fm)), hw:S.hw.slice(), ana:S.ana.slice(), cfs:S.cfs.slice()}; }
   };
 }
 
-return {create, load, lswTimerValue, timerValue2lsw};
+return {TRIM_KEYS, create, load, lswTimerValue, timerValue2lsw};
 })();
 if (typeof module !== 'undefined') module.exports = MODELSIM;

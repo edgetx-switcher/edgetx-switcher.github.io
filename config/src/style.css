@@ -616,7 +616,7 @@ body.isdirty #bSave::after{content:'';position:absolute;top:.15rem;right:.15rem;
 /* top bar fitted to the window (fitTop) */
 .btn .lbs{display:none}
 .top.f1 #radioName{display:none}
-.top.f15 #bHist .lbl,.top.f15 #bUndo .lbl,.top.f15 #bRedo .lbl{display:none}
+.top.f15 #bUndo .lbl,.top.f15 #bRedo .lbl{display:none}
 .top.f2 #brandName,.top.f2 #brandSub{display:none}
 .top.f3 #bOpen .lbl,.top.f3 #bSave .lbl{display:none}.top.f3 #bOpen .lbs,.top.f3 #bSave .lbs{display:inline}
 .top.f4 #bOpen .lbs,.top.f4 #bSave .lbs{display:none}
@@ -760,3 +760,33 @@ body.isdirty #bSave::after{content:'';position:absolute;top:.15rem;right:.15rem;
 .xdest.cur{opacity:.7}
 #mvPending .btn{margin-left:6px}
 .wsnotes{display:grid;gap:.3rem}.wsnotes p{margin:0}.wsnotes .warn{color:var(--warn)}
+/* 0.12.0: live test: momentary controls with a padlock, trims */
+.mvlk{min-width:2.4rem;min-height:2.6rem;padding:.2rem .35rem;color:var(--mute)}.mvlk .ic{width:1.15em;height:1.15em}
+.mvlk.on{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.mvtrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.35rem .8rem}
+.mvtr{display:grid;grid-template-columns:4.6rem 2.6rem 2.4rem minmax(3.2rem,1fr) 2.6rem 2.4rem;align-items:center;gap:.25rem}
+.mvtrv{text-align:center;font-variant-numeric:tabular-nums;font-size:.9em;color:var(--mute);overflow-wrap:anywhere;line-height:1.1}
+/* Model view: Read / Write in the top bar. Writing: a framed E, red and blinking; it never vanishes entirely */
+.modeb{min-width:6.2rem}.modeb .ms1{display:none}
+.modeb.ed .mf{display:none}
+.modeb.ed .ms1{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;height:1.7em;border:3px solid #E11414;border-radius:6px;font-weight:800;color:#fff;background:#E11414;animation:modeblink 1s steps(1) infinite}
+@keyframes modeblink{50%{background:transparent;color:#E11414}}
+@media (prefers-reduced-motion:reduce){.modeb.ed .ms1{animation:none}}
+.top.f1 #mvName{display:none}
+.mvname{flex:1 1 auto;min-width:0;padding-left:.6rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+@media (max-width:700px){.modeb .mf,.mvname{display:none}.modeb .ms1{display:inline-flex;align-items:center;justify-content:center;min-width:1.6em;height:1.6em;border:2px solid var(--line);border-radius:6px;font-weight:800}}
+.oicard.hist{border-color:#6B7280}.oicard.hist .oihead .xic{color:#6B7280}.oicard.hist .oibadge{background:#6B7280}
+/* check panel of the model */
+.mvpst{margin:0;font-size:1.1em}.mvpst.ok{color:var(--ok)}.mvpst.warn{color:var(--warn)}.mvpst.err{color:var(--err)}
+p.iss{margin:0}.iss.info{color:var(--mute)}
+.mvpc{border:1px solid var(--line);border-radius:var(--r);padding:.6rem .8rem;display:grid;gap:.3rem}
+.mvpc p{margin:0}.mvdl{display:grid;grid-template-columns:minmax(6rem,auto) 1fr;gap:.35rem .8rem;margin:0}.mvdl dt{color:var(--mute)}.mvdl dd{margin:0;font-weight:600}.mvdl .linkbtn{text-align:left}
+.critbox{border:2px solid var(--warn);border-radius:10px;padding:.5rem .8rem;background:var(--warn-soft)}.critbox ul{margin:.2rem 0 .3rem 1.1rem;padding:0}.critbox p{margin:0}.critbox b{color:var(--warn)}
+/* themes */
+.mvth1{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}.mvth1 .mvthc{width:7.5rem}
+.mvthc{border-radius:6px;border:1px solid var(--line);aspect-ratio:3/2;width:100%;height:auto;display:block}
+.mvths{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.6rem;margin:.5rem 0}
+.mvth{display:grid;gap:.25rem;padding:.4rem;border:2px solid var(--line);border-radius:10px;background:var(--panel);text-align:center;overflow-wrap:anywhere}.mvth.on{border-color:var(--pri);background:var(--pri-soft)}
+.mvthbig{width:100%;max-width:30rem;height:auto;border-radius:8px;border:1px solid var(--line);touch-action:none;cursor:grab;display:block;margin:.4rem 0}
+@media (max-width:700px){.mvpending{gap:.35rem;padding:.35rem .5rem;font-size:.9em}.mvpending b{flex:1 1 100%}.mvpending .btn{min-height:2.3rem;padding:.2rem .6rem}#mvPending .btn{margin-left:0}}
+@media (max-width:700px){.mvpend2,#mvSaveSet{display:none}.mvpending{flex-wrap:nowrap}.mvpending b{flex:1 1 auto}}

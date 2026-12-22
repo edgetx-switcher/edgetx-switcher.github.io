@@ -61,7 +61,7 @@ async def main():
         await pg.screenshot(path=f'{OUT}/ed_edition.png')
         await pg.click('.mchip >> text=' + UI['general']); await pg.wait_for_timeout(400)
         await pg.screenshot(path=f'{OUT}/ed_reglages.png')
-        await pg.click('#bHist'); await pg.wait_for_timeout(500)
+        await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#hTxt'); await pg.wait_for_timeout(500)
         await pg.screenshot(path=f'{OUT}/ed_historique.png')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
         await pg.click('#bTool'); await pg.wait_for_timeout(500)

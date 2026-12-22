@@ -56,7 +56,7 @@ async def main():
         await pg.wait_for_timeout(400)
         await pg.screenshot(path=f'{SHOTS}/10_saved.png')
         await pg.keyboard.press('Escape')
-        await pg.click('#bHist'); await pg.wait_for_timeout(400)
+        await pg.click('#bOpen'); await pg.wait_for_timeout(250); await pg.click('#hTxt'); await pg.wait_for_timeout(400)
         await pg.screenshot(path=f'{SHOTS}/11_history.png')
         await pg.keyboard.press('Escape')
         # mobile

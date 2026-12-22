@@ -19,7 +19,7 @@ import asyncio, io, gzip, tarfile, zipfile, json, base64, re
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import FIXT, ROOT, launch_args, NO_TOUR, serve_dist
-from fakefs import FAKE_TREES, BUSY_AUTO, msg
+from fakefs import FAKE_TREES, BUSY_AUTO, msg, panel
 
 def check(cond, what):
     if not cond: raise AssertionError(what)
@@ -93,8 +93,8 @@ async def main():
         await btn(pg, 'Annuler')
         await pg.click('#bModel'); await pg.wait_for_timeout(500)
         check(await pg.locator('#mvSrcBox, #mvSrc, #mvSave, #mvExport, #mvOpen').count() == 0, 'model page: no loading / saving block of its own any more')
-        where = await pg.locator('#mvWhere').inner_text()
-        check('model1.yml' in where and 'lieu de travail : STRUCT' in where and 'TinyWhoop' in await pg.locator('.mvsum').inner_text(), 'model page: the model of the set (TinyWhoop, model1.yml) and the working place are shown')
+        where = await panel(pg)
+        check('model1.yml' in where and 'lieu de travail : STRUCT' in where and 'TinyWhoop' in where, 'model page: the model of the set (TinyWhoop, model1.yml) and the working place are shown')
         await pg.click('#bOpen'); await pg.wait_for_timeout(250)
         check(await pg.locator('#wsOpenMenu .xopt b').all_inner_texts() == menu_buttons, 'the menu Open · Import of the model page is the very same as on the buttons page')
         await btn(pg, 'Annuler')

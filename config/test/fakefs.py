@@ -6,7 +6,7 @@ FAKE_TREES = r'''
   const perm = {queryPermission: async () => 'granted', requestPermission: async () => 'granted'};
   const Fil = (name, data) => Object.assign({kind:'file', name, data,
     async getFile(){ if (window.__slowRead) await new Promise(r => setTimeout(r, window.__slowRead)); return new File([this.data], this.name); }, async isSameEntry(o){ return o === this; },
-    async createWritable(){ const me = this, parts = []; return {
+    async createWritable(){ if (window.__dieAfter !== undefined && window.__dieAfter !== null && window.__writes.length >= window.__dieAfter) throw new DOMException('device gone', 'NotFoundError'); const me = this, parts = []; return {
       write: async (b) => { parts.push(b instanceof Blob ? new Uint8Array(await b.arrayBuffer()) : typeof b === 'string' ? enc(b) : new Uint8Array(b)); },
       close: async () => { if (window.__slow) await new Promise(r => setTimeout(r, window.__slow)); const n = parts.reduce((s, x) => s + x.length, 0), o = new Uint8Array(n); let p = 0; for (const x of parts){ o.set(x, p); p += x.length; }
         if (window.__failOn === me.name){ window.__failOn = null; me.data = o.slice(0, 3); return; }
@@ -15,7 +15,7 @@ FAKE_TREES = r'''
     async *entries(){ if (window.__slowList){ window.__lists = (window.__lists || 0) + 1; await new Promise(r => setTimeout(r, window.__slowList)); } for (const [n, x] of this.c) yield [n, x]; },
     async getDirectoryHandle(n, o){ let x = this.c.get(n); if (!x){ if (!(o && o.create)) throw new DOMException('nf', 'NotFoundError'); x = Dir(n); this.c.set(n, x); } return x; },
     async getFileHandle(n, o){ let x = this.c.get(n); if (!x){ if (!(o && o.create)) throw new DOMException('nf', 'NotFoundError'); x = Fil(n, new Uint8Array()); this.c.set(n, x); } return x; },
-    async removeEntry(n){ this.c.delete(n); window.__removed.push(n); }, async isSameEntry(o){ return o === this; },
+    async removeEntry(n){ if (window.__dieAfter !== undefined && window.__dieAfter !== null && window.__writes.length >= window.__dieAfter) throw new DOMException('device gone', 'NotFoundError'); this.c.delete(n); window.__removed.push(n); }, async isSameEntry(o){ return o === this; },
     async resolve(h){ const walk = (d, p) => { for (const [n, x] of d.c){ if (x === h) return p.concat(n); if (x.c){ const r = walk(x, p.concat(n)); if (r) return r; } } return null; }; return h === this ? [] : walk(this, []); }}, perm);
   window.__writes = []; window.__removed = []; window.__trees = {};
   window.__tree = (name, files) => { const root = Dir(name);
@@ -79,7 +79,7 @@ async def model_place(pg, files, txt=None, name='SD'):
     await place_with(pg, name, files)
     await pg.click('#bModel'); await pg.wait_for_timeout(400)
     for _ in range(15):
-        if await pg.locator('#mvStatus').count(): break
+        if await pg.locator('.mvtab').count(): break
         await pg.wait_for_timeout(200)
 
 async def mv_review(pg):
@@ -99,3 +99,14 @@ async def mv_save(pg, go=True):
     elif await pg.locator('#modal.open').count():
         await pg.click('#modal footer button >> nth=0'); await pg.wait_for_timeout(200)
     return t
+
+async def panel(pg):
+    """0.12.0: the panel of the check button in the Model view (state, model, working place, flight settings); its text"""
+    if not await pg.locator('#drawer.open').count(): await pg.click('#bCheck')
+    await pg.wait_for_selector('#drawer.open #mvStatus'); t = await pg.locator('#drawerBody').inner_text()
+    await pg.click('#drawerClose'); await pg.wait_for_timeout(100)
+    return t
+
+async def histories(pg, which='hTxt'):
+    """0.12.0: the histories are in the menu Open · Import: hTxt (buttons), hModel (model), hAuto (automatic copies)"""
+    await pg.click('#bOpen'); await pg.wait_for_timeout(250); await pg.click('#' + which); await pg.wait_for_timeout(400)

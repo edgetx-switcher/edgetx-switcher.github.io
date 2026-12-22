@@ -35,7 +35,7 @@ async def run(docs, lang):
     out = os.path.join(docs, lang.upper(), 'img'); os.makedirs(out, exist_ok=True)
     t = T[lang]
     tiny = open(TINY, encoding='utf-8').read()
-    yml = open(FIXT / 'model1.yml', encoding='utf-8').read() if hasattr(FIXT, 'joinpath') else open(os.path.join(FIXT, 'model1.yml'), encoding='utf-8').read()
+    yml = open(FIXT / 'tinywhoop_20261213.yml', encoding='latin1', newline='').read(); rad = open(FIXT / 'radio_20261213.yml', encoding='latin1', newline='').read()
     async with async_playwright() as p:
         b = await p.chromium.launch(**launch_args())
         ctx = await b.new_context(locale='fr-FR' if lang == 'fr' else 'en-US', viewport={'width': 1440, 'height': 900}, device_scale_factor=1)
@@ -45,16 +45,12 @@ async def run(docs, lang):
         await pg.goto(URL); await pg.wait_for_timeout(400)
         if await pg.locator('#uiLang').input_value() != lang:
             await pg.select_option('#uiLang', lang); await pg.wait_for_timeout(500)
-        sd = {'/edgetx.sdcard.version': '2.12', '/MODELS/model1.yml': yml, '/RADIO/radio.yml': 'stickMode: 1\n', '/SCRIPTS/SWPAGE/TinyWhoop.txt': tiny, '/SOUNDS/fr': None}
-        radio = {'/edgetx.sdcard.version': '2.12', '/MODELS/model1.yml': yml, '/RADIO/radio.yml': 'stickMode: 1\n', '/SCRIPTS/SWPAGE/TinyWhoop.txt': tiny.replace('\n', '\n# radio\n', 1), '/SCRIPTS/SWPAGE/swlib.lua': 'M.VERSION = "0.6.9"\n'}
+        sd = {'/edgetx.sdcard.version': '2.12', '/MODELS/model1.yml': yml, '/RADIO/radio.yml': rad, '/SCRIPTS/SWPAGE/TinyWhoop.txt': tiny, '/SOUNDS/fr': None}
+        radio = {'/edgetx.sdcard.version': '2.12', '/MODELS/model1.yml': yml, '/RADIO/radio.yml': rad, '/SCRIPTS/SWPAGE/TinyWhoop.txt': tiny.replace('\n', '\n# radio\n', 1), '/SCRIPTS/SWPAGE/swlib.lua': 'M.VERSION = "0.6.9"\n'}
         await pg.evaluate('([a, r]) => { window.__sd = __tree("SD", a); window.__radio = __tree("TX15", r); __pick = __sd; }', [sd, radio])
         await shoot(pg, os.path.join(out, 'editor_home.jpg'), {'x': 0, 'y': 0, 'width': 1440, 'height': 900})
-        # structure folder, then the model
-        await pg.click('#bTool'); await pg.wait_for_timeout(300)
-        await pg.click('#modal >> text=' + t['dir']); await pg.wait_for_timeout(500)
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        await pg.keyboard.press('Control+o'); await pg.wait_for_selector('#modal.open'); await pg.wait_for_timeout(300)
-        await pg.click('#modal .omodel >> nth=0'); await pg.wait_for_timeout(1200)
+        # the working place: its only set opens at once
+        await pg.click('#wPlace'); await pg.wait_for_timeout(300); await pg.click('#wsPickDir'); await pg.wait_for_timeout(1500)
         await set_bg(pg)
         await shoot(pg, os.path.join(out, 'editor_simulation.jpg'))
         await pg.click('#stagebar .seg >> text=' + t['edit']); await pg.wait_for_timeout(200)
@@ -64,7 +60,7 @@ async def run(docs, lang):
         await pg.click('#bSave'); await pg.wait_for_timeout(400)
         await shoot(pg, os.path.join(out, 'editor_export.jpg'), {'x': 300, 'y': 120, 'width': 840, 'height': 560})
         await pg.evaluate('() => { __pick = __radio; }')
-        await pg.click('#xCopy'); await pg.wait_for_timeout(900)
+        await pg.click('#xCopy'); await pg.wait_for_timeout(400); await pg.click('#wsPickDir'); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(400)
         box = await pg.locator('#modal .dlg').bounding_box()
         await shoot(pg, os.path.join(out, 'editor_copy.jpg'), {'x': box['x'] - 10, 'y': box['y'] - 10, 'width': box['width'] + 20, 'height': min(box['height'] + 20, 900 - box['y'] + 10)})
         await pg.evaluate('() => { __slow = 350; }')
@@ -74,7 +70,7 @@ async def run(docs, lang):
         await pg.evaluate('() => { __slow = 0; }')
         await pg.wait_for_selector('#busyOk', timeout=60000); await pg.click('#busyOk'); await pg.wait_for_timeout(300)
         # history, journal, profiles
-        await pg.click('#bHist'); await pg.wait_for_timeout(500)
+        await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#hTxt'); await pg.wait_for_timeout(500)
         await shoot(pg, os.path.join(out, 'editor_history.jpg'))
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await pg.click('#bLog'); await pg.wait_for_timeout(500)

@@ -3,7 +3,7 @@
 cd "$(dirname "$0")/test" || exit 1
 R=${TMPDIR:-/tmp}
 [ -d ../third_party/edgetx/radio/src/fonts/Roboto ] || [ -n "$EDGETX_SRC" ] || { echo "EdgeTX sources missing: sh tools/get_edgetx.sh"; exit 1; }
-S="test_swpage test_robust test_radios test_layout080 test_footer test_lock test_i18n test_touch test_six test_link test_popup"
+S="test_swpage test_robust test_radios test_layout080 test_footer test_lock test_i18n test_touch test_six test_link test_popup test_fault"
 for t in $S; do
   (timeout 1800 python3 $t.py > "$R/res_$t.txt" 2>&1; echo "EXIT $?" >> "$R/res_$t.txt") &
 done

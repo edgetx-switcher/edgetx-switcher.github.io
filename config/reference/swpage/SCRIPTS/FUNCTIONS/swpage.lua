@@ -51,6 +51,7 @@ local cmdLast = 0                -- derniere commande traitee
 local navSync = false             -- vrai : reprendre l'etat des inters de page sans changer de page
 local locked = false             -- radio verrouillee : drone arme et cadenas ferme
 local moms = {}                  -- boutons MOMENTARY du menu Footer
+local now = 0                    -- heure du cycle (x10 ms) : lue et controlee une seule fois par cycle
 
 local function log(e)
   if logged then return end
@@ -123,7 +124,7 @@ local function apply(b, on)
       setGV(o.gv, o.off)
     end
   end
-  b.tW = getTime()
+  b.tW = now
 end
 
 -- Etat reel lu sur les sorties : true / false, ou nil si le bouton n'a pas de sortie
@@ -207,7 +208,7 @@ local function say(key, name, num)
   e.name = name
   e.num = num
   e.d = (key == cfg.pages) and cfg.annDelayPage or cfg.annDelay     -- delai propre aux pages
-  e.t = getTime()
+  e.t = now
 end
 
 local function speak(t)
@@ -280,7 +281,7 @@ local function pressFooter(i)
       b.on = true
       apply(b, true)
     end
-    b.tEnd = getTime() + cfg.momT
+    b.tEnd = now + cfg.momT
     follow(b)
     if b.nav then setPage(page + b.nav) end
     say(b, b.sp, nil)
@@ -440,6 +441,7 @@ end
 
 local function initState()
   local t = getTime()
+  now = t
   local force = (cfg.start == "DEFAULT")
   local buttons, groups = cfg.buttons, cfg.groups
   -- chemins des sons : composes une fois pour toutes, pas a chaque annonce
@@ -514,29 +516,32 @@ end
 local function lockState()
   local a = cfg.lockArm
   local v = getValue(MIXSRC_CH1 + a.ch - 1)
-  if type(v) ~= "number" then v = 0 end
+  if type(v) ~= "number" then return locked end      -- voie illisible : l'etat ne change pas (jamais ouvert en vol)
   local pct = v * 100 / 1024
   local armed
   if a.gt then armed = pct > a.thr else armed = pct < a.thr end
   return armed and not cfg.lockBtn.on
 end
 
+-- Suivi du verrouillage, avant les appuis : un appui dans le cycle ou la radio se verrouille est ignore. Il tourne a
+-- part du reste (son propre pcall) : meme si le cycle echoue, desarmer rend toujours l'ecran tactile.
+local function lockCycle()
+  local l = lockState()
+  if l ~= locked then
+    locked = l
+    dirty = true
+    navSync = true                            -- etat des inters de page repris sans appui
+    if cfg.lockLs then sticky(cfg.lockLs, l) end
+  end
+end
+
 local function cycle()
-  local t = getTime()
   flush()
+  local t = getTime()
+  if type(t) ~= "number" then error("getTime", 0) end   -- jamais d'heure fausse gardee dans un bouton
+  now = t
   muted = false
   if cfg.muteIdx and getSwitchValue(cfg.muteIdx) then muted = true end
-
-  -- verrouillage, avant les appuis : un appui dans le cycle ou la radio se verrouille est ignore
-  if cfg.lockArm then
-    local l = lockState()
-    if l ~= locked then
-      locked = l
-      dirty = true
-      navSync = true                          -- etat des inters de page repris sans appui
-      if cfg.lockLs then sticky(cfg.lockLs, l) end
-    end
-  end
 
   -- menu Footer : il s'affiche tant que son inter est actif. Les appuis sont attribues au Footer ou a la
   -- page selon cet etat au moment de l'appui ; quand il disparait, les impulsions en cours s'arretent.
@@ -746,7 +751,10 @@ end
 
 local function run()
   if cfg then
+    local okL, eL = true, nil
+    if cfg.lockArm then okL, eL = pcall(lockCycle) end
     local ok, e = pcall(cycle)
+    if ok and not okL then ok, e = false, eL end
     if ok then
       status = 0
     else

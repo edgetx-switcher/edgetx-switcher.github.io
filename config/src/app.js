@@ -186,7 +186,7 @@ const Struct = {
 async function needSD(){
   if (Struct.ok()) return true;
   if (!Struct.pending || Struct.asked) return false;
-  if (await Struct.reconnect()){ Snd.cache.clear(); applyBg(); return true; }
+  if (await Struct.reconnect()){ Snd.cache.clear(); applyBg(); await checkInterrupted(); return true; }
   return false;
 }
 /* ---------- announcements: the engine's queue (last press of a group wins, after the set delay) ---------- */
@@ -342,7 +342,7 @@ async function pickSound(setName, current, fromStruct){
   if (old && !fromStruct && !(await dialog(t('sndTitle'), h('p', {text:t('sndReplaceQ', {path:p})}), [{l:t('cancel'), v:false}, {l:t('sndReplace'), v:true, pri:true}]))) return;
   Busy.open(t('bzWrite', {name:Struct.name}), 'write'); Busy.total(1); Busy.step(p);
   try { if (!(await grant(Struct.root))) throw new Error(t('exPerm', {name:Struct.name})); await Fsx.write(Struct.root, p, bytes); }
-  catch (e){ await Busy.fail([t('exFail', {e:e.message || e})]); return; }
+  catch (e){ await Busy.fail([t('exFailNone', {e:e.message || e})]); return; }
   Struct.dirs = new Map(); Snd.cache.delete(p); Snd.told.delete(p);
   setName(r); await Busy.done([t('sndDone', {path:p})]);
 }
@@ -462,7 +462,7 @@ function fixView(){
   if (S.view === 'footer' && !c.footer && S.sel) S.sel = null;
 }
 let draftT = 0;
-function saveDraftSoon(){ clearTimeout(draftT); draftT = setTimeout(() => { if (S.cfg && S.dirty) ls.set('etxm.draft', {file:S.file, text:U.serialize(S.cfg), ts:Date.now()}); }, 600); }
+function saveDraftSoon(){ clearTimeout(draftT); draftT = setTimeout(saveDraftNow, 600); }
 
 /* ---------- simulation ---------- */
 function defAct(sec, isF){
@@ -616,6 +616,8 @@ function switcherOutputs(){
   return {ls, gv:Object.assign({}, gvOff, gvOn)};
 }
 const plainTxt = (v) => String(v || '').replace(/£[^£]*£/g, '').replace(/\s+/g, ' ').trim();
+/* PAGE_PREV / PAGE_NEXT as the radio reads them: AUTO is the right-hand horizontal trim, T1; no line: nothing */
+const navList = (c, k) => String(U.gval(c, k) || '').split(/[,\s]+/).filter(Boolean).map(x => /^AUTO$/i.test(x) ? (k === 'PAGE_PREV' ? 'T1-' : 'T1+') : x);
 function switcherApi(modelName){
   if (!S.cfg || !S.file || !modelName || S.file.toLowerCase() !== U.modelFile(modelName).toLowerCase()) return null;
   simEnsure();
@@ -633,6 +635,7 @@ function switcherApi(modelName){
     turn(d){ navPage(d); },
     outputs:switcherOutputs,
     counter:U.isNum(U.gval(c, 'PAGE_COUNTER_GV')) ? +U.gval(c, 'PAGE_COUNTER_GV') : 0,
+    nav:{prev:navList(c, 'PAGE_PREV'), next:navList(c, 'PAGE_NEXT')},
     /* the lock (LOCK_ARMED = CHn > x): the channel as the live test computes it */
     arm:armSpec(), setArmed(on){ S.armed = !!on; },
     reset(){ simReset(); }
@@ -1146,27 +1149,115 @@ async function planOn(dh, files, key){
 }
 /* write: the replaced files first go to a zip in BACKUP (5 kept); each file is read back; on a failure, the files
    already written are put back as they were */
+/* order of writing: what the others need first (script, files used, buttons), then the model, the radio settings last */
+const WRITE_ORDER = {used:0, pkg:1, txt:2, model:3, radio:4};
+const WRITE_MARK = 'INTERRUPTED.json';   /* in BACKUP while files are being written: found again, it means the writing did not end */
 async function applyPlan(dh, rows, base, bdir, noZip){
   bdir = bdir || BACKUP_DIR;
   /* noZip: the file of the editor is in the history already; only a replaced model file is zipped */
-  const todo = rows.filter(r => r.st !== 'same'), repl = todo.filter(r => r.old && (!noZip || r.model)); let zip = '';
+  const ord = r => r.kind in WRITE_ORDER ? WRITE_ORDER[r.kind] : r.model ? 3 : 2;
+  const todo = rows.filter(r => r.st !== 'same').map((r, i) => ({r, i})).sort((x, y) => ord(x.r) - ord(y.r) || x.i - y.i).map(x => x.r);
+  const repl = todo.filter(r => r.old && (!noZip || r.model)); let zip = '';
   if (!todo.length) return {n:0, zip};
   Busy.total(todo.length + (repl.length ? 1 : 0));
+  /* the files must still be those the user was shown: one changed meanwhile (the radio, Companion) is never overwritten */
+  for (const r of todo){
+    const now = await Fsx.read(dh, r.path);
+    if (r.old ? !now || !sameBytes(now, r.old) : !!now) throw Object.assign(new Error(t('exMoved', {file:r.path})), {untouched:true});
+  }
   if (repl.length){
     zip = bdir + '/' + base + '_' + stamp() + '.zip';
     Busy.step(t('bzZip', {zip}));
-    await Fsx.write(dh, zip, await zipMake(repl.map(r => ({name:r.path, data:r.old}))));
-    await rotateBackups(dh, base, bdir);
+    try {
+      await Fsx.write(dh, zip, await zipMake(repl.map(r => ({name:r.path, data:r.old}))));
+      await rotateBackups(dh, base, bdir);
+    } catch (e){ throw Object.assign(e, {untouched:true}); }
   }
+  const mark = bdir + '/' + WRITE_MARK;
+  try { await Fsx.write(dh, mark, enc8(JSON.stringify({ts:Date.now(), zip, base, files:todo.map(r => r.path), added:todo.filter(r => !r.old).map(r => r.path)}, null, 1))); }
+  catch (e){ throw Object.assign(e, {untouched:true}); }
   const done = [];
   try { for (const r of todo){ done.push(r); Busy.step(r.path); await Fsx.write(dh, r.path, r.data); } }
   catch (e){
+    const lost = [];
     Busy.total(done.length);
-    for (const r of done.reverse()){ Busy.step(t('bzRestore', {file:r.path})); try { if (r.old) await Fsx.write(dh, r.path, r.old); else await Fsx.remove(dh, r.path); } catch (e2) {} }
-    throw e;
+    for (const r of done.reverse()){ Busy.step(t('bzRestore', {file:r.path})); try { if (r.old) await Fsx.write(dh, r.path, r.old); else await Fsx.remove(dh, r.path); } catch (e2) { lost.push(r.path); } }
+    if (!lost.length){ try { await Fsx.remove(dh, mark); } catch (e3) {} }
+    throw Object.assign(e, {lost});
   }
+  try { await Fsx.remove(dh, mark); } catch (e) {}
   return {n:todo.length, zip};
 }
+/* what to say when a writing failed: nothing touched, everything put back, or the files still to restore */
+const failText = (e) => e && e.untouched ? t('exFailNone', {e:e.message || e}) : e && e.lost && e.lost.length ? t('exFailLost', {e:e.message || e, list:e.lost.join(', ')}) : t('exFail', {e:e.message || e});
+/* a writing that did not end (cable pulled out, battery, browser closed): said at the opening of the place, with the way back */
+async function checkInterrupted(){
+  if (!placeOk() || checkInterrupted.later === Struct.root) return;
+  let m = null; try { const b = await Fsx.read(Struct.root, SWDIR + 'BACKUP/' + WRITE_MARK); if (b) m = JSON.parse(dec8(b)); } catch (e) { return; }
+  if (!m || !Array.isArray(m.files)) return;
+  const r = await dialog(t('intT'), [h('p', {class:'warn', id:'intText', text:t('intText', {name:Struct.name, date:fmtDate(m.ts || Date.now())})}), h('ul', {class:'xsub'}, m.files.slice(0, 15).map(x => h('li', {text:String(x)})), m.files.length > 15 ? h('li', {text:t('wsRadMore', {n:m.files.length - 15})}) : null), h('p', {text:t('intHow')})],
+    [{l:t('intLater'), v:'later'}, {l:t('intBack'), v:'back', pri:true}]);
+  if (r !== 'back'){ checkInterrupted.later = Struct.root; return; }
+  Busy.open(t('bzWrite', {name:Struct.name}), 'write');
+  const lost = [];
+  try {
+    let list = [];
+    if (m.zip){ const zb = await Fsx.read(Struct.root, m.zip); if (!zb) throw new Error(t('intNoZip', {zip:m.zip})); list = await zipRead(zb); }
+    Busy.total(list.length + (m.added || []).length);
+    for (const f of list){ const p = normP(f.name); Busy.step(p); try { await Fsx.write(Struct.root, p, f.data); } catch (e) { lost.push(p); } }
+    for (const p of m.added || []){ Busy.step(p); try { await Fsx.remove(Struct.root, p); } catch (e) { lost.push(p); } }
+    if (lost.length) throw Object.assign(new Error(lost.join(', ')), {lost});
+    await Fsx.remove(Struct.root, SWDIR + 'BACKUP/' + WRITE_MARK);
+  } catch (e){ await Busy.fail([t('intFail', {e:e.message || e})]); return; }
+  Struct.dirs = new Map(); chSrc.key = '';
+  logAdd('info', t('intDone', {name:Struct.name}));
+  await Busy.done([t('intDone', {name:Struct.name}), t('mvGround')]);
+}
+/* the automatic copies (BACKUP) of the working place: one put back, after its content was shown */
+async function restoreBackup(){
+  if (!placeOk()) return;
+  const dir = await Fsx.get(Struct.root, SWDIR + 'BACKUP').catch(() => null), list = [];
+  if (dir && dir.kind === 'directory') for (const [n, x] of await Fsx.kids(dir)){ const m = /^(.*)_(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)\.zip$/i.exec(x.name); if (x.kind === 'file' && m) list.push({file:x.name, base:m[1], ts:+new Date(+m[2], m[3] - 1, +m[4], +m[5], +m[6], +m[7])}); }
+  list.sort((a, b) => b.ts - a.ts);
+  const pick = await dialog(t('rbT', {name:Struct.name}), (close) => h('div', {class:'recent', id:'rbList'}, h('p', {class:'help', text:t('rbIntro')}), list.length ? list.map(x => h('button', {class:'omodel', on:{click:() => close(x)}}, h('b', {text:fmtDate(x.ts)}), h('small', {text:t('rbOf', {base:x.base})}))) : h('p', {id:'rbNone', text:t('rbNone')})), [{l:t('cancel'), v:null}], {nolog:true});
+  if (!pick) return;
+  if (anyDirty() && !(await confirmLoseChanges())) return;
+  let rows = [], radioKept = false;
+  Busy.open(t('bzRead', {name:Struct.name}), 'read');
+  try {
+    const files = await zipRead(await Fsx.read(Struct.root, SWDIR + 'BACKUP/' + pick.file)), out = [];
+    for (const f of files){
+      const p = normP(f.name); let data = f.data;
+      if (/^\/RADIO\/radio\.yml$/i.test(p)){ const now = await Fsx.read(Struct.root, p); if (now){ const k = MODELEDIT.radioKeepOwn(dec8(data), dec8(now)); if (k !== null){ if (k !== dec8(data)) radioKept = true; data = enc8(k); } } }
+      out.push({path:p, data, text:/\.(txt|ya?ml|lua)$/i.test(p), kind:/^\/MODELS\//i.test(p) ? 'model2' : /radio\.yml$/i.test(p) ? 'radio' : /^\/SCRIPTS\/SWPAGE\/[^/]+\.txt$/i.test(p) ? 'txt' : 'used'});
+    }
+    rows = await planOn(Struct.root, out, 'struct:' + Struct.name);
+  } catch (e){ await Busy.close(); await dialog(t('rbT', {name:Struct.name}), h('p', {class:'warn', text:t('impReadErr', {e:e.message || e})})); return; }
+  await Busy.close();
+  const todo = rows.filter(r => r.st !== 'same');
+  if (!todo.length){ await dialog(t('rbT', {name:Struct.name}), h('p', {id:'rbSame', text:t('rbSame')})); return; }
+  const cd = critOf(rows, true);
+  if (!(await dialog(t('rbT', {name:Struct.name}), [h('p', {id:'rbAsk', text:t('rbAsk', {date:fmtDate(pick.ts), name:Struct.name})}), h('ul', {class:'xplan', id:'rbFiles'}, rows.map(r => h('li', {class:'xrow st-' + r.st}, h('code', {text:r.path}), h('span', {class:'xst', text:stText(r.st)})))),
+    critBox(cd), radioKept ? h('p', {class:'hint', text:t('wsRadOwn')}) : null, h('p', {class:'hint', text:t('wsBackup', {zip:SWDIR + 'BACKUP/', n:BACKUP_KEEP})})], [{l:t('cancel'), v:null}, {l:t('rbGo'), v:true, pri:true}]))) return;
+  Busy.open(t('bzWrite', {name:Struct.name}), 'write'); let res;
+  try { res = await applyPlan(Struct.root, rows, pick.base, SWDIR + 'BACKUP'); } catch (e){ await Busy.fail([failText(e)]); return; }
+  Struct.dirs = new Map(); chSrc.key = '';
+  logAdd('info', t('rbDone', {date:fmtDate(pick.ts), n:res.n}));
+  await Busy.done([t('rbDone', {date:fmtDate(pick.ts), n:res.n}), t('mvGround')]);
+  /* the editor shows what is there now */
+  if (S.cfg){ const src = srcStruct(), sel = await pickInSource(src, t('openStruct', {name:Struct.name}), S.file); if (sel){ MV.clearSet(); await openSet(src, sel, (p) => Struct.handleOf(p)); } }
+}
+/* the critical functions changed by a writing, read in its rows (before: the file replaced; after: the new one) */
+function critOf(rows){
+  const tx = (r, k) => r && r[k] ? dec8(r[k]) : null, m = rows.find(r => (r.kind === 'model' || r.kind === 'model2' || r.model)), r = rows.find(x => x.kind === 'radio');
+  const out = new Set();
+  try {
+    if (m && m.old && m.st !== 'same') for (const k of MODELEDIT.criticalDiff({model:tx(m, 'old')}, {model:tx(m, 'data')})) out.add(k);
+    if (r && r.old && r.st !== 'same') for (const k of MODELEDIT.criticalDiff({radio:tx(r, 'old')}, {radio:tx(r, 'data')})) out.add(k);
+  } catch (e) {}
+  return [...out];
+}
+const critBox = (keys) => keys && keys.length ? h('div', {class:'critbox', id:'critBox'}, h('b', {text:t('critT')}), h('ul', null, keys.map(k => h('li', {'data-crit':k, text:t('crit_' + k)}))), h('p', {text:t('critDo')})) : null;
 function dsyncSet(key, rows){ const m = ls.get('etxm.dsync', {}), s = m[key] || (m[key] = {}); for (const r of rows) s[r.path.toLowerCase()] = hashBytes(r.data); ls.set('etxm.dsync', m); }
 async function grant(hd){ try { if (!hd.queryPermission) return true; if ((await hd.queryPermission({mode:'readwrite'})) === 'granted') return true; return (await hd.requestPermission({mode:'readwrite'})) === 'granted'; } catch (e) { return false; } }
 /* name shown for a folder: the root of a drive is called "\" or "E:\" by Windows */
@@ -1268,6 +1359,7 @@ const SWDIR = '/SCRIPTS/SWPAGE/';
 const W = {extra:new Map(), imported:false, radio:null};
 const normP = p => '/' + String(p).split('/').filter(Boolean).join('/');
 const placeOk = () => Struct.kind === 'handle' && !!Struct.root;
+const semverOf = (y) => (/^semver:[ \t]*"?(\d+\.\d+\.\d+)/m.exec(y || '') || [])[1] || '';
 const boardOf = (y) => (/^board:[ \t]*"?([\w-]+)/m.exec(y || '') || [])[1] || '';
 function anyDirty(){ return !!((S.cfg && S.dirty) || MV.dirty || W.imported); }
 /* the radio settings of the set: those of the working place, with the changes made in the Model view */
@@ -1276,7 +1368,7 @@ function radioOut(){ const m = MV.getSet(); return m && m.radio != null ? m.radi
    {same, list:[{path, a, b}]} (a: the first file, b: the second) */
 function radioCompare(a, b){
   let A, B; try { A = ETXYAML.obj(ETXYAML.parse(a).root) || {}; B = ETXYAML.obj(ETXYAML.parse(b).root) || {}; } catch (e) { return {same:a === b, list:[]}; }
-  const flat = (o, pre, out) => { for (const [k, v] of Object.entries(o || {})){ if (!pre && (k === 'checksum' || k === 'manuallyEdited')) continue; const p = pre ? pre + '/' + k : k; if (v && typeof v === 'object') flat(v, p, out); else out.set(p, v == null ? '' : String(v)); } return out; };
+  const flat = (o, pre, out) => { for (const [k, v] of Object.entries(o || {})){ if (!pre && (k === 'checksum' || k === 'manuallyEdited' || MODELEDIT.RADIO_OWN.includes(k))) continue; const p = pre ? pre + '/' + k : k; if (v && typeof v === 'object') flat(v, p, out); else out.set(p, v == null ? '' : String(v)); } return out; };
   const fa = flat(A, '', new Map()), fb = flat(B, '', new Map()), list = [];
   for (const k of new Set([...fa.keys(), ...fb.keys()])) if (fa.get(k) !== fb.get(k)) list.push({path:k, a:fa.has(k) ? fa.get(k) : null, b:fb.has(k) ? fb.get(k) : null});
   return {same:!list.length, list};
@@ -1367,10 +1459,32 @@ function usedPaths(cfg, ytxt, rtxt){
   }
   return {files:[...files], widgets:[...widgets].filter(n => !/^(SwPage|SwPgNum)$/i.test(n))};
 }
+/* ---------- themes (/THEMES/<folder>/theme.yml): the radio looks its theme up by the NAME written in theme.yml ---------- */
+const themeName = (rtxt) => (/^selectedTheme:[ \t]*"?([^"\r\n]*)"?[ \t]*\r?$/m.exec(rtxt || '') || [])[1] || '';
+function themeRead(text){
+  const name = (/^[ \t]+name:[ \t]*"?([^"\r\n]*?)"?[ \t]*\r?$/m.exec(text) || [])[1] || '', colors = {};
+  for (const m of text.matchAll(/^[ \t]+([A-Z][A-Z0-9_]*):[ \t]*(?:0x|#)([0-9A-Fa-f]{6})/gm)) colors[m[1]] = m[2].toUpperCase();
+  return {name, colors, text};
+}
+async function srcThemes(src){
+  const out = [];
+  for (const p of await src.list('/THEMES', true)){
+    const m = /^\/THEMES\/([^/]+)\/theme\.yml$/i.exec(p); if (!m) continue;
+    const b = await src.read(p); if (!b || b.length > 20000) continue;
+    const x = themeRead(dec8(b)); if (x.name) out.push(Object.assign(x, {folder:m[1]}));
+  }
+  /* the files made in the editor and not saved yet */
+  for (const x of W.extra.values()){ const m = /^\/THEMES\/([^/]+)\/theme\.yml$/i.exec(x.path); if (!m) continue; const y = Object.assign(themeRead(dec8(x.data)), {folder:m[1], fresh:true}), i = out.findIndex(o => o.folder.toLowerCase() === m[1].toLowerCase()); if (i >= 0) out[i] = y; else out.push(y); }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
 async function readUsed(src, cfg, ytxt, rtxt){
   const u = usedPaths(cfg, ytxt, rtxt), m = new Map();
-  const add = async (p) => { Busy.step(p); const b = await src.read(p); if (b && b.length < 8000000) m.set(p.toLowerCase(), {path:p, data:b}); };
-  for (const p of u.files) await add(p);
+  m.missing = [];   /* used by the set, not found in the place */
+  const add = async (p) => { Busy.step(p); const b = await src.read(p); if (b && b.length < 8000000) m.set(p.toLowerCase(), {path:p, data:b}); return !!b; };
+  for (const p of u.files) if (!(await add(p))) m.missing.push(p);
+  /* the theme of the radio: its folder */
+  const th = themeName(rtxt);
+  if (th && th !== 'EdgeTX Default'){ const f = (await srcThemes(src)).find(x => x.name === th && !x.fresh); if (!f) m.missing.push('/THEMES (' + th + ')'); else { for (const p of await src.list('/THEMES/' + f.folder)) await add(p); } }
   for (const w of u.widgets) for (const p of await src.list('/WIDGETS/' + w, true)) if (!/\.luac$/i.test(p)) await add(p);
   return m;
 }
@@ -1429,6 +1543,7 @@ async function openPlace(asked){
   const p = await choosePlace(t('wsOpenPlaceT'), t('wsOpenPlaceIntro'), 'open'); if (!p) return;
   await Struct.useHandle(p.hd, true); Snd.cache.clear(); await applyBg(); chSrc.key = '';
   logAdd('info', t('wsPlaceNow', {name:Struct.name}));
+  await checkInterrupted();
   return openInPlace(true);
 }
 /* a lone buttons file (.txt): it becomes the buttons file of the set */
@@ -1502,6 +1617,7 @@ async function importSet(src){
   const stRad = set.radio === null ? (W.radio ? 'keep' : 'absent') : !W.radio ? 'new' : set.radio === W.radio || radioCompare(W.radio, set.radio).same ? 'same' : 'changed';
   const md = stMod === 'changed' && MV.diffNames ? MV.diffNames(set.model.text, cur.text) : null;
   if (![stTxt, stMod, stRad].some(s => s === 'new' || s === 'changed') && !extra.size){ await dialog(title, [h('p', {id:'wsImpSame', text:t('wsImpSame', {name:src.name})})]); return; }
+  const impCrit = [...new Set([...(stMod === 'changed' ? MODELEDIT.criticalDiff({model:cur.text}, {model:set.model.text}) : []), ...(stRad === 'changed' ? MODELEDIT.criticalDiff({radio:W.radio}, {radio:set.radio}) : [])])];
   const body = [h('p', {id:'wsImpIntro', text:t('wsImpIntro', {name:src.name})}),
     h('ul', {class:'xplan', id:'wsImpList'},
       setLine('txt', t('wsTxt'), SWDIR + sel.file, stTxt, [stTxt === 'changed' ? t('stChanged', {n:diffLines(local, set.txt)}) : null]),
@@ -1509,6 +1625,8 @@ async function importSet(src){
       setLine('radio', t('wsRadio'), '/RADIO/radio.yml', stRad, []),
       setLine('used', t('wsUsed'), '', extra.size ? 'changed' : set.used.size ? 'same' : 'absent', extra.size ? [t('wsUsedN', {n:extra.size}), ...[...extra.values()].slice(0, 12).map(x => x.path)] : [])),
     S.dirty || MV.dirty ? h('p', {class:'hint warn', text:t('wsImpDirty')}) : null,
+    critBox(impCrit), 
+    set.used.missing && set.used.missing.length ? h('p', {class:'hint warn', id:'wsMissing', text:t('wsMissing', {n:set.used.missing.length, name:src.name, list:set.used.missing.slice(0, 8).join(', ') + (set.used.missing.length > 8 ? '…' : '')})}) : null,
     stRad === 'changed' ? h('div', {class:'hint warn', id:'wsImpRad'}, h('p', {text:t('wsImpRadDiff')}), h('ul', {class:'xsub'}, radioCompare(W.radio, set.radio).list.slice(0, 15).map(d => h('li', {text:radioSetText(d)})))) : null,
     h('p', {class:'hint', id:'wsImpKeep', text:placeOk() ? t('wsImpWrite', {place:Struct.name}) : t('wsImpNoWrite')})];
   if (!(await dialog(title, body, [{l:t('cancel'), v:null}, {l:placeOk() ? t('wsImpGoWrite', {place:Struct.name}) : t('wsImpGo'), v:true, pri:true}]))) return;
@@ -1604,15 +1722,18 @@ async function editorGate(){
 }
 const gateLine = (c) => h('p', {class:c.state === 'ok' ? '' : 'warn', id:'wsVer', text:t(c.state === 'ok' ? 'wsVerOk' : c.state === 'local' ? 'wsVerLocal' : 'wsVerOff', {v:APP_VERSION})});
 /* the work of the editor, kept while it reloads for an update */
-async function stashWork(){
+const stashWork = () => stashSet('wsStash', Date.now());
+async function stashSet(key, ts){
   if (!S.cfg) return;
   const m = MV.getSet();
-  try { await Store.kvSet('wsStash', {file:S.file, text:U.serialize(S.cfg), dirty:!!S.dirty, model:m ? {text:m.text, path:m.path} : null, radio:radioOut(), extra:[...W.extra.values()].map(x => ({path:x.path, data:x.data})), imported:W.imported || MV.dirty, ts:Date.now()}); } catch (e) {}
+  try { await Store.kvSet(key, {file:S.file, text:U.serialize(S.cfg), dirty:!!S.dirty, model:m ? {text:m.text, path:m.path} : null, radio:radioOut(), extra:[...W.extra.values()].map(x => ({path:x.path, data:x.data})), imported:W.imported || MV.dirty, ts}); } catch (e) {}
 }
-async function unstashWork(){
-  let s = null; try { s = await Store.kvGet('wsStash'); } catch (e) {}
-  if (!s || !s.text) return false;
-  try { await Store.kvSet('wsStash', null); } catch (e) {}
+async function unstashWork(key, draft){
+  key = key || 'wsStash';
+  let s = null; try { s = await Store.kvGet(key); } catch (e) {}
+  if (!s || !s.text || (draft && s.file !== draft.file)) return false;
+  if (!draft){ try { await Store.kvSet(key, null); } catch (e) {} }
+  else if ((draft.ts || 0) > (s.ts || 0)) s.text = draft.text;   /* the buttons were kept a moment later than the set */
   W.radio = s.radio || null; resetSet();
   if (s.model) MV.loadSet(s.model.text, W.radio, s.model.path); else MV.clearSet();
   const hd = placeOk() ? await Struct.handleOf(SWDIR + s.file) : null;
@@ -1621,7 +1742,7 @@ async function unstashWork(){
   for (const x of s.extra || []) W.extra.set(x.path.toLowerCase(), {path:x.path, data:new Uint8Array(x.data)});
   W.imported = !!s.imported;
   if (s.dirty || s.imported){ S.dirty = true; S.cleanText = null; }
-  refresh('all'); toast(t('wsStashBack'));
+  refresh('all'); if (!draft) toast(t('wsStashBack'));
   return true;
 }
 
@@ -1645,11 +1766,13 @@ async function outSet(withUsed){
   if (rad) files.push({path:'/RADIO/radio.yml', data:enc8(rad), text:true, kind:'radio'});
   const pkg = await swPackage();
   if (pkg) for (const [p, s2] of Object.entries(pkg)) files.push({path:p, data:enc8(s2), text:true, kind:'pkg'});
-  let used = new Map();
-  if (withUsed){ const pl = srcStruct(); if (pl){ Busy.open(t('bzRead', {name:pl.name}), 'read'); try { used = await readUsed(pl, S.cfg, mout, rad); } finally { await Busy.close(); } } }
-  for (const [k, x] of W.extra) used.set(k, x);
+  let used = new Map(), missing = [];
+  if (withUsed){ const pl = srcStruct(); if (pl){ Busy.open(t('bzRead', {name:pl.name}), 'read'); try { used = await readUsed(pl, S.cfg, mout, rad); missing = (used.missing || []).filter(p => !W.extra.has(p.toLowerCase())); } finally { await Busy.close(); } } }
+  /* a theme made here and not chosen in the end is not written */
+  const thn = themeName(rad), thKeep = new Set([...W.extra.values()].map(x => (/^\/THEMES\/([^/]+)\/theme\.yml$/i.exec(x.path) || [])[1] && themeRead(dec8(x.data)).name === thn ? x.path.split('/')[2].toLowerCase() : '').filter(Boolean));
+  for (const [k, x] of W.extra){ const m2 = /^\/themes\/([^/]+)\//.exec(k); if (!m2 || thKeep.has(m2[1])) used.set(k, x); }
   for (const x of used.values()) files.push({path:x.path, data:x.data, kind:'used'});
-  return {files, text, mplan, mout, model:m, pkg:!!pkg, radio:rad};
+  return {files, text, mplan, mout, model:m, pkg:!!pkg, radio:rad, missing};
 }
 /* what writing does, in a few lines: one per part of the set */
 function setRows(rows, o){
@@ -1662,7 +1785,7 @@ function setRows(rows, o){
     for (const c of mergeSw(mo.model.changes)) mExtra.push(modelChangeText(c));
     for (const i of mo.model.issues) mExtra.push(h('li', {class:'mi ' + i.sev, text:modelIssueText(i)}));
   }
-  const ust = !us.length ? 'absent' : us.every(r => r.st === 'same') ? 'same' : 'changed', un = st => us.filter(r => r.st === st).length;
+  const ust = !us.length ? 'absent' : us.every(r => r.st === 'same') ? 'same' : us.some(r => r.st === 'changed') ? 'changed' : 'new', un = st => us.filter(r => r.st === st).length;
   return h('ul', {class:'xplan', id:'wsList'},
     setLine('pkg', t('wsPkg'), SWDIR, pst, pst === 'same' ? [t('wsPkgSame', {v:SWPKG.version})] : pst === 'changed' ? [t('wsPkgUpd', {a:o.inst, v:SWPKG.version, n:pk.filter(r => r.st !== 'same').length})] : pst === 'new' ? [t('wsPkgNew', {v:SWPKG.version})] : [t('inNone')]),
     tx ? setLine('txt', t('wsTxt'), tx.path, tx.st, tx.st === 'changed' && tx.n ? [t('stChanged', {n:tx.n})] : []) : null,
@@ -1678,7 +1801,7 @@ async function writeSetTo(hd, chk, dname, dkey, asPlace, opts){
   if (set.stop){ await dialog(title, h('p', {class:'warn', id:'wsStop', text:set.stop})); return; }
   if (!(await grant(hd))){ await dialog(title, h('p', {text:t('exPerm', {name:dname})})); return; }
   Busy.open(t('bzRead', {name:dname}), 'read');
-  let rows = [], stop = null, radioNote = '', inst = null, radioSame = false, radioDiff = null, radioDest = null; const sv = await structVer();
+  let rows = [], stop = null, radioNote = '', inst = null, radioSame = false, radioDiff = null, radioDest = null, radioOwn = false, newRadio = false, oldEtx = null; const sv = await structVer();
   try {
     let files = set.files;
     const mf = files.find(f => f.kind === 'model');
@@ -1690,7 +1813,17 @@ async function writeSetTo(hd, chk, dname, dkey, asPlace, opts){
     }
     const rf = files.find(f => f.kind === 'radio');
     if (rf){ const ob = await Fsx.read(hd, '/RADIO/radio.yml').catch(() => null), b1 = boardOf(set.radio), b0 = ob ? boardOf(dec8(ob)) : '';
-      if (b0 && b1 && b0 !== b1){ files = files.filter(f => f !== rf); radioNote = t('wsRadioOther', {a:b1, b:b0}); }
+      /* an older EdgeTX there would drop the settings it does not know */
+      if (ob && set.mout){ const vd = semverOf(dec8(ob)), vm = semverOf(set.mout), mm = (v) => v.split('.').slice(0, 2).join('.'); if (vd && vm && verCmp(mm(vd), mm(vm)) < 0) oldEtx = {there:vd, model:vm}; }
+      /* calibration, battery, internal module, selected model: always those of the radio already there */
+      if (ob && !(b0 && b1 && b0 !== b1)){
+        const k = MODELEDIT.radioKeepOwn(set.radio, dec8(ob));
+        if (k === null){ files = files.filter(f => f !== rf); radioNote = t('wsRadOwnFail'); if (asPlace) set.keptRadio = dec8(ob); }
+        else if (k !== set.radio){ set.radio = k; rf.data = enc8(k); radioOwn = true; }
+      }
+      if (!ob) newRadio = true;
+      if (b0 && b1 && b0 !== b1){ files = files.filter(f => f !== rf); radioNote = t('wsRadioOther', {a:b1, b:b0}); if (asPlace) set.keptRadio = dec8(ob); }
+      else if (radioNote){}
       else if (ob && !sameBytes(ob, rf.data)){
         const cmp = radioCompare(dec8(ob), set.radio), ms = MV.getSet(), rbase = ms && ms.radioBase != null ? ms.radioBase : W.radio;
         /* the same settings, written another way (another tool, line ends): nothing to write */
@@ -1722,30 +1855,40 @@ async function writeSetTo(hd, chk, dname, dkey, asPlace, opts){
       !asPlace && sv && chk && chk.ver && sv !== chk.ver ? h('p', {class:'warn', text:t('exVerDiff', {a:sv, b:chk.ver, s:Struct.name, d:dname})}) : null,
       !asPlace && anyDirty() ? h('p', {class:'warn', id:'wsCopyDirty', text:t('wsCopyDirty', {place:Struct.name || '—'})}) : null,
       gateLine(gate),
+      radioOwn ? h('p', {id:'wsRadOwn', text:t('wsRadOwn')}) : null,
+      newRadio && !asPlace ? h('p', {class:'warn', id:'wsRadCal', text:t('wsRadCal')}) : null,
+      set.missing && set.missing.length ? h('p', {class:'warn', id:'wsMissing', text:t('wsMissing', {n:set.missing.length, name:Struct.name || '—', list:set.missing.slice(0, 8).join(', ') + (set.missing.length > 8 ? '…' : '')})}) : null,
       h('p', {id:'xbak', text:t('wsBackup', {zip:SWDIR + 'BACKUP/', n:BACKUP_KEEP})}),
       h('p', {text:t('mvGround')}))];
+  const crit = critOf(rows); if (crit.length) body.splice(2, 0, critBox(crit));
   /* the radio settings differ: shown one by one, and the user chooses (nothing preselected) */
-  let radioPick = null;
+  let radioPick = null, etxOk = !oldEtx;
+  const goBtn = () => document.querySelector('#modal footer .btn.pri');
+  const ready = () => { const b = goBtn(); if (b) b.disabled = !(etxOk && (!radioDiff || radioPick)); };
+  if (oldEtx){
+    body.splice(2, 0, h('div', {class:'wsradio', id:'wsOldEtx'}, h('p', {class:'warn', text:t('wsOldEtx', {name:dname, a:oldEtx.there, b:oldEtx.model})}),
+      h('label', {class:'wsopt'}, h('input', {type:'checkbox', id:'wsOldEtxOk', on:{change:(e) => { etxOk = e.target.checked; ready(); }}}), t('wsOldEtxOk'))));
+    setTimeout(ready, 0);
+  }
   if (radioDiff){
-    const goBtn = () => document.querySelector('#modal footer .btn.pri');
-    const choose = (v) => { radioPick = v; const b = goBtn(); if (b) b.disabled = false; };
+    const choose = (v) => { radioPick = v; ready(); };
     body.splice(2, 0, h('div', {class:'wsradio', id:'wsRadDiff'}, h('p', {class:'warn', text:t(asPlace ? 'wsRadDiffPlace' : 'wsRadDiff', {name:dname, n:radioDiff.length})}),
       h('ul', {class:'xsub', id:'wsRadList'}, radioDiff.slice(0, 15).map(d => h('li', {text:radioSetText(d)})), radioDiff.length > 15 ? h('li', {text:t('wsRadMore', {n:radioDiff.length - 15})}) : null),
       h('label', {class:'wsopt'}, h('input', {type:'radio', name:'wsrad', id:'wsRadReplace', on:{change:() => choose('replace')}}), t('wsRadReplace', {name:dname})),
       h('label', {class:'wsopt'}, h('input', {type:'radio', name:'wsrad', id:'wsRadKeep', on:{change:() => choose('keep')}}), t(asPlace ? 'wsRadKeepPlace' : 'wsRadKeep', {name:dname}))));
-    setTimeout(() => { const b = goBtn(); if (b && !radioPick) b.disabled = true; }, 0);
+    setTimeout(ready, 0);
   }
-  if (opts.auto) radioPick = radioDiff ? 'replace' : null;
+  if (opts.auto && !oldEtx) radioPick = radioDiff ? 'replace' : null;
   else {
     if (!(await dialog(title, body, [{l:t('cancel'), v:null}, {l:t('wsWriteGo', {name:dname}), v:true, pri:true}]))) return false;
-    if (radioDiff && !radioPick) return false;
+    if ((radioDiff && !radioPick) || !etxOk) return false;
   }
   if (radioPick === 'keep'){ rows = rows.filter(r => r.kind !== 'radio'); if (asPlace) set.keptRadio = radioDest; }
   logAdd('info', radioDiff ? t('wsRadLog', {c:radioPick, n:radioDiff.length}) : t('wsRadLogNone'));
   let res;
   Busy.open(t('bzWrite', {name:dname}), 'write');
   try { res = await applyPlan(hd, rows, S.file.replace(/\.txt$/i, ''), SWDIR + 'BACKUP'); }
-  catch (e){ await Busy.fail([t('exFail', {e:e.message || e})]); return false; }
+  catch (e){ await Busy.fail([failText(e)]); return false; }
   ownRecord(rows.filter(r => r.model));
   const mrow = rows.find(r => r.kind === 'model');
   if (mrow && mrow.st !== 'same'){ try { if (mrow.old) await addModelVersion(mrow.path.split('/').pop(), 'beforeSave', dec8(mrow.old), dname); await addModelVersion(mrow.path.split('/').pop(), 'saved', dec8(mrow.data), dname); } catch (e) {} }
@@ -1760,7 +1903,7 @@ async function writeSetTo(hd, chk, dname, dkey, asPlace, opts){
 async function afterPlaceSave(set, rows){
   await addVersion('saved', set.text); syncSet(S.file, set.text);
   if (set.keptRadio !== undefined){ W.radio = set.keptRadio; MV.setRadio(W.radio); }
-  else if (set.radio) W.radio = set.radio;
+  else if (set.radio){ W.radio = set.radio; const m = MV.getSet(); if (m && m.radio !== set.radio) MV.setRadio(set.radio); }
   if (set.model && set.mout !== null) MV.afterSave(set.mout);
   resetSet(); cleanNow(); ls.del('etxm.draft');
   Struct.dirs = new Map(); chSrc.key = '';
@@ -1818,6 +1961,7 @@ async function writeArchive(){
   const body = [h('p', {id:'wsArchIntro', text:t('wsArchIntro')}),
     h('ul', {class:'xplan', id:'wsArchList'}, h('li', {text:t('wsPkg') + ' v' + SWPKG.version + ' (' + n('pkg') + ')'}), h('li', {text:t('wsTxt') + ' · ' + SWDIR + S.file}),
       set.model ? h('li', {text:t('wsModel') + ' · ' + set.model.path}) : h('li', {class:'warn', text:t('wsNoModelSet')}), W.radio ? h('li', {text:t('wsRadio') + ' · /RADIO/radio.yml'}) : null, h('li', {text:t('wsUsed') + ' (' + n('used') + ')'})),
+    set.missing.length ? h('p', {class:'warn', id:'wsMissing', text:t('wsMissing', {n:set.missing.length, name:Struct.name || '—', list:set.missing.slice(0, 8).join(', ') + (set.missing.length > 8 ? '…' : '')})}) : null,
     all ? h('div', {class:'xinst'}, h('label', {class:'togrow'}, all, h('span', {text:t('wsArchAll', {name:pl.name})}))) : null,
     h('div', {class:'hint wsnotes'}, gateLine(gate))];
   const r = await dialog(t('wsArch'), body, [{l:t('cancel'), v:null}, {l:t('wsArchGo'), v:() => ({all:!!(all && all.checked)}), pri:true}]);
@@ -1841,7 +1985,7 @@ async function writeArchive(){
     if (w === 'abort'){ toast(t('saveDeclined')); return; }
     logAdd('info', t('wsArchDone', {file:name, n:list.size}));
     toast(t('wsArchDone', {file:name, n:list.size}));
-  } catch (e){ await Busy.close(); await dialog(t('wsArch'), h('p', {text:t('exFail', {e:e.message || e})})); }
+  } catch (e){ await Busy.close(); await dialog(t('wsArch'), h('p', {text:t('exFailNone', {e:e.message || e})})); }
 }
 async function saveBytes(bytes, name){
   if (window.showSaveFilePicker && window.self === window.top){
@@ -1947,8 +2091,16 @@ async function openMenu(){
       xopt(close, 'iFrom', SVG.mport, t('wsImpFrom'), Struct.canPick() ? t('wsImpFromSub', {name:pl || '—'}) : t('wsImpFromSubRo', {name:pl || '—'}), 'from'),
       xopt(close, 'iArch', SVG.mport, t('wsImpArch'), t('wsImpArchSub'), 'arch'),
       xopt(close, 'iTxt', SVG.file, t('wsImpTxt'), t('wsImpTxtSub'), 'txt'),
-      xopt(close, 'iHere', SVG.undo, t('wsReload', {name:pl || '—'}), has && pl ? t('wsReloadSub') : t('wsReloadNo'), 'here', !(has && pl)))),
+      xopt(close, 'iHere', SVG.undo, t('wsReload', {name:pl || '—'}), has && pl ? t('wsReloadSub') : t('wsReloadNo'), 'here', !(has && pl))),
+    h('section', {class:'oicard hist'},
+      h('div', {class:'oihead'}, h('span', {class:'xic', svg:SVG.hist}), h('div', null, h('b', {text:t('hsH')}), h('span', {class:'oibadge', text:t('hsB')}))),
+      xopt(close, 'hTxt', SVG.keys, t('hsTxt'), has ? t('hsTxtSub', {file:S.file}) : t('hsNoFile'), 'htxt', !has),
+      xopt(close, 'hModel', SVG.model, t('hsModel'), MV.getSet() ? t('hsModelSub', {file:MV.getSet().path.split('/').pop()}) : t('hsNoModel'), 'hmodel', !MV.getSet()),
+      xopt(close, 'hAuto', SVG.undo, t('hsAuto'), placeOk() ? t('hsAutoSub', {name:pl, n:BACKUP_KEEP}) : t('hsAutoNo'), 'hauto', !placeOk()))),
     [{l:t('cancel'), v:null}], {nolog:true});
+  if (r === 'htxt') return openHistory();
+  if (r === 'hmodel') return MV.history();
+  if (r === 'hauto') return restoreBackup();
   if (r === 'place') return openPlace(false);
   if (r === 'model'){ if (!(await confirmLoseChanges())) return; return openInPlace(); }
   if (r === 'new') return newFile();
@@ -2219,7 +2371,7 @@ async function pickToolFile(){
 async function reimportTool(){ const d = await readToolFile(true); if (d){ try { await importTool(d); toast(t('toolImported')); } catch (e) { toast(String(e.message || e)); } return; } await pickToolFile(); }
 /* structure folder, then tool settings (when the exported file is newer), then the last model */
 async function resumeAll(){
-  if (Struct.pending && !Struct.ok()){ if (await Struct.reconnect()){ Snd.cache.clear(); await applyBg(); } }
+  if (Struct.pending && !Struct.ok()){ if (await Struct.reconnect()){ Snd.cache.clear(); await applyBg(); await checkInterrupted(); } }
   const d = hadPrefs ? null : await readToolFile(true);
   if (d && /^edgetx-(switcher-config|menu-editor)$/.test(d.app || '') && ((d.prefs && d.prefs.ts) || 1) > (P.ts || 0)){ try { await importTool(d); } catch (e) {} }
   if (!(await resumeLast(true))) { toast(t('resumeFail')); showWelcome(); }
@@ -2326,7 +2478,9 @@ function fitTop(){
   const steps = ['f1', 'f15', 'f2', 'f3', 'f4']; top.classList.remove(...steps);
   if (matchMedia('(max-width: 700px)').matches) return;
   const R = (e) => e.getBoundingClientRect(), a = top.querySelector('.acts'), b = top.querySelector('.brand'), f = top.querySelector('.fname');
+  const mn = $('#mvName');
   const over = () => {
+    if (mn && !mn.hidden && mn.offsetParent && (R(mn).right > R(a).left + 1 || R(b).right > R(mn).left + 1 || mn.scrollWidth > mn.clientWidth + 1)) return true;
     if (top.scrollWidth > top.clientWidth + 1 || R(a).right > R(top).right + 1 || [...a.children].some(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1)) return true;
     if (!f || f.hidden) return R(b).right > R(a).left + 1;
     const rn = $('#radioName'); if (rn && rn.offsetParent && rn.scrollWidth > rn.clientWidth + 1) return true;
@@ -2335,12 +2489,20 @@ function fitTop(){
   for (const st of steps){ if (!over()) return; top.classList.add(st); }
 }
 addEventListener('resize', () => { clearTimeout(fitTop.t); fitTop.t = setTimeout(fitTop, 80); });
+/* the check button in the Model view: green when all is well; the tip sums up, the click opens the details */
+function mvCheckBtn(){
+  const b = $('#bCheck'), s2 = MV.status(), n = s2.list.filter(x => x.sev !== 'info').length;
+  b.className = 'check ' + s2.level; b.innerHTML = (s2.level === 'err' ? SVG.x : s2.level === 'warn' ? SVG.warn : SVG.ok) + (n ? '<span class="cnt">' + n + '</span>' : '');
+  const nm = $('#mvName'), o = MV.state.o; if (nm){ nm.hidden = !o; nm.textContent = o ? (o.name || '') + ' · ' + MV.state.file.split('/').pop() : ''; nm.title = s2.where; }
+  b.hidden = !s2.has; b.title = s2.tip + '\n' + t('mvCheckTip'); b.setAttribute('aria-label', s2.head);
+}
 function renderTop(){
   const el = $('#fname'); if (document.activeElement !== el) el.value = S.file;
   try { const cs = getComputedStyle(el), m = (renderTop.cv = renderTop.cv || document.createElement('canvas')).getContext('2d'); m.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
     el.style.width = Math.ceil(Math.min(420, Math.max(60, m.measureText(el.value || '').width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 6))) + 'px'; } catch (e) {}
   const rn = $('#radioName'); if (rn){ rn.textContent = (U.RADIOS.find(r => r.id === S.radio) || {name:''}).name.split(' /')[0] + ' · ' + scr().replace('x', '×'); rn.title = t('toolRadio'); }
   $('#dirty').hidden = !anyDirty(); document.body.classList.toggle('isdirty', anyDirty());
+  if (MV.on){ mvCheckBtn(); return; }
   const e = S.issues.filter(i => i.sev === 'error').length, w = S.issues.filter(i => i.sev === 'warn').length;
   const b = $('#bCheck');
   b.className = 'check ' + (e ? 'err' : w ? 'warn' : 'ok');
@@ -3924,6 +4086,8 @@ function goTo(w){
 }
 function renderIssues(){
   const box = $('#drawerBody'); box.replaceChildren();
+  $('#drawerTitle').textContent = t(MV.on ? 'mvPanelT' : 'issuesTitle');
+  if (MV.on){ box.append(...MV.panel(() => closeIssues())); return; }
   const errs = S.issues.filter(i => i.sev === 'error'), warns = S.issues.filter(i => i.sev === 'warn');
   if (S.model) box.append(h('p', {class:'hint mstate', text:(S.model.pending ? t('mPending', {name:S.model.name, file:S.model.path, n:S.model.pending}) : S.model.issues ? t('mFound', {name:S.model.name, file:S.model.path}) : t('mReady', {name:S.model.name, file:S.model.path})) + (S.model.issues ? ' ' + t('mSee') : '')}));
   if (S.model && S.model.res) box.append(h('p', {class:'help', text:t('mRes', S.model.res)}));
@@ -3944,7 +4108,15 @@ function showViewPanes(){
 /* the top bar button says where it goes: "Model" from the buttons, "Buttons" from the model */
 function modelBtn(){ const b = $('#bModel'); if (!b) return; const on = typeof MV !== 'undefined' && MV.on, label = on ? t('mvBack') : t('mvBtn');
   b.innerHTML = (on ? SVG.keys : SVG.model) + '<span class="lbl">' + esc(label) + '</span>'; b.title = on ? t('mvBackTip') : t('mvBtnTip'); b.setAttribute('aria-label', label); b.classList.remove('on'); b.removeAttribute('aria-pressed'); }
-function showApp(){ if (MV.on){ MV.state.on = false; $('#modelview').hidden = true; document.body.classList.remove('inmodel'); modelBtn(); } setTimeout(fitTop, 0); setTimeout(() => startTour(false), 400); $('#welcome').hidden = true; $('#app').hidden = false; for (const id of ['#bSave', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = false; $('#fname').parentElement.hidden = false; showViewPanes(); }
+/* Read / Write, one button: the whole word, only its capital on a phone; writing: a framed E, red and blinking */
+function modeBtn(){
+  const b = $('#bMode'); if (!b) return; const has = !!(MV.on && MV.state.o), ed = has && MV.state.edit, w = t(ed ? 'mvModeEdit' : 'mvModeRead');
+  b.hidden = !has; if (!has) return;
+  b.className = 'btn modeb' + (ed ? ' ed' : ''); b.dataset.mode = ed ? 'read' : 'edit';   /* where a click leads */
+  b.innerHTML = '<span class="mf">' + esc(w) + '</span><span class="ms1" aria-hidden="true">' + esc(w[0].normalize('NFD')[0]) + '</span>';
+  b.title = t(ed ? 'mvModeEditTip' : 'mvModeReadTip'); b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', String(ed));
+}
+function showApp(){ $('#bMode').hidden = $('#mvName').hidden = true; if (MV.on){ MV.state.on = false; $('#modelview').hidden = true; document.body.classList.remove('inmodel'); modelBtn(); } setTimeout(fitTop, 0); setTimeout(() => startTour(false), 400); $('#welcome').hidden = true; $('#app').hidden = false; for (const id of ['#bSave', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = false; $('#fname').parentElement.hidden = false; showViewPanes(); }
 
 /* Installation help on the welcome screen: shown on the official https page when the app is not installed yet.
    The browser's own install button only exists in Chrome/Edge, so every device gets its steps here. */
@@ -3961,9 +4133,9 @@ function installHelp(){
     h('p', {text:t('instIntro')}), btn, rows.map(r => row(r[0], r[1])),
     h('p', {class:'help'}, t('instFx') + ' ', h('a', {href:PROJECT_REPO + '/releases/latest', target:'_blank', rel:'noopener noreferrer', text:t('instDl')}))));
 }
-async function showWelcome(){ if (MV.on){ MV.state.on = false; $('#modelview').hidden = true; document.body.classList.remove('inmodel'); modelBtn(); } setTimeout(fitTop, 0);
+async function showWelcome(){ $('#bMode').hidden = $('#mvName').hidden = true; if (MV.on){ MV.state.on = false; $('#modelview').hidden = true; document.body.classList.remove('inmodel'); modelBtn(); } setTimeout(fitTop, 0);
   $('#app').hidden = true; $('#welcome').hidden = false;
-  for (const id of ['#bSave', '#bHist', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = true; $('#fname').parentElement.hidden = true;
+  for (const id of ['#bSave', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = true; $('#fname').parentElement.hidden = true;
   const w = $('#welcome'); w.replaceChildren();
   const draft = ls.get('etxm.draft', null);
   const kids = [h('h1', {text:t('welcomeTitle')}), h('p', {class:'lead', text:t('welcomeLead')}), h('p', {class:'help privacy', id:'welcomePrivacy', text:t('privacy')})];
@@ -3980,7 +4152,7 @@ async function showWelcome(){ if (MV.on){ MV.state.on = false; $('#modelview').h
       h('div', {class:'row'}, acts))));
   }
   if (draft && draft.text) kids.push(h('div', {class:'card'}, h('h2', {text:t('draftTitle')}), h('div', {class:'body'}, h('p', {text:t('draftText', {file:draft.file, date:fmtDate(draft.ts)})}),
-    h('div', {class:'row'}, h('button', {class:'btn pri', text:t('resume'), on:{click:async () => { await loadText(draft.text, draft.file, null, null); S.dirty = true; S.cleanText = null; ls.set('etxm.draft', draft); refresh('all'); }}}), h('button', {class:'btn', text:t('discard'), on:{click:() => { ls.del('etxm.draft'); showWelcome(); }}})))));
+    h('div', {class:'row'}, h('button', {class:'btn pri', text:t('resume'), on:{click:async () => { if (!(await unstashWork('wsDraft', draft))) await loadText(draft.text, draft.file, null, null); S.dirty = true; S.cleanText = null; ls.set('etxm.draft', draft); refresh('all'); }}}), h('button', {class:'btn', text:t('discard'), on:{click:() => { ls.del('etxm.draft'); showWelcome(); }}})))));
   kids.push(h('div', {class:'choices'},
     h('button', {class:'choice pri', id:'wPlace', svg:SVG.open, on:{click:() => openPlace(false)}}, h('b', {text:t('wPlace')}), h('span', {text:t('wPlaceSub')})),
     h('button', {class:'choice', id:'wOpen', svg:SVG.file, on:{click:openFile}}, h('b', {text:t('wOpen')}), h('span', {text:t('wOpenSub')})),
@@ -4007,7 +4179,7 @@ function buildChrome(){
   const set = (id, svg, label) => { const b = $(id); b.innerHTML = svg + '<span class="lbl">' + esc(label) + '</span>'; b.title = label; b.setAttribute('aria-label', label); };
   set('#bOpen', SVG.open, t('openImp')); $('#bOpen').title = t('openImpTip') + ' (Ctrl+O / Ctrl+I)'; set('#bSave', SVG.xport, t('exportBtn'));
   /* short labels, used when the window is too narrow for the full ones (fitTop) */
-  $('#bOpen').insertAdjacentHTML('beforeend', '<span class="lbs">' + esc(t('openShort')) + '</span>'); $('#bSave').insertAdjacentHTML('beforeend', '<span class="lbs">' + esc(t('saveShort')) + '</span>'); set('#bHist', SVG.hist, t('history'));
+  $('#bOpen').insertAdjacentHTML('beforeend', '<span class="lbs">' + esc(t('openShort')) + '</span>'); $('#bSave').insertAdjacentHTML('beforeend', '<span class="lbs">' + esc(t('saveShort')) + '</span>');
   set('#bUndo', SVG.undo, t('undo')); set('#bRedo', SVG.redo, t('redo')); set('#bTool', SVG.gear, t('toolTitle')); set('#bLog', SVG.log, t('logTitle')); modelBtn(); set('#bClose', SVG.close, t('closeFile')); set('#bInstall', SVG.plus, t('appInstall')); set('#bQuit', SVG.exit, t('quit'));
   $('#fname').setAttribute('aria-label', t('fileName'));
   $('#drawerTitle').textContent = t('issuesTitle');
@@ -4015,7 +4187,7 @@ function buildChrome(){
 }
 function wire(){
   $('#bModel').onclick = () => MV.on ? MV.close() : MV.open();
-  $('#bOpen').onclick = openMenu; $('#bSave').onclick = exportMenu; $('#bHist').onclick = () => MV.on ? MV.history() : openHistory();
+  $('#bOpen').onclick = openMenu; $('#bSave').onclick = exportMenu; $('#bMode').onclick = () => MV.setEdit(!MV.state.edit);
   $('#bUndo').onclick = undo; $('#bRedo').onclick = redo; $('#bCheck').onclick = () => $('#drawer').classList.contains('open') ? closeIssues() : openIssues();
   $('#drawerClose').onclick = closeIssues;
   $('#fileIn').onchange = (e) => openFromInput(e.target.files[0]);
@@ -4049,7 +4221,7 @@ function wire(){
     if ($('#modal').classList.contains('open') || Tour.on) return;
     /* Save and Export: on every page, the whole set */
     if (mod && e.key.toLowerCase() === 's'){ e.preventDefault(); if (S.cfg){ if (e.shiftKey) saveCopy(); else saveHere(); } return; }
-    if (MV.on){ if (e.key === 'Escape' && !typing){ e.preventDefault(); MV.close(); } return; }   /* model view: none of the editing shortcuts */
+    if (MV.on){ if (e.key === 'Escape' && !typing){ e.preventDefault(); if ($('#drawer').classList.contains('open')) closeIssues(); else MV.close(); } return; }   /* model view: none of the editing shortcuts */
     if (mod && e.key.toLowerCase() === 'o'){ e.preventDefault(); openFile(); return; }
     /* Ctrl+Shift+I stays with the browser (its developer tools) */
     if (mod && !e.shiftKey && e.key.toLowerCase() === 'i'){ e.preventDefault(); if (S.cfg) openMenu(); return; }
@@ -4080,6 +4252,9 @@ function wire(){
   window.addEventListener('dragleave', () => { dc = Math.max(0, dc - 1); if (!dc) document.body.classList.remove('dragging'); });
   window.addEventListener('dragover', (e) => { if (e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files')) e.preventDefault(); });
   window.addEventListener('drop', async (e) => { if (!e.dataTransfer || !e.dataTransfer.files.length) return; e.preventDefault(); dc = 0; document.body.classList.remove('dragging'); if (!(await confirmLoseChanges())) return; openFromInput(e.dataTransfer.files[0]); });
+  /* a phone may close the app at any time once it is hidden: the work is kept at that moment */
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveDraftNow(); });
+  window.addEventListener('pagehide', saveDraftNow);
   window.addEventListener('beforeunload', (e) => { if (Busy.on && Busy.state === 'run'){ e.preventDefault(); e.returnValue = ''; return; } if (anyDirty()){ saveDraftNow(); e.preventDefault(); e.returnValue = ''; } });
   /* switch names for suggestion lists */
   const dlst = $('#swnames');
@@ -4088,7 +4263,13 @@ function wire(){
   for (let i = 1; i <= 64; i++) names.push('L' + String(i).padStart(2, '0'));
   dlst.replaceChildren(...names.map(n => h('option', {value:n})));
 }
-function saveDraftNow(){ if (S.cfg && S.dirty) ls.set('etxm.draft', {file:S.file, text:U.serialize(S.cfg), ts:Date.now()}); }
+/* the work not saved yet, kept on this device: the buttons at once, and the whole set (model, radio settings, files
+   added) so that nothing is lost when the phone closes the app or the browser stops */
+function saveDraftNow(){
+  if (!S.cfg || !anyDirty()) return;
+  const ts = Date.now(); ls.set('etxm.draft', {file:S.file, text:U.serialize(S.cfg), ts});
+  stashSet('wsDraft', ts);
+}
 
 /* can this page write straight into the user's files? (File System Access) */
 function fsaInfo(){
@@ -4137,17 +4318,21 @@ async function appSetup(){
 }
 
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */
-const TXT_BTNS = ['#bUndo', '#bRedo', '#bCheck', '#bClose'];   /* hidden in the model view; Open, Save and History act on the model there */
+const TXT_BTNS = ['#bUndo', '#bRedo', '#bClose'];   /* hidden in the model view, which has its Read / Write button; Open, Save and the check act there too */
 const MV = MODELUI({h, t, $, toast, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, fmtDate,
   save:() => saveHere(), openMenu:() => openMenu(), hasSet:() => !!S.cfg, placeName:() => Struct.ok() ? Struct.name : '', isDirtyTxt:() => !!(S.cfg && S.dirty),
   ensureModel:async () => { if (S.cfg && !MV.getSet() && Struct.ok()){ try { await syncModelFor(S.file); } catch (e) {} } },
-  modelChanged:() => { chSrc.key = ''; if (S.cfg){ dirtyNow(); validateNow(); refresh('top'); } },
+  modelChanged:() => { chSrc.key = ''; if (MV.dirty) saveDraftSoon(); if (S.cfg){ dirtyNow(); validateNow(); refresh('top'); } },
   addModelVersion,
   modelVersions:async (file) => { try { return await Store.list('model:' + file); } catch (e) { return []; } },
   ownLs:(path) => { if (!path) return []; const o = ls.get('etxm.own', {})['struct:' + Struct.name + '|' + path.toLowerCase()]; return o ? o.ls : []; },
-  onEnter:() => { MV.prev = !$('#app').hidden ? 'app' : 'welcome'; $('#app').hidden = true; $('#welcome').hidden = true; for (const id of TXT_BTNS) $(id).hidden = true; $('#fname').parentElement.hidden = true; for (const id of ['#bSave', '#bHist']){ $(id).hidden = false; $(id).disabled = false; $(id).classList.remove('blocked'); } MV.dirtyMark();
-    modelBtn(); setTimeout(fitTop, 0); },
-  onLeave:() => { modelBtn(); document.body.classList.toggle('isdirty', anyDirty()); if (S.cfg) showApp(); else showWelcome(); }});
+  onEnter:() => { MV.prev = !$('#app').hidden ? 'app' : 'welcome'; $('#app').hidden = true; $('#welcome').hidden = true; for (const id of TXT_BTNS) $(id).hidden = true; $('#fname').parentElement.hidden = true; for (const id of ['#bSave', '#bCheck']){ $(id).hidden = false; $(id).disabled = false; $(id).classList.remove('blocked'); } closeIssues(); MV.dirtyMark();
+    modelBtn(); modeBtn(); setTimeout(fitTop, 0); },
+  taken:() => { W.imported = true; saveDraftSoon(); renderTop(); },
+  onRender:() => { modeBtn(); renderTop(); if ($('#drawer').classList.contains('open')) renderIssues(); fitTop(); },
+  crit:critBox, themes:{list:async () => { const src = srcStruct(); return src ? srcThemes(src) : []; }, file:async (p) => { const x = W.extra.get(p.toLowerCase()); if (x) return x.data; const src = srcStruct(); return src ? src.read(p) : null; }, add:(files) => { for (const f of files) W.extra.set(f.path.toLowerCase(), f); }, drop:(folder) => { for (const k of [...W.extra.keys()]) if (k.startsWith('/themes/' + folder.toLowerCase() + '/')) W.extra.delete(k); }, photos:() => Struct.ok() ? Struct.list('/', /\.(png|jpe?g|bmp|webp)$/i) : [], photo:(p) => Struct.file(p)},
+  onLeave:() => { closeIssues(); $('#bMode').hidden = true; $('#mvName').hidden = true; modelBtn(); document.body.classList.toggle('isdirty', anyDirty()); if (S.cfg) showApp(); else showWelcome(); }});
+if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S});   /* the browser tests look inside; never set otherwise */
 /* ---------- start ---------- */
 (async () => {
   buildChrome(); wire(); appSetup(); applyComfort();
@@ -4155,6 +4340,7 @@ const MV = MODELUI({h, t, $, toast, Struct, needSD, logAdd, dialog, Busy, enc8, 
   purgeAll();
   await Struct.restore();
   applyBg();
+  await checkInterrupted();
   const L = ls.get('etxm.last', null), draft = ls.get('etxm.draft', null);
   /* back from an update: the work as it was */
   if (await unstashWork()) {}

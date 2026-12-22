@@ -1,7 +1,7 @@
 # 0.11.0: the settings changed one by one, with the user's real files (his radio's model1.yml with ELRS and 10 telemetry
 # sensors, the radio.yml written by his radio):
 #  - Model page, "Timers, settings, modules, telemetry": a timer set (5:00 countdown, switch, name), a model setting
-#    (no throttle warning), the internal module (failsafe at chosen positions, CH3 at -100 %, ELRS arming by a switch),
+#    (no throttle warning), the internal module (ELRS arming by a switch, no failsafe offered),
 #    a sensor renamed, another deleted; impossible values refused (time "abc", channels beyond CH32);
 #  - "Radio settings": no announcement at start-up, inactivity alert, announcement language, the radio trainer;
 #  - the waiting bar counts every change; "See the changes" shows each one before / after in words;
@@ -99,16 +99,13 @@ async def main():
         await pg.fill('#sf_channelsStart', '30'); await pg.locator('#sf_channelsStart').dispatch_event('change'); await pg.wait_for_timeout(150)
         check(await pg.locator('#mvFormOk').is_disabled() and 'CH32' in await pg.locator('#mvProbs').inner_text(), 'channels beyond CH32 refused')
         await pg.fill('#sf_channelsStart', '1'); await pg.locator('#sf_channelsStart').dispatch_event('change'); await pg.wait_for_timeout(150)
-        await pg.select_option('#sf_failsafeMode', 'CUSTOM'); await pg.wait_for_timeout(150)
-        check(await pg.locator('[data-fsk]').count() == 16, 'failsafe at chosen positions: one line per channel of the module (16)')
-        await pg.fill('[data-fsv="2"]', '-100'); await pg.locator('[data-fsv="2"]').dispatch_event('change'); await pg.wait_for_timeout(150)
-        await pg.select_option('[data-fsk="4"]', 'hold'); await pg.wait_for_timeout(150)
+        check(await pg.locator('#sf_failsafeMode, [data-fsk]').count() == 0 and 'Betaflight' in await pg.locator('#mvFsRx').inner_text(), '0.12.0: ELRS: no failsafe setting offered (the radio would not send it), said where it is set')
         check('hélices retirées' in await pg.locator('#mvGForm').inner_text(), 'ELRS arming: the ground check is recalled')
         await pg.select_option('#sf_crsfArmingMode', '1'); await pg.wait_for_timeout(150)
         await pg.select_option('#sf_crsfArmingTrigger', 'SF2'); await pg.wait_for_timeout(150)
         await ok_form(pg)
         row = await pg.locator('[data-key="mod:0"]').inner_text()
-        check('positions choisies' in row and 'par un interrupteur' in row and 'modifié' in row, 'module changed: failsafe chosen, arming by a switch')
+        check('réglé dans le récepteur' in row and 'par un interrupteur' in row and 'modifié' in row, 'module changed: arming by a switch')
         # ---------- sensors ----------
         await pg.click('[data-sedit=sen3]'); await pg.wait_for_timeout(200)
         await pg.fill('#sf_label', 'SNR'); await pg.locator('#sf_label').dispatch_event('change'); await pg.wait_for_timeout(100); await ok_form(pg)
@@ -138,7 +135,7 @@ async def main():
         check(pend.startswith('7 '), 'the waiting bar counts every change (timer, setting, module, 2 sensors, radio, radio trainer): ' + pend.split('\n')[0])
         await pg.click('#mvSeeAll'); await pg.wait_for_timeout(300)
         d = await dlg(pg)
-        check('Minuteur 1' in d and 'Durée : 5:00' in d and 'Module interne' in d and 'CH3' in d and 'Capteur T6' in d and 'Réglages généraux de la radio' in d and 'Langue des annonces : français' in d and 'anglais' in d, 'See the changes: each one before / after, in words (timer, module and failsafe, sensor deleted, radio language)')
+        check('Minuteur 1' in d and 'Durée : 5:00' in d and 'Module interne' in d and 'Capteur T6' in d and 'Réglages généraux de la radio' in d and 'Langue des annonces : français' in d and 'anglais' in d, 'See the changes: each one before / after, in words (timer, module, sensor deleted, radio language)')
         await btn(pg, 'OK')
 
         # ---------- Save: everything written with the set ----------
@@ -148,8 +145,7 @@ async def main():
         await btn(pg, 'Écrire dans « STRUCT »')
         m = await T(pg, 'STRUCT', 'MODELS/model1.yml'); r = await T(pg, 'STRUCT', 'RADIO/radio.yml')
         check(re.search(r'timers: \r\n   0:\r\n      start: 300\r\n      swtch: "SF2"\r\n', m) and 'name: "Vol"' in m and 'mode: THR\r\n' in m, 'the model holds timer 1 as the radio writes it')
-        check('disableThrottleWarning: 1\r\n' in m and 'failsafeMode: CUSTOM' in m and 'crsfArmingMode: 1' in m and 'crsfArmingTrigger: "SF2"' in m, 'the model holds the setting, the failsafe mode and the ELRS arming')
-        check(re.search(r'failsafeChannels: \r\n   2:\r\n      val: -1024\r\n   4:\r\n      val: 2000\r\n', m) is not None, 'failsafe positions written (CH3 -1024 = -100 %, CH5 hold)')
+        check('disableThrottleWarning: 1\r\n' in m and 'failsafeMode: NOT_SET' in m and 'crsfArmingMode: 1' in m and 'crsfArmingTrigger: "SF2"' in m, 'the model holds the setting, the ELRS arming, the failsafe untouched')
         check('label: "SNR"' in m and re.search(r'telemetrySensors: [\s\S]*?\r\n   5:', m) is None, 'sensor renamed; the deleted one is gone')
         diff = [l for l in m.split('\r\n') if l not in R_MODEL.split('\r\n')]
         check(len(diff) < 45, 'nothing else of the model changed (%d new lines)' % len(diff))

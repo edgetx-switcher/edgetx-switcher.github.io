@@ -1,4 +1,4 @@
-# Atelier de développement EdgeTX Switcher (script de la radio, nom technique SwPage) — v0.7.1
+# Atelier de développement EdgeTX Switcher (script de la radio, nom technique SwPage) — v0.7.2
 
 *English summary: this folder holds the radio script (`sd/`), its documentation (`docs/`), its test bench (`test/`), generators (`tools/`) and packaging (`make_package.sh`). Quick start: `sh tools/get_edgetx.sh` then `sh run_tests.sh`. See also [../DEVELOPMENT.md](../DEVELOPMENT.md).*
 
@@ -9,12 +9,12 @@ Dossier `widget/` du dépôt https://github.com/edgetx-switcher/edgetx-switcher.
 ```
 pip install -r requirements-dev.txt      # depuis la racine du dépôt (lupa, pillow…)
 sh widget/tools/get_edgetx.sh            # extraits des sources d'EdgeTX 2.12.5 (polices, traductions), ~30 Mo, une fois
-sh widget/run_tests.sh                   # 11 suites ; code de sortie 0 seulement si toutes réussissent
+sh widget/run_tests.sh                   # 12 suites ; code de sortie 0 seulement si toutes réussissent
 ```
 
 `get_edgetx.sh` télécharge depuis GitHub les seuls dossiers utiles d'EdgeTX 2.12.5 dans `widget/third_party/edgetx/` (non conservé dans le dépôt). `EDGETX_SRC` permet d'indiquer un autre emplacement. Le moteur de rendu `lvsim/render` est un exécutable Linux x86-64 qui ne dépend que de la libc.
 
-Résultat attendu de `run_tests.sh` : 11 suites, `EXIT 0` pour chacune (environ 1,4 million de vérifications, quelques minutes).
+Résultat attendu de `run_tests.sh` : 12 suites, `EXIT 0` pour chacune (environ 1,4 million de vérifications, quelques minutes).
 
 ## Contenu
 
@@ -25,7 +25,7 @@ Résultat attendu de `run_tests.sh` : 11 suites, `EXIT 0` pour chacune (environ 
 | `docs/` | Documentation de toutes les langues retenues, copiée dans le paquet sous `DOCS/` : `README.md` (index), `<LANG>/MANUAL.md` (manuel d'utilisation), `<LANG>/EDITOR.md` (manuel de l'éditeur), `img/` (images sans texte d'une langue) et `<LANG>/img/` (images avec les textes de la langue). Langues présentes : FR, EN. Images du widget : `python3 test/docfigs.py ../docs` (façade de radio `test/tx15art.py`, fond `test/fixtures/fond_whoop.png`) ; captures de l'éditeur : `tools/docshots.py <dossier docs>` de l'atelier de l'éditeur, enregistrées en JPEG sous `<LANG>/img/editor_*.jpg`. |
 | `test/` | Banc d'essai (voir plus bas). `fixtures/` : fichiers de paramétrage figés pour les tests. |
 | `tools/` | Génération des fichiers de langue et des exemples commentés. |
-| `run_tests.sh` | Lance les 11 suites en parallèle. |
+| `run_tests.sh` | Lance les 12 suites en parallèle. |
 | `make_package.sh` | Fabrique `EdgeTX-Switcher_v<version>.zip` (contrôle que la version est celle de `swlib.lua` et du titre de `paquet/README.md`). Le paquet contient les manuels de `docs/`, dont celui de l'éditeur : mettre `docs/<LANG>/EDITOR.md` à jour avant de fabriquer le paquet. |
 | `lvsim/` | Moteur de rendu : le vrai code de dessin LVGL d'EdgeTX 2.12.5 compilé pour le PC (`render`, source `render.c`, `lv_conf.h`). |
 | `third_party/edgetx/radio/src/` | Téléchargé par `tools/get_edgetx.sh` (hors dépôt). Extraits des sources d'EdgeTX 2.12.5 : polices LVGL et Roboto, fichiers de traduction `translations/i18n/*.h` (jeux de caractères des firmwares RU, JA, KO, ZH). |

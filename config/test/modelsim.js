@@ -15,18 +15,20 @@ function replay(file){
   const per = {};
   let states = 0, diff = 0;
   for (const run of ref.runs){
-    const mt = rd(run.model), rt = rd(run.radio);
+    const mt = (run.variant || []).reduce((x, [re, to]) => x.replace(new RegExp(re, 'm'), to), rd(run.model)), rt = rd(run.radio);
     let s = null; const got = [];
     for (const l of run.lines){
       const p = l.split(' ');
-      if (p[0] === 'reset') s = MS.create(mt, rt);
+      if (p[0] === 'reset') s = MS.create(mt, rt, run.variant ? {keyFilter:1} : null);
       else if (p[0] === 'ana') s.setAnalog(+p[1], +p[2]);
       else if (p[0] === 'sw') s.setSwitch(+p[1], +p[2] + 1);
       else if (p[0] === 'fs') s.setFs(+p[1], +p[2]);
       else if (p[0] === 'trim') s.setTrim(+p[1], +p[2], +p[3]);
       else if (p[0] === 'sticky') s.setStickySwitch(+p[1], +p[2] === 1);
       else if (p[0] === 'gvset') s.setGlobalVariable(+p[1], +p[2], +p[3]);
-      else if (p[0] === 'step') s.step(+p[1]);
+      else if (p[0] === 'trimkey') s.setTrimKey(+p[1], +p[2] === 1, +p[3] === 1);
+      else if (p[0] === 'step' || p[0] === 'stept') s.step(+p[1]);
+      else if (p[0] === 'dumpt'){ let x = 'T'; for (let f = 0; f < 9; f++) for (let i = 0; i < 4; i++) x += ' ' + s.trimValue(f, i); got.push(x); }
       else if (p[0] === 'dump'){ const st = s.state(); got.push('D fm=' + st.fm + ' ch=' + st.out.join(',') + ' ls=' + st.ls.map(x => x ? 1 : 0).join('') + ' gv=' + st.gv.join(',')); }
     }
     const key = run.model + ' + ' + run.radio; per[key] = per[key] || [0, 0];
@@ -44,6 +46,11 @@ ok(states === 6720 && diff === 0, 'all ' + states + ' firmware states reproduced
 ({per, states, diff} = replay('lua_reference.json.gz'));
 for (const [k, v] of Object.entries(per)) ok(v[1] === 0, 'Lua, ' + k + ': ' + v[0] + ' states identical to the firmware' + (v[1] ? ' (' + v[1] + ' different)' : ''));
 ok(states === 3360 && diff === 0, 'Lua: all ' + states + ' firmware states reproduced exactly (setStickySwitch, setGlobalVariable)');
+
+/* the trim buttons, held and released: the value of every trim in every flight mode, and what follows */
+({per, states, diff} = replay('trims_reference.json.gz'));
+for (const [k, v] of Object.entries(per)) ok(v[1] === 0, 'trims, ' + k + ': ' + v[0] + ' states identical to the firmware' + (v[1] ? ' (' + v[1] + ' different)' : ''));
+ok(states >= 6000 && diff === 0, 'trims: all ' + states + ' firmware states reproduced exactly (each trim step, extended trims, throttle trim, trim on a global variable, trim buttons as switches)');
 
 /* the user's TinyWhoop, step by step */
 const s = MS.create(rd('tinywhoop_20261213.yml'), rd('radio_20261213.yml'));

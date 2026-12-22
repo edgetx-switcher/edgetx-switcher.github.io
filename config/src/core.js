@@ -1,7 +1,7 @@
-/* ===== EdgeTX Switcher editor — core: format v0.11.0 (parse, write, check, layout) ===== */
+/* ===== EdgeTX Switcher editor — core: format v0.12.0 (parse, write, check, layout) ===== */
 const SWP = (() => {
 'use strict';
-const FORMAT = '0.7.1';
+const FORMAT = '0.7.2';
 const LANGS = ['EN','FR','ES','DE','IT','PT','NL','PL','RU','JA','KO','ZH','AR','ID'];
 const LANG_DIR = {EN:'en',FR:'fr',ES:'es',DE:'de',IT:'it',PT:'pt',NL:'nl',PL:'pl',RU:'ru',JA:'jp',KO:'ko',ZH:'cn',AR:'en',ID:'en'};
 const LANG_TEXT = {FR:{empty:'VIDE',lock:'VERROUILLE'},EN:{empty:'EMPTY',lock:'LOCKED'},DE:{empty:'LEER',lock:'GESPERRT'},ES:{empty:'VACIO',lock:'BLOQUEADO'},IT:{empty:'VUOTO',lock:'BLOCCATO'},PT:{empty:'VAZIO',lock:'BLOQUEADO'},NL:{empty:'LEEG',lock:'VERGRENDELD'},PL:{empty:'PUSTE',lock:'ZABLOKOWANE'},ID:{empty:'KOSONG',lock:'TERKUNCI'}};

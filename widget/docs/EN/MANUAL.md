@@ -1,6 +1,6 @@
 # EdgeTX Switcher — User manual
 
-Version 0.7.1
+Version 0.7.2
 
 ![The six buttons of the radio and their page on the screen](../img/radio.png)
 
@@ -610,7 +610,8 @@ EdgeTX Switcher is designed never to leave an output in an unknown state.
 - **During the in-flight lock**, neither the buttons, nor touch, nor the keys of the widget act.
 - **A RADIO group always has an active output.** The new output turns on before the old one turns off.
 - **The screen shows the real state.** An output changed elsewhere in the model is restored at once.
-- **The radio never starts locked**, and disarming always unlocks.
+- **The radio never starts locked**, and disarming always unlocks, even if the script meets an error. If the arming channel cannot be read for a moment in flight, the radio stays locked.
+- **If the radio restarts by itself in flight** (power cut or freeze), EdgeTX starts again without running the Lua scripts. Sticky logical switches keep their state: your functions stay as before the cut, but the buttons SW1 to SW6 and their display no longer act. Land, then switch the radio off and on.
 
 > ⚠️ **Precautions**
 >
@@ -689,4 +690,5 @@ Reports are public: leave out anything personal.
 
 | Version | Changes |
 | --- | --- |
+| 0.7.2 | Safer lock in flight: if the arming channel cannot be read for a moment, the radio stays locked; if the script meets an error, disarming always gives the touch screen back. |
 | 0.7.1 | First published version: EdgeTX Switcher (the radio script) and its editor EdgeTX Switcher Config. |

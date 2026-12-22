@@ -1,5 +1,5 @@
 #!/bin/sh
-# Fabrique le paquet distribue : sh make_package.sh 0.7.1 [dossier]  ->  <dossier, /tmp par defaut>/EdgeTX-Switcher_v0.7.1.zip
+# Fabrique le paquet distribue : sh make_package.sh 0.7.2 [dossier]  ->  <dossier, /tmp par defaut>/EdgeTX-Switcher_v0.7.2.zip
 # (version : la meme que M.VERSION de sd/SCRIPTS/SWPAGE/swlib.lua ; README racine : paquet/README.md ;
 #  documentation de toutes les langues : docs/ -> DOCS/ ; images regenerees par test/docfigs.py docs)
 set -e
