@@ -630,16 +630,37 @@ body.isdirty #bSave::after{content:'';position:absolute;top:.15rem;right:.15rem;
 .mvwrap{max-width:84rem;margin:0 auto;display:grid;gap:.7rem}
 .mvhead{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
 .mvhead h1{font-size:1.35em;margin:0 auto 0 .2rem}
-.mvsrcrow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
-.mvsrcrow select{min-height:2.75rem;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:.3rem .6rem;max-width:min(32rem,100%)}
 .mvro{margin:0;color:var(--mute);font-size:.88em}
 .mvempty{border:1px dashed var(--line);border-radius:var(--r);padding:1.2rem;background:var(--panel)}
 .mvsum{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:.6rem .8rem}
 .mvok{color:var(--ok);margin:.25rem 0 0}.mvwarn{color:var(--warn);margin:.25rem 0 0}.mvnote{margin:.25rem 0}
-.mvmain{display:grid;grid-template-columns:minmax(11rem,15rem) 1fr;gap:.8rem;align-items:start}
-.mvnav{display:flex;flex-direction:column;gap:.25rem;position:sticky;top:0}
-.mvtab{text-align:left;border:1px solid transparent;background:transparent;border-radius:10px;padding:.55rem .7rem;min-height:2.75rem}
-.mvtab:hover{background:var(--panel2)}.mvtab.on{background:var(--pri-soft);border-color:var(--pri);font-weight:700}
+.mvmain{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:1.1rem;align-items:start}
+/* tabs of the Model page: by theme, a pictogram before each name; the one shown as the page chosen in the Buttons page */
+.mvnav{display:flex;flex-direction:column;gap:.5rem;position:sticky;top:var(--pendh,0px);max-height:calc(100dvh - var(--toph) - .8rem - var(--pendh,0px) - var(--pendm,0px));overflow-y:auto;overscroll-behavior:contain;padding:.35rem .5rem .6rem .35rem;scrollbar-width:thin}
+.mvgrp{display:flex;flex-direction:column;gap:.1rem}
+.mvgt{font-size:.74em;font-weight:700;color:var(--mute);letter-spacing:.05em;text-transform:uppercase;padding:.1rem .6rem .1rem}
+.mvtab{display:flex;align-items:center;gap:.55rem;text-align:left;border:2px solid transparent;background:transparent;border-radius:10px;padding:.25rem .65rem;min-height:2.15rem;white-space:nowrap}
+.mvti{display:inline-flex;flex:none}.mvti .ic{width:1.35em;height:1.35em;vertical-align:0}
+.mvtab .mvti{color:var(--mute)}
+.mvtab:hover{background:var(--panel)}
+.mvtab.on{background:#F59E0B;border-color:#F59E0B;color:#1A1300;font-weight:700;box-shadow:0 0 0 3px rgba(245,158,11,.30),0 0 16px 2px rgba(245,158,11,.5)}
+.mvtab.on .mvti{color:#1A1300}
+.mvnav.wait .mvtab:not(.on){opacity:.4;cursor:not-allowed}.mvnav.wait .mvtab:not(.on):hover{background:transparent}
+.mvbody h2{display:flex;align-items:center;gap:.5rem}
+[data-wait]{opacity:.45;cursor:not-allowed}
+/* a change being typed: what to do before going on */
+.mvnag{position:sticky;top:var(--pendh,0px);z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .9rem;margin:0 0 .7rem;padding:.6rem .8rem;border-radius:10px;border:2px solid #F59E0B;background:var(--warn-soft);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.mvnag p{margin:0;flex:1 1 16rem}.mvnag .mvbtns{margin:0}
+.mvnag.nudge{animation:nudge .45s ease-out}
+@keyframes nudge{0%,100%{transform:none}20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}
+@media (prefers-reduced-motion:reduce){.mvnag.nudge{animation:none}}
+.mvcard.wait{border-color:#F59E0B;box-shadow:0 0 0 2px #F59E0B}
+.mvauto{margin:.2rem 0 .7rem;padding:.5rem .8rem;border-radius:10px;border:1px solid var(--line);border-left:6px solid var(--pri);background:var(--panel);font-size:.92em}.mvauto ul{margin:.2rem 0 0;padding-left:1.2rem}
+/* the radio under test */
+.mvtestbar{margin:.1rem 0 .5rem}
+.mvscr{display:block;width:100%;max-width:26rem;height:auto;margin:.7rem auto .5rem;border-radius:8px;border:6px solid var(--bezel);background:#10151C}
+.mvoutrow.forced .mvval::after,.simcell.forced b::after{content:" ⚑";color:var(--warn)}
+.mvoutrow.forced .mvbar i{background:var(--warn)}.simcell.forced .stsrc{color:var(--warn);font-weight:700}
 .mvbody h2{margin:.1rem 0 .5rem;font-size:1.2em}
 .mvbody .help{color:var(--mute);font-size:.88em;margin:.2rem 0 .6rem}
 .mvcard{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:.6rem .8rem;margin-bottom:.6rem}
@@ -665,24 +686,22 @@ body.isdirty #bSave::after{content:'';position:absolute;top:.15rem;right:.15rem;
 .mvkv{margin-left:1.6rem}.mvkv .k{color:var(--mute)}
 #bModel.on{background:var(--pri-soft);border-color:var(--pri)}
 @media (max-width:1000px){
- .mvmain{grid-template-columns:1fr}
- .mvnav{flex-direction:row;overflow-x:auto;position:static;padding-bottom:.2rem;touch-action:pan-x pan-y}
- .mvtab{white-space:nowrap;flex:none}
+ .mvmain{grid-template-columns:minmax(0,1fr);gap:.5rem}
+ /* one line of pictograms; the tab shown gives its name */
+ .mvnav{flex-direction:row;align-items:center;gap:.25rem;overflow:auto hidden;position:sticky;top:-.8rem;z-index:4;max-height:none;margin:0 -.4rem;padding:.4rem;background:var(--bg);border-bottom:1px solid var(--line);touch-action:pan-x pan-y;scrollbar-width:none}
+ .mvnav::-webkit-scrollbar{display:none}
+ .mvgrp{flex-direction:row;flex:none;gap:.1rem}.mvgrp+.mvgrp{border-left:1px solid var(--line);padding-left:.25rem}
+ .mvgt{display:none}
+ .mvtab{flex:none;justify-content:center;min-width:2.75rem;min-height:2.75rem;padding:.3rem .5rem}.mvtab .mvti .ic{width:1.6em;height:1.6em}
+ .mvtab:not(.on) .mvtl{display:none}
+ .mvtab.on{box-shadow:0 0 0 3px rgba(245,158,11,.30)}
+ .mvbody h2{display:none}
+ .mvnag{top:2.9rem}
 }
-.mvsrc{margin:.6rem 0;padding:.6rem .8rem;border-radius:12px;border:2px solid var(--line);border-left-width:8px;background:var(--panel)}
-.mvsrc.struct{border-color:var(--pri)}.mvsrc.tree{border-color:var(--warn)}.mvsrc.file{border-color:var(--mute)}
-.mvsrc.flash{animation:mvflash 2.4s ease-out}
-@keyframes mvflash{0%,30%{box-shadow:0 0 0 6px var(--warn-soft)}100%{box-shadow:none}}
-.mvsrcl{font-size:.85em;color:var(--mute);margin-bottom:.3rem}
-.mvsrc .mvsrcrow{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
-.mvsrcname{font-size:1.1em}
-.mvsrctag{display:inline-block;font-size:.78em;font-weight:800;letter-spacing:.02em;text-transform:uppercase;padding:.15rem .5rem;border-radius:6px;color:#fff;background:var(--mute)}
-.mvsrctag.struct{background:var(--pri)}.mvsrctag.tree{background:var(--warn)}.mvsrctag.pick{background:var(--ink);color:var(--panel)}
 .mvacts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
 .mvwhereh{margin:.2rem 0 0;font-weight:700}
 .mvwhere{margin:.2rem 0 .6rem;padding:.5rem .7rem;border-radius:8px;border-left:6px solid var(--pri);background:var(--panel2);font-size:1.05em}
 .mvwhere.other,.mvwhere.warn{border-left-color:var(--warn)}.mvwhere .mvpath{color:var(--mute)}
-.mvsrcopt.cur{outline:2px solid var(--pri)}
 /* model view: editing */
 .mvform{border:2px solid var(--pri)}
 .mvflab{min-width:9.5rem;color:var(--mute);font-size:.9em}
@@ -767,14 +786,20 @@ body.isdirty #bSave::after{content:'';position:absolute;top:.15rem;right:.15rem;
 .mvtr{display:grid;grid-template-columns:4.6rem 2.6rem 2.4rem minmax(3.2rem,1fr) 2.6rem 2.4rem;align-items:center;gap:.25rem}
 .mvtrv{text-align:center;font-variant-numeric:tabular-nums;font-size:.9em;color:var(--mute);overflow-wrap:anywhere;line-height:1.1}
 /* Model view: Read / Write in the top bar. Writing: a framed E, red and blinking; it never vanishes entirely */
-.modeb{min-width:6.2rem}.modeb .ms1{display:none}
-.modeb.ed .mf{display:none}
-.modeb.ed .ms1{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;height:1.7em;border:3px solid #E11414;border-radius:6px;font-weight:800;color:#fff;background:#E11414;animation:modeblink 1s steps(1) infinite}
+.modesw{flex-wrap:nowrap;flex:none;border-radius:10px;width:8.6rem}.modesw button:not(.on){flex:1 1 auto}
+.modesw button{min-height:2.75rem;padding:.25rem .7rem;letter-spacing:.03em;color:var(--ink)}
+.modesw button .ms1{display:none}
+.modesw button:not(.on):hover{background:var(--panel2)}
+.modesw button.on,.seg.modesw button.on{background:transparent;cursor:default;padding:.25rem .45rem}
+.modesw button.on span{display:inline-flex;align-items:center;justify-content:center;min-width:1.75em;height:1.75em;border-radius:6px;font-weight:800}
+.modesw button.on .ms1{display:none}
+.modesw .r.on .mf,.modesw .r.on .ms1{background:#00FF00;color:#000}
+.modesw .w.on .mf,.modesw .w.on .ms1{border:3px solid #E11414;color:#fff;background:#E11414;animation:modeblink 1s steps(1) infinite}
 @keyframes modeblink{50%{background:transparent;color:#E11414}}
-@media (prefers-reduced-motion:reduce){.modeb.ed .ms1{animation:none}}
+@media (prefers-reduced-motion:reduce){.modesw .w.on span{animation:none!important}}
 .top.f1 #mvName{display:none}
 .mvname{flex:1 1 auto;min-width:0;padding-left:.6rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
-@media (max-width:700px){.modeb .mf,.mvname{display:none}.modeb .ms1{display:inline-flex;align-items:center;justify-content:center;min-width:1.6em;height:1.6em;border:2px solid var(--line);border-radius:6px;font-weight:800}}
+@media (max-width:700px){.modesw{width:auto}.mvname,.modesw .mf,.modesw button.on .mf{display:none}.modesw button .ms1,.modesw button.on .ms1{display:inline-flex;align-items:center;justify-content:center;min-width:1.55em;height:1.55em;font-weight:800}.modesw button,.modesw button.on,.seg.modesw button.on{padding:.1rem .15rem;min-height:2.3rem}}
 .oicard.hist{border-color:#6B7280}.oicard.hist .oihead .xic{color:#6B7280}.oicard.hist .oibadge{background:#6B7280}
 /* check panel of the model */
 .mvpst{margin:0;font-size:1.1em}.mvpst.ok{color:var(--ok)}.mvpst.warn{color:var(--warn)}.mvpst.err{color:var(--err)}
@@ -808,3 +833,9 @@ p.iss{margin:0}.iss.info{color:var(--mute)}
   body.groundp .gri{break-inside:avoid;border-color:#999;background:#fff;color:#000;padding:.25rem .5rem}body.groundp .grl,body.groundp .help{color:#333}body.groundp .grhead{position:static;background:#fff}body.groundp .mvh3{break-after:avoid;color:#000}
 }
 .mvth1 .mvpic,.mvpic{aspect-ratio:192/114}
+/* small screen: the band of pictograms alone stays in sight; the Save button already bears the orange dot */
+@media (max-width:1000px){.mvpending{position:static}}
+/* low window (a laptop): every tab still in sight, the names of the themes go last */
+@media (min-width:1001px) and (max-height:860px){.mvnav{gap:.3rem;padding-top:.2rem;padding-bottom:.2rem}.mvtab{min-height:1.85rem;padding-top:.05rem;padding-bottom:.05rem}.mvgt{line-height:1.2}}
+@media (min-width:1001px) and (max-height:740px){.mvgt{display:none}.mvnav{gap:.2rem}.mvgrp+.mvgrp{border-top:1px solid var(--line);padding-top:.2rem}}
+@media (min-width:1001px) and (max-height:680px) and (pointer:fine){.mvtab{min-height:1.62rem;border-width:1px}}

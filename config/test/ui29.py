@@ -51,7 +51,7 @@ async def main():
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await open_sd(pg, url, {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':TW, 'RADIO/radio.yml':RTXT})
-        await pg.click('[data-mode=edit]'); await pg.wait_for_timeout(150)
+        await pg.click('#bWrite'); await pg.wait_for_timeout(150)
 
         # ---------- flight modes ----------
         await sec(pg, 'fm')
@@ -123,7 +123,7 @@ async def main():
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await open_sd(pg, url, {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':TW, 'RADIO/radio.yml':RTXT})
-        await pg.click('[data-mode=edit]'); await pg.wait_for_timeout(150)
+        await pg.click('#bWrite'); await pg.wait_for_timeout(150)
         for name, opener in (('flight mode', "#mvAddFm"), ('global variable', None)):
             if opener: await sec(pg, 'fm'); await pg.click(opener)
             else: await sec(pg, 'gv'); await pg.select_option('#mvGvPick', '0')

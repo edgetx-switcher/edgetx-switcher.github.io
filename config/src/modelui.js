@@ -205,6 +205,9 @@ Object.assign(MODELUI_TEXT.fr, {"sLink": "Boutons et voies", "sGround": "Contrô
 Object.assign(MODELUI_TEXT.en, {"sLink": "Buttons and channels", "sGround": "Ground check", "lkHelp": "What each EdgeTX Switcher button does in the model: the channel it drives and the value sent. The values are computed with the mixer of the radio.", "lkNoFile": "No buttons file goes with this model: open it from the buttons page.", "lkEmpty": "No button drives an output yet.", "lkPage": "Page {n}", "lkAlso": "also: {list}", "lkBusy": "Computing…", "lkOn": "on", "lkOff": "off", "lkStick": "stick down → up", "lkCond": "Also acts on {list}, depending on other settings.", "lkSf": "Used by: {list}", "lkFm": "Changes the flight mode: {list}", "lkNone": "Acts on nothing in the model.", "lkMulti": "Several outputs per button: to be linked in the Channels part.", "lkEdit": "Change the link…", "lkDo": "Link to a channel…", "lkSee": "See the channel", "lkTodo": "{n} control(s) act on nothing yet.", "lkAuto": "Link automatically…", "lkAutoHelp": "Each control gets a free channel. Change a channel, or choose “do not link”.", "lkAutoGo": "Link", "lkNotNow": "Not now", "lkSkip": "do not link", "lkFew": "Only {n} free channel(s) left in this model.", "lkAutoDone": "{n} control(s) linked. To be saved.", "lkDlg": "{name}: choose the channel and the value sent for each state.", "lkDlgGv": "{name}: choose the channel. The values are those set in the buttons.", "lkCh": "Channel", "lkNoFree": "no free channel", "lkNow": "present channel", "lkTaken": "already used ({name})", "lkFree": "free", "lkArmCh": "arming channel", "lkTwoOnly": "2 positions only with ELRS", "lkNoneOn": "None on", "lkName": "Name shown", "lkNameHelp": "6 characters at most, for the list of mixes", "lkArmWarn": "CH5 (AUX1) is the arming channel with ELRS and most flight controllers. Choose another channel, unless this button arms nothing.", "lkAfter": "The link waits in the editor; Save writes it with the whole set. Then set the matching range in the flight controller.", "lkUndo": "Unlink", "lkUndone": "{ch}: link removed. To be saved.", "lkDone": "{name} → {ch}. To be saved.", "lkRangeT": "Ranges for the flight controller", "lkRangeHelp": "To enter in the Modes tab of Betaflight or INAV. Each state has its range, half way to the neighbouring states.", "lkCol1": "Channel", "lkCol2": "State", "lkCol4": "Range", "lkClose": "{ch}: two states have very close values; the flight controller could mix them up.", "lkElrs": "With ELRS, the “Switch Mode” setting limits the positions sent: CH5 has 2; CH6 to CH11 have 6 in Hybrid mode and 64 or more in Wide mode.", "lkElrs5": "CH5 has more than 2 states here: ELRS only sends 2.", "lkElrs6": "A channel from CH6 to CH11 has more than 6 states: choose the Wide mode in the ELRS script.", "lkRead": "Switch to Write to link them.", "grOpen": "Open the sheet", "lkArmTrig": "ELRS arming", "lkGf": "global function {n} ({f})", "lkOwnOut": "{ch} has settings of its own in the Outputs part (limits, centre or reversal): the value sent will differ from the one shown here.", "lkArmed": "Armed", "lkDisarmed": "Disarmed", "grHelp": "Everything this model does, to check on the radio before flying. Open the channel monitor of the radio, or the Receiver tab of Betaflight, then tick what matches. A line unticks itself when its setting changes.", "grUnsaved": "Some changes are not saved yet: the radio does not have all these settings.", "grProg": "{a} / {n} checked", "grOldN": "{n} to check again", "grOld": "changed since: check again", "grPrint": "Print", "grReset": "Untick all", "grResetQ": "Untick the whole sheet of this model?", "grOther": "Other channels", "grOtherD": "Depends on several settings at once ({src}): check with your own controls", "grPot": "{ch}: {a} · middle {b} · {c} µs", "grBefore": "Before you start", "grSticks": "Sticks and trims", "grArm": "Arming", "grSwitches": "Switches", "grLost": "Loss of signal", "grProps": "Propellers off", "grSt_Thr": "Throttle", "grSt_Ail": "Aileron (roll)", "grSt_Ele": "Elevator (pitch)", "grSt_Rud": "Rudder (yaw)", "grUD": "{ch}: down {a} · up {b} µs", "grLR": "{ch}: left {a} · right {b} µs", "colon": ": ", "lkIdle": "Buttons without output, so without effect: {list}", "grStBy": "{ch}: follows the stick; values depending on {by}, below", "grTrims": "Trims: an active trim shifts its channel, a trim that is off changes nothing", "grTrimOn": "active", "grTrimOff": "off", "grArmSw": "Arm and disarm with {sw} (ELRS arming by a switch)", "grArmOn": "Arm: throttle down, then {how}", "grHolds": "Stays armed when {sw} is released", "grNoHold": "Armed only while {sw} is held", "grArmOff": "Disarm: {how}", "grThrUpNo": "Throttle up: the radio does not arm", "grThrUpYes": "Throttle up: the radio still sends the arming. Check that the flight controller refuses it", "grArmOwn": "Arm and disarm ({ch}): check with your own controls", "grAlways": "{ch} is at the “armed” level from power on: put this right before flying", "grLock": "Armed, padlock closed: SW1 to SW6 and the screen no longer respond; disarmed, they respond", "grLostT": "Radio switched off, motors idling: the motors stop", "grLostD": "This behaviour is set in the receiver and the flight controller."});
 Object.assign(MODELUI_TEXT.fr, {"mvGSww": "Positions des interrupteurs au démarrage", "mvGHdr": "Image du modèle", "mvGRad3": "Noms des interrupteurs et potentiomètres", "mvSwwL": "Au démarrage", "mvSwwNone": "pas de contrôle", "mvSwEdit": "« Au démarrage » : la radio avertit si l’interrupteur n’est pas dans cette position à l’allumage. Le nom (3 caractères) est celui que la radio affiche partout ; il est commun à tous les modèles.", "mvNameL": "Nom affiché", "mvNameH": "3 caractères au plus", "mvNameBad": "3 caractères au plus : lettres, chiffres, espace, _ - . + #", "mvPicNone": "aucune image", "mvPicHelp": "Affichée par la radio dans la liste des modèles et par le widget de l’image du modèle.", "mvPicPick": "Choisir une image…", "mvPicNew": "À partir d’une photo…", "mvPicGone": "image absente", "mvPicEmpty": "Le lieu de travail n’a aucune image utilisable dans /IMAGES (nom de 14 caractères au plus).", "mvPicNewHelp": "La photo est recadrée à {w} × {h} points et enregistrée dans /IMAGES avec le reste de l’ensemble.", "mvPicTaken": "Une image porte déjà ce nom."});
 Object.assign(MODELUI_TEXT.en, {"mvGSww": "Switch positions at start-up", "mvGHdr": "Model picture", "mvGRad3": "Names of the switches and pots", "mvSwwL": "At start-up", "mvSwwNone": "no check", "mvSwEdit": "“At start-up”: the radio warns when the switch is not in this position at power on. The name (3 characters) is the one the radio shows everywhere; it is common to all the models.", "mvNameL": "Name shown", "mvNameH": "3 characters at most", "mvNameBad": "3 characters at most: letters, digits, space, _ - . + #", "mvPicNone": "no picture", "mvPicHelp": "Shown by the radio in the list of models and by the model picture widget.", "mvPicPick": "Choose a picture…", "mvPicNew": "From a photo…", "mvPicGone": "picture missing", "mvPicEmpty": "The working place has no usable picture in /IMAGES (name of 14 characters at most).", "mvPicNewHelp": "The photo is cut to {w} × {h} dots and stored in /IMAGES with the rest of the set.", "mvPicTaken": "A picture already has this name."});
+/* 0.14.0: tabs by theme, one test for the two pages, one history */
+Object.assign(MODELUI_TEXT.fr, {"sTest": "TEST", "sGround": "Contrôle au sol", "sLink": "Boutons et voies", "sSw": "Inters physiques", "sLs": "Inters logiques", "sInputs": "Entrées", "sChannels": "Voies", "sOut": "Sorties", "sFm": "Phases de vol", "sGv": "Variables (GV)", "sSf": "Fonctions (SF)", "sScr": "Écrans", "sMore": "Réglages modèle", "sRadio": "Réglages radio", "sAll": "Tout le fichier", "sCheck": "Vérification", "mvG_try": "Essayer", "mvG_ctl": "Commandes", "mvG_mix": "Mixage", "mvG_fly": "En vol", "mvG_set": "Réglages", "mvG_file": "Fichier", "mvT_test": "manches, interrupteurs et voies en direct", "mvT_ground": "la fiche à cocher avant de voler", "mvT_link": "ce que chaque bouton envoie, et les plages", "mvT_sw": "interrupteurs, potentiomètres, trims", "mvT_ls": "L1 à L64", "mvT_inputs": "ce qui vient des manches", "mvT_channels": "les lignes de mixage de chaque voie", "mvT_out": "limites, neutre et sens de chaque voie", "mvT_fm": "phases de vol et trims", "mvT_gv": "variables globales", "mvT_sf": "fonctions spéciales", "mvT_scr": "disposition des écrans principaux", "mvT_more": "image, minuteurs, modules, télémétrie, courbes", "mvT_radio": "thème, son, écolage : communs à tous les modèles", "mvT_all": "chaque valeur du fichier du modèle", "mvT_check": "le format du fichier et les remarques", "mvQuote": "« {v} »", "ptsButtons": "Page Boutons : {n} point(s) à vérifier.", "ptsModel": "Page Modèle : {n} point(s) à vérifier.", "mvScrTouchOn": "Activer le mode tactile (App mode)", "mvScrTouchOff": "Quitter le mode tactile (1 x 1)", "mvScrOwn": "EdgeTX Switcher règle lui-même cette disposition à chaque sauvegarde.", "mvNagT": "« {what} » est en cours de modification.", "mvNag": "Validez ou annulez ce changement avant de continuer.", "mvNagBad": "Un réglage est encore à corriger : corrigez-le puis validez, ou annulez ce changement avant de continuer.", "mvUndoBtn": "Revenir à l’original", "mvDropAll": "Tout abandonner", "mvDropped": "Modifications abandonnées. « Annuler », en haut, les remet.", "mvAuto": "Ajouté par EdgeTX Switcher pour vos boutons, écrit au prochain Sauvegarder :", "mvStAuto": "EdgeTX Switcher", "mvAutoLs": "Créé pour un bouton : il disparaît si aucun bouton ne l’utilise plus (page Boutons).", "mvGoWrite": "Passer en écriture, pour changer les réglages", "mvGoRead": "Passer en lecture : plus rien ne peut être changé", "mvModeReadTip": "Vous êtes en lecture : rien ne peut être changé.", "mvModeEditTip": "Vous êtes en écriture : les réglages peuvent être changés.", "mvScrLive": "L’écran de la radio pendant le test", "mvNoSim": "Ce modèle ne peut pas être testé ici : son fichier n’a pas pu être lu.", "mvTestHelp": "Une seule radio est testée, ici et sur la page Boutons : ce que vous faites sur une page se voit sur l’autre. Les voies, les inters logiques, la phase de vol et les variables sont calculés comme par EdgeTX 2.12, toutes les 10 ms.", "tForced": "{ch} : aucune commande de ce modèle ne donne cette valeur. Elle est imposée ({v} %), pour le test seulement.", "tForcedTag": "imposée", "tForcedTip": "Aucune commande du modèle ne donne cette valeur : elle est imposée pour le test. « Remettre à zéro » rend la voie au modèle.", "tBtn": "{ch} suit le bouton {txt} ({where}) : bouton appuyé.", "tHeld": "{sw} est encore actif dans le modèle : il suit d’autres commandes (page Modèle, TEST).", "tFollows": "Cette zone suit {sw} : actionnez ce qui le commande (page Modèle, TEST).", "undone": "Annulé : {what}.", "redone": "Rétabli : {what}.", "undoneB": "Annulé sur la page Boutons.", "redoneB": "Rétabli sur la page Boutons.", "histNo": "Impossible d’annuler plus loin : le modèle a changé depuis cette modification.", "simReset": "Test remis à zéro."});
+Object.assign(MODELUI_TEXT.en, {"sTest": "TEST", "sGround": "Ground check", "sLink": "Buttons and channels", "sSw": "Physical switches", "sLs": "Logical switches", "sInputs": "Inputs", "sChannels": "Channels", "sOut": "Outputs", "sFm": "Flight modes", "sGv": "Variables (GV)", "sSf": "Functions (SF)", "sScr": "Screens", "sMore": "Model settings", "sRadio": "Radio settings", "sAll": "Whole file", "sCheck": "File check", "mvG_try": "Try", "mvG_ctl": "Controls", "mvG_mix": "Mixing", "mvG_fly": "In flight", "mvG_set": "Settings", "mvG_file": "File", "mvT_test": "sticks, switches and channels, live", "mvT_ground": "the sheet to tick before flying", "mvT_link": "what each button sends, and the ranges", "mvT_sw": "switches, pots, trims", "mvT_ls": "L1 to L64", "mvT_inputs": "what comes from the sticks", "mvT_channels": "the mix lines of each channel", "mvT_out": "limits, centre and direction of each channel", "mvT_fm": "flight modes and trims", "mvT_gv": "global variables", "mvT_sf": "special functions", "mvT_scr": "layout of the main screens", "mvT_more": "picture, timers, modules, telemetry, curves", "mvT_radio": "theme, sound, trainer: common to all the models", "mvT_all": "every value of the model file", "mvT_check": "the format of the file and the remarks", "mvQuote": "“{v}”", "ptsButtons": "Buttons page: {n} point(s) to check.", "ptsModel": "Model page: {n} point(s) to check.", "mvScrTouchOn": "Turn on the touch mode (App mode)", "mvScrTouchOff": "Leave the touch mode (1 x 1)", "mvScrOwn": "EdgeTX Switcher sets this layout itself at each Save.", "mvNagT": "“{what}” is being changed.", "mvNag": "Confirm or cancel this change before going on.", "mvNagBad": "One setting still has to be corrected: correct it and confirm, or cancel this change before going on.", "mvUndoBtn": "Back to the original", "mvDropAll": "Drop them all", "mvDropped": "Changes dropped. “Undo”, at the top, brings them back.", "mvAuto": "Added by EdgeTX Switcher for your buttons, written at the next Save:", "mvStAuto": "EdgeTX Switcher", "mvAutoLs": "Created for a button: it goes away when no button uses it any more (Buttons page).", "mvGoWrite": "Go to Write, to change the settings", "mvGoRead": "Go to Read: nothing can be changed any more", "mvModeReadTip": "You are in Read: nothing can be changed.", "mvModeEditTip": "You are in Write: the settings can be changed.", "mvScrLive": "The screen of the radio during the test", "mvNoSim": "This model cannot be tested here: its file could not be read.", "mvTestHelp": "One radio is tested, here and on the Buttons page: what you do on one page shows on the other. Channels, logical switches, flight mode and variables are computed as by EdgeTX 2.12, every 10 ms.", "tForced": "{ch}: no control of this model gives this value. It is forced ({v} %), for the test only.", "tForcedTag": "forced", "tForcedTip": "No control of the model gives this value: it is forced for the test. “Reset” gives the channel back to the model.", "tBtn": "{ch} follows the button {txt} ({where}): button pressed.", "tHeld": "{sw} is still on in the model: it follows other controls (Model page, TEST).", "tFollows": "This zone follows {sw}: use what drives it (Model page, TEST).", "undone": "Undone: {what}.", "redone": "Redone: {what}.", "undoneB": "Undone on the Buttons page.", "redoneB": "Redone on the Buttons page.", "histNo": "Cannot undo further: the model has changed since this change.", "simReset": "Test reset."});
 if (typeof UI_TEXT !== 'undefined'){ Object.assign(UI_TEXT.fr, MODELUI_TEXT.fr); Object.assign(UI_TEXT.en, MODELUI_TEXT.en); }
 
 function MODELUI(env){
@@ -212,11 +215,33 @@ function MODELUI(env){
   const {h, t, $, toast, Struct, logAdd, onEnter, onLeave} = env;
   const ED = MODELEDIT;
   const MR = MODELREAD, Y = ETXYAML;
-  const V = {on:false, sec:'channels', file:'', text:null, radioText:null, o:null, err:null, models:null, path:'', filter:'', focus:null, orig:null, gform:null, edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map(), fm:new Map(), gv:new Map(), scr:new Map(), sf:new Map(), tmr:new Map(), set:new Map(), mod:new Map(), sen:new Map(), sww:new Map(), hdr:new Map()}, rg:new Map(), radioOrig:null, base:null, edit:false, editing:null, form:null};
+  const V = {on:false, sec:'test', file:'', text:null, radioText:null, o:null, err:null, models:null, path:'', filter:'', focus:null, orig:null, gform:null, edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map(), fm:new Map(), gv:new Map(), scr:new Map(), sf:new Map(), tmr:new Map(), set:new Map(), mod:new Map(), sen:new Map(), sww:new Map(), hdr:new Map()}, rg:new Map(), radioOrig:null, base:null, edit:false, editing:null, form:null};
   const pick = (spec, k) => { const m = String(spec).split('|').map(x => x.split(/:(.*)/s)).find(x => x[0] === k); return m ? m[1] : k; };
   const chip = (x) => h('span', {class:'mvref' + (x && x.ref ? ' link' : ''), text:x ? x.t : '—', on:x && x.ref ? {click:() => go(x.ref)} : null});
   const secTitle = (k) => t('s' + k[0].toUpperCase() + k.slice(1));
-  const SECS = ['channels', 'link', 'test', 'ground', 'ls', 'inputs', 'gv', 'fm', 'sf', 'sw', 'out', 'scr', 'more', 'radio', 'all', 'check'];
+  /* the tabs, by theme; each has its pictogram (alone on a small screen, with the name of the one shown) */
+  const GROUPS = [['mvG_try', ['test', 'ground']], ['mvG_ctl', ['link', 'sw', 'ls']], ['mvG_mix', ['inputs', 'channels', 'out']], ['mvG_fly', ['fm', 'gv', 'sf']], ['mvG_set', ['scr', 'more', 'radio']], ['mvG_file', ['all', 'check']]];
+  const P1 = (d, x) => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="' + d + '"/>' + (x || '') + '</svg>';
+  const dot = (x, y, q) => '<circle cx="' + x + '" cy="' + y + '" r="' + (q || 2) + '" fill="currentColor"/>';
+  const ICON = {
+    test:P1('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', '<path fill="currentColor" d="M10 8l6 4-6 4z"/>'),
+    ground:P1('M9 4H6v17h12V4h-3M9 3h6v3H9zM9 13l2 2 4-4.500'),
+    link:P1('M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500'),
+    sw:P1('M5 20h14M8 20v-4h8v4M12 16L16 5', dot(16.6, 4.6, 2.4)),
+    ls:P1('M7 5h4a7 7 0 0 1 0 14H7zM3 9h4M3 15h4M18 12h3'),
+    inputs:P1('M3 12h10M9 8l4 4-4 4M14 4h6v16h-6'),
+    channels:P1('M4 6h5M13 6h7M4 12h9M17 12h3M4 18h2M10 18h10', '<g fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></g>'),
+    out:P1('M10 4H4v16h6M11 12h10M17 8l4 4-4 4'),
+    fm:P1('M8.500 8.500l7 7M15.500 8.500l-7 7', '<g fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/></g>'),
+    gv:P1('M3 7l6 10M9 7L3 17M14 10h7M14 14h7'),
+    sf:P1('M13 3L5 14h6l-1 7 8-11h-6z'),
+    scr:P1('M3 5h18v12H3zM9 21h6M12 17v4M6.500 9h5M6.500 13h8'),
+    more:P1('M12 6a7.500 7.500 0 1 0 0 15 7.500 7.500 0 0 0 0-15zM12 9.500v4l2.500 1.500M9.500 3h5'),
+    radio:P1('M4 9h16v11H4zM17 9V3M10.500 17h3', dot(8, 13, 2) + dot(16, 13, 2)),
+    all:P1('M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6'),
+    check:P1('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 11l2 2 4-4')
+  };
+  const SECS = GROUPS.flatMap(g => g[1]);
   const SECKEY = {channels:'sChannels', link:'sLink', ground:'sGround', test:'sTest', ls:'sLs', inputs:'sInputs', gv:'sGv', fm:'sFm', sf:'sSf', sw:'sSw', out:'sOut', scr:'sScr', more:'sMore', radio:'sRadio', all:'sAll', check:'sCheck'};
 
   /* ---------- entering / leaving ---------- */
@@ -227,17 +252,17 @@ function MODELUI(env){
     render();
   }
   function close(){
-    if (!V.on) return;
+    if (!V.on || guard()) return;
     V.on = false; $('#modelview').hidden = true; document.body.classList.remove('inmodel');
     onLeave && onLeave();
   }
   /* ---------- the model of the set: given by app.js (opened, imported, saved) ---------- */
-  function loadSet(text, radioText, path){ V.edit = V.edit && !!text; setFile(text, radioText, path, null); V.lastPend = 0; }
-  function clearSet(){ V.text = null; V.o = null; V.orig = null; V.file = ''; V.err = null; V.base = null; V.sim = null; clearEdits(); V.editing = null; V.form = null; V.gform = null; V.lastPend = 0; if (V.on) render(); }
-  function setRadio(radioText){ V.radioText = radioText || null; V.radioOrig = V.radioText; V.rg = new Map(); if (V.text){ try { V.o = MR.build(V.text, V.radioText); } catch (e) {} V.sim = null; } if (V.on) render(); }
+  function loadSet(text, radioText, path){ env.forget && env.forget(); V.edit = V.edit && !!text; setFile(text, radioText, path, null); V.lastPend = 0; }
+  function clearSet(){ V.text = null; V.o = null; V.orig = null; V.file = ''; V.err = null; V.base = null; V.full = null; env.test.stale(true); clearEdits(); V.editing = null; V.form = null; V.gform = null; V.lastPend = 0; if (V.on) render(); }
+  function setRadio(radioText){ V.radioText = radioText || null; V.radioOrig = V.radioText; V.rg = new Map(); env.forget && env.forget(); if (V.text){ try { buildO(); } catch (e) {} } if (V.on) render(); }
   function getSet(){ return V.text ? {text:V.text, path:V.file, name:V.o ? V.o.name : '', radio:V.radioText, radioBase:V.radioOrig, radioChanged:V.radioText !== V.radioOrig} : null; }
   /* after the set was written: what is in the working place is the new start */
-  function afterSave(text){ themeList = null; V.orig = text; V.text = text; V.radioOrig = V.radioText; clearEdits(); V.lastApply = null; V.editing = null; V.form = null; V.gform = null; try { V.base = Y.obj(Y.parse(text).root) || {}; } catch (e) {} try { V.o = MR.build(text, V.radioText); } catch (e) {} V.sim = null; V.lastPend = 0; if (V.on) render(); }
+  function afterSave(text){ themeList = null; V.orig = text; V.text = text; V.radioOrig = V.radioText; clearEdits(); V.lastApply = null; V.editing = null; V.form = null; V.gform = null; try { V.base = Y.obj(Y.parse(text).root) || {}; } catch (e) {} try { buildO(); } catch (e) {} V.lastPend = 0; V.saves = (V.saves || 0) + 1; if (V.on) render(); }
   async function dropOk(){
     if (!pend()) return true;
     return !!(await env.dialog(t('mvDropAll'), h('p', {text:t('mvDropQ', {n:pend()})}), [{l:t('mvCancel'), v:false}, {l:t('mvDropGo'), v:true, pri:true, danger:true}]));
@@ -245,14 +270,70 @@ function MODELUI(env){
   function setFile(text, radioText, file, src){
     themeList = null;
     V.text = text; V.radioText = radioText || null; V.radioOrig = V.radioText; V.file = file; V.err = null; V.o = null; V.focus = null;
-    V.orig = text; clearEdits(); V.editing = null; V.form = null; V.gform = null; V.sim = null; V.base = null; try { V.base = Y.obj(Y.parse(text).root) || {}; } catch (e) {}
+    V.orig = text; clearEdits(); V.editing = null; V.form = null; V.gform = null; V.base = null; env.test.stale(true); try { V.base = Y.obj(Y.parse(text).root) || {}; } catch (e) {}
     V.start = text; V.startBase = V.base;
-    try { V.o = MR.build(text, radioText); }
+    try { buildO(); }
     catch (e) { const m = /line (\d+)/.exec(String(e && e.message)); V.err = t('mvReadErr', {line:m ? m[1] : '?'}); }
     if (V.o) logAdd('info', t('mvHead', {name:V.o.name || file, ver:V.o.semver}) + ' · ' + t('mvFile', {file}) + ' · ' + statusLine(V.o));
     if (V.on) render();
   }
   function setText(text, radioText, file){ setFile(text, radioText, file || 'model.yml', {kind:'file', name:file || 'model.yml'}); }   /* for the tests */
+
+  /* The model shown is the one Save writes: the file, the changes waiting, and what EdgeTX Switcher needs for the buttons
+     file as it is now (MODEL.plan). A button changed on the Buttons page is seen here at once. */
+  const mName = () => { const x = V.base && V.base.header && V.base.header.name; return x == null ? '' : String(x); };
+  const bSet = () => env.buttons && V.text ? env.buttons(mName(), V.text) : null;
+  function buildO(){ const B = bSet(); V.full = B ? B.model : V.text; V.fullBase = null; V.auto = B && B.model !== V.text ? B.changes : []; V.o = MR.build(V.full, V.radioText); env.test.stale(); }
+  const syncO = () => { if (V.text && V.o){ const B = bSet(); if ((B ? B.model : V.text) !== V.full){ try { buildO(); } catch (e) {} } } };
+  const fullB = () => V.full === V.text && !pend() ? V.base : V.fullBase || (V.fullBase = Y.obj(Y.parse(V.full).root) || {});
+  const autoOf = (id, n) => (V.auto || []).some(c => c.id === id && (n === undefined || (c.cf !== undefined ? c.cf === n : c.n === n)));
+  const autoNote = (...ids) => { const l = (V.auto || []).filter(c => ids.includes(c.id)); return l.length ? h('div', {class:'mvauto', 'data-auto-note':ids[0]}, h('b', {text:t('mvAuto')}), h('ul', {}, l.map(c => h('li', {text:env.changeText(c)})))) : null; };
+
+  /* ---------- a change being typed: it is confirmed or cancelled before anything else is done ---------- */
+  const isBusy = () => !!V.gform || V.editing != null;
+  const formName = () => V.editing != null ? 'L' + V.editing : V.gform ? groupName(V.gform.kind, V.gform.key) : '';
+  function guard(){
+    if (!isBusy()) return false;
+    env.closePanel && env.closePanel();   /* it would hide the message */
+    V.nag = true; let bar = document.getElementById('mvNag'); const body = document.getElementById('mvBody');
+    if (!bar && body){ bar = nagBar(); body.prepend(bar); }
+    if (bar){ bar.classList.remove('nudge'); void bar.offsetWidth; bar.classList.add('nudge'); }
+    const ok = document.getElementById('mvFormOk'), f = ok && ok.closest('.mvcard'); if (f){ f.classList.add('wait'); f.scrollIntoView({block:'nearest'}); }
+    return true;
+  }
+  const nagBar = () => { const ok = document.getElementById('mvFormOk'); return h('div', {class:'mvnag', id:'mvNag', role:'alert'}, h('p', {}, h('b', {text:t('mvNagT', {what:formName()})}), ' ', t(ok && ok.disabled ? 'mvNagBad' : 'mvNag')),
+    h('div', {class:'mvbtns'}, h('button', {class:'btn pri', id:'mvNagOk', disabled:!!(ok && ok.disabled), on:{click:() => { const b = document.getElementById('mvFormOk'); if (b) b.click(); }}}, t('mvOk')), h('button', {class:'btn', id:'mvNagCancel', on:{click:() => { const b = document.getElementById('mvFormCancel'); if (b) b.click(); }}}, t('mvCancel')))); };
+
+  /* ---------- Undo / Redo: one history for the two pages (app.js) ---------- */
+  const copyG = (g) => Object.fromEntries(GKINDS.map(k => [k, new Map(g[k])]));
+  const snap = () => ({text:V.text, orig:V.orig, base:V.base, file:V.file, radioText:V.radioText, radioOrig:V.radioOrig, edits:new Map(V.edits), g:copyG(V.g), rg:new Map(V.rg), sec:V.sec, saves:V.saves || 0, imp:env.imported ? env.imported() : false});
+  let recOpen = null;
+  /* called before a change: everything done in the same action is one step */
+  function record(what){
+    if (recOpen){ if (what && !recOpen.what.includes(what)) recOpen.what.push(what); return; }
+    const q = recOpen = {s:snap(), what:what ? [what] : []};
+    queueMicrotask(() => { recOpen = null; if (V.text !== q.s.text || V.radioText !== q.s.radioText) env.did && env.did(q.s, q.what.slice(0, 3).join(', ') + (q.what.length > 3 ? '…' : '')); });
+  }
+  function restore(s){
+    if (s.file !== V.file) return false;
+    const keep = snap();
+    if (s.saves === (V.saves || 0)){ V.orig = s.orig; V.base = s.base; V.radioOrig = s.radioOrig; V.edits = new Map(s.edits); V.g = copyG(s.g); V.rg = new Map(s.rg); V.radioText = s.radioText; V.text = s.text; }
+    else if (!rebase(s)){ V.edits = keep.edits; V.g = keep.g; V.rg = keep.rg; V.radioText = keep.radioText; V.text = keep.text; buildO(); return false; }
+    V.editing = null; V.form = null; V.gform = null; V.nag = false; V.focus = null; lkCache = null; buildO(); if (s.sec) V.sec = s.sec; return true;
+  }
+  /* a step older than the last Save: the state wanted, said as changes to what is now in the working place; checked */
+  function rebase(s){
+    const B0 = env.buttons ? env.buttons(mName(), s.text) : null, want = B0 ? B0.model : s.text, A = V.base || {}, B = Y.obj(Y.parse(want).root) || {}, ro = radioObj(V.radioOrig), rw = radioObj(s.radioText);
+    clearEdits();
+    const fl = (o, n) => { const x = (o.logicalSw || {})[String(n - 1)]; return x ? ED.norm(ED.lsFromFile(x)) : null; };
+    for (let n = 1; n <= 64; n++) if (lsKey(fl(A, n)) !== lsKey(fl(B, n))) V.edits.set(n, (B.logicalSw || {})[String(n - 1)] ? ED.lsFromFile(B.logicalSw[String(n - 1)]) : null);
+    const keys = {mix:32, inp:32, out:32, cur:33, fm:N_FM, gv:15, scr:10, sf:64, tmr:3, set:3, mod:2, sen:60, sww:1, hdr:1};
+    for (const k of GKINDS) for (let i = k === 'cur' ? 1 : 0; i < keys[k]; i++){ let a, b; try { a = grp[k](A, i); b = grp[k](B, i); } catch (e) { continue; } if (normG(k, a) !== normG(k, b)) V.g[k].set(i, b); }
+    if (ro && rw) for (let k = 0; k < 4; k++){ const b = grpR(rw, k); if (!sameG(b, grpR(ro, k))) V.rg.set(k, b); }
+    const r1 = rebuild(); if (!r1.ok) return false;
+    if (V.rg.size){ const p = radioPatches(), q = p.length ? ED.applyRadio(V.radioOrig, p, {board:V.o && V.o.read.board}) : {ok:true, text:V.radioOrig}; if (!q.ok) return false; V.radioText = q.text; } else V.radioText = V.radioOrig;
+    const tidy = (tx) => JSON.stringify(Y.obj(Y.parse(tx).root)), now = bSet(); return tidy(now ? now.model : V.text) === tidy(want);
+  }
 
   /* ---------- status of the format check ---------- */
   function statusLine(o){
@@ -264,6 +345,7 @@ function MODELUI(env){
 
   /* ---------- navigation to an item ---------- */
   function go(ref){
+    if (guard()) return;
     const sec = {ls:'ls', in:'inputs', gv:'gv', ch:'channels', fm:'fm', swpos:'sw', sw:'sw', tele:'more', tmr:'more'}[ref.k];
     if (!sec) return;
     V.sec = sec; V.focus = ref.k + ':' + (ref.n != null ? ref.n : ref.name); render();
@@ -344,14 +426,14 @@ function MODELUI(env){
     if (x.loop) return h('span', {}, chip({t:(x.ref.k === 'ls' ? 'L' : x.ref.k === 'in' ? 'I' : 'CH') + (x.ref.k === 'ls' ? x.ref.n : x.ref.n + 1), ref:x.ref}), ' ', h('em', {text:t('mvLoop')}));
     if (x.ls){
       const tx = lsText(x.ls);
-      return h('span', {}, h('b', {}, chip({t:'L' + x.ls.n, ref:{k:'ls', n:x.ls.n}})), ' ', h('span', {class:'mvsym', text:x.ls.sym}), ' : ', tx.main, tx.extra.length ? h('small', {}, ' — ', tx.extra.map((e, i) => [i ? ', ' : '', e])) : null,
+      return h('span', {}, h('b', {}, chip({t:'L' + x.ls.n, ref:{k:'ls', n:x.ls.n}})), ' ', h('span', {class:'mvsym', text:x.ls.sym}), CL(), tx.main, tx.extra.length ? h('small', {}, ' — ', tx.extra.map((e, i) => [i ? ', ' : '', e])) : null,
         x.kids && x.kids.length ? h('ul', {class:'mvtree'}, x.kids.filter(k => k.ls || k.loop || k.missing || k.gv || k.input).map(k => h('li', {}, node(o, k)))) : null);
     }
-    if (x.input) return h('span', {}, h('b', {}, chip({t:'I' + (x.ref.n + 1) + (o.ctx.inputs[x.ref.n] ? ' ' + o.ctx.inputs[x.ref.n] : ''), ref:x.ref})), ' : ',
+    if (x.input) return h('span', {}, h('b', {}, chip({t:'I' + (x.ref.n + 1) + (o.ctx.inputs[x.ref.n] ? ' ' + o.ctx.inputs[x.ref.n] : ''), ref:x.ref})), CL(),
       x.input.length ? x.input.map((l, i) => [i ? ' ; ' : '', chip(l.src), ' × ', chip(l.weight), l.sw && l.sw.t !== '—' ? [' ', fill(t('mvWhen', {sw:'{sw}'}), {sw:chip(l.sw)})] : '']) : t('mvInNone'),
       x.kids && x.kids.length ? h('ul', {class:'mvtree'}, x.kids.filter(k => k.ls || k.gv || k.loop).map(k => h('li', {}, node(o, k)))) : null);
     if (x.gv){ const g = x.gv; return h('span', {}, h('b', {}, chip({t:'GV' + g.n + (g.name ? ' ' + g.name : ''), ref:x.ref})), ' : FM0 = ', gvVal(g, g.vals[0])); }
-    if (x.fm) return h('span', {}, h('b', {}, chip({t:'FM' + x.fm.n + (x.fm.name ? ' ' + x.fm.name : ''), ref:x.ref})), ' : ', chip(x.fm.sw));
+    if (x.fm) return h('span', {}, h('b', {}, chip({t:'FM' + x.fm.n + (x.fm.name ? ' ' + x.fm.name : ''), ref:x.ref})), CL(), chip(x.fm.sw));
     return null;
   }
   const gvVal = (g, v) => v.link != null ? '= FM' + v.link : (g.prec ? (v.v / 10).toFixed(1) : String(v.v)) + (g.unit === 1 ? ' %' : '');
@@ -375,7 +457,7 @@ function MODELUI(env){
     channels(o){
       const E = V.edit && canSections(), F = V.gform && V.gform.kind === 'mix' ? V.gform : null, top = [];
       if (V.edit && !canSections()) top.push(h('p', {class:'mvwarn', text:t('mvSecVer')}));
-      if (E){ top.push(h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvAddMixTop', disabled:!!V.gform || V.editing != null, on:{click:() => { const used = new Set(o.channels.map(c => c.ch)); let ch = 0; while (used.has(ch) && ch < 31) ch++; V.gform = {kind:'mix', key:ch, idx:-1, obj:MIX0(ch)}; render(); }}}, t('mvAddMix'))));
+      if (E){ top.push(h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvAddMixTop', 'data-wait':isBusy(), on:{click:() => { const used = new Set(o.channels.map(c => c.ch)); let ch = 0; while (used.has(ch) && ch < 31) ch++; V.gform = {kind:'mix', key:ch, idx:-1, obj:MIX0(ch)}; render(); }}}, t('mvAddMix'))));
         if (F && F.idx < 0 && !o.channels.some(c => c.ch === F.key)) top.push(lineForm(o, 'mix', F.key, -1)); }
       if (!o.channels.length && !top.length) return [h('p', {class:'help', text:t('mvNoMix')})];
       return [h('p', {class:'help', text:t('mvChHelp')}), top, o.channels.map(c => card('ch:' + c.ch, [h('b', {text:'CH' + c.n}), c.name ? ' ' + c.name : '', gState('mix', c.ch) ? [' ', h('span', {class:'mvst mod', text:t('mvStMod')})] : null],
@@ -386,19 +468,21 @@ function MODELUI(env){
     ls(o){
       const out = [];
       if (V.edit){
-        out.push(h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvAdd', disabled:V.editing != null, on:{click:() => { const used = new Set(o.ls.map(l => l.n)); [...V.edits.keys()].forEach(k => used.add(k)); let n = 1; while (used.has(n) && n < 64) n++; startEdit(n, true); }}}, t('mvAddLs'))));
+        out.push(h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvAdd', 'data-wait':isBusy(), on:{click:() => { const used = new Set(o.ls.map(l => l.n)); [...V.edits.keys()].forEach(k => used.add(k)); let n = 1; while (used.has(n) && n < 64) n++; startEdit(n, true); }}}, t('mvAddLs'))));
         if (V.editing != null && V.isNew) out.push(lsForm(o, V.editing, true));
         [...V.edits].filter(([n, x]) => x === null).forEach(([n]) => out.push(card('ls:' + n, [h('b', {text:'L' + n}), ' ', h('span', {class:'mvst del', text:t('mvStDel')})], h('p', {class:'help', text:t('mvDeleted')}),
           h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-undo':n, on:{click:() => { setEdit(n, origLs(n)); render(); }}}, t('mvUndoBtn'))))));
       }
       if (!o.ls.length && !out.length) return [h('p', {class:'help', text:t('mvLsNone')})];
       const own = V.edit ? ownLs() : new Set();
+      out.push(autoNote('lsAdd', 'lsPersist'));
       return out.concat(o.ls.map(l => { if (V.edit && V.editing === l.n && !V.isNew) return lsForm(o, l.n, false); const tx = lsText(l), st = lsState(l.n);
         const tele = !!(l.def.tele);
-        const acts = V.edit ? h('div', {class:'mvbtns'}, tele ? h('span', {class:'help', text:t('mvTeleKeep')}) : h('button', {class:'btn', 'data-edit':l.n, disabled:V.editing != null, on:{click:() => startEdit(l.n)}}, t('mvEditBtn')),
-          h('button', {class:'btn', 'data-del':l.n, disabled:V.editing != null, on:{click:() => delLs(l.n)}}, t('mvDelBtn')),
-          st ? h('button', {class:'btn', 'data-undo':l.n, disabled:V.editing != null, on:{click:() => { setEdit(l.n, origLs(l.n)); render(); }}}, t('mvUndoBtn')) : null) : null;
-        return card('ls:' + l.n, [h('b', {text:'L' + l.n}), ' ', h('span', {class:'mvsym', text:l.sym}), st ? [' ', h('span', {class:'mvst ' + st, text:t(st === 'new' ? 'mvStNew' : 'mvStMod')})] : null, own.has(l.n) ? [' ', h('span', {class:'mvst lua', text:'Lua'})] : null],
+        const acts = V.edit ? h('div', {class:'mvbtns'}, tele ? h('span', {class:'help', text:t('mvTeleKeep')}) : h('button', {class:'btn', 'data-edit':l.n, 'data-wait':isBusy(), on:{click:() => startEdit(l.n)}}, t('mvEditBtn')),
+          !st && autoOf('lsAdd', l.n) ? h('span', {class:'help', text:t('mvAutoLs')}) : h('button', {class:'btn', 'data-del':l.n, 'data-wait':isBusy(), on:{click:() => delLs(l.n)}}, t('mvDelBtn')),
+          st ? h('button', {class:'btn', 'data-undo':l.n, 'data-wait':isBusy(), on:{click:() => { setEdit(l.n, origLs(l.n)); render(); }}}, t('mvUndoBtn')) : null) : null;
+        const au = !st && autoOf('lsAdd', l.n);
+        return card('ls:' + l.n, [h('b', {text:'L' + l.n}), ' ', h('span', {class:'mvsym', text:l.sym}), au ? [' ', h('span', {class:'mvst new', text:t('mvStAuto')})] : st ? [' ', h('span', {class:'mvst ' + st, text:t(st === 'new' ? 'mvStNew' : 'mvStMod')})] : null, own.has(l.n) ? [' ', h('span', {class:'mvst lua', text:'Lua'})] : null],
         h('div', {class:'mvls'}, tx.main), tx.extra.length ? h('div', {class:'mvbits'}, tx.extra.map((e, i) => [i ? ' · ' : '', e])) : null,
         chain(o, l.def.refs.concat(l.and && l.and.ref ? [] : []).filter(r => r.k !== 'ls' || r.n !== l.n), new Set(['ls:' + l.n])), usedLine(o, 'ls', l.n), acts); }));
     },
@@ -406,7 +490,7 @@ function MODELUI(env){
       const E = V.edit && canSections(), F = V.gform && V.gform.kind === 'inp' ? V.gform : null, top = [];
       const byIn = {}; o.inputs.forEach(x => { (byIn[x.input] = byIn[x.input] || []).push(x); });
       if (V.edit && !canSections()) top.push(h('p', {class:'mvwarn', text:t('mvSecVer')}));
-      if (E){ top.push(h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvAddInTop', disabled:!!V.gform || V.editing != null, on:{click:() => { let n = 0; while (byIn[n] && n < 31) n++; V.gform = {kind:'inp', key:n, idx:-1, obj:INP0(n), inName:''}; render(); }}}, t('mvAddInNew'))));
+      if (E){ top.push(h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvAddInTop', 'data-wait':isBusy(), on:{click:() => { let n = 0; while (byIn[n] && n < 31) n++; V.gform = {kind:'inp', key:n, idx:-1, obj:INP0(n), inName:''}; render(); }}}, t('mvAddInNew'))));
         if (F && F.idx < 0 && !byIn[F.key]) top.push(lineForm(o, 'inp', F.key, -1)); }
       if (!o.inputs.length && !top.length) return [h('p', {class:'help', text:t('mvInNone')})];
       return [h('p', {class:'help', text:t('mvInHelp')}), top, Object.keys(byIn).map(Number).sort((a, b) => a - b).map(n => card('in:' + n, [h('b', {text:'I' + (n + 1)}), o.ctx.inputs[n] ? ' ' + o.ctx.inputs[n] : '', gState('inp', n) ? [' ', h('span', {class:'mvst mod', text:t('mvStMod')})] : null],
@@ -414,94 +498,97 @@ function MODELUI(env){
         F && F.key === n && F.idx < 0 ? lineForm(o, 'inp', n, -1) : null, usedLine(o, 'in', n), E ? groupActs('inp', n) : null))];
     },
     gv(o){
-      const E = V.edit && canSections(), F = V.gform && V.gform.kind === 'gv' ? V.gform : null, busy = !!V.gform || V.editing != null;
+      const E = V.edit && canSections(), F = V.gform && V.gform.kind === 'gv' ? V.gform : null, busy = isBusy();
       const nG = gvCount();
       const rows = o.gvars.filter(g => g.n <= nG && (g.set || usedBy(o, 'gv', g.n - 1).length || g.vals.some(v => v.v || v.link != null) || V.g.gv.has(g.n - 1)));
       const edit = (g) => { const c = cp(curGv(g)); V.gform = {kind:'gv', key:g, obj:{set:c.set || GVSET0(), vals:c.vals}}; render(); };
       const fmShown = (f) => f === 0 || o.fms.some(x => x.n === f);
       return [h('p', {class:'help', text:t('mvGvHelp')}), V.edit && !canSections() ? h('p', {class:'mvwarn', text:t('mvSecVer')}) : null,
         F ? gvForm(o, F.key) : null,
-        E ? h('div', {class:'mvbtns'}, h('select', {class:'mvsel', id:'mvGvPick', disabled:busy, on:{change:(e) => { if (e.target.value !== '') edit(+e.target.value); }}}, h('option', {value:'', text:t('mvGvOther')}), [...Array(nG).keys()].map(g => h('option', {value:String(g), text:'GV' + (g + 1) + (o.ctx.gvNames[g] ? ' ' + o.ctx.gvNames[g] : '')})))) : null,
+        E ? h('div', {class:'mvbtns'}, h('select', {class:'mvsel', id:'mvGvPick', 'data-wait':busy, on:{change:(e) => { if (e.target.value !== '') edit(+e.target.value); }}}, h('option', {value:'', text:t('mvGvOther')}), [...Array(nG).keys()].map(g => h('option', {value:String(g), text:'GV' + (g + 1) + (o.ctx.gvNames[g] ? ' ' + o.ctx.gvNames[g] : '')})))) : null,
         rows.length ? rows.map(g => card('gv:' + (g.n - 1), [h('b', {text:'GV' + g.n}), g.name ? ' ' + g.name : '', gState('gv', g.n - 1) ? [' ', h('span', {class:'mvst mod', text:t('mvStMod')})] : null],
           h('div', {class:'mvgv'}, g.vals.map((v, f) => fmShown(f) ? h('span', {class:'mvfmv', 'data-gvv':(g.n - 1) + ':' + f}, 'FM' + f + ' ', h('b', {text:gvVal(g, v)})) : null)),
           h('div', {class:'mvbits', text:t('mvGvRange', {min:g.prec ? (g.min / 10).toFixed(1) : g.min, max:g.prec ? (g.max / 10).toFixed(1) : g.max}) + (g.unit === 1 ? ' %' : '') + (g.popup ? ' · ' + t('mvGvPopup') : '')}),
           usedLine(o, 'gv', g.n - 1),
-          E ? h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-gvedit':g.n - 1, disabled:busy, on:{click:() => edit(g.n - 1)}}, t('mvEditBtn')),
-            V.g.gv.has(g.n - 1) ? h('button', {class:'btn', 'data-gvundo':g.n - 1, disabled:busy, on:{click:() => { setGroup('gv', g.n - 1, undefined); render(); }}}, t('mvUndoBtn')) : null) : null)) : h('p', {class:'help', text:t('mvNoneShort')})];
+          E ? h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-gvedit':g.n - 1, 'data-wait':busy, on:{click:() => edit(g.n - 1)}}, t('mvEditBtn')),
+            V.g.gv.has(g.n - 1) ? h('button', {class:'btn', 'data-gvundo':g.n - 1, 'data-wait':busy, on:{click:() => { setGroup('gv', g.n - 1, undefined); render(); }}}, t('mvUndoBtn')) : null) : null)) : h('p', {class:'help', text:t('mvNoneShort')})];
     },
     fm(o){
-      const E = V.edit && canSections(), F = V.gform && V.gform.kind === 'fm' ? V.gform : null, busy = !!V.gform || V.editing != null;
+      const E = V.edit && canSections(), F = V.gform && V.gform.kind === 'fm' ? V.gform : null, busy = isBusy();
       const edit = (i) => { V.gform = {kind:'fm', key:i, obj:cp(curFm(i))}; render(); };
       const shown = new Set(o.fms.map(f => f.n));
       const free = [...Array(N_FM).keys()].find(i => i > 0 && !shown.has(i));
       const removed = [...V.g.fm].filter(([i, v]) => v === null && i > 0).map(([i]) => i);
-      return [h('p', {class:'help', text:t('mvFmHelp')}), V.edit && !canSections() ? h('p', {class:'mvwarn', text:t('mvSecVer')}) : null,
+      return [h('p', {class:'help', text:t('mvFmHelp')}), autoNote('trim'), V.edit && !canSections() ? h('p', {class:'mvwarn', text:t('mvSecVer')}) : null,
         F && !shown.has(F.key) ? fmForm(o, F.key) : null,
-        E ? h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvAddFm', disabled:busy || free === undefined, on:{click:() => edit(free)}}, t('mvAddFm'))) : null,
-        removed.map(i => card('fm:' + i, [h('b', {text:'FM' + i}), ' ', h('span', {class:'mvst del', text:t('mvStDel')})], h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-fmundo':i, disabled:busy, on:{click:() => { setGroup('fm', i, undefined); render(); }}}, t('mvUndoBtn'))))),
+        E ? h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvAddFm', disabled:free === undefined, 'data-wait':busy, on:{click:() => edit(free)}}, t('mvAddFm'))) : null,
+        removed.map(i => card('fm:' + i, [h('b', {text:'FM' + i}), ' ', h('span', {class:'mvst del', text:t('mvStDel')})], h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-fmundo':i, 'data-wait':busy, on:{click:() => { setGroup('fm', i, undefined); render(); }}}, t('mvUndoBtn'))))),
         o.fms.map(f => F && F.key === f.n ? fmForm(o, f.n) : card('fm:' + f.n, [h('b', {text:'FM' + f.n}), f.name ? ' ' + f.name : '', gState('fm', f.n) ? [' ', h('span', {class:'mvst mod', text:t('mvStMod')})] : null],
           h('div', {}, f.n ? chip(f.sw) : t('mvAlways')), (f.fadeIn || f.fadeOut) ? h('div', {class:'mvbits', text:t('mvFmFade', {i:(f.fadeIn / 10) + ' s', o:(f.fadeOut / 10) + ' s'})}) : null,
           h('div', {class:'mvtrims'}, h('span', {class:'mvbits', text:t('mvTrims')}), f.trims.slice(0, trimCount(o)).map(x => h('span', {class:'mvtrim', 'data-trim':x.name},
             h('b', {text:x.name}), ' ', x.kind === 'off' ? t('mvTrimNone') : x.kind === '3pos' ? t('mvTrim3pos') : [(x.kind === 'own' ? t('mvTrimOwn') : t('mvTrimFrom', {n:x.fm})) + (x.add ? t('mvTrimAdd') : ''), x.kind === 'own' || x.add ? ' = ' + x.value : '']))),
           usedLine(o, 'fm', f.n),
-          E ? h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-fmedit':f.n, disabled:busy, on:{click:() => edit(f.n)}}, t('mvEditBtn')),
-            f.n ? h('button', {class:'btn', 'data-fmdel':f.n, disabled:busy, on:{click:() => delFm(o, f.n)}}, t('mvDelBtn')) : null,
-            V.g.fm.has(f.n) ? h('button', {class:'btn', 'data-fmundo':f.n, disabled:busy, on:{click:() => { setGroup('fm', f.n, undefined); render(); }}}, t('mvUndoBtn')) : null) : null))];
+          E ? h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-fmedit':f.n, 'data-wait':busy, on:{click:() => edit(f.n)}}, t('mvEditBtn')),
+            f.n ? h('button', {class:'btn', 'data-fmdel':f.n, 'data-wait':busy, on:{click:() => delFm(o, f.n)}}, t('mvDelBtn')) : null,
+            V.g.fm.has(f.n) ? h('button', {class:'btn', 'data-fmundo':f.n, 'data-wait':busy, on:{click:() => { setGroup('fm', f.n, undefined); render(); }}}, t('mvUndoBtn')) : null) : null))];
     },
     sf(o){
-      const E = V.edit && canSections(), F = V.gform && V.gform.kind === 'sf' ? V.gform : null, busy = !!V.gform || V.editing != null;
+      const E = V.edit && canSections(), F = V.gform && V.gform.kind === 'sf' ? V.gform : null, busy = isBusy();
       const edit = (i, isNew) => { const c = cp(curSf(i)) || sfNew(o); V.gform = {kind:'sf', key:i, obj:c, isNew}; render(); };
       const taken = new Set(o.sfs.map(x => x.n - 1)); for (const [i, v] of V.g.sf) if (v === null) taken.add(i);
       const free = [...Array(64).keys()].find(i => !taken.has(i));
       const removed = [...V.g.sf].filter(([i, v]) => v === null).map(([i]) => i);
-      const show = (s2) => card('sf:' + s2.n, [h('b', {text:'SF' + s2.n}), ' ', MODELUI_SF[s2.func] || s2.func, gState('sf', s2.n - 1) ? [' ', h('span', {class:'mvst mod', text:t(V.g.sf.has(s2.n - 1) && !grp.sf(V.base || {}, s2.n - 1) ? 'mvStNew' : 'mvStMod')})] : null],
+      const show = (s2) => card('sf:' + s2.n, [h('b', {text:'SF' + s2.n}), ' ', MODELUI_SF[s2.func] || s2.func, autoOf('cfScript', s2.n - 1) || autoOf('cfTouch', s2.n - 1) ? [' ', h('span', {class:'mvst new', text:t('mvStAuto')})] : gState('sf', s2.n - 1) ? [' ', h('span', {class:'mvst mod', text:t(V.g.sf.has(s2.n - 1) && !grp.sf(V.base || {}, s2.n - 1) ? 'mvStNew' : 'mvStMod')})] : null],
         h('div', {}, fill(t('mvWhen', {sw:'{sw}'}), {sw:chip(s2.sw)}), s2.def.params.length ? [' → ', s2.def.params.map((p, i) => [i ? ', ' : '', chip(p.key === 'gvMode' ? {t:t('mvSfGvM_' + p.t)} : p)])] : null),
         h('div', {class:'mvbits'}, [!s2.def.active ? t('mvSfOff') : null, s2.def.repeat ? t('mvRepeat', {v:repeatText(s2.func, s2.def.repeat)}) : null].filter(Boolean).join(' · ')),
         chain(o, s2.def.refs.filter(r => r.k === 'ls' || r.k === 'gv')),
         sfOwned(s2) ? h('p', {class:'help', 'data-sfown':s2.n, text:t('mvSfOwn')}) : null,
-        E && !sfOwned(s2) ? h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-sfedit':s2.n - 1, disabled:busy, on:{click:() => edit(s2.n - 1, false)}}, t('mvEditBtn')),
-          h('button', {class:'btn', 'data-sfdel':s2.n - 1, disabled:busy, on:{click:() => { setGroup('sf', s2.n - 1, null); render(); }}}, t('mvDelBtn')),
-          V.g.sf.has(s2.n - 1) ? h('button', {class:'btn', 'data-sfundo':s2.n - 1, disabled:busy, on:{click:() => { setGroup('sf', s2.n - 1, undefined); render(); }}}, t('mvUndoBtn')) : null) : null);
-      return [h('p', {class:'help', text:t('mvSfHelp')}), V.edit && !canSections() ? h('p', {class:'mvwarn', text:t('mvSecVer')}) : null,
-        E ? h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvAddSf', disabled:busy || free === undefined, on:{click:() => edit(free, true)}}, t('mvAddSf'))) : null,
+        E && !sfOwned(s2) ? h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-sfedit':s2.n - 1, 'data-wait':busy, on:{click:() => edit(s2.n - 1, false)}}, t('mvEditBtn')),
+          h('button', {class:'btn', 'data-sfdel':s2.n - 1, 'data-wait':busy, on:{click:() => { setGroup('sf', s2.n - 1, null); render(); }}}, t('mvDelBtn')),
+          V.g.sf.has(s2.n - 1) ? h('button', {class:'btn', 'data-sfundo':s2.n - 1, 'data-wait':busy, on:{click:() => { setGroup('sf', s2.n - 1, undefined); render(); }}}, t('mvUndoBtn')) : null) : null);
+      return [h('p', {class:'help', text:t('mvSfHelp')}), autoNote('cfScript', 'cfTouch'), V.edit && !canSections() ? h('p', {class:'mvwarn', text:t('mvSecVer')}) : null,
+        E ? h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvAddSf', disabled:free === undefined, 'data-wait':busy, on:{click:() => edit(free, true)}}, t('mvAddSf'))) : null,
         F && F.isNew ? sfForm(o, F.key) : null,
-        removed.map(i => card('sf:' + (i + 1), [h('b', {text:'SF' + (i + 1)}), ' ', h('span', {class:'mvst del', text:t('mvStDel')})], h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-sfundo':i, disabled:busy, on:{click:() => { setGroup('sf', i, undefined); render(); }}}, t('mvUndoBtn'))))),
+        removed.map(i => card('sf:' + (i + 1), [h('b', {text:'SF' + (i + 1)}), ' ', h('span', {class:'mvst del', text:t('mvStDel')})], h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-sfundo':i, 'data-wait':busy, on:{click:() => { setGroup('sf', i, undefined); render(); }}}, t('mvUndoBtn'))))),
         o.sfs.length || removed.length || (F && F.isNew) ? o.sfs.map(s2 => F && !F.isNew && F.key === s2.n - 1 ? sfForm(o, F.key) : show(s2)) : h('p', {class:'help', text:t('mvSfNone')})];
     },
     sw(o){
       if (!o.switches.length) return [h('p', {class:'help', text:t('mvSwNoRadio')}), potsAndTrims(o)];
       /* Edit: the start-up check of each switch (model) and its name (radio.yml, 3 letters), changed in place */
-      const E = V.edit && canSections(), Er = E && radioEditable(), busy = !!V.gform || V.editing != null, ww = V.g.sww.has(0) ? V.g.sww.get(0) : grp.sww(V.base || {});
-      const warnSel = (s) => h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:t('mvSwwL')}), h('select', {class:'mvsel', 'data-sww':s.name, disabled:busy, on:{change:(e) => { const v = Object.assign({}, ww); if (e.target.value === 'none') delete v[s.name]; else v[s.name] = e.target.value; const w = {}; for (const k of Object.keys(v).sort()) w[k] = v[k]; setGroup('sww', 0, w); render(); }}},
+      const E = V.edit && canSections(), Er = E && radioEditable(), busy = isBusy(), ww = V.g.sww.has(0) ? V.g.sww.get(0) : grp.sww(V.base || {});
+      const warnSel = (s) => h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:t('mvSwwL')}), h('select', {class:'mvsel', 'data-sww':s.name, 'data-wait':busy, on:{change:(e) => { const v = Object.assign({}, ww); if (e.target.value === 'none') delete v[s.name]; else v[s.name] = e.target.value; const w = {}; for (const k of Object.keys(v).sort()) w[k] = v[k]; setGroup('sww', 0, w); render(); }}},
         ED.SWARN.filter(p => p !== 'mid' || s.type === '3POS').map(p => h('option', {value:p, text:swwTxt(p), selected:p === (ww[s.name] || 'none')}))));
-      return [h('p', {class:'help', text:t('mvSwHelp')}), o.radio ? null : h('p', {class:'help', text:t('mvSwNoRadio')}), E ? h('p', {class:'help', text:t('mvSwEdit')}) : null, o.switches.map(s => card('sw:' + s.name, [h('b', {text:s.name}), s.label ? ' ' + s.label : ''],
+      return [h('p', {class:'help', text:t('mvSwHelp')}), autoNote('sw'), o.radio ? null : h('p', {class:'help', text:t('mvSwNoRadio')}), E ? h('p', {class:'help', text:t('mvSwEdit')}) : null, o.switches.map(s => card('sw:' + s.name, [h('b', {text:s.name}), s.label ? ' ' + s.label : ''],
         h('div', {}, pick(t('mvSwTypes'), s.type)), E && /^S[A-Z]$/.test(s.name) && (s.type === '2POS' || s.type === '3POS') ? warnSel(s) : s.warn && s.warn !== 'none' ? h('div', {class:'mvbits', text:t('mvSwStart', {p:pick(t('mvSwPos'), s.warn)})}) : null,
         Er && /^S[A-Z]$/.test(s.name) ? nameLine(s.name) : null, usedSw(o, s.name))), potsAndTrims(o)];
     },
     scr(o){
-      const E = V.edit && canSections(), sd = (o.model && o.model.screenData) || {}, busy = !!V.gform || V.editing != null;
+      const E = V.edit && canSections(), sd = (o.model && o.model.screenData) || {}, busy = isBusy();
       const LN = SCR_LN();
       const OPTS = SCR_OPTS, pots = potPair();
       const keys = Object.keys(sd).map(Number).sort((a, b) => a - b);
       if (!keys.length) return [h('p', {class:'help', text:t('mvNoneShort')})];
-      return [h('p', {class:'help', text:t('mvScrHelp')}), V.edit && !canSections() ? h('p', {class:'mvwarn', text:t('mvSecVer')}) : null,
+      return [h('p', {class:'help', text:t('mvScrHelp')}), autoNote('screen'), V.edit && !canSections() ? h('p', {class:'mvwarn', text:t('mvSecVer')}) : null,
         keys.map(i => {
-          const cur = grp.scr(V.base || {}, i), now = V.g.scr.has(i) ? V.g.scr.get(i) : cur, x = sd[i] || {};
+          const cur = grp.scr(fullB(), i), now = V.g.scr.has(i) ? V.g.scr.get(i) : cur, x = sd[i] || {};
           const zones = Object.values((x.layoutData && x.layoutData.zones) || {}).map(z => z && z.widgetName).filter(Boolean);
           const isSw = zones[0] === 'SwPage' && (((x.layoutData || {}).zones || {})[0] || {}).widgetName === 'SwPage';
-          const am = now.layout === 'Layout1x1AM';
+          const am = now.layout === 'Layout1x1AM', BS = isSw ? bSet() : null, touch = !!BS && String(BS.U.gval(BS.cfg, 'TOUCH') || '').toUpperCase() === 'ON';   /* the screen of the widget is set by EdgeTX Switcher at each Save */
           const fit = am || (now.layout === 'Layout1x1' && now.opts[0] === '1' && now.opts[1] === '0' && now.opts[2] === '0' && now.opts[3] === '0');
           const set = (v) => { setGroup('scr', i, v); render(); };
-          const box = (k) => h('label', {class:'mvinv'}, h('input', {type:'checkbox', 'data-scro':i + ':' + k, checked:now.opts[k] === '1', disabled:!E || busy || am,
+          /* the touch mode belongs to the file of the buttons: set there, the screen follows; left, the screen goes back under the top bar */
+          const toTouch = (on) => { if (V.g.scr.has(i)) setGroup('scr', i, undefined); env.touch(on); syncO(); if (!on && grp.scr(fullB(), i).layout === 'Layout1x1AM') setGroup('scr', i, {layout:'Layout1x1', opts:['1', '0', '0', '0', '0']}); render(); };
+          const box = (k) => h('label', {class:'mvinv'}, h('input', {type:'checkbox', 'data-scro':i + ':' + k, checked:now.opts[k] === '1', disabled:!E || am || (!!BS && k < 4), 'data-wait':E && busy,
             on:{change:(e) => { const v = {layout:now.layout, opts:now.opts.slice()}; v.opts[k] = e.target.checked ? '1' : '0'; set(v); }}}), t(OPTS[k], {pots}));
           return card('scr:' + i, [h('b', {text:t('mvGScr', {n:i + 1})}), ' · ', LN[now.layout] || now.layout, gState('scr', i) ? [' ', h('span', {class:'mvst mod', text:t('mvStMod')})] : null],
             h('div', {}, zones.length ? zones.join(', ') : t('mvScrEmpty')),
             am ? h('div', {class:'mvbits', text:t('mvScrAppNote')}) : h('div', {class:'mvscro'}, [0, 1, 2, 3, 4].map(box)),
-            isSw ? h('p', {class:fit ? 'mvok' : 'mvwarn', 'data-scrfit':i, text:fit ? t('mvScrFitOk') : t('mvScrFitBad', {pots})}) : null,
+            isSw ? h('p', {class:fit ? 'mvok' : 'mvwarn', 'data-scrfit':i, text:fit ? t('mvScrFitOk') + (BS ? ' ' + t('mvScrOwn') : '') : t('mvScrFitBad', {pots})}) : null,
             isSw && E ? h('div', {class:'mvbtns'},
-              !fit ? h('button', {class:'btn pri', 'data-scrfix':i, disabled:busy, on:{click:() => set({layout:'Layout1x1', opts:['1', '0', '0', '0', now.opts[4]]})}}, t('mvScrFix')) : null,
-              h('button', {class:'btn', 'data-scrapp':i, disabled:busy, on:{click:() => set(am ? {layout:'Layout1x1', opts:['1', '0', '0', '0', '0']} : {layout:'Layout1x1AM', opts:now.opts})}}, am ? t('mvScrTo1x1') : t('mvScrToApp'))) : null,
-            E && V.g.scr.has(i) ? h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-scrundo':i, disabled:busy, on:{click:() => set(undefined)}}, t('mvUndoBtn'))) : null);
+              !fit ? h('button', {class:'btn pri', 'data-scrfix':i, 'data-wait':busy, on:{click:() => set({layout:'Layout1x1', opts:['1', '0', '0', '0', now.opts[4]]})}}, t('mvScrFix')) : null,
+              BS ? h('button', {class:'btn', 'data-scrtouch':i, 'data-wait':busy, on:{click:() => toTouch(!touch)}}, t(touch ? 'mvScrTouchOff' : 'mvScrTouchOn')) : null,
+              BS && (touch || !am) ? null : h('button', {class:'btn', 'data-scrapp':i, 'data-wait':busy, on:{click:() => set(am ? {layout:'Layout1x1', opts:['1', '0', '0', '0', '0']} : {layout:'Layout1x1AM', opts:now.opts})}}, am ? t('mvScrTo1x1') : t('mvScrToApp'))) : null,
+            E && V.g.scr.has(i) ? h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-scrundo':i, 'data-wait':busy, on:{click:() => set(undefined)}}, t('mvUndoBtn'))) : null);
         })];
     },
     out(o){
@@ -509,30 +596,30 @@ function MODELUI(env){
       const used = new Set(o.channels.map(c => c.ch));
       const rows = o.outputs.filter(x => x.set || used.has(x.n - 1) || V.g.out.has(x.n - 1));
       const edit = (ch) => { V.gform = {kind:'out', key:ch, obj:cp(curOut(ch)) || OUT0()}; render(); };
-      const busy = !!V.gform || V.editing != null;
+      const busy = isBusy();
       return [h('p', {class:'help', text:t('mvOutHelp')}), V.edit && !canSections() ? h('p', {class:'mvwarn', text:t('mvSecVer')}) : null,
         F ? outForm(o, F.key) : null,
-        E ? h('div', {class:'mvbtns'}, h('select', {class:'mvsel', id:'mvOutPick', disabled:busy, on:{change:(e) => { if (e.target.value !== '') edit(+e.target.value); }}}, h('option', {value:'', text:t('mvOutOther')}), [...Array(32).keys()].map(c => h('option', {value:String(c), text:'CH' + (c + 1) + (o.ctx.chNames[c] ? ' ' + o.ctx.chNames[c] : '')})))) : null,
+        E ? h('div', {class:'mvbtns'}, h('select', {class:'mvsel', id:'mvOutPick', 'data-wait':busy, on:{change:(e) => { if (e.target.value !== '') edit(+e.target.value); }}}, h('option', {value:'', text:t('mvOutOther')}), [...Array(32).keys()].map(c => h('option', {value:String(c), text:'CH' + (c + 1) + (o.ctx.chNames[c] ? ' ' + o.ctx.chNames[c] : '')})))) : null,
         h('div', {class:'mvtable'}, h('table', {}, h('thead', {}, h('tr', {}, ['', 'min', 'max', 'subtrim', 'PPM', 'inv.', ''].map(x => h('th', {text:x})))),
         h('tbody', {}, rows.map(x => h('tr', {'data-key':'out:' + x.n}, h('td', {}, h('b', {text:'CH' + x.n}), x.name ? ' ' + x.name : '', gState('out', x.n - 1) ? [' ', h('span', {class:'mvst mod', text:t('mvStMod')})] : null), h('td', {text:x.min}), h('td', {text:x.max}), h('td', {text:x.offset}), h('td', {text:String(x.ppmCenter)}), h('td', {text:x.revert ? '✓' : ''}),
-          E ? h('td', {}, h('button', {class:'btn', 'data-oedit':x.n - 1, disabled:busy, on:{click:() => edit(x.n - 1)}}, t('mvEditBtn')), V.g.out.has(x.n - 1) ? h('button', {class:'btn', 'data-oundo':x.n - 1, disabled:busy, on:{click:() => { setGroup('out', x.n - 1, undefined); render(); }}}, t('mvUndoBtn')) : null) : h('td', {class:'mvbits', text:x.set ? '' : t('mvDefault')}))))))];
+          E ? h('td', {}, h('button', {class:'btn', 'data-oedit':x.n - 1, 'data-wait':busy, on:{click:() => edit(x.n - 1)}}, t('mvEditBtn')), V.g.out.has(x.n - 1) ? h('button', {class:'btn', 'data-oundo':x.n - 1, 'data-wait':busy, on:{click:() => { setGroup('out', x.n - 1, undefined); render(); }}}, t('mvUndoBtn')) : null) : h('td', {class:'mvbits', text:x.set ? '' : t('mvDefault')}))))))];
     },
     more(o){
       const curvesCard = (o) => {
-        const E = V.edit && canSections(), F = V.gform && V.gform.kind === 'cur' ? V.gform : null, busy = !!V.gform || V.editing != null;
+        const E = V.edit && canSections(), F = V.gform && V.gform.kind === 'cur' ? V.gform : null, busy = isBusy();
         const list = ED.curvesFrom(V.base || {}).map((c, i) => V.g.cur.has(i + 1) ? V.g.cur.get(i + 1) : c), shown = list.filter(c => c.used || V.g.cur.has(c.n));
         const edit = (n) => { V.gform = {kind:'cur', key:n, obj:cp(curCur(n))}; render(); };
         return card('cv', h('b', {text:t('mvCurves')}), V.edit && !canSections() ? h('p', {class:'mvwarn', text:t('mvSecVer')}) : null, F ? curveForm(o, F.key) : null,
           shown.length ? shown.map(c => h('div', {class:'mvcvrow', 'data-key':'cv:' + c.n}, curveSvg(c, 64), h('span', {}, h('b', {text:'CV' + c.n}), (c.name ? ' ' + c.name : '') + ' · ' + t(c.type ? 'mvCvFree' : 'mvCvStd') + ' · ' + c.count + ' pts' + (c.smooth ? ' · ' + t('mvFCvSmooth') : '')),
             gState('cur', c.n) ? h('span', {class:'mvst mod', text:t('mvStMod')}) : null,
-            E ? h('button', {class:'btn', 'data-cedit':c.n, disabled:busy, on:{click:() => edit(c.n)}}, t('mvEditBtn')) : null,
-            E && V.g.cur.has(c.n) ? h('button', {class:'btn', 'data-cundo':c.n, disabled:busy, on:{click:() => { setGroup('cur', c.n, undefined); render(); }}}, t('mvUndoBtn')) : null)) : h('div', {class:'mvbits', text:t('mvNoneShort')}),
-          E ? h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvAddCv', disabled:busy || list.every(c => c.used || V.g.cur.has(c.n)), on:{click:() => { const c = list.find(x => !x.used && !V.g.cur.has(x.n)); if (c){ edit(c.n); V.gform.obj.y = [-100, -50, 0, 50, 100]; render(); } }}}, t('mvAddCv'))) : null);
+            E ? h('button', {class:'btn', 'data-cedit':c.n, 'data-wait':busy, on:{click:() => edit(c.n)}}, t('mvEditBtn')) : null,
+            E && V.g.cur.has(c.n) ? h('button', {class:'btn', 'data-cundo':c.n, 'data-wait':busy, on:{click:() => { setGroup('cur', c.n, undefined); render(); }}}, t('mvUndoBtn')) : null)) : h('div', {class:'mvbits', text:t('mvNoneShort')}),
+          E ? h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvAddCv', disabled:list.every(c => c.used || V.g.cur.has(c.n)), 'data-wait':busy, on:{click:() => { const c = list.find(x => !x.used && !V.g.cur.has(x.n)); if (c){ edit(c.n); V.gform.obj.y = [-100, -50, 0, 50, 100]; render(); } }}}, t('mvAddCv'))) : null);
       };
-      const E = V.edit && canSections(), busy = !!V.gform || V.editing != null, base = V.base || {};
+      const E = V.edit && canSections(), busy = isBusy(), base = V.base || {};
       const st = (kind, key) => gState(kind, key) ? [' ', h('span', {class:'mvst ' + (V.g[kind].get(key) === null ? 'del' : 'mod'), text:t(V.g[kind].get(key) === null ? 'mvStDel' : 'mvStMod')})] : null;
-      const undo = (kind, key, id) => E && V.g[kind].has(key) ? h('button', {class:'btn', 'data-undo2':id, disabled:busy, on:{click:() => { setGroup(kind, key, undefined); render(); }}}, t('mvUndoBtn')) : null;
-      const editBtn = (kind, key, id, obj) => E ? h('button', {class:'btn', 'data-sedit':id, disabled:busy, on:{click:() => { V.gform = {kind, key, obj:cp(obj)}; render(); }}}, t('mvEditBtn')) : null;
+      const undo = (kind, key, id) => E && V.g[kind].has(key) ? h('button', {class:'btn', 'data-undo2':id, 'data-wait':busy, on:{click:() => { setGroup(kind, key, undefined); render(); }}}, t('mvUndoBtn')) : null;
+      const editBtn = (kind, key, id, obj) => E ? h('button', {class:'btn', 'data-sedit':id, 'data-wait':busy, on:{click:() => { V.gform = {kind, key, obj:cp(obj)}; render(); }}}, t('mvEditBtn')) : null;
       const cur = (kind, key) => V.g[kind].has(key) ? V.g[kind].get(key) : grp[kind](base, key);
       const isF = (kind, key) => V.gform && V.gform.kind === kind && V.gform.key === key;
       /* timers */
@@ -540,7 +627,7 @@ function MODELUI(env){
         [0, 1, 2].map(i => { const v = cur('tmr', i);
           if (isF('tmr', i)) return specForm(o, 'tmr', i, t('mvGTmr', {n:i + 1}), ED.SET_TIMER);
           return h('div', {class:'mvsrow', 'data-key':'tmr:' + i}, h('b', {text:t('mvGTmr', {n:i + 1})}), st('tmr', i), ' ', v && v.mode !== 'OFF' ? specLine('tmr', ED.SET_TIMER, v, ['name', 'mode', 'swtch', 'start']) : h('span', {class:'mvbits', text:t('mvTmrOff')}),
-            h('span', {class:'mvbtns'}, editBtn('tmr', i, 'tmr' + i, v || Object.assign({}, ED.TIMER0, {mode:'ON'})), E && v ? h('button', {class:'btn', 'data-sdel':'tmr' + i, disabled:busy, on:{click:() => { setGroup('tmr', i, null); render(); }}}, t('mvDelBtn')) : null, undo('tmr', i, 'tmr' + i)));
+            h('span', {class:'mvbtns'}, editBtn('tmr', i, 'tmr' + i, v || Object.assign({}, ED.TIMER0, {mode:'ON'})), E && v ? h('button', {class:'btn', 'data-sdel':'tmr' + i, 'data-wait':busy, on:{click:() => { setGroup('tmr', i, null); render(); }}}, t('mvDelBtn')) : null, undo('tmr', i, 'tmr' + i)));
         }));
       /* model settings, trainer, RF alarms */
       const setCard = (i) => { const v = cur('set', i);
@@ -551,7 +638,7 @@ function MODELUI(env){
       const modKeys = Object.keys(base.moduleData || {}).map(Number).sort((x, y) => x - y);
       const mods = card('mod', h('b', {text:t('mvModules')}), h('p', {class:'help', text:t('mvModHelp')}), modKeys.length ? modKeys.map(i => { const v = cur('mod', i);
         if (isF('mod', i)) return specForm(o, 'mod', i, t(i ? 'mvGModExt' : 'mvGModInt'), modSpecs(v));
-        return h('div', {class:'mvsrow', 'data-key':'mod:' + i}, h('b', {text:t(i ? 'mvGModExt' : 'mvGModInt')}), st('mod', i), ' ', h('span', {text:modName(v.type)}), ' · ', specLine('mod', modSpecs(v), v), ED.failsafeUsed(v) ? null : ' · ' + t('mvK_mod_failsafeMode') + ' : ' + t('mvFsRx'),
+        return h('div', {class:'mvsrow', 'data-key':'mod:' + i}, h('b', {text:t(i ? 'mvGModExt' : 'mvGModInt')}), st('mod', i), ' ', h('span', {text:modName(v.type)}), ' · ', specLine('mod', modSpecs(v), v), ED.failsafeUsed(v) ? null : ' · ' + t('mvK_mod_failsafeMode') + CL() + t('mvFsRx'),
           v.crsf ? [' · ', specLine('crsf', ED.SET_CRSF, v.crsf, v.crsf.crsfArmingMode === '1' ? null : ['crsfArmingMode'])] : null,
           h('span', {class:'mvbtns'}, editBtn('mod', i, 'mod' + i, v), undo('mod', i, 'mod' + i)));
       }) : h('div', {class:'mvbits', text:t('mvNoneShort')}));
@@ -560,27 +647,27 @@ function MODELUI(env){
       const sens = card('sen', h('b', {text:t('mvSensors')}), h('p', {class:'help', text:t('mvSenHelp')}), senKeys.length ? senKeys.map(i => { const v = cur('sen', i);
         if (isF('sen', i)) return specForm(o, 'sen', i, t('mvGSen', {n:i + 1}), ED.SET_SENSOR);
         return h('div', {class:'mvsrow', 'data-key':'tele:' + i}, h('b', {text:'T' + (i + 1)}), ' ', v ? h('span', {}, v.label || '—', ' ', h('small', {class:'mvbits', text:specLine('sen', ED.SET_SENSOR.filter(x => x.k !== 'label'), v)})) : null, st('sen', i),
-          h('span', {class:'mvbtns'}, v ? editBtn('sen', i, 'sen' + i, v) : null, E && v ? h('button', {class:'btn', 'data-sdel':'sen' + i, disabled:busy, on:{click:() => { setGroup('sen', i, null); render(); }}}, t('mvDelBtn')) : null, undo('sen', i, 'sen' + i)));
+          h('span', {class:'mvbtns'}, v ? editBtn('sen', i, 'sen' + i, v) : null, E && v ? h('button', {class:'btn', 'data-sdel':'sen' + i, 'data-wait':busy, on:{click:() => { setGroup('sen', i, null); render(); }}}, t('mvDelBtn')) : null, undo('sen', i, 'sen' + i)));
       }) : h('div', {class:'mvbits', text:t('mvNoneShort')}));
       const hd = cur('hdr', 0), hdr = card('hdr', [h('b', {text:t('mvGHdr')}), st('hdr', 0)], h('div', {class:'mvth1'}, hd.bitmap ? pictureCanvas(hd.bitmap) : null, h('div', {}, h('b', {id:'mvPicNow', text:hd.bitmap || t('mvPicNone')}), h('p', {class:'help', text:t('mvPicHelp')}))),
-        h('div', {class:'mvbtns'}, E ? h('button', {class:'btn', id:'mvPicPick', disabled:busy, on:{click:() => pickPicture()}}, t('mvPicPick')) : null, E ? h('button', {class:'btn', id:'mvPicNew', disabled:busy, on:{click:() => newPicture()}}, t('mvPicNew')) : null, undo('hdr', 0, 'hdr')));
+        h('div', {class:'mvbtns'}, E ? h('button', {class:'btn', id:'mvPicPick', 'data-wait':busy, on:{click:() => pickPicture()}}, t('mvPicPick')) : null, E ? h('button', {class:'btn', id:'mvPicNew', 'data-wait':busy, on:{click:() => newPicture()}}, t('mvPicNew')) : null, undo('hdr', 0, 'hdr')));
       return [h('p', {class:'help', text:t('mvMoreHelp')}), hdr, timers, setCard(0), setCard(1), setCard(2), mods, sens, curvesCard(o)];
     },
     radio(o){
       if (!V.radioOrig) return [h('p', {class:'help', id:'mvRadNone', text:t('mvRadNone')})];
       let R0 = null; try { R0 = Y.read(V.radioOrig, {kind:'radio'}); } catch (e) {}
-      const E = V.edit && R0 && R0.known && /^2\.12\./.test(R0.version || '') && !Y.serious(R0.issues).length, busy = !!V.gform || V.editing != null;
+      const E = V.edit && R0 && R0.known && /^2\.12\./.test(R0.version || '') && !Y.serious(R0.issues).length, busy = isBusy();
       const ro = radioObj(V.radioText) || {};
       const isF = (key) => V.gform && V.gform.kind === 'rad' && V.gform.key === key;
       const st = (key) => V.rg.has(key) ? [' ', h('span', {class:'mvst mod', text:t('mvStMod')})] : null;
-      const btns = (key) => h('div', {class:'mvbtns'}, E ? h('button', {class:'btn', 'data-redit':key, disabled:busy, on:{click:() => { V.gform = {kind:'rad', key, obj:cp(grpR(radioObj(V.radioText), key))}; render(); }}}, t('mvEditBtn')) : null,
-        E && V.rg.has(key) ? h('button', {class:'btn', 'data-rundo':key, disabled:busy, on:{click:() => { setRadioGroup(key, undefined); render(); }}}, t('mvUndoBtn')) : null);
+      const btns = (key) => h('div', {class:'mvbtns'}, E ? h('button', {class:'btn', 'data-redit':key, 'data-wait':busy, on:{click:() => { V.gform = {kind:'rad', key, obj:cp(grpR(radioObj(V.radioText), key))}; render(); }}}, t('mvEditBtn')) : null,
+        E && V.rg.has(key) ? h('button', {class:'btn', 'data-rundo':key, 'data-wait':busy, on:{click:() => { setRadioGroup(key, undefined); render(); }}}, t('mvUndoBtn')) : null);
       const info = card('radinfo', h('b', {text:t('mvRadInfo')}), h('div', {class:'mvbits', id:'mvRadInfo'}, [t('mvRadBoard', {b:ro.board || '?'}), 'EdgeTX ' + (ro.semver || '?'), t('mvRadStick', {n:(+ro.stickMode || 0) + 1}), ro.selectedTheme ? t('mvRadTheme', {v:ro.selectedTheme}) : null, ro.currModelFilename ? t('mvRadCur', {v:ro.currModelFilename}) : null].filter(Boolean).join(' · ')),
         h('p', {class:'help', text:t('mvRadInfoHelp')}));
       const gen = isF(0) ? specForm(o, 'rad', 0, t('mvGRad0'), ED.SET_RADIO) : card('rad:0', [h('b', {text:t('mvGRad0')}), st(0)],
-        RAD_GROUPS.map(([gk, keys]) => h('div', {class:'mvbits', 'data-rgrp':gk}, h('b', {text:t('mvRG_' + gk) + ' : '}), specLine('rad', ED.SET_RADIO.filter(x => keys.includes(x.k)), grpR(ro, 0)))), btns(0));
+        RAD_GROUPS.map(([gk, keys]) => h('div', {class:'mvbits', 'data-rgrp':gk}, h('b', {text:t('mvRG_' + gk) + CL()}), specLine('rad', ED.SET_RADIO.filter(x => keys.includes(x.k)), grpR(ro, 0)))), btns(0));
       const tr = isF(1) ? trainerForm() : card('rad:1', [h('b', {text:t('mvGRad1')}), st(1)], h('p', {class:'help', text:t('mvRTrHelp')}),
-        grpR(ro, 1).map((x, c) => h('div', {class:'mvbits', 'data-rtr':c}, h('b', {text:STICKS[c] + ' : '}), t('mvRTrRow', {ch:+x.srcChn + 1, mode:t('mvV_rtr_mode_' + x.mode), w:x.studWeight}))), btns(1));
+        grpR(ro, 1).map((x, c) => h('div', {class:'mvbits', 'data-rtr':c}, h('b', {text:STICKS[c] + CL()}), t('mvRTrRow', {ch:+x.srcChn + 1, mode:t('mvV_rtr_mode_' + x.mode), w:x.studWeight}))), btns(1));
       const th = isF(2) ? themeForm(o) : card('rad:2', [h('b', {text:t('mvGRad2')}), st(2)], h('div', {class:'mvth1'}, themeCanvas(grpR(ro, 2).name), h('div', {}, h('b', {id:'mvThNow', text:grpR(ro, 2).name || t('mvThNone')}), h('p', {class:'help', text:t('mvThHelp')}))), btns(2));
       return [h('p', {class:'help', text:t('mvRadHelp')}), V.edit && !E ? h('p', {class:'mvwarn', text:t('mvRadVer')}) : null, info, th, gen, tr];
     },
@@ -821,68 +908,14 @@ function MODELUI(env){
       G.map(g => [h('h3', {class:'mvh3', text:title(g.g)}), h('div', {class:'grlist'}, g.items.map(item))])];
   }
 
-  /* ---------- live test: the mixer of the radio, computed here (modelsim.js) ---------- */
-  function simGet(){
-    if (!V.sim || V.simText !== V.text || V.simRadio !== V.radioText){ V.sim = MODELSIM.create(V.text, V.radioText); V.simText = V.text; V.simRadio = V.radioText; V.simUi = {sticks:{}, pots:{}}; V.navWas = null; V.gvLast = undefined; }
-    return V.sim;
-  }
-  function simLoop(){
-    if (V.timer) return;
-    let last = performance.now(), acc = 0;
-    V.timer = setInterval(() => {
-      if (!V.on || V.sec !== 'test' || !V.sim){ clearInterval(V.timer); V.timer = null; return; }
-      const now = performance.now(); acc += Math.min(500, now - last); last = now;
-      const n = Math.floor(acc / 10); if (n > 0){ V.sim.step(n); acc -= n * 10; }
-      luaTick();
-      paintLive();
-    }, 50);
-  }
-  /* EdgeTX Switcher on the radio (swpage.lua), as the engine does it: its outputs written again whenever the model
-     holds something else (logical switch: setStickySwitch; global variable: FM0 value), the page counter followed,
-     the lock following the arming channel */
+  /* ---------- TEST: the radio under test is shared with the Buttons page (tester.js, app.js); this page shows its
+     controls and its channels. Whatever is done here is seen there, and the other way round ---------- */
+  const T = env.test.T;
   const swApi = () => V.o && env.switcher ? env.switcher(V.o.name) : null;
-  function luaTick(){
-    const api = swApi(), sim = V.sim; if (!api || !sim) return;
-    const st = sim.state(), want = api.outputs();
-    for (const [n, on] of Object.entries(want.ls)){ const i = +n - 1; if (i >= 0 && i < 64 && !!st.ls[i] !== on && sim.model.ls[i] && sim.model.ls[i].func === 'FUNC_STICKY') sim.setStickySwitch(i, on); }
-    for (const [g, v] of Object.entries(want.gv)){ const i = +g - 1; if (i >= 0 && i < 15 && sim.getGlobalVariable(i, 0) !== v) sim.setGlobalVariable(i, 0, v); }
-    if (api.counter){
-      const v = sim.getGlobalVariable(api.counter - 1, 0);
-      if (V.gvLast === undefined) V.gvLast = v;
-      if (v !== V.gvLast){ api.turn(v - V.gvLast); V.gvLast = v; if (v > 900 || v < -900){ sim.setGlobalVariable(api.counter - 1, 0, 0); V.gvLast = 0; } paintSwitcher(); }
-    }
-    else if (api.nav && api.pages > 1){   /* PAGE_PREV / PAGE_NEXT: a switch, a trim or a logical switch that comes on turns the page */
-      const on = (list) => list.some(x => !(api.locked && /^(AUTO|T\d|RUD|ELE|THR|AIL|DIR|PRF|GAZ)/i.test(x) && !/^!/.test(x)) && navOn(sim, st, x));
-      const p = on(api.nav.prev), n = on(api.nav.next), was = V.navWas || {}, lk = !!api.locked;
-      if (V.navWas && was.lk === lk){ if (n && !was.n && !p){ api.turn(1); paintSwitcher(); } else if (p && !was.p && !n){ api.turn(-1); paintSwitcher(); } }
-      V.navWas = {p, n, lk};
-    }
-    if (api.arm){ const x = st.out[api.arm.ch - 1] / 10.24; api.setArmed(api.arm.gt ? x > api.arm.thr : x < api.arm.thr); }
-  }
-  /* is a switch named in the buttons file active in the test? (T1- … T4+ by place, AUTO, stick names, L1…, SA^ SA- SA_, !) */
-  function navOn(sim, st, x){
-    let m, neg = false; x = String(x).trim(); if (x[0] === '!'){ neg = true; x = x.slice(1); }
-    let r = null;
-    if ((m = /^L0*(\d+)$/i.exec(x))) r = !!st.ls[+m[1] - 1];
-    else if ((m = /^(T([1-8])|RUD|ELE|THR|AIL|DIR|PRF|GAZ)([-+])$/i.exec(x))){
-      const k = m[2] ? (+m[2] > 4 ? +m[2] - 1 : TRIMPOS[+m[2] - 1][stickMode()]) : {RUD:0, DIR:0, ELE:1, PRF:1, THR:2, GAZ:2, AIL:3}[m[1].toUpperCase()];
-      r = sim.trimKey(k, m[3] === '+');
-    } else if ((m = /^(S[A-Z]|SW\d)([\^\-_])$/i.exec(x))){
-      const i = sim.model.swNames.indexOf(m[1].toUpperCase()), pos = {'^':0, '-':1, '_':2}[m[2]];
-      if (i >= 0) r = sim.model.isFs[i] ? (pos === 2) === st.cfs[i] && pos !== 1 : st.hw[i] === pos;
-    }
-    return r === null ? false : neg ? !r : r;
-  }
-  function swPress(n, isF){
-    const api = swApi(), sim = V.sim; if (!api || !sim) return;
-    if (api.locked){ toast(t('mvSwLocked')); return; }
-    /* the button is a customizable switch: each press changes its position, which the engine reads */
-    const i = sim.model.swNames.indexOf('SW' + n);
-    if (i >= 0 && sim.model.isFs[i]) sim.setFs(i, !sim.state().cfs[i]);
-    api.press(n, isF); luaTick(); paintSwitcher(); paintLive();
-  }
+  function swPress(n, isF){ const api = swApi(); if (!api || !T.sim) return; api.press(n, isF); env.test.now(); paintSwitcher(); }
   function paintSwitcher(){
     const box = document.getElementById('mvSwitcher'), api = swApi(); if (!box || !api) return;
+    const sig = JSON.stringify([api.page, api.name, api.locked, api.buttons, api.footer]); if (box._sig === sig) return; box._sig = sig;
     box.replaceChildren(...switcherKids(api).flat(Infinity).filter(Boolean));
   }
   function switcherKids(api){
@@ -895,47 +928,60 @@ function MODELUI(env){
       h('div', {class:'mvswkeys'}, api.buttons.map(key)),
       api.footer.length ? [h('div', {class:'mvbits', text:t('mvSwFooter')}), h('div', {class:'mvswkeys'}, api.footer.map(key))] : null];
   }
+  /* Armed, Audio, Footer: the switches of the Buttons page (TEST), in the same state */
+  function testBar(){
+    const s2 = swApi() ? env.test.state() : {}, tog = (k, label, set, tip) => h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', 'data-tt':k, title:tip || null, on:{change:(e) => set(e.target.checked)}}), h('span', {text:label}));
+    return h('div', {class:'stagebar mvtestbar', id:'mvTestBar'}, s2.footer ? tog('foot', t('footerShort'), (on) => env.test.foot(on)) : null, s2.mute ? tog('audio', t('audio'), (on) => env.test.audio(on), t('simMute', {sw:s2.mute})) : null, s2.arm ? tog('arm', t('armedShort'), (on) => env.test.arm(on)) : null,
+      h('span', {class:'sp'}), h('button', {class:'btn', id:'mvRestart', title:t('mvResetTip'), on:{click:() => { env.test.reset(); render(); }}}, t('reset')));
+  }
   const pct = (v) => (v / 10.24).toFixed(1);
   function paintLive(){
-    const sim = V.sim, o = V.o, root = document.getElementById('mvLive'); if (!sim || !root) return;
-    const st = sim.state();
+    const sim = T.sim, o = V.o, root = document.getElementById('mvLive'); if (!sim || !root || V.sec !== 'test') return;
+    const st = sim.state(), out = T.outs(), U2 = T.ui;
     root.querySelectorAll('[data-ch]').forEach(row => {
-      const c = +row.dataset.ch, v = st.out[c], w = Math.min(50, Math.abs(v) / 1024 * 50);
+      const c = +row.dataset.ch, v = out[c], w = Math.min(50, Math.abs(v) / 1024 * 50), fc = T.forced.has(c);
       const bar = row.querySelector('.mvbar i'); bar.style.left = (v < 0 ? 50 - w : 50) + '%'; bar.style.width = w + '%';
-      const ppm = Math.round(((o.outputs[c] && o.outputs[c].ppmCenter) || 1500) + v / 2);
-      row.querySelector('.mvval').textContent = pct(v) + ' % · ' + ppm + ' ' + t('mvUs');
+      const ppm = Math.round(((o.outputs[c] && o.outputs[c].ppmCenter) || 1500) + v / 2), tx = pct(v) + ' % · ' + ppm + ' ' + t('mvUs'), el = row.querySelector('.mvval'); if (el.textContent !== tx) el.textContent = tx;
+      if (row.classList.contains('forced') !== fc){ row.classList.toggle('forced', fc); row.title = fc ? t('tForcedTip') : ''; }
     });
     root.querySelectorAll('[data-lsl]').forEach(ch => { ch.classList.toggle('on', !!st.ls[+ch.dataset.lsl - 1]); });
     const fm = o.fms.find(f => f.n === st.fm);
     const fmEl = root.querySelector('#mvFmNow'); if (fmEl) fmEl.textContent = 'FM' + st.fm + (fm && fm.name ? ' ' + fm.name : '');
     root.querySelectorAll('[data-gvl]').forEach(el => { const g = +el.dataset.gvl, d = o.gvars[g]; el.textContent = (d.prec ? (st.gv[g] / 10).toFixed(1) : st.gv[g]) + (d.unit === 1 ? ' %' : ''); });
     root.querySelectorAll('[data-trv]').forEach(el => { const x = sim.trimState(+el.dataset.trv); const s2 = x.mode === 'off' ? t('mvTrOff') : x.mode === '3pos' ? t('mvTr3') : x.mode === 'gv' ? 'GV' + (x.gv + 1) + ' = ' + x.v : String(x.v); if (el.textContent !== s2) el.textContent = s2; });
-    const ul = root.querySelector('#mvUnlockAll'); if (ul) ul.disabled = !Object.values((V.simUi && V.simUi.lock) || {}).some(Boolean);
+    /* moved from the Buttons page, or by the Armed switch: sticks, pots and padlocks follow */
+    root.querySelectorAll('input[data-stick]').forEach(r => { const k = r.dataset.key, v = Math.round((r.dataset.pot ? U2.pots[k] : U2.sticks[k]) || 0); if (V.stick !== r && +r.value !== v){ r.value = v; r.nextElementSibling.textContent = v; } });
+    const lk = JSON.stringify(U2.lock); if (lk !== V.lkSig){ V.lkSig = lk; for (const f of Object.values(U2.show || {})) f(); }
+    const ul = root.querySelector('#mvUnlockAll'); if (ul) ul.disabled = !Object.values(U2.lock).some(Boolean);
     root.querySelectorAll('[data-swb]:not(.hold)').forEach(b => { const [i, p] = b.dataset.swb.split(':').map(Number); b.classList.toggle('on', sim.model.isFs[i] ? (p === 2) === st.cfs[i] : st.hw[i] === p); });
+    paintSwitcher(); env.test.sync();
+    const cv = document.getElementById('mvScr'); if (cv){ const ph = env.test.state().blink ? Math.floor(performance.now() / 250) : 0, sg = (document.getElementById('mvSwitcher') || {})._sig + '|' + out.join() + '|' + T.trims().join() + '|' + ph + '|' + Math.floor(Date.now() / 60000) + !!(document.querySelector('#mvTestBar [data-tt=foot]') || {}).checked; if (cv._sig !== sg){ cv._sig = sg; env.test.screen(cv); } }
   }
   function testSection(o){
-    const sim = simGet(), M = sim.model;
-    const sticks = h('div', {class:'mvctl'}, ['Rud', 'Ele', 'Thr', 'Ail'].map(n => slider(n, (v) => sim.setStick(n, v), V.simUi.sticks[n] || 0, (v) => { V.simUi.sticks[n] = v; })),
-      M.pots.map((n, i) => slider(o.ctx.potLabel ? o.ctx.potLabel(n) : n, (v) => sim.setPot(i, v), V.simUi.pots[n] || 0, (v) => { V.simUi.pots[n] = v; })));
+    const sim = env.test.load(); if (!sim) return [h('p', {class:'mvwarn', text:t('mvNoSim')})];
+    const M = sim.model, now = () => env.test.now();
+    T.ui.show = {}; T.ui.free = {}; V.lkSig = null;
+    const sticks = h('div', {class:'mvctl'}, ['Rud', 'Ele', 'Thr', 'Ail'].map(n => slider(n, n, (v) => T.sim.setStick(n, v), T.ui.sticks[n] || 0, (v) => { T.ui.sticks[n] = v; })),
+      M.pots.map((n, i) => slider(o.ctx.potLabel ? o.ctx.potLabel(n) : n, n, (v) => T.sim.setPot(i, v), T.ui.pots[n] || 0, (v) => { T.ui.pots[n] = v; }, true)));
     const api = swApi();
     const sws = h('div', {class:'mvsws'}, M.swNames.map((n, i) => {
       const ty = M.swType[i]; if (ty === 'NONE') return null;
       if (api && /^SW[1-6]$/.test(n)) return null;   /* driven by the EdgeTX Switcher pages below */
       let btns;
-      if (ty === 'TOGGLE') btns = momentary('sw:' + i, n, t('mvHold'), {'data-swb':i + ':2'}, (on) => { if (M.isFs[i]) sim.setFs(i, on); else sim.setSwitch(i, on ? 2 : 0); });
-      else if (M.isFs[i]) btns = [h('button', {class:'btn mvswb', 'data-swb':i + ':2', on:{click:() => { sim.setFs(i, !sim.state().cfs[i]); paintLive(); }}}, 'ON / OFF')];
+      if (ty === 'TOGGLE') btns = momentary('sw:' + i, n, t('mvHold'), {'data-swb':i + ':2'}, (on) => { if (M.isFs[i]) T.sim.setFs(i, on); else T.sim.setSwitch(i, on ? 2 : 0); });
+      else if (M.isFs[i]) btns = [h('button', {class:'btn mvswb', 'data-swb':i + ':2', on:{click:() => { T.sim.setFs(i, !T.sim.state().cfs[i]); now(); }}}, 'ON / OFF')];
       else {
         const poss = ty === '2POS' ? [0, 2] : [0, 1, 2];
-        btns = poss.map(p => h('button', {class:'btn mvswb', 'data-swb':i + ':' + p, on:{click:() => { sim.setSwitch(i, p); paintLive(); }}}, ['↑', '−', '↓'][p]));
+        btns = poss.map(p => h('button', {class:'btn mvswb', 'data-swb':i + ':' + p, on:{click:() => { T.sim.setSwitch(i, p); now(); }}}, ['↑', '−', '↓'][p]));
       }
       return h('div', {class:'mvsw'}, h('b', {text:n}), btns);
     }));
     /* the trims: two momentary buttons each, named by their place on the radio (T1 to T4) and their stick */
     const nT = trimCount(o), order = [...Array(nT).keys()].sort((a, b) => trimPlace(a) - trimPlace(b));
     const trims = h('div', {class:'mvtrs', id:'mvTrimsLive'}, order.map(ti => h('div', {class:'mvtr', 'data-tr':ti}, h('b', {}, trimTag(ti)),
-      momentary('tr:' + ti + ':0', trimTag(ti) + ' −', '−', {'data-trk':ti + ':0'}, (on) => sim.setTrimKey(ti, false, on)),
+      momentary('tr:' + ti + ':0', trimTag(ti) + ' −', '−', {'data-trk':ti + ':0'}, (on) => T.sim.setTrimKey(ti, false, on)),
       h('span', {class:'mvtrv', 'data-trv':ti}),
-      momentary('tr:' + ti + ':1', trimTag(ti) + ' +', '+', {'data-trk':ti + ':1'}, (on) => sim.setTrimKey(ti, true, on)))));
+      momentary('tr:' + ti + ':1', trimTag(ti) + ' +', '+', {'data-trk':ti + ':1'}, (on) => T.sim.setTrimKey(ti, true, on)))));
     const used = new Set(o.channels.map(c => c.ch)); o.outputs.forEach((x, c) => { if (x.set) used.add(c); });
     const outs = h('div', {class:'mvouts'}, [...used].sort((a, b) => a - b).map(c => h('div', {class:'mvoutrow', 'data-ch':c},
       h('span', {class:'mvchn'}, h('b', {text:'CH' + (c + 1)}), ' ', (o.channels.find(x => x.ch === c) || {}).lines ? (o.channels.find(x => x.ch === c).lines[0].name || o.ctx.chNames[c] || '') : ''),
@@ -948,24 +994,23 @@ function MODELUI(env){
     const box = h('div', {id:'mvLive', class:'mvlive'},
       h('div', {class:'mvlcol'}, h('div', {class:'mvct'}, h('b', {text:t('mvSticks')})), sticks, h('div', {class:'mvct'}, h('b', {text:t('mvSwitches')})), sws,
         h('div', {class:'mvct'}, h('b', {text:t('mvTrimsLive')})), trims, h('p', {class:'help', text:t('mvLockHelp')}),
-        h('div', {class:'mvbtns'}, h('button', {class:'btn small', id:'mvUnlockAll', on:{click:() => { for (const f of Object.values(V.simUi.free || {})) f(); paintLive(); }}}, t('mvUnlockAll'))),
-        api ? h('div', {class:'mvswp', id:'mvSwitcher'}, switcherKids(api)) : (M.swNames.some(n => /^SW[1-6]$/.test(n)) ? h('p', {class:'help', id:'mvNoSwitcher', text:t('mvNoSwitcher')}) : null),
-        h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvCenter', on:{click:() => { ['Rud', 'Ele', 'Thr', 'Ail'].forEach(n => { sim.setStick(n, 0); V.simUi.sticks[n] = 0; }); M.pots.forEach((n, i) => { sim.setPot(i, 0); V.simUi.pots[n] = 0; }); render(); }}}, t('mvCenter')),
-          h('button', {class:'btn', id:'mvRestart', title:t('mvResetTip'), on:{click:() => { V.sim = null; const a = swApi(); if (a){ a.reset(); a.setArmed(false); } render(); }}}, t('mvReset')))),
-      h('div', {class:'mvlcol'}, h('div', {class:'mvct'}, h('b', {text:t('mvOutputs')})), outs,
+        h('div', {class:'mvbtns'}, h('button', {class:'btn small', id:'mvUnlockAll', on:{click:() => { for (const f of Object.values(T.ui.free)) f(); now(); }}}, t('mvUnlockAll'))),
+        api ? h('div', {class:'mvswp', id:'mvSwitcher'}) : (M.swNames.some(n => /^SW[1-6]$/.test(n)) ? h('p', {class:'help', id:'mvNoSwitcher', text:t('mvNoSwitcher')}) : null),
+        h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvCenter', on:{click:() => { ['Rud', 'Ele', 'Thr', 'Ail'].forEach(n => { T.sim.setStick(n, 0); T.ui.sticks[n] = 0; }); M.pots.forEach((n, i) => { T.sim.setPot(i, 0); T.ui.pots[n] = 0; }); now(); }}}, t('mvCenter')))),
+      h('div', {class:'mvlcol'}, h('div', {class:'mvct'}, h('b', {text:t('mvOutputs')})), outs, api ? h('canvas', {id:'mvScr', class:'mvscr', width:480, height:320, 'aria-label':t('mvScrLive')}) : null,
         h('div', {class:'mvct'}, h('b', {text:t('mvFmLive')}), ' ', h('span', {id:'mvFmNow', class:'mvref'})),
         h('div', {class:'mvct'}, h('b', {text:t('mvLsLive')})), lsl,
         gvs.length ? [h('div', {class:'mvct'}, h('b', {text:t('mvGvLive')})), h('div', {class:'mvgv'}, gvs.map(g => h('span', {class:'mvfmv'}, 'GV' + g.n + (g.name ? ' ' + g.name : '') + ' ', h('b', {'data-gvl':g.n - 1}))))] : null));
-    setTimeout(() => { paintLive(); simLoop(); }, 0);
-    return [h('p', {class:'help', text:t('mvTestHelp')}), notSim.length ? h('p', {class:'mvnote', text:t('mvNotSim', {list:notSim.join(', ')})}) : null, box];
+    setTimeout(() => { if (V.on && V.sec === 'test'){ paintLive(); env.test.run(); } }, 0);
+    return [testBar(), h('p', {class:'help', text:t('mvTestHelp')}), notSim.length ? h('p', {class:'mvnote', text:t('mvNotSim', {list:notSim.join(', ')})}) : null, box];
   }
   /* a momentary control (SF, a trim button): held while pressed; its padlock keeps it pressed, to try it together with
      others. The lock belongs to the test running (Restart releases everything) */
   const LOCK_SVG = (on) => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M5 11h14v10H5z' + (on ? 'M8 11V7a4 4 0 0 1 8 0v4' : 'M8 11V7a4 4 0 0 1 7.6-1.7') + '"/></svg>';
   function momentary(id, name, label, data, apply){
-    const U2 = V.simUi; U2.lock = U2.lock || {}; U2.free = U2.free || {}; U2.show = U2.show || {};
+    const U2 = T.ui;
     let down = false;
-    const now = () => { apply(down || !!U2.lock[id]); show(); paintLive(); };
+    const now = () => { apply(down || !!U2.lock[id]); show(); env.test.now(); };
     const b = h('button', Object.assign({class:'btn mvswb hold', title:t('mvHoldTip', {s:name}), 'aria-label':name}, data), label);
     const k = h('button', {class:'btn mvlk', 'data-lk':id, on:{click:() => { U2.lock[id] = !U2.lock[id]; now(); }}});
     const show = () => { const on = !!U2.lock[id]; k.innerHTML = LOCK_SVG(on); k.classList.toggle('on', on); k.setAttribute('aria-pressed', String(on)); k.title = t(on ? 'mvUnlockTip' : 'mvLockTip', {s:name}); k.setAttribute('aria-label', k.title); b.classList.toggle('on', down || on); };
@@ -975,19 +1020,18 @@ function MODELUI(env){
     ['keyup', 'blur'].forEach(ev => b.addEventListener(ev, () => { if (down){ down = false; now(); } }));
     b.addEventListener('contextmenu', (e) => e.preventDefault());
     U2.free[id] = () => { down = false; U2.lock[id] = false; apply(false); show(); };
-    apply(!!U2.lock[id]); show();
+    U2.show[id] = show; apply(!!U2.lock[id]); show();
     return [b, k];
   }
   /* place of a trim on the radio (T1 right horizontal, T2 right vertical, T3 left vertical, T4 left horizontal), by stick mode:
      the numbers printed on the radio and used by the buttons file; T5 and more keep their number */
-  const TRIMPOS = [[3, 3, 0, 0], [2, 1, 2, 1], [1, 2, 1, 2], [0, 0, 3, 3]], TR_NAMES = ['Rud', 'Ele', 'Thr', 'Ail'];
+  const TRIMPOS = TESTER.TRIMPOS, TR_NAMES = ['Rud', 'Ele', 'Thr', 'Ail'];
   const stickMode = () => { const r = radioObj(V.radioText); return Math.max(0, Math.min(3, r ? +r.stickMode || 0 : 1)); };
   const trimPlace = (ti) => ti > 3 ? ti + 1 : TRIMPOS.findIndex(r => r[stickMode()] === ti) + 1;
   const trimTag = (ti) => ti > 3 ? 'T' + (ti + 1) : 'T' + trimPlace(ti) + ' (' + TR_NAMES[ti] + ')';
-  function slider(name, set, val, keep){
+  function slider(name, key, set, val, keep, pot){
     const out = h('output', {text:String(val)});
-    const r = h('input', {type:'range', min:-100, max:100, step:1, value:val, 'aria-label':name, 'data-stick':name, on:{input:() => { const v = +r.value; out.textContent = v; set(v * 10.24); keep(v); paintLive(); }, dblclick:() => { r.value = 0; r.dispatchEvent(new Event('input')); }}});
-    set(val * 10.24);
+    const r = h('input', {type:'range', min:-100, max:100, step:1, value:val, 'aria-label':name, 'data-stick':name, 'data-key':key, 'data-pot':pot ? '1' : null, on:{pointerdown:() => { V.stick = r; }, change:() => { V.stick = null; }, input:() => { const v = +r.value; out.textContent = v; set(v * 10.24); keep(v); env.test.now(); }, dblclick:() => { r.value = 0; r.dispatchEvent(new Event('input')); }}});
     return h('label', {class:'mvsl'}, h('span', {text:name}), r, out);
   }
   function usedSw(o, name){
@@ -1209,13 +1253,14 @@ function MODELUI(env){
       if (!r.ok) return r;
       V.text = r.text; V.lastApply = r;
     }
-    V.o = MR.build(V.text, V.radioText); V.sim = null;
+    buildO();
     return {ok:true};
   }
   /* set (or restore) one group; refused with a message when the resulting file does not pass the checks */
   function setGroup(kind, key, val){
+    record(groupName(kind, key));
     const m = V.g[kind], had = m.has(key), prev = m.get(key);
-    if (val === undefined || sameG(val, grp[kind](V.base || {}, key))) m.delete(key); else m.set(key, val);
+    if (val === undefined || sameG(val, grp[kind](V.base || {}, key)) || (!had && val && sameG(val, grp[kind](fullB(), key)))) m.delete(key); else m.set(key, val);
     const r = rebuild();
     if (!r.ok){
       if (had) m.set(key, prev); else m.delete(key);
@@ -1235,6 +1280,7 @@ function MODELUI(env){
     return set;
   }
   function setEdit(n, ls){
+    record('L' + n);
     const prev = V.edits.has(n) ? V.edits.get(n) : undefined, o0 = origLs(n);
     const same = ls && o0 && ED.defOf(ls) === ED.defOf(o0) && ls.func === o0.func && (ls.andsw || 'NONE') === o0.andsw && (ls.delay || 0) === o0.delay && (ls.duration || 0) === o0.duration && !!ls.persist === o0.persist;
     if (same || (ls === null && !o0)) V.edits.delete(n); else V.edits.set(n, ls);
@@ -1322,7 +1368,7 @@ function MODELUI(env){
       fam === 'sticky' ? h('label', {class:'mvinv'}, h('input', {type:'checkbox', id:'mvPersist', checked:!!d.persist, on:{change:(e) => upd('persist', e.target.checked)}}), t('mvPersistL')) : null));
     const probs = ED.problems(Object.assign({andsw:'NONE', delay:0, duration:0}, d));
     let preview = null;
-    try { const tx = lsText(draftLine(o, n, d)); preview = h('div', {class:'mvpreview'}, h('b', {text:t('mvSentence') + ' : '}), 'L' + n + ' = ', tx.main, tx.extra.length ? h('small', {}, ' — ', tx.extra.map((e, i) => [i ? ', ' : '', e])) : null); } catch (e) {}
+    try { const tx = lsText(draftLine(o, n, d)); preview = h('div', {class:'mvpreview'}, h('b', {text:t('mvSentence') + CL()}), 'L' + n + ' = ', tx.main, tx.extra.length ? h('small', {}, ' — ', tx.extra.map((e, i) => [i ? ', ' : '', e])) : null); } catch (e) {}
     const lua = ownLs().has(n) ? h('p', {class:'mvwarn', text:t('mvLuaWarn')}) : null;
     return card('ls:' + n, [h('b', {text:isNew ? t('mvAddTitle') : 'L' + n})], lua, rows, preview,
       probs.length ? h('p', {class:'mvwarn', id:'mvProbs', text:t('mvPartBad', {list:probs.map(x => t('mvPart_' + x)).join(', ')})}) : null,
@@ -1468,21 +1514,21 @@ function MODELUI(env){
   /* buttons under a line, in Edit mode */
   function lineActs(kind, key, i, n){
     if (!V.edit || !canSections()) return null;
-    const busy = !!V.gform || V.editing != null;
+    const busy = isBusy();
     const lines = () => cp(kind === 'mix' ? curMix(key) : curInp(key));
     const put = (v) => { setGroup(kind, key, v); render(); };
     return h('div', {class:'mvbtns'},
-      h('button', {class:'btn', 'data-gedit':kind + ':' + key + ':' + i, disabled:busy, on:{click:() => { const a = lines(); V.gform = {kind, key, idx:i, obj:cp(kind === 'mix' ? a[i] : a.lines[i]), inName:kind === 'inp' ? a.name : ''}; render(); }}}, t('mvEditBtn')),
-      h('button', {class:'btn', 'data-gdel':kind + ':' + key + ':' + i, disabled:busy, on:{click:() => { const a = lines(); if (kind === 'mix') a.splice(i, 1); else a.lines.splice(i, 1); put(a); }}}, t('mvDelBtn')),
-      h('button', {class:'btn', 'data-gup':kind + ':' + key + ':' + i, disabled:busy || i === 0, title:t('mvUp'), on:{click:() => { const a = lines(), L = kind === 'mix' ? a : a.lines; [L[i - 1], L[i]] = [L[i], L[i - 1]]; put(a); }}}, '↑'),
-      h('button', {class:'btn', 'data-gdown':kind + ':' + key + ':' + i, disabled:busy || i === n - 1, title:t('mvDown'), on:{click:() => { const a = lines(), L = kind === 'mix' ? a : a.lines; [L[i + 1], L[i]] = [L[i], L[i + 1]]; put(a); }}}, '↓'));
+      h('button', {class:'btn', 'data-gedit':kind + ':' + key + ':' + i, 'data-wait':busy, on:{click:() => { const a = lines(); V.gform = {kind, key, idx:i, obj:cp(kind === 'mix' ? a[i] : a.lines[i]), inName:kind === 'inp' ? a.name : ''}; render(); }}}, t('mvEditBtn')),
+      h('button', {class:'btn', 'data-gdel':kind + ':' + key + ':' + i, 'data-wait':busy, on:{click:() => { const a = lines(); if (kind === 'mix') a.splice(i, 1); else a.lines.splice(i, 1); put(a); }}}, t('mvDelBtn')),
+      h('button', {class:'btn', 'data-gup':kind + ':' + key + ':' + i, disabled:i === 0, 'data-wait':busy, title:t('mvUp'), on:{click:() => { const a = lines(), L = kind === 'mix' ? a : a.lines; [L[i - 1], L[i]] = [L[i], L[i - 1]]; put(a); }}}, '↑'),
+      h('button', {class:'btn', 'data-gdown':kind + ':' + key + ':' + i, disabled:i === n - 1, 'data-wait':busy, title:t('mvDown'), on:{click:() => { const a = lines(), L = kind === 'mix' ? a : a.lines; [L[i + 1], L[i]] = [L[i], L[i + 1]]; put(a); }}}, '↓'));
   }
   function groupActs(kind, key){
     if (!V.edit || !canSections()) return null;
-    const busy = !!V.gform || V.editing != null;
+    const busy = isBusy();
     return h('div', {class:'mvbtns'},
-      h('button', {class:'btn', 'data-gadd':kind + ':' + key, disabled:busy, on:{click:() => { V.gform = {kind, key, idx:-1, obj:kind === 'mix' ? MIX0(key) : INP0(key), inName:kind === 'inp' ? curInp(key).name : ''}; render(); }}}, kind === 'mix' ? t('mvAddMix') : t('mvAddIn')),
-      V.g[kind].has(key) ? h('button', {class:'btn', 'data-gundo':kind + ':' + key, disabled:busy, on:{click:() => { setGroup(kind, key, undefined); render(); }}}, t('mvUndoBtn')) : null);
+      h('button', {class:'btn', 'data-gadd':kind + ':' + key, 'data-wait':busy, on:{click:() => { V.gform = {kind, key, idx:-1, obj:kind === 'mix' ? MIX0(key) : INP0(key), inName:kind === 'inp' ? curInp(key).name : ''}; render(); }}}, kind === 'mix' ? t('mvAddMix') : t('mvAddIn')),
+      V.g[kind].has(key) ? h('button', {class:'btn', 'data-gundo':kind + ':' + key, 'data-wait':busy, on:{click:() => { setGroup(kind, key, undefined); render(); }}}, t('mvUndoBtn')) : null);
   }
   /* outputs */
   const OUT0 = () => ({min:'0', max:'0', ppmCenter:'0', offset:'0', symetrical:'0', revert:'0', curve:'0', name:''});
@@ -1532,11 +1578,11 @@ function MODELUI(env){
   function nameLine(k){
     if (!nameLine.m || nameLine.t !== V.radioText){ nameLine.t = V.radioText; nameLine.m = grpR(radioObj(V.radioText), 3); }
     const v = nameLine.m;
-    return h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:t('mvNameL')}), h('input', {class:'mvtxt', style:'width:5rem', maxlength:3, value:v[k] || '', 'data-hwname':k, disabled:!!V.gform || V.editing != null, on:{change:(e) => { const n = e.target.value.trim(); if (!ED.validSetting(ED.NAME3, n)){ toast(t('mvNameBad')); e.target.value = v[k] || ''; return; } setRadioGroup(3, Object.assign({}, v, {[k]:n})); render(); }}}), h('span', {class:'mvbits', text:t('mvNameH')}));
+    return h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:t('mvNameL')}), h('input', {class:'mvtxt', style:'width:5rem', maxlength:3, value:v[k] || '', 'data-hwname':k, disabled:isBusy(), on:{change:(e) => { const n = e.target.value.trim(); if (!ED.validSetting(ED.NAME3, n)){ toast(t('mvNameBad')); e.target.value = v[k] || ''; return; } setRadioGroup(3, Object.assign({}, v, {[k]:n})); render(); }}}), h('span', {class:'mvbits', text:t('mvNameH')}));
   }
   function potsAndTrims(o){
     const pc = (o.radio && o.radio.potsConfig) || {};
-    const pots = Object.keys(pc).length ? Object.keys(pc) : (V.sim ? V.sim.model.pots : ['P1', 'P2']);
+    const pots = Object.keys(pc).length ? Object.keys(pc) : (T.sim ? T.sim.model.pots : ['P1', 'P2']);
     const lab = (k) => o.ctx.potLabel ? o.ctx.potLabel(k) : k;
     const potCards = pots.map(k => { const c = pc[k] || {}, u = rawUses(o, k);
       return card('pot:' + k, [h('b', {text:lab(k)}), c.name ? ' ' + c.name : '', lab(k) !== k ? h('small', {text:' (' + k + ')'}) : null],
@@ -1551,7 +1597,7 @@ function MODELUI(env){
     return [h('h3', {class:'mvh3', text:t('mvPotsH')}), h('p', {class:'help', text:t('mvPotsHelp')}), potCards, h('h3', {class:'mvh3', text:t('mvTrimsH')}), trimCards];
   }
   /* ---------- flight modes (step 6) ---------- */
-  const curFm = (i) => V.g.fm.has(i) ? (V.g.fm.get(i) || fmOf(null)) : grp.fm(V.base || {}, i);
+  const curFm = (i) => V.g.fm.has(i) ? (V.g.fm.get(i) || fmOf(null)) : grp.fm(fullB(), i);
   const curGv = (g) => V.g.gv.has(g) ? V.g.gv.get(g) : grp.gv(V.base || {}, g);
   const gvCount = () => { try { const f = Y.fields(V.o.read.rootIdx).find(x => x[1] === 'gvars'); return f ? +f[2] : 9; } catch (e) { return 9; } };
   const trimCount = (o) => Math.max(4, ...o.fms.map(f => f.trims.filter(x => x.i < 8 && (x.mode || x.value)).map(x => x.i + 1)).flat(), 0);
@@ -1817,7 +1863,7 @@ function MODELUI(env){
     const view = VIEW[k2 + '.' + sp.k] || {};
     if (sp.t === 'bool') return t(v === '1' ? 'mvYes' : 'mvNo');
     if (sp.t === 'sw') return V.o ? MR.sw(v || 'NONE', V.o.ctx).t : v;
-    if (sp.t === 'text') return v ? '« ' + v + ' »' : '—';
+    if (sp.t === 'text') return v ? t('mvQuote', {v}) : '—';
     if (view.time) return +v ? fmtSec(v) : t('mvTmrUp');
     if (sp.t === 'enum'){ const w = t('mvV_' + k2 + '_' + sp.k + '_' + v); if (w !== 'mvV_' + k2 + '_' + sp.k + '_' + v) return w; const g = t('mvV_' + sp.k + '_' + v); if (g !== 'mvV_' + sp.k + '_' + v) return g; if (/^[0-4]$/.test(v) && sp.v.length === 5 && sp.v[0] === '0') return ['−2', '−1', '0', '+1', '+2'][+v]; return v; }
     const n = (+v) * (view.mul || 1) + (view.add || 0);
@@ -1826,7 +1872,7 @@ function MODELUI(env){
   /* one line of words: "Mode : En marche · Interrupteur : SF↓ …" (only: the keys to show) */
   function specLine(k2, specs, v, only){
     if (!v) return '—';
-    return specs.filter(sp => !only || only.includes(sp.k)).map(sp => labOf(k2, sp.k) + ' : ' + valText(k2, sp, v[sp.k])).join(' · ');
+    return specs.filter(sp => !only || only.includes(sp.k)).map(sp => labOf(k2, sp.k) + CL() + valText(k2, sp, v[sp.k])).join(' · ');
   }
   /* the input of one setting */
   function specInput(o, k2, sp, obj, id, onSet){
@@ -1907,6 +1953,7 @@ function MODELUI(env){
     return out;
   }
   function setRadioGroup(key, val){
+    record(groupName('rad', key));
     const had = V.rg.has(key), prev = V.rg.get(key);
     if (val === undefined || sameG(val, grpR(radioObj(V.radioOrig), key))) V.rg.delete(key); else V.rg.set(key, val);
     const p = radioPatches();
@@ -1918,8 +1965,7 @@ function MODELUI(env){
       return false;
     }
     V.radioText = p.length ? r.text : V.radioOrig;
-    try { V.o = MR.build(V.text, V.radioText); } catch (e) {}
-    V.sim = null;
+    try { buildO(); } catch (e) {}
     logAdd('info', t('mvGLog', {what:groupName('rad', key)}));
     return true;
   }
@@ -2039,7 +2085,7 @@ function MODELUI(env){
   function specRows(box){
     const rows = [], base = V.base || {};
     const pair = (k2, specs, b, a) => { const ch = specs.filter(sp => !b || !a || String(b[sp.k]) !== String(a[sp.k]));
-      return [b ? ch.map(sp => labOf(k2, sp.k) + ' : ' + valText(k2, sp, b[sp.k])).join(' · ') || '—' : null, a ? ch.map(sp => labOf(k2, sp.k) + ' : ' + valText(k2, sp, a[sp.k])).join(' · ') || '—' : null]; };
+      return [b ? ch.map(sp => labOf(k2, sp.k) + CL() + valText(k2, sp, b[sp.k])).join(' · ') || '—' : null, a ? ch.map(sp => labOf(k2, sp.k) + CL() + valText(k2, sp, a[sp.k])).join(' · ') || '—' : null]; };
     const put = (title, pr, del) => rows.push(box(title, pr[0] === null ? null : [pr[0]], del ? [t('mvStDel')] : pr[1] === null ? null : [pr[1]]));
     for (const [i, v] of [...V.g.tmr].sort((a, b) => a[0] - b[0])) put(t('mvGTmr', {n:i + 1}), pair('tmr', ED.SET_TIMER, grp.tmr(base, i), v), v === null);
     for (const [i, v] of [...V.g.set].sort((a, b) => a[0] - b[0])) put(t('mvGSet' + i), pair('set' + i, SET_OF[i], grp.set(base, i), v));
@@ -2055,7 +2101,7 @@ function MODELUI(env){
     for (const [key, v] of [...V.rg].sort((a, b) => a[0] - b[0])){
       if (key === 0) put(t('mvGRad0'), pair('rad', ED.SET_RADIO, grpR(ro, 0), v));
       else if (key === 2) put(t('mvGRad2'), [grpR(ro, 2).name || t('mvThNone'), v.name || t('mvThNone')]);
-      else if (key === 3){ const b = grpR(ro, 3), c = Object.keys(v).filter(k => b[k] !== v[k]), w = (x) => c.map(k => k + ' « ' + x[k] + ' »').join(' · '); put(t('mvGRad3'), [w(b), w(v)]); }
+      else if (key === 3){ const b = grpR(ro, 3), c = Object.keys(v).filter(k => b[k] !== v[k]), w = (x) => c.map(k => k + ' ' + t('mvQuote', {v:x[k]})).join(' · '); put(t('mvGRad3'), [w(b), w(v)]); }
       else { const b = grpR(ro, 1), c2 = v.map((x, c) => JSON.stringify(x) !== JSON.stringify(b[c]) ? c : -1).filter(c => c >= 0), tx = (x, c) => STICKS[c] + ' ' + t('mvRTrRow', {ch:+x.srcChn + 1, mode:t('mvV_rtr_mode_' + x.mode), w:x.studWeight});
         put(t('mvGRad1'), [c2.map(c => tx(b[c], c)).join(' · '), c2.map(c => tx(v[c], c)).join(' · ')]); }
     }
@@ -2065,12 +2111,12 @@ function MODELUI(env){
     const o0 = MR.build(V.orig, V.radioText), o1 = V.o, rows = [];
     const linesOf = (o, kind, key) => kind === 'mix' ? o.mixes.filter(x => x.ch === key).map(x => lineRow(x, o, 'mix')) : o.inputs.filter(x => x.input === key).map(x => lineRow(x, o, 'in'));
     const box = (title, b, a) => h('div', {class:'mvcard', 'data-rev':title}, h('div', {class:'mvct'}, h('b', {text:title}), ' ', h('span', {class:'mvst', text:t(b == null ? 'mvStNew' : a && a.length === 1 && a[0] === t('mvStDel') ? 'mvStDel' : 'mvStMod')})),
-      h('div', {}, h('b', {text:t('mvBefore') + ' : '}), b && b.length ? b : t('mvNone2')), h('div', {}, h('b', {text:t('mvAfter') + ' : '}), a && a.length ? a : t('mvNone2')));
+      h('div', {}, h('b', {text:t('mvBefore') + CL()}), b && b.length ? b : t('mvNone2')), h('div', {}, h('b', {text:t('mvAfter') + CL()}), a && a.length ? a : t('mvNone2')));
     for (const ch of [...V.g.mix.keys()].sort((a, b) => a - b)) rows.push(box(t('mvGMix', {n:ch + 1}), linesOf(o0, 'mix', ch), linesOf(o1, 'mix', ch)));
     for (const n of [...V.g.inp.keys()].sort((a, b) => a - b)) rows.push(box(t('mvGInp', {n:n + 1}) + (o1.ctx.inputs[n] ? ' ' + o1.ctx.inputs[n] : ''), linesOf(o0, 'inp', n), linesOf(o1, 'inp', n)));
     const outTxt = (o, ch) => { const x = o.outputs[ch]; return [t('mvOut', {min:x.min, max:x.max, ofs:x.offset, rev:x.revert ? t('mvRev') : ''}) + ' · PPM ' + x.ppmCenter + (x.sym ? ' · ' + t('mvFSym') : '') + (x.name ? ' · ' + x.name : '')]; };
     for (const ch of [...V.g.out.keys()].sort((a, b) => a - b)) rows.push(box(t('mvGOut', {n:ch + 1}), outTxt(o0, ch), outTxt(o1, ch)));
-    const cvTxt = (c) => [h('span', {}, (c.name ? c.name + ' · ' : '') + t(c.type ? 'mvCvFree' : 'mvCvStd') + ' · ' + c.count + ' pts' + (c.smooth ? ' · ' + t('mvFCvSmooth') : '') + ' : ' + c.y.slice(0, c.count).join(' '))];
+    const cvTxt = (c) => [h('span', {}, (c.name ? c.name + ' · ' : '') + t(c.type ? 'mvCvFree' : 'mvCvStd') + ' · ' + c.count + ' pts' + (c.smooth ? ' · ' + t('mvFCvSmooth') : '') + CL() + c.y.slice(0, c.count).join(' '))];
     for (const n of [...V.g.cur.keys()].sort((a, b) => a - b)) rows.push(box(t('mvGCur', {n}), cvTxt(grp.cur(V.base || {}, n)), cvTxt(V.g.cur.get(n))));
     const fmTxt = (o, i) => { const f = o.fms.find(x => x.n === i); if (!f) return null;
       return [[f.name || '', i ? (f.sw && f.sw.t) || '' : t('mvAlways'), (f.fadeIn || f.fadeOut) ? t('mvFmFade', {i:(f.fadeIn / 10) + ' s', o:(f.fadeOut / 10) + ' s'}) : ''].filter(Boolean).join(' · '),
@@ -2096,7 +2142,7 @@ function MODELUI(env){
       const b = origLs(n), a = V.edits.get(n);
       const u = usedBy(a ? o1 : o0, 'ls', n);
       return h('div', {class:'mvcard', 'data-rev':n}, h('div', {class:'mvct'}, h('b', {text:'L' + n}), ' ', h('span', {class:'mvst', text:t(lsState(n) === 'del' ? 'mvStDel' : lsState(n) === 'new' ? 'mvStNew' : 'mvStMod')})),
-        h('div', {}, h('b', {text:t('mvBefore') + ' : '}), sentenceOf(o0, b, n)), h('div', {}, h('b', {text:t('mvAfter') + ' : '}), sentenceOf(o1, a, n)),
+        h('div', {}, h('b', {text:t('mvBefore') + CL()}), sentenceOf(o0, b, n)), h('div', {}, h('b', {text:t('mvAfter') + CL()}), sentenceOf(o1, a, n)),
         u.length ? h('div', {class:'mvused', text:t('mvUsedBy2', {list:u.map(x => x.t).join(', ')})}) : null);
     }).concat(groupRows());
   }
@@ -2122,15 +2168,15 @@ function MODELUI(env){
     let R = null; try { R = Y.read(v.text, {kind:'model'}); } catch (e) {}
     if (!R || !R.known || Y.serious(R.issues).length){ toast(t('mvHistBad')); return false; }
     if (!(await env.dialog(t('mvHistLoad'), [h('p', {id:'mvHistAsk', text:t('mvHistAsk', {date:env.fmtDate(v.ts)})}), V.text ? env.crit(ED.criticalDiff({model:V.text}, {model:v.text})) : null], [{l:t('mvCancel'), v:false}, {l:t('mvHistLoad'), v:true, pri:true}]))) return false;
+    record(t('mvHistLoad'));
     const ed = V.edit, rt = V.radioOrig, rn = V.radioText; setFile(v.text, rt, V.file, null); V.edit = ed; if (rn !== rt){ V.radioText = rn; V.radioOrig = rt; }
     env.taken && env.taken(); render(); toast(t('mvHistLoaded', {date:env.fmtDate(v.ts)}));
     return true;
   }
   /* Read / Write (button of the top bar). Leaving Write keeps the changes validated; a form still open is asked about */
-  async function setMode(on){
-    if (!V.o || V.edit === !!on) return;
-    if (!on && (V.gform || V.editing != null) && !(await env.dialog(t('mvModeRead'), h('p', {id:'mvOpenForm', text:t('mvOpenForm')}), [{l:t('mvCancel'), v:false}, {l:t('mvOpenFormGo'), v:true, pri:true}]))) return;
-    V.edit = !!on; V.editing = null; V.form = null; V.gform = null;
+  function setMode(on){
+    if (!V.o || V.edit === !!on || guard()) return;
+    V.edit = !!on; V.nag = false;
     if (V.edit && (V.sec === 'all' || V.sec === 'check')) V.sec = 'ls';
     render();
   }
@@ -2148,12 +2194,15 @@ function MODELUI(env){
       else list.push({sev:'info', text:t('mvStNoRadio'), sec:'radio'});
       for (const x of o.warnings) if (x.id === 'lsMissing') list.push({sev:'warn', text:t('mvW_lsMissing', {n:x.n, where:x.where.k === 'mix' ? 'CH' + x.where.ch : x.where.k === 'ls' ? 'L' + x.where.n : x.where.k === 'sf' ? 'SF' + x.where.n : 'I' + x.where.n}), sec:x.where.k === 'mix' ? 'channels' : x.where.k === 'sf' ? 'sf' : x.where.k === 'ls' ? 'ls' : 'inputs'});
     }
-    const n = list.filter(x => x.sev !== 'info').length, level = list.some(x => x.sev === 'err') ? 'err' : n ? 'warn' : 'ok';
+    const bp = env.btnPoints ? env.btnPoints() : null; if (bp && bp.e + bp.w) list.unshift({sev:bp.e ? 'err' : 'warn', text:t('ptsButtons', {n:bp.e + bp.w}), n:bp.e + bp.w, buttons:true});
+    const n = list.reduce((a, x) => a + (x.sev === 'info' ? 0 : x.n || 1), 0), level = list.some(x => x.sev === 'err') ? 'err' : n ? 'warn' : 'ok';
     const head = !o && !V.err ? '' : n ? t('mvStPoints', {n}) : t('mvStOk');
     const pl = env.placeName ? env.placeName() : '';
     const where = o ? t('mvHead', {name:o.name || V.file, ver:o.semver}) + ' · ' + t('mvFile', {file:V.file}) + (pl ? ' · ' + t('mvPlace', {place:pl}) : '') : '';
     return {has:!!(o || V.err), level, list, head, where, tip:[head, where, pend() ? t('mvPending', {n:pend()}) : ''].filter(Boolean).join('\n')};
   }
+  /* the points of the model and of the radio alone, for the count shown on both pages */
+  const points = () => { const l = status().list.filter(x => !x.buttons); return {e:l.filter(x => x.sev === 'err').length, w:l.filter(x => x.sev === 'warn').length}; };
   /* what the flight depends on, in one glance */
   function flightLines(o){
     const base = Y.obj(o.read.doc.root) || {}, ro = radioObj(V.radioText) || {}, c = ED.critical(base, ro), out = [];
@@ -2162,8 +2211,8 @@ function MODELUI(env){
     if (V.radioText) out.push([t('mvFlSticks'), t('mvFlMode', {n:(+ro.stickMode || 0) + 1}), 'radio']);
     out.push([t('mvFlThr'), c.thrCh.length ? c.thrCh.map(x => 'CH' + (x + 1)).join(', ') + (base.throttleReversed === '1' ? ' · ' + t('mvK_set0_throttleReversed') : '') : t('mvFlNoThr'), 'channels']);
     const l5 = chan(4);
-    out.push([t('mvFlArm'), cr && String(cr.crsfArmingMode) === '1' ? t('mvV_crsf_crsfArmingMode_1') + ' : ' + MR.sw(cr.crsfArmingTrigger || 'NONE', o.ctx).t
-      : 'CH5' + (l5 ? ' · ' + l5.map(q => (q.name ? q.name + ' : ' : '') + q.src.t + (q.sw && !q.sw.none && q.sw.t !== '—' ? ' ' + t('mvWhen', {sw:q.sw.t}) : '')).join(' ; ') : ' · ' + t('mvFlNone')), 'channels']);
+    out.push([t('mvFlArm'), cr && String(cr.crsfArmingMode) === '1' ? t('mvV_crsf_crsfArmingMode_1') + CL() + MR.sw(cr.crsfArmingTrigger || 'NONE', o.ctx).t
+      : 'CH5' + (l5 ? ' · ' + l5.map(q => (q.name ? q.name + CL() : '') + q.src.t + (q.sw && !q.sw.none && q.sw.t !== '—' ? ' ' + t('mvWhen', {sw:q.sw.t}) : '')).join(' ; ') : ' · ' + t('mvFlNone')), 'channels']);
     if (m) out.push([t('mvModules'), modName(m.type) + ' · CH' + (+m.channelsStart + 1) + '–CH' + (+m.channelsStart + (+m.channelsCount || 16)), 'more']);
     if (m) out.push([t('mvK_mod_failsafeMode'), ED.failsafeUsed(m) ? t('mvV_mod_failsafeMode_' + (m.failsafeMode || 'NOT_SET')) : t('mvFsRx'), 'more']);
     out.push([t('mvFlWarn'), base.disableThrottleWarning === '1' ? t('mvFlWarnOff') : t('mvFlWarnOn'), 'more']);
@@ -2172,9 +2221,9 @@ function MODELUI(env){
   const modName = (ty) => String(ty || '').replace(/^TYPE_/, '').replace('CROSSFIRE', 'CRSF / ELRS').replace(/_/g, ' ');
   /* the panel opened by the check button */
   function panel(close){
-    const s2 = status(), o = V.o, goSec = (sec) => { V.sec = sec; V.focus = null; if (window.innerWidth < 900) close(); render(); };
+    const s2 = status(), o = V.o, goSec = (sec) => { if (guard()){ if (window.innerWidth < 900) close(); return; } V.sec = sec; V.focus = null; if (window.innerWidth < 900) close(); render(); };
     const out = [h('p', {class:'mvpst ' + s2.level, id:'mvStatus'}, h('b', {text:s2.head}))];
-    for (const x of s2.list) out.push(h(x.sec ? 'button' : 'p', {class:'iss ' + (x.sev === 'err' ? 'error' : x.sev), 'data-iss':x.sec || '', on:x.sec ? {click:() => goSec(x.sec)} : null}, h('span', {text:x.text})));
+    for (const x of s2.list) out.push(h(x.sec || x.buttons ? 'button' : 'p', {class:'iss ' + (x.sev === 'err' ? 'error' : x.sev), id:x.buttons ? 'ptsButtons' : null, 'data-iss':x.sec || '', on:x.buttons ? {click:() => env.toButtons()} : x.sec ? {click:() => goSec(x.sec)} : null}, h('span', {text:x.text})));
     if (!o) return out;
     out.push(h('div', {class:'mvpc mvsum'}, h('b', {text:t('mvHead', {name:o.name || V.file, ver:o.semver})}), h('div', {class:'mvbits', id:'mvWhere', text:[t('mvFile', {file:V.file}), env.placeName && env.placeName() ? t('mvPlace', {place:env.placeName()}) : '', o.radio ? t('mvRadioFile') : t('mvNoRadio')].filter(Boolean).join(' · ')}),
       h('div', {class:'mvbits', text:pend() ? t('mvPending', {n:pend()}) : t('mvStSaved')}), h('div', {class:'mvbits', id:'mvModeText', text:t(V.edit ? 'mvEditRO' : 'mvRO')})));
@@ -2182,33 +2231,47 @@ function MODELUI(env){
     if (lkBase()){ const gp = h('div', {class:'mvbits', id:'mvGround', text:t('lkBusy')}); out.push(h('div', {class:'mvpc'}, h('b', {text:t('sGround')}), gp, h('button', {class:'btn small', id:'mvPanelGround', on:{click:() => goSec('ground')}}, t('grOpen'))));
       lkMeasure((K) => { if (V.o){ const q = groundState(groundItems(V.o, K)); gp.textContent = t('grProg', {a:q.ok, n:q.n}) + (q.old ? ' · ' + t('grOldN', {n:q.old}) : ''); } }); }
     const used = [[t('sLs'), o.ls.length, 64], [t('sSf'), o.sfs.length, 64], [t('sGv'), o.gvars.filter(g => g.set || usedBy(o, 'gv', g.n - 1).length).length, 15]];
-    out.push(h('div', {class:'mvpc'}, h('b', {text:t('mvRoomT')}), h('div', {class:'mvbits', text:used.map(([a, n, m]) => a + ' : ' + n + ' / ' + m).join(' · ')})));
+    out.push(h('div', {class:'mvpc'}, h('b', {text:t('mvRoomT')}), h('div', {class:'mvbits', text:used.map(([a, n, m]) => a + CL() + n + ' / ' + m).join(' · ')})));
     out.push(h('div', {class:'mvpc'}, h('b', {text:t('sCheck')}), h('p', {class:'mvbits', text:statusLine(o)}), h('button', {class:'btn small', id:'mvPanelCheck', on:{click:() => goSec('check')}}, t('mvStDetail'))));
     return out;
   }
   /* ---------- the page ---------- */
   function render(){
     const root = $('#modelview'); if (!root) return;
+    syncO(); if (!isBusy()) V.nag = false;
     dirtyMark();
     env.onRender && env.onRender();
     const kids = [];
     /* the changes wait in the editor: saved with the whole set (menu Save · Export of the top bar) */
     if (pend()) kids.push(h('div', {class:'mvpending', id:'mvPending'}, h('b', {}, t('mvPendN', {n:pend()}), h('span', {class:'mvpend2', text:t('mvPend2')})),
-      h('button', {class:'btn pri', id:'mvSaveSet', on:{click:() => env.save && env.save()}}, t('mvSaveSet')),
-      h('button', {class:'btn', id:'mvSeeAll', on:{click:seeChanges}}, t('mvSeeChanges')),
-      h('button', {class:'btn', id:'mvDropAll', on:{click:async () => { if (await env.dialog(t('mvDropAll'), h('p', {text:t('mvDropAllQ')}), [{l:t('mvCancel'), v:false}, {l:t('mvDropAll'), v:true, pri:true}])){ clearEdits(); V.editing = null; V.form = null; rebuild(); render(); } }}}, t('mvDropAll'))));
+      h('button', {class:'btn pri', id:'mvSaveSet', on:{click:() => { if (!guard() && env.save) env.save(); }}}, t('mvSaveSet')),
+      h('button', {class:'btn', id:'mvSeeAll', on:{click:() => { if (!guard()) seeChanges(); }}}, t('mvSeeChanges')),
+      h('button', {class:'btn', id:'mvDropAll', on:{click:() => { if (guard()) return; record(t('mvDropAll')); clearEdits(); rebuild(); render(); toast(t('mvDropped')); }}}, t('mvDropAll'))));
     if (V.err) kids.push(h('p', {class:'mvwarn', id:'mvErr', text:V.err}));
     const o = V.o;
     if (!o){ kids.push(h('div', {class:'mvempty', id:'mvEmpty'}, h('p', {text:env.hasSet && env.hasSet() ? t('mvNoneSet', {place:(env.placeName && env.placeName()) || '—'}) : t('mvNoneOpen')}),
       h('button', {class:'btn pri', id:'mvOpenMenu', on:{click:() => env.openMenu && env.openMenu()}}, t('mvOpenMenu')))); root.replaceChildren(h('div', {class:'mvwrap'}, kids)); return; }
-    const nav = h('nav', {class:'mvnav', role:'tablist'}, SECS.map(k => h('button', {class:'mvtab' + (V.sec === k ? ' on' : ''), role:'tab', 'aria-selected':String(V.sec === k), 'data-sec':k, on:{click:() => { V.sec = k; V.focus = null; render(); }}}, t(SECKEY[k]))));
-    const body = h('section', {class:'mvbody', id:'mvBody'}, h('h2', {text:t(SECKEY[V.sec])}), S[V.sec](o));
+    const tab = (k) => h('button', {class:'mvtab' + (V.sec === k ? ' on' : ''), role:'tab', 'aria-selected':String(V.sec === k), 'data-sec':k, title:t(SECKEY[k]) + (t('mvT_' + k) !== 'mvT_' + k ? CL() + t('mvT_' + k) : ''), 'aria-label':t(SECKEY[k]), 'aria-disabled':isBusy() && V.sec !== k ? 'true' : null,
+      on:{click:() => { if (V.sec === k || guard()) return; V.sec = k; V.focus = null; render(); }}}, h('span', {class:'mvti', svg:ICON[k]}), h('span', {class:'mvtl', text:t(SECKEY[k])}));
+    const was = root.querySelector('.mvnav'), left = was ? was.scrollLeft : 0, down = was ? was.scrollTop : 0;
+    const nav = h('nav', {class:'mvnav' + (isBusy() ? ' wait' : ''), role:'tablist'}, GROUPS.map(([g, ks]) => h('div', {class:'mvgrp', role:'presentation'}, h('span', {class:'mvgt', text:t(g)}), ks.map(tab))));
+    const body = h('section', {class:'mvbody', id:'mvBody'}, h('h2', {}, h('span', {class:'mvti', svg:ICON[V.sec]}), t(SECKEY[V.sec])), S[V.sec](o));
     kids.push(h('div', {class:'mvmain'}, nav, body));
     root.replaceChildren(h('div', {class:'mvwrap'}, kids));
-    /* narrow screens: the tabs are one line; the one shown stays in sight */
-    const on = nav.querySelector('.mvtab.on'); if (on && nav.scrollWidth > nav.clientWidth + 2) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+    body.querySelectorAll('[data-wait]').forEach(e => e.setAttribute('aria-disabled', 'true'));
+    if (V.nag) body.prepend(nagBar());
+    { const pb = document.getElementById('mvPending'); root.style.setProperty('--pendh', pb ? pb.offsetHeight + 'px' : '0px'); root.style.setProperty('--pendm', pb ? '2rem' : '0px'); }   /* the tabs and the message stay below the bar of the waiting changes */
+    if (V.sec === 'test'){ env.test.sync(); env.test.run(); }
+    /* small screens: the tabs are one line of pictograms; the one shown stays in sight */
+    const on = nav.querySelector('.mvtab.on'); if (on && nav.scrollWidth > nav.clientWidth + 2){ nav.scrollLeft = left; const a = on.getBoundingClientRect(), b = nav.getBoundingClientRect(); if (V.navSec !== V.sec || a.left < b.left + 40 || a.right > b.right - 40) nav.scrollLeft += (a.left + a.width / 2) - (b.left + b.width / 2); }
+    if (on && nav.scrollHeight > nav.clientHeight + 2 && nav.scrollWidth <= nav.clientWidth + 2){ nav.scrollTop = down; const a = on.getBoundingClientRect(), b = nav.getBoundingClientRect(); if (a.top < b.top + 6) nav.scrollTop -= b.top + 6 - a.top; else if (a.bottom > b.bottom - 6) nav.scrollTop += a.bottom - b.bottom + 6; }
+    if (V.navSec !== V.sec && !V.focus) root.scrollTop = 0;
+    V.navSec = V.sec;
   }
+  /* a button that waits for the change being typed says why, instead of being grey without a word */
+  { const root = $('#modelview'), stop = (e) => { const w = e.target.closest && e.target.closest('[data-wait]'); if (!w || (e.type === 'keydown' && !['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key))) return; e.preventDefault(); e.stopPropagation(); if (e.type === 'click' || e.type === 'keydown' || (e.type === 'pointerdown' && w.tagName === 'SELECT')) guard(); };
+    if (root) for (const ev of ['pointerdown', 'mousedown', 'click', 'keydown']) root.addEventListener(ev, stop, true); }
 
-  return {open, close, render, linkRow, linkDialog, autoLink, unlinked, section:(k) => { V.sec = k; V.focus = null; }, setEdit:setMode, status, panel, themesChanged:() => { themeList = null; }, setText, loadSet, clearSet, setRadio, getSet, afterSave, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, changeRows, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
+  return {open, close, render, linkRow, linkDialog, autoLink, unlinked, section:(k) => { V.sec = k; V.focus = null; }, setEdit:setMode, guard, restore, snap, paintLive, status, points, sync:syncO, panel, themesChanged:() => { themeList = null; }, setText, loadSet, clearSet, setRadio, getSet, afterSave, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, changeRows, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
 }
 if (typeof module !== 'undefined') module.exports = {MODELUI_TEXT, MODELUI_SF};

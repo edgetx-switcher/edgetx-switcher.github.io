@@ -38,7 +38,7 @@ function problems(ls){
   else if (fam === 'edge'){ if (!isSw(ls.a) || ls.a === 'NONE') out.push('a'); if (!isTime(ls.b)) out.push('b'); if (!(ls.c === '<' || ls.c === '-' || (isTime(ls.c) && +ls.c > +ls.b))) out.push('c'); }
   else if (fam === 'comp'){ if (!isSrc(ls.a)) out.push('a'); if (!isSrc(ls.b)) out.push('b'); }
   else if (fam === 'timer'){ if (!isTime(ls.a) || +ls.a === 0) out.push('a'); if (!isTime(ls.b) || +ls.b === 0) out.push('b'); }
-  else { if (!isSrc(ls.a)) out.push('a'); if (!isInt(ls.b, -32768, 32767)) out.push('b'); }
+  else { if (!isSrc(ls.a)) out.push('a'); const [lo, hi] = valueRange(ls.a); if (!isInt(ls.b, lo, hi)) out.push('b'); }
   if (!isSw(ls.andsw)) out.push('andsw');
   if (!isInt(ls.delay, 0, 255)) out.push('delay');
   if (!isInt(ls.duration, 0, 255)) out.push('duration');
@@ -99,8 +99,11 @@ function swTokens(o, withNone){
   out.push({tok:'ON', grp:'other'}, {tok:'ONE', grp:'other'});
   return out;
 }
-/* range of a threshold, by source: percent for sticks, pots, switches, inputs, channels; the raw value for a global variable */
-function valueRange(a){ const b = String(a || '').replace(/^!/, ''); return /^gv\(/.test(b) ? [-1024, 1024, 'gv'] : /^ch\(/.test(b) ? [-150, 150, '%'] : [-100, 100, '%']; }
+/* range of a threshold, by source: percent for sticks, pots, switches, inputs, channels; the raw value for a global variable or a sensor */
+function valueRange(a){
+  const b = String(a || '').replace(/^!/, '');
+  return /^gv\(/.test(b) ? [-1024, 1024, 'gv'] : /^ch\(/.test(b) ? [-150, 150, '%'] : /^(Rud|Ele|Thr|Ail|P\d|SL?\d|S[A-Z]|SW\d|6P\d|I\d+|T\d|ls\(\d+\)|MAX|MIN|CYC\d|NONE|)$/.test(b) ? [-100, 100, '%'] : [-32768, 32767, ''];   /* sensor, timer, voltage: its own unit */
+}
 
 /* the lines that differ between two files: [{op:'-'|'+', n:line number (1-based, in its file), text}] */
 function lineDiff(a, b){

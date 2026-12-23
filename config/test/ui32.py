@@ -76,7 +76,7 @@ async def main():
         check('Réglages généraux de la radio' in t and 'Son' in t and 'Langue des annonces : français' in t and 'thème « Air75V2 »' in t and 'manches en mode 2' in t, 'read: the radio settings in words (language, theme, stick mode)')
 
         # ---------- edit: a timer ----------
-        await pg.click('[data-mode=edit]'); await pg.wait_for_timeout(200)
+        await pg.click('#bWrite'); await pg.wait_for_timeout(200)
         check(await pg.locator('.mvtab.on').get_attribute('data-sec') == 'radio', 'Edit mode keeps the section shown')
         await sec(pg, 'more')
         await pg.click('[data-sedit=tmr0]'); await pg.wait_for_timeout(200)
@@ -177,7 +177,7 @@ async def main():
         await mk(pg, 'STRUCT', struct_files())
         await open_place(pg, 'STRUCT')
         await pg.click('#bModel'); await pg.wait_for_timeout(400)
-        await pg.click('[data-mode=edit]'); await pg.wait_for_timeout(200)
+        await pg.click('#bWrite'); await pg.wait_for_timeout(200)
         await sec(pg, 'more')
         check('Timer 1' in await body(pg) and 'Internal module' in await body(pg), 'English: timers and modules')
         await pg.click('[data-sedit=mod0]'); await pg.wait_for_timeout(200)

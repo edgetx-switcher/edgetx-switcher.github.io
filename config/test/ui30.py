@@ -64,7 +64,7 @@ async def main():
         # ---------- pots and trims ----------
         await sec(pg, 'sw')
         sw = await text(pg, '#mvBody')
-        check('potentiomètres, trims' in (await text(pg, '.mvtab[data-sec=sw]')).lower(), 'the Switches tab is now “Interrupteurs, potentiomètres, trims”')
+        check((await text(pg, '.mvtab[data-sec=sw]')).strip() == 'Inters physiques' and 'potentiomètres, trims' in await pg.get_attribute('.mvtab[data-sec=sw]', 'title'), 'the tab “Inters physiques”; its tip says switches, pots, trims')
         check('S1 (P1)' in sw and 'S2 (P2)' in sw and 'cran central' in sw and 'Utilisé par L19' in sw, 'pots shown as S1 / S2 (the TX15 labels), their type, and what uses them')
         check(await pg.locator('[data-key^="trim:"]').count() == 4 and 'Trim Rud' in sw, 'the four trims shown in the same part')
         await sec(pg, 'ls')
@@ -91,12 +91,11 @@ async def main():
         check(p1 != await text(pg, '#mvSwPage') and '2' in await text(pg, '#mvSwPage'), 'next page arrow: %s -> %s' % (p1, await text(pg, '#mvSwPage')))
 
         # ---------- screens ----------
-        await pg.click('[data-mode=edit]'); await pg.wait_for_timeout(150)
+        await pg.click('#bWrite'); await pg.wait_for_timeout(150)
         await sec(pg, 'scr')
-        check(await pg.locator('[data-scrfit].mvwarn').count() == 1 and 'S1 / S2' in await text(pg, '#mvBody'), 'screen 1 (SwPage) with flight mode and sliders S1 / S2 shown: said not to fit')
-        check(await pg.is_checked('[data-scro="0:2"]') and await pg.is_checked('[data-scro="0:1"]'), 'its options shown: flight mode and sliders on')
-        await pg.click('[data-scrfix]'); await pg.wait_for_timeout(300)
-        check(await pg.locator('[data-scrfit].mvok').count() == 1 and not await pg.is_checked('[data-scro="0:2"]') and await pg.is_checked('[data-scro="0:0"]'), '“Give the widget its room”: top bar only, the widget fits')
+        check('Écran 1' in await text(pg, '[data-auto-note]') and '1 x 1' in await text(pg, '[data-auto-note]') and await pg.locator('[data-scrfit].mvok').count() == 1, 'screen 1 (SwPage) with flight mode and sliders S1 / S2 in the file: shown as Save will write it, and said')
+        check(await pg.is_disabled('[data-scro="0:2"]') and await pg.is_disabled('[data-scro="0:1"]') and await pg.is_enabled('[data-scro="0:4"]') and await pg.locator('[data-scrfix], #mvPending').count() == 0, 'what the widget needs is not offered to be undone; nothing to do by hand')
+        check(await pg.locator('[data-scrfit].mvok').count() == 1 and not await pg.is_checked('[data-scro="0:2"]') and await pg.is_checked('[data-scro="0:0"]'), 'top bar only, the widget fits')
 
         # ---------- special functions ----------
         await sec(pg, 'sf')
@@ -122,7 +121,7 @@ async def main():
         await pg.click('[data-sfdel="1"]'); await pg.wait_for_timeout(250)
         check(await pg.locator('[data-sfundo="1"]').count() == 1, 'SF2 deleted, with Restore')
         rv = await save(pg)
-        check('SF1' in rv and 'SF2' in rv and 'SF9' in rv and 'Écran 1' in rv and 'Après : 1 x 1 · Barre du haut\n' in rv + '\n' and 'désactivée' in rv and 'SF9 nouveau' in rv and 'SF2 supprimé' in rv, 'review: SF1, SF2, SF9 and screen 1, each before / after')
+        check('SF1' in rv and 'SF2' in rv and 'SF9' in rv and 'désactivée' in rv and 'SF9 nouveau' in rv and 'SF2 supprimé' in rv, 'review: SF1, SF2 and SF9, each before / after')
         r = await pg.evaluate(READ)
         check(r['rt'] and r['issues'] == 0 and r['layout'] == 'Layout1x1' and r['opts'][:4] == ['1', '0', '0', '0'], 'saved: screen 1 in 1 x 1 with the top bar only; the file reads back clean: ' + str(r['opts']))
         cf = r['cf']
@@ -145,7 +144,7 @@ async def main():
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await start(pg, url, 'Open my file')
-        await pg.click('[data-mode=edit]'); await pg.wait_for_timeout(150)
+        await pg.click('#bWrite'); await pg.wait_for_timeout(150)
         await sec(pg, 'sf'); await pg.click('#mvAddSf'); await pg.wait_for_timeout(250)
         for func in ('ADJUST_GVAR', 'PLAY_SOUND', 'PUSH_CUST_SWITCH'):
             await pg.select_option('#sfFunc', func); await pg.wait_for_timeout(200)
@@ -155,7 +154,7 @@ async def main():
         await pg.click('#mvFormCancel'); await pg.wait_for_timeout(150)
         await sec(pg, 'scr')
         ov = await pg.evaluate("() => { const f = document.querySelector('#mvBody'); return f.scrollWidth - f.clientWidth; }")
-        check(ov <= 1 and 'Give the widget its room' in await text(pg, '#mvBody'), 'phone: the Screens part fits (overflow %d px), in English' % ov)
+        check(ov <= 1 and 'EdgeTX Switcher sets this layout itself at each Save.' in await text(pg, '#mvBody'), 'phone: the Screens part fits (overflow %d px), in English' % ov)
         check(not errs, 'phone: no page error')
         await ctx.close()
         await b.close()

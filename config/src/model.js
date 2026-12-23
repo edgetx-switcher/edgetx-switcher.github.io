@@ -68,7 +68,7 @@ function needs(cfg, U, radioYml){
   const sws = noSw ? [] : String(U.gval(cfg, 'BUTTONS') || 'SW1 SW2 SW3 SW4 SW5 SW6').split(/\s+/).filter(x => /^SW[1-6]$/i.test(x)).map(x => x.toUpperCase());
   const ls = new Set();
   const secs = [...cfg.pages, cfg.footer].filter(Boolean);
-  for (const sec of secs) for (const b of Object.values(sec.btn || {})) if (b && b.kind === 'def') for (const o of b.outs || []){ const m = /^L(\d{1,2})$/.exec(o); if (m) ls.add(+m[1]); }
+  for (const sec of secs) for (const b of Object.values(sec.btn || {})) if (b && b.kind === 'def') for (const o of b.outs || []){ const m = /^L(\d{1,2})$/.exec(o); if (m && +m[1] >= 1 && +m[1] <= 64) ls.add(+m[1]); }
   const lock = /^L(\d{1,2})$/.exec(g('LOCK_TOUCH')), armed = !!g('LOCK_ARMED');
   /* trims given to EdgeTX Switcher in the file (page turning, Footer menu): they must not trim anything. A trim
      that no line names is never touched: it belongs to the pilot. The list is cut as the script cuts it (swlib.lua:

@@ -454,8 +454,26 @@ function change(fn, o){
   refresh(o.keepInsp ? 'keep' : 'all');
   saveDraftSoon();
 }
-function undo(){ if (!S.undo.length) return; S.redo.push(snapshot()); S.cfg = JSON.parse(S.undo.pop()); S.lastKey = ''; dirtyNow(); fixView(); simEnsure(); refresh('all'); saveDraftSoon(); }
-function redo(){ if (!S.redo.length) return; S.undo.push(snapshot()); S.cfg = JSON.parse(S.redo.pop()); S.lastKey = ''; dirtyNow(); fixView(); simEnsure(); refresh('all'); saveDraftSoon(); }
+/* One history for the whole set, in the order of the changes: a text is the state of the buttons, an object a change of
+   the model or of the radio settings ({m: state before, what, on: page it was made on}). Undo and Redo go to the page
+   where the change was made, so what changes is always in sight. */
+function histGo(from, to, msg){
+  if (!from.length || (MV.on && MV.guard())) return;
+  const e = from.pop();
+  if (typeof e === 'string'){
+    to.push(snapshot()); S.cfg = JSON.parse(e); S.lastKey = ''; dirtyNow(); fixView(); simEnsure();
+    if (MV.on){ MV.close(); toast(t(msg + 'B')); } refresh('all'); saveDraftSoon(); return;
+  }
+  const now = {m:Object.assign(MV.snap(), {sec:e.m.sec}), imp:W.imported, what:e.what, on:e.on};
+  if (!MV.restore(e.m)){ toast(t('histNo')); renderTop(); return; }
+  to.push(now); W.imported = e.imp; chSrc.key = ''; dirtyNow(); saveDraftSoon();
+  if (e.on === 'model' && !MV.on) MV.open(); else if (e.on !== 'model' && MV.on) MV.close();
+  if (MV.on) MV.render(); refresh('all'); toast(t(msg, {what:e.what}));
+}
+function undo(){ histGo(S.undo, S.redo, 'undone'); }
+function redo(){ histGo(S.redo, S.undo, 'redone'); }
+/* the model of the set is another one: its own steps no longer mean anything */
+function histForget(){ const own = (e) => typeof e === 'string'; S.undo = S.undo.filter(own); S.redo = S.redo.filter(own); }
 function fixView(){
   const c = S.cfg;
   if (S.page >= c.pages.length) S.page = Math.max(0, c.pages.length - 1);
@@ -477,7 +495,7 @@ function defAct(sec, isF){
   return act;
 }
 function simReset(){
-  const c = S.cfg; S.sim = {secs:{}, st:{}, now:Date.now()};
+  const c = S.cfg; S.sim = {secs:{}, st:{}, said:{}, now:Date.now()};
   c.pages.forEach((p, i) => S.sim.secs['p' + i] = {act:defAct(p, false)});
   if (c.footer) S.sim.secs.footer = {act:defAct(c.footer, true), until:{}};
   /* linked buttons: active at start if one of them is (DEFAULT) */
@@ -487,6 +505,7 @@ function simReset(){
   if (c.status) for (const [k, cell] of Object.entries(c.status.cells)) if (cell.vals[0] && U.isNum(cell.vals[0].v)) S.sim.st[k] = +cell.vals[0].v;
   const a = armSpec(), ks = armCells(a);
   if (ks.length && S.sim.st[ks[0]] !== undefined) S.armed = armedAt(a, S.sim.st[ks[0]]);
+  if (c.status) for (const k of Object.keys(c.status.cells)) cellSay(+k, true);
 }
 function simEnsure(){
   if (!S.sim) return simReset();
@@ -529,16 +548,27 @@ function armValue(cell, a, on){
   if (on) return a.gt ? (a.thr < 100 ? 100 : 150) : (a.thr > -100 ? -100 : -150);
   return a.gt ? (a.thr >= -100 ? -100 : -150) : (a.thr <= 100 ? 100 : 150);
 }
-/* "Armed" switch -> channel: the status cells of the arming channel move, with their announcement */
+/* what a status cell shows changed: announced, as its line says (quiet: only noted); not twice when a special function
+   of the model has just played the same file */
+const tPlayed = new Map();
+function cellSay(k, quiet){
+  const cell = S.cfg.status && S.cfg.status.cells[k]; if (!cell || !cell.vals.length || !S.sim) return null;
+  const v = S.sim.st[k] !== undefined ? S.sim.st[k] : +cell.vals[0].v, sv = U.nearestVal(cell, v), id = sv ? sv.v + '|' + sv.ann : '', was = S.sim.said[k];
+  S.sim.said[k] = id;
+  if (!quiet && was !== undefined && was !== id && sv && sv.ann && sv.ann !== '-' && !(Date.now() - (tPlayed.get(sv.ann) || 0) < 1500)) say('st' + k, sndPath(sv.ann), undefined, 0.25);
+  return sv;
+}
+/* "Armed" switch: with the model of the set, the controls that arm (or disarm) it are moved, so both pages show the same
+   radio (testGo); without a model, the status cells of the arming channel move */
 function setArmed(on){
-  S.armed = on; simEnsure();
-  const a = armSpec(), c = S.cfg;
-  for (const k of armCells(a)){
+  simEnsure();
+  const a = armSpec(), c = S.cfg, ks = armCells(a);
+  if (a && linked()){ const cell = ks.length ? c.status.cells[ks[0]] : {vals:[]}; testGo(a.ch - 1, armValue(cell, a, on), (x, y) => armedAt(a, x) === armedAt(a, y)); return; }
+  S.armed = on;
+  for (const k of ks){
     const cell = c.status.cells[k], old = S.sim.st[k] !== undefined ? S.sim.st[k] : +cell.vals[0].v;
     if (armedAt(a, old) === on) continue;
-    const x = armValue(cell, a, on); S.sim.st[k] = x;
-    const sv = U.nearestVal(cell, x);
-    if (sv && sv !== U.nearestVal(cell, old)){ const p = sv.ann && sv.ann !== '-' ? sndPath(sv.ann) : null; if (p) say('st' + k, p, undefined, 0.25); }
+    S.sim.st[k] = armValue(cell, a, on); cellSay(k);
   }
   refresh('stage');
 }
@@ -557,15 +587,16 @@ function press(n, isF, via){
   const c = S.cfg; simEnsure();
   if (isLocked()){ toast(t('lockedToast')); return; }
   /* with the 6-position selector, a button is pressed by moving to a new position: the current one does nothing */
-  if (isSix() && !isF && via !== 'touch' && via !== 'apply'){
+  if (isSix() && !isF && via !== 'touch' && via !== 'apply' && via !== 'pot'){
     if (S.sim.six === n){ toast(t('sixSame', {n})); return; }
-    S.sim.six = n;
+    S.sim.six = n; testSix(n);
   }
   const sec0 = isF ? c.footer : c.pages[S.page];
   if (!sec0) return;
   const e = U.effBtn(c, sec0, n, isF); if (!e) return;
   const sec = e.sec, key = isF ? 'footer' : 'p' + S.page;
   const st = S.sim.secs[key] || (S.sim.secs[key] = {act:{}, until:{}});
+  if (via !== 'touch' && via !== 'slider') testKey(n);
   const role = U.btnRole(sec, n, isF);
   const gi = U.groupOf(sec, n), g = gi >= 0 ? sec.groups[gi] : null;
   const dl = delayOf('ANNOUNCE_DELAY', 0.6), sp = spOf(e.b), spOff = spOffOf(e.b);
@@ -584,6 +615,7 @@ function press(n, isF, via){
     void wasOn; animate(true);
   } else { st.act[n] = st.act[n] ? 0 : 1; say(bKey, st.act[n] ? sp : spOff, undefined, dl); }
   if (role === 'SINGLE' || role === 'MOMENTARY') linkFollow(e.b, role, st, n);
+  if (linked()) testNow();
   refresh('stage');
 }
 /* ---------- EdgeTX Switcher in the live test of the Model view: the pages and buttons of the buttons file of that
@@ -613,6 +645,7 @@ function switcherOutputs(){
       }
     }
   }
+  const lk = /^L0*(\d{1,2})$/i.exec(U.gval(c, 'LOCK_TOUCH') || ''); if (lk && lockBtn() && armSpec()) ls[+lk[1]] = isLocked();   /* the logical switch of the lock follows it */
   return {ls, gv:Object.assign({}, gvOff, gvOn)};
 }
 const plainTxt = (v) => String(v || '').replace(/£[^£]*£/g, '').replace(/\s+/g, ' ').trim();
@@ -625,8 +658,8 @@ function buttonsFor(modelName, mtext){
   if (!S.cfg || !S.file || !modelName || S.file.toLowerCase() !== U.modelFile(modelName).toLowerCase()) return null;
   const text = U.serialize(S.cfg);
   if (btnMem && btnMem.text === text && btnMem.src === mtext && btnMem.rad === W.radio) return btnMem;
-  let model = mtext; try { const p = MODEL.plan(S.cfg, U, mtext, {radioYml:W.radio || ''}); if (p.changes.length){ const o = MODEL.apply(mtext, p.changes); if (MODEL.verify(mtext, o, p.changes)) model = o; } } catch (e) {}
-  btnMem = {text, src:mtext, rad:W.radio, model, cfg:JSON.parse(JSON.stringify(S.cfg)), U, plain:(v) => plainTxt(v) || (U.picto(v) ? U.picto(v).name : '')};
+  let model = mtext, changes = []; try { const p = MODEL.plan(S.cfg, U, mtext, {radioYml:W.radio || ''}); if (p.changes.length){ const o = MODEL.apply(mtext, p.changes); if (MODEL.verify(mtext, o, p.changes)){ model = o; changes = p.changes; } } } catch (e) {}
+  btnMem = {text, changes, src:mtext, rad:W.radio, model, cfg:JSON.parse(JSON.stringify(S.cfg)), U, plain:(v) => plainTxt(v) || (U.picto(v) ? U.picto(v).name : '')};
   return btnMem;
 }
 /* the ticks of the ground check, per model, on this device */
@@ -647,12 +680,154 @@ function switcherApi(modelName){
     press(n, isF){ press(n, isF, 'model'); },
     turn(d){ navPage(d); },
     outputs:switcherOutputs,
-    counter:U.isNum(U.gval(c, 'PAGE_COUNTER_GV')) ? +U.gval(c, 'PAGE_COUNTER_GV') : 0,
-    nav:{prev:navList(c, 'PAGE_PREV'), next:navList(c, 'PAGE_NEXT')},
-    /* the lock (LOCK_ARMED = CHn > x): the channel as the live test computes it */
-    arm:armSpec(), setArmed(on){ S.armed = !!on; },
-    reset(){ simReset(); }
+    six:isSix()
   };
+}
+/* ---------- the test, one for the two pages (tester.js): the model of the set, as Save would write it, and the script
+   of the radio (swpage.lua) played on it cycle by cycle. The Buttons page (TEST) and the Model page (TEST) show the same
+   channels, armed state, Footer menu, sound cut and pages, and act on the same controls. Without a model that goes with
+   the buttons file, the Buttons page keeps its own simple test. ---------- */
+const Test = TESTER.create(MODELSIM, LINKS); Test.setReader((tx) => { try { return ETXYAML.obj(ETXYAML.parse(tx).root) || {}; } catch (e) { return {}; } });
+let tLinked = false, tStale = true, tFresh = true, tQuiet = true, tTimer = 0, tLast = 0, tAcc = 0, tMoved = 0, tNav = null, tGv, tSix, tSig = '', tFoot = false, tThumb = 0;
+/* the model under test follows the set: changed on one page or the other, it is taken as it is now and the test goes on */
+function testLoad(){
+  tStale = false; const m = MV.getSet(); if (!m){ if (Test.sim) Test.drop(); tLinked = false; tFresh = false; return false; }
+  const B = buttonsFor(m.name, m.text), fresh = tFresh || !Test.sim; tFresh = false;
+  const changed = Test.load(B ? B.model : m.text, m.radio, {fresh}), was = tLinked; tLinked = !!(B && Test.sim);
+  if (Test.sim && (changed || was !== tLinked)){ tNav = null; tGv = tSix = undefined; tQuiet = true; if (tLinked) simEnsure(); for (let k = 0; k < 4; k++){ Test.step(12); testEngine(true); } testShow(); }
+  return !!Test.sim;
+}
+const linked = () => { if (tStale) testLoad(); return tLinked; };
+const footList = () => S.cfg.footer ? String(kvGet(S.cfg.footer, 'SWITCH') || 'SF_').split(/[,\s]+/).filter(Boolean) : [];
+const footOn = () => S.footForce || footList().some(x => Test.isOn(x));
+const NAV_TRIM = /^(AUTO|T\d|RUD|ELE|THR|AIL|DIR|PRF|GAZ)/i;
+/* one cycle of the script: its outputs written again when the model holds something else, the lock, the sound cut, the
+   Footer menu, the pages (switches or counter), the 6-position selector */
+function testEngine(quiet){
+  const sim = Test.sim; if (!sim || !tLinked || !S.sim) return; const c = S.cfg;
+  const a = armSpec(), wasL = isLocked(); if (a) S.armed = armedAt(a, Test.pct(a.ch - 1)); const lk = isLocked(); if (lk !== wasL) tNav = null;
+  const mt = U.gval(c, 'MUTE'); if (mt && Test.named(mt)){ const m = S.muteForce || Test.isOn(mt); if (m && !S.muted) Snd.stop(); S.muted = m; }
+  if (c.footer){ const f = footOn(); if (tFoot && !f && S.sim.secs.footer) S.sim.secs.footer.until = {}; tFoot = f; if (S.mode === 'test'){ S.footerShow = f; if (!f && S.view === 'footer') S.view = 'page'; } }
+  Test.write(switcherOutputs());
+  const cn = U.isNum(U.gval(c, 'PAGE_COUNTER_GV')) ? +U.gval(c, 'PAGE_COUNTER_GV') : 0;
+  if (cn){
+    const v = sim.getGlobalVariable(cn - 1, 0); if (tGv === undefined) tGv = v;
+    if (v !== tGv){ const d = v - tGv; tGv = v; if (v > 900 || v < -900){ sim.setGlobalVariable(cn - 1, 0, 0); tGv = 0; } if (!quiet) turnPage(d); }
+  } else if (c.pages.length > 1){
+    const on = (k) => navList(c, k).some(x => !(lk && NAV_TRIM.test(x)) && Test.isOn(x)), p = on('PAGE_PREV'), n = on('PAGE_NEXT');
+    if (tNav && !quiet){ if (n && !tNav.n && !p) turnPage(1); else if (p && !tNav.p && !n) turnPage(-1); }
+    tNav = {p, n};
+  }
+  if (isSix()){ const i = sixPot(); if (i >= 0){ const k = Math.round((sim.state().ana[4 + i] + 1024) / 2048 * 5) + 1; if (tSix !== undefined && k !== tSix){ tSix = k; S.sim.six = k; if (!quiet) press(k, false, 'pot'); } tSix = k; } }
+}
+const sixPot = () => Test.sim ? Test.sim.model.pots.indexOf(U.up(U.gval(S.cfg, 'SIXPOS') || '')) : -1;
+function testSix(n){ if (!linked()) return; const i = sixPot(); if (i < 0) return; const p = -100 + (n - 1) * 40; Test.sim.setPot(i, p * 10.24); Test.ui.pots[Test.sim.model.pots[i]] = p; tSix = n; }
+/* a button of the radio is a switch that keeps its position: each press changes it, for a mix that would read it */
+function testKey(n){ if (!linked()) return; const nm = U.buttonsMap(S.cfg)[n - 1], i = nm ? Test.sim.model.swNames.indexOf(nm) : -1; if (i >= 0 && Test.sim.model.isFs[i]) Test.sim.setFs(i, !Test.sim.state().cfs[i]); }
+/* what the radio shows, from the channels of the model; the announcements of the status cells that change, and the
+   tracks played by the special functions of the model */
+function testShow(){
+  if (!Test.sim) return; const quiet = tQuiet; tQuiet = false;
+  const now = Date.now(), tr = Test.tracks(now); if (!quiet && !S.muted) for (const x of tr){ tPlayed.set(x, now); Snd.play({path:'/SOUNDS/' + radioVoice() + '/' + x + '.wav'}); }
+  const all = Test.outs(), sum = all.join() + Test.sim.state().fm; if (sum !== testShow.sum){ testShow.sum = sum; tMoved = now; }
+  if (tLinked && S.sim){
+    const out = all, c = S.cfg, s2 = S.sim, a = armSpec(); if (a) S.armed = armedAt(a, out[a.ch - 1] / 10.24);
+    if (c.status) for (const k of Object.keys(c.status.cells)){ const cell = c.status.cells[k]; if (cell.ch === undefined || !cell.vals.length) continue; s2.st[k] = Math.round(out[cell.ch - 1] / 1.024) / 10; cellSay(+k, quiet); }
+    if (c.topbar){ s2.zoneOff = {}; s2.vals = {}; const g = Test.sim.state().gv; c.topbar.zones.forEach((z, i) => { const ty = U.up(z.f[0]); let m; if (ty === 'SWITCH' && Test.named(z.f[2])) s2.zoneOff[i] = !Test.isOn(z.f[2]); else if (ty === 'VALUE' && (m = /^(ch|gv)(\d+)$/i.exec(z.f[2] || ''))) s2.vals[z.f[2].toLowerCase()] = m[1].toLowerCase() === 'ch' ? Math.floor(out[+m[2] - 1] / 10.24 + 0.5) + '%' : String(g[+m[2] - 1]); }); s2.trims = Test.trims(); }
+    const sig = JSON.stringify([s2.st, S.armed, isLocked(), tFoot, S.muted, S.page, s2.zoneOff, s2.vals, s2.trims, [...Test.forced.keys()], s2.secs]);
+    if (sig !== tSig){ tSig = sig; tMoved = now; testStage(); }
+  }
+  if (MV.on) MV.paintLive();
+}
+/* language folder of the sounds of the radio */
+function radioVoice(){ const m = /^\s*ttsLanguage:[ \t]*"?(\w+)"?/m.exec(W.radio || ''); return m ? m[1] : S.cfg ? voiceDir() : 'en'; }
+/* the Buttons page follows without being built again: the slider under the finger is left to it */
+function testStage(all){
+  testToggles(); if (MV.on || !S.cfg || $('#app').hidden) return;
+  let strip = false; if (testStage.foot !== S.footerShow){ testStage.foot = S.footerShow; strip = true; }
+  for (const e of document.querySelectorAll('#simbar input[data-st]')){
+    const k = +e.dataset.st, cell = S.cfg.status && S.cfg.status.cells[k]; if (!cell) continue; const v = S.sim.st[k], box = e.parentElement, fc = tLinked && Test.forced.has(cell.ch - 1);
+    if (v !== undefined && (S.slide !== k || all) && +e.value !== Math.round(v)) e.value = Math.round(v);
+    const sv = U.nearestVal(cell, v === undefined ? 0 : v), tx = U.up(sv ? (sv.txt || sv.ann || 'DEFAUT') : ''), b = box.querySelector('b'); if (b && b.textContent !== tx) b.textContent = tx;
+    if (box.classList.contains('forced') !== fc){ box.classList.toggle('forced', fc); const src = swNameOf(cell.ch); box.title = fc ? t('tForcedTip') : src ? '' : stWhy(); box.querySelector('.stsrc').textContent = (src ? src + ' - ' : '') + 'CH' + cell.ch + (fc ? ' · ' + t('tForcedTag') : ''); }
+  }
+  if (S.mode !== 'test') { drawMain(); return; }
+  if (strip) renderStrip(); drawMain();
+  clearTimeout(tThumb); tThumb = setTimeout(() => { if (S.cfg && !MV.on) drawThumbs([...document.querySelectorAll('#navlist canvas.thumb')]); }, 250);
+}
+/* Footer, Audio, Armed: the same switches on the two pages */
+function testToggles(){ const st = {foot:MV.on || S.mode === 'test' ? (tLinked ? tFoot : S.footerShow) : S.footerShow, audio:!S.muted, arm:S.armed}; for (const e of document.querySelectorAll('input[data-tt]')) if (e.checked !== !!st[e.dataset.tt]) e.checked = !!st[e.dataset.tt]; }
+/* after an action: the radio reacts at once */
+function testNow(){ if (!Test.sim) return; for (let k = 0; k < 2; k++){ Test.step(4); testEngine(); } Test.step(4); testShow(); tMoved = Date.now(); testRun(); }
+const testing = () => !!Test.sim && document.visibilityState !== 'hidden' && (MV.on ? MV.state.sec === 'test' : tLinked && !!S.cfg && !$('#app').hidden && S.mode === 'test');
+/* the time of the radio passes while a TEST is shown: 20 times a second, less often when nothing has moved for a while */
+function testRun(){
+  if (tTimer) return; if (tStale && (MV.on || (S.cfg && S.mode === 'test'))) testLoad(); if (!testing()) return;
+  tLast = performance.now(); tAcc = 0;
+  const tick = () => {
+    if (tStale) testLoad();
+    if (!testing()){ tTimer = 0; return; }
+    const now = performance.now(); tAcc += Math.min(500, now - tLast); tLast = now;
+    let n = Math.floor(tAcc / 10); tAcc -= n * 10; while (n > 0){ Test.step(Math.min(5, n)); n -= 5; testEngine(); }
+    testShow(); tTimer = setTimeout(tick, Date.now() - tMoved > 4000 ? 160 : 50);
+  };
+  tTimer = setTimeout(tick, 50);
+}
+/* the buttons that could give a value to a channel, and the outputs of the script once pressed */
+function buttonMoves(){
+  const c = S.cfg, list = [], keep = JSON.stringify(S.sim.secs), secs = c.pages.map((p, i) => ({sec:p, key:'p' + i, page:i, isF:false})); if (c.footer) secs.push({sec:c.footer, key:'footer', page:-1, isF:true});
+  for (const x of secs) for (let n = 1; n <= 6; n++){
+    const b = x.sec.btn[n]; if (!b || b.kind !== 'def' || !lsigOf(b)) continue; const role = U.btnRole(x.sec, n, x.isF); if (role === 'MOMENTARY') continue;
+    const st = S.sim.secs[x.key]; if (!st || (role === 'RADIO' && st.act[n])) continue;
+    const gi = U.groupOf(x.sec, n), g = gi >= 0 ? x.sec.groups[gi] : null, was = st.act[n]; if (g && role !== 'SINGLE') for (const k of g.sws) st.act[k] = 0; st.act[n] = role === 'RADIO' ? 1 : was ? 0 : 1; if (role === 'SINGLE') linkFollow(b, role, st, n);
+    list.push({page:x.page, isF:x.isF, n, txt:plainTxt(b.txt) || 'SW' + n, out:switcherOutputs()}); S.sim.secs = JSON.parse(keep);
+  }
+  return list;
+}
+/* bring a channel to a value (Armed switch, slider of a status cell) by the controls of the model */
+function testGo(ch, v, same){
+  const r = Test.go(ch, v, same, buttonMoves());
+  if (r && r.btn && isLocked()){ toast(t('lockedToast')); testStage(true); return 'locked'; }   /* armed: the buttons do nothing, as on the radio */
+  if (r && r.btn){ const p = S.page; if (!r.btn.isF) S.page = r.btn.page; press(r.btn.n, r.btn.isF, 'slider'); S.page = p; toast(t('tBtn', {ch:'CH' + (ch + 1), txt:r.btn.txt, where:r.btn.isF ? 'Footer' : t('lkPage', {n:r.btn.page + 1})})); }
+  else if (r === 'forced') toast(t('tForced', {ch:'CH' + (ch + 1), v:Math.round(v)}));
+  testNow(); if (!MV.on && !S.slide) refresh('stage'); return r;
+}
+function testSlide(k, x){
+  S.slideTo = x; if (S.sliding) return; S.sliding = true;
+  requestAnimationFrame(() => { S.sliding = false; const cell = S.cfg && S.cfg.status && S.cfg.status.cells[k]; if (!cell) return; testGo(cell.ch - 1, S.slideTo, (a, b) => U.nearestVal(cell, a) === U.nearestVal(cell, b)); });
+}
+/* arrow keys on a slider: the next value of the cell */
+function testCell(k, d){ const cell = S.cfg.status.cells[k], vs = cell.vals.map(q => +q.v).sort((a, b) => a - b), now = +U.nearestVal(cell, S.sim.st[k] || 0).v, i = vs.indexOf(now) + d; if (i >= 0 && i < vs.length) testGo(cell.ch - 1, vs[i], (a, b) => U.nearestVal(cell, a) === U.nearestVal(cell, b)); }
+/* the switch that shows the Footer menu is held (its padlock closed on the Model page) or let go */
+function testFooter(on, still){
+  if (!linked()){ S.footerShow = on; if (!on && S.view === 'footer') S.view = 'page'; if (!still) refresh('all'); return; }
+  const L2 = footList(); S.footForce = false;
+  if (on){ const x = L2.find(n => /^!?S/i.test(n) && Test.canSet(n)) || L2.find(n => Test.canSet(n)); if (!x || !Test.setOn(x, true)) S.footForce = true; }
+  else { for (const n of L2) if (Test.isOn(n)) Test.setOn(n, false); const left = L2.find(n => Test.isOn(n)); if (left) toast(t('tHeld', {sw:left})); }
+  testNow(); if (!still && !MV.on) refresh('all');
+}
+/* the switch that cuts the announcements (MUTE) */
+function testAudio(on){
+  const mt = S.cfg && U.gval(S.cfg, 'MUTE');
+  if (mt && linked()){ S.muteForce = false; if (Test.isOn(mt) === on && !Test.setOn(mt, !on) && !on) S.muteForce = true; if (on && Test.isOn(mt)) toast(t('tHeld', {sw:mt})); testNow(); }
+  else { S.muted = !on; } if (S.muted) Snd.stop(); testToggles();
+}
+/* a switch of the touch top bar, touched here to see both states: the control of the model moves */
+function testZone(i){
+  const z = S.cfg.topbar && S.cfg.topbar.zones[i], sw = z && z.f[2];
+  if (linked() && Test.named(sw)){ if (Test.canSet(sw)){ Test.setOn(sw, !Test.isOn(sw)); testNow(); } else toast(t('tFollows', {sw})); return; }
+  S.sim.zoneOff = S.sim.zoneOff || {}; S.sim.zoneOff[i] = !S.sim.zoneOff[i]; drawMain();
+}
+/* as when the radio is switched on: buttons, controls, channels, on both pages */
+function testReset(){
+  pend.clear(); Snd.stop(); S.footForce = S.muteForce = false; tNav = null; tGv = tSix = undefined; if (S.cfg) simReset();
+  if (tStale) testLoad(); if (Test.sim){ Test.reset(); tQuiet = true; for (let k = 0; k < 4; k++){ Test.step(12); testEngine(true); } testShow(); }
+  toast(t('simReset')); if (S.cfg && !MV.on) refresh('stage'); testRun();
+}
+/* the screen of the radio, drawn in the Model page too */
+function testScreen(cv){
+  if (!cv || !S.cfg || !tLinked) return; const [Ws, Hs, tb] = RADIO.screen(scr()); if (cv.width !== Ws){ cv.width = Ws; cv.height = Hs + tb; }
+  const md = S.mode; S.mode = 'test'; try { paint(cv.getContext('2d'), scr(), S.page, {footer:tFoot, lock:isLocked(), t:performance.now(), modeLabel:true, ph:Math.floor(Date.now() / 500) % 2, popup:S.sim.pop && S.sim.pop.until > Date.now() ? S.sim.pop.txt : null}); } finally { S.mode = md; }
 }
 /* linked buttons (same outputs, outside any group, on any page or in the Footer menu): one shared state */
 const lsigOf = (b) => (b.outs || []).filter(o => /^(L\d{1,2}|GV\d{1,2}=)/.test(o)).map(o => o.replace(/^L0*(\d+)$/, 'L$1').replace(/^GV0*(\d+)=/, 'GV$1=')).sort().join(';');
@@ -689,7 +864,11 @@ function turnPage(d){
   if (S.view !== 'footer' && S.view !== 'page') S.view = 'page'; if (S.view === 'page') S.sel = null; refresh(S.view === 'page' ? 'all' : 'stage');
 }
 
-function setMode(m){ if (!S.cfg || S.mode === m) return; S.mode = m; if (m === 'test') S.sel = null; refresh('all'); }
+function setMode(m){
+  if (!S.cfg || S.mode === m) return; S.mode = m;
+  if (m === 'test'){ S.sel = null; tQuiet = true; if (linked()){ if (S.cfg.footer && (S.footerShow || S.view === 'footer') && !footOn()) testFooter(true, true); else testShow(); } }   /* the Footer menu looked at in EDIT stays shown: its switch is held */
+  refresh('all');
+}
 /* PageUp / PageDown: next page in both modes (in SIMULATION it turns the page like the radio) */
 function stepPage(d){
   const n = S.cfg.pages.length; if (!n) return;
@@ -874,8 +1053,8 @@ async function loadText(text, file, handle, kind, keepModel){
   S.encNote = S.encNote || '';
   if (!keepModel){ resetSet(); try { await syncModelFor(file); } catch (e) {} }
   S.cfg = U.parse(text); S.file = file; S.handle = handle || null; cleanNow();
-  S.undo = []; S.redo = []; S.view = 'page'; S.page = 0; S.sel = null; S.mode = 'test'; S.footerShow = false; S.armed = false;
-  simReset(); ls.del('etxm.draft');
+  S.undo = []; S.redo = []; S.view = 'page'; S.page = 0; S.sel = null; S.mode = 'test'; S.footerShow = false; S.armed = false; S.muted = false; S.footForce = S.muteForce = false;
+  tFresh = tStale = true; simReset(); ls.del('etxm.draft');
   ls.set('etxm.last', {file, path:S.srcPath || '', ts:Date.now()}); S.originPath = S.srcPath || ''; S.srcPath = '';
   if (handle && handle.kind === 'file') Store.kvSet('lastFile', handle); else Store.kvSet('lastFile', null);
   if (kind) await addVersion(kind, U.serialize(S.cfg));
@@ -926,6 +1105,7 @@ async function quitApp(){
   setTimeout(() => { if (!window.closed){ if (dirty){ S.dirty = true; refresh('top'); } toast(t('quitFail')); } }, 500);
 }
 async function closeFile(){
+  if (MV.on && MV.guard()) return;
   if (!(await confirmLoseChanges())) return;
   const L = ls.get('etxm.last', null); if (L){ L.closed = true; ls.set('etxm.last', L); }
   ls.del('etxm.draft'); try { Snd.stop(); } catch (e) {}
@@ -1047,7 +1227,7 @@ async function readyText(){
   if (errs.length){
     const r = await dialog(t('save'), h('p', {text:t('saveBlocked', {n:errs.length})}), [{l:t('keepDraft'), v:'draft'}, {l:t('seeErrors'), v:'see', pri:true}]);
     if (r === 'draft'){ await addVersion('draft', text); toast(t('vDraft') + ' ✓'); }
-    if (r === 'see') openIssues();
+    if (r === 'see'){ if (MV.on) MV.close(); openIssues(); }
     return null;
   }
   if (U.semantic(U.parse(text)) !== U.semantic(S.cfg)){ dialog(t('save'), h('p', {text:t('guardFail')})); return null; }
@@ -1650,7 +1830,7 @@ async function importSet(src){
   if (local !== null) await addVersion('beforeImport', local);
   if (set.txt !== null){
     if (S.cfg && sel.file.toLowerCase() === S.file.toLowerCase()){
-      S.undo.push(snapshot()); S.redo = []; S.cfg = U.parse(set.txt); S.sel = null; simReset();
+      S.undo = []; S.redo = []; S.cfg = U.parse(set.txt); S.sel = null; tFresh = tStale = true; simReset();   /* a whole set replaced: the earlier steps belong to the other one (histories and automatic copies keep it) */
       if (S.view === 'page' && S.page >= S.cfg.pages.length) S.page = 0;
       await addVersion('imported', set.txt);
     } else await loadText(set.txt, sel.file, null, 'imported', true);
@@ -2515,13 +2695,17 @@ function modelWhere(i){
 const issuesFor = (pred) => S.issues.filter(pred);
 function refresh(what){
   if (!S.cfg) return;
+  if (what !== 'stage') tStale = true;
   simEnsure();
+  /* the Model view is shown: this page is drawn again when it comes back (MV.close) */
+  if (MV.on){ if (what !== 'stage'){ loadChSrc(); validateNow(); renderTop(); } testRun(); return; }
   loadChSrc();
   validateNow();
   renderTop(); fitTop();
   layoutCols();
   drawMain();
-  if (what === 'stage') { renderStrip(); renderSim(); drawThumbs([...document.querySelectorAll('#navlist canvas.thumb')]); return; }
+  testRun();
+  if (what === 'stage') { renderStrip(); if (!S.slide) renderSim(); testToggles(); drawThumbs([...document.querySelectorAll('#navlist canvas.thumb')]); return; }
   showViewPanes(); renderNav(); renderStrip(); renderSim(); renderStageBar();
   if (what === 'top') return;
   if (what !== 'keep') renderInsp(); else renderInspIssues();
@@ -2547,12 +2731,21 @@ function fitTop(){
   for (const st of steps){ if (!over()) return; top.classList.add(st); }
 }
 addEventListener('resize', () => { clearTimeout(fitTop.t); fitTop.t = setTimeout(fitTop, 80); });
+/* points to check of the whole set: the same button and the same count on the two pages (the file of the buttons, the
+   model and the radio settings); on the Buttons page the model is read again a moment after the last change */
+let mPts = {e:0, w:0}, tPts = 0;
+const btnPts = () => { const n = (s2) => S.cfg ? S.issues.filter(i => i.sev === s2).length : 0; return {e:n('error'), w:n('warn')}; };
+function ptsSoon(){ clearTimeout(tPts); tPts = setTimeout(() => { if (MV.on || !S.cfg) return; MV.sync(); const p = MV.points(); if (p.e === mPts.e && p.w === mPts.w) return; mPts = p; renderTop(); if ($('#drawer').classList.contains('open')) renderIssues(); }, 300); }
+function checkBtn(tip){
+  const b = $('#bCheck'), x = btnPts(), e = x.e + mPts.e, w = x.w + mPts.w, full = e ? t('nErr', {n:e}) : w ? t('nWarn', {n:w}) : t('ready');
+  b.className = 'check ' + (e ? 'err' : w ? 'warn' : 'ok'); b.innerHTML = (e ? SVG.x : w ? SVG.warn : SVG.ok) + (e || w ? '<span class="cnt">' + (e || w) + '</span>' : '');
+  b.title = full + ' — ' + tip; b.setAttribute('aria-label', full); $('#bSave').classList.toggle('blocked', !!x.e);
+}
 /* the check button in the Model view: green when all is well; the tip sums up, the click opens the details */
 function mvCheckBtn(){
-  const b = $('#bCheck'), s2 = MV.status(), n = s2.list.filter(x => x.sev !== 'info').length;
-  b.className = 'check ' + s2.level; b.innerHTML = (s2.level === 'err' ? SVG.x : s2.level === 'warn' ? SVG.warn : SVG.ok) + (n ? '<span class="cnt">' + n + '</span>' : '');
+  const b = $('#bCheck'), s2 = MV.status(); mPts = MV.points(); checkBtn(t('checkTip') + '\n' + s2.where);
   const nm = $('#mvName'), o = MV.state.o; if (nm){ nm.hidden = !o; nm.textContent = o ? (o.name || '') + ' · ' + MV.state.file.split('/').pop() : ''; nm.title = s2.where; }
-  b.hidden = !s2.has; b.title = s2.tip + '\n' + t('mvCheckTip'); b.setAttribute('aria-label', s2.head);
+  b.hidden = !s2.has;
 }
 function renderTop(){
   const el = $('#fname'); if (document.activeElement !== el) el.value = S.file;
@@ -2560,16 +2753,12 @@ function renderTop(){
     el.style.width = Math.ceil(Math.min(420, Math.max(60, m.measureText(el.value || '').width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 6))) + 'px'; } catch (e) {}
   const rn = $('#radioName'); if (rn){ rn.textContent = (U.RADIOS.find(r => r.id === S.radio) || {name:''}).name.split(' /')[0] + ' · ' + scr().replace('x', '×'); rn.title = t('toolRadio'); }
   $('#dirty').hidden = !anyDirty(); document.body.classList.toggle('isdirty', anyDirty());
+  const hs = (id, l, k) => { const b2 = $(id), e = l[l.length - 1]; b2.disabled = !l.length; b2.title = t(k) + (e && typeof e !== 'string' ? ' : ' + e.what + ' (' + t('mvBtn') + ')' : ''); };
+  hs('#bUndo', S.undo, 'undo'); hs('#bRedo', S.redo, 'redo');
   if (MV.on){ mvCheckBtn(); return; }
-  const e = S.issues.filter(i => i.sev === 'error').length, w = S.issues.filter(i => i.sev === 'warn').length;
-  const b = $('#bCheck');
-  b.className = 'check ' + (e ? 'err' : w ? 'warn' : 'ok');
-  const full = e ? t('nErr', {n:e}) : w ? t('nWarn', {n:w}) : t('ready');
-  b.innerHTML = (e ? SVG.x : w ? SVG.warn : SVG.ok) + (e || w ? '<span class="cnt">' + (e || w) + '</span>' : '');
-  b.title = full + ' — ' + t('checkTip'); b.setAttribute('aria-label', full);
-  $('#bUndo').disabled = !S.undo.length; $('#bRedo').disabled = !S.redo.length;
+  checkBtn(t('checkTip')); ptsSoon();
   const xt = (Struct.canPick() ? t('exportTip') : t('exportTipDl')); $('#bSave').title = xt; $('#bSave').setAttribute('aria-label', xt);
-  const bx = $('#bSave'); bx.disabled = false; bx.classList.toggle('blocked', !!e);
+  $('#bSave').disabled = false;
 }
 
 /* ---------- nav ---------- */
@@ -2797,7 +2986,7 @@ function paint(ctx, scrKey, pageIdx, o){
     const nb = cfg.nbtn, sec = S.cfg.pages[page - 1], fOn = !!(o.footer && cfg.ftr);
     const chan = (i, cell) => { const v = S.sim && S.sim.st[i]; return v === undefined ? (cell.vals[0] ? cell.vals[0].v : 0) : v; };
     const hits = RADIO.renderApp(ctx, r0, {page, mask:maskOf(sec, page - 1, false, nb), ftrOn:fOn, ftrMask:fOn ? maskOf(S.cfg.footer, page - 1, true, nb) : 0,
-      lock:o.lock, t:Math.floor((o.t || 0) / 10), chan, popup:o.popup || null, full:S.mode === 'test' && !o.lock, screenW:W, zoneOn:(i) => !(S.sim && S.sim.zoneOff && S.sim.zoneOff[i])});
+      lock:o.lock, t:Math.floor((o.t || 0) / 10), chan, popup:o.popup || null, full:S.mode === 'test' && !o.lock, screenW:W, zoneOn:(i) => !(S.sim && S.sim.zoneOff && S.sim.zoneOff[i]), trims:S.sim && S.sim.trims, value:(src) => S.sim && S.sim.vals && S.sim.vals[src.toLowerCase()]});
     if (o.sel){
       ctx.strokeStyle = '#FFB020'; ctx.lineWidth = 2; ctx.setLineDash([5, 3]);
       for (const hh of hits){
@@ -2847,7 +3036,7 @@ function paint(ctx, scrKey, pageIdx, o){
 let thumbMem = new Map(), bgN = 0; const bgIds = new WeakMap();
 function thumbBase(){
   const c = S.cfg, sk = scr(), r = radioOf(sk), im = S.bg && S.bg.complete && S.bg.naturalWidth ? S.bg : null; if (im && !bgIds.has(im)) bgIds.set(im, ++bgN);
-  return JSON.stringify([sk, L, S.mode, modelName(), c.pages.length, im ? bgIds.get(im) + ':' + im.src.length : 0, r.err || 0, c.general.kv, c.status, c.topbar, !!c.footer, S.sim && S.sim.st, S.sim && S.sim.zoneOff]);
+  return JSON.stringify([sk, L, S.mode, modelName(), c.pages.length, im ? bgIds.get(im) + ':' + im.src.length : 0, r.err || 0, c.general.kv, c.status, c.topbar, !!c.footer, S.sim && S.sim.st, S.sim && S.sim.zoneOff, S.sim && S.sim.trims]);
 }
 const thumbSig = (base, i) => base + '|' + i + '|' + maskOf(S.cfg.pages[i], i, false, 6) + '|' + JSON.stringify(S.cfg.pages[i]);
 function drawThumbs(cvs, base){
@@ -2871,13 +3060,13 @@ let hits = [], mainF = null;
 function renderStageBar(){
   const bar = $('#stagebar'); bar.replaceChildren();
   const seg = h('div', {class:'seg modeseg', role:'group'},
-    h('button', {class:'m-edit' + (S.mode === 'edit' ? ' on' : ''), text:t('edit'), 'aria-pressed':String(S.mode === 'edit'), on:{click:() => { S.mode = 'edit'; refresh('all'); }}}),
-    h('button', {class:'m-sim' + (S.mode === 'test' ? ' on' : ''), text:t('test'), 'aria-pressed':String(S.mode === 'test'), on:{click:() => { S.mode = 'test'; S.sel = null; refresh('all'); }}}));
+    h('button', {class:'m-edit' + (S.mode === 'edit' ? ' on' : ''), text:t('edit'), 'aria-pressed':String(S.mode === 'edit'), on:{click:() => setMode('edit')}}),
+    h('button', {class:'m-sim' + (S.mode === 'test' ? ' on' : ''), text:t('test'), 'aria-pressed':String(S.mode === 'test'), on:{click:() => setMode('test')}}));
   bar.append(seg);
-  if (S.cfg.footer){ bar.append(h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', checked:S.footerShow, on:{change:(e) => { S.footerShow = e.target.checked; if (S.mode === 'edit'){ if (!S.footerShow && S.view === 'footer'){ S.view = 'page'; S.sel = null; } else if (S.footerShow && S.view === 'page'){ S.view = 'footer'; S.sel = null; } } refresh('all'); }}}), h('span', {text:t('footerShort')}))); }
+  if (S.cfg.footer){ bar.append(h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', 'data-tt':'foot', checked:S.footerShow, on:{change:(e) => { if (S.mode === 'test'){ testFooter(e.target.checked); return; } S.footerShow = e.target.checked; if (S.mode === 'edit'){ if (!S.footerShow && S.view === 'footer'){ S.view = 'page'; S.sel = null; } else if (S.footerShow && S.view === 'page'){ S.view = 'footer'; S.sel = null; } } refresh('all'); }}}), h('span', {text:t('footerShort')}))); }
   /* Audio only acts in TEST; in EDITION its place stays empty, so Footer and Armé never move when the mode changes */
-  if (U.gval(S.cfg, 'MUTE')) bar.append(h('label', {class:'togrow up' + (S.mode === 'test' ? '' : ' ghostslot'), 'aria-hidden':S.mode === 'test' ? null : 'true', inert:S.mode === 'test' ? null : ''}, h('input', {type:'checkbox', class:'tog', checked:!S.muted, title:t('simMute', {sw:U.gval(S.cfg, 'MUTE')}), on:{change:(e) => { S.muted = !e.target.checked; if (S.muted) Snd.stop(); }}}), h('span', {text:t('audio')})));
-  if (U.gval(S.cfg, 'LOCK_ARMED')) bar.append(h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', id:'armTog', checked:S.armed, on:{change:(e) => setArmed(e.target.checked)}}), h('span', {text:t('armedShort')})));
+  if (U.gval(S.cfg, 'MUTE')) bar.append(h('label', {class:'togrow up' + (S.mode === 'test' ? '' : ' ghostslot'), 'aria-hidden':S.mode === 'test' ? null : 'true', inert:S.mode === 'test' ? null : ''}, h('input', {type:'checkbox', class:'tog', 'data-tt':'audio', checked:!S.muted, title:t('simMute', {sw:U.gval(S.cfg, 'MUTE')}), on:{change:(e) => testAudio(e.target.checked)}}), h('span', {text:t('audio')})));
+  if (U.gval(S.cfg, 'LOCK_ARMED')) bar.append(h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', id:'armTog', 'data-tt':'arm', checked:S.armed, on:{change:(e) => setArmed(e.target.checked)}}), h('span', {text:t('armedShort')})));
   $('#radio').classList.toggle('test', S.mode === 'test');
   $('#stage').classList.toggle('test', S.mode === 'test');
   $('#caption').replaceChildren(S.mode === 'test' ? qline(t('hScreenTest'), t('captionTest')) : qline(t('hScreenEdit'), t('captionEdit')));
@@ -2979,7 +3168,7 @@ function onCanvasClick(e){
     if (hit.kind === 'top') turnPage(x > rect.width / k / 2 ? 1 : -1);
     if (hit.kind === 'zone'){
       const z = S.cfg.topbar && S.cfg.topbar.zones[hit.n], ty = z ? U.up(z.f[0]) : 'PAGE';
-      if (ty === 'SWITCH'){ S.sim.zoneOff = S.sim.zoneOff || {}; S.sim.zoneOff[hit.n] = !S.sim.zoneOff[hit.n]; drawMain(); }
+      if (ty === 'SWITCH') testZone(hit.n);
       else if (ty === 'PAGE'){ if (isLocked()) toast(t('lockedTouch')); else turnPage(1); }
     }
     return;
@@ -3484,7 +3673,7 @@ function renderSim(){
     b.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="' + (d < 0 ? 'M3 16 L16 4 V11 H29 V21 H16 V28 Z' : 'M29 16 L16 4 V11 H3 V21 H16 V28 Z') + '"/></svg>';
     return b;
   };
-  const bar = h('div', {class:'simtop'}, arrow(-1), h('button', {class:'btn small', text:t('reset'), on:{click:() => { simReset(); toast(t('simReset')); refresh('stage'); }}}),
+  const bar = h('div', {class:'simtop'}, arrow(-1), h('button', {class:'btn small', text:t('reset'), on:{click:() => testReset()}}),
     isSix() ? h('button', {class:'btn small', id:'sixApply', title:t('sixApplyTip'), text:t('sixApplyBtn', {sw:U.gval(S.cfg, 'SIXPOS_APPLY') || '—'}), on:{click:sixApply}}) : null, arrow(1));
   box.append(bar);
   if (!c.status) return;
@@ -3496,18 +3685,20 @@ function renderSim(){
     const cell = c.status.cells[k]; if (cell.ch === undefined || !cell.vals.length) continue;
     any = true;
     const v = S.sim.st[k] !== undefined ? S.sim.st[k] : 0;
-    let shown = U.nearestVal(cell, v);
+    const shown = U.nearestVal(cell, v);
     const txtOf = (sv) => U.up(sv ? (sv.txt || sv.ann || 'DEFAUT') : '');
     const lab = h('b', {text:txtOf(shown)});
-    const src = swNameOf(cell.ch);
+    const src = swNameOf(cell.ch), forced = tLinked && Test.forced.has(cell.ch - 1);
     const name = (src ? src + ' - ' : '') + 'CH' + cell.ch;
+    const rg = h('input', {type:'range', min:-150, max:150, step:1, value:Math.round(v), 'data-st':k, 'aria-label':'ST' + k + ' ' + name, on:{
+      pointerdown:() => { S.slide = k; }, pointerup:() => { S.slide = 0; }, pointercancel:() => { S.slide = 0; }, blur:() => { if (S.slide === k) S.slide = 0; },
+      keydown:(e) => { const d = {ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1}[e.key]; if (d && linked()){ e.preventDefault(); testCell(k, d); } },
+      change:() => { S.slide = 0; testStage(true); },
+      input:(e) => { let x = +e.target.value; const near = cell.vals.map(q => +q.v).find(q => Math.abs(q - x) <= 6); if (near !== undefined) x = near;
+        if (linked()){ testSlide(k, x); return; }
+        S.sim.st[k] = x; armFromChannel(k, x); lab.textContent = txtOf(cellSay(k)); drawMain(); }}});
     grid.append(h('div', {class:'stcell', style:'grid-column:' + ((k - 1) % cols + 1) + ';grid-row:' + (Math.floor((k - 1) / cols) + 1)},
-      h('label', {class:'simcell', title:src ? '' : stWhy()}, lab,
-        h('input', {type:'range', min:-150, max:150, step:1, value:v, 'aria-label':'ST' + k + ' ' + name, on:{input:(e) => {
-          let x = +e.target.value; const near = cell.vals.map(q => +q.v).find(q => Math.abs(q - x) <= 6); if (near !== undefined) x = near;
-          S.sim.st[k] = x; armFromChannel(k, x); const sv = U.nearestVal(cell, x); lab.textContent = txtOf(sv);
-          if (sv && sv !== shown){ shown = sv; const a = sv.ann && sv.ann !== '-' ? sndPath(sv.ann) : null; if (a) say('st' + k, a, undefined, 0.25); }
-          drawMain(); }}}), h('span', {class:'stsrc', text:name})),
+      h('label', {class:'simcell' + (forced ? ' forced' : ''), title:forced ? t('tForcedTip') : src ? '' : stWhy()}, lab, rg, h('span', {class:'stsrc', text:name + (forced ? ' · ' + t('tForcedTag') : '')})),
       h('span', {class:'stn', text:'ST' + k})));
   }
   if (any){ box.append(h('p', {class:'stcap', text:t('stCaption')})); box.append(grid); }
@@ -3829,12 +4020,11 @@ function pickPicto(cur, onPick){
 
 /* general settings */
 /* the touch-mode switch, the same in the general settings and at the top of the Barre tab */
-function touchToggle(){
-  return tog(t('touchL'), U.up(U.gval(S.cfg, 'TOUCH') || 'OFF') === 'ON', (on) => { change(cc => {
-      kvSet(cc.general, 'TOUCH', on ? 'ON' : '');
-      if (on && !cc.topbar){ cc.topbar = U.newTopbar(); for (const ty of ['RADIO', 'PAGE', 'TIME']) cc.topbar.zones.push(U.newZone(ty)); }
-    }, {key:'gTOUCH'}); refresh('all'); }, t('touchHelp'));
-}
+function touchToggle(){ return tog(t('touchL'), U.up(U.gval(S.cfg, 'TOUCH') || 'OFF') === 'ON', setTouch, t('touchHelp')); }
+function setTouch(on){ change(cc => {
+  kvSet(cc.general, 'TOUCH', on ? 'ON' : '');
+  if (on && !cc.topbar){ cc.topbar = U.newTopbar(); for (const ty of ['RADIO', 'PAGE', 'TIME']) cc.topbar.zones.push(U.newZone(ty)); }
+}); }
 /* ---------- top bar of the touch mode ([TOPBAR]) ---------- */
 const ZONE_SRC = ['tx-voltage', 'RQly', 'TQly', '1RSS', 'RSNR', 'TPWR', 'RxBt', 'Curr', 'Capa', 'Bat%', 'Alt', 'GSpd', 'CH5', 'CH6'];
 function zoneLabel(z){ const ty = U.up(z.f[0]); return t('z_' + ty) + (ty === 'VALUE' && z.f[2] ? ' · ' + (z.f[3] || z.f[2]) : ty === 'TEXT' && z.f[2] ? ' · ' + z.f[2] : ty === 'SWITCH' && z.f[2] ? ' · ' + z.f[2] : ty === 'TIMER' ? ' ' + (z.f[2] || '1') : ''); }
@@ -4170,6 +4360,7 @@ function whereLabel(w){
   return t('where_' + w.view) + (w.sw ? ' › SW' + w.sw : '') + (w.key ? ' › ' + w.key : '');
 }
 function goTo(w){
+  if (MV.on){ if (MV.guard()) return; MV.close(); }   /* asked from the check panel over the Model page */
   S.view = w.view === 'text' ? 'text' : w.view; S.sel = null;
   if (w.view === 'page'){ S.page = Math.max(0, w.page); S.footerShow = false; }
   if (w.view === 'footer') S.footerShow = true;
@@ -4186,11 +4377,12 @@ function renderIssues(){
   if (S.model) box.append(h('p', {class:'hint mstate', text:(S.model.pending ? t('mPending', {name:S.model.name, file:S.model.path, n:S.model.pending}) : S.model.issues ? t('mFound', {name:S.model.name, file:S.model.path}) : t('mReady', {name:S.model.name, file:S.model.path})) + (S.model.issues ? ' ' + t('mSee') : '')}));
   if (S.model && S.model.res) box.append(h('p', {class:'help', text:t('mRes', S.model.res)}));
   else if (Struct.ok() && chSrc.why === 'nomatch') box.append(h('p', {class:'hint', text:t('mNone', {file:S.file})}));
-  if (!S.issues.length) box.append(h('p', {class:'hint', text:t('noIssue')}));
+  const mp = mPts.e + mPts.w; if (mp) box.append(h('button', {class:'iss ' + (mPts.e ? 'error' : 'warn'), id:'ptsModel', svg:mPts.e ? SVG.x : SVG.warn, on:{click:() => { MV.open(); openIssues(); }}}, h('span', {text:t('ptsModel', {n:mp})})));
+  if (!S.issues.length && !mp) box.append(h('p', {class:'hint', text:t('noIssue')}));
   { const un = MV.unlinked(), auto = un.filter(u => LINKS.kindOf(u)).length;
-    if (un.length) box.append(h('div', {class:'mvpc', id:'lkTodo'}, h('b', {text:t('lkTodoB', {n:un.length})}), h('div', {class:'row'}, auto ? h('button', {class:'btn small pri', id:'lkTodoAuto', on:{click:async () => { closeIssues(); await MV.autoLink(); }}}, t('lkAutoB')) : null, h('button', {class:'btn small', on:{click:() => { closeIssues(); MV.section('link'); MV.open(); }}}, t('lkRowSee'))))); }
+    if (un.length) box.append(h('div', {class:'mvpc', id:'lkTodo'}, h('b', {text:t('lkTodoB', {n:un.length})}), h('div', {class:'row'}, auto ? h('button', {class:'btn small pri', id:'lkTodoAuto', on:{click:async () => { closeIssues(); if (MV.on && MV.guard()) return; await MV.autoLink(); }}}, t('lkAutoB')) : null, h('button', {class:'btn small', id:'lkTodoSee', on:{click:() => { closeIssues(); if (MV.on && MV.guard()) return; MV.section('link'); MV.on ? MV.render() : MV.open(); }}}, t('lkRowSee'))))); }
   const list = (arr, head) => { if (!arr.length) return; box.append(h('p', {class:'help', text:head})); for (const i of arr){ box.append(h('button', {class:'iss ' + i.sev, svg:i.sev === 'error' ? SVG.x : SVG.warn, on:{click:() => { goTo(i.where); if (window.innerWidth < 900) closeIssues(); }}}, h('span', null, h('span', {class:'where', text:(i.radio ? t('radioSays') + ' ' : i.model ? t('modelSays') + ' ' : '') + whereLabel(i.where)}), i.msg)));
-    if (i.code === 'noNav' && !radioDef().six) box.append(h('button', {class:'btn small', id:'navFix', on:{click:() => { let r = null; change(c => { r = navFix(c); }, {resetSim:true}); if (r) navSay(r); else goTo({view:'footer'}); }}}, t('navFixB'))); } };
+    if (i.code === 'noNav' && !radioDef().six) box.append(h('button', {class:'btn small', id:'navFix', on:{click:() => { if (MV.on && MV.guard()) return; let r = null; change(c => { r = navFix(c); }, {resetSim:true}); if (r) navSay(r); else goTo({view:'footer'}); }}}, t('navFixB'))); } };
   list(errs, t('errorsBlock')); list(warns, t('warnsInfo'));
 }
 function openIssues(){ $('#drawer').classList.add('open'); renderIssues(); }
@@ -4205,13 +4397,15 @@ function showViewPanes(){
 /* the top bar button says where it goes: "Model" from the buttons, "Buttons" from the model */
 function modelBtn(){ const b = $('#bModel'); if (!b) return; const on = typeof MV !== 'undefined' && MV.on, label = on ? t('mvBack') : t('mvBtn');
   b.innerHTML = (on ? SVG.keys : SVG.model) + '<span class="lbl">' + esc(label) + '</span>'; b.title = on ? t('mvBackTip') : t('mvBtnTip'); b.setAttribute('aria-label', label); b.classList.remove('on'); b.removeAttribute('aria-pressed'); }
-/* Read / Write, one button: the whole word, only its capital on a phone; writing: a framed E, red and blinking */
+/* Read / Write: a two-way switch. The mode you are in is its capital alone, in colour (green in Read; framed, red and
+   blinking in Write); the other half is a word that says what a click does. On a phone, the two capitals */
 function modeBtn(){
-  const b = $('#bMode'); if (!b) return; const has = !!(MV.on && MV.state.o), ed = has && MV.state.edit, w = t(ed ? 'mvModeEdit' : 'mvModeRead');
-  b.hidden = !has; if (!has) return;
-  b.className = 'btn modeb' + (ed ? ' ed' : ''); b.dataset.mode = ed ? 'read' : 'edit';   /* where a click leads */
-  b.innerHTML = '<span class="mf">' + esc(w) + '</span><span class="ms1" aria-hidden="true">' + esc(w[0].normalize('NFD')[0]) + '</span>';
-  b.title = t(ed ? 'mvModeEditTip' : 'mvModeReadTip'); b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', String(ed));
+  const g = $('#bMode'); if (!g) return; const has = !!(MV.on && MV.state.o), ed = has && MV.state.edit;
+  g.hidden = !has; if (!has) return;
+  g.className = 'seg modesw' + (ed ? ' ed' : ''); g.dataset.mode = ed ? 'write' : 'read'; g.setAttribute('aria-label', t(ed ? 'mvModeEditTip' : 'mvModeReadTip'));
+  const half = (w, k) => { const on = ed === w, word = t(k).toLocaleUpperCase(L), one = word.normalize('NFD')[0]; return h('button', {id:w ? 'bWrite' : 'bRead', class:(w ? 'w' : 'r') + (on ? ' on' : ''), 'aria-pressed':String(on), 'aria-label':t(k), title:on ? t(w ? 'mvModeEditTip' : 'mvModeReadTip') : t(w ? 'mvGoWrite' : 'mvGoRead'), on:{click:() => MV.setEdit(w)}},
+    h('span', {class:'mf', text:on ? one : word}), h('span', {class:'ms1', 'aria-hidden':'true', text:one})); };
+  g.replaceChildren(half(true, 'mvModeEdit'), half(false, 'mvModeRead'));
 }
 function showApp(){ $('#bMode').hidden = $('#mvName').hidden = true; if (MV.on){ MV.state.on = false; $('#modelview').hidden = true; document.body.classList.remove('inmodel'); modelBtn(); } setTimeout(fitTop, 0); setTimeout(() => startTour(false), 400); $('#welcome').hidden = true; $('#app').hidden = false; for (const id of ['#bSave', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = false; $('#fname').parentElement.hidden = false; showViewPanes(); }
 
@@ -4283,14 +4477,15 @@ function buildChrome(){
   $('#uiLang').value = L;
 }
 function wire(){
+  const free = (fn) => () => { if (MV.on && MV.guard()) return; fn(); };   /* a change being typed in the Model view: confirmed or cancelled first */
   $('#bModel').onclick = () => MV.on ? MV.close() : MV.open();
-  $('#bOpen').onclick = openMenu; $('#bSave').onclick = exportMenu; $('#bMode').onclick = () => MV.setEdit(!MV.state.edit);
+  $('#bOpen').onclick = free(openMenu); $('#bSave').onclick = free(exportMenu);
   $('#bUndo').onclick = undo; $('#bRedo').onclick = redo; $('#bCheck').onclick = () => $('#drawer').classList.contains('open') ? closeIssues() : openIssues();
   $('#drawerClose').onclick = closeIssues;
   $('#fileIn').onchange = (e) => openFromInput(e.target.files[0]);
   $('#fname').onchange = (e) => { let v = e.target.value.trim().replace(/[\\/:*?"<>|]/g, ''); if (!v) v = 'MonModele'; if (!/\.txt$/i.test(v)) v += '.txt'; if (v !== S.file){ S.file = v; S.handle = null; S.dirty = true; S.cleanText = null; } refresh('all'); };
   $('#uiLang').onchange = (e) => setUiLang(e.target.value);
-  $('#bTool').onclick = openTool; $('#bLog').onclick = openLog; $('#bClose').onclick = closeFile; $('#bQuit').onclick = quitApp;
+  $('#bTool').onclick = openTool; $('#bLog').onclick = openLog; $('#bClose').onclick = closeFile; $('#bQuit').onclick = () => { if (!(MV.on && MV.guard())) quitApp(); };
   /* Android and iOS keep an app in memory after it closes itself: there, Quit is no use, and the system's own
      gesture does it better. It stays on a computer, where an installed app does close */
   document.documentElement.classList.toggle('noquit', isMobile());
@@ -4317,7 +4512,8 @@ function wire(){
     if (Busy.on){ e.preventDefault(); return; }
     if ($('#modal').classList.contains('open') || Tour.on) return;
     /* Save and Export: on every page, the whole set */
-    if (mod && e.key.toLowerCase() === 's'){ e.preventDefault(); if (S.cfg){ if (e.shiftKey) saveCopy(); else saveHere(); } return; }
+    if (mod && e.key.toLowerCase() === 's'){ e.preventDefault(); if (S.cfg && !(MV.on && MV.guard())){ if (e.shiftKey) saveCopy(); else saveHere(); } return; }
+    if (MV.on && mod && !typing && ['z', 'y'].includes(e.key.toLowerCase())){ e.preventDefault(); e.key.toLowerCase() === 'y' || e.shiftKey ? redo() : undo(); return; }
     if (MV.on){ if (e.key === 'Escape' && !typing){ e.preventDefault(); if ($('#drawer').classList.contains('open')) closeIssues(); else MV.close(); } return; }   /* model view: none of the editing shortcuts */
     if (mod && e.key.toLowerCase() === 'o'){ e.preventDefault(); openFile(); return; }
     /* Ctrl+Shift+I stays with the browser (its developer tools) */
@@ -4339,8 +4535,9 @@ function wire(){
     if (S.mode === 'edit' && /^[1-6]$/.test(e.key) && ['page', 'footer'].includes(S.view)){ const n = +e.key; if (n <= U.nButtons(S.cfg)){ S.sel = {kind:'btn', n}; refresh('all'); } return; }
     if (S.mode === 'test'){
       if (/^[1-6]$/.test(e.key)){ press(+e.key, S.footerShow); }
+      else if (e.target.type === 'range') return;   /* the arrows move the range */
       else if (e.key === 'ArrowRight') navPage(1); else if (e.key === 'ArrowLeft') navPage(-1);
-      else if (e.key.toLowerCase() === 'f' && S.cfg.footer){ S.footerShow = !S.footerShow; refresh('all'); }
+      else if (e.key.toLowerCase() === 'f' && S.cfg.footer) testFooter(!S.footerShow);
     }
   });
   /* drag & drop of a file anywhere */
@@ -4350,7 +4547,8 @@ function wire(){
   window.addEventListener('dragover', (e) => { if (e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files')) e.preventDefault(); });
   window.addEventListener('drop', async (e) => { if (!e.dataTransfer || !e.dataTransfer.files.length) return; e.preventDefault(); dc = 0; document.body.classList.remove('dragging'); if (!(await confirmLoseChanges())) return; openFromInput(e.dataTransfer.files[0]); });
   /* a phone may close the app at any time once it is hidden: the work is kept at that moment */
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveDraftNow(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveDraftNow(); else testRun(); });
+  window.addEventListener('pointerdown', () => { tMoved = Date.now(); }, {capture:true, passive:true});
   window.addEventListener('pagehide', saveDraftNow);
   window.addEventListener('beforeunload', (e) => { if (Busy.on && Busy.state === 'run'){ e.preventDefault(); e.returnValue = ''; return; } if (anyDirty()){ saveDraftNow(); e.preventDefault(); e.returnValue = ''; } });
   /* switch names for suggestion lists */
@@ -4415,21 +4613,23 @@ async function appSetup(){
 }
 
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */
-const TXT_BTNS = ['#bUndo', '#bRedo', '#bClose'];   /* hidden in the model view, which has its Read / Write button; Open, Save and the check act there too */
-const MV = MODELUI({h, t, $, toast, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, ground:groundStore, linked:() => { if (S.cfg && !MV.on) refresh('all'); }, fmtDate,
+const TXT_BTNS = ['#bClose'];   /* hidden in the model view; Open, Undo, Redo, Save and the check act there too */
+const MV = MODELUI({h, t, $, toast, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, sync:testToggles,
+    state:() => ({arm:!!(S.cfg && armSpec()), footer:!!(S.cfg && S.cfg.footer), mute:S.cfg ? U.gval(S.cfg, 'MUTE') || '' : '', blink:!!S.cfg && needsAnim()})}, ground:groundStore, linked:() => { if (S.cfg && !MV.on) refresh('all'); }, touch:setTouch, closePanel:() => closeIssues(), btnPoints:btnPts, toButtons:() => { MV.close(); if (!MV.on) openIssues(); }, fmtDate,
   save:() => saveHere(), openMenu:() => openMenu(), hasSet:() => !!S.cfg, placeName:() => Struct.ok() ? Struct.name : '', isDirtyTxt:() => !!(S.cfg && S.dirty),
   ensureModel:async () => { if (S.cfg && !MV.getSet() && Struct.ok()){ try { await syncModelFor(S.file); } catch (e) {} } },
   modelChanged:() => { chSrc.key = ''; if (MV.dirty) saveDraftSoon(); if (S.cfg){ dirtyNow(); validateNow(); refresh('top'); } },
   addModelVersion,
   modelVersions:async (file) => { try { return await Store.list('model:' + file); } catch (e) { return []; } },
   ownLs:(path) => { if (!path) return []; const o = ls.get('etxm.own', {})['struct:' + Struct.name + '|' + path.toLowerCase()]; return o ? o.ls : []; },
-  onEnter:() => { MV.prev = !$('#app').hidden ? 'app' : 'welcome'; $('#app').hidden = true; $('#welcome').hidden = true; for (const id of TXT_BTNS) $(id).hidden = true; $('#fname').parentElement.hidden = true; for (const id of ['#bSave', '#bCheck']){ $(id).hidden = false; $(id).disabled = false; $(id).classList.remove('blocked'); } closeIssues(); MV.dirtyMark();
+  onEnter:() => { MV.prev = !$('#app').hidden ? 'app' : 'welcome'; $('#app').hidden = true; $('#welcome').hidden = true; for (const id of TXT_BTNS) $(id).hidden = true; $('#fname').parentElement.hidden = true; for (const id of ['#bSave', '#bCheck', '#bUndo', '#bRedo']){ $(id).hidden = false; if (id === '#bSave' || id === '#bCheck') $(id).disabled = false; $(id).classList.remove('blocked'); } closeIssues(); MV.dirtyMark();
     modelBtn(); modeBtn(); setTimeout(fitTop, 0); },
+  did:(s2, what) => { S.undo.push({m:s2, imp:s2.imp, what:what || t('mvBtn'), on:MV.on ? 'model' : 'buttons'}); if (S.undo.length > 200) S.undo.shift(); S.redo = []; S.lastKey = ''; renderTop(); }, forget:histForget, imported:() => W.imported, changeText:(c) => modelChangeText(c),
   taken:() => { W.imported = true; saveDraftSoon(); renderTop(); },
   onRender:() => { modeBtn(); renderTop(); if ($('#drawer').classList.contains('open')) renderIssues(); fitTop(); },
   crit:critBox, themes:{list:async () => { const src = srcStruct(); return src ? srcThemes(src) : []; }, file:async (p) => { const x = W.extra.get(p.toLowerCase()); if (x) return x.data; const src = srcStruct(); return src ? src.read(p) : null; }, add:(files) => { for (const f of files) W.extra.set(f.path.toLowerCase(), f); }, drop:(folder) => { for (const k of [...W.extra.keys()]) if (k.startsWith('/themes/' + folder.toLowerCase() + '/')) W.extra.delete(k); }, photos:() => Struct.ok() ? Struct.list('/', /\.(png|jpe?g|bmp|webp)$/i) : [], photo:(p) => Struct.file(p)},
-  onLeave:() => { closeIssues(); $('#bMode').hidden = true; $('#mvName').hidden = true; modelBtn(); document.body.classList.toggle('isdirty', anyDirty()); if (S.cfg) showApp(); else showWelcome(); }});
-if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S, drawn:0, redraw:() => { thumbMem = new Map(); refresh('all'); }});   /* the browser tests look inside; never set otherwise */
+  onLeave:() => { closeIssues(); $('#bMode').hidden = true; $('#mvName').hidden = true; modelBtn(); document.body.classList.toggle('isdirty', anyDirty()); if (S.cfg){ showApp(); refresh('all'); } else showWelcome(); }});
+if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S, T:Test, Snd, change, refresh, zone:testZone, drawn:0, redraw:() => { thumbMem = new Map(); refresh('all'); }});   /* the browser tests look inside; never set otherwise */
 /* ---------- start ---------- */
 (async () => {
   buildChrome(); wire(); appSetup(); applyComfort();

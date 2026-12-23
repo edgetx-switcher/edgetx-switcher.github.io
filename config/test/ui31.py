@@ -172,7 +172,7 @@ async def main():
 
         # ---------- a change made in the model page, saved with the set ----------
         await pg.click('#bModel'); await pg.wait_for_timeout(400)
-        await pg.click('[data-mode=edit]'); await pg.click('.mvtab[data-sec=ls]'); await pg.wait_for_timeout(200)
+        await pg.click('#bWrite'); await pg.click('.mvtab[data-sec=ls]'); await pg.wait_for_timeout(200)
         await pg.click('[data-edit="16"]'); await pg.wait_for_timeout(200)
         await pg.fill('#mvB', '-90'); await pg.press('#mvB', 'Tab'); await pg.wait_for_timeout(150)
         await pg.click('#mvFormOk'); await pg.wait_for_timeout(300)

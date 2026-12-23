@@ -1083,7 +1083,7 @@ function renderApp(ctx, R, o){
       const bx = x + 6 + 5 * (bw + 2), bl = x + l - 5 - bx, bh = floor(h * 0.4), by = y + h - 6 - bh;
       if (bl > 10){ lcd.drawRect(bx, by, bl, bh, WHITE); lcd.fillRect(bx + bl, by + floor(bh / 4), 2, bh - 2 * floor(bh / 4), WHITE); lcd.fillRect(bx + 2, by + 2, floor((bl - 4) * 0.8 + 0.5), bh - 4, q([0, 200, 60])); }
     }
-    else if (z.t === 'VALUE'){ const v = z.src.toLowerCase() === 'tx-voltage' ? '7.9V' : /^ch\d+$/i.test(z.src) ? '0%' : '---'; labelled(z.label, v, x, y, l, h); }
+    else if (z.t === 'VALUE'){ const v = (o.value && o.value(z.src)) || (z.src.toLowerCase() === 'tx-voltage' ? '7.9V' : /^ch\d+$/i.test(z.src) ? '0%' : '---'); labelled(z.label, v, x, y, l, h); }
     else if (z.t === 'TIMER') labelled('TMR' + z.n, '00:00', x, y, l, h);
     else if (z.t === 'TEXT') centered(z.text, x, y, l, h, z.col ? q(z.col) : WHITE);
     else if (z.t === 'SWITCH'){ const on = o.zoneOn ? o.zoneOn(i) : true; const bg = on ? z.cOn : z.cOff; if (bg) lcd.fillRect(x, y, l, h, q(bg)); centered(on ? z.on : z.off, x, y, l, h, WHITE, 2); }
@@ -1091,7 +1091,7 @@ function renderApp(ctx, R, o){
   if (cfg.trims && G.tr){
     const {icon, bar, hw} = G, half = floor(icon / 2);
     G.tr.forEach(([x, y], k) => {
-      const vert = k === 1 || k === 2, v = (o.trims && o.trims[k]) || 0, mx = 125;
+      const vert = k === 1 || k === 2, v0 = (o.trims && o.trims[k]) || 0, mx = v0 > 125 || v0 < -125 ? 500 : 125, v = Math.max(-mx, Math.min(mx, v0));
       let px, py;
       if (vert){ lcd.fillRect(x + floor((icon - bar) / 2), y + half, bar, hw - icon + 1, hdr); px = x; py = y + floor((hw - icon) * (mx - v) / (2 * mx) + 0.5); }
       else { lcd.fillRect(x + half, y + floor((icon - bar) / 2), hw - icon + 1, bar, hdr); px = x + floor((hw - icon) * (v + mx) / (2 * mx) + 0.5); py = y; }

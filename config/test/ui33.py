@@ -54,23 +54,23 @@ async def main():
         check(await pg.locator('#bHist').count() == 0 and not await pg.is_visible('#bMode'), 'buttons page: no History button, no Read / Write button')
         await pg.click('#bModel'); await pg.wait_for_timeout(400)
         check(await pg.locator('#modelview h1, #modelview .mvro, #modelview .mvsum, #modelview .mvseg').count() == 0, 'Model page: no title, no frame at the top any more')
-        y = await pg.evaluate("document.querySelector('.mvtab').getBoundingClientRect().top - document.querySelector('.top').getBoundingClientRect().bottom")
+        y = await pg.evaluate("document.querySelector('.mvgt').getBoundingClientRect().top - document.querySelector('.top').getBoundingClientRect().bottom")
         check(y < 24, 'the page starts right under the top bar (%d px)' % y)
-        check(await pg.is_visible('#bMode .mf') and (await pg.inner_text('#bMode')).strip() == 'Lecture' and 'model1.yml' in await pg.inner_text('#mvName'), 'Read: the word in full; the model named in the top bar')
+        check((await pg.inner_text('#bWrite')).strip() == 'ÉCRITURE' and (await pg.inner_text('#bRead')).strip() == 'L' and await pg.evaluate("getComputedStyle(document.querySelector('#bRead .mf')).backgroundColor") == 'rgb(0, 255, 0)' and 'model1.yml' in await pg.evaluate("document.querySelector('#mvName').textContent"), 'Read: ÉCRITURE | L, the L in green; the model named in the top bar')
+        await pg.click('#bRead'); await pg.wait_for_timeout(100); check(await pg.get_attribute('#bRead', 'aria-pressed') == 'true', 'a click on the mode already on changes nothing')
         x0 = (await pg.locator('#bCheck').bounding_box())['x']
-        await pg.click('#bMode'); await pg.wait_for_timeout(200)
-        st = await pg.evaluate("() => { const e = document.querySelector('#bMode .ms1'), c = getComputedStyle(e); return [e.innerText, c.borderTopColor, c.animationName, e.offsetWidth > 0]; }")
-        check(st == ['E', 'rgb(225, 20, 20)', 'modeblink', True] and not await pg.is_visible('#bMode .mf'), 'Write: a framed E, red, blinking: %r' % st)
-        check(abs((await pg.locator('#bCheck').bounding_box())['x'] - x0) < 1, 'the other buttons do not move when the mode changes')
+        xo = (await pg.locator('#bOpen').bounding_box())['x']
+        await pg.click('#bWrite'); await pg.wait_for_timeout(200)
+        st = await pg.evaluate("() => { const e = document.querySelector('#bWrite .mf'), c = getComputedStyle(e); return [e.innerText, c.borderTopColor, c.animationName, e.offsetWidth > 0]; }")
+        check(st == ['E', 'rgb(225, 20, 20)', 'modeblink', True] and (await pg.inner_text('#bRead')).strip() == 'LECTURE', 'Write: E | LECTURE, the E framed, red, blinking: %r' % st)
+        check(abs((await pg.locator('#bCheck').bounding_box())['x'] - x0) < 1 and abs((await pg.locator('#bOpen').bounding_box())['x'] - xo) < 1, 'the other buttons do not move when the mode changes')
         await pg.click('.mvtab[data-sec=ls]'); await pg.click('[data-edit="16"]'); await pg.wait_for_timeout(150)
-        await pg.click('#bMode'); await pg.wait_for_timeout(200)
-        check(await pg.locator('#mvOpenForm').count() == 1, 'back to Read with a form open: asked first')
-        await pg.click('#modal footer button >> nth=0'); await pg.wait_for_timeout(150)
-        check(await pg.locator('#mvFormOk').count() == 1 and await pg.get_attribute('#bMode', 'aria-pressed') == 'true', 'Cancel: the form is still there, still in Write')
-        await pg.click('#bMode'); await pg.wait_for_timeout(200); await pri(pg, 200)
-        check(await pg.locator('[data-edit]').count() == 0, 'confirmed: Read, nothing can be changed')
+        await pg.click('#bRead'); await pg.wait_for_timeout(200)
+        check('L16' in await pg.inner_text('#mvNag') and await pg.locator('#mvFormOk').count() == 1 and await pg.get_attribute('#bWrite', 'aria-pressed') == 'true', 'back to Read with a change being typed: refused, and said; still in Write')
+        await pg.click('#mvNagCancel'); await pg.wait_for_timeout(150); await pg.click('#bRead'); await pg.wait_for_timeout(200)
+        check(await pg.locator('[data-edit]').count() == 0 and await pg.locator('#mvNag').count() == 0, 'cancelled: Read, nothing can be changed')
         t = await pg.get_attribute('#bCheck', 'title')
-        check('Tout est en ordre' in t and 'TinyWhoop' in t and 'détail' in t, 'check button: the tip sums up')
+        check('Prêt pour la radio' in t and 'TinyWhoop' in t and 'détail' in t, 'check button: the tip sums up')
         pn = await panel(pg)
         check(all(x in pn for x in ('mode 2', 'CH3', 'ARM', 'L9', 'CRSF / ELRS', 'réglé dans le récepteur', '13 / 64')), 'panel: sticks, throttle, arming, module, failsafe, room used')
         await pg.click('.mvtab[data-sec=sw]'); await pg.wait_for_timeout(150)
@@ -89,8 +89,8 @@ async def main():
         TR = re.sub(r"mode: 31\r\n", "mode: 0\r\n", MODEL).replace("carryTrim: 1", "carryTrim: 0").replace("trimSource: 1", "trimSource: 0")
         ctx, pg = await page(b, errs); await pg.goto(url); await pg.wait_for_timeout(300)
         await place_with(pg, 'SD', card(TR)); await pg.click('#bModel'); await pg.wait_for_timeout(300); await pg.click('.mvtab[data-sec=test]'); await pg.wait_for_timeout(400)
-        S = lambda: pg.evaluate("() => { const s = __etxTest.MV.state.sim; return {sf:s.state().hw[s.model.swNames.indexOf('SF')], tr:[0, 1, 2, 3].map(i => [s.trimKey(i, false), s.trimKey(i, true)]), v:[0, 1, 2, 3].map(i => s.trimState(i)), out:s.state().out.slice(0, 4)}; }")
-        sf = await pg.evaluate("__etxTest.MV.state.sim.model.swNames.indexOf('SF')")
+        S = lambda: pg.evaluate("() => { const s = __etxTest.T.sim; return {sf:s.state().hw[s.model.swNames.indexOf('SF')], tr:[0, 1, 2, 3].map(i => [s.trimKey(i, false), s.trimKey(i, true)]), v:[0, 1, 2, 3].map(i => s.trimState(i)), out:s.state().out.slice(0, 4)}; }")
+        sf = await pg.evaluate("__etxTest.T.sim.model.swNames.indexOf('SF')")
         check(await pg.locator('#mvTrimsLive .mvtr').count() == 4 and await pg.locator('[data-trk]').count() == 8 and (await pg.locator('#mvTrimsLive').inner_text()).index('T1 (Ail)') < (await pg.locator('#mvTrimsLive').inner_text()).index('T4 (Rud)'), 'the 4 trims, 2 momentary buttons each, named as on the radio (T1 = Ail in mode 2)')
         bb = await pg.locator('[data-swb="%d:2"]' % sf).bounding_box(); await pg.mouse.move(bb['x'] + 5, bb['y'] + 5); await pg.mouse.down(); await pg.wait_for_timeout(120)
         a = (await S())['sf']; await pg.mouse.up(); await pg.wait_for_timeout(120)
@@ -114,7 +114,7 @@ async def main():
 
         # ================= themes =================
         ctx, pg = await page(b, errs); await pg.goto(url); await pg.wait_for_timeout(300)
-        await place_with(pg, 'SD', card()); await pg.click('#bModel'); await pg.wait_for_timeout(300); await pg.click('#bMode'); await pg.click('.mvtab[data-sec=radio]'); await pg.wait_for_timeout(200)
+        await place_with(pg, 'SD', card()); await pg.click('#bModel'); await pg.wait_for_timeout(300); await pg.click('#bWrite'); await pg.click('.mvtab[data-sec=radio]'); await pg.wait_for_timeout(200)
         check(await pg.inner_text('#mvThNow') == 'Air75V2', 'the theme of the radio is shown')
         await pg.click('[data-redit="2"]'); await pg.wait_for_selector('[data-th]')
         check([await x.get_attribute('data-th') for x in await pg.locator('[data-th]').all()] == ['EdgeTX Default', 'Air75V2'], 'the built-in theme and those of the working place are offered')
@@ -135,7 +135,7 @@ async def main():
 
         # ================= writings =================
         ctx, pg = await page(b, errs); await pg.goto(url); await pg.wait_for_timeout(300)
-        await place_with(pg, 'SD', card()); await pg.click('#bModel'); await pg.wait_for_timeout(300); await pg.click('#bMode')
+        await place_with(pg, 'SD', card()); await pg.click('#bModel'); await pg.wait_for_timeout(300); await pg.click('#bWrite')
         # 1. another radio: its calibration and its selected model stay
         other = RADIO.replace('mid: 1067', 'mid: 1501').replace('currModelFilename: "model1.yml"', 'currModelFilename: "model7.yml"').replace('txVoltageCalibration: -20', 'txVoltageCalibration: 5').replace('speakerVolume: 20', 'speakerVolume: 4')
         await copy_to(pg, card(radio=other)); m = await modal(pg)
@@ -179,7 +179,7 @@ async def main():
 
         # ================= histories, automatic copies, app closed =================
         ctx, pg = await page(b, errs); await pg.goto(url); await pg.wait_for_timeout(300)
-        await place_with(pg, 'SD', card()); await pg.click('#bModel'); await pg.wait_for_timeout(300); await pg.click('#bMode'); await edit_ls(pg, 16, -90)
+        await place_with(pg, 'SD', card()); await pg.click('#bModel'); await pg.wait_for_timeout(300); await pg.click('#bWrite'); await edit_ls(pg, 16, -90)
         await save(pg); await pri(pg); await settle(pg)
         check('Thr,-90' in await T(pg, 'SD', 'MODELS/model1.yml'), 'L16 saved at -90')
         await histories(pg, 'hAuto'); check(await pg.locator('#rbList .omodel').count() == 1, 'Automatic copies: the one made before the writing')
@@ -195,7 +195,7 @@ async def main():
         await ctx.close()
         # model changes not saved, the app killed
         ctx, pg = await page(b, errs); await pg.goto(url); await pg.wait_for_timeout(300)
-        await place_with(pg, 'SD', card()); await pg.click('#bModel'); await pg.wait_for_timeout(300); await pg.click('#bMode'); await edit_ls(pg, 16, -88); await pg.wait_for_timeout(1000)
+        await place_with(pg, 'SD', card()); await pg.click('#bModel'); await pg.wait_for_timeout(300); await pg.click('#bWrite'); await edit_ls(pg, 16, -88); await pg.wait_for_timeout(1000)
         pg2 = await ctx.new_page(); pg2.on('pageerror', lambda e: errs.append(str(e))); await pg2.goto(url); await pg2.wait_for_timeout(700)
         check('TinyWhoop.txt' in await pg2.inner_text('#welcome'), 'opened again: the work not saved is offered')
         await pg2.locator('#welcome .card', has_text='pas été').locator('button.pri').first.click() if await pg2.locator('#welcome .card', has_text='pas été').count() else await pg2.evaluate("[...document.querySelectorAll('#welcome .card')].filter(c => !c.classList.contains('resume'))[0].querySelector('button.pri').click()")
@@ -206,7 +206,7 @@ async def main():
         # ================= a module whose failsafe the radio sends =================
         fs = re.sub(r'type: TYPE_CROSSFIRE\r\n([\s\S]*?failsafeMode: NOT_SET\r\n)      mod: \r\n         crsf: \r\n(?:            .*\r\n)+', r'type: TYPE_FLYSKY_AFHDS2A\r\n\1', MODEL, count=1)
         ctx, pg = await page(b, errs); await pg.goto(url); await pg.wait_for_timeout(300)
-        await place_with(pg, 'SD', card(fs)); await pg.click('#bModel'); await pg.wait_for_timeout(300); await pg.click('#bMode'); await pg.click('.mvtab[data-sec=more]'); await pg.click('[data-sedit=mod0]'); await pg.wait_for_timeout(150)
+        await place_with(pg, 'SD', card(fs)); await pg.click('#bModel'); await pg.wait_for_timeout(300); await pg.click('#bWrite'); await pg.click('.mvtab[data-sec=more]'); await pg.click('[data-sedit=mod0]'); await pg.wait_for_timeout(150)
         await pg.select_option('#sf_failsafeMode', 'CUSTOM'); await pg.wait_for_timeout(150)
         check(await pg.locator('[data-fsk]').count() == 16, 'FlySky module: failsafe offered, one line per channel')
         await pg.fill('[data-fsv="2"]', '-100'); await pg.locator('[data-fsv="2"]').dispatch_event('change'); await pg.wait_for_timeout(100); await pg.select_option('[data-fsk="4"]', 'hold'); await pg.wait_for_timeout(100); await pg.click('#mvFormOk'); await pg.wait_for_timeout(200)
@@ -215,11 +215,12 @@ async def main():
         await ctx.close()
 
         # ================= phone, both languages =================
-        for lang, L, E in (('fr', 'L', 'E'), ('en', 'R', 'W')):
+        for lang, E, L in (('fr', 'E', 'L'), ('en', 'W', 'R')):
             ctx, pg = await page(b, errs, lang, viewport={'width':412, 'height':915}, is_mobile=True, has_touch=True, device_scale_factor=2)
             await pg.goto(url); await pg.wait_for_timeout(400); await place_with(pg, 'SD', card()); await pg.tap('#bModel'); await pg.wait_for_timeout(400)
-            a = (await pg.inner_text('#bMode')).strip(); await pg.tap('#bMode'); await pg.wait_for_timeout(150); c = (await pg.inner_text('#bMode')).strip()
-            check((a, c) == (L, E), 'phone %s: capital only, %s then %s' % (lang, a, c))
+            two = lambda: pg.evaluate("[...document.querySelectorAll('#bMode button')].map(b => b.innerText.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' ')")
+            a = await two(); await pg.tap('#bWrite'); await pg.wait_for_timeout(150); c = await two()
+            check((a, c) == ('%s %s*' % (E, L), '%s* %s' % (E, L)), 'phone %s: the two capitals only, %s then %s' % (lang, a, c))
             for s_ in ('radio', 'test', 'channels'):
                 await pg.locator('.mvtab[data-sec=%s]' % s_).tap(); await pg.wait_for_timeout(250)
                 r = await pg.evaluate("() => { const t = document.querySelector('.mvtab.on').getBoundingClientRect(); return [t.left >= -1 && t.right <= innerWidth + 1, document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('#modelview .mvcard, .mvtr, .mvlcol')].filter(e => e.getBoundingClientRect().right > innerWidth + 1).length]; }")

@@ -125,7 +125,7 @@ function load(modelText, radioText){
       if (d.mode === 'Cst' || d.mode === 'IncDec') d.param = +p[2];
       else if (d.mode === 'GVar'){ const s = src(p[2]); d.param = s && s.k === 'gv' ? s.n : 0; }
       else { const s = src(p[2]); d.srcv = s; if (s && s.k === 'trim') d.trimGv = true; } }
-    else d.other = true;
+    else { d.other = true; d.p = p; }
     return d; }).sort((a, b) => a.i - b.i);
   const fsStart = swNames.map((n, i) => { if (!isFs[i]) return null; const c = cs[n] || cs[String(+n.slice(2) - 1)] || {}; return {start:c.start || 'START_OFF', state:c.state === '1', type:c.type, group:+c.group || 0}; });
   const ovr = (f) => ({model:{GLOBAL:0, OFF:1, ON:2}[m[f]] || 0, radio:+r[f] || 0});
@@ -717,10 +717,32 @@ function create(modelText, radioText, opts){
       checkTrims();
     }
   }
+  /* ----- a copy of the whole state, to try something and come back; the state carried over when the model changes ----- */
+  const copy = (x) => Array.isArray(x) ? x.map(copy) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, copy(v)])) : x;
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  /* another version of the same model, changed while the radio is on: the controls stay where they are; a logical
+     switch, a trim, a global variable or a mix line keeps its state when its own settings did not change */
+  function adopt(sim){
+    const P = sim.model, s = sim.save();
+    for (let k = 0; k < 4; k++) S.ana[k] = s.ana[k];
+    M.pots.forEach((n, i) => { const j = P.pots.indexOf(n); if (j >= 0) S.ana[4 + i] = s.ana[4 + j]; });
+    M.swNames.forEach((n, i) => { const j = P.swNames.indexOf(n); if (j < 0) return;
+      if (M.isFs[i]){ if (P.isFs[j]) S.cfs[i] = s.cfs[j]; } else if (M.swType[i] === P.swType[j]){ S.hw[i] = s.hw[j]; S.swPos[i] = s.swPos[j]; } });
+    S.tkeys = copy(s.tkeys); S.tmr = s.tmr; S.ticks = s.ticks;
+    M.fms.forEach((f, i) => { f.trims.forEach((t, k) => { if (same(t, P.fms[i].trims[k])) S.trimVal[i][k] = s.trimVal[i][k]; }); f.gv.forEach((v, g) => { if (v === P.fms[i].gv[g]) S.gvVal[i][g] = s.gvVal[i][g]; }); });
+    const def = (l) => Object.assign({}, l, {lsState:0});
+    M.ls.forEach((l, i) => { if (P.ls[i] && l.func !== 'FUNC_NONE' && same(def(l), def(P.ls[i]))) for (let f = 0; f < MAX_FM; f++) S.lsw[f][i] = copy(s.lsw[f][i]); });
+    M.mixes.forEach((x, i) => { if (P.mixes[i] && same(x, P.mixes[i])){ S.mixState[i] = copy(s.mixState[i]); S.act[i] = s.act[i]; } });
+    S.curFm = s.curFm; S.lastFm = 255; S.fade = 0; S.fpAct.fill(0);
+    readSwitches(true); evalMixes(1);
+  }
   function luaRead(){ const v = S.luaBuf[S.luaR]; if (v){ S.luaBuf[S.luaR] = 0; S.luaR = (S.luaR + 1) % 8; } return v; }
   reset();
   return {
-    model:M, reset, step,
+    model:M, reset, step, adopt,
+    save(){ return copy(S); }, restore(s){ Object.assign(S, copy(s)); },
+    /* the special functions whose switch is on now (index in M.sfs) */
+    sfOn(){ return feature(M.sfFlag) ? M.sfs.map(f => !!f.sw && f.active !== 0 && getSwitch(f.sw)) : M.sfs.map(() => false); },
     /* Lua setStickySwitch(i, on), i from 0: false = written, true = buffer full (as the firmware) */
     setStickySwitch(i, on){ const v = (1 << 6) | (on ? 1 << 7 : 0) | (i & 0x3f); if (!S.luaBuf[S.luaW]){ S.luaBuf[S.luaW] = v; S.luaW = (S.luaW + 1) % 8; return false; } return true; },
     /* Lua model.setGlobalVariable(g, fm, v): the value of a flight mode (ignored outside -1024..1024) */

@@ -65,7 +65,7 @@ async def main():
         await open_sd(pg, url, files, {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':RADIO_MODEL, 'RADIO/radio.yml':RTXT})
         before = await live_ch1(pg, 50)
         check(before.startswith('50.0'), 'live test before: Ail at 50 %, CH1 at 50 % (' + before + ')')
-        await pg.click('[data-mode=edit]'); await sec(pg, 'channels')
+        await pg.click('#bWrite'); await sec(pg, 'channels')
         check(await pg.locator('[data-gedit]').count() >= 16 and await pg.locator('[data-gadd="mix:0"]').count() == 1, 'Edit mode: each mix line has Edit / Delete / ↑ / ↓; each channel “+ Add a mix”')
         # CH1 weight 100 -> 80
         await pg.click('[data-gedit="mix:0:0"]'); await pg.wait_for_timeout(150)
@@ -177,7 +177,7 @@ async def main():
         await pg.goto(url); await pg.wait_for_timeout(300)
         p211 = os.path.join(tempfile.mkdtemp(), 'model_211.yml'); open(p211, 'w', encoding='latin1', newline='').write(TW.replace('semver: 2.12.5', 'semver: 2.11.9', 1))
         await import_yml(pg, p211)
-        await pg.click('[data-mode=edit]'); await sec(pg, 'channels')
+        await pg.click('#bWrite'); await sec(pg, 'channels')
         check('EdgeTX 2.12' in await text(pg, '#mvBody') and await pg.locator('[data-gedit]').count() == 0, 'EdgeTX 2.11 model: mixes read only in Edit mode, said')
         check(not errs, 'no page error')
         await ctx.close()
@@ -188,7 +188,7 @@ async def main():
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await open_sd(pg, url, {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':TW, 'RADIO/radio.yml':RTXT})
-        await pg.tap('[data-mode=edit]'); await sec(pg, 'channels')
+        await pg.tap('#bWrite'); await sec(pg, 'channels')
         await pg.tap('[data-gedit="mix:0:0"]'); await pg.wait_for_timeout(200)
         ov = await pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
         small = await pg.evaluate("() => [...document.querySelectorAll('#mvGForm select, #mvGForm input[type=number], #mvGForm input[type=text], #mvGForm button')].filter(e => e.getBoundingClientRect().height < 40).length")

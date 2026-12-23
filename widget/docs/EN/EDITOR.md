@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.13.0
+Version 0.14.0
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -185,7 +185,7 @@ At opening, the editor offers these starting points.
 
 ![The home screen of the editor](img/editor_home.jpg)
 
-Later, everything is in the two menus of the top bar, **Open · Import** and **Save · Export**, the same on the buttons page and in the Model part. You can also drop a `.txt` file or a complete backup on the page. At the first start, a short guided tour presents the screen; it can be shown again from the tool settings.
+Later, everything is in the two menus of the top bar, **Open · Import** and **Save · Export**, the same on the Buttons page and on the Model page. You can also drop a `.txt` file or a complete backup on the page. At the first start, a short guided tour presents the screen; it can be shown again from the tool settings.
 
 To reach the SD card, plug the radio in by USB and choose **USB Storage** mode on the radio: the card appears as a USB stick.
 
@@ -214,12 +214,20 @@ The file opens in **TEST** mode (in green). On the preview, a green **T** badge 
 | Press a button | Click its key or its cell, or type 1 to 6 on the keyboard. |
 | Change page | Click the arrows under the screen, or use ← and → on the keyboard. |
 | Show the Footer menu | Turn on the **Footer** switch (the name of each switch is written just above it). |
-| Hear the announcements | Turn on the **Audio** switch. |
+| Hear the announcements | Turn on the **Audio** switch. The announcements are those of the buttons, of the pages, of the cells of the status table and of the Play track functions of the model. |
 | Try the in-flight lock | Turn on the **Armed** switch. If the padlock is closed, LOCKED is shown and the buttons are locked; if only trims turn the pages, the arrows no longer turn them. |
-| Change the status table | Drag the channels under the screen. |
+| Change the status table | Drag the ranges of the channels under the screen (or ← and → when a range is selected). |
 | Go back to the starting state | Click **Reset**. |
 
 Under each key, the text of its cell is shown, as on the radio.
+
+**One radio is tested.** When the set has an EdgeTX model, this mode and the **TEST** part of the **Model** page show the same radio: arming, channels, Footer menu, sound, current page, buttons pressed and trims are the same on both sides. The channels are computed from the model as it will be after the save.
+
+- **Armed** and the ranges of the channels move the controls of the model: to arm a model whose arming asks for SE down, SF pressed and the throttle at zero, the editor makes these moves, and the Model page shows SE down.
+- When a channel is driven by an EdgeTX Switcher button, its range presses that button.
+- When no control can give the value asked for, the channel is **forced**: this is written under the range and on the Model page, until the model changes it or until **Reset**.
+
+Without an EdgeTX model, the **Armed** switch and the ranges act on the screen alone.
 
 Click **EDIT** (in red) to change the settings.
 
@@ -308,7 +316,7 @@ On a key of a page, releasing without dragging after the ring starts grouping (s
 
 ### Undoing a change
 
-The **Undo** and **Redo** buttons, at the top, go back or forward, change by change.
+The **Undo** and **Redo** buttons, at the top, go back or forward, change by change. They are the same on the Buttons page and on the Model page, in the order you worked: each step opens the page and the part where the change was made, and names it. They also work after a save: the set is then to be saved again. Opening or importing another set empties this list; the earlier versions stay in **Histories**.
 
 ## Announcements
 
@@ -358,6 +366,8 @@ Profiles take this selector into account: one group of choices per page, no sing
 ## Checking
 
 At the top, the ✅ indicator confirms that the radio will accept the file. If not, it shows the number of errors: click it to see them. The messages are those of the radio, in the language of the file. Points “to check” do not prevent saving.
+
+The number is the one of the whole set, the same on the Buttons page and on the Model page. The panel details the page shown; a line (“Model page: …” or “Buttons page: …”) leads to the points of the other one.
 
 When the set has an EdgeTX model, the panel also shows its state:
 
@@ -487,7 +497,7 @@ A button drives a logical switch or a global variable; to act on the drone, this
 
 **At the button.** In EDIT, under “What the button drives”, the **Channel** line gives the channel driven and the value sent (for example “CH9: 1500 µs”), or “Acts on nothing in the model” in orange. **Link…** chooses the channel and the value of each state; **Change…** changes or removes them (**Unlink**).
 
-**All at once.** **Link automatically…** offers a free channel for each control that acts on nothing yet. You change a channel or choose “do not link”, then you confirm. This button is offered after a profile is created, in the check panel of the buttons page, and in the **Buttons and channels** part of the model (in Write).
+**All at once.** **Link automatically…** offers a free channel for each control that acts on nothing yet. You change a channel or choose “do not link”, then you confirm. This button is offered after a profile is created, in the check panel of the Buttons page, and in the **Buttons and channels** part of the model (in Write).
 
 - The channels offered are free and sent by the module, from CH6 up. **CH5 (AUX1) is never offered**: it is the arming channel with ELRS and most flight controllers.
 - A group of choices takes a single channel, with one value per button: −100, 0 and 100 % for three buttons.
@@ -517,48 +527,58 @@ The ticks are kept for this model, on this device. **When a setting changes, onl
 
 ## Reading a whole EdgeTX model
 
-The **Model** button of the top bar, or **Read an EdgeTX model** on the welcome screen, shows all the settings of an EdgeTX model, in plain words, and the radio settings. In this part, the same button is called **Buttons**: it brings back the button configuration, as it was (Escape too); the open model and its waiting changes stay there. The **Read / Write** button of the top bar chooses the mode. In **Read**, nothing can be changed; **Write** lets you change the logical switches, mixes, inputs, outputs, curves, flight modes, global variables, special functions, screens, timers, model settings, modules, sensors and the radio settings (see below).
+The **Model** button of the top bar, or **Read an EdgeTX model** on the welcome screen, opens the **Model** page: all the settings of an EdgeTX model, in plain words, and the radio settings. On this page, the same button is called **Buttons**: it brings back the button configuration, as it was (Escape too); the open model and its waiting changes stay there.
 
-![Model part: channel CH5 and what drives it](img/editor_model.jpg)
+![Model page: channel CH5 and what drives it](img/editor_model.jpg)
 
-**The model shown** is the one of the set: the EdgeTX model that has the name of the buttons file, in the working place (or the one imported). Its name and file are shown in the top bar (on a computer) and in the check panel. The file `RADIO/radio.yml` of the set gives the type of each switch (2 or 3 positions, momentary) and the name of the pots. To open another model, or to import the one of the radio, use **Open · Import** of the top bar: it is the same menu as on the buttons page.
+**The model shown** is the one of the set: the EdgeTX model that has the name of the buttons file, in the working place (or the one imported). Its name and file are shown in the top bar (on a computer) and in the check panel. It is shown **as the save will write it**: what EdgeTX Switcher adds for your buttons (logical switches, script, screen of the widget…) is already there, with the mark “EdgeTX Switcher”. The file `RADIO/radio.yml` of the set gives the type of each switch (2 or 3 positions, momentary) and the name of the pots. To open another model, or to import the one of the radio, use **Open · Import** of the top bar: it is the same menu as on the Buttons page.
 
 **The buttons of the top bar**, visible even at the bottom of the page:
 
-- **Read / Write**: the whole word on a large screen, its initial on a phone. In Write, it becomes a letter framed in red that blinks. Going back to Read while something typed is not confirmed asks first;
+- **Write / Read**, a button with two sides. The mode in force is reduced to its initial: **R** on green in Read, **W** blinking in red in Write. The other side bears the full name of the mode a click chooses. On a phone, only the two initials are shown. In **Read**, nothing can be changed; **Write** lets you change the logical switches, mixes, inputs, outputs, curves, flight modes, global variables, special functions, screens, timers, model settings, modules, sensors and the radio settings (see below);
+- **Undo** and **Redo**: the same as on the Buttons page (see [Undoing a change](#undoing-a-change));
 - **the check**: a green tick when everything is in order, otherwise the number of points to check. The tip sums up; a click opens the details: points to check (each one leads to its part), file and working place, changes waiting, **settings the flight depends on** (stick mode, throttle, arming, module, failsafe, throttle warning), room used and result of the format check.
 
-**What is shown:**
+**The parts**, on the left, are sorted by theme, each with its pictogram; the part shown is on an orange background. On a phone or in a narrow window, they form a band of pictograms to scroll, where only the part shown bears its name.
 
-| Part | Content |
-| --- | --- |
-| Live test | The model computed as the radio does, live (see below). |
-| Channels | Each channel with its mixer lines in the radio's order. Under each line, what drives it: logical switches, inputs, global variables, down to the physical switches. Example: CH5 ARM ← L9 (Sticky) ← L8 (SE↓ AND SF↓) ← L16 (Thr < −95). |
-| Buttons and channels | What each EdgeTX Switcher button sends, and the ranges for the flight controller (see [above](#link-the-buttons-to-the-channels)). |
-| Ground check | The sheet to tick before flying (see [above](#the-ground-check)). |
-| Logical switches | Each switch in one sentence, with its conditions (AND, duration, delay, persistent) and the list of what uses it. |
-| Inputs, global variables, flight modes and trims | Where each input comes from; value of each global variable in each flight mode; switch of each mode and setting of each trim (off, own or from another mode, value). |
-| Special functions | What each function does and what triggers it. |
-| Switches, pots, trims | Type and start position of each switch; each pot under the radio's name (S1 and S2 on the TX15), its type and what uses it; each trim and its setting in each flight mode. |
-| Outputs | Limits, centre and reversal of each channel. |
-| Screens | The main views of the model: layout, widgets, and what EdgeTX shows around them (top bar, flight mode, S1 / S2 sliders, trims). For the screen of the EdgeTX Switcher widget, the tool says whether it has its room. |
-| Timers, curves, telemetry | Timers, curves, sensors and modules. |
-| Whole file | The complete content of the file, as written, with a filter. |
-| Check | The result of the checks. |
+| Theme | Part | Content |
+| --- | --- | --- |
+| Try | TEST | The model computed as the radio does, live (see below). |
+| | Ground check | The sheet to tick before flying (see [above](#the-ground-check)). |
+| Controls | Buttons and channels | What each EdgeTX Switcher button sends, and the ranges for the flight controller (see [above](#link-the-buttons-to-the-channels)). |
+| | Physical switches | Type and start position of each switch; each pot under the radio's name (S1 and S2 on the TX15), its type and what uses it; each trim and its setting in each flight mode. |
+| | Logical switches | Each one in a sentence, with its conditions (AND, duration, delay, persistent) and the list of what uses it. |
+| Mixing | Inputs | Where each input comes from. |
+| | Channels | Each channel with its mixer lines in the radio's order. Under each line, what drives it: logical switches, inputs, global variables, down to the physical switches. Example: CH5 ARM ← L9 (Sticky) ← L8 (SE↓ AND SF↓) ← L16 (Thr < −95). |
+| | Outputs | Limits, centre and reversal of each channel. |
+| In flight | Flight modes | Switch of each mode and setting of each trim (off, own or from another mode, value). |
+| | Variables (GV) | Value of each global variable in each flight mode. |
+| | Functions (SF) | What each special function does and what triggers it. |
+| Settings | Screens | The main views of the model: layout, widgets, and what EdgeTX shows around them (top bar, flight mode, S1 / S2 sliders, trims). |
+| | Model settings | Timers, curves, modules, sensors and settings of the model. |
+| | Radio settings | The settings shared by every model, with the theme of the screen. |
+| File | Whole file | The complete content of the file, as it is written, with a filter. |
+| | File check | The result of the checks. |
 
 The numbers are those of the radio and of Companion: L1 is the first logical switch, CH1 the first channel, GV1 the first global variable, SF1 the first special function, I1 the first input, FM0 the default flight mode. A reference in blue (for example **L9**) leads to the item.
 
-### Live test
+**One change at a time.** An open form (a mix, a theme, a timer…) ends with **Confirm** or **Cancel**. Until then, the other parts are dimmed and nothing else can be done: if you click elsewhere, a message at the top of the page names what is being changed and offers **Confirm** and **Cancel**. When a value is to be corrected, it says so.
 
-The **Live test** part computes the model as the radio does, every 10 ms: move the sticks and the S1 and S2 pots (sliders; double-click to centre) and the switches (SA to SF by their type, momentary SF) and the trims. You see each channel live (in % and µs), the logical switches that are on, the flight mode and the global variables. **All centred** puts the sticks back to the centre; **Restart** starts again as when the model is switched on (persistent logical switches in their saved state, buttons in their start state).
+![An open form: the message that asks to confirm or to cancel](img/editor_model_wait.jpg)
 
-**Momentary switches and trims.** SF and the two buttons of each trim (− and +) act while you press. The **padlock** next to them keeps them pressed, to try several controls together; **Release all** frees them all. The trims are named by their place on the radio (T1 right horizontal, T2 right vertical, T3 left vertical, T4 left horizontal) and by their stick. Their value, or “off”, shows between the two buttons; a button held repeats as on the radio, and a trim chosen in `PAGE_PREV` / `PAGE_NEXT` turns the page.
+### TEST
 
-**EdgeTX Switcher in the test:** when the buttons file of this model is open, SW1 to SW6 are not moved freely: they act as on the radio, through the EdgeTX Switcher pages. The **EdgeTX Switcher** box shows the current page (◀ ▶ to turn the pages) and its six buttons; a press does what the script does: RADIO or EXCLUSIVE groups, momentary buttons, Sticky logical switches toggled, global variables written (active or inactive value), page turned by the counter variable, buttons blocked while the radio is armed (lock). This behaviour was checked against the firmware compiled from its sources (3360 states with the script's calls). Without the buttons file of this model, SW1 to SW6 are moved directly, and the tool says so. The other Lua scripts of the model are named as not simulated.
+The **TEST** part computes the model as the radio does, every 10 ms: move the sticks and the S1 and S2 pots (sliders; double-click to centre), the switches (SA to SF by their type, momentary SF) and the trims. You see each channel live (in % and µs), the EdgeTX Switcher screen, the flight mode, the logical switches that are on and the global variables.
 
-![Live test: model armed, channels and logical switches live](img/editor_model_test.jpg)
+**The same radio as on the Buttons page.** The **Footer**, **Audio** and **Armed** switches are the same as on the Buttons page, and whatever you do on one page shows on the other, announcements included. A setting changed on one side acts at once on the other, without interrupting the test. **All centred** puts the sticks back to the centre; **Reset** starts again as when the model is switched on (persistent logical switches in their saved state, buttons in their start state), on both pages.
 
-This computation is the EdgeTX 2.12 firmware's: it was compared, state by state, with the firmware compiled from its sources, on your model and on test models that use every function (logical switches, flight modes with fades, global variables, inputs, curves, mixer lines, delays and slow, outputs, Override and Adjust GV functions). Telemetry, timers, Lua scripts other than EdgeTX Switcher, trainer are not simulated (value 0, switch off); the tool says so when the model uses them. Before flying, always check on the ground, propellers off, on the radio itself.
+**Momentary switches and trims.** SF and the two buttons of each trim (− and +) act while you press. The **padlock** next to them keeps them pressed, to try several controls together; **Release all** frees them all. Showing the Footer menu closes the padlock of the switch that calls it. The trims are named by their place on the radio (T1 right horizontal, T2 right vertical, T3 left vertical, T4 left horizontal) and by their stick. Their value, or “off”, shows between the two buttons; a button held repeats as on the radio, and a trim chosen in `PAGE_PREV` / `PAGE_NEXT` turns the page.
+
+**The buttons SW1 to SW6** act through the EdgeTX Switcher pages, as on the radio. The **EdgeTX Switcher** box shows the current page (◀ ▶ to turn the pages) and its six buttons; a press does what the script does: RADIO or EXCLUSIVE groups, momentary buttons, Sticky logical switches toggled, global variables written (active or inactive value), page turned by the counter variable, buttons blocked while the radio is armed (lock). This behaviour was checked against the firmware compiled from its sources (3360 states with the script's calls). Without the buttons file of this model, SW1 to SW6 are moved directly, and the tool says so. The other Lua scripts of the model are named as not simulated.
+
+![TEST: model armed, channels, screen and logical switches live](img/editor_model_test.jpg)
+
+This computation is the EdgeTX 2.12 firmware's: it was compared, state by state, with the firmware compiled from its sources, on test models that use every function (logical switches, flight modes with fades, global variables, inputs, curves, mixer lines, delays and slow, outputs, Override and Adjust GV functions). Telemetry, timers, Lua scripts other than EdgeTX Switcher and trainer are not simulated (value 0, switch off); the tool says so when the model uses them. Before flying, always check on the ground, propellers off, on the radio itself.
 
 ### Editing the logical switches
 
@@ -566,10 +586,10 @@ In **Write** mode (button of the top bar), you can change, add or delete the log
 
 ![Write mode: L16 changed and waiting, L9 being edited](img/editor_model_edit.jpg)
 
-- **Edit** opens the logical switch in plain words: its type (value compared with a threshold, two values compared, two conditions combined, Sticky latch, Edge pulse, Timer blinker, change of a value), then its parts in the radio's words (source, comparison, value, switch, times), “and only if”, the delay, the duration and, for a latch, Persistent. The resulting sentence is shown as you type. **Confirm** is possible only when everything is complete and storable by the radio (the times offered are those the radio can keep: 0.1 s up to 2 s, then 0.5 s up to 60 s, then 1 s up to 175 s).
+- **Edit** opens the logical switch in plain words: its type (value compared with a threshold, two values compared, two conditions combined, Sticky latch, Edge pulse, Timer blinker, change of a value), then its parts in the radio's words (source, comparison, value, switch, times), “and only if”, the delay, the duration and, for a latch, Persistent. The resulting sentence is shown as you type. **Confirm** is possible only when everything is complete and within the ranges of the radio (a threshold goes from −100 to 100 %, from −150 to 150 % for a channel; the times offered are those the radio can keep: 0.1 s up to 2 s, then 0.5 s up to 60 s, then 1 s up to 175 s).
 - **Delete** removes the logical switch; if it is used elsewhere (channel, other logical switch, special function), these users are named before you confirm.
 - **+ Add a logical switch** creates one on a free number.
-- A confirmed change is **waiting**: the logical switch is marked “changed”, “new” or “deleted”, and every part (channels, live test…) already uses it. **Restore** puts a logical switch back as in the file; **Cancel all** drops every change.
+- A confirmed change is **waiting**: the logical switch is marked “changed”, “new” or “deleted”, and every part (Channels, TEST…) already uses it, as does the Buttons page. **Back to the original** puts a logical switch back as in the file; **Drop them all** removes every waiting change of the model and of the radio (**Undo**, at the top, brings them back).
 - Logical switches driven by EdgeTX Switcher (latch without trigger) are marked **Lua**: changing them changes how your buttons work. Logical switches using telemetry are changed in Companion or on the radio for now.
 
 The changes wait in the editor, with the reminder “not saved yet”. **View** shows each one before and after, in sentences, with what uses it. **Save** (or Ctrl+S, or the **Save · Export** menu) writes them with the whole set, as for the buttons; **Export a copy to…** writes them with the set to the radio or another copy. The versions of the model, before and after each writing, are kept on this device: **Open · Import** menu, **Histories** box.
@@ -585,9 +605,9 @@ In **Write** mode (EdgeTX 2.12 models):
 - **Channels**: each mixer line has **Edit**, **Delete**, **↑** and **↓** (order in the channel); each channel has **+ Add a mix**, and **+ Add a mix** at the top adds a line on the channel of your choice. The form takes the settings of the radio: channel, operation (add, multiply, replace), source (with inversion), weight and offset (value or global variable), curve (differential, expo, function or curve), switch, active modes, trim, delays, slow, warning and name;
 - **Inputs**: the same buttons for the lines of each input, **+ New input**; the form adds the name of the input, the side (both, positive or negative) and the trim (none, the stick's, or another one);
 - **Outputs**: **Edit** on each channel, or **Set another channel…**: name, minimum, maximum, subtrim, PPM centre (µs), symmetrical subtrim, inverted. The limits follow the “extended limits” setting of the model (100 % or 150 %);
-- **Timers, curves, telemetry**: **Edit** on each curve, or **+ New curve** (a straight line of 5 points to start with): name, evenly spaced or free points, number of points (2 to 17), smooth, value of each point and, for free points, their position. The curve is drawn as you type. All the curves share 512 points at most, as on the radio.
+- **Model settings**: **Edit** on each curve, or **+ New curve** (a straight line of 5 points to start with): name, evenly spaced or free points, number of points (2 to 17), smooth, value of each point and, for free points, their position. The curve is drawn as you type. All the curves share 512 points at most, as on the radio.
 
-Only complete values within the ranges of the radio are accepted (“To complete: …” otherwise). A changed channel, input, output or curve is marked “changed”; **Restore** puts it back as in the file. The changes wait aside, as for the logical switches: the live test uses them at once, and **View** shows them before and after.
+Only complete values within the ranges of the radio are accepted (“To complete: …” otherwise). A changed channel, input, output or curve is marked “changed”; **Back to the original** puts it back as in the file. The changes wait aside, as for the logical switches: the TEST uses them at once, and **View** shows them before and after.
 
 The mixes, inputs, outputs and curves of an EdgeTX 2.10 or 2.11 model stay read only (this is said).
 
@@ -598,11 +618,11 @@ In **Write** mode (EdgeTX 2.12 models):
 - **Flight modes**: **Edit** on each mode, **Delete** (except FM0), or **+ Add a flight mode**. The form follows the radio's settings: name, switch (FM0, the default mode, has none; without a switch, another mode is never active), fade in and fade out (0 to 25 s), and for each trim: off, used as a 3-position switch, own trim of the mode (with its value), or the trim of another mode, with or without an offset of its own. Deleting a mode also clears its values of the global variables;
 - **Global variables**: **Edit** on each variable, or **Set another variable…**: name (3 characters), unit (none or %), precision (1 or 0.1), minimum, maximum, value shown on the radio when it changes, and the value in each flight mode: an own value, between the minimum and the maximum, or “= FMn”, the value of another mode.
 
-As for the other parts, a change waits aside, the live test uses it at once, and **View** shows it before and after.
+As for the other parts, a change waits aside, the TEST uses it at once, and **View** shows it before and after.
 
 ### Editing the special functions
 
-In **Write** mode (EdgeTX 2.12 models), the **Special functions** part offers **Edit** and **Delete** on each function, and **+ Add a special function** (on the first free number). The form follows the radio's settings:
+In **Write** mode (EdgeTX 2.12 models), the **Functions (SF)** part offers **Edit** and **Delete** on each function, and **+ Add a special function** (on the first free number). The form follows the radio's settings:
 
 - the **trigger** (switch, logical switch, flight mode, ON, One; with inversion). The radio does not keep a function without a trigger, so it is required;
 - the **function**: all those the radio offers in a model (Override, Trainer, Instant trim, Reset, Set timer, Adjust GV, Volume, Set failsafe, Play sound, Play track, Play value, Lua script, BG music, Vario, Haptic, SD logs, Backlight, Screenshot, Racing mode, No touch, Set main screen, Audio amp off, RGB leds, Push CS), with a sentence saying what it does;
@@ -610,22 +630,22 @@ In **Write** mode (EdgeTX 2.12 models), the **Special functions** part offers **
 - the **repeat** for the functions that have one (once, once except at start-up, every 1 to 60 s; continuously or once for a script);
 - **Enabled**: unticked, the function stays in the model without acting.
 
-The functions EdgeTX Switcher keeps itself (its pages script and the touch lock) are not changed here: they are set from the buttons page. A changed Adjust GV or Override function acts at once in the live test. The writing of special functions was checked against the EdgeTX 2.12.5 firmware compiled from its sources: 400 changes, every type and every parameter at its limits, read and written back identical by the firmware.
+The functions EdgeTX Switcher keeps itself (its pages script and the touch lock) are not changed here: they are set from the Buttons page. A changed Adjust GV or Override function acts at once in the TEST. The writing of special functions was checked against the EdgeTX 2.12.5 firmware compiled from its sources: 400 changes, every type and every parameter at its limits, read and written back identical by the firmware.
 
 ### Switches and pots: start-up and names
 
-In **Write**, the **Switches, pots, trims** part lets you choose, for each switch that is not momentary, the **position expected at start-up**: the radio warns when the switch is not there at power on. It also lets you give a **name** of 3 characters to each switch and pot; the radio shows it everywhere, for all the models. The type of a switch (2 or 3 positions, momentary) is set on the radio, because it depends on the part fitted.
+In **Write**, the **Physical switches** part lets you choose, for each switch that is not momentary, the **position expected at start-up**: the radio warns when the switch is not there at power on. It also lets you give a **name** of 3 characters to each switch and pot; the radio shows it everywhere, for all the models. The type of a switch (2 or 3 positions, momentary) is set on the radio, because it depends on the part fitted.
 
 ### Screens: the room of the EdgeTX Switcher widget
 
 The EdgeTX Switcher widget needs the whole screen: the **1 x 1** layout with the top bar only, or **App mode** (touch mode). If the flight mode, the S1 / S2 sliders or the trims are shown on its screen, the zone is smaller and the radio shows “1x1 layout required”. This happened with a model saved elsewhere (Companion, an old copy) whose screen showed the sliders.
 
-- At each save or copy from the buttons page, EdgeTX Switcher puts its screen right: App mode if touch mode is set (`TOUCH = ON`), otherwise 1 x 1 with the top bar only; a screen already in App mode is kept. The firmware writes this result back identical.
-- In the **Screens** part, each screen shows its settings; for the screen of the widget, the tool says whether it has its room. In **Write** mode, tick or untick the top bar, flight mode, S1 / S2 sliders, trims and mirror, or use **Give the widget its room** and **Switch to App mode / to 1 x 1**. The sliders are turned off here, screen by screen, as in Companion.
+- At each save or copy from the Buttons page, EdgeTX Switcher puts its screen right: App mode if touch mode is set (`TOUCH = ON`), otherwise 1 x 1 with the top bar only; a screen already in App mode is kept. The firmware writes this result back identical.
+- In the **Screens** part, each screen shows its settings. The screen of the widget appears there as the save will write it; in **Write** mode, **Turn on the touch mode (App mode)** and **Leave the touch mode (1 x 1)** change both the screen of the model and the `TOUCH` setting of the buttons. For the other screens, tick or untick the top bar, flight mode, S1 / S2 sliders, trims and mirror: they are set screen by screen, as in Companion.
 
 ### Editing the timers, the model settings, the modules and the sensors
 
-The **Timers, settings, modules, telemetry** part shows, in **Write** mode, an **Edit** button on each card:
+The **Model settings** part shows, in **Write** mode, an **Edit** button on each card:
 
 | Card | What is set |
 | --- | --- |
@@ -637,7 +657,7 @@ The **Timers, settings, modules, telemetry** part shows, in **Write** mode, an *
 | **Internal / external module** | first channel, number of channels (never beyond CH32), arming by channel 5 (CH5) or by a switch for a CRSF / ELRS module. **Failsafe**: offered only for the modules whose failsafe the radio sends (FrSky, FlySky, multiprotocol module), with one line per channel for chosen positions. **With ELRS or Crossfire, the failsafe is not set in the radio**: it is set in the receiver and in the flight controller (Betaflight). The type of module is chosen on the radio. |
 | **Telemetry sensors** | name (4 characters), decimals, recorded in the logs, value kept at power off, filter, automatic offset, positive values only. **Delete** removes a sensor that no longer exists; the radio finds it again at the next discovery if it still exists. |
 
-Only the values the radio can store are accepted; an impossible value is named and **OK** stays greyed out. As the other changes, they wait in the editor, the live test uses them, **View** shows them before and after (only the values that change), and **Save** writes them with the set. Only the lines of the changed values change in the file.
+Only the values the radio can store are accepted; an impossible value is named and **Confirm** stays greyed out. As the other changes, they wait in the editor, the TEST uses them, **View** shows them before and after (only the values that change), and **Save** writes them with the set. Only the lines of the changed values change in the file.
 
 > ⚠️ After a change of arming or failsafe, do a ground check, props off.
 
@@ -747,12 +767,12 @@ The gear ⚙️, top right, opens the settings of the editor. They change nothin
 | Ctrl+Shift+S | Export a copy to… |
 | Ctrl+O | Open another file |
 | Ctrl+I | Open · Import |
-| Ctrl+Z / Ctrl+Y | Undo / redo |
+| Ctrl+Z / Ctrl+Y | Undo / redo (Buttons and Model pages) |
 | Ctrl+, | Tool settings |
 | E / T | EDIT / TEST mode |
 | PageUp / PageDown | Previous / next page |
 | 1 … 6 | EDIT: choose SW1 to SW6; TEST: press |
-| ← → | TEST: previous / next page |
+| ← → | TEST: previous / next page; on a selected range: previous / next value |
 | F | TEST: show the Footer menu |
 | V | Open the check |
 | H | History |
@@ -807,6 +827,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.14.0 | **Buttons and Model pages, one radio**: the test is shared (arming, channels, Footer, sound, announcements, pages, trims), a setting changed on one side acts at once on the other, the model is shown as the save will write it, and the number of points to check is the same. **Undo and Redo** on both pages, in the order of the work, even after a save. **Model page**: parts with short names, sorted by theme with a pictogram, the part shown on an orange background, band of pictograms on a phone; Write / Read button with two sides; an open form ends with Confirm or Cancel, and a message explains it. Touch mode set from the Screens part too. Fixed: the threshold of a logical switch beyond the ranges of the radio was accepted; the arrow keys turned the page while a range was being set. |
 | 0.13.0 | **Buttons linked to the channels**: the channel and the value of each button, linked one by one or all at once, and the ranges to enter in Betaflight or INAV. **Ground check**: a sheet to tick made from the model, printable, where only the changed lines are to be done again. **Trims**: a trim that no line of the file names is never disabled any more; a second page brings the arrows of the Footer menu. **New settings**: switch positions at start-up, names of the switches and pots, model picture, duplicate for another craft. Pages quicker on a slow device. Fixed: the advice given after a profile for a global variable. |
 | 0.12.0 | **Safer writings**: the calibration, internal module and selected model of a radio are never replaced; a file changed meanwhile is not overwritten; an interrupted writing is found and put right at the next opening; the settings the flight depends on are pointed out when they change; an older EdgeTX asks for confirmation; missing files are named. **Model part**: no box at the top of the page any more, one **Read / Write** button and the check button in the top bar, always visible. **Histories** in the Open · Import menu, with the **automatic copies** to put back and the versions of the model to take back. **Live test**: trims (checked with the firmware, 28800 states) and a padlock on every momentary switch. **Screen theme**: choose one, or make one from a photo. Changes of the model not saved are kept if the app closes. Fixed: the failsafe was offered with ELRS / Crossfire, where the radio does not send it; the trims of the model had a wrong number (T1 to T4). |
 | 0.11.0 | **Import written at once**: importing (from the radio, another copy, a complete backup or an `.etx`) writes the set into the working place; nothing is left to save. **Radio settings compared one by one**: the same settings written another way (Companion) = nothing to write; settings the editor does not know on the destination = shown in words, with the choice to keep or replace them. **New settings to change**: timers, model settings, trainer, signal alerts, modules (failsafe and its positions, ELRS arming), telemetry sensors (rename, delete), and the radio settings (sound, vibration, start-up announcement, language, screen, alerts, trainer), written with the checksum of `radio.yml` recomputed; 2000 changes checked with the firmware. |

@@ -30,6 +30,7 @@ run modelsim node test/modelsim.js
 run modeledit node test/modeledit.js
 run settings node test/settings.js
 run channels node test/channels.js
+run tester node test/tester.js
 run profiles node test/profiles.js
 if python3 -c "import lupa" 2>/dev/null; then run widget_lua python3 test/widget_lua.py
 else skipped widget_lua "module lupa absent : sh install.sh"; fi
@@ -74,6 +75,7 @@ then
   run ui32 python3 test/ui32.py
   run ui33 python3 test/ui33.py
   run ui34 python3 test/ui34.py
+  run ui35 python3 test/ui35.py
   run render python3 test/render.py
   run uiinstall python3 test/uiinstall.py
   run app_pwa python3 test/app_pwa.py
