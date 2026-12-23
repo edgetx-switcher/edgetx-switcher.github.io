@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.12.0
+Version 0.13.0
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre l'ensemble d'un modèle (fichier des boutons, modèle EdgeTX, réglages de la radio) depuis votre copie de la carte ou depuis la radio, vous le modifiez d'un clic, et il sauvegarde tout ensemble. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -21,17 +21,19 @@ Version 0.12.0
 11. [Ouvrir ou importer](#ouvrir-ou-importer)
 12. [Sauvegarder ou exporter](#sauvegarder-ou-exporter)
 13. [Le modèle EdgeTX](#le-modèle-edgetx)
-14. [Lire tout un modèle EdgeTX](#lire-tout-un-modèle-edgetx)
-15. [Les profils prêts à l'emploi](#les-profils-prêts-à-lemploi)
-16. [Les historiques](#les-historiques)
-17. [Le journal](#le-journal)
-18. [Quitter](#quitter)
-19. [Les réglages de l'outil](#les-réglages-de-loutil)
-20. [Raccourcis clavier](#raccourcis-clavier)
-21. [Mettre à jour, désinstaller](#mettre-à-jour-désinstaller)
-22. [Questions fréquentes](#questions-fréquentes)
-23. [Signaler un problème](#signaler-un-problème)
-24. [Historique des versions](#historique-des-versions)
+14. [Relier les boutons aux voies](#relier-les-boutons-aux-voies)
+15. [Le contrôle au sol](#le-contrôle-au-sol)
+16. [Lire tout un modèle EdgeTX](#lire-tout-un-modèle-edgetx)
+17. [Les profils prêts à l'emploi](#les-profils-prêts-à-lemploi)
+18. [Les historiques](#les-historiques)
+19. [Le journal](#le-journal)
+20. [Quitter](#quitter)
+21. [Les réglages de l'outil](#les-réglages-de-loutil)
+22. [Raccourcis clavier](#raccourcis-clavier)
+23. [Mettre à jour, désinstaller](#mettre-à-jour-désinstaller)
+24. [Questions fréquentes](#questions-fréquentes)
+25. [Signaler un problème](#signaler-un-problème)
+26. [Historique des versions](#historique-des-versions)
 
 ## En bref
 
@@ -41,7 +43,9 @@ Version 0.12.0
 | 🎮 **Vous l'essayez avant de voler** | En mode TEST, les boutons, les pages, le menu Footer, le verrouillage et le mode tactile réagissent comme sur la radio, annonces vocales comprises. |
 | ✅ **Vous enregistrez sans erreur** | Le fichier est contrôlé exactement comme sur la radio, avec les mêmes messages. Le modèle EdgeTX est contrôlé aussi. |
 | 💾 **Tout va ensemble** | L'éditeur travaille sur un lieu de travail (la structure de Companion ou la radio) : EdgeTX Switcher, boutons, modèle EdgeTX, réglages de la radio et fichiers utilisés sont lus, sauvegardés et copiés ensemble, jamais à moitié. |
-| 🧩 **Le modèle est complété** | Boutons SW1 à SW6, inters logiques, fonctions spéciales et trims des pages sont réglés pour vous, sans toucher à ce que vous avez réglé à la main. |
+| 🧩 **Le modèle est complété** | Boutons SW1 à SW6, inters logiques et fonctions spéciales sont réglés pour vous, sans toucher à ce que vous avez réglé à la main. |
+| 🔗 **Les boutons sont reliés aux voies** | L'éditeur dit ce que chaque bouton envoie, écrit les mixages à votre place et donne les plages à saisir dans le contrôleur de vol. |
+| 🛬 **Vous contrôlez au sol avec une fiche** | Tout ce que fait le modèle, ligne par ligne, avec les valeurs attendues et des cases à cocher. |
 | 🕒 **Vous ne perdez rien** | Chaque ouverture et chaque enregistrement gardent une version datée ; un journal garde chaque message. |
 | 📝 **Votre fichier reste le vôtre** | Seules les lignes modifiées changent ; vos commentaires sont conservés. |
 
@@ -229,6 +233,8 @@ En mode **EDITION** (en rouge), cliquez sur ce que vous voulez modifier : ses r�
 
 Cliquez sur une page dans la colonne de gauche. À droite, vous réglez son nom, son titre, le nombre de boutons par ligne, ses témoins de groupe et son son. Les boutons **Avant**, **Après**, **Dupliquer** et **Supprimer** déplacent, copient ou retirent la page.
 
+Quand vous ajoutez une deuxième page et que rien ne permet encore de tourner les pages, l'éditeur ajoute les deux flèches au menu Footer (maintenez SF, puis SW1 ou SW6) et le dit. Aucun trim n'est jamais pris sans que vous l'ayez choisi.
+
 **À la souris ou au doigt**, faites glisser une miniature (au doigt : appui long, puis glisser) :
 
 - sur une autre page : les deux pages s'encadrent de rouge, reliées par une flèche ⇄ ; au relâcher, l'éditeur propose de les **intervertir**, de **seulement déplacer** la page ou de la **dupliquer** après la page visée ;
@@ -247,7 +253,7 @@ Cliquez sur une touche ou sur une case de l'écran. Vous réglez :
 
 - le **texte affiché**, ou un **pictogramme** ;
 - l'**annonce**, à écouter avec ▶ (voir [Les annonces](#les-annonces)) ;
-- **ce que commande le bouton** : un inter logique ou une variable globale. Le numéro proposé est libre dans le paramétrage et dans le modèle EdgeTX ;
+- **ce que commande le bouton** : un inter logique ou une variable globale. Le numéro proposé est libre dans le paramétrage et dans le modèle EdgeTX. Juste en dessous, la ligne **Voie** dit quelle voie du modèle il commande et la valeur envoyée, avec un bouton pour la choisir ou la changer (voir [Relier les boutons aux voies](#relier-les-boutons-aux-voies)) ;
 - les **couleurs** quand il est actif et quand il est inactif ;
 - le **clignotement**, le texte quand il est éteint et l'état au démarrage ;
 - une **fenêtre d'information** : un texte affiché au-dessus de tout à chaque appui, pendant que le bouton agit, avec en petit le numéro de version d'EdgeTX Switcher. Sa durée se règle dans les réglages généraux (3 s par défaut). En TEST, elle s'affiche comme sur la radio. Dans le fichier livré, la roue dentée du menu Footer en a une : c'est le moyen simple de voir sur la radio la version installée.
@@ -408,7 +414,7 @@ Le bouton **Importer et écrire dans …** écrit aussitôt l'ensemble importé 
 
 ## Sauvegarder ou exporter
 
-Le bouton **Sauvegarder · Exporter** propose trois choix. Un point orange sur ce bouton signale des modifications pas encore sauvegardées, dans les boutons comme dans le modèle.
+Le bouton **Sauvegarder · Exporter** propose quatre choix. Un point orange sur ce bouton signale des modifications pas encore sauvegardées, dans les boutons comme dans le modèle.
 
 ![Le menu Sauvegarder · Exporter](img/editor_export.jpg)
 
@@ -417,6 +423,7 @@ Le bouton **Sauvegarder · Exporter** propose trois choix. Un point orange sur c
 | **Sauvegarder** (Ctrl+S) | Écrit tout l'ensemble dans le lieu de travail. |
 | **Exporter une copie sous…** (Ctrl+Maj+S) | Écrit tout l'ensemble dans un autre dossier : la radio branchée en USB, ou une autre copie. Le lieu de travail ne change pas. |
 | **Sauvegarde complète (.tar.gz)** | Crée un seul fichier avec tout l'ensemble, rangé comme sur la carte SD, à garder ou à réimporter plus tard. Une case ajoute toute la carte du lieu de travail (tous les modèles, sons, images). |
+| **Dupliquer pour un autre appareil…** | Copie le modèle et son fichier de boutons sous un autre nom, dans le lieu de travail : un deuxième drone avec les mêmes réglages. L'original ne change pas. La radio ajoute le nouveau modèle à sa liste au démarrage suivant. Le numéro de récepteur est copié : avec « Model Match » d'ELRS, changez-le sur la radio si chaque appareil a le sien. |
 
 **Avant d'écrire**, l'éditeur :
 
@@ -428,7 +435,7 @@ Le bouton **Sauvegarder · Exporter** propose trois choix. Un point orange sur c
 - le modèle de la destination est celui qui porte le même nom ; si son fichier y est déjà pris par un autre modèle, rien n'est écrit ;
 - les réglages de la radio ne sont jamais copiés sur une radio d'un autre type (par exemple ceux d'une TX15 sur une TX16S) : c'est dit, et ceux de la destination restent ;
 - **ce qui est propre à une radio y reste toujours** : étalonnage des manches, tension de la batterie, module interne et modèle sélectionné ne sont jamais remplacés par ceux d'une autre radio. Si la destination n'a pas encore de `radio.yml`, l'étalonnage écrit est celui de l'éditeur : c'est dit, et il est à vérifier sur la radio ;
-- **les réglages dont dépend le vol sont signalés** quand ils changent : armement (et tout ce qui le commande), gaz, manches, module radio, fonctions spéciales qui agissent sur les voies, alertes au démarrage. Contrôlez-les au sol, hélices retirées ;
+- **les réglages dont dépend le vol sont signalés** quand ils changent : armement (et tout ce qui le commande), gaz, manches, trims, module radio, fonctions spéciales qui agissent sur les voies, alertes au démarrage. Contrôlez-les au sol, hélices retirées ;
 - si la destination est dans une version d'EdgeTX plus ancienne que le modèle, l'écriture demande une case à cocher : cette version ignore les réglages qu'elle ne connaît pas ;
 - un fichier utilisé mais introuvable (son, image, script, thème) est nommé avant l'écriture ;
 - les réglages de la radio sont comparés réglage par réglage. S'ils sont les mêmes et que seul le fichier est écrit autrement (par exemple par Companion), rien n'est écrit. Si la destination a des réglages que l'éditeur ne connaît pas (un fond d'écran, une annonce de démarrage changés sur la radio), chacun est montré en clair, et vous choisissez : **Remplacer par les réglages de l'éditeur** ou **Garder les réglages de la destination**. Rien n'est choisi d'avance : l'écriture attend votre choix. Les changements faits dans l'éditeur lui-même (partie Réglages de la radio) sont écrits sans question ;
@@ -459,7 +466,7 @@ Le fichier du modèle (`/MODELS/*.yml`) contient des réglages dont EdgeTX Switc
 | Inters logiques des sorties | Créés s'ils manquent : Bistable, Persistant. |
 | Inter logique du verrouillage (`LOCK_TOUCH`) | Créé s'il manque : Bistable, non persistant. |
 | Fonctions spéciales | « Lancer le script swpage » et « Non tactile » pendant le verrouillage, si elles manquent. |
-| Trims qui tournent les pages | Désactivés dans les modes de vol, pour ne plus décaler le manche. La confirmation le signale en orange : un trim désactivé ne trime plus son manche. Sans conséquence sur un drone FPV ; sur un avion, un planeur ou un hélicoptère, choisissez plutôt les flèches du menu Footer. |
+| Trims nommés dans le fichier (`PAGE_PREV`, `PAGE_NEXT`, `SWITCH` du menu Footer) | Désactivés dans les phases de vol, pour ne plus décaler le manche à chaque appui. La confirmation le signale en orange, avec le nom du trim. Sur un avion, un planeur ou un hélicoptère, choisissez plutôt les flèches du menu Footer. **Un trim qu'aucune ligne ne nomme n'est jamais touché** : il reste au pilotage. |
 
 **Règles :**
 
@@ -473,6 +480,40 @@ Ces réglages sont faits à chaque sauvegarde et à chaque copie, dans le modèl
 Les fichiers écrits par Companion (textes sans guillemets, réglages d'une autre radio) sont lus, modifiés et écrits normalement : la radio les lit sans problème.
 
 > ⚠️ **Avec EdgeTX Companion** : écrire sur la radio une ancienne copie du modèle efface ces réglages. Relisez d'abord la radio dans Companion, ou importez-la dans l'éditeur.
+
+## Relier les boutons aux voies
+
+Un bouton commande un inter logique ou une variable globale ; pour agir sur le drone, cette sortie doit partir sur une **voie**. L'éditeur montre ces liaisons et les écrit, sans passer par Companion.
+
+**Au bouton.** En EDITION, sous « Ce que commande le bouton », la ligne **Voie** indique la voie commandée et la valeur envoyée (par exemple « CH9 : 1500 µs »), ou « N'agit sur rien dans le modèle » en orange. **Relier…** choisit la voie et la valeur de chaque état ; **Modifier…** les change ou les retire (**Délier**).
+
+**Toutes à la fois.** **Relier automatiquement…** propose une voie libre pour chaque commande qui n'agit encore sur rien. Vous changez une voie ou vous choisissez « ne pas relier », puis vous validez. Ce bouton est proposé après la création d'un profil, dans le panneau de contrôle de la page des boutons, et dans la partie **Boutons et voies** du modèle (en Écriture).
+
+- Les voies proposées sont libres et transmises par le module, à partir de CH6. **CH5 (AUX1) n'est jamais proposée** : c'est la voie de l'armement avec ELRS et la plupart des contrôleurs de vol.
+- Un groupe de choix occupe une seule voie, avec une valeur par bouton : −100, 0 et 100 % pour trois boutons.
+- Le trim du manche n'agit pas sur ces voies.
+- Une voie réglée à la main autrement (un limiteur de gaz, par exemple) est décrite, jamais modifiée : **Voir la voie** y mène.
+- La liaison attend dans l'éditeur ; **Sauvegarder** l'écrit avec tout l'ensemble.
+
+La partie **Boutons et voies** du modèle liste chaque commande, page par page, avec ses voies, ses valeurs en µs et ses autres effets (fonctions spéciales, phases de vol). Les valeurs sont calculées avec le mixage de la radio, manches en bas, au milieu et en haut.
+
+**Plages pour le contrôleur de vol.** En bas de cette partie, un tableau donne, pour chaque voie à partir d'AUX1, la plage à saisir pour chaque état dans l'onglet Modes de Betaflight ou d'INAV. Il signale deux états trop proches, et les limites d'ELRS : CH5 transmet 2 positions ; de CH6 à CH11, 6 en mode Hybrid et 64 ou plus en mode Wide.
+
+![Boutons et voies : chaque commande, sa voie et les plages](img/editor_links.jpg)
+
+## Le contrôle au sol
+
+La partie **Contrôle au sol** du modèle est une fiche à cocher, faite à partir du modèle lui-même : manches et trims, armement (comment armer, ce qui désarme, si l'armement est possible gaz en haut), interrupteurs et potentiomètres, chaque bouton d'EdgeTX Switcher, autres voies, perte de signal. Chaque ligne donne la valeur attendue en µs.
+
+1. Retirez les hélices et ouvrez le moniteur de voies de la radio, ou l'onglet **Récepteur** de Betaflight.
+2. Faites ce que dit la ligne et comparez ; cochez si cela correspond.
+3. **Imprimer** donne la fiche sur papier.
+
+Les coches sont gardées pour ce modèle, sur cet appareil. **Quand un réglage change, seules les lignes concernées sont à refaire** : elles se décochent et sont signalées en orange. Le panneau de contrôle rappelle où vous en êtes. Si des modifications ne sont pas encore sauvegardées, la fiche le dit : la radio n'a pas encore ces réglages.
+
+> ⚠️ La fiche aide à ne rien oublier ; elle ne remplace pas l'essai réel sur la radio et le drone.
+
+![La fiche de contrôle au sol](img/editor_ground.jpg)
 
 ## Lire tout un modèle EdgeTX
 
@@ -493,6 +534,8 @@ Le bouton **Modèle** de la barre du haut, ou **Lire un modèle EdgeTX** sur l'�
 | --- | --- |
 | Essai en direct | Le modèle calculé comme la radio, en direct (voir plus bas). |
 | Voies | Chaque voie avec ses lignes de mixage dans l'ordre de la radio. Sous chaque ligne, ce qui la commande : inters logiques, entrées, variables globales, jusqu'aux interrupteurs physiques. Exemple : CH5 ARM ← L9 (Sticky) ← L8 (SE↓ ET SF↓) ← L16 (Thr < −95). |
+| Boutons et voies | Ce que chaque bouton d'EdgeTX Switcher envoie, et les plages du contrôleur de vol (voir [plus haut](#relier-les-boutons-aux-voies)). |
+| Contrôle au sol | La fiche à cocher avant de voler (voir [plus haut](#le-contrôle-au-sol)). |
 | Inters logiques | Chaque inter en une phrase, avec ses conditions (ET, durée, délai, persistant) et la liste de ce qui l'utilise. |
 | Entrées, variables globales, phases de vol et trims | D'où vient chaque entrée ; valeur de chaque variable globale dans chaque phase de vol ; interrupteur de chaque phase et réglage de chaque trim (désactivé, propre ou celui d'une autre phase, valeur). |
 | Réglages de la radio | Les réglages communs à tous les modèles, dont le thème de l'écran. |
@@ -570,6 +613,10 @@ En **Écriture** (modèles EdgeTX 2.12), la partie **Fonctions spéciales** prop
 
 Les fonctions qu'EdgeTX Switcher garde lui-même (son script de pages et le verrouillage tactile) ne se modifient pas ici : elles se règlent depuis la page des boutons. Une fonction Adjust GV ou Override modifiée agit aussitôt dans l'essai en direct. L'écriture des fonctions spéciales a été contrôlée avec le firmware EdgeTX 2.12.5 compilé depuis ses sources : 400 modifications, chaque type et chaque paramètre à ses limites, relues puis réécrites par le firmware à l'identique.
 
+### Interrupteurs et potentiomètres : départ et noms
+
+En **Écriture**, la partie **Interrupteurs, potentiomètres, trims** permet de choisir, pour chaque interrupteur non momentané, la **position attendue au démarrage** : la radio avertit si l'interrupteur n'y est pas à l'allumage. Elle permet aussi de donner un **nom** de 3 caractères à chaque interrupteur et potentiomètre ; la radio l'affiche partout, pour tous les modèles. Le type d'un interrupteur (2 ou 3 positions, momentané) se règle sur la radio, car il dépend de la pièce montée.
+
 ### Écrans : la place du widget EdgeTX Switcher
 
 Le widget EdgeTX Switcher exige tout l'écran : la disposition **1 x 1** avec la barre du haut seule, ou **App mode** (mode tactile). Si le mode de vol, les curseurs S1 / S2 ou les trims sont affichés sur son écran, la zone est plus petite et la radio affiche « écran en disposition 1x1 exigé ». C'est arrivé avec un modèle sauvegardé ailleurs (Companion, une ancienne copie) dont l'écran affichait les curseurs.
@@ -583,6 +630,7 @@ La partie **Minuteurs, réglages, modules, télémétrie** montre, en **Écritur
 
 | Carte | Ce qui se règle |
 | --- | --- |
+| **Image du modèle** | une image de `/IMAGES`, ou une photo de l'appareil, recadrée à 192 × 114 points et enregistrée avec l'ensemble. La radio l'affiche dans la liste des modèles. |
 | **Minuteurs 1 à 3** | mode (en marche, gaz au-dessus du ralenti, proportionnel aux gaz, démarrage à la première activation…), interrupteur, durée (`m:ss` ; `0:00` = chronomètre), sens d'affichage, bip chaque minute, compte à rebours (silencieux, bips, voix, avec vibration) et son début (5 à 30 s), mémorisation, nom. **Supprimer** arrête un minuteur. |
 | **Réglages du modèle** | limites et trims étendus, affichage et pas des trims, trim des gaz au ralenti seulement, gaz inversés, alerte des gaz (et sa position), alerte de télémétrie, alerte des potentiomètres, filtre anti-tremblement. |
 | **Écolage (modèle)** | mode (maître, élève, prise écolage, Bluetooth, module externe…), première voie, nombre de voies. |
@@ -606,7 +654,7 @@ La partie **Réglages de la radio** montre les réglages de la radio elle-même 
 
 Le mode des manches et l'étalonnage se règlent sur la radio. L'étalonnage d'une radio n'est jamais remplacé. Les réglages changés sont écrits avec l'ensemble, dans `RADIO/radio.yml`, avec sa somme de contrôle recalculée : la radio accepte le fichier à son démarrage.
 
-**Vérification par le firmware.** 2000 changements de ces réglages (minuteurs, réglages du modèle, écolage, alertes, modules, failsafe, capteurs, réglages de la radio et écolage de la radio, chaque valeur à ses limites) ont été relus puis réécrits par EdgeTX 2.12.5 compilé depuis ses sources : les fichiers sont identiques à l'octet près.
+**Vérification par le firmware.** 2300 changements de ces réglages, positions de départ, noms et image compris (minuteurs, réglages du modèle, écolage, alertes, modules, failsafe, capteurs, réglages de la radio et écolage de la radio, chaque valeur à ses limites) ont été relus puis réécrits par EdgeTX 2.12.5 compilé depuis ses sources : les fichiers sont identiques à l'octet près.
 
 **Contrôles :**
 
@@ -629,7 +677,9 @@ Quelques questions suivent : le nom (ou un modèle de la carte), la voie d'armem
 - chaque **bouton seul** (par exemple BEEPER) pilote un **inter logique** ;
 - les numéros évitent ceux qu'utilise déjà le modèle de la carte.
 
-Un récapitulatif liste les sorties à relier. Dans EdgeTX, envoyez chacune sur une voie : un mixage de source GVn (poids 100 %) pour une variable globale, un mixage MAX activé par Ln pour un inter logique. Réglez ensuite les plages dans Betaflight, INAV ou ArduPilot.
+Un récapitulatif liste les sorties à relier. Si le modèle EdgeTX est dans le lieu de travail, **Relier automatiquement…** les envoie sur les voies libres (voir [Relier les boutons aux voies](#relier-les-boutons-aux-voies)). Sinon, dans EdgeTX : un mixage de source MAX et de poids GVn pour une variable globale, un mixage MAX activé par Ln pour un inter logique. Réglez ensuite les plages dans Betaflight, INAV ou ArduPilot.
+
+> Jusqu'à la version 0.12.0, cette page conseillait un mixage de *source* GVn à 100 %. Ce réglage n'envoie qu'environ 10 % de la valeur : si vous l'avez utilisé, remplacez-le par un mixage de source MAX et de poids GVn.
 
 Aucun profil ne place l'armement ou la coupure moteur sur un bouton de l'écran : ils restent sur des inters physiques.
 
@@ -738,6 +788,8 @@ Sur Mac, Ctrl correspond à la touche ⌘.
 
 **L'éditeur dit qu'une écriture ne s'est pas terminée.** La radio a été débranchée ou l'application fermée pendant une écriture. Choisissez **Remettre comme avant**, puis refaites la sauvegarde.
 
+**Mes trims servent au pilotage : l'éditeur peut-il les désactiver ?** Non, sauf ceux que votre fichier nomme pour tourner les pages ou afficher le menu Footer, et la confirmation l'annonce. Jusqu'à la version 0.12.0, un fichier sans ligne `PAGE_PREV` / `PAGE_NEXT` désactivait aussi le trim des ailerons à la sauvegarde. Pour le remettre : partie **Phases de vol** du modèle, en Écriture, **Modifier** la phase, puis choisissez « propre » pour ce trim.
+
 **L'historique a disparu.** Il est propre à chaque navigateur et à chaque façon d'ouvrir l'éditeur. Ouvrez l'éditeur comme d'habitude, ou importez un historique exporté.
 
 **Puis-je encore modifier le fichier à la main ?** Oui. L'éditeur conserve vos commentaires et ne réécrit que les lignes modifiées. Le [manuel d'utilisation](MANUAL.md) décrit chaque ligne du fichier.
@@ -756,6 +808,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.13.0 | **Boutons reliés aux voies** : la voie et la valeur de chaque bouton, reliées une par une ou toutes à la fois, et les plages à saisir dans Betaflight ou INAV. **Contrôle au sol** : une fiche à cocher faite à partir du modèle, imprimable, où seules les lignes modifiées sont à refaire. **Trims** : un trim qu'aucune ligne du fichier ne nomme n'est plus jamais désactivé ; une deuxième page apporte les flèches du menu Footer. **Nouveaux réglages** : position des interrupteurs au démarrage, noms des interrupteurs et potentiomètres, image du modèle, duplication pour un autre appareil. Pages plus réactives sur un appareil lent. Corrigé : la consigne donnée après un profil pour une variable globale. |
 | 0.12.0 | **Écritures plus sûres** : l'étalonnage, le module interne et le modèle sélectionné d'une radio ne sont jamais remplacés ; un fichier changé entre-temps n'est pas écrasé ; une écriture interrompue est retrouvée et réparée à l'ouverture suivante ; les réglages dont dépend le vol sont signalés quand ils changent ; une version d'EdgeTX plus ancienne demande confirmation ; les fichiers manquants sont nommés. **Partie Modèle** : plus de cadre en haut de page, un seul bouton **Lecture / Écriture** et le bouton de contrôle dans la barre du haut, toujours visibles. **Historiques** dans le menu Ouvrir · Importer, avec les **copies automatiques** à remettre et les versions du modèle à reprendre. **Essai en direct** : trims (vérifiés avec le firmware, 28800 états) et cadenas sur chaque interrupteur momentané. **Thème de l'écran** : choix, et création à partir d'une photo. Les modifications du modèle non sauvegardées sont gardées si l'application se ferme. Corrigé : le failsafe était proposé avec ELRS / Crossfire, où la radio ne l'envoie pas ; les trims du modèle portaient un mauvais numéro (T1 à T4). |
 | 0.11.0 | **Import écrit aussitôt** : importer (depuis la radio, une autre copie, une sauvegarde complète ou `.etx`) écrit l'ensemble dans le lieu de travail ; il ne reste rien à sauvegarder. **Réglages de la radio comparés un par un** : mêmes réglages écrits autrement (Companion) = rien à écrire ; réglages inconnus de l'éditeur sur la destination = montrés en clair, avec le choix de les garder ou de les remplacer. **Nouveaux réglages modifiables** : minuteurs, réglages du modèle, écolage, alertes de signal, modules (failsafe et ses positions, armement ELRS), capteurs de télémétrie (renommer, supprimer), et les réglages de la radio (son, vibreur, annonce de démarrage, langue, écran, alertes, écolage), écrits avec la somme de contrôle de `radio.yml` recalculée ; 2000 changements vérifiés avec le firmware. |
 | 0.10.0 | **Un lieu de travail, un ensemble** : EdgeTX Switcher, fichier des boutons, modèle EdgeTX, réglages de la radio et fichiers utilisés (image du modèle, sons, scripts, widgets) sont lus, sauvegardés, copiés et importés ensemble. **Sauvegarder** écrit tout dans le lieu de travail ; **Exporter une copie sous…** écrit tout ailleurs ; **Importer** prend tout d'ailleurs sans changer de lieu de travail. Les deux menus sont les mêmes sur la page des boutons et dans la partie Modèle, qui perd son propre cadre de chargement et d'enregistrement. Nouveau : **Sauvegarde complète** (.tar.gz) et son import, import des sauvegardes `.etx` de Companion, vérification de la version de l'éditeur avant d'écrire (mise à jour sans perte du travail). Corrigé : les fichiers écrits par Companion (textes sans guillemets) étaient refusés ; l'image du modèle se perdait sur la radio ; « null » et « [object HTMLDivElement] » dans l'essai en direct, page 2. |

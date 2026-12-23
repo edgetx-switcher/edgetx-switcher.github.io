@@ -618,6 +618,19 @@ function switcherOutputs(){
 const plainTxt = (v) => String(v || '').replace(/£[^£]*£/g, '').replace(/\s+/g, ' ').trim();
 /* PAGE_PREV / PAGE_NEXT as the radio reads them: AUTO is the right-hand horizontal trim, T1; no line: nothing */
 const navList = (c, k) => String(U.gval(c, k) || '').split(/[,\s]+/).filter(Boolean).map(x => /^AUTO$/i.test(x) ? (k === 'PAGE_PREV' ? 'T1-' : 'T1+') : x);
+/* for the links between buttons and channels (links.js): the open buttons file and the model as it will be written, with
+   the logical switches EdgeTX Switcher needs. Kept while nothing changes. */
+let btnMem = null;
+function buttonsFor(modelName, mtext){
+  if (!S.cfg || !S.file || !modelName || S.file.toLowerCase() !== U.modelFile(modelName).toLowerCase()) return null;
+  const text = U.serialize(S.cfg);
+  if (btnMem && btnMem.text === text && btnMem.src === mtext && btnMem.rad === W.radio) return btnMem;
+  let model = mtext; try { const p = MODEL.plan(S.cfg, U, mtext, {radioYml:W.radio || ''}); if (p.changes.length){ const o = MODEL.apply(mtext, p.changes); if (MODEL.verify(mtext, o, p.changes)) model = o; } } catch (e) {}
+  btnMem = {text, src:mtext, rad:W.radio, model, cfg:JSON.parse(JSON.stringify(S.cfg)), U, plain:(v) => plainTxt(v) || (U.picto(v) ? U.picto(v).name : '')};
+  return btnMem;
+}
+/* the ticks of the ground check, per model, on this device */
+const groundStore = {get:(name) => ls.get('etxm.ground', {})[name] || {}, set:(name, v) => { const a = ls.get('etxm.ground', {}); a[name] = v; ls.set('etxm.ground', a); }};
 function switcherApi(modelName){
   if (!S.cfg || !S.file || !modelName || S.file.toLowerCase() !== U.modelFile(modelName).toLowerCase()) return null;
   simEnsure();
@@ -985,10 +998,13 @@ async function openProfiles(asked){
   await loadText(out.text, file, hd || null, null); S.mode = 'edit'; S.dirty = true; S.cleanText = null; refresh('all');
   logAdd('info', t('pfLog', {name:out.name, file}));
   const vt = (o) => o.kind === 'GV' ? o.vals.join(' · ') : t('pfOnOff', {v:o.vals[0]});
-  await dialog(t('pfSumTitle', {file}), [h('p', {text:t('pfSumLead')}),
+  /* the EdgeTX model is there: the links are proposed at once, instead of a list of mixes to make by hand */
+  const can = !!MV.getSet() && MV.unlinked().some(u => LINKS.kindOf(u));
+  const go = await dialog(t('pfSumTitle', {file}), [h('p', {text:t('pfSumLead')}),
     h('ul', {class:'xplan'}, out.outs.map(o => h('li', {class:'xrow'}, h('code', {text:o.kind === 'GV' ? 'GV' + o.n : 'L' + o.n}), h('span', {text:o.page + ' : ' + vt(o)})))),
-    h('p', {class:'hint', text:t('pfSumHint')}), out.dropped && out.dropped.length ? h('p', {class:'hint warn', text:t('pfDropped', {list:out.dropped.join(', ')})}) : null, hd ? h('p', {class:'hint warn', text:t('pfExists', {file})}) : null,
-    Struct.kind === 'handle' && m ? h('p', {class:'hint', text:t('pfSumModel', {name:m.name})}) : null]);
+    h('p', {class:'hint', text:t(can ? 'pfSumAuto' : 'pfSumHint')}), out.dropped && out.dropped.length ? h('p', {class:'hint warn', text:t('pfDropped', {list:out.dropped.join(', ')})}) : null, hd ? h('p', {class:'hint warn', text:t('pfExists', {file})}) : null,
+    Struct.kind === 'handle' && m ? h('p', {class:'hint', text:t('pfSumModel', {name:m.name})}) : null], can ? [{l:t('lkNotNow'), v:false}, {l:t('lkAutoB'), v:'link', pri:true}] : undefined);
+  if (go === 'link') await MV.autoLink();
 }
 async function openSample(){ if (!(await confirmLoseChanges())) return; await loadText(SAMPLES[L] || SAMPLES.en, L === 'fr' ? 'Exemple.txt' : 'Example.txt', null, null); }
 
@@ -1336,11 +1352,12 @@ function modelIssueText(i){
   if (i.id === 'trimMode') return t('miTrimMode', {v:i.v});
   return t('mi_' + i.id);
 }
+/* a trim given to EdgeTX Switcher no longer trims its stick: said plainly before writing */
+const trimsOff = (m) => [...new Set(m.changes.filter(c => c.id === 'trim').map(c => STICK_N()[c.stick]))];
 function rowLine(r){
   if (r.model){
     const m = r.model;
-    /* a trim switched off to turn pages no longer trims its stick: said plainly before writing */
-    const tr = [...new Set(m.changes.filter(c => c.id === 'trim').map(c => STICK_N()[c.stick]))];
+    const tr = trimsOff(m);
     return h('li', {class:'xrow st-' + r.st + (m.issues.some(i => i.sev === 'error') ? ' warn' : '')}, h('code', {text:r.path}), h('span', {class:'xst', text:r.st === 'same' ? t('stModelOk') : t('stModel', {n:r.n})}),
       m.changes.length || m.issues.length ? h('ul', {class:'xsub'}, mergeSw(m.changes).map(c => h('li', {text:modelChangeText(c)})), m.issues.map(i => h('li', {class:'mi ' + i.sev, text:modelIssueText(i)})), tr.length ? h('li', {class:'mi warn trimwarn', text:t('trimWarn', {s:tr.join(', ')})}) : null) : null);
   }
@@ -1770,7 +1787,8 @@ async function outSet(withUsed){
   if (withUsed){ const pl = srcStruct(); if (pl){ Busy.open(t('bzRead', {name:pl.name}), 'read'); try { used = await readUsed(pl, S.cfg, mout, rad); missing = (used.missing || []).filter(p => !W.extra.has(p.toLowerCase())); } finally { await Busy.close(); } } }
   /* a theme made here and not chosen in the end is not written */
   const thn = themeName(rad), thKeep = new Set([...W.extra.values()].map(x => (/^\/THEMES\/([^/]+)\/theme\.yml$/i.exec(x.path) || [])[1] && themeRead(dec8(x.data)).name === thn ? x.path.split('/')[2].toLowerCase() : '').filter(Boolean));
-  for (const [k, x] of W.extra){ const m2 = /^\/themes\/([^/]+)\//.exec(k); if (!m2 || thKeep.has(m2[1])) used.set(k, x); }
+  const pic = /^\s+bitmap:[ \t]*"?([^"\r\n]*)"?/m.exec(mout || '');   /* nor a picture replaced by another one */
+  for (const [k, x] of W.extra){ const m2 = /^\/themes\/([^/]+)\//.exec(k); if (/^\/images\//.test(k) && m && (!pic || k !== '/images/' + pic[1].trim().toLowerCase())) continue; if (!m2 || thKeep.has(m2[1])) used.set(k, x); }
   for (const x of used.values()) files.push({path:x.path, data:x.data, kind:'used'});
   return {files, text, mplan, mout, model:m, pkg:!!pkg, radio:rad, missing};
 }
@@ -1784,6 +1802,7 @@ function setRows(rows, o){
     if (mo.st === 'changed' && mo.old && MV.diffNames){ const d = MV.diffNames(dec8(mo.data), dec8(mo.old)); const s = [d.groups.join(', '), d.parts.join(', ')].filter(Boolean).join(' ; '); if (s) mExtra.push(t('wsModelParts', {list:s})); }
     for (const c of mergeSw(mo.model.changes)) mExtra.push(modelChangeText(c));
     for (const i of mo.model.issues) mExtra.push(h('li', {class:'mi ' + i.sev, text:modelIssueText(i)}));
+    const tr = trimsOff(mo.model); if (tr.length) mExtra.push(h('li', {class:'mi warn trimwarn', text:t('trimWarn', {s:tr.join(', ')})}));
   }
   const ust = !us.length ? 'absent' : us.every(r => r.st === 'same') ? 'same' : us.some(r => r.st === 'changed') ? 'changed' : 'new', un = st => us.filter(r => r.st === st).length;
   return h('ul', {class:'xplan', id:'wsList'},
@@ -2109,6 +2128,38 @@ async function openMenu(){
   if (r === 'txt') return openTxtFile(false);
   if (r === 'here') return reloadPlace();
 }
+/* another drone with the same settings: a second EdgeTX model and its buttons file, under a new name, in the working
+   place. Nothing that exists is changed; the radio adds the model to its list by itself (modelslist.cpp) */
+async function duplicateSet(){
+  if (anyDirty()){ if (!(await dialog(t('dupT'), h('p', {id:'dupDirty', text:t('dupDirty')}), [{l:t('cancel'), v:false}, {l:t('exSave'), v:true, pri:true}]))) return; await saveHere(); if (anyDirty()) return; }
+  const set = await outSet(false); if (!set) return;
+  if (set.stop || !set.model){ await dialog(t('dupT'), h('p', {class:'warn', text:set.stop || t('dupNoModel')})); return; }
+  if (!(await grant(Struct.root))){ await dialog(t('dupT'), h('p', {text:t('exPerm', {name:Struct.name})})); return; }
+  Busy.open(t('bzRead', {name:Struct.name}), 'read'); let models = [], names = [], txts = [];
+  try { models = await treeModels(Struct.root) || []; const d = await Fsx.get(Struct.root, 'MODELS'); names = [...(await Fsx.kids(d)).keys()]; txts = (await srcStruct().list(SWDIR)).map(p => p.split('/').pop().toLowerCase()); }
+  finally { await Busy.close(); }
+  const pad = names.some(n => /^model0\d\.yml$/.test(n)) ? 2 : 1; let k = 1; while (names.some(n => { const m = /^model(\d+)\.yml$/.exec(n); return m && +m[1] === k; })) k++;
+  const path = '/MODELS/model' + String(k).padStart(pad, '0') + '.yml';
+  const inp = h('input', {class:'in', id:'dupName', maxlength:15, value:'', 'aria-label':t('dupName'), on:{input:() => ready()}}), why = h('p', {class:'hint warn', id:'dupWhy'});
+  const bad = () => { const n = inp.value.trim(); return !n ? ' ' : !/^[A-Za-z0-9 _.+#-]{1,15}$/.test(n) ? t('dupBad') : txts.includes(U.modelFile(n).toLowerCase()) || models.some(m => U.modelFile(m.name).toLowerCase() === U.modelFile(n).toLowerCase()) ? t('dupTaken') : ''; };
+  const ready = () => { const w = bad(); why.textContent = w.trim(); const b = $('#modal footer .btn.pri'); if (b) b.disabled = !!w; }; setTimeout(ready, 0);
+  const name = await dialog(t('dupT'), [h('p', {text:t('dupLead', {name:set.model.name || S.file, place:Struct.name, file:path.split('/').pop()})}), h('div', {class:'f'}, h('label', {text:t('dupName')}), inp, why), h('p', {class:'hint', text:t('dupHint')})],
+    [{l:t('cancel'), v:null}, {l:t('dupGo'), v:() => bad() ? null : inp.value.trim(), pri:true}]);
+  if (!name) return;
+  const y = MODEL.apply(set.mout, [{set:[{path:['header', 'name'], v:'"' + name + '"'}]}]), file = U.modelFile(name); let R = null; try { R = ETXYAML.read(y, {kind:'model'}); } catch (e) {}
+  if (!R || !R.known || ETXYAML.serious(R.issues).length || MODEL.read(y).name !== name){ await dialog(t('dupT'), h('p', {class:'warn', text:t('wsBadModel', {path})})); return; }
+  Busy.open(t('bzWrite', {name:Struct.name}), 'write'); let res;
+  try {
+    const rows = await planOn(Struct.root, [{path, data:enc8(y), text:true, kind:'model'}, {path:SWDIR + file, data:enc8(set.text), text:true, kind:'txt'}], 'struct:' + Struct.name);
+    if (rows.some(r => r.old)) throw Object.assign(new Error(t('exMoved', {file:rows.find(r => r.old).path})), {untouched:true});
+    res = await applyPlan(Struct.root, rows, name, SWDIR + 'BACKUP');
+  } catch (e){ await Busy.fail([failText(e)]); return; }
+  { const own = ls.get('etxm.own', {}), a = own['struct:' + Struct.name + '|' + set.model.path.toLowerCase()]; if (a){ own['struct:' + Struct.name + '|' + path.toLowerCase()] = JSON.parse(JSON.stringify(a)); ls.set('etxm.own', own); } }
+  Struct.dirs = new Map(); logAdd('info', t('dupDone', {name, file:path.split('/').pop(), txt:file}));
+  await Busy.done([t('dupDone', {name, file:path.split('/').pop(), txt:file})]);
+  if (!(await dialog(t('dupT'), h('p', {id:'dupOpenQ', text:t('dupOpenQ', {name})}), [{l:t('dupStay'), v:false}, {l:t('dupOpen', {name}), v:true, pri:true}]))) return;
+  const src = srcStruct(), sel = await pickInSource(src, t('openStruct', {name:Struct.name}), file); if (sel) await openSet(src, sel, (p) => Struct.handleOf(p));
+}
 async function exportMenu(){
   if (!S.cfg) return;
   await needSD();
@@ -2118,8 +2169,10 @@ async function exportMenu(){
   const r = await dialog(t('exMenu'), (close) => h('div', {class:'xmenu', id:'wsSaveMenu'}, placeBar(),
     xopt(close, 'xSave', SVG.save, t('exSave'), placeOk() ? t('wsSaveSub', {name:pl}) : S.handle ? t('wsSaveTxtSub', {file:S.handle.name}) : dlOnly ? t('wsSaveDl') : pl ? t('wsSaveRo', {name:pl}) : t('wsSaveNo'), 'save', !canSave, 'Ctrl+S'),
     xopt(close, 'xCopy', SVG.open, t('exCopy'), fsa ? t('wsCopySub', {name:pl || '—'}) : t('wsNoFsa'), 'copy', !fsa, 'Ctrl+' + shift + '+S'),
-    xopt(close, 'xArch', SVG.copy, t('wsArch'), t('wsArchSub'), 'arch')),
+    xopt(close, 'xArch', SVG.copy, t('wsArch'), t('wsArchSub'), 'arch'),
+    xopt(close, 'xDup', SVG.model, t('dupT'), !MV.getSet() ? t('dupNoModel') : placeOk() ? t('dupSub', {name:MV.getSet().name || S.file}) : t('dupNoPlace'), 'dup', !MV.getSet() || !placeOk())),
     [{l:t('cancel'), v:null}], {nolog:true});
+  if (r === 'dup') return duplicateSet();
   if (r === 'save') return saveHere();
   if (r === 'copy') return saveCopy();
   if (r === 'arch') return writeArchive();
@@ -2423,9 +2476,13 @@ function radioOf(scrKey){
   return S.rcache.by[scrKey] || (S.rcache.by[scrKey] = RADIO.load(S.text, radioDef(), scrKey));
 }
 function whereOfLine(ln){ const w = ln && S.lmap && S.lmap.lines[ln - 1]; return w ? Object.assign({}, w) : {view:'text', line:ln}; }
+let valMem = null;
 function validateNow(){
-  if (!S.cfg){ S.issues = []; return; }
+  if (!S.cfg){ S.issues = []; valMem = null; return; }
   const map = {}; S.text = U.serialize(S.cfg, map); S.lmap = map;
+  /* nothing new since the last check (a press in the simulation, another page shown): its result is kept */
+  const vk = [S.radio, scr(), L, S.file, chSrc.key, localOwn()].join('|');
+  if (valMem && valMem.text === S.text && valMem.k === vk && valMem.y === chSrc.ytxt){ S.issues = valMem.issues; S.model = valMem.model; return; }
   const list = U.validate(S.cfg, {gvMax:radioDef().gv, touch:radioDef().touch, units:RADIO.topbarUnits(+scr().split('x')[0])});
   const r = radioOf(scr());
   if (r.err) list.unshift({sev:'error', radio:true, code:'radio', where:whereOfLine(r.err.ln), msg:r.err.msg});
@@ -2443,8 +2500,9 @@ function validateNow(){
       if (gvAll.size >= gmax) list.push({sev:'warn', model:true, code:'model_gvLow', where:{view:'general'}, msg:t('mGvLow', {n:gvAll.size, max:gmax})});
     } catch (e) {}
   }
-  S.issues = list;
+  S.issues = list; valMem = {text:S.text, k:vk, y:chSrc.ytxt, issues:list, model:S.model};
 }
+const localOwn = () => { const o = ls.get('etxm.own', {})['struct:' + Struct.name + '|' + String(chSrc.ypath || '').toLowerCase()]; return o ? JSON.stringify(o) : ''; };
 /* where a problem of the model shows in the editor: the button that uses the logical switch, else the settings */
 function modelWhere(i){
   if (i.n && i.role !== 'lock'){
@@ -2463,7 +2521,7 @@ function refresh(what){
   renderTop(); fitTop();
   layoutCols();
   drawMain();
-  if (what === 'stage') { renderStrip(); renderSim(); document.querySelectorAll('#navlist canvas.thumb').forEach((cv, i) => drawThumb(cv, i)); return; }
+  if (what === 'stage') { renderStrip(); renderSim(); drawThumbs([...document.querySelectorAll('#navlist canvas.thumb')]); return; }
   showViewPanes(); renderNav(); renderStrip(); renderSim(); renderStageBar();
   if (what === 'top') return;
   if (what !== 'keep') renderInsp(); else renderInspIssues();
@@ -2596,8 +2654,9 @@ async function pageDrop(from, to, copy){
 /* copy of a page, placed at "at"; its outputs are left empty (they would act twice) */
 function dupPage(i, at){
   if (S.cfg.pages.length >= 15) return;
-  change(cc => { const cp = JSON.parse(JSON.stringify(cc.pages[i])); for (const b of Object.values(cp.btn)) if (b.kind === 'def') b.outs = []; if (cp.kv.NAME) cp.kv.NAME.v = (cp.kv.NAME.v + ' 2').slice(0, 50); cp.pre = ['']; cc.pages.splice(at, 0, cp); }, {resetSim:true});
-  S.page = at; S.view = 'page'; S.sel = null; refresh('all');
+  let nav = null;
+  change(cc => { const cp = JSON.parse(JSON.stringify(cc.pages[i])); for (const b of Object.values(cp.btn)) if (b.kind === 'def') b.outs = []; if (cp.kv.NAME) cp.kv.NAME.v = (cp.kv.NAME.v + ' 2').slice(0, 50); cp.pre = ['']; cc.pages.splice(at, 0, cp); nav = navFix(cc); }, {resetSim:true});
+  S.page = at; S.view = 'page'; S.sel = null; refresh('all'); navSay(nav);
 }
 function renderNav(){
   /* the list is rebuilt at each change: its scroll position is kept (it never jumps back to page 1) */
@@ -2609,9 +2668,9 @@ function renderNav(){
   /* always there (0.8.2): with the touch mode off it explains what the bar is for and offers to turn the mode on */
   menus.push(chip('topbar', t('topbar'), SVG.topbar, i => i.where.view === 'topbar', t('topbarShort')));
   $('#menus').replaceChildren(...menus); $('#menus').style.setProperty('--m', menus.length); $('#menus').classList.toggle('four', menus.length === 4);
-  const pg = h('div', {class:'pagegrid'}); nav.append(pg);
+  const pg = h('div', {class:'pagegrid'}), base = thumbBase(), cvs = []; nav.append(pg);
   c.pages.forEach((p, i) => {
-    const cv = h('canvas', {class:'thumb', width:240, height:160});
+    const sig = thumbSig(base, i), cv = thumbMem.get(sig) || h('canvas', {class:'thumb', width:240, height:160}); thumbMem.delete(sig); cvs.push(cv);
     const b = h('button', {class:'navitem page' + (S.page === i ? ' on' : ''), 'aria-current':S.page === i ? 'page' : null, draggable:'true', 'aria-label':t('page') + ' ' + (i + 1), title:t('pgDragTip'),
       on:{click:() => { S.view = 'page'; S.page = i; S.sel = null; S.footerShow = false; refresh('all'); },
         dragstart:(e) => { pd.from = i; pd.to = -1; pd.copy = false; b.classList.add('dragsrc'); e.dataTransfer.effectAllowed = 'copyMove'; try { e.dataTransfer.setData('text/plain', String(i)); } catch (x) {} },
@@ -2620,8 +2679,8 @@ function renderNav(){
         dragend:() => pdEnd()}},
       h('span', {class:'pname'}, h('span', {class:'pnum'}, h('b', {text:String(i + 1)}), h('small', {text:'/' + c.pages.length})), h('span', {class:'ptitle', text:kvGet(p, 'NAME') || '—'}), issueDot(x => x.where.view === 'page' && x.where.page === i)), cv);
     pg.append(b);
-    drawThumb(cv, i);
   });
+  drawThumbs(cvs, base);
   if (c.pages.length < 15){
     pg.append(h('button', {class:'navitem addpage', svg:SVG.plus, title:t('addPageTip'), on:{click:addPage,
       dragover:(e) => { if (pd.from < 0) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; pdOver(e.currentTarget, true); },
@@ -2680,15 +2739,25 @@ async function reusePages(){
   change(c => {
     c.pages.push(...copies);
     if (r.all){ c.general = JSON.parse(JSON.stringify(other.general)); if (other.footer) c.footer = JSON.parse(JSON.stringify(other.footer)); c.status = other.status ? JSON.parse(JSON.stringify(other.status)) : null; }
+    navFix(c);
   }, {resetSim:true});
   if (copies.length){ S.view = 'page'; S.page = first; refresh('all'); }
   const msg = t('reuseDone', {n:copies.length, file:src.name}) + (r.all ? ' ' + t('reuseDoneAll') : '') + (notes.length ? ' ' + t('reuseNotes', {list:notes.join(', ')}) : '');
   if (notes.length) await dialog(t('reuseTitle'), h('p', {text:msg})); else toast(msg);
 }
+/* a second page and nothing to turn the pages: the arrows of the Footer menu are added with it (undone with it).
+   No trim is ever taken for that. The menu is shown by a momentary switch of the radio (SF when it is one) */
+function navSwitch(){
+  try { const sc = (ETXYAML.obj(ETXYAML.parse(radioOut() || '').root) || {}).switchConfig || {}, l = Object.keys(sc).filter(k => /^S[A-Z]$/.test(k) && sc[k] && String(sc[k].type).toUpperCase() === 'TOGGLE'); if (l.length) return (l.includes('SF') ? 'SF' : l[0]) + '_'; } catch (e) {}
+  return 'SF_';
+}
+const navFix = (c) => c.pages.length < 2 || radioDef().six || /^ON$/i.test(U.gval(c, 'TOUCH') || '') ? null : U.addNav(c, navSwitch(), U.nButtons(c));
+function navSay(r){ if (r) toast(t('navAdded', {sw:(kvGet(S.cfg.footer, 'SWITCH') || 'SF_').replace(/_$/, ''), a:r.a, b:r.z})); }
 function addPage(){
   if (S.cfg.pages.length >= 15) return;
-  change(c => { const p = U.newPage('PAGE ' + (c.pages.length + 1), 6); for (let n = U.nButtons(c) + 1; n <= 6; n++) delete p.btn[n]; c.pages.splice(S.view === 'page' ? S.page + 1 : c.pages.length, 0, p); }, {resetSim:true});
-  S.page = S.view === 'page' ? S.page + 1 : S.cfg.pages.length - 1; S.view = 'page'; S.sel = null; refresh('all');
+  let nav = null;
+  change(c => { const p = U.newPage('PAGE ' + (c.pages.length + 1), 6); for (let n = U.nButtons(c) + 1; n <= 6; n++) delete p.btn[n]; c.pages.splice(S.view === 'page' ? S.page + 1 : c.pages.length, 0, p); nav = navFix(c); }, {resetSim:true});
+  S.page = S.view === 'page' ? S.page + 1 : S.cfg.pages.length - 1; S.view = 'page'; S.sel = null; refresh('all'); navSay(nav);
 }
 /* paints the radio screen (native pixels) : top bar, theme background, then the widget exactly as SwPage draws it */
 function maskOf(sec, pageIdx, isF, nb){
@@ -2773,11 +2842,26 @@ function paint(ctx, scrKey, pageIdx, o){
   ctx.restore();
   return hits.map(hh => Object.assign(hh, {y:hh.y + tb})).concat([{kind:'top', x:0, y:0, w:W, h:tb}]);
 }
-function drawThumb(cv, i){
+/* the miniatures are drawn again only when what they show changes: on a slow phone, drawing them all took most of the
+   time of each press. The signature holds everything paint() reads for a page; the drawing itself is kept with it */
+let thumbMem = new Map(), bgN = 0; const bgIds = new WeakMap();
+function thumbBase(){
+  const c = S.cfg, sk = scr(), r = radioOf(sk), im = S.bg && S.bg.complete && S.bg.naturalWidth ? S.bg : null; if (im && !bgIds.has(im)) bgIds.set(im, ++bgN);
+  return JSON.stringify([sk, L, S.mode, modelName(), c.pages.length, im ? bgIds.get(im) + ':' + im.src.length : 0, r.err || 0, c.general.kv, c.status, c.topbar, !!c.footer, S.sim && S.sim.st, S.sim && S.sim.zoneOff]);
+}
+const thumbSig = (base, i) => base + '|' + i + '|' + maskOf(S.cfg.pages[i], i, false, 6) + '|' + JSON.stringify(S.cfg.pages[i]);
+function drawThumbs(cvs, base){
+  base = base || thumbBase(); const mem = new Map(), w = cvs[0] ? (cvs[0].clientWidth || 240) * (window.devicePixelRatio || 1) : 240;
+  cvs.forEach((cv, i) => { const sig = thumbSig(base, i), size = Math.round(w); if (cv._sig !== sig || cv._size !== size){ drawThumb(cv, i, w); cv._sig = sig; cv._size = size; } mem.set(sig, cv); });
+  thumbMem = mem;
+}
+let thumbOff = null;
+function drawThumb(cv, i, w){
+  if (window.__etxTest) window.__etxTest.drawn++;
   const [W, H, tb] = RADIO.screen(scr()); const HH = H + tb;
-  const off = document.createElement('canvas'); off.width = W; off.height = HH;
+  const off = thumbOff || (thumbOff = document.createElement('canvas')); off.width = W; off.height = HH;
   paint(off.getContext('2d'), scr(), i, {});
-  const tw = Math.min(W, Math.max(240, Math.round((cv.clientWidth || 240) * (window.devicePixelRatio || 1))));
+  const tw = Math.min(W, Math.max(240, Math.round(w)));
   cv.width = tw; cv.height = Math.round(tw * H / W);           /* the widget zone only: the system top bar is left out */
   const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(off, 0, tb, W, H, 0, 0, cv.width, cv.height);
 }
@@ -3493,7 +3577,9 @@ function issuesBox(pred){
   const list = S.issues.filter(pred); if (!list.length) return null;
   return h('div', {class:'issues-box'}, list.slice(0, 8).map(i => h('div', {class:'iss ' + i.sev, svg:i.sev === 'error' ? SVG.x : SVG.warn}, h('span', null, i.radio ? h('span', {class:'where', text:t('radioSays')}) : null, i.msg))));
 }
+let lkWait = 0;
 function renderInspIssues(){
+  const slot = $('#lkSlot'); if (slot){ clearTimeout(lkWait); lkWait = setTimeout(() => { if (slot.isConnected) fillLink(slot); }, 250); }
   for (const box of document.querySelectorAll('.inspIssues')){ const p = box._pred; box.replaceChildren(); if (!p) continue; const b = issuesBox(p); if (b) box.append(b); }
 }
 function issuesSlot(pred){ const d = h('div', {class:'inspIssues'}); d._pred = pred; const b = issuesBox(pred); if (b) d.append(b); return d; }
@@ -3664,6 +3750,7 @@ function buttonCard(sec, n){
   out.push(h('div', {class:'f'}, h('div', {class:'lab'}, h('label', {text:t('ann')}), playBtn(() => sndPath(B().ann)), h('button', {class:'reset', text:t('fromText'), on:{click:() => { const v = (b.txt && !U.picto(b.txt) ? b.txt : 'sw' + n).toLowerCase().replace(/[\s=\/]/g, '_').replace(/[^\x21-\x7e]/g, ''); change(() => { B().ann = v; }); }}})), annIn, annHelp, annSt, h('div', {class:'row'}, annPick)));
   /* outputs */
   out.push(outputsUI(b, role, isF, B));
+  { const slot = h('div', {id:'lkSlot'}); slot._at = {page:S.page, isF, n}; fillLink(slot); out.push(slot); }
   /* colours */
   out.push(field(t('colorOn'), colorPick(b.on || 'GREEN', false, (v) => change(() => { B().on = v; }), t('colorOn'))));
   out.push(field(t('colorOff'), colorPick(b.off, true, (v) => change(() => { B().off = v; }), t('colorOff'))));
@@ -3694,6 +3781,13 @@ function buttonCard(sec, n){
   const det = h('details', {class:'card', open:ls.get('etxm.behOpen', false)}, h('summary', {text:t('behaviour')}), h('div', {class:'body'}, beh));
   det.addEventListener('toggle', () => ls.set('etxm.behOpen', det.open));
   return [card(t('btnCard', {n}), sub, issuesSlot(where), ...out), det];
+}
+/* what the button drives in the EdgeTX model of the set, and the way to link it to a channel (links.js) */
+function fillLink(slot){
+  const r = MV.linkRow(slot._at); slot.replaceChildren(); if (!r) return;
+  const act = async (fn) => { await fn(); if (slot.isConnected) fillLink(slot); };
+  slot.append(h('div', {class:'lkrow' + (r.none ? ' none' : ''), id:'lkRow'}, h('span', {class:'what', text:t('lkRowT')}), h('span', {class:'lktx'}, r.text + (r.multi ? ' ' + t('lkRowMulti') : ''), r.sub ? h('small', {text:r.sub}) : null),
+    r.can ? h('button', {class:'btn small', id:'lkRowBtn', on:{click:() => act(() => MV.linkDialog(r.id))}}, t(r.can === 'edit' ? 'lkRowEdit' : 'lkRowDo')) : r.ch !== undefined ? h('button', {class:'btn small ghost', id:'lkRowSee', on:{click:() => { MV.section('link'); MV.open(); }}}, t('lkRowSee')) : null));
 }
 function outputsUI(b, role, isF, B){
   const rows = b.outs.map((o, i) => {
@@ -4093,7 +4187,10 @@ function renderIssues(){
   if (S.model && S.model.res) box.append(h('p', {class:'help', text:t('mRes', S.model.res)}));
   else if (Struct.ok() && chSrc.why === 'nomatch') box.append(h('p', {class:'hint', text:t('mNone', {file:S.file})}));
   if (!S.issues.length) box.append(h('p', {class:'hint', text:t('noIssue')}));
-  const list = (arr, head) => { if (!arr.length) return; box.append(h('p', {class:'help', text:head})); for (const i of arr) box.append(h('button', {class:'iss ' + i.sev, svg:i.sev === 'error' ? SVG.x : SVG.warn, on:{click:() => { goTo(i.where); if (window.innerWidth < 900) closeIssues(); }}}, h('span', null, h('span', {class:'where', text:(i.radio ? t('radioSays') + ' ' : i.model ? t('modelSays') + ' ' : '') + whereLabel(i.where)}), i.msg))); };
+  { const un = MV.unlinked(), auto = un.filter(u => LINKS.kindOf(u)).length;
+    if (un.length) box.append(h('div', {class:'mvpc', id:'lkTodo'}, h('b', {text:t('lkTodoB', {n:un.length})}), h('div', {class:'row'}, auto ? h('button', {class:'btn small pri', id:'lkTodoAuto', on:{click:async () => { closeIssues(); await MV.autoLink(); }}}, t('lkAutoB')) : null, h('button', {class:'btn small', on:{click:() => { closeIssues(); MV.section('link'); MV.open(); }}}, t('lkRowSee'))))); }
+  const list = (arr, head) => { if (!arr.length) return; box.append(h('p', {class:'help', text:head})); for (const i of arr){ box.append(h('button', {class:'iss ' + i.sev, svg:i.sev === 'error' ? SVG.x : SVG.warn, on:{click:() => { goTo(i.where); if (window.innerWidth < 900) closeIssues(); }}}, h('span', null, h('span', {class:'where', text:(i.radio ? t('radioSays') + ' ' : i.model ? t('modelSays') + ' ' : '') + whereLabel(i.where)}), i.msg)));
+    if (i.code === 'noNav' && !radioDef().six) box.append(h('button', {class:'btn small', id:'navFix', on:{click:() => { let r = null; change(c => { r = navFix(c); }, {resetSim:true}); if (r) navSay(r); else goTo({view:'footer'}); }}}, t('navFixB'))); } };
   list(errs, t('errorsBlock')); list(warns, t('warnsInfo'));
 }
 function openIssues(){ $('#drawer').classList.add('open'); renderIssues(); }
@@ -4319,7 +4416,7 @@ async function appSetup(){
 
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */
 const TXT_BTNS = ['#bUndo', '#bRedo', '#bClose'];   /* hidden in the model view, which has its Read / Write button; Open, Save and the check act there too */
-const MV = MODELUI({h, t, $, toast, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, fmtDate,
+const MV = MODELUI({h, t, $, toast, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, ground:groundStore, linked:() => { if (S.cfg && !MV.on) refresh('all'); }, fmtDate,
   save:() => saveHere(), openMenu:() => openMenu(), hasSet:() => !!S.cfg, placeName:() => Struct.ok() ? Struct.name : '', isDirtyTxt:() => !!(S.cfg && S.dirty),
   ensureModel:async () => { if (S.cfg && !MV.getSet() && Struct.ok()){ try { await syncModelFor(S.file); } catch (e) {} } },
   modelChanged:() => { chSrc.key = ''; if (MV.dirty) saveDraftSoon(); if (S.cfg){ dirtyNow(); validateNow(); refresh('top'); } },
@@ -4332,7 +4429,7 @@ const MV = MODELUI({h, t, $, toast, Struct, needSD, logAdd, dialog, Busy, enc8, 
   onRender:() => { modeBtn(); renderTop(); if ($('#drawer').classList.contains('open')) renderIssues(); fitTop(); },
   crit:critBox, themes:{list:async () => { const src = srcStruct(); return src ? srcThemes(src) : []; }, file:async (p) => { const x = W.extra.get(p.toLowerCase()); if (x) return x.data; const src = srcStruct(); return src ? src.read(p) : null; }, add:(files) => { for (const f of files) W.extra.set(f.path.toLowerCase(), f); }, drop:(folder) => { for (const k of [...W.extra.keys()]) if (k.startsWith('/themes/' + folder.toLowerCase() + '/')) W.extra.delete(k); }, photos:() => Struct.ok() ? Struct.list('/', /\.(png|jpe?g|bmp|webp)$/i) : [], photo:(p) => Struct.file(p)},
   onLeave:() => { closeIssues(); $('#bMode').hidden = true; $('#mvName').hidden = true; modelBtn(); document.body.classList.toggle('isdirty', anyDirty()); if (S.cfg) showApp(); else showWelcome(); }});
-if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S});   /* the browser tests look inside; never set otherwise */
+if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S, drawn:0, redraw:() => { thumbMem = new Map(); refresh('all'); }});   /* the browser tests look inside; never set otherwise */
 /* ---------- start ---------- */
 (async () => {
   buildChrome(); wire(); appSetup(); applyComfort();

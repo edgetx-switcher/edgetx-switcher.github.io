@@ -6,11 +6,11 @@
    2. the firmware (EdgeTX compiled from its sources with zz_oracle.cpp) reads it and writes it back with the radio's own
       writer (write / writeradio): both files must be identical to the byte.
    test/settings.js replays every change on each test run (GitHub included) and checks the editor still writes the same bytes.
-   node tools/oracle/settings.js <gtests-radio> [model cases=600] [radio cases=300] */
+   node tools/oracle/settings.js <gtests-radio> [model cases=600] [radio cases=300] [names and start-up positions=300] */
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process'), zlib = require('zlib'), crypto = require('crypto');
 const ED = require('../../src/modeledit.js'), MR = require('../../src/modelread.js');
-const [bin, nModel = '600', nRadio = '300'] = process.argv.slice(2);
+const [bin, nModel = '600', nRadio = '300', nMore = '300'] = process.argv.slice(2);
 if (!bin){ console.error('usage: node tools/oracle/settings.js <gtests-radio> [model cases] [radio cases]'); process.exit(2); }
 const FX = path.join(__dirname, '..', '..', 'test', 'fixtures');
 const MODEL = 'user_20261215/radio_model1.yml', RADIO = 'radio_20261213.yml';
@@ -73,10 +73,18 @@ function makeRadio(k){
 }
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oracle-set-'));
 const cases = [];
-const N = +nModel + +nRadio;
+/* 0.13.0: start-up positions of the switches, model picture and name; names of the switches and pots in radio.yml */
+function makeMore(k){
+  const patches = [], SWS = ['SA', 'SB', 'SC', 'SD', 'SE'], n3 = () => { const s = val({t:'text', n:3}, k); return s; };
+  if (k % 2){ for (const s of SWS.concat(['SF', 'SW1', 'SW6'])) if (rnd(2)) patches.push({path:['switchConfig', s, 'name'], value:n3()}); for (const p of ['P1', 'P2']) if (rnd(2)) patches.push({path:['potsConfig', p, 'name'], value:n3()}); return {radio:true, patches:patches.length ? patches : [{path:['switchConfig', 'SA', 'name'], value:'ARM'}]}; }
+  for (const s of SWS) if (rnd(3)) patches.push({path:['switchWarning', s, 'pos'], value:pick(ED.SWARN)});
+  if (!rnd(3)) patches.push({path:['header', 'bitmap'], value:pick(['', 'a.png', 'Photo_1234.png', 'Air 75.bmp'])}); if (!rnd(4)) patches.push({path:['header', 'name'], value:val({t:'text', n:15}, k) || 'A'});
+  return {patches:patches.length ? patches : [{path:['switchWarning', 'SA', 'pos'], value:'none'}], sections:{}};
+}
+const N = +nModel + +nRadio + +nMore;
 let bad = 0;
 for (let k = 0; k < N; k++){
-  const isRadio = k >= +nModel, ch = isRadio ? makeRadio(k - +nModel) : makeModel(k);
+  const more = k >= +nModel + +nRadio, ch = more ? makeMore(k - +nModel - +nRadio) : k >= +nModel ? makeRadio(k - +nModel) : makeModel(k), isRadio = more ? !!ch.radio : k >= +nModel; delete ch.radio;
   const r = isRadio ? ED.applyRadio(radio, ch.patches, {board:'tx15'}) : ED.apply(text, [], {board:'tx15', sections:ch.sections, patches:ch.patches});
   if (!r.ok){ console.error('editor refused case', k, JSON.stringify(ch), JSON.stringify(r.issues)); process.exit(1); }
   const f = path.join(dir, 'm.yml'), w = path.join(dir, 'w.yml'); fs.writeFileSync(f, r.text, 'latin1');

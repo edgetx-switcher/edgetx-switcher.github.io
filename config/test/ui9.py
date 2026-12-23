@@ -136,7 +136,7 @@ async def main():
         hand = [int(k) + 1 for k in re.findall(r'(?m)^   (\d+):\r?\n      func:', sd['/MODELS/model1.yml'])]
         check(not set(lsn) & set(hand), 'profile: logical switches avoid those of the model %r / %r' % (lsn, hand))
         check('existe déjà dans la structure' in m and 'rien prendre au modèle « TinyWhoop »' in m, 'profile: existing file and model said')
-        await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(300)
+        await pg.click('#modal footer >> text=Pas maintenant'); await pg.wait_for_timeout(300)
         await pg.keyboard.press('Control+s'); await pg.wait_for_selector('#wsList', timeout=20000); await pg.wait_for_timeout(300)
         m = await modal()
         check('/SCRIPTS/SWPAGE/TinyWhoop.txt' in m and 'modifié' in m, 'profile: Save replaces the file, after confirmation')

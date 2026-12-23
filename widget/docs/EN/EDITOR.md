@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.12.0
+Version 0.13.0
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -21,17 +21,19 @@ Version 0.12.0
 11. [Open or import](#open-or-import)
 12. [Save or export](#save-or-export)
 13. [The EdgeTX model](#the-edgetx-model)
-14. [Reading a whole EdgeTX model](#reading-a-whole-edgetx-model)
-15. [Ready-made profiles](#ready-made-profiles)
-16. [Histories](#histories)
-17. [The log](#the-log)
-18. [Quitting](#quitting)
-19. [Tool settings](#tool-settings)
-20. [Keyboard shortcuts](#keyboard-shortcuts)
-21. [Updating, uninstalling](#updating-uninstalling)
-22. [Frequently asked questions](#frequently-asked-questions)
-23. [Reporting a problem](#reporting-a-problem)
-24. [Version history](#version-history)
+14. [Link the buttons to the channels](#link-the-buttons-to-the-channels)
+15. [The ground check](#the-ground-check)
+16. [Reading a whole EdgeTX model](#reading-a-whole-edgetx-model)
+17. [Ready-made profiles](#ready-made-profiles)
+18. [Histories](#histories)
+19. [The log](#the-log)
+20. [Quitting](#quitting)
+21. [Tool settings](#tool-settings)
+22. [Keyboard shortcuts](#keyboard-shortcuts)
+23. [Updating, uninstalling](#updating-uninstalling)
+24. [Frequently asked questions](#frequently-asked-questions)
+25. [Reporting a problem](#reporting-a-problem)
+26. [Version history](#version-history)
 
 ## At a glance
 
@@ -41,7 +43,9 @@ Version 0.12.0
 | 🎮 **You try it before flying** | In TEST mode, the buttons, pages, Footer menu, lock and touch mode react as on the radio, voice announcements included. |
 | ✅ **You save without errors** | The file is checked exactly as on the radio, with the same messages. The EdgeTX model is checked too. |
 | 💾 **Everything goes together** | The editor works on a working place (the structure of Companion or the radio): EdgeTX Switcher, buttons, EdgeTX model, radio settings and files used are read, saved and copied together, never half. |
-| 🧩 **The model is completed** | Buttons SW1 to SW6, logical switches, special functions and page trims are set for you, without touching what you set by hand. |
+| 🧩 **The model is completed** | Buttons SW1 to SW6, logical switches and special functions are set for you, without touching what you set by hand. |
+| 🔗 **The buttons are linked to the channels** | The editor says what each button sends, writes the mixes for you and gives the ranges to enter in the flight controller. |
+| 🛬 **You check on the ground with a sheet** | Everything the model does, line by line, with the expected values and boxes to tick. |
 | 🕒 **You lose nothing** | Each opening and each save keeps a dated version; a log keeps every message. |
 | 📝 **Your file stays yours** | Only the changed lines change; your comments are kept. |
 
@@ -229,6 +233,8 @@ In **EDIT** mode (in red), click what you want to change: its settings open on t
 
 Click a page in the left column. On the right, you set its name, its title, the number of buttons per row, its group indicators and its sound. The buttons **Earlier**, **Later**, **Duplicate** and **Delete** move, copy or remove the page.
 
+When you add a second page and nothing turns the pages yet, the editor adds the two arrows to the Footer menu (hold SF, then SW1 or SW6) and says so. No trim is ever taken without you choosing it.
+
 **With the mouse or a finger**, drag a thumbnail (with a finger: long press, then drag):
 
 - onto another page: both pages are framed in red, linked by a ⇄ arrow; on release, the editor offers to **swap** them, to **only move** the page, or to **duplicate** it after the target page;
@@ -247,7 +253,7 @@ Click a key or a cell of the screen. You set:
 
 - the **displayed text**, or a **pictogram**;
 - the **announcement**, to hear with ▶ (see [Announcements](#announcements));
-- **what the button drives**: a logical switch or a global variable. The number offered is free in the settings and in the EdgeTX model;
+- **what the button drives**: a logical switch or a global variable. The number offered is free in the settings and in the EdgeTX model. Just below, the **Channel** line tells which channel of the model it drives and the value sent, with a button to choose or change it (see [Link the buttons to the channels](#link-the-buttons-to-the-channels));
 - the **colours** when it is on and when it is off;
 - **blinking**, the text when it is off and the state at power-on;
 - an **information window**: a text shown on top of everything on each press, while the button acts, with the EdgeTX Switcher version number in small. Its duration is set in the general settings (3 s by default). In TEST, it shows as on the radio. In the shipped file, the gear of the Footer menu has one: it is the simple way to see the installed version on the radio.
@@ -408,7 +414,7 @@ The **Import and write into …** button writes the imported set at once into th
 
 ## Save or export
 
-The **Save · Export** button offers three choices. An orange dot on this button means changes not saved yet, in the buttons as in the model.
+The **Save · Export** button offers four choices. An orange dot on this button means changes not saved yet, in the buttons as in the model.
 
 ![The Save · Export menu](img/editor_export.jpg)
 
@@ -417,6 +423,7 @@ The **Save · Export** button offers three choices. An orange dot on this button
 | **Save** (Ctrl+S) | Writes the whole set into the working place. |
 | **Export a copy to…** (Ctrl+Shift+S) | Writes the whole set into another folder: the radio plugged in by USB, or another copy. The working place does not change. |
 | **Complete backup (.tar.gz)** | Makes one file with the whole set, laid out as on the SD card, to keep or to import again later. A box adds the whole card of the working place (every model, sound, picture). |
+| **Duplicate for another craft…** | Copies the model and its buttons file under another name, in the working place: a second drone with the same settings. The original does not change. The radio adds the new model to its list at the next start. The receiver number is copied: with the ELRS “Model Match”, change it on the radio if each craft has its own. |
 
 **Before writing**, the editor:
 
@@ -428,7 +435,7 @@ The **Save · Export** button offers three choices. An orange dot on this button
 - the model of the destination is the one that has the same name; if its file is already taken there by another model, nothing is written;
 - the radio settings are never copied onto a radio of another type (for example those of a TX15 onto a TX16S): it is said, and those of the destination stay;
 - **what belongs to one radio always stays there**: stick calibration, battery voltage, internal module and selected model are never replaced with those of another radio. If the destination has no `radio.yml` yet, the calibration written is that of the editor: this is said, and it must be checked on the radio;
-- **the settings the flight depends on are pointed out** when they change: arming (and everything that drives it), throttle, sticks, radio module, special functions acting on the channels, start-up warnings. Check them on the ground, propellers off;
+- **the settings the flight depends on are pointed out** when they change: arming (and everything that drives it), throttle, sticks, trims, radio module, special functions acting on the channels, start-up warnings. Check them on the ground, propellers off;
 - if the destination runs an older EdgeTX than the model, the writing asks for a box to be ticked: that version ignores the settings it does not know;
 - a file used but not found (sound, picture, script, theme) is named before writing;
 - the radio settings are compared setting by setting. When they are the same and only the file is written another way (for example by Companion), nothing is written. When the destination has settings the editor does not know (a background, a start-up announcement changed on the radio), each one is shown in words, and you choose: **Replace with the settings of the editor** or **Keep the settings of the destination**. Nothing is chosen in advance: the writing waits for your choice. The changes made in the editor itself (Radio settings part) are written without a question;
@@ -459,7 +466,7 @@ The model file (`/MODELS/*.yml`) holds settings that EdgeTX Switcher needs. The 
 | Logical switches of the outputs | Created if missing: Sticky, Persistent. |
 | Logical switch of the lock (`LOCK_TOUCH`) | Created if missing: Sticky, not persistent. |
 | Special functions | “Run the script swpage” and “No Touch” during the lock, if missing. |
-| Trims that turn pages | Disabled in the flight modes, so that they no longer offset the stick. The confirmation flags it in orange: a disabled trim no longer trims its stick. No consequence on an FPV drone; on a plane, a glider or a helicopter, choose the arrows of the Footer menu instead. |
+| Trims named in the file (`PAGE_PREV`, `PAGE_NEXT`, `SWITCH` of the Footer menu) | Disabled in the flight modes, so that they no longer offset the stick at each press. The confirmation flags it in orange, with the name of the trim. On a plane, a glider or a helicopter, choose the arrows of the Footer menu instead. **A trim that no line names is never touched**: it stays for flying. |
 
 **Rules:**
 
@@ -473,6 +480,40 @@ These settings are made at each save and each copy, in the model of the set.
 The files written by Companion (texts without quotes, settings of another radio) are read, changed and written normally: the radio reads them without trouble.
 
 > ⚠️ **With EdgeTX Companion**: writing an old copy of the model to the radio erases these settings. Read the radio in Companion first, or import it into the editor.
+
+## Link the buttons to the channels
+
+A button drives a logical switch or a global variable; to act on the drone, this output must go out on a **channel**. The editor shows these links and writes them, without going through Companion.
+
+**At the button.** In EDIT, under “What the button drives”, the **Channel** line gives the channel driven and the value sent (for example “CH9: 1500 µs”), or “Acts on nothing in the model” in orange. **Link…** chooses the channel and the value of each state; **Change…** changes or removes them (**Unlink**).
+
+**All at once.** **Link automatically…** offers a free channel for each control that acts on nothing yet. You change a channel or choose “do not link”, then you confirm. This button is offered after a profile is created, in the check panel of the buttons page, and in the **Buttons and channels** part of the model (in Write).
+
+- The channels offered are free and sent by the module, from CH6 up. **CH5 (AUX1) is never offered**: it is the arming channel with ELRS and most flight controllers.
+- A group of choices takes a single channel, with one value per button: −100, 0 and 100 % for three buttons.
+- The trim of the stick does not act on these channels.
+- A channel set by hand in another way (a throttle limiter, for example) is described, never changed: **See the channel** leads to it.
+- The link waits in the editor; **Save** writes it with the whole set.
+
+The **Buttons and channels** part of the model lists each control, page by page, with its channels, its values in µs and its other effects (special functions, flight modes). The values are computed with the mixer of the radio, sticks down, in the middle and up.
+
+**Ranges for the flight controller.** At the bottom of this part, a table gives, for each channel from AUX1 up, the range to enter for each state in the Modes tab of Betaflight or INAV. It points out two states that are too close, and the limits of ELRS: CH5 sends 2 positions; CH6 to CH11 send 6 in Hybrid mode and 64 or more in Wide mode.
+
+![Buttons and channels: each control, its channel and the ranges](img/editor_links.jpg)
+
+## The ground check
+
+The **Ground check** part of the model is a sheet to tick, made from the model itself: sticks and trims, arming (how to arm, what disarms, whether arming is possible with the throttle up), switches and pots, each EdgeTX Switcher button, other channels, loss of signal. Each line gives the expected value in µs.
+
+1. Remove the propellers and open the channel monitor of the radio, or the **Receiver** tab of Betaflight.
+2. Do what the line says and compare; tick it if it matches.
+3. **Print** gives the sheet on paper.
+
+The ticks are kept for this model, on this device. **When a setting changes, only the lines concerned are to be done again**: they untick and turn orange. The check panel reminds you how far you got. If some changes are not saved yet, the sheet says so: the radio does not have these settings yet.
+
+> ⚠️ The sheet helps not to forget anything; it does not replace the real test on the radio and the drone.
+
+![The ground check sheet](img/editor_ground.jpg)
 
 ## Reading a whole EdgeTX model
 
@@ -493,6 +534,8 @@ The **Model** button of the top bar, or **Read an EdgeTX model** on the welcome 
 | --- | --- |
 | Live test | The model computed as the radio does, live (see below). |
 | Channels | Each channel with its mixer lines in the radio's order. Under each line, what drives it: logical switches, inputs, global variables, down to the physical switches. Example: CH5 ARM ← L9 (Sticky) ← L8 (SE↓ AND SF↓) ← L16 (Thr < −95). |
+| Buttons and channels | What each EdgeTX Switcher button sends, and the ranges for the flight controller (see [above](#link-the-buttons-to-the-channels)). |
+| Ground check | The sheet to tick before flying (see [above](#the-ground-check)). |
 | Logical switches | Each switch in one sentence, with its conditions (AND, duration, delay, persistent) and the list of what uses it. |
 | Inputs, global variables, flight modes and trims | Where each input comes from; value of each global variable in each flight mode; switch of each mode and setting of each trim (off, own or from another mode, value). |
 | Special functions | What each function does and what triggers it. |
@@ -569,6 +612,10 @@ In **Write** mode (EdgeTX 2.12 models), the **Special functions** part offers **
 
 The functions EdgeTX Switcher keeps itself (its pages script and the touch lock) are not changed here: they are set from the buttons page. A changed Adjust GV or Override function acts at once in the live test. The writing of special functions was checked against the EdgeTX 2.12.5 firmware compiled from its sources: 400 changes, every type and every parameter at its limits, read and written back identical by the firmware.
 
+### Switches and pots: start-up and names
+
+In **Write**, the **Switches, pots, trims** part lets you choose, for each switch that is not momentary, the **position expected at start-up**: the radio warns when the switch is not there at power on. It also lets you give a **name** of 3 characters to each switch and pot; the radio shows it everywhere, for all the models. The type of a switch (2 or 3 positions, momentary) is set on the radio, because it depends on the part fitted.
+
 ### Screens: the room of the EdgeTX Switcher widget
 
 The EdgeTX Switcher widget needs the whole screen: the **1 x 1** layout with the top bar only, or **App mode** (touch mode). If the flight mode, the S1 / S2 sliders or the trims are shown on its screen, the zone is smaller and the radio shows “1x1 layout required”. This happened with a model saved elsewhere (Companion, an old copy) whose screen showed the sliders.
@@ -582,6 +629,7 @@ The **Timers, settings, modules, telemetry** part shows, in **Write** mode, an *
 
 | Card | What is set |
 | --- | --- |
+| **Model picture** | a picture of `/IMAGES`, or a photo of the device, cut to 192 × 114 dots and stored with the set. The radio shows it in the list of models. |
 | **Timers 1 to 3** | mode (running, throttle above idle, proportional to the throttle, starts at the first activation…), switch, duration (`m:ss`; `0:00` = stopwatch), direction shown, beep every minute, countdown (silent, beeps, voice, with vibration) and its start (5 to 30 s), keep, name. **Delete** stops a timer. |
 | **Model settings** | extended limits and trims, trim display and step, throttle trim at idle only, throttle reversed, throttle warning (and its position), telemetry warning, pots warning, jitter filter. |
 | **Trainer (model)** | mode (master, student, trainer jack, Bluetooth, external module…), first channel, number of channels. |
@@ -605,7 +653,7 @@ The **Radio settings** part shows the settings of the radio itself (`RADIO/radio
 
 The stick mode and the calibration are set on the radio. The calibration of a radio is never replaced. The changed settings are written with the set, into `RADIO/radio.yml`, with its checksum recomputed: the radio accepts the file when it starts.
 
-**Checked with the firmware.** 2000 changes of these settings (timers, model settings, trainer, alerts, modules, failsafe, sensors, radio settings and radio trainer, every value at its limits) were read and written back by EdgeTX 2.12.5 compiled from its sources: the files are identical to the byte.
+**Checked with the firmware.** 2300 changes of these settings, start-up positions, names and picture included (timers, model settings, trainer, alerts, modules, failsafe, sensors, radio settings and radio trainer, every value at its limits) were read and written back by EdgeTX 2.12.5 compiled from its sources: the files are identical to the byte.
 
 **Checks:**
 
@@ -628,7 +676,9 @@ A few questions follow: the name (or a model of the card), the arming channel fo
 - each **single button** (for example BEEPER) drives a **logical switch**;
 - the numbers avoid those the model of the card already uses.
 
-A summary lists the outputs to connect. In EdgeTX, send each one to a channel: a mix with source GVn (weight 100 %) for a global variable, a MAX mix switched by Ln for a logical switch. Then set the ranges in Betaflight, INAV or ArduPilot.
+A summary lists the outputs to connect. If the EdgeTX model is in the working place, **Link automatically…** sends them to the free channels (see [Link the buttons to the channels](#link-the-buttons-to-the-channels)). Otherwise, in EdgeTX: a mix with source MAX and weight GVn for a global variable, a MAX mix switched by Ln for a logical switch. Then set the ranges in Betaflight, INAV or ArduPilot.
+
+> Up to version 0.12.0, this page advised a mix with *source* GVn at 100 %. That setting only sends about 10 % of the value: if you used it, replace it with a mix with source MAX and weight GVn.
 
 No profile puts arming or motor cut on a screen button: they stay on physical switches.
 
@@ -737,6 +787,8 @@ On a Mac, Ctrl is the ⌘ key.
 
 **The editor says that a writing did not end.** The radio was unplugged or the app closed during a writing. Choose **Put back as before**, then save again.
 
+**My trims are for flying: can the editor disable them?** No, except those your file names to turn the pages or to show the Footer menu, and the confirmation says so. Up to version 0.12.0, a file without a `PAGE_PREV` / `PAGE_NEXT` line also disabled the aileron trim when saving. To put it back: **Flight modes** part of the model, in Write, **Edit** the mode, then choose “own” for this trim.
+
 **The history has gone.** It belongs to each browser and each way of opening the editor. Open the editor as usual, or import an exported history.
 
 **Can I still change the file by hand?** Yes. The editor keeps your comments and only rewrites the changed lines. The [user manual](MANUAL.md) describes each line of the file.
@@ -755,6 +807,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.13.0 | **Buttons linked to the channels**: the channel and the value of each button, linked one by one or all at once, and the ranges to enter in Betaflight or INAV. **Ground check**: a sheet to tick made from the model, printable, where only the changed lines are to be done again. **Trims**: a trim that no line of the file names is never disabled any more; a second page brings the arrows of the Footer menu. **New settings**: switch positions at start-up, names of the switches and pots, model picture, duplicate for another craft. Pages quicker on a slow device. Fixed: the advice given after a profile for a global variable. |
 | 0.12.0 | **Safer writings**: the calibration, internal module and selected model of a radio are never replaced; a file changed meanwhile is not overwritten; an interrupted writing is found and put right at the next opening; the settings the flight depends on are pointed out when they change; an older EdgeTX asks for confirmation; missing files are named. **Model part**: no box at the top of the page any more, one **Read / Write** button and the check button in the top bar, always visible. **Histories** in the Open · Import menu, with the **automatic copies** to put back and the versions of the model to take back. **Live test**: trims (checked with the firmware, 28800 states) and a padlock on every momentary switch. **Screen theme**: choose one, or make one from a photo. Changes of the model not saved are kept if the app closes. Fixed: the failsafe was offered with ELRS / Crossfire, where the radio does not send it; the trims of the model had a wrong number (T1 to T4). |
 | 0.11.0 | **Import written at once**: importing (from the radio, another copy, a complete backup or an `.etx`) writes the set into the working place; nothing is left to save. **Radio settings compared one by one**: the same settings written another way (Companion) = nothing to write; settings the editor does not know on the destination = shown in words, with the choice to keep or replace them. **New settings to change**: timers, model settings, trainer, signal alerts, modules (failsafe and its positions, ELRS arming), telemetry sensors (rename, delete), and the radio settings (sound, vibration, start-up announcement, language, screen, alerts, trainer), written with the checksum of `radio.yml` recomputed; 2000 changes checked with the firmware. |
 | 0.10.0 | **One working place, one set**: EdgeTX Switcher, buttons file, EdgeTX model, radio settings and files used (model picture, sounds, scripts, widgets) are read, saved, copied and imported together. **Save** writes everything into the working place; **Export a copy to…** writes everything elsewhere; **Import** takes everything from elsewhere without changing the working place. Both menus are the same on the buttons page and in the Model part, which loses its own loading and saving box. New: **Complete backup** (.tar.gz) and its import, import of the `.etx` backups of Companion, check of the editor version before writing (update without losing the work). Fixed: files written by Companion (texts without quotes) were refused; the picture of the model got lost on the radio; “null” and “[object HTMLDivElement]” in the live test, page 2. |

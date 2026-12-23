@@ -24,7 +24,7 @@ sh widget/tools/get_edgetx.sh               # EdgeTX 2.12.5 fonts and translatio
 ```
 python3 tools/check_repo.py    # versions, embedded script copy, addresses, no network calls (seconds)
 sh widget/run_tests.sh         # radio script: 12 suites, ~1.4 million checks (a few minutes)
-sh config/run_tests.sh         # editor: 51 suites (about 30 minutes)
+sh config/run_tests.sh         # editor: 53 suites (about 30 minutes)
 ```
 
 The same tests run on GitHub for every push and pull request (`.github/workflows/tests.yml`). A suite skipped for a missing tool counts as a failure on GitHub.
@@ -54,3 +54,5 @@ Done by the maintainer from the Actions tab: workflow **Prepare a release** runs
 The Model view's live test uses `config/src/modelsim.js`, a port of the EdgeTX 2.12 mixer. It is checked against the firmware compiled natively from the EdgeTX sources: see `config/tools/oracle/README.md`. The `modelsim` suite replays recorded firmware results (`config/test/fixtures/sim_reference.json.gz`) on every run.
 
 The logical switch editor (`config/src/modeledit.js`) is checked the same way: the firmware reads each model changed by the editor and writes it back with the radio's own writer, which must give the same bytes (`tools/oracle/edits.js`). The `modeledit` suite replays the 2450 recorded changes (logical switches, and whole sections: mixes, inputs, outputs, curves, flight modes, global variables) (`config/test/fixtures/edit_reference.json.gz`) on every run. Any new choice offered by the editor must be added to `edits.js` and checked with the firmware before it is released.
+
+The links between buttons and channels (`config/src/links.js`) are computed with the same engine and checked with `config/tools/oracle/links.js`: the channel sent by the firmware must be the value asked in the editor, for each state of each control.

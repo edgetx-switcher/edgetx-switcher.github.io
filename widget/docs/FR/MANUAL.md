@@ -620,6 +620,16 @@ EdgeTX Switcher est conçu pour ne jamais laisser une sortie dans un état incon
 > - Après chaque modification, contrôlez chaque bouton, page par page.
 > - Gardez une copie de votre fichier hors de la radio.
 
+### La charge de la radio
+
+EdgeTX Switcher est prévu pour rester léger, même sur les radios les moins puissantes :
+
+- EdgeTX calcule et envoie les voies dans une tâche prioritaire ; les scripts Lua passent toujours après. EdgeTX Switcher ne peut donc pas retarder les ordres de pilotage.
+- Vingt fois par seconde, le script utilise environ 550 instructions Lua et l'affichage environ 2 900, pour une limite de 20 000 fixée par EdgeTX. Le menu Footer ouvert, l'affichage monte à 7 600. Ces mesures sont faites sur le banc d'essai, avec le vrai code du script.
+- Le fichier de paramétrage est lu par petits morceaux au démarrage, puis les parties qui ne servent qu'à le lire sont libérées de la mémoire.
+
+Pour voir la charge réelle sur votre radio, ouvrez l'écran **Statistiques** du menu principal, page **DEBUG** : **Tmix max** est le calcul des voies le plus long, et **Lua scripts** donne la durée la plus longue des scripts. Remettez les valeurs à zéro sur cette page, utilisez la radio au sol quelques minutes en changeant de page, puis relisez-les.
+
 ## Radios compatibles
 
 EdgeTX Switcher s'adapte seul à la taille de l'écran, aux polices et aux LEDs de la radio. Le même fichier donne le même écran sur chaque radio.

@@ -70,14 +70,16 @@ function needs(cfg, U, radioYml){
   const secs = [...cfg.pages, cfg.footer].filter(Boolean);
   for (const sec of secs) for (const b of Object.values(sec.btn || {})) if (b && b.kind === 'def') for (const o of b.outs || []){ const m = /^L(\d{1,2})$/.exec(o); if (m) ls.add(+m[1]); }
   const lock = /^L(\d{1,2})$/.exec(g('LOCK_TOUCH')), armed = !!g('LOCK_ARMED');
-  /* trims that turn the pages: they must not trim anything */
+  /* trims given to EdgeTX Switcher in the file (page turning, Footer menu): they must not trim anything. A trim
+     that no line names is never touched: it belongs to the pilot. The list is cut as the script cuts it (swlib.lua:
+     commas or spaces), and without a line there is no trim (AUTO is written, never assumed) */
   const trims = new Set(); let trimUnknown = '';
   const mode = radioYml ? (parseInt(val(tree(split(radioYml).L), ['stickMode']), 10) + 1) : NaN;
-  for (const k of ['PAGE_PREV', 'PAGE_NEXT']){
-    const v = g(k) || 'AUTO';
-    for (const it of v.split(/\s+/).filter(Boolean)){
+  const lists = [g('PAGE_PREV'), g('PAGE_NEXT'), cfg.footer && cfg.footer.kv && cfg.footer.kv.SWITCH ? up(cfg.footer.kv.SWITCH.v) : ''];
+  for (let k = 0; k < lists.length; k++){
+    for (const it of lists[k].split(/[,\s]+/).filter(Boolean).map(x => x.replace(/^!/, ''))){
       let m;
-      if (it === 'AUTO' || (m = /^T([1-4])[-+]$/.exec(it))){
+      if ((it === 'AUTO' && k < 2) || (m = /^T([1-4])[-+]$/.exec(it))){
         const n = it === 'AUTO' ? 1 : +m[1];
         if (mode >= 1 && mode <= 4) trims.add(TRIMPOS[n - 1][mode - 1]); else trimUnknown = it;
       } else if ((m = /^(RUD|ELE|THR|AIL)[-+]$/.exec(it))) trims.add(STICKS[m[1]]);
@@ -138,13 +140,15 @@ function plan(cfg, U, text, o){
       else changes.push({id:'cfTouch', cf:i, n:nd.lock, own:{cf:i}, set:[['swtch', '"' + want + '"'], ['func', 'DISABLE_TOUCH'], ['def', '"1"']].map(([k, v]) => ({path:['customFn', String(i), k], v}))});
     }
   }
-  /* trims used to turn pages: off in every flight mode (they would trim the stick) */
+  /* trims given to EdgeTX Switcher: off in every flight mode (they would trim the stick at each press) */
   if (nd.trimUnknown) issues.push({sev:'warn', id:'trimMode', v:nd.trimUnknown});
-  const fms = Object.keys(y.fm).length ? Object.keys(y.fm) : ['0'];
-  for (const s of nd.trims) for (const fm of fms){
+  const fms = (Object.keys(y.fm).length ? Object.keys(y.fm) : ['0']).sort((a, b) => a - b); if (!fms.includes('0')) fms.unshift('0');
+  for (const s of nd.trims){ const off = new Set(); for (const fm of fms){
     const t = y.fm[fm] && y.fm[fm].trim && y.fm[fm].trim[s];
-    if (!t || t.mode !== TRIM_OFF) changes.push({id:'trim', stick:s, fm:+fm, set:[{path:['flightModeData', fm, 'trim', String(s), 'mode'], v:TRIM_OFF}].concat(t ? [] : [{path:['flightModeData', fm, 'trim', String(s), 'value'], v:'0', before:'mode'}])});
-  }
+    /* a mode that takes the trim of another one, itself off, trims nothing: left as it is (getTrimValue, flightmodes.cpp) */
+    const trims = (f, n) => { const q = y.fm[f] && y.fm[f].trim && y.fm[f].trim[s], m = off.has(f) ? 31 : +(q && q.mode) || 0; if (m === 31 || m === 18) return false; return +f === 0 || (m >> 1) === +f || m % 2 === 1 || n > 9 ? true : trims(String(m >> 1), n + 1); };
+    if (trims(fm, 0)){ off.add(fm); changes.push({id:'trim', stick:s, fm:+fm, set:[{path:['flightModeData', fm, 'trim', String(s), 'mode'], v:TRIM_OFF}].concat(t ? [] : [{path:['flightModeData', fm, 'trim', String(s), 'value'], v:'0', before:'mode'}])}); }
+  } }
   /* the view showing the widget: the widget needs the whole zone EdgeTX gives under the top bar (layout 1 x 1, top bar
      on, flight mode, sliders and trims off: layout.cpp getMainZone), or the whole screen in touch mode (App mode) */
   const scr = Object.entries(y.scr).find(([, c]) => c && c.layoutData && c.layoutData.zones && c.layoutData.zones['0'] && c.layoutData.zones['0'].widgetName === 'SwPage');

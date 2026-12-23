@@ -1,5 +1,5 @@
 """Screenshots of the Model view for the editor's manual, in French and English:
-    python3 tools/docshots_model.py <docs folder>     (writes editor_model*.jpg, editor_open.jpg, editor_theme.jpg in <docs>/FR/img and EN/img)"""
+    python3 tools/docshots_model.py <docs folder>     (writes editor_model*.jpg, editor_links.jpg, editor_ground.jpg, editor_open.jpg, editor_theme.jpg in <docs>/FR/img and EN/img)"""
 import asyncio, base64, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'test'))
 from playwright.async_api import async_playwright
@@ -26,6 +26,11 @@ async def run(docs, lang, url, b):
     await sw.filter(has_text='SE').locator('button').last.click(); await pg.wait_for_timeout(100)
     await sw.filter(has_text='SF').locator('.mvlk').click(); await pg.wait_for_timeout(500); await slide('Thr', -40); await slide('Ail', 25); await pg.wait_for_timeout(400)
     await pg.evaluate("document.querySelector('#modelview').scrollTop = 60"); await shoot(pg, P('editor_model_test.jpg'))
+    for sec, name in (('link', 'editor_links.jpg'), ('ground', 'editor_ground.jpg')):
+        await pg.click('.mvtab[data-sec=%s]' % sec); await pg.wait_for_function("() => /µs/.test(document.querySelector('#mvBody').innerText)"); await pg.wait_for_timeout(600)
+        if sec == 'ground':
+            for k in ('props', 'st:Thr', 'st:Ail', 'st:Ele'): await pg.locator('[data-gr="%s"]' % k).check()
+        await pg.evaluate("window.scrollTo(0, 0); document.querySelector('#modelview').scrollTop = 0"); await shoot(pg, P(name))
     await pg.click('#bMode'); await pg.click('.mvtab[data-sec=ls]'); await pg.click('[data-edit="16"]'); await pg.fill('#mvB', '-90'); await pg.press('#mvB', 'Tab'); await pg.click('#mvFormOk'); await pg.wait_for_timeout(200)
     await pg.click('[data-edit="9"]'); await pg.wait_for_timeout(700); await pg.evaluate("document.querySelector('[data-key=\"ls:9\"]').scrollIntoView({block:'center'})"); await shoot(pg, P('editor_model_edit.jpg'))
     await pg.click('#mvFormCancel'); await pg.click('.mvtab[data-sec=channels]'); await pg.wait_for_timeout(200)

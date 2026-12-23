@@ -58,7 +58,7 @@ async def run(docs, lang):
         await shoot(pg, os.path.join(out, 'editor_edit.jpg'))
         # export menu and copy to the radio
         await pg.click('#bSave'); await pg.wait_for_timeout(400)
-        await shoot(pg, os.path.join(out, 'editor_export.jpg'), {'x': 300, 'y': 120, 'width': 840, 'height': 560})
+        bx = await pg.locator('#modal .dlg').bounding_box(); await shoot(pg, os.path.join(out, 'editor_export.jpg'), {'x': 300, 'y': max(0, bx['y'] - 30), 'width': 840, 'height': bx['height'] + 60})
         await pg.evaluate('() => { __pick = __radio; }')
         await pg.click('#xCopy'); await pg.wait_for_timeout(400); await pg.click('#wsPickDir'); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(400)
         box = await pg.locator('#modal .dlg').bounding_box()

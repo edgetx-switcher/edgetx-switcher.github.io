@@ -46,10 +46,25 @@ ok(!p.changes.length && p.issues.some(i => i.id === 'version'), 'EdgeTX 3.0: ref
 /* CRLF kept */
 const crlf = bare.replace(/\n/g, '\r\n'), o2 = M.apply(crlf, M.plan(U.parse(tiny), U, crlf, {radioYml:radio}).changes);
 ok(!/[^\r]\n/.test(o2), 'Windows line ends kept');
-/* AUTO page trims follow the stick mode of the radio */
-const auto = tiny.replace(/PAGE_PREV\s*=.*\n/, '').replace(/PAGE_NEXT\s*=.*\n/, '');
-ok(M.needs(U.parse(auto), U, radio).trims.join() === '3', 'AUTO, mode 2: aileron trim (T1)');
-ok(M.needs(U.parse(auto), U, radio.replace('stickMode: 1', 'stickMode: 2')).trims.join() === '0', 'AUTO, mode 3: rudder trim (T1)');
+/* AUTO page trims follow the stick mode of the radio; 0.13.0: only when it is written. Without a line, the script takes
+   no trim, so none may be switched off (before 0.13.0 the aileron trim was) */
+const none = tiny.replace(/PAGE_PREV\s*=.*\n/, '').replace(/PAGE_NEXT\s*=.*\n/, '').replace(/^(SWITCH\s*=).*$/m, '$1 SF_'), tr = (t, r) => M.needs(U.parse(t), U, r || radio).trims.join(), pp = (v, w) => none.replace(/^\[GENERAL\][^\n]*\n/m, '$&PAGE_PREV = ' + v + '\nPAGE_NEXT = ' + (w || v) + '\n');
+ok(tr(pp('AUTO')) === '3', 'AUTO, mode 2: aileron trim (T1)');
+ok(tr(pp('AUTO'), radio.replace('stickMode: 1', 'stickMode: 2')) === '0', 'AUTO, mode 3: rudder trim (T1)');
+ok(tr(none) === '' && !M.plan(U.parse(none), U, bare, {radioYml:radio}).changes.some(c => c.id === 'trim'), 'no page control in the file: no trim touched');
+ok(tr(pp('L25,Ail-', 'L26,  Ele+')) === '1,3' && tr(pp('Ail- L25', '!Thr+')) === '2,3', 'lists cut as the script does: commas or spaces, "!" allowed');
+ok(tr(pp('SE_', 'L30')) === '', 'switches and logical switches: no trim');
+ok(tr(none.replace(/^(SWITCH\s*=).*$/m, '$1 SF_, T3-')) === '2', 'a trim that shows the Footer menu: switched off too (T3 in mode 2: throttle)');
+ok(tr(U.serialize(U.newCfg())) === '', 'new file: no trim');
+{ const P = require('../src/profiles.js'), S2 = eval(fs.readFileSync(__dirname + '/../src/sample.js', 'utf8').replace(/^[\s\S]*?const SAMPLES = /, '(').replace(/;\s*$/, ')')); const bad2 = [];
+  for (const x of P.LIST) for (const l of ['fr', 'en']) if (tr(P.build(x.id, {lang:l.toUpperCase(), uiLang:l, name:'T', arm:'CH5', armDir:'>', gvMax:15, nb:6, avoidLs:new Set(), avoidGv:new Set()}, U, S2[l]).text)) bad2.push(x.id + l);
+  for (const l of ['fr', 'en']) if (tr(S2[l])) bad2.push('sample ' + l);
+  ok(!bad2.length, 'ready-made profiles and example: no trim taken ' + bad2.join(' ')); }
+/* flight modes: a mode that takes its trim from another one that is off is left as it is; an own trim, or an own shift on
+   another trim, is switched off; a 3-position trim is no trim */
+{ const fmT = (m) => 'semver: 2.12.5\nheader: \n   name: "X"\nflightModeData: \n' + m.map((x, i) => x === null ? '' : '   ' + i + ':\n      trim: \n         3:\n            value: 5\n            mode: ' + x + '\n').join(''), hit = (m) => M.plan(U.parse(pp('Ail-', 'Ail+')), U, fmT(m), {radioYml:radio}).changes.filter(c => c.id === 'trim').map(c => c.fm).join();
+  ok(hit([0, 0, 4]) === '0,2', 'FM0 and an own trim: off; FM1 follows FM0: untouched (' + hit([0, 0, 4]) + ')'); ok(hit([31, 0, 1]) === '2', 'FM0 off: only the mode with a shift of its own'); ok(hit([31, 18, 31]) === '', 'a 3-position trim is left alone');
+  ok(hit([null, 2]) === '0,1', 'FM0 absent from the file (all at zero): its trim is active, so switched off'); }
 /* 0.9.9: the screen of the widget. The user's structure model (TinyWhoop, 14/12) shows the widget in 1 x 1 with flight
    mode and the S1 / S2 sliders on: the widget then lacks room ("zone 465x238"). Each completion gives it back: 1 x 1 with
    the top bar only, or App mode when TOUCH = ON. Both results were read and written back by the firmware (EdgeTX 2.12.5

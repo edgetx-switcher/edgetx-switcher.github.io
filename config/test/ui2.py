@@ -35,8 +35,9 @@ async def main():
     await pg.click('text=Ajouter une page'); await pg.wait_for_timeout(200)
     await pg.click('#insp .seg >> text=6'); await pg.wait_for_timeout(200)
     # footer enable
-    await pg.click('.mchip[data-view=footer]'); await pg.click('#insp >> text=Utiliser le menu Footer'); await pg.wait_for_timeout(200)
-    await pg.click('.key >> nth=0'); await pg.click('#insp >> text=Utilisé'); await pg.wait_for_timeout(100)
+    # 0.13.0: the second page brought the Footer menu, arrows on SW1 and SW6; another arrow on SW2
+    await pg.click('.mchip[data-view=footer]'); await pg.wait_for_timeout(200); assert await pg.locator('#insp input.tog').first.is_checked(), 'Footer menu added with the second page'
+    await pg.click('.key >> nth=1'); await pg.click('#insp >> text=Utilisé'); await pg.wait_for_timeout(100)
     await pg.click('#insp >> text=Temporaire'); await pg.click('#insp >> text=Page précédente'); await pg.wait_for_timeout(200)
     # status
     await pg.click('.mchip[data-view=status]'); await pg.click('#insp >> text=Afficher le tableau d’état'); await pg.wait_for_timeout(300)

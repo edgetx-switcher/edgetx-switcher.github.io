@@ -200,6 +200,11 @@ Object.assign(MODELUI_TEXT.en, {
 });
 Object.assign(MODELUI_TEXT.fr, {"mvModeRead": "Lecture", "mvModeEdit": "Écriture", "mvModeReadTip": "Lecture : rien ne peut être changé. Cliquez pour passer en écriture.", "mvModeEditTip": "Écriture : les réglages peuvent être changés. Cliquez pour revenir en lecture.", "mvRO": "Lecture : rien ne peut être changé.", "mvEditRO": "Écriture : vos changements attendent dans l’éditeur ; Sauvegarder les écrit avec tout l’ensemble.", "mvMoreHelp": "Minuteurs, réglages généraux du modèle, écolage, alertes de signal, modules radio et capteurs de télémétrie. En écriture, chaque carte a un bouton Modifier.", "mvPending": "{n} modification(s) en attente, pas encore sauvegardée(s)", "mvPendN": "{n} modification(s) en attente", "mvPend2": ", pas encore sauvegardée(s)", "mvFlMode": "mode {n}", "mvSeeChanges": "Voir", "mvCheckTip": "Cliquez pour le détail", "mvPanelT": "Contrôle du modèle", "mvStOk": "Tout est en ordre", "mvStPoints": "{n} point(s) à vérifier", "mvStNoRadio": "Pas de RADIO/radio.yml : types des interrupteurs et réglages de la radio inconnus.", "mvStSaved": "Aucune modification en attente", "mvStDetail": "Vérification détaillée", "mvFlT": "Réglages dont dépend le vol", "mvFlSticks": "Manches", "mvFlThr": "Gaz", "mvFlNoThr": "aucune voie ne suit le manche des gaz", "mvFlArm": "Armement", "mvFlNone": "aucune ligne de mixage", "mvFlWarn": "Alerte gaz au démarrage", "mvFlWarnOn": "active", "mvFlWarnOff": "désactivée", "mvRoomT": "Place utilisée", "mvOpenForm": "Une modification est ouverte et n’a pas été validée avec OK. Passer en lecture l’abandonne.", "mvOpenFormGo": "Abandonner et passer en lecture", "mvHistLoad": "Reprendre", "mvHistAsk": "La version du {date} remplace le modèle dans l’éditeur. Rien n’est écrit avant « Sauvegarder », qui montre ce qui change.", "mvHistLoaded": "Version du {date} reprise dans l’éditeur : à sauvegarder.", "mvHistBad": "Cette version ne passe pas les contrôles : elle ne peut pas être reprise.", "mvFsRx": "réglé dans le récepteur", "mvFsRxHelp": "Failsafe : avec ce module (ELRS / Crossfire), la radio n’envoie aucun réglage de failsafe. Il se règle dans le récepteur et dans le contrôleur de vol (Betaflight).", "mvModHelp": "Le module radio du modèle (par exemple ELRS) : voies envoyées et armement ; failsafe pour les modules dont la radio le gère. Le type de module se choisit sur la radio.", "mvRadInfoHelp": "Le mode des manches et l’étalonnage se règlent sur la radio. L’étalonnage d’une radio n’est jamais remplacé ; un changement du mode des manches est signalé avant toute écriture.", "mvGRad2": "Thème de l’écran", "mvThNone": "thème par défaut", "mvThHelp": "Le thème donne les couleurs des menus et l’image de fond de la radio.", "mvThPick": "Choisissez un thème du lieu de travail, ou créez-en un à partir d’une photo.", "mvThLoad": "Lecture des thèmes…", "mvThFresh": "nouveau, à sauvegarder", "mvThGone": "introuvable dans THEMES", "mvThNew": "Créer un thème à partir d’une photo…", "mvThNewHelp": "La photo devient l’image de fond de la radio, au format de son écran ({w} × {h}).", "mvThPhotoL": "Photo", "mvThFromFile": "Choisir un fichier…", "mvThFromPlace": "ou une image du lieu de travail ({n})", "mvThZoom": "Agrandir", "mvThMove": "glissez la photo pour la placer", "mvThNameL": "Nom du thème", "mvThBaseL": "Couleurs reprises de", "mvThMake": "Créer", "mvThNoImg": "Choisissez une photo.", "mvThBadName": "Nom : 1 à 20 caractères, lettres sans accent, chiffres, espace, - ou _.", "mvThTaken": "Ce nom est déjà pris.", "mvThBadImg": "Cette image ne peut pas être lue."});
 Object.assign(MODELUI_TEXT.en, {"mvModeRead": "Read", "mvModeEdit": "Write", "mvModeReadTip": "Read: nothing can be changed. Click to switch to writing.", "mvModeEditTip": "Write: the settings can be changed. Click to go back to reading.", "mvRO": "Read: nothing can be changed.", "mvEditRO": "Write: your changes wait in the editor; Save writes them with the whole set.", "mvMoreHelp": "Timers, general model settings, trainer, signal alerts, radio modules and telemetry sensors. In Write mode, each card has an Edit button.", "mvPending": "{n} change(s) waiting, not saved yet", "mvPendN": "{n} change(s) waiting", "mvPend2": ", not saved yet", "mvFlMode": "mode {n}", "mvSeeChanges": "View", "mvCheckTip": "Click for the details", "mvPanelT": "Model check", "mvStOk": "Everything is in order", "mvStPoints": "{n} point(s) to check", "mvStNoRadio": "No RADIO/radio.yml: switch types and radio settings unknown.", "mvStSaved": "No change waiting", "mvStDetail": "Detailed check", "mvFlT": "Settings the flight depends on", "mvFlSticks": "Sticks", "mvFlThr": "Throttle", "mvFlNoThr": "no channel follows the throttle stick", "mvFlArm": "Arming", "mvFlNone": "no mix line", "mvFlWarn": "Throttle warning at start-up", "mvFlWarnOn": "on", "mvFlWarnOff": "off", "mvRoomT": "Room used", "mvOpenForm": "A change is open and was not confirmed with OK. Switching to Read drops it.", "mvOpenFormGo": "Drop it and switch to Read", "mvHistLoad": "Take back", "mvHistAsk": "The version of {date} replaces the model in the editor. Nothing is written before “Save”, which shows what changes.", "mvHistLoaded": "Version of {date} taken back in the editor: to be saved.", "mvHistBad": "This version does not pass the checks: it cannot be taken back.", "mvFsRx": "set in the receiver", "mvFsRxHelp": "Failsafe: with this module (ELRS / Crossfire), the radio sends no failsafe setting. It is set in the receiver and in the flight controller (Betaflight).", "mvModHelp": "The radio module of the model (for example ELRS): channels sent and arming; failsafe for the modules whose failsafe the radio handles. The type of module is chosen on the radio.", "mvRadInfoHelp": "The stick mode and the calibration are set on the radio. The calibration of a radio is never replaced; a change of the stick mode is pointed out before anything is written.", "mvGRad2": "Screen theme", "mvThNone": "default theme", "mvThHelp": "The theme gives the colours of the menus and the background picture of the radio.", "mvThPick": "Choose a theme of the working place, or make one from a photo.", "mvThLoad": "Reading the themes…", "mvThFresh": "new, to be saved", "mvThGone": "not found in THEMES", "mvThNew": "Make a theme from a photo…", "mvThNewHelp": "The photo becomes the background picture of the radio, at the size of its screen ({w} × {h}).", "mvThPhotoL": "Photo", "mvThFromFile": "Choose a file…", "mvThFromPlace": "or a picture of the working place ({n})", "mvThZoom": "Enlarge", "mvThMove": "drag the photo to place it", "mvThNameL": "Name of the theme", "mvThBaseL": "Colours taken from", "mvThMake": "Make", "mvThNoImg": "Choose a photo.", "mvThBadName": "Name: 1 to 20 characters, plain letters, digits, space, - or _.", "mvThTaken": "This name is already taken.", "mvThBadImg": "This picture cannot be read."});
+/* 0.13.0: buttons and channels, ground check */
+Object.assign(MODELUI_TEXT.fr, {"sLink": "Boutons et voies", "sGround": "Contrôle au sol", "lkHelp": "Ce que fait chaque bouton d’EdgeTX Switcher dans le modèle : la voie qu’il commande et la valeur envoyée. Les valeurs sont calculées avec le mixage de la radio.", "lkNoFile": "Aucun fichier de boutons ne va avec ce modèle : ouvrez-le depuis la page des boutons.", "lkEmpty": "Aucun bouton ne commande de sortie pour l’instant.", "lkPage": "Page {n}", "lkAlso": "aussi : {list}", "lkBusy": "Calcul…", "lkOn": "allumé", "lkOff": "éteint", "lkStick": "manche en bas → en haut", "lkCond": "Agit aussi sur {list}, selon d’autres réglages.", "lkSf": "Utilisé par : {list}", "lkFm": "Change de phase de vol : {list}", "lkNone": "N’agit sur rien dans le modèle.", "lkMulti": "Plusieurs sorties par bouton : à relier dans la partie Voies.", "lkEdit": "Modifier la liaison…", "lkDo": "Relier à une voie…", "lkSee": "Voir la voie", "lkTodo": "{n} commande(s) n’agissent encore sur rien.", "lkAuto": "Relier automatiquement…", "lkAutoHelp": "Chaque commande reçoit une voie libre. Changez une voie, ou choisissez « ne pas relier ».", "lkAutoGo": "Relier", "lkNotNow": "Pas maintenant", "lkSkip": "ne pas relier", "lkFew": "Il ne reste que {n} voie(s) libre(s) dans ce modèle.", "lkAutoDone": "{n} commande(s) reliée(s). À sauvegarder.", "lkDlg": "{name} : choisissez la voie et la valeur envoyée pour chaque état.", "lkDlgGv": "{name} : choisissez la voie. Les valeurs sont celles réglées dans les boutons.", "lkCh": "Voie", "lkNoFree": "aucune voie libre", "lkNow": "voie actuelle", "lkTaken": "déjà utilisée ({name})", "lkFree": "libre", "lkArmCh": "voie de l’armement", "lkTwoOnly": "2 positions seulement en ELRS", "lkNoneOn": "Aucun allumé", "lkName": "Nom affiché", "lkNameHelp": "6 caractères au plus, pour la liste des mixages", "lkArmWarn": "CH5 (AUX1) est la voie de l’armement avec ELRS et la plupart des contrôleurs de vol. Choisissez une autre voie, sauf si ce bouton n’arme rien.", "lkAfter": "La liaison attend dans l’éditeur ; Sauvegarder l’écrit avec tout l’ensemble. Réglez ensuite la plage correspondante dans le contrôleur de vol.", "lkUndo": "Délier", "lkUndone": "{ch} : liaison retirée. À sauvegarder.", "lkDone": "{name} → {ch}. À sauvegarder.", "lkRangeT": "Plages pour le contrôleur de vol", "lkRangeHelp": "À saisir dans l’onglet Modes de Betaflight ou d’INAV. Chaque état a sa plage, à mi-chemin des états voisins.", "lkCol1": "Voie", "lkCol2": "État", "lkCol4": "Plage", "lkClose": "{ch} : deux états ont des valeurs très proches ; le contrôleur de vol pourrait les confondre.", "lkElrs": "Avec ELRS, le réglage « Switch Mode » limite les positions transmises : CH5 en a 2 ; de CH6 à CH11, 6 en mode Hybrid et 64 ou plus en mode Wide.", "lkElrs5": "CH5 a plus de 2 états ici : ELRS n’en transmet que 2.", "lkElrs6": "Une voie de CH6 à CH11 a plus de 6 états : choisissez le mode Wide dans le script ELRS.", "lkRead": "Passez en Écriture pour les relier.", "grOpen": "Ouvrir la fiche", "lkArmTrig": "armement ELRS", "lkGf": "fonction globale {n} ({f})", "lkOwnOut": "{ch} a ses propres réglages dans la partie Sorties (limites, neutre ou inversion) : la valeur envoyée sera différente de celle affichée ici.", "lkArmed": "Armé", "lkDisarmed": "Désarmé", "grHelp": "Tout ce que fait ce modèle, à vérifier sur la radio avant de voler. Ouvrez le moniteur de voies de la radio, ou l’onglet Récepteur de Betaflight, puis cochez ce qui correspond. Une ligne se décoche d’elle-même quand son réglage change.", "grUnsaved": "Des modifications ne sont pas encore sauvegardées : la radio n’a pas encore tous ces réglages.", "grProg": "{a} / {n} vérifié(s)", "grOldN": "{n} à revérifier", "grOld": "modifié depuis : à revérifier", "grPrint": "Imprimer", "grReset": "Tout décocher", "grResetQ": "Décocher toute la fiche de ce modèle ?", "grOther": "Autres voies", "grOtherD": "Dépend de plusieurs réglages à la fois ({src}) : vérifiez avec vos propres commandes", "grPot": "{ch} : {a} · milieu {b} · {c} µs", "grBefore": "Avant de commencer", "grSticks": "Manches et trims", "grArm": "Armement", "grSwitches": "Interrupteurs", "grLost": "Perte de signal", "grProps": "Hélices retirées", "grSt_Thr": "Gaz", "grSt_Ail": "Ailerons (roulis)", "grSt_Ele": "Profondeur (tangage)", "grSt_Rud": "Direction (lacet)", "grUD": "{ch} : en bas {a} · en haut {b} µs", "grLR": "{ch} : à gauche {a} · à droite {b} µs", "colon": " : ", "lkIdle": "Boutons sans sortie, donc sans effet : {list}", "grStBy": "{ch} : suit le manche ; valeurs selon {by}, plus bas", "grTrims": "Trims : un trim actif décale sa voie, un trim désactivé ne change rien", "grTrimOn": "actif", "grTrimOff": "désactivé", "grArmSw": "Armer et désarmer avec {sw} (armement ELRS par interrupteur)", "grArmOn": "Armer : gaz en bas, puis {how}", "grHolds": "Reste armé quand {sw} est relâché", "grNoHold": "Armé seulement tant que {sw} est maintenu", "grArmOff": "Désarmer : {how}", "grThrUpNo": "Gaz en haut : la radio n’arme pas", "grThrUpYes": "Gaz en haut : la radio envoie quand même l’armement. Vérifiez que le contrôleur de vol le refuse", "grArmOwn": "Armer et désarmer ({ch}) : vérifiez avec vos propres commandes", "grAlways": "{ch} est au niveau « armé » dès l’allumage : à corriger avant de voler", "grLock": "Armé, cadenas fermé : SW1 à SW6 et l’écran ne répondent plus ; désarmé, ils répondent", "grLostT": "Radio éteinte, moteurs au ralenti : les moteurs s’arrêtent", "grLostD": "Le comportement se règle dans le récepteur et le contrôleur de vol."});
+Object.assign(MODELUI_TEXT.en, {"sLink": "Buttons and channels", "sGround": "Ground check", "lkHelp": "What each EdgeTX Switcher button does in the model: the channel it drives and the value sent. The values are computed with the mixer of the radio.", "lkNoFile": "No buttons file goes with this model: open it from the buttons page.", "lkEmpty": "No button drives an output yet.", "lkPage": "Page {n}", "lkAlso": "also: {list}", "lkBusy": "Computing…", "lkOn": "on", "lkOff": "off", "lkStick": "stick down → up", "lkCond": "Also acts on {list}, depending on other settings.", "lkSf": "Used by: {list}", "lkFm": "Changes the flight mode: {list}", "lkNone": "Acts on nothing in the model.", "lkMulti": "Several outputs per button: to be linked in the Channels part.", "lkEdit": "Change the link…", "lkDo": "Link to a channel…", "lkSee": "See the channel", "lkTodo": "{n} control(s) act on nothing yet.", "lkAuto": "Link automatically…", "lkAutoHelp": "Each control gets a free channel. Change a channel, or choose “do not link”.", "lkAutoGo": "Link", "lkNotNow": "Not now", "lkSkip": "do not link", "lkFew": "Only {n} free channel(s) left in this model.", "lkAutoDone": "{n} control(s) linked. To be saved.", "lkDlg": "{name}: choose the channel and the value sent for each state.", "lkDlgGv": "{name}: choose the channel. The values are those set in the buttons.", "lkCh": "Channel", "lkNoFree": "no free channel", "lkNow": "present channel", "lkTaken": "already used ({name})", "lkFree": "free", "lkArmCh": "arming channel", "lkTwoOnly": "2 positions only with ELRS", "lkNoneOn": "None on", "lkName": "Name shown", "lkNameHelp": "6 characters at most, for the list of mixes", "lkArmWarn": "CH5 (AUX1) is the arming channel with ELRS and most flight controllers. Choose another channel, unless this button arms nothing.", "lkAfter": "The link waits in the editor; Save writes it with the whole set. Then set the matching range in the flight controller.", "lkUndo": "Unlink", "lkUndone": "{ch}: link removed. To be saved.", "lkDone": "{name} → {ch}. To be saved.", "lkRangeT": "Ranges for the flight controller", "lkRangeHelp": "To enter in the Modes tab of Betaflight or INAV. Each state has its range, half way to the neighbouring states.", "lkCol1": "Channel", "lkCol2": "State", "lkCol4": "Range", "lkClose": "{ch}: two states have very close values; the flight controller could mix them up.", "lkElrs": "With ELRS, the “Switch Mode” setting limits the positions sent: CH5 has 2; CH6 to CH11 have 6 in Hybrid mode and 64 or more in Wide mode.", "lkElrs5": "CH5 has more than 2 states here: ELRS only sends 2.", "lkElrs6": "A channel from CH6 to CH11 has more than 6 states: choose the Wide mode in the ELRS script.", "lkRead": "Switch to Write to link them.", "grOpen": "Open the sheet", "lkArmTrig": "ELRS arming", "lkGf": "global function {n} ({f})", "lkOwnOut": "{ch} has settings of its own in the Outputs part (limits, centre or reversal): the value sent will differ from the one shown here.", "lkArmed": "Armed", "lkDisarmed": "Disarmed", "grHelp": "Everything this model does, to check on the radio before flying. Open the channel monitor of the radio, or the Receiver tab of Betaflight, then tick what matches. A line unticks itself when its setting changes.", "grUnsaved": "Some changes are not saved yet: the radio does not have all these settings.", "grProg": "{a} / {n} checked", "grOldN": "{n} to check again", "grOld": "changed since: check again", "grPrint": "Print", "grReset": "Untick all", "grResetQ": "Untick the whole sheet of this model?", "grOther": "Other channels", "grOtherD": "Depends on several settings at once ({src}): check with your own controls", "grPot": "{ch}: {a} · middle {b} · {c} µs", "grBefore": "Before you start", "grSticks": "Sticks and trims", "grArm": "Arming", "grSwitches": "Switches", "grLost": "Loss of signal", "grProps": "Propellers off", "grSt_Thr": "Throttle", "grSt_Ail": "Aileron (roll)", "grSt_Ele": "Elevator (pitch)", "grSt_Rud": "Rudder (yaw)", "grUD": "{ch}: down {a} · up {b} µs", "grLR": "{ch}: left {a} · right {b} µs", "colon": ": ", "lkIdle": "Buttons without output, so without effect: {list}", "grStBy": "{ch}: follows the stick; values depending on {by}, below", "grTrims": "Trims: an active trim shifts its channel, a trim that is off changes nothing", "grTrimOn": "active", "grTrimOff": "off", "grArmSw": "Arm and disarm with {sw} (ELRS arming by a switch)", "grArmOn": "Arm: throttle down, then {how}", "grHolds": "Stays armed when {sw} is released", "grNoHold": "Armed only while {sw} is held", "grArmOff": "Disarm: {how}", "grThrUpNo": "Throttle up: the radio does not arm", "grThrUpYes": "Throttle up: the radio still sends the arming. Check that the flight controller refuses it", "grArmOwn": "Arm and disarm ({ch}): check with your own controls", "grAlways": "{ch} is at the “armed” level from power on: put this right before flying", "grLock": "Armed, padlock closed: SW1 to SW6 and the screen no longer respond; disarmed, they respond", "grLostT": "Radio switched off, motors idling: the motors stop", "grLostD": "This behaviour is set in the receiver and the flight controller."});
+Object.assign(MODELUI_TEXT.fr, {"mvGSww": "Positions des interrupteurs au démarrage", "mvGHdr": "Image du modèle", "mvGRad3": "Noms des interrupteurs et potentiomètres", "mvSwwL": "Au démarrage", "mvSwwNone": "pas de contrôle", "mvSwEdit": "« Au démarrage » : la radio avertit si l’interrupteur n’est pas dans cette position à l’allumage. Le nom (3 caractères) est celui que la radio affiche partout ; il est commun à tous les modèles.", "mvNameL": "Nom affiché", "mvNameH": "3 caractères au plus", "mvNameBad": "3 caractères au plus : lettres, chiffres, espace, _ - . + #", "mvPicNone": "aucune image", "mvPicHelp": "Affichée par la radio dans la liste des modèles et par le widget de l’image du modèle.", "mvPicPick": "Choisir une image…", "mvPicNew": "À partir d’une photo…", "mvPicGone": "image absente", "mvPicEmpty": "Le lieu de travail n’a aucune image utilisable dans /IMAGES (nom de 14 caractères au plus).", "mvPicNewHelp": "La photo est recadrée à {w} × {h} points et enregistrée dans /IMAGES avec le reste de l’ensemble.", "mvPicTaken": "Une image porte déjà ce nom."});
+Object.assign(MODELUI_TEXT.en, {"mvGSww": "Switch positions at start-up", "mvGHdr": "Model picture", "mvGRad3": "Names of the switches and pots", "mvSwwL": "At start-up", "mvSwwNone": "no check", "mvSwEdit": "“At start-up”: the radio warns when the switch is not in this position at power on. The name (3 characters) is the one the radio shows everywhere; it is common to all the models.", "mvNameL": "Name shown", "mvNameH": "3 characters at most", "mvNameBad": "3 characters at most: letters, digits, space, _ - . + #", "mvPicNone": "no picture", "mvPicHelp": "Shown by the radio in the list of models and by the model picture widget.", "mvPicPick": "Choose a picture…", "mvPicNew": "From a photo…", "mvPicGone": "picture missing", "mvPicEmpty": "The working place has no usable picture in /IMAGES (name of 14 characters at most).", "mvPicNewHelp": "The photo is cut to {w} × {h} dots and stored in /IMAGES with the rest of the set.", "mvPicTaken": "A picture already has this name."});
 if (typeof UI_TEXT !== 'undefined'){ Object.assign(UI_TEXT.fr, MODELUI_TEXT.fr); Object.assign(UI_TEXT.en, MODELUI_TEXT.en); }
 
 function MODELUI(env){
@@ -207,12 +212,12 @@ function MODELUI(env){
   const {h, t, $, toast, Struct, logAdd, onEnter, onLeave} = env;
   const ED = MODELEDIT;
   const MR = MODELREAD, Y = ETXYAML;
-  const V = {on:false, sec:'channels', file:'', text:null, radioText:null, o:null, err:null, models:null, path:'', filter:'', focus:null, orig:null, gform:null, edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map(), fm:new Map(), gv:new Map(), scr:new Map(), sf:new Map(), tmr:new Map(), set:new Map(), mod:new Map(), sen:new Map()}, rg:new Map(), radioOrig:null, base:null, edit:false, editing:null, form:null};
+  const V = {on:false, sec:'channels', file:'', text:null, radioText:null, o:null, err:null, models:null, path:'', filter:'', focus:null, orig:null, gform:null, edits:new Map(), g:{mix:new Map(), inp:new Map(), out:new Map(), cur:new Map(), fm:new Map(), gv:new Map(), scr:new Map(), sf:new Map(), tmr:new Map(), set:new Map(), mod:new Map(), sen:new Map(), sww:new Map(), hdr:new Map()}, rg:new Map(), radioOrig:null, base:null, edit:false, editing:null, form:null};
   const pick = (spec, k) => { const m = String(spec).split('|').map(x => x.split(/:(.*)/s)).find(x => x[0] === k); return m ? m[1] : k; };
   const chip = (x) => h('span', {class:'mvref' + (x && x.ref ? ' link' : ''), text:x ? x.t : '—', on:x && x.ref ? {click:() => go(x.ref)} : null});
   const secTitle = (k) => t('s' + k[0].toUpperCase() + k.slice(1));
-  const SECS = ['channels', 'test', 'ls', 'inputs', 'gv', 'fm', 'sf', 'sw', 'out', 'scr', 'more', 'radio', 'all', 'check'];
-  const SECKEY = {channels:'sChannels', test:'sTest', ls:'sLs', inputs:'sInputs', gv:'sGv', fm:'sFm', sf:'sSf', sw:'sSw', out:'sOut', scr:'sScr', more:'sMore', radio:'sRadio', all:'sAll', check:'sCheck'};
+  const SECS = ['channels', 'link', 'test', 'ground', 'ls', 'inputs', 'gv', 'fm', 'sf', 'sw', 'out', 'scr', 'more', 'radio', 'all', 'check'];
+  const SECKEY = {channels:'sChannels', link:'sLink', ground:'sGround', test:'sTest', ls:'sLs', inputs:'sInputs', gv:'sGv', fm:'sFm', sf:'sSf', sw:'sSw', out:'sOut', scr:'sScr', more:'sMore', radio:'sRadio', all:'sAll', check:'sCheck'};
 
   /* ---------- entering / leaving ---------- */
   async function open(){
@@ -465,9 +470,13 @@ function MODELUI(env){
     },
     sw(o){
       if (!o.switches.length) return [h('p', {class:'help', text:t('mvSwNoRadio')}), potsAndTrims(o)];
-      return [h('p', {class:'help', text:t('mvSwHelp')}), o.radio ? null : h('p', {class:'help', text:t('mvSwNoRadio')}), o.switches.map(s => card('sw:' + s.name, [h('b', {text:s.name}), s.label ? ' ' + s.label : ''],
-        h('div', {}, pick(t('mvSwTypes'), s.type)), s.warn ? h('div', {class:'mvbits', text:t('mvSwStart', {p:pick(t('mvSwPos'), s.warn)})}) : null,
-        usedSw(o, s.name))), potsAndTrims(o)];
+      /* Edit: the start-up check of each switch (model) and its name (radio.yml, 3 letters), changed in place */
+      const E = V.edit && canSections(), Er = E && radioEditable(), busy = !!V.gform || V.editing != null, ww = V.g.sww.has(0) ? V.g.sww.get(0) : grp.sww(V.base || {});
+      const warnSel = (s) => h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:t('mvSwwL')}), h('select', {class:'mvsel', 'data-sww':s.name, disabled:busy, on:{change:(e) => { const v = Object.assign({}, ww); if (e.target.value === 'none') delete v[s.name]; else v[s.name] = e.target.value; const w = {}; for (const k of Object.keys(v).sort()) w[k] = v[k]; setGroup('sww', 0, w); render(); }}},
+        ED.SWARN.filter(p => p !== 'mid' || s.type === '3POS').map(p => h('option', {value:p, text:swwTxt(p), selected:p === (ww[s.name] || 'none')}))));
+      return [h('p', {class:'help', text:t('mvSwHelp')}), o.radio ? null : h('p', {class:'help', text:t('mvSwNoRadio')}), E ? h('p', {class:'help', text:t('mvSwEdit')}) : null, o.switches.map(s => card('sw:' + s.name, [h('b', {text:s.name}), s.label ? ' ' + s.label : ''],
+        h('div', {}, pick(t('mvSwTypes'), s.type)), E && /^S[A-Z]$/.test(s.name) && (s.type === '2POS' || s.type === '3POS') ? warnSel(s) : s.warn && s.warn !== 'none' ? h('div', {class:'mvbits', text:t('mvSwStart', {p:pick(t('mvSwPos'), s.warn)})}) : null,
+        Er && /^S[A-Z]$/.test(s.name) ? nameLine(s.name) : null, usedSw(o, s.name))), potsAndTrims(o)];
     },
     scr(o){
       const E = V.edit && canSections(), sd = (o.model && o.model.screenData) || {}, busy = !!V.gform || V.editing != null;
@@ -553,7 +562,9 @@ function MODELUI(env){
         return h('div', {class:'mvsrow', 'data-key':'tele:' + i}, h('b', {text:'T' + (i + 1)}), ' ', v ? h('span', {}, v.label || '—', ' ', h('small', {class:'mvbits', text:specLine('sen', ED.SET_SENSOR.filter(x => x.k !== 'label'), v)})) : null, st('sen', i),
           h('span', {class:'mvbtns'}, v ? editBtn('sen', i, 'sen' + i, v) : null, E && v ? h('button', {class:'btn', 'data-sdel':'sen' + i, disabled:busy, on:{click:() => { setGroup('sen', i, null); render(); }}}, t('mvDelBtn')) : null, undo('sen', i, 'sen' + i)));
       }) : h('div', {class:'mvbits', text:t('mvNoneShort')}));
-      return [h('p', {class:'help', text:t('mvMoreHelp')}), timers, setCard(0), setCard(1), setCard(2), mods, sens, curvesCard(o)];
+      const hd = cur('hdr', 0), hdr = card('hdr', [h('b', {text:t('mvGHdr')}), st('hdr', 0)], h('div', {class:'mvth1'}, hd.bitmap ? pictureCanvas(hd.bitmap) : null, h('div', {}, h('b', {id:'mvPicNow', text:hd.bitmap || t('mvPicNone')}), h('p', {class:'help', text:t('mvPicHelp')}))),
+        h('div', {class:'mvbtns'}, E ? h('button', {class:'btn', id:'mvPicPick', disabled:busy, on:{click:() => pickPicture()}}, t('mvPicPick')) : null, E ? h('button', {class:'btn', id:'mvPicNew', disabled:busy, on:{click:() => newPicture()}}, t('mvPicNew')) : null, undo('hdr', 0, 'hdr')));
+      return [h('p', {class:'help', text:t('mvMoreHelp')}), hdr, timers, setCard(0), setCard(1), setCard(2), mods, sens, curvesCard(o)];
     },
     radio(o){
       if (!V.radioOrig) return [h('p', {class:'help', id:'mvRadNone', text:t('mvRadNone')})];
@@ -580,6 +591,8 @@ function MODELUI(env){
       return [h('p', {class:'help', text:t('mvAllHelp')}), inp, box];
     },
     test(o){ return testSection(o); },
+    link(o){ return linkSection(o); },
+    ground(o){ return groundSection(o); },
     check(o){
       const r = o.read, lst = [];
       lst.push(h('p', {class:r.known && !Y.serious(r.issues).length ? 'mvok' : 'mvwarn', text:statusLine(o)}));
@@ -594,6 +607,219 @@ function MODELUI(env){
       return [h('p', {class:'help', text:t('mvCheckHelp')}), card(null, null, lst)];
     }
   };
+
+  /* ---------- buttons and channels (links.js) ---------- */
+  const LK = LINKS;
+  /* the buttons file that goes with this model, and the model as it will be written (completed by EdgeTX Switcher) */
+  const btnSet = () => V.o && env.buttons ? env.buttons(V.o.name, V.text) : null;
+  let lkCache = null;
+  function lkBase(){
+    const b = btnSet(); if (!b) return null;
+    if (lkCache && lkCache.text === V.text && lkCache.radio === V.radioText && lkCache.btn === b.text) return lkCache;
+    let obj = {}; try { obj = Y.obj(Y.parse(b.model).root) || {}; } catch (e) {}
+    const units = LK.withModel(LK.units(b.cfg, b.U, b.plain), obj), deps = LK.deps(obj, radioObj(V.radioText)), lines = {};
+    for (const x of listOf(obj, 'mixData')) (lines[+x.destCh] = lines[+x.destCh] || []).push(x);
+    lkCache = {text:V.text, radio:V.radioText, btn:b.text, model:b.model, cfg:b.cfg, U:b.U, plain:b.plain, obj, units, deps, lines, chans:LK.channels(obj), eff:null, busy:false, idle:LK.idle(b.cfg, b.U)};
+    for (const u of units){ u.users = LK.usersOf(u, deps); u.link = null; for (const c of u.users.ch){ const v = LK.simple(u, lines[c] || []); if (v){ u.link = {ch:c, values:v.values, none:v.none}; break; } } }
+    return lkCache;
+  }
+  /* the effects are computed in short slices, so that the page never freezes, even on a slow phone */
+  function lkMeasure(then){
+    const K = lkBase(); if (!K) return; if (K.eff){ then && then(K); return; }
+    (K.wait = K.wait || []).push(then); if (K.busy) return; K.busy = true;
+    const eff = {units:new Map(), sw:[], sticks:[], pots:[], arm:null}; let B, jobs;
+    try { B = LK.bench(MODELSIM, K.model, V.radioText); } catch (e) { K.eff = eff; K.busy = false; K.wait.forEach(f => f && f(K)); return; }
+    const arm = armChannel(K);
+    jobs = K.units.map(u => function* (){ eff.units.set(u.id, yield* LK.effectG(B, u)); });
+    LK.STICKS.forEach(n => jobs.push(function* (){ B.reset(); const r = [-1024, 1024].map(v => { B.sim.setStick(n, v); B.sim.step(Math.max(4, B.slow)); return B.outs(); }); B.sim.setStick(n, 0); eff.sticks.push({name:n, ch:[...Array(32).keys()].filter(c => r[0][c] !== r[1][c]).map(c => ({ch:c, at:[r[0][c], r[1][c]]}))}); }));
+    B.sim.model.pots.forEach((n, i) => jobs.push(function* (){ B.reset(); const r = [-1024, 0, 1024].map(v => { B.sim.setAnalog(4 + i, v); B.sim.step(Math.max(4, B.slow)); return B.outs(); }); B.sim.setAnalog(4 + i, 0); const l = [...Array(32).keys()].filter(c => r.some(x => x[c] !== r[0][c])); if (l.length) eff.pots.push({name:n, ch:l.map(c => ({ch:c, at:r.map(x => x[c])}))}); }));
+    B.sim.model.swNames.forEach((n, i) => { if (B.sim.model.swType[i] !== 'NONE' && !/^SW\d/.test(n)) jobs.push(function* (){ const e = yield* LK.switchEffectG(B, i); if (e.ch.length) eff.sw.push(e); }); });
+    if (arm) jobs.push(function* (){ eff.arm = Object.assign({ch:arm.ch}, (yield* LK.armingG(B, K.deps, arm.ch, arm.on)) || {unknown:true}); });
+    let cur = null;
+    const run = () => { const t0 = performance.now(); while ((cur || jobs.length) && performance.now() - t0 < 12){ try { if (!cur) cur = jobs.shift()(); if (cur.next().done) cur = null; } catch (e) { cur = null; } }
+      if (cur || jobs.length) return void setTimeout(run, 0); K.eff = eff; K.busy = false; const w = K.wait; K.wait = []; w.forEach(f => f && f(K)); };
+    run();
+  }
+  /* the arming channel: LOCK_ARMED of the buttons file; else CH5 (AUX1) when the module is ELRS / Crossfire or when the
+     model calls it so. A plane whose CH5 moves the flaps has none. */
+  function armChannel(K){
+    const m = /^CH(\d+)\s*([<>])\s*(-?\d+)/i.exec(String(K.U.gval(K.cfg, 'LOCK_ARMED') || '')), ch = m ? +m[1] - 1 : 4, gt = m ? m[2] === '>' : true, thr = m ? +m[3] : 50;
+    if (!K.lines[ch]) return null;
+    if (!m && !K.chans.elrs && !/arm/i.test([((K.obj.limitData || {})[4] || {}).name].concat(K.lines[4].map(x => x.name)).join(' '))) return null;
+    return {ch, on:(v) => gt ? v / 10.24 > thr : v / 10.24 < thr};
+  }
+  const chName = (o, c) => o.ctx.chNames[c] || ((o.channels.find(x => x.ch === c) || {lines:[]}).lines.map(l => l.name).find(Boolean)) || '';
+  /* the name of the output, else the one name all its mix lines bear */
+  const chTag = (o, c) => { const l = o.ctx.chNames[c] ? [o.ctx.chNames[c]] : [...new Set((o.channels.find(x => x.ch === c) || {lines:[]}).lines.map(x => x.name || ''))]; return 'CH' + (c + 1) + (l.length === 1 && l[0] ? ' ' + l[0] : ''); }, CL = () => t('colon');
+  const ppmOf = (o, c) => (o.outputs[c] && o.outputs[c].ppmCenter) || 1500;
+  /* a level at the three positions of the sticks: one value, or from … to … */
+  const lvl = (o, c, a) => { const u = a.map(v => LK.us(v, ppmOf(o, c))); return u.every(x => x === u[0]) ? String(u[0]) : u[0] + ' → ' + u[2]; };
+  const unitName = (u) => u.states.map(s => s.label).join(' · ');
+  const unitKeys = (u) => 'SW' + u.sws.join(', SW');
+  const pageName = (K, p) => p < 0 ? 'Footer' : t('lkPage', {n:p + 1}) + (K.plain((K.cfg.pages[p].kv.NAME || {}).v) ? ' · ' + K.plain((K.cfg.pages[p].kv.NAME || {}).v) : '');
+  const moreName = (x) => x.k === 'tmr' ? t('mvGTmr', {n:x.n}) : x.k === 'arm' ? t('lkArmTrig') : t('lkGf', {n:x.n, f:MODELUI_SF[x.func] || x.func});
+  const sfName = (f) => 'SF' + f.n + ' ' + (MODELUI_SF[f.func] || f.func);
+  /* the lines that tell what a unit does: per channel, each state with its level */
+  function effLines(o, K, u){
+    const e = K.eff ? K.eff.units.get(u.id) || [] : null, out = [];
+    if (e) for (const x of e){
+      const st = u.states.map((s, i) => ({l:u.states.length === 1 ? t('lkOn') : s.label, v:lvl(o, x.ch, x.at[i])})); if (x.none && (u.states.length === 1 || u.role === 'EXCLUSIVE')) st.unshift({l:t('lkOff'), v:lvl(o, x.ch, x.none)});
+      const dep = x.at.concat(x.none ? [x.none] : []).some(a => a.some(v => v !== a[0]));
+      out.push({ch:x.ch, st, dep});
+    }
+    return out;
+  }
+  const levelLine = (o, x) => h('div', {class:'lkl', 'data-lch':x.ch}, h('b', {text:chTag(o, x.ch)}), h('span', {class:'lkst'}, x.st.map(s => h('span', {class:'lks'}, h('small', {text:s.l}), ' ', h('b', {text:s.v}))), h('small', {class:'mvbits', text:'µs' + (x.dep ? ' · ' + t('lkStick') : '')})));
+  function unitCard(o, K, u){
+    const L = effLines(o, K, u), used = u.users, seen = new Set(L.map(x => x.ch)), rest = used.ch.filter(c => !seen.has(c)), kind = LK.kindOf(u), none = LK.unused(used);
+    return h('div', {class:'mvcard lkcard' + (none ? ' lknone' : ''), 'data-unit':u.id}, h('div', {class:'mvct'}, h('b', {text:unitName(u)}), ' ', h('small', {class:'mvbits', text:unitKeys(u) + (u.also.length ? ' · ' + t('lkAlso', {list:u.also.map(a => pageName(K, a.page)).join(', ')}) : '')})),
+      K.eff ? L.map(x => levelLine(o, x)) : used.ch.length ? h('div', {class:'mvbits', text:t('lkBusy')}) : null,
+      K.eff && rest.length ? h('div', {class:'mvbits', text:t('lkCond', {list:rest.map(c => chTag(o, c)).join(', ')})}) : null,
+      used.sf.length || used.more.length ? h('div', {class:'mvbits', text:t('lkSf', {list:used.sf.map(sfName).concat(used.more.map(moreName)).join(', ')})}) : null, used.fm.length ? h('div', {class:'mvbits', text:t('lkFm', {list:used.fm.map(f => 'FM' + f.n).join(', ')})}) : null,
+      none ? h('p', {class:'mvwarn', text:t('lkNone')}) : null,
+      h('div', {class:'mvbtns'}, !V.edit ? null : u.link ? h('button', {class:'btn small', 'data-lkedit':u.id, on:{click:() => linkDialog(u.id)}}, t('lkEdit')) : kind && !used.ch.length ? h('button', {class:'btn small' + (none ? ' pri' : ''), 'data-lkedit':u.id, on:{click:() => linkDialog(u.id)}}, t('lkDo')) : null,
+        !u.link && used.ch.length ? h('button', {class:'btn small ghost', on:{click:() => go({k:'ch', n:used.ch[0]})}}, t('lkSee')) : null, !kind && none ? h('span', {class:'mvbits', text:t('lkMulti')}) : null));
+  }
+  function linkSection(o){
+    const K = lkBase();
+    if (!K) return [h('p', {class:'mvempty', id:'lkNoFile', text:t('lkNoFile')})];
+    if (!K.eff) lkMeasure(() => { if (V.on && V.sec === 'link' && lkBase() === K) render(); });
+    const todo = K.units.filter(u => LK.unused(u.users) && LK.kindOf(u)), out = [h('p', {class:'help', text:t('lkHelp')})];
+    if (!K.units.length) return out.concat(h('p', {class:'mvempty', text:t('lkEmpty')}));
+    if (todo.length) out.push(h('div', {class:'mvpc lkauto'}, h('b', {text:t('lkTodo', {n:todo.length})}), V.edit ? h('div', {class:'mvbtns'}, h('button', {class:'btn pri', id:'lkAuto', on:{click:() => autoLink()}}, t('lkAuto'))) : h('span', {class:'mvbits', text:t('lkRead')})));
+    let last = null;
+    for (const u of K.units){ if (u.page !== last){ last = u.page; out.push(h('h3', {class:'mvh3', text:pageName(K, u.page)})); } out.push(unitCard(o, K, u)); }
+    if (K.idle.length) out.push(h('p', {class:'mvbits', id:'lkIdle', text:t('lkIdle', {list:K.idle.map(x => pageName(K, x.page) + (x.all ? '' : ' (SW' + x.sws.join(', SW') + ')')).join(', ')})}));
+    if (K.eff) out.push(rangesCard(o, K));
+    return out;
+  }
+  /* ranges to enter in Betaflight, INAV or ArduPilot: one line per level of each channel from CH5 up */
+  function rangeRows(o, K){
+    const by = new Map(), put = (c, l, v, dep) => { if (c < 4 || dep) return; if (!by.has(c)) by.set(c, []); by.get(c).push({l, us:LK.us(v, ppmOf(o, c))}); };
+    for (const u of K.units) for (const x of K.eff.units.get(u.id) || []){ const dep = x.at.concat(x.none ? [x.none] : []).some(a => a.some(v => v !== a[0])); if (x.none && u.role !== 'RADIO') put(x.ch, u.offLabel && u.states.length === 1 ? u.offLabel : u.states.length === 1 ? u.states[0].label + ' ' + t('lkOff') : t('lkOff'), x.none[0], dep); u.states.forEach((s, i) => put(x.ch, s.label, x.at[i][0], dep)); }
+    const POSN = ['↑', '−', '↓'];
+    const armC = K.eff.arm && K.eff.arm.how ? K.eff.arm.ch : -1;
+    for (const e of K.eff.sw) for (const x of e.ch) if (x.ch !== armC) e.pos.forEach((p, i) => put(x.ch, e.name + ' ' + POSN[p], x.at[i][0], x.at.some(a => a.some(v => v !== a[0]))));
+    if (armC >= 0){ const off = K.eff.arm.off[0]; put(armC, t('lkArmed'), K.eff.arm.level, false); put(armC, t('lkDisarmed'), off ? off.level : 0, false); }
+    return [...by].sort((a, b) => a[0] - b[0]).map(([c, l]) => ({ch:c, l, r:LK.ranges(l.map(x => x.us))}));
+  }
+  function rangesCard(o, K){
+    const rows = rangeRows(o, K); if (!rows.length) return null;
+    const e = K.chans.elrs;
+    return h('div', {class:'mvcard', id:'lkRanges'}, h('div', {class:'mvct'}, h('b', {text:t('lkRangeT')})), h('p', {class:'help', text:t('lkRangeHelp')}),
+      h('div', {class:'mvtable'}, h('table', {}, h('thead', {}, h('tr', {}, [t('lkCol1'), t('lkCol2'), 'µs', t('lkCol4')].map(x => h('th', {text:x})))),
+        h('tbody', {}, rows.map(r => { const lv = new Map(); for (const x of r.l){ if (!lv.has(x.us)) lv.set(x.us, []); if (!lv.get(x.us).includes(x.l)) lv.get(x.us).push(x.l); }
+          return [...lv].sort((a, b) => a[0] - b[0]).map(([v, ls], i) => h('tr', {'data-rg':r.ch + ':' + v}, i ? null : h('td', {rowspan:lv.size}, h('b', {text:'AUX' + (r.ch - 3)}), h('br'), h('small', {text:chTag(o, r.ch)})), h('td', {class:'wrap', text:ls.join(', ')}), h('td', {text:v}), h('td', {}, h('b', {text:r.r.of(v).join(' – ')})))); })))),
+      rows.filter(r => r.r.close).map(r => h('p', {class:'mvwarn', text:t('lkClose', {ch:'CH' + (r.ch + 1)})})),
+      e ? h('p', {class:'help', text:t('lkElrs')}) : null, e && rows.some(r => r.ch === 4 && r.r.n > 2) ? h('p', {class:'mvwarn', id:'lkElrs5', text:t('lkElrs5')}) : null, e && rows.some(r => r.ch > 4 && r.ch < 11 && r.r.n > 6) ? h('p', {class:'mvwarn', text:t('lkElrs6')}) : null);
+  }
+  const putIn = (el, ...k) => el.replaceChildren(...k.flat(3).filter(x => x != null && x !== false));
+  /* one channel for one unit: which channel, which value for each state; written as mix lines, waiting like any change */
+  async function linkDialog(id){
+    const K = lkBase(), u = K && K.units.find(x => x.id === id); if (!u) return false; const o = V.o;
+    if (!canSections()){ await env.dialog(t('lkDo'), h('p', {text:t('mvSecVer')})); return false; }
+    const kind = LK.kindOf(u), cur = u.link, F = {ch:cur ? cur.ch : (LK.propose([u], K.obj).get(u.id)), v:cur ? {values:cur.values.slice(), none:cur.none} : LK.defaults(u), name:cur ? (K.lines[cur.ch].map(x => x.name).find(Boolean) || '') : (u.states.length === 1 ? u.states[0].label : '')};
+    if (kind === 'gv' && !cur) F.v = LK.defaults(u);
+    const box = h('div', {class:'lkform'}), two = u.states.length === 1;
+    const paint = () => {
+      const opt = K.chans.all.filter(c => c >= 4).map(c => { const mine = cur && cur.ch === c, busy = K.chans.used.has(c) && !mine, five = c === 4 && K.chans.elrs && !two; return h('option', {value:c, disabled:busy || five, selected:F.ch === c, text:'CH' + (c + 1) + ' (AUX' + (c - 3) + ')' + (mine ? ' · ' + t('lkNow') : busy ? ' · ' + t('lkTaken', {name:chName(o, c) || '—'}) : five ? ' · ' + t('lkTwoOnly') : c === 4 ? ' · ' + t('lkArmCh') : ' · ' + t('lkFree'))}); });
+      const row = (label, get, set) => { const v = get(), us = h('b', {class:'lkus', text:LK.us(v * 10.24, F.ch === undefined ? 1500 : ppmOf(o, F.ch)) + ' µs'});
+        return h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:label}), kind === 'gv' ? h('span', {text:v + ' %'}) : [h('input', {type:'number', class:'mvnum', min:-100, max:100, step:1, value:v, 'data-lkv':label, on:{change:(e) => { set(Math.max(-100, Math.min(100, Math.round(+e.target.value || 0)))); paint(); }}}), h('span', {class:'mvbits', text:'%'})], us); };
+      putIn(box, h('p', {class:'help', text:t(kind === 'gv' ? 'lkDlgGv' : 'lkDlg', {name:unitName(u)})}),
+        h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:t('lkCh')}), h('select', {class:'mvsel', id:'lkChan', on:{change:(e) => { F.ch = +e.target.value; paint(); }}}, F.ch === undefined ? h('option', {value:'', selected:true, text:t('lkNoFree')}) : null, opt)),
+        F.v.none !== null ? row(two ? (u.offLabel || t('lkOff')) : t('lkNoneOn'), () => F.v.none, (v) => { F.v.none = v; }) : null, u.states.map((s, i) => row(two ? s.label + ' ' + t('lkOn') : s.label, () => F.v.values[i], (v) => { F.v.values[i] = v; })),
+        h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:t('lkName')}), h('input', {class:'mvtxt', id:'lkName', maxlength:6, value:F.name.slice(0, 6), on:{input:(e) => { F.name = e.target.value; }}}), h('span', {class:'mvbits', text:t('lkNameHelp')})),
+        F.ch === 4 ? h('p', {class:'mvwarn', text:t('lkArmWarn')}) : null, F.ch !== undefined && LK.ownOut(K.obj, F.ch) ? h('p', {class:'mvwarn', id:'lkOwnOut', text:t('lkOwnOut', {ch:'CH' + (F.ch + 1)})}) : null, h('p', {class:'help', text:t('lkAfter')}));
+      const b = document.querySelector('#modal footer .btn.pri'); if (b) b.disabled = F.ch === undefined || !Number.isInteger(F.ch);
+    };
+    paint(); setTimeout(paint, 0);
+    const r = await env.dialog(t(cur ? 'lkEdit' : 'lkDo').replace('…', ''), box, [{l:t('mvCancel'), v:null}].concat(cur ? [{l:t('lkUndo'), v:'undo', danger:true}] : [], [{l:t('mvOk'), v:'ok', pri:true}]), {nolog:true});
+    if (!r) return false;
+    if (r === 'undo'){ if (!setGroup('mix', cur.ch, [])) return false; done(t('lkUndone', {ch:'CH' + (cur.ch + 1)})); return true; }
+    const L = LK.lines(u, F.ch, F.v, F.name); if (!L) return false;
+    if (cur && cur.ch !== F.ch && !setGroup('mix', cur.ch, [])) return false;
+    if (!setGroup('mix', F.ch, L)) return false;
+    done(t('lkDone', {name:unitName(u), ch:'CH' + (F.ch + 1)})); return true;
+    function done(msg){ lkCache = null; if (V.on) render(); else dirtyMark(); env.linked && env.linked(); toast(msg); }
+  }
+  /* every unit not linked yet, each on its own free channel: proposed in one list, changed or left out before anything is done */
+  async function autoLink(){
+    const K = lkBase(); if (!K) return false; const o = V.o;
+    if (!canSections()){ await env.dialog(t('lkAuto'), h('p', {text:t('mvSecVer')})); return false; }
+    const list = K.units.filter(u => LK.unused(u.users) && LK.kindOf(u)); if (!list.length) return false;
+    const pick = LK.propose(list, K.obj), free = K.chans.free.filter(c => c >= 5), box = h('div', {id:'lkAutoList'});
+    const paint = () => { const taken = new Map(); for (const [k, c] of pick) taken.set(c, (taken.get(c) || 0) + 1);
+      putIn(box, h('p', {class:'help', text:t('lkAutoHelp')}), list.map(u => { const v = LK.defaults(u), c = pick.get(u.id), rows = u.states.map((s, i) => (u.states.length === 1 ? t('lkOn') : s.label) + ' ' + LK.us(v.values[i] * 10.24)); if (v.none !== null) rows.unshift(t('lkOff') + ' ' + LK.us(v.none * 10.24));
+        return h('div', {class:'mvpc', 'data-auto':u.id}, h('b', {text:unitName(u)}), h('small', {class:'mvbits', text:pageName(K, u.page) + ' · ' + unitKeys(u)}), h('div', {class:'mvfline'}, h('select', {class:'mvsel', on:{change:(e) => { if (e.target.value === '') pick.delete(u.id); else pick.set(u.id, +e.target.value); paint(); }}}, h('option', {value:'', text:t('lkSkip'), selected:c === undefined}), free.map(x => h('option', {value:x, selected:x === c, disabled:x !== c && taken.has(x), text:'CH' + (x + 1) + ' (AUX' + (x - 3) + ')'}))), h('span', {class:'mvbits', text:rows.join(' · ') + ' µs'}))); }),
+        list.length > free.length ? h('p', {class:'mvwarn', text:t('lkFew', {n:free.length})}) : null, h('p', {class:'help', text:t('lkAfter')}));
+      const b = document.querySelector('#modal footer .btn.pri'); if (b) b.disabled = !pick.size; };
+    paint(); setTimeout(paint, 0);
+    if (!(await env.dialog(t('lkAuto').replace('…', ''), box, [{l:t('lkNotNow'), v:false}, {l:t('lkAutoGo'), v:true, pri:true}], {nolog:true}))) return false;
+    let n = 0; for (const u of list){ const c = pick.get(u.id); if (c === undefined) continue; if (setGroup('mix', c, LK.lines(u, c, LK.defaults(u), u.states.length === 1 ? u.states[0].label : ''))) n++; }
+    lkCache = null; if (V.on) render(); else dirtyMark(); env.linked && env.linked(); toast(t('lkAutoDone', {n})); return n > 0;
+  }
+  /* for the buttons page: what one button drives, in a line, with the way to link it */
+  function linkRow(at){
+    const K = lkBase(); if (!K) return null;
+    const u = K.units.find(x => (x.isF === at.isF && (at.isF || x.page === at.page) && x.sws.includes(at.n)) || x.also.some(a => a.isF === at.isF && (at.isF || a.page === at.page) && a.sws.includes(at.n))); if (!u) return null;
+    const o = V.o, us = u.users, kind = LK.kindOf(u), i = u.states.findIndex(s => s.sw === at.n), none = LK.unused(us), bits = [];
+    if (u.link && !LK.ownOut(K.obj, u.link.ch)){ const c = u.link.ch, f = (v) => LK.us(v * 10.24, ppmOf(o, c)); bits.push(chTag(o, c) + CL() + (u.states.length === 1 ? t('lkOff') + ' ' + f(u.link.none) + ' · ' + t('lkOn') + ' ' + f(u.link.values[0]) : f(u.link.values[Math.max(0, i)])) + ' µs'); }
+    else if (us.ch.length) bits.push(us.ch.map(c => chTag(o, c)).join(', '));
+    const sub = us.sf.map(sfName).concat(us.fm.map(f => 'FM' + f.n), us.more.map(moreName)).join(', ');
+    return {none, text:none ? t('lkNone') : bits.join(' · ') || sub, sub:bits.length ? sub : '', id:u.id, can:u.link ? 'edit' : kind && !us.ch.length ? 'link' : '', ch:us.ch[0], multi:none && !kind};
+  }
+  const unlinked = () => { const K = lkBase(); return K ? K.units.filter(u => LK.unused(u.users)) : []; };
+
+  /* ---------- ground check: everything this model does, to tick on the radio, propellers off ----------
+     A tick is kept with what was expected: when the model or a button changes, only what changed is to be checked again. */
+  const POSW = ['↑', '−', '↓'];
+  function groundItems(o, K){
+    const G = [], add = (g, id, title, lines) => { const x = {id, title, lines:lines.filter(Boolean)}; x.sig = [title].concat(x.lines).join('|'); let e = G.find(q => q.g === g); if (!e){ e = {g, items:[]}; G.push(e); } e.items.push(x); };
+    const E = K.eff, armC = E.arm ? E.arm.ch : -1, swp = (x) => x.name + ' ' + POSW[x.pos], us = (c, v) => LK.us(v, ppmOf(o, c));
+    add('grBefore', 'props', t('grProps'), []);
+    for (const n of ['Thr', 'Ail', 'Ele', 'Rud']){ const s = E.sticks.find(x => x.name === n), l = s && s.ch.filter(x => x.ch !== armC); if (l && l.length) add('grSticks', 'st:' + n, t('grSt_' + n), l.map(x => { const by = K.units.filter(u => (E.units.get(u.id) || []).some(e => e.ch === x.ch)); return by.length ? t('grStBy', {ch:chTag(o, x.ch), by:by.map(unitName).join(', ')}) : t(n === 'Thr' || n === 'Ele' ? 'grUD' : 'grLR', {ch:chTag(o, x.ch), a:us(x.ch, x.at[0]), b:us(x.ch, x.at[1])}); })); }
+    const tr = (o.fms.find(f => f.n === 0) || {trims:[]}).trims.slice(0, trimCount(o)).map((x, i) => [x, i]).sort((a, b) => trimPlace(a[1]) - trimPlace(b[1]));
+    if (tr.length) add('grSticks', 'trims', t('grTrims'), tr.map(([x, i]) => trimTag(i) + CL() + (x.kind === 'off' ? t('grTrimOff') : x.kind === '3pos' ? t('mvTrim3pos') : t('grTrimOn'))));
+    const cr = K.obj.moduleData && K.obj.moduleData[0] && K.obj.moduleData[0].mod && K.obj.moduleData[0].mod.crsf;
+    const bySw = !!cr && String(cr.crsfArmingMode) === '1';   /* the switch then arms by itself: CH5 is not read */
+    if (bySw) add('grArm', 'armsw', t('grArmSw', {sw:MR.sw(cr.crsfArmingTrigger || 'NONE', o.ctx).t}), []);
+    if (E.arm && !bySw){ const a = E.arm, c = chTag(o, a.ch);
+      if (a.how){ const tog = a.how.filter(x => x.type === 'TOGGLE');
+        add('grArm', 'arm', t('grArmOn', {how:a.how.map(swp).join(' + ')}), [c + CL() + us(a.ch, a.level) + ' µs', tog.length && a.holds ? t('grHolds', {sw:tog.map(x => x.name).join(', ')}) : tog.length ? t('grNoHold', {sw:tog.map(x => x.name).join(', ')}) : null]);
+        for (const f of a.off) add('grArm', 'off:' + f.name + f.pos, t('grArmOff', {how:swp(f)}), [c + CL() + us(a.ch, f.level) + ' µs']);
+        add('grArm', 'thrup', t(a.thrUp ? 'grThrUpYes' : 'grThrUpNo'), []);
+      } else add('grArm', 'armown', t(a.always ? 'grAlways' : 'grArmOwn', {ch:c}), []);
+    }
+    if (K.U.gval(K.cfg, 'LOCK_ARMED')) add('grArm', 'lock', t('grLock'), []);
+    for (const e of E.sw){ const l = e.ch.filter(x => x.ch !== armC); if (l.length) add('grSwitches', 'sw:' + e.name, e.name, l.map(x => chTag(o, x.ch) + CL() + e.pos.map((p, i) => POSW[p] + ' ' + lvl(o, x.ch, x.at[i])).join(' · ') + ' µs')); }
+    for (const u of K.units){ const l = effLines(o, K, u), seen = new Set(l.map(x => x.ch)), rest = u.users.ch.filter(c => !seen.has(c));
+      add(u.page, 'u:' + u.id, unitName(u) + ' (' + unitKeys(u) + ')', l.map(x => chTag(o, x.ch) + CL() + x.st.map(s => s.l + ' ' + s.v).join(' · ') + ' µs').concat(rest.length ? [t('lkCond', {list:rest.map(c => chTag(o, c)).join(', ')})] : [], u.users.sf.map(sfName), u.users.fm.map(f => 'FM' + f.n), u.users.more.map(moreName), LK.unused(u.users) ? [t('lkNone')] : [])); }
+    for (const e of E.pots){ const l = e.ch.filter(x => x.ch !== armC); if (l.length) add('grSwitches', 'pot:' + e.name, o.ctx.potLabel ? o.ctx.potLabel(e.name) : e.name, l.map(x => t('grPot', {ch:chTag(o, x.ch), a:us(x.ch, x.at[0]), b:us(x.ch, x.at[1]), c:us(x.ch, x.at[2])}))); }
+    /* a channel no single control moves (several switches at once, telemetry…): named, never forgotten */
+    const shown = new Set([armC].concat(E.sticks.concat(E.sw, E.pots).flatMap(e => e.ch.map(x => x.ch)), K.units.flatMap(u => u.users.ch), [...E.units.values()].flatMap(l => l.map(x => x.ch))));
+    if (bySw) shown.add(4);
+    for (const c of o.channels.filter(c => c.lines.length && !shown.has(c.ch))) add('grOther', 'ch:' + c.ch, chTag(o, c.ch), [t('grOtherD', {src:[...new Set(c.lines.flatMap(l => [l.src && l.src.t, l.sw && !l.sw.none ? l.sw.t : '']).filter(x => x && x !== '—'))].join(', ')})]);
+    add('grLost', 'lost', t('grLostT'), [t('grLostD')]);
+    return G;
+  }
+  const hash = (s) => { let x = 0x811c9dc5; for (let i = 0; i < s.length; i++){ x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(36); };
+  function groundState(G){ const st = env.ground ? env.ground.get(V.o.name) : {}; let n = 0, ok = 0, old = 0; for (const g of G) for (const x of g.items){ n++; const c = st[x.id]; x.ok = !!c && c.s === hash(x.sig); x.old = !!c && !x.ok; if (x.ok) ok++; if (x.old) old++; } return {st, n, ok, old}; }
+  function groundSection(o){
+    const K = lkBase() || (() => null)();
+    if (!K) return [h('p', {class:'mvempty', id:'grNoFile', text:t('lkNoFile')})];
+    if (!K.eff){ lkMeasure(() => { if (V.on && V.sec === 'ground' && lkBase() === K) render(); }); return [h('p', {class:'mvbits', text:t('lkBusy')})]; }
+    const G = groundItems(o, K), S2 = groundState(G), bar = h('i'), prog = h('b', {id:'grProg'});
+    const show = () => { const q = groundState(G); prog.textContent = t('grProg', {a:q.ok, n:q.n}); bar.style.width = (q.n ? 100 * q.ok / q.n : 0) + '%'; };
+    const tick = (x, on) => { const st = env.ground.get(o.name); if (on) st[x.id] = {s:hash(x.sig), t:Date.now()}; else delete st[x.id]; env.ground.set(o.name, st); };
+    const item = (x) => { const c = h('input', {type:'checkbox', class:'grc', checked:x.ok, 'data-gr':x.id, on:{change:(e) => { tick(x, e.target.checked); l.classList.toggle('ok', e.target.checked); l.classList.remove('old'); show(); }}});
+      const l = h('label', {class:'gri' + (x.ok ? ' ok' : x.old ? ' old' : '')}, c, h('span', {class:'grt'}, h('b', {text:x.title}), x.old ? h('small', {class:'grold', text:t('grOld')}) : null, x.lines.map(s => h('span', {class:'grl', text:s})))); return l; };
+    const title = (g) => typeof g === 'number' ? pageName(K, g) : t(g);
+    show();
+    return [h('p', {class:'grpr', text:(o.name || V.file) + ' · ' + env.fmtDate(Date.now())}), h('p', {class:'help', text:t('grHelp')}), pend() || (env.isDirtyTxt && env.isDirtyTxt()) ? h('p', {class:'mvwarn', id:'grUnsaved', text:t('grUnsaved')}) : null,
+      h('div', {class:'mvpc grhead'}, h('div', {}, prog, S2.old ? h('small', {class:'grold', id:'grOldN', text:' · ' + t('grOldN', {n:S2.old})}) : null), h('div', {class:'grbar'}, bar),
+        h('div', {class:'mvbtns'}, h('button', {class:'btn small', id:'grPrint', on:{click:() => { document.body.classList.add('groundp'); window.addEventListener('afterprint', () => document.body.classList.remove('groundp'), {once:true}); window.print(); }}}, t('grPrint')), h('button', {class:'btn small', id:'grReset', on:{click:async () => { if (await env.dialog(t('grReset'), h('p', {text:t('grResetQ')}), [{l:t('mvCancel'), v:false}, {l:t('grReset'), v:true, pri:true}])){ env.ground.set(o.name, {}); render(); } }}}, t('grReset')))),
+      G.map(g => [h('h3', {class:'mvh3', text:title(g.g)}), h('div', {class:'grlist'}, g.items.map(item))])];
+  }
 
   /* ---------- live test: the mixer of the radio, computed here (modelsim.js) ---------- */
   function simGet(){
@@ -794,7 +1020,7 @@ function MODELUI(env){
   /* ---------- editing (logical switches): changes kept aside, applied to the original file, checked, then saved ---------- */
   /* ---------- changes waiting: logical switches one by one; mixes and inputs channel by channel / input by input; outputs and
      curves one by one. Applied to a version of the file (the one opened, or another one when saving elsewhere). ---------- */
-  const GKINDS = ['mix', 'inp', 'out', 'cur', 'fm', 'gv', 'scr', 'sf', 'tmr', 'set', 'mod', 'sen'];
+  const GKINDS = ['mix', 'inp', 'out', 'cur', 'fm', 'gv', 'scr', 'sf', 'tmr', 'set', 'mod', 'sen', 'sww', 'hdr'];
   function clearEdits(){ V.edits = new Map(); V.g = {}; for (const k of GKINDS) V.g[k] = new Map(); V.rg = new Map(); V.radioText = V.radioOrig; }
   const pend = () => (V.edits ? V.edits.size : 0) + (V.g ? GKINDS.reduce((n, k) => n + V.g[k].size, 0) : 0) + (V.rg ? V.rg.size : 0);
   const listOf = (o, key) => Array.isArray(o && o[key]) ? o[key] : [];
@@ -823,6 +1049,10 @@ function MODELUI(env){
       const c = x.mod && x.mod.crsf; v.crsf = c ? {crsfArmingMode:String(c.crsfArmingMode || '0'), crsfArmingTrigger:String(c.crsfArmingTrigger || 'NONE')} : null;
       if (i === 0){ const f = (o && o.failsafeChannels) || {}; v.fs = [...Array(32).keys()].map(c2 => String((f[c2] && f[c2].val) || '0')); }
       return v; },
+    /* the position each switch must be in at start-up (only those checked): {SA:'up', …} */
+    sww:(o) => { const x = (o && o.switchWarning) || {}, v = {}; for (const k of Object.keys(x).sort()) if (x[k] && x[k].pos && x[k].pos !== 'none') v[k] = String(x[k].pos); return v; },
+    /* the picture of the model */
+    hdr:(o) => ({bitmap:String((o && o.header && o.header.bitmap) || '').trim()}),
     /* a telemetry sensor (null = deleted) */
     sen:(o, i) => { const x = ((o && o.telemetrySensors) || {})[i]; if (!x) return null; const v = {}; for (const sp of ED.SET_SENSOR) v[sp.k] = x[sp.k] != null ? String(x[sp.k]) : specDefault(sp); return v; }
   };
@@ -887,6 +1117,8 @@ function MODELUI(env){
       diff(['moduleData', i], ED.SET_MODULE, x, v);
       if (v.crsf && x.mod && x.mod.crsf) diff(['moduleData', i, 'mod', 'crsf'], ED.SET_CRSF, x.mod.crsf, v.crsf);
     }
+    for (const [, v] of g.sww || []){ const a = grp.sww(o); for (const k of new Set([...Object.keys(a), ...Object.keys(v)])) if ((a[k] || 'none') !== (v[k] || 'none')) out.push({path:['switchWarning', k, 'pos'], value:v[k] || 'none'}); }
+    for (const [, v] of g.hdr || []) if (grp.hdr(o).bitmap !== v.bitmap) out.push({path:['header', 'bitmap'], value:v.bitmap});
     for (const [i, v] of g.sen || []){
       const x = ((o && o.telemetrySensors) || {})[i]; if (!x) continue;
       if (!v){ out.push({path:['telemetrySensors', i], del:true}); continue; }
@@ -994,7 +1226,7 @@ function MODELUI(env){
     logAdd('info', t('mvGLog', {what:groupName(kind, key)}));
     return true;
   }
-  const groupName = (kind, key) => kind === 'tmr' ? t('mvGTmr', {n:key + 1}) : kind === 'set' ? t('mvGSet' + key) : kind === 'mod' ? t(key ? 'mvGModExt' : 'mvGModInt') : kind === 'sen' ? t('mvGSen', {n:key + 1}) : kind === 'rad' ? t('mvGRad' + key) : kind === 'sf' ? 'SF' + (key + 1) : kind === 'fm' ? 'FM' + key : kind === 'gv' ? 'GV' + (key + 1) : kind === 'scr' ? t('mvGScr', {n:key + 1}) : t(kind === 'mix' ? 'mvGMix' : kind === 'inp' ? 'mvGInp' : kind === 'out' ? 'mvGOut' : 'mvGCur', {n:kind === 'cur' ? key : key + 1});
+  const groupName = (kind, key) => kind === 'tmr' ? t('mvGTmr', {n:key + 1}) : kind === 'set' ? t('mvGSet' + key) : kind === 'mod' ? t(key ? 'mvGModExt' : 'mvGModInt') : kind === 'sen' ? t('mvGSen', {n:key + 1}) : kind === 'rad' ? t('mvGRad' + key) : kind === 'sww' ? t('mvGSww') : kind === 'hdr' ? t('mvGHdr') : kind === 'sf' ? 'SF' + (key + 1) : kind === 'fm' ? 'FM' + key : kind === 'gv' ? 'GV' + (key + 1) : kind === 'scr' ? t('mvGScr', {n:key + 1}) : t(kind === 'mix' ? 'mvGMix' : kind === 'inp' ? 'mvGInp' : kind === 'out' ? 'mvGOut' : 'mvGCur', {n:kind === 'cur' ? key : key + 1});
   const origLs = (n) => { const o = Y.obj(Y.parse(V.orig).root) || {}; const x = o.logicalSw && o.logicalSw[String(n - 1)]; return x ? ED.lsFromFile(x) : null; };
   const lsState = (n) => !V.edits.has(n) ? '' : V.edits.get(n) === null ? 'del' : origLs(n) ? 'mod' : 'new';
   function ownLs(){
@@ -1292,13 +1524,23 @@ function MODELUI(env){
     for (const f of o.sfs) if (re.test(String(f.raw && f.raw.def || ''))) out.push('SF' + f.n);
     return [...new Set(out)];
   }
+  const swwTxt = (p) => !p || p === 'none' ? t('mvSwwNone') : pick(t('mvSwPos'), p);
+  let rdMem = null;   /* asked for every switch and pot: read once per radio.yml */
+  const radioEditable = () => { if (!V.radioOrig) return false; if (!rdMem || rdMem.t !== V.radioOrig) rdMem = {t:V.radioOrig, v:radioRead()}; return rdMem.v; };
+  const radioRead = () => { try { const R = Y.read(V.radioOrig, {kind:'radio'}); return !!(R.known && /^2\.12\./.test(R.version || '') && !Y.serious(R.issues).length); } catch (e) { return false; } };
+  /* the name of a switch or a pot, as the radio shows it (radio.yml) */
+  function nameLine(k){
+    if (!nameLine.m || nameLine.t !== V.radioText){ nameLine.t = V.radioText; nameLine.m = grpR(radioObj(V.radioText), 3); }
+    const v = nameLine.m;
+    return h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:t('mvNameL')}), h('input', {class:'mvtxt', style:'width:5rem', maxlength:3, value:v[k] || '', 'data-hwname':k, disabled:!!V.gform || V.editing != null, on:{change:(e) => { const n = e.target.value.trim(); if (!ED.validSetting(ED.NAME3, n)){ toast(t('mvNameBad')); e.target.value = v[k] || ''; return; } setRadioGroup(3, Object.assign({}, v, {[k]:n})); render(); }}}), h('span', {class:'mvbits', text:t('mvNameH')}));
+  }
   function potsAndTrims(o){
     const pc = (o.radio && o.radio.potsConfig) || {};
     const pots = Object.keys(pc).length ? Object.keys(pc) : (V.sim ? V.sim.model.pots : ['P1', 'P2']);
     const lab = (k) => o.ctx.potLabel ? o.ctx.potLabel(k) : k;
     const potCards = pots.map(k => { const c = pc[k] || {}, u = rawUses(o, k);
       return card('pot:' + k, [h('b', {text:lab(k)}), c.name ? ' ' + c.name : '', lab(k) !== k ? h('small', {text:' (' + k + ')'}) : null],
-        h('div', {}, c.type ? t(POT_T[c.type] || 'mvPotPot') : t('mvPotUnknown')), c.inv && +c.inv ? h('div', {class:'mvbits', text:t('mvPotInv')}) : null,
+        h('div', {}, c.type ? t(POT_T[c.type] || 'mvPotPot') : t('mvPotUnknown')), V.edit && canSections() && radioEditable() && pc[k] ? nameLine(k) : null, c.inv && +c.inv ? h('div', {class:'mvbits', text:t('mvPotInv')}) : null,
         h('div', {class:'mvbits', text:u.length ? t('mvUsedBy2', {list:u.join(', ')}) : t('mvPotUnused')})); });
     const TR = TR_NAMES;
     const trimCards = TR.map((nm, ti) => {
@@ -1649,6 +1891,7 @@ function MODELUI(env){
     ro = ro || {};
     if (key === 0){ const v = {}; for (const sp of ED.SET_RADIO) v[sp.k] = ro[sp.k] != null ? String(ro[sp.k]) : specDefault(sp); return v; }
     if (key === 2) return {name:String(ro.selectedTheme || '')};
+    if (key === 3){ const v = {}; for (const [tb, re] of [['switchConfig', /^S[A-Z]$/], ['potsConfig', /./]]) for (const [k, x] of Object.entries(ro[tb] || {})) if (re.test(k)) v[k] = String((x && x.name) || ''); return v; }
     const mix = (ro.trainer && ro.trainer.mix) || {};
     return [0, 1, 2, 3].map(c => { const x = mix[c] || {}; return {srcChn:String(x.srcChn != null ? x.srcChn : c), mode:String(x.mode || 'OFF'), studWeight:String(x.studWeight != null ? x.studWeight : 0)}; });
   }
@@ -1657,6 +1900,7 @@ function MODELUI(env){
     for (const [key, v] of V.rg){
       if (key === 0){ for (const sp of ED.SET_RADIO){ const a = ro[sp.k]; if (v[sp.k] != null && String(a) !== String(v[sp.k])) out.push({path:[sp.k], value:String(v[sp.k])}); } continue; }
       if (key === 2){ if (String(ro.selectedTheme || '') !== v.name) out.push({path:['selectedTheme'], value:v.name}); continue; }
+      if (key === 3){ const now = grpR(ro, 3); for (const k of Object.keys(v)) if (now[k] !== undefined && now[k] !== v[k]) out.push({path:[/^S[A-Z]$/.test(k) ? 'switchConfig' : 'potsConfig', k, 'name'], value:v[k]}); continue; }
       const now = grpR(ro, 1);
       v.forEach((x, c) => { for (const sp of ED.SET_RTRAINER) if (String(now[c][sp.k]) !== String(x[sp.k])) out.push({path:['trainer', 'mix', c, sp.k], value:String(x[sp.k])}); });
     }
@@ -1708,19 +1952,13 @@ function MODELUI(env){
       h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvThNew', on:{click:() => newTheme()}}, t('mvThNew'))),
       h('div', {class:'mvbtns'}, h('button', {class:'btn pri', id:'mvFormOk', on:{click:() => { if (setRadioGroup(2, cp(x))){ V.gform = null; render(); } }}}, t('mvOk')), h('button', {class:'btn', id:'mvFormCancel', on:{click:() => { V.gform = null; render(); }}}, t('mvCancel'))));
   }
-  /* a theme made from a photo: the photo cut to the screen, the colours of an existing theme */
-  async function newTheme(){
-    const list = await themesLoad(), [W2, H2] = lcdSize(), cv = h('canvas', {width:W2, height:H2, class:'mvthbig', id:'mvThBig'}), g = cv.getContext('2d');
+  /* a photo cut to a size: chosen in a file or in the working place, moved with the finger, enlarged */
+  async function cropTool(W2, H2, onTake){
+    const cv = h('canvas', {width:W2, height:H2, class:'mvthbig', id:'mvThBig'}), g = cv.getContext('2d');
     let im = null, dx = .5, dy = .5, zoom = 1;
     const draw = () => { g.fillStyle = '#111'; g.fillRect(0, 0, W2, H2); if (!im) return; const r = Math.max(W2 / im.width, H2 / im.height) * zoom, w = im.width * r, hh = im.height * r; g.drawImage(im, (W2 - w) * dx, (H2 - hh) * dy, w, hh); };
-    const take = async (blob, nm) => { try { im = await createImageBitmap(blob, {imageOrientation:'from-image'}); dx = dy = .5; draw(); if (!nameIn.value){ nameIn.value = String(nm || '').split('/').pop().replace(/\.[^.]*$/, '').normalize('NFD').replace(/[^A-Za-z0-9 _-]/g, '').slice(0, 20); } ready(); } catch (e) { toast(t('mvThBadImg')); } };
+    const take = async (blob, nm) => { try { im = await createImageBitmap(blob, {imageOrientation:'from-image'}); dx = dy = .5; draw(); onTake(String(nm || '').split('/').pop().replace(/\.[^.]*$/, '').normalize('NFD').replace(/[^A-Za-z0-9 _-]/g, '')); } catch (e) { toast(t('mvThBadImg')); } };
     const fileIn = h('input', {type:'file', accept:'image/*', hidden:true, id:'mvThFile', on:{change:() => { const f = fileIn.files[0]; if (f) take(f, f.name); }}});
-    const nameIn = h('input', {class:'mvtxt', id:'mvThName', maxlength:20, style:'width:14rem', on:{input:() => ready()}});
-    const base = h('select', {class:'mvsel', id:'mvThBase'}, [DEF_THEME, ...list.map(q => q.name).filter(n => n !== DEF_THEME)].map(n => h('option', {value:n, text:n, selected:n === V.gform.obj.name})));
-    const why = h('p', {class:'mvwarn', id:'mvThWhy'});
-    const folder = (n) => n.trim().replace(/\s+/g, '_');
-    const bad = () => { const n = nameIn.value.trim(); return !im ? t('mvThNoImg') : !/^[A-Za-z0-9][A-Za-z0-9 _-]{0,19}$/.test(n) ? t('mvThBadName') : n === DEF_THEME || /^edgetx$/i.test(folder(n)) || list.some(q => !q.fresh && (q.name.toLowerCase() === n.toLowerCase() || q.folder.toLowerCase() === folder(n).toLowerCase())) ? t('mvThTaken') : ''; };
-    const ready = () => { const w = bad(); why.textContent = w; const b = document.querySelector('#modal footer .btn.pri'); if (b) b.disabled = !!w; };
     let last = null;
     cv.addEventListener('pointerdown', (e) => { last = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
     cv.addEventListener('pointermove', (e) => { if (!last || !im) return; const r = Math.max(W2 / im.width, H2 / im.height) * zoom, k = W2 / cv.clientWidth, ox = W2 - im.width * r, oy = H2 - im.height * r; if (ox) dx = Math.max(0, Math.min(1, dx + (e.clientX - last[0]) * k / ox)); if (oy) dy = Math.max(0, Math.min(1, dy + (e.clientY - last[1]) * k / oy)); last = [e.clientX, e.clientY]; draw(); });
@@ -1728,13 +1966,28 @@ function MODELUI(env){
     let photos = []; try { photos = await env.themes.photos(); } catch (e) {}
     photos = photos.filter(p => !/\/(screenshot\d*|logo)\.png$/i.test(p.path)).sort((a, b) => a.name.localeCompare(b.name));
     const phSel = photos.length ? h('select', {class:'mvsel', id:'mvThPhoto', on:{change:async (e) => { const p = photos[+e.target.value]; if (!p) return; const f = await env.themes.photo(p.path); if (f) take(f, /\/background[^/]*$/i.test(p.path) ? p.path.split('/').slice(-2)[0] : p.name); }}}, h('option', {value:'', text:t('mvThFromPlace', {n:photos.length})}), photos.map((p, i) => h('option', {value:i, text:p.name}))) : null;
-    draw(); setTimeout(ready, 0);
-    const line = (label, ...k) => h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:label}), k);
-    const ok = await env.dialog(t('mvThNew'), [h('p', {class:'help', text:t('mvThNewHelp', {w:W2, h:H2})}), line(t('mvThPhotoL'), h('button', {class:'btn', id:'mvThPickFile', on:{click:() => fileIn.click()}}, t('mvThFromFile')), phSel, fileIn), cv,
-      line(t('mvThZoom'), h('input', {type:'range', min:100, max:300, value:100, id:'mvThZoom', 'aria-label':t('mvThZoom'), on:{input:(e) => { zoom = +e.target.value / 100; draw(); }}}), h('span', {class:'mvbits', text:t('mvThMove')})),
+    draw();
+    return {cv, has:() => !!im, png:async () => new Uint8Array(await (await new Promise(r => cv.toBlob(r, 'image/png'))).arrayBuffer()),
+      ui:[fLine(t('mvThPhotoL'), h('button', {class:'btn', id:'mvThPickFile', on:{click:() => fileIn.click()}}, t('mvThFromFile')), phSel, fileIn), cv,
+        fLine(t('mvThZoom'), h('input', {type:'range', min:100, max:300, value:100, id:'mvThZoom', 'aria-label':t('mvThZoom'), on:{input:(e) => { zoom = +e.target.value / 100; draw(); }}}), h('span', {class:'mvbits', text:t('mvThMove')}))]};
+  }
+  const fLine = (label, ...k) => h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:label}), k);
+  const okBtn = (bad, why) => { const w = bad(); why.textContent = w; const b = document.querySelector('#modal footer .btn.pri'); if (b) b.disabled = !!w; };
+  /* a theme made from a photo: the photo cut to the screen, the colours of an existing theme */
+  async function newTheme(){
+    const list = await themesLoad(), [W2, H2] = lcdSize();
+    const nameIn = h('input', {class:'mvtxt', id:'mvThName', maxlength:20, style:'width:14rem', on:{input:() => ready()}});
+    const base = h('select', {class:'mvsel', id:'mvThBase'}, [DEF_THEME, ...list.map(q => q.name).filter(n => n !== DEF_THEME)].map(n => h('option', {value:n, text:n, selected:n === V.gform.obj.name})));
+    const why = h('p', {class:'mvwarn', id:'mvThWhy'});
+    const folder = (n) => n.trim().replace(/\s+/g, '_');
+    const bad = () => { const n = nameIn.value.trim(); return !CT.has() ? t('mvThNoImg') : !/^[A-Za-z0-9][A-Za-z0-9 _-]{0,19}$/.test(n) ? t('mvThBadName') : n === DEF_THEME || /^edgetx$/i.test(folder(n)) || list.some(q => !q.fresh && (q.name.toLowerCase() === n.toLowerCase() || q.folder.toLowerCase() === folder(n).toLowerCase())) ? t('mvThTaken') : ''; };
+    const ready = () => okBtn(bad, why);
+    const CT = await cropTool(W2, H2, (nm) => { if (!nameIn.value) nameIn.value = nm.slice(0, 20); ready(); }), cv = CT.cv, line = fLine;
+    setTimeout(ready, 0);
+    const ok = await env.dialog(t('mvThNew'), [h('p', {class:'help', text:t('mvThNewHelp', {w:W2, h:H2})}), CT.ui,
       line(t('mvThNameL'), nameIn), line(t('mvThBaseL'), base), why], [{l:t('mvCancel'), v:null}, {l:t('mvThMake'), v:() => bad() ? null : {name:nameIn.value.trim(), base:base.value}, pri:true}], {nolog:true});
     if (!ok) return;
-    const blob = await new Promise(r => cv.toBlob(r, 'image/png')), png = new Uint8Array(await blob.arrayBuffer());
+    const png = await CT.png();
     const sm = h('canvas', {width:240, height:Math.round(240 * H2 / W2)}); sm.getContext('2d').drawImage(cv, 0, 0, sm.width, sm.height);
     const logo = new Uint8Array(await (await new Promise(r => sm.toBlob(r, 'image/png'))).arrayBuffer());
     const from = list.find(q => q.name === ok.base), dir = '/THEMES/' + folder(ok.name) + '/', C = ['PRIMARY1', 'PRIMARY2', 'PRIMARY3', 'SECONDARY1', 'SECONDARY2', 'SECONDARY3', 'FOCUS', 'EDIT', 'ACTIVE', 'WARNING', 'DISABLED', 'QM_BG', 'QM_FG'];
@@ -1744,6 +1997,33 @@ function MODELUI(env){
     await themesLoad(true);
     if (V.gform && V.gform.key === 2) V.gform.obj.name = ok.name;
     render();
+  }
+  /* ---------- the picture of the model (/IMAGES, shown by the model picture widget and the model list) ---------- */
+  const PIC_W = 192, PIC_H = 114;
+  function pictureCanvas(name){
+    const c = h('canvas', {class:'mvthc mvpic', width:PIC_W, height:PIC_H, role:'img', 'aria-label':name});
+    (async () => { let b = null; try { b = env.themes && await env.themes.file('/IMAGES/' + name); } catch (e) {} const g = c.getContext('2d');
+      if (!b){ g.fillStyle = '#8886'; g.font = '16px sans-serif'; g.textAlign = 'center'; g.fillText(t('mvPicGone'), PIC_W / 2, PIC_H / 2); return; }
+      try { const im = await createImageBitmap(new Blob([b])), r = Math.min(PIC_W / im.width, PIC_H / im.height); g.drawImage(im, (PIC_W - im.width * r) / 2, (PIC_H - im.height * r) / 2, im.width * r, im.height * r); } catch (e) {} })();
+    return c;
+  }
+  const setPic = (name) => { if (setGroup('hdr', 0, {bitmap:name})) render(); };
+  async function pickPicture(){
+    let l = []; try { l = (await env.themes.photos()).filter(p => /^\/images\/[^/]+$/i.test(p.path)).map(p => p.path.split('/').pop()).filter(n => n.length <= 14 && /^[\w .+-]+$/.test(n)); } catch (e) {}
+    const now = (V.g.hdr.get(0) || grp.hdr(V.base || {})).bitmap; if (now && !l.some(n => n.toLowerCase() === now.toLowerCase())) l.push(now);
+    const r = await env.dialog(t('mvPicPick'), (close) => [l.length ? null : h('p', {class:'help', text:t('mvPicEmpty')}), h('div', {class:'mvths', id:'mvPics'}, h('button', {class:'mvth' + (now ? '' : ' on'), 'data-pic':'', on:{click:() => close({n:''})}}, h('b', {text:t('mvPicNone')})),
+      l.sort((a, b) => a.localeCompare(b)).map(n => h('button', {class:'mvth' + (n === now ? ' on' : ''), 'data-pic':n, on:{click:() => close({n})}}, pictureCanvas(n), h('b', {text:n}))))], [{l:t('mvCancel'), v:null}], {nolog:true});
+    if (r) setPic(r.n);
+  }
+  async function newPicture(){
+    let there = []; try { there = (await env.themes.photos()).filter(p => /^\/images\//i.test(p.path)).map(p => p.path.split('/').pop().toLowerCase()); } catch (e) {}
+    const nameIn = h('input', {class:'mvtxt', id:'mvPicName', maxlength:10, style:'width:10rem', on:{input:() => ready()}}), why = h('p', {class:'mvwarn', id:'mvThWhy'});
+    const bad = () => { const n = nameIn.value.trim(); return !CT.has() ? t('mvThNoImg') : !/^[A-Za-z0-9][A-Za-z0-9 _-]{0,9}$/.test(n) ? t('mvThBadName') : there.includes(n.toLowerCase() + '.png') ? t('mvPicTaken') : ''; };
+    const ready = () => okBtn(bad, why), CT = await cropTool(PIC_W, PIC_H, (nm) => { if (!nameIn.value) nameIn.value = nm.slice(0, 10).trim(); ready(); });
+    setTimeout(ready, 0);
+    const ok = await env.dialog(t('mvPicNew'), [h('p', {class:'help', text:t('mvPicNewHelp', {w:PIC_W, h:PIC_H})}), CT.ui, fLine(t('mvThNameL'), nameIn), why], [{l:t('mvCancel'), v:null}, {l:t('mvOk'), v:() => bad() ? null : nameIn.value.trim() + '.png', pri:true}], {nolog:true});
+    if (!ok) return;
+    env.themes.add([{path:'/IMAGES/' + ok, data:await CT.png()}]); setPic(ok);
   }
   function trainerForm(){
     const F = V.gform, x = F.obj, again = () => render();
@@ -1769,10 +2049,13 @@ function MODELUI(env){
         pr[0] = [pr[0] !== '—' ? pr[0] : null, cs.map(c => 'CH' + (c + 1) + ' ' + fsv(b0.fs[c])).join(', ')].filter(Boolean).join(' · '); pr[1] = [pr[1] !== '—' ? pr[1] : null, cs.map(c => 'CH' + (c + 1) + ' ' + fsv(v.fs[c])).join(', ')].filter(Boolean).join(' · '); } }
       put(t(i ? 'mvGModExt' : 'mvGModInt'), pr); }
     for (const [i, v] of [...V.g.sen].sort((a, b) => a[0] - b[0])) put(t('mvGSen', {n:i + 1}) + ' ' + ((grp.sen(base, i) || {}).label || ''), pair('sen', ED.SET_SENSOR, grp.sen(base, i), v), v === null);
+    for (const [, v] of V.g.sww){ const b = grp.sww(base), c = [...new Set([...Object.keys(b), ...Object.keys(v)])].sort().filter(k => b[k] !== v[k]), w = (x) => c.map(k => k + ' ' + swwTxt(x[k])).join(' · '); put(t('mvGSww'), [w(b), w(v)]); }
+    for (const [, v] of V.g.hdr) put(t('mvGHdr'), [grp.hdr(base).bitmap || t('mvThNone'), v.bitmap || t('mvThNone')]);
     const ro = radioObj(V.radioOrig);
     for (const [key, v] of [...V.rg].sort((a, b) => a[0] - b[0])){
       if (key === 0) put(t('mvGRad0'), pair('rad', ED.SET_RADIO, grpR(ro, 0), v));
       else if (key === 2) put(t('mvGRad2'), [grpR(ro, 2).name || t('mvThNone'), v.name || t('mvThNone')]);
+      else if (key === 3){ const b = grpR(ro, 3), c = Object.keys(v).filter(k => b[k] !== v[k]), w = (x) => c.map(k => k + ' « ' + x[k] + ' »').join(' · '); put(t('mvGRad3'), [w(b), w(v)]); }
       else { const b = grpR(ro, 1), c2 = v.map((x, c) => JSON.stringify(x) !== JSON.stringify(b[c]) ? c : -1).filter(c => c >= 0), tx = (x, c) => STICKS[c] + ' ' + t('mvRTrRow', {ch:+x.srcChn + 1, mode:t('mvV_rtr_mode_' + x.mode), w:x.studWeight});
         put(t('mvGRad1'), [c2.map(c => tx(b[c], c)).join(' · '), c2.map(c => tx(v[c], c)).join(' · ')]); }
     }
@@ -1859,6 +2142,7 @@ function MODELUI(env){
       const r = o.read, bad = Y.serious(r.issues).length;
       if (!r.known) list.push({sev:'warn', text:t('mvUnknownVer', {ver:o.semver || '?', list:Y.versions().join(', ')}), sec:'check'});
       else if (bad) list.push({sev:'err', text:statusLine(o), sec:'check'});
+      const un = r.known ? unlinked().length : 0; if (un) list.push({sev:'info', text:t('lkTodo', {n:un}), sec:'link'});
       if (r.known && r.roundTrip === false) list.push({sev:'err', text:t('mvRTko'), sec:'check'});
       if (V.radioText){ const d = Y.declaredChecksum(V.radioText); if (d !== null && d !== Y.checksum(V.radioText)) list.push({sev:'warn', text:t('mvRadioSum', {ok:t('mvSumBad')}), sec:'check'}); }
       else list.push({sev:'info', text:t('mvStNoRadio'), sec:'radio'});
@@ -1895,6 +2179,8 @@ function MODELUI(env){
     out.push(h('div', {class:'mvpc mvsum'}, h('b', {text:t('mvHead', {name:o.name || V.file, ver:o.semver})}), h('div', {class:'mvbits', id:'mvWhere', text:[t('mvFile', {file:V.file}), env.placeName && env.placeName() ? t('mvPlace', {place:env.placeName()}) : '', o.radio ? t('mvRadioFile') : t('mvNoRadio')].filter(Boolean).join(' · ')}),
       h('div', {class:'mvbits', text:pend() ? t('mvPending', {n:pend()}) : t('mvStSaved')}), h('div', {class:'mvbits', id:'mvModeText', text:t(V.edit ? 'mvEditRO' : 'mvRO')})));
     out.push(h('div', {class:'mvpc', id:'mvFlight'}, h('b', {text:t('mvFlT')}), h('dl', {class:'mvdl'}, flightLines(o).map(([a, b, sec]) => [h('dt', {text:a}), h('dd', {}, h('button', {class:'linkbtn', 'data-fl':sec, on:{click:() => goSec(sec)}}, b))]))));
+    if (lkBase()){ const gp = h('div', {class:'mvbits', id:'mvGround', text:t('lkBusy')}); out.push(h('div', {class:'mvpc'}, h('b', {text:t('sGround')}), gp, h('button', {class:'btn small', id:'mvPanelGround', on:{click:() => goSec('ground')}}, t('grOpen'))));
+      lkMeasure((K) => { if (V.o){ const q = groundState(groundItems(V.o, K)); gp.textContent = t('grProg', {a:q.ok, n:q.n}) + (q.old ? ' · ' + t('grOldN', {n:q.old}) : ''); } }); }
     const used = [[t('sLs'), o.ls.length, 64], [t('sSf'), o.sfs.length, 64], [t('sGv'), o.gvars.filter(g => g.set || usedBy(o, 'gv', g.n - 1).length).length, 15]];
     out.push(h('div', {class:'mvpc'}, h('b', {text:t('mvRoomT')}), h('div', {class:'mvbits', text:used.map(([a, n, m]) => a + ' : ' + n + ' / ' + m).join(' · ')})));
     out.push(h('div', {class:'mvpc'}, h('b', {text:t('sCheck')}), h('p', {class:'mvbits', text:statusLine(o)}), h('button', {class:'btn small', id:'mvPanelCheck', on:{click:() => goSec('check')}}, t('mvStDetail'))));
@@ -1923,6 +2209,6 @@ function MODELUI(env){
     const on = nav.querySelector('.mvtab.on'); if (on && nav.scrollWidth > nav.clientWidth + 2) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
   }
 
-  return {open, close, render, setEdit:setMode, status, panel, themesChanged:() => { themeList = null; }, setText, loadSet, clearSet, setRadio, getSet, afterSave, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, changeRows, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
+  return {open, close, render, linkRow, linkDialog, autoLink, unlinked, section:(k) => { V.sec = k; V.focus = null; }, setEdit:setMode, status, panel, themesChanged:() => { themeList = null; }, setText, loadSet, clearSet, setRadio, getSet, afterSave, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, changeRows, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
 }
 if (typeof module !== 'undefined') module.exports = {MODELUI_TEXT, MODELUI_SF};

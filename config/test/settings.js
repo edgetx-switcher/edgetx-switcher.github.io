@@ -1,6 +1,6 @@
 /* The settings changed one by one (src/modeledit.js, 0.11.0): timers, model settings, trainer, RF alarms, radio
    modules, failsafe, telemetry sensors, and the radio settings of radio.yml.
-   - 2000 changes checked against the firmware itself (tools/oracle/settings.js, EdgeTX 2.12.5 TX15 compiled from its
+   - 2300 changes checked against the firmware itself (tools/oracle/settings.js, EdgeTX 2.12.5 TX15 compiled from its
      sources): the firmware read each changed file and wrote it back identical to the byte; the editor must still
      write exactly those bytes;
    - the checks done before anything may be saved: impossible values refused, nothing else changed, each value read
@@ -22,7 +22,7 @@ for (const c of ref.cases){
   const k = c.kind === 'radio' ? (c.patches.some(p => p.path[0] === 'trainer') ? 'radio trainer' : 'radio') : Object.keys(c.sections || {}).concat([...new Set((c.patches || []).map(p => p.path[0]))]).join('+');
   kinds[k] = (kinds[k] || 0) + 1;
 }
-ok(ref.cases.length === 2000 && same === ref.cases.length, same + ' / ' + ref.cases.length + ' changes written exactly as the firmware writes them back (' + Object.keys(kinds).length + ' kinds of change)');
+ok(ref.cases.length === 2300 && same === ref.cases.length, same + ' / ' + ref.cases.length + ' changes written exactly as the firmware writes them back (' + Object.keys(kinds).length + ' kinds of change)');
 
 /* ---------- the checks before saving ---------- */
 {

@@ -1,4 +1,4 @@
-/* ===== EdgeTX Switcher editor — core: format v0.12.0 (parse, write, check, layout) ===== */
+/* ===== EdgeTX Switcher editor — core: format v0.13.0 (parse, write, check, layout) ===== */
 const SWP = (() => {
 'use strict';
 const FORMAT = '0.7.2';
@@ -342,8 +342,7 @@ function emptyCfg(){
 function newCfg(){
   const c = emptyCfg();
   c.general.pre = ['# EdgeTX Switcher '+FORMAT];
-  c.general.kv.PAGE_PREV = {v:'AUTO', pre:[], cm:''};
-  c.general.kv.PAGE_NEXT = {v:'AUTO', pre:[], cm:''};
+  /* no PAGE_PREV / PAGE_NEXT: a trim is never taken without being chosen; the Footer menu turns the pages (addNav) */
   c.pages.push(newPage('PAGE 1'));
   return c;
 }
@@ -355,6 +354,24 @@ function newZone(t){
   return {f:f.slice(), pre:[], cm:''};
 }
 function newStatus(){ return {pre:[''], cm:'', kv:{}, cells:{}, unknown:[]}; }
+/* several pages and nothing to turn them: the two arrows of the Footer menu, on free buttons (first and last ones
+   when there is no menu yet). sw: the momentary switch that shows the menu. Returns what was added, or null. */
+function hasNav(c){
+  const v = k => { const it = c.general.kv[k]; return it ? it.v.trim() : ''; };
+  return !!(v('PAGE_PREV') || v('PAGE_NEXT') || (c.footer && Object.values(c.footer.btn || {}).some(b => b && b.kind === 'def' && (b.outs || []).some(o => o === 'PAGE_PREV' || o === 'PAGE_NEXT'))));
+}
+function addNav(c, sw, nb){
+  if (hasNav(c)) return null;
+  const own = !c.footer, f = c.footer || newFooter(), N = nb || 6; if (own && sw) f.kv.SWITCH.v = sw;
+  const free = []; for (let n = 1; n <= N; n++) if (!f.btn[n] || f.btn[n].kind !== 'def') free.push(n);
+  if (free.length < 2) return null;
+  const a = free[0], z = free[free.length - 1]; c.footer = f;
+  for (const [n, name, pic, out] of [[a, 'prev', 'ARROW_L', 'PAGE_PREV'], [z, 'next', 'ARROW_R', 'PAGE_NEXT']]){
+    f.btn[n] = Object.assign(newBtn(n), {ann:name, txt:'£P£' + pic + '_ON£P£', outs:[out], on:'YELLOW', off:'GREEN', opts:[{k:'TEXT_OFF', v:'£P£' + pic + '_OFF£P£'}, {k:'MUTE'}]});
+    f.groups = f.groups.filter(g => !g.sws.includes(n)); f.groups.push({sws:[n], type:'MOMENTARY', pre:[], cm:''});
+  }
+  return {a, z};
+}
 function newFooter(){ return {pre:[''], cm:'', kv:{SWITCH:{v:'SF_',pre:[],cm:''}, MAX_COLUMNS:{v:'6',pre:[],cm:''}}, groups:[], btn:{}, unknown:[]}; }
 
 /* ---------- parse ---------- */
@@ -1146,7 +1163,7 @@ function nearestVal(cell, x){
 
 return {FORMAT, LANGS, LANG_DIR, LANG_TEXT, COLORS, PICTOS, LIM, GKEYS, GSPEC, PKEYS, SCREENS, TIERS, RADIOS, SW_RE, MSG,
   setLang, msg, up, isNum, isInt, isColor, colorHex, picto, hasPictoSign, soundNameOk, clone,
-  modelFile, newBtn, newPage, newCfg, newStatus, newFooter, newTopbar, newZone, zoneFields, ZTYPES, ZFIELDS, parse, parseButton, parseGroup, parseOpts, serialize, semantic, optStr, btnFields,
+  modelFile, newBtn, newPage, newCfg, hasNav, addNav, newStatus, newFooter, newTopbar, newZone, zoneFields, ZTYPES, ZFIELDS, parse, parseButton, parseGroup, parseOpts, serialize, semantic, optStr, btnFields,
   gval, lang, soundDir, emptyText, lockText, buttonsMap, nButtons, cols, splitList, groupOf, btnRole, effBtn, intIn,
   validate, utf8len, frame, cellsFor, pageTier, statusGeo, statusShape, indicatorOn, textInner, nearestVal, FONT, FIT, layoutIssues};
 })();

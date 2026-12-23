@@ -302,7 +302,7 @@ function chainOf(rootFl, path){
     if (!f) throw new Error('field ' + path.slice(0, i + 1).join('/'));
     chain.push({key:k, f, fl});
     if (f[0] === 'A'){
-      const ef = Y.fields(f[3]); if (!ef || !ef[0] || ef[0][0] !== 'I') throw new Error('table ' + k);
+      const ef = Y.fields(f[3]); if (!ef || !ef[0] || (ef[0][0] !== 'I' && ef[0][0] !== 'J')) throw new Error('table ' + k);
       i++; if (i >= path.length) break;
       chain.push({key:String(path[i]), f:null, fl:ef, elem:true, af:f}); fl = ef; continue;
     }
@@ -316,9 +316,11 @@ function chainOf(rootFl, path){
   }
   return chain;
 }
+/* the place of a switch in a table keyed by name: SA, SB…, then SW1…, then FL1…, as the radio writes them */
+const swRank = (k) => { const m = /^(S)([A-Z])$/.exec(k); if (m) return m[2].charCodeAt(0); const n = /^(SW|FL|[A-Z]+)(\d+)$/.exec(k); return n ? (n[1] === 'SW' ? 200 : 300) + +n[2] : 999; };
 function placeKid(parent, key, fl, numeric){
   const n = node(key, ''); let at = parent.kids.length;
-  if (numeric){ for (let i = 0; i < parent.kids.length; i++) if (+parent.kids[i].key > +key){ at = i; break; } }
+  if (numeric){ const byName = fl && fl[0] && fl[0][0] === 'J', r = byName ? swRank : Number; for (let i = 0; i < parent.kids.length; i++) if (r(parent.kids[i].key) > r(key)){ at = i; break; } }
   else { const order = (fl || []).map(f => f[1]), my = order.indexOf(key); for (let i = 0; i < parent.kids.length; i++){ const k = order.indexOf(parent.kids[i].key); if (k > my){ at = i; break; } } }
   parent.kids.splice(at, 0, n); return n;
 }
@@ -340,8 +342,8 @@ function patchTree(root, rootFl, patches){
     if (p.del) continue;
     const lf = chain[chain.length - 1].f;
     if (!isScalarF(lf)) throw new Error('not a value ' + p.path.join('/'));
-    if (lf[0] === 'C') throw new Error('read only ' + p.path.join('/'));
-    n.value = quoteOf(lf, p.value);
+    if (lf[0] === 'C' && lf[3] !== 'pot_name_write') throw new Error('read only ' + p.path.join('/'));
+    n.value = lf[0] === 'C' ? '"' + p.value + '"' : quoteOf(lf, p.value);
     /* from the value up: an element or a structure all at zero goes, as the firmware writes neither */
     for (let i = chain.length - 2; i >= 0; i--){
       const c = chain[i], nd = nodes[i + 1], par = nodes[i];
@@ -469,6 +471,7 @@ function critical(o, r){
     sticks:J([chain([0, 1, 2, 3]), r.stickMode === undefined ? null : r.stickMode]),
     module:J([m0 || null, m1 || null]),
     over:J(sf),
+    trims:J(Object.values(o.flightModeData || {}).map(f => (f && f.trim) || null).filter(Boolean)),
     warn:J([o.disableThrottleWarning || '0', o.switchWarning || null])}};
 }
 /* the critical functions that differ between two sets: ['arm', 'thr', ...] */
@@ -515,6 +518,9 @@ const SET_RADIO = [
   {k:'backlightMode', t:'enum', v:['backlight_mode_off', 'backlight_mode_keys', 'backlight_mode_sticks', 'backlight_mode_all', 'backlight_mode_on']}, {k:'lightAutoOff', t:'int', r:[1, 120]},
   {k:'vBatWarn', t:'int', r:[30, 120]}, {k:'inactivityTimer', t:'int', r:[0, 250]}, {k:'disableAlarmWarning', ...BOOL}, {k:'disableRssiPoweroffAlarm', ...BOOL}, {k:'disableTrainerPoweroffAlarm', ...BOOL},
   {k:'disableRtcWarning', ...BOOL}, {k:'timezone', t:'int', r:[-12, 14]}, {k:'imperial', ...BOOL}, {k:'ownerRegistrationID', t:'text', n:8}];
+/* start-up check of a switch (switchWarning): none, or the position it must be in. Never asked for a momentary switch
+   (SWITCH_WARNING_ALLOWED). Names of the switches and pots: 3 characters */
+const SWARN = ['none', 'up', 'mid', 'down'], NAME3 = {k:'name', t:'text', n:3};
 const SET_RTRAINER = [{k:'srcChn', t:'enum', v:['0', '1', '2', '3']}, {k:'mode', t:'enum', v:['OFF', 'ADD', 'REPL']}, {k:'studWeight', t:'int', r:[-100, 100]}];
 /* a value checked against its setting: true when the radio can store it */
 function validSetting(spec, v, extra){
@@ -593,6 +599,6 @@ function apply(text, changes, opts){
   return {ok:!issues.length, text:out, issues, changes:list, board:R.board, version:R.version, eolChanged};
 }
 
-return {apply, applyRadio, radioKeepOwn, RADIO_OWN, critical, criticalDiff, failsafeUsed, patchTree, chainOf, validSetting, SET_MODEL, SET_RF, SET_TRAINER, SET_TIMER, SET_MODULE, SET_CRSF, SET_SENSOR, SET_RADIO, SET_RTRAINER, TIMER0, FS_HOLD, FS_NOPULSE, TTS, sfFromFile, sfDefOf, SF_PARAMS, SF_FUNCS, SF_SOUNDS, SF_RESET, SF_TRAINER, SF_GVMODES, SF_REPEAT, lineDiff, norm, sectionNode, GV_FM0, fmGv, structZero, curvesFrom, curvesTo, curveSize, SECTIONS, problems, srcTokens, swTokens, switchList, valueRange, lsFromFile, defOf, TIMES, FAMILY, lswTimerValue};
+return {apply, applyRadio, radioKeepOwn, RADIO_OWN, critical, criticalDiff, failsafeUsed, patchTree, chainOf, validSetting, SET_MODEL, SET_RF, SET_TRAINER, SET_TIMER, SET_MODULE, SET_CRSF, SET_SENSOR, SET_RADIO, SET_RTRAINER, SWARN, NAME3, TIMER0, FS_HOLD, FS_NOPULSE, TTS, sfFromFile, sfDefOf, SF_PARAMS, SF_FUNCS, SF_SOUNDS, SF_RESET, SF_TRAINER, SF_GVMODES, SF_REPEAT, lineDiff, norm, sectionNode, GV_FM0, fmGv, structZero, curvesFrom, curvesTo, curveSize, SECTIONS, problems, srcTokens, swTokens, switchList, valueRange, lsFromFile, defOf, TIMES, FAMILY, lswTimerValue};
 })();
 if (typeof module !== 'undefined') module.exports = MODELEDIT;
