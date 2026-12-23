@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.15.0
+Version 0.15.1
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -858,6 +858,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.15.1 | Fixed: in TEST, an announcement played both by a special function of the model and by a status cell could be heard twice, depending on the moment of the press. |
 | 0.15.0 | **Confirmation by telemetry** (EdgeTX Switcher 0.7.3): green tick or red cross in the status table, failure announcement common or own to each channel, adjustable delay, `FM` sensor added to the model, simulated drone in TEST. **Simplified display**, as an option: the less common settings are folded. Model page: name of the model, file, radio and EdgeTX version at the top left; Write / Read button of fixed width; a theme is chosen without the page moving, the thumbnail chosen is orange. |
 | 0.14.0 | **Buttons and Model pages, one radio**: the test is shared (arming, channels, Footer, sound, announcements, pages, trims), a setting changed on one side acts at once on the other, the model is shown as the save will write it, and the number of points to check is the same. **Undo and Redo** on both pages, in the order of the work, even after a save. **Model page**: parts with short names, sorted by theme with a pictogram, the part shown on an orange background, band of pictograms on a phone; Write / Read button with two sides; an open form ends with Confirm or Cancel, and a message explains it. Touch mode set from the Screens part too. Fixed: the threshold of a logical switch beyond the ranges of the radio was accepted; the arrow keys turned the page while a range was being set. |
 | 0.13.0 | **Buttons linked to the channels**: the channel and the value of each button, linked one by one or all at once, and the ranges to enter in Betaflight or INAV. **Ground check**: a sheet to tick made from the model, printable, where only the changed lines are to be done again. **Trims**: a trim that no line of the file names is never disabled any more; a second page brings the arrows of the Footer menu. **New settings**: switch positions at start-up, names of the switches and pots, model picture, duplicate for another craft. Pages quicker on a slow device. Fixed: the advice given after a profile for a global variable. |

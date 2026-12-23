@@ -550,14 +550,15 @@ function armValue(cell, a, on){
   if (on) return a.gt ? (a.thr < 100 ? 100 : 150) : (a.thr > -100 ? -100 : -150);
   return a.gt ? (a.thr >= -100 ? -100 : -150) : (a.thr <= 100 ? 100 : 150);
 }
-/* what a status cell shows changed: announced, as its line says (quiet: only noted); not twice when a special function
-   of the model has just played the same file */
-const tPlayed = new Map();
+/* what a status cell shows changed: announced, as its line says (quiet: only noted). A special function of the model may
+   play the same file, a little before or a little after (a bistable switch written by the script is read by the model at
+   its next 100 ms): heard once, whichever comes first */
+const tPlayed = new Map(), tCell = new Map(), justNow = (m, x) => Date.now() - (m.get(x) || 0) < 1500;
 function cellSay(k, quiet){
   const cell = S.cfg.status && S.cfg.status.cells[k]; if (!cell || !cell.vals.length || !S.sim) return null;
   const v = S.sim.st[k] !== undefined ? S.sim.st[k] : +cell.vals[0].v, sv = U.nearestVal(cell, v), id = sv ? sv.v + '|' + sv.ann : '', was = S.sim.said[k];
   S.sim.said[k] = id;
-  if (!quiet && was !== undefined && was !== id && sv && sv.ann && sv.ann !== '-' && !(Date.now() - (tPlayed.get(sv.ann) || 0) < 1500)) say('st' + k, sndPath(sv.ann), undefined, 0.25);
+  if (!quiet && was !== undefined && was !== id && sv && sv.ann && sv.ann !== '-' && !justNow(tPlayed, sv.ann)){ tCell.set(sv.ann, Date.now()); say('st' + k, sndPath(sv.ann), undefined, 0.25); }
   return sv;
 }
 /* "Armed" switch: with the model of the set, the controls that arm (or disarm) it are moved, so both pages show the same
@@ -730,7 +731,7 @@ function testKey(n){ if (!linked()) return; const nm = U.buttonsMap(S.cfg)[n - 1
    tracks played by the special functions of the model */
 function testShow(){
   if (!Test.sim) return; const quiet = tQuiet; tQuiet = false;
-  const now = Date.now(), tr = Test.tracks(now); if (!quiet && !S.muted) for (const x of tr){ tPlayed.set(x, now); Snd.play({path:'/SOUNDS/' + radioVoice() + '/' + x + '.wav'}); }
+  const now = Date.now(), tr = Test.tracks(now); if (!quiet && !S.muted) for (const x of tr){ if (justNow(tCell, x)) continue; tPlayed.set(x, now); Snd.play({path:'/SOUNDS/' + radioVoice() + '/' + x + '.wav'}); }
   const all = Test.outs(), sum = all.join() + Test.sim.state().fm; if (sum !== testShow.sum){ testShow.sum = sum; tMoved = now; }
   if (tLinked && S.sim){
     const out = all, c = S.cfg, s2 = S.sim, a = armSpec(); if (a) S.armed = armedAt(a, out[a.ch - 1] / 10.24);

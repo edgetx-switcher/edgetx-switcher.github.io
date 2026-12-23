@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.15.0
+Version 0.15.1
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre l'ensemble d'un modèle (fichier des boutons, modèle EdgeTX, réglages de la radio) depuis votre copie de la carte ou depuis la radio, vous le modifiez d'un clic, et il sauvegarde tout ensemble. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -858,6 +858,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.15.1 | Corrigé : en TEST, une annonce jouée à la fois par une fonction spéciale du modèle et par une case du tableau d'état pouvait être entendue deux fois, selon l'instant de l'appui. |
 | 0.15.0 | **Confirmation par la télémétrie** (EdgeTX Switcher 0.7.3) : coche verte ou croix rouge dans le tableau d'état, annonce d'échec commune ou propre à chaque voie, délai réglable, capteur `FM` ajouté au modèle, drone simulé en TEST. **Affichage simplifié**, au choix : les réglages les moins courants sont repliés. Page Modèle : nom du modèle, fichier, radio et version d'EdgeTX en haut à gauche ; bouton Écriture / Lecture de largeur fixe ; choix d'un thème sans que la page bouge, vignette choisie en orange. |
 | 0.14.0 | **Pages Boutons et Modèle, une seule radio** : l'essai est commun (armement, voies, Footer, son, annonces, pages, trims), un réglage changé d'un côté agit aussitôt de l'autre, le modèle est montré tel que la sauvegarde l'écrira, et le nombre de points à vérifier est le même. **Annuler et Rétablir** sur les deux pages, dans l'ordre du travail, même après une sauvegarde. **Page Modèle** : parties aux noms courts, rangées par thème avec un pictogramme, partie affichée sur fond orange, bandeau de pictogrammes sur téléphone ; bouton Écriture / Lecture à deux côtés ; un formulaire ouvert se termine par Valider ou Annuler, et un message l'explique. Mode tactile réglable depuis la partie Écrans. Corrigé : le seuil d'un inter logique hors des plages de la radio était accepté ; les flèches du clavier tournaient la page pendant le réglage d'une plage. |
 | 0.13.0 | **Boutons reliés aux voies** : la voie et la valeur de chaque bouton, reliées une par une ou toutes à la fois, et les plages à saisir dans Betaflight ou INAV. **Contrôle au sol** : une fiche à cocher faite à partir du modèle, imprimable, où seules les lignes modifiées sont à refaire. **Trims** : un trim qu'aucune ligne du fichier ne nomme n'est plus jamais désactivé ; une deuxième page apporte les flèches du menu Footer. **Nouveaux réglages** : position des interrupteurs au démarrage, noms des interrupteurs et potentiomètres, image du modèle, duplication pour un autre appareil. Pages plus réactives sur un appareil lent. Corrigé : la consigne donnée après un profil pour une variable globale. |

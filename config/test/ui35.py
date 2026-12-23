@@ -207,7 +207,17 @@ async def main():
 
         # the model plays the same announcement by a special function: heard once; another file is played by the model alone
         PLAY = OWN.replace('customFn: \r\n', 'customFn: \r\n   20:\r\n      swtch: "L60"\r\n      func: PLAY_TRACK\r\n      def: "armed,1,1x"\r\n   21:\r\n      swtch: "SD2"\r\n      func: PLAY_TRACK\r\n      def: "hello,1,1x"\r\n', 1); assert PLAY != OWN
-        ctx, pg = await page(b, errs); await start(pg, url, card(PLAY)); await flip(pg, 'arm'); x = await said(pg, 900); check(x == ['armed'], 'armed: the special function and the status cell say the same file, heard once %r' % x); await flip(pg, 'arm'); check(await said(pg, 900) == ['disarm'], 'disarmed: said by the status cell'); await model(pg, 'test'); await sw(pg, 'SD', 2); check(await said(pg) == ['hello'], 'SD down on the Model page: the track of the special function'); await ctx.close()
+        ctx, pg = await page(b, errs); await start(pg, url, card(PLAY))
+        # the model reads a bistable switch written by the script at its next 100 ms: the cell speaks first or the special function does, by the moment of the press. Every moment is tried,
+        # far enough apart (1.6 s) for one not to hide the next
+        FROM0 = "k => { document.querySelector('#simbar .simtop .btn.small').click(); if (__etxTest.S.armed) return null; __etxTest.T.step(k); document.querySelector('#stagebar [data-tt=arm]').click(); return [__etxTest.S.armed, window.__said.length]; }"; first = set()
+        for k in range(0, 10):
+            r = await pg.evaluate(FROM0, k); check(r and r[0], 'started again, %d ms, armed' % (10 * k)); first.add(r[1]); x = await said(pg, 1600); check(x == ['armed'], 'armed, %d ms: the special function and the status cell say the same file, heard once %r' % (10 * k, x))
+        check(first == {0, 1}, 'both orders were met: the cell first, the special function first')
+        await flip(pg, 'arm'); check(await said(pg, 900) == ['disarm'], 'disarmed: said by the status cell')
+        for k in (0, 5):
+            await pg.wait_for_timeout(1000); r = await pg.evaluate(FROM0, k); await pg.wait_for_timeout(350); await flip(pg, 'arm', w=350); await flip(pg, 'arm', w=0); x = await said(pg, 700); check(r[1] == (k == 0) and x == ['armed', 'disarm', 'armed'], 'armed, disarmed, armed again at once, the %s first: each one heard, once %r' % ('cell' if k else 'special function', x))
+        await model(pg, 'test'); await sw(pg, 'SD', 2); check(await said(pg) == ['hello'], 'SD down on the Model page: the track of the special function'); await ctx.close()
 
         # ================= touch mode: top bar and trims drawn by the widget follow the model =================
         tt = TXT.replace('[GENERAL]', '[GENERAL]\r\nTOUCH = ON\r\nTRIMS = ON', 1) + '\r\n[TOPBAR]\r\nZONE = PAGE, 1\r\nZONE = VALUE, 2, CH5, ARM\r\nZONE = SWITCH, 2, SA^, SA_UP, GREEN, SA_DN, RED\r\n'
