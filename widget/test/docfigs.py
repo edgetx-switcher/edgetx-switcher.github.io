@@ -51,8 +51,8 @@ def topbar(img, model, pg, TOPBAR=TOPBAR):
     return img
 
 
-def shot(cfg=BASE, presses=(), nav=0, footer=False, ftr_presses=(), armed=False, ch=None, t_ms=None, profile='tx15'):
-    """Screen (top bar + widget zone) and the six LED colours."""
+def shot(cfg=BASE, presses=(), nav=0, footer=False, ftr_presses=(), armed=False, ch=None, t_ms=None, profile='tx15', fm=None):
+    """Screen (top bar + widget zone) and the six LED colours. fm: flight mode text received (telemetry)."""
     P = PROFILES[profile]
     (lw, lh), (zw, zh) = P['lcd'], P['zone']
     tb = lh - zh
@@ -74,6 +74,10 @@ def shot(cfg=BASE, presses=(), nav=0, footer=False, ftr_presses=(), armed=False,
     if armed:
         s.radio.ch[4] = 1024
         s.step(3)
+    if fm is not None:
+        s.radio.sensors, s.radio.tele, s.radio.rssi = ['FM'], {'FM': fm}, 90
+        s.step(90)
+        s.radio.t = s.radio.t // 100 * 100 + 100          # blinking cells: lit
     W = s.wid_state
     main = W.load('/WIDGETS/SwPage/main.lua')
     w, _, _ = load_widget(W, main, zw, zh)
@@ -177,10 +181,10 @@ def radios_sheet():
 
 
 LANGS = {
-    'FR': {'subst': {}, 'groups': ['Deux groupes de trois', 'Un groupe de quatre et un de deux', 'Six boutons seuls']},
+    'FR': {'subst': {}, 'groups': ['Deux groupes de trois', 'Un groupe de quatre et un de deux', 'Six boutons seuls'], 'tele': ['Armement et mode Angle confirmés par le drone', 'Armement non confirmé']},
     'EN': {'subst': {'LANGUAGE     = FR': 'LANGUAGE     = EN', 'LOCK_TEXT    = VERROUILLE': 'LOCK_TEXT    = LOCKED',
                      'EMPTY_TEXT   = VIDE': 'EMPTY_TEXT   = EMPTY', 'SOUND_DIR     = /SOUNDS/fr/': 'SOUND_DIR     = /SOUNDS/en/'},
-           'groups': ['Two groups of three', 'A group of four and one of two', 'Six single buttons']},
+           'groups': ['Two groups of three', 'A group of four and one of two', 'Six single buttons'], 'tele': ['Arming and Angle mode confirmed by the drone', 'Arming not confirmed']},
 }
 
 
@@ -190,6 +194,19 @@ def cfg_for(lang):
         assert a in cfg, a
         cfg = cfg.replace(a, b)
     return cfg
+
+
+TELE = '\n[TELEMETRY]\nCH5 = FM\nCH5 = 0, DISARMED\nCH5 = 100, ARMED\nCH6 = FM\nCH6 = -100, IS ANGL STAB\nCH6 = 0, IS HOR\nCH6 = 100, IS ACRO AIR\n'
+
+
+def telemetry(lang):
+    """Status table: arming and flight mode confirmed, then arming refused."""
+    cfg = re.sub(r'(?m)^LOCK_(ARMED|TOUCH).*$', '', cfg_for(lang)).replace(', MUTE, LOCK', ', MUTE') + TELE
+    out = []
+    for fm in ('ANGL', 'ANGL*'):
+        img, _ = shot(cfg, ch={4: 1024, 5: -1024, 10: -1024}, fm=fm)
+        out.append(img.crop((0, 205, 480, 320)).convert('RGB').resize((720, 172), Image.LANCZOS))
+    return labelled(out, LANGS[lang]['tele'])
 
 
 def main(out, langs=('FR', 'EN')):
@@ -215,6 +232,7 @@ def main(out, langs=('FR', 'EN')):
         b, _ = shot(cfg, nav=1, presses=(2, 5))
         c, _ = shot(cfg, nav=4, presses=(1, 4))
         labelled([x.resize((360, 240), Image.LANCZOS) for x in (a, b, c)], LANGS[lang]['groups']).save(os.path.join(d, 'groups.png'))
+        telemetry(lang).save(os.path.join(d, 'telemetry.png'))
     print('ok', out)
 
 

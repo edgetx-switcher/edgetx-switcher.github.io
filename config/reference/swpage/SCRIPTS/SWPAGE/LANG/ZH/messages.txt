@@ -57,6 +57,10 @@ LOCK_ARMED_SYNTAX = LOCK_ARMED = 通道, > 或 <, -100 到 100 % (例 LOCK_ARMED
 LOCK_TOUCH_SYNTAX = LOCK_TOUCH = L1 到 L64 逻辑开关 (例 LOCK_TOUCH = L60)
 LOCK_TEXT_LEN = LOCK_TEXT: 1 到 %1 个字
 DELAY_RANGE = %1 为 0 到 5 秒 (用点: 0.6)
+TELE_SENSOR = [TELEMETRY] %1: give the sensor first (ex. %1 = FM)
+TELE_TEST = [TELEMETRY]: test not understood: %1 (ARMED, DISARMED, IS ANGL, NOT ANGL, > 5, < 5)
+TELE_DELAY = [TELEMETRY] %1: delay from 0.5 to 20 seconds
+TELE_MAX = [TELEMETRY]: %1 channels at most
 UNKNOWN_PARAM = 未知参数: %1
 CELL_RANGE = S1 到 S%1: %2
 CH_RANGE = 通道超出范围: %1

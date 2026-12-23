@@ -57,6 +57,10 @@ LOCK_ARMED_SYNTAX = LOCK_ARMED = 채널, > 또는 <, -100 ~ 100 % (예 LOCK_ARME
 LOCK_TOUCH_SYNTAX = LOCK_TOUCH = L1 ~ L64 로직 스위치 (예 LOCK_TOUCH = L60)
 LOCK_TEXT_LEN = LOCK_TEXT: 1 ~ %1 자
 DELAY_RANGE = %1 은 0 ~ 5 초 (점: 0.6)
+TELE_SENSOR = [TELEMETRY] %1: give the sensor first (ex. %1 = FM)
+TELE_TEST = [TELEMETRY]: test not understood: %1 (ARMED, DISARMED, IS ANGL, NOT ANGL, > 5, < 5)
+TELE_DELAY = [TELEMETRY] %1: delay from 0.5 to 20 seconds
+TELE_MAX = [TELEMETRY]: %1 channels at most
 UNKNOWN_PARAM = 알 수 없는 파라미터: %1
 CELL_RANGE = S1 ~ S%1: %2
 CH_RANGE = 범위 외 채널: %1

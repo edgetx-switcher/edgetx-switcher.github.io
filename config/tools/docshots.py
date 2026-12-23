@@ -56,6 +56,12 @@ async def run(docs, lang):
         await pg.click('#stagebar .seg >> text=' + t['edit']); await pg.wait_for_timeout(200)
         await pg.click('.key >> nth=1'); await pg.wait_for_timeout(500)
         await shoot(pg, os.path.join(out, 'editor_edit.jpg'))
+        # confirmation by telemetry: Status tab
+        await pg.set_viewport_size({'width': 1440, 'height': 1180}); await pg.click('#menus button >> nth=2'); await pg.wait_for_timeout(300)
+        await pg.click('#teCard label.togrow'); await pg.wait_for_timeout(200); await pg.click('[data-teopen="5"]'); await pg.wait_for_timeout(400)
+        await pg.evaluate("document.querySelector('#insp').scrollTop = 1e4; document.querySelector('#teCard').scrollIntoView({block:'end'})"); await pg.mouse.move(700, 1150); await pg.wait_for_timeout(300)
+        await shoot(pg, os.path.join(out, 'editor_telemetry.jpg'))
+        await pg.click('#bUndo'); await pg.set_viewport_size({'width': 1440, 'height': 900}); await pg.click('#navlist .navitem.page >> nth=0'); await pg.click('.key >> nth=1'); await pg.wait_for_timeout(400)
         # export menu and copy to the radio
         await pg.click('#bSave'); await pg.wait_for_timeout(400)
         bx = await pg.locator('#modal .dlg').bounding_box(); await shoot(pg, os.path.join(out, 'editor_export.jpg'), {'x': 300, 'y': max(0, bx['y'] - 30), 'width': 840, 'height': bx['height'] + 60})

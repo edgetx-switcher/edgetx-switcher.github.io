@@ -1,6 +1,6 @@
 # EdgeTX Switcher — User manual
 
-Version 0.7.2
+Version 0.7.3
 
 ![The six buttons of the radio and their page on the screen](../img/radio.png)
 
@@ -14,17 +14,18 @@ Version 0.7.2
 4. [Turning pages](#turning-pages)
 5. [The Footer menu](#the-footer-menu)
 6. [In-flight lock](#in-flight-lock)
-7. [Touch mode](#touch-mode)
-8. [Radios with a 6-position selector](#radios-with-a-6-position-selector)
-9. [Installing on the radio](#installing-on-the-radio)
-10. [Setting up](#setting-up)
-11. [Settings file reference](#settings-file-reference)
-12. [Messages and troubleshooting](#messages-and-troubleshooting)
-13. [Safety](#safety)
-14. [Compatible radios](#compatible-radios)
-15. [Glossary](#glossary)
-16. [Reporting a problem](#reporting-a-problem)
-17. [Version history](#version-history)
+7. [Confirmation by telemetry](#confirmation-by-telemetry)
+8. [Touch mode](#touch-mode)
+9. [Radios with a 6-position selector](#radios-with-a-6-position-selector)
+10. [Installing on the radio](#installing-on-the-radio)
+11. [Setting up](#setting-up)
+12. [Settings file reference](#settings-file-reference)
+13. [Messages and troubleshooting](#messages-and-troubleshooting)
+14. [Safety](#safety)
+15. [Compatible radios](#compatible-radios)
+16. [Glossary](#glossary)
+17. [Reporting a problem](#reporting-a-problem)
+18. [Version history](#version-history)
 
 ## At a glance
 
@@ -57,7 +58,7 @@ EdgeTX Switcher fills a whole screen of the radio. At the top, the buttons of th
 | ③ | **Active button** | Its cell is framed or filled with its colour. |
 | ④ | **Group on two rows** | The dotted edge shows that the group continues on the next row. |
 | ⑤ | **Single button** | A cell rounded on both sides, set apart from its neighbours. |
-| ⑥ | **Status table** | The state of important channels, the same on every page. A coloured frame or background flags a state to watch. |
+| ⑥ | **Status table** | The state of important channels, the same on every page. A coloured frame or background flags a state to watch. As an option, a tick or a cross tells whether the drone [confirms this state](#confirmation-by-telemetry). |
 
 On the radio, the six buttons are numbered 1 to 6: they are the EdgeTX buttons SW1 to SW6.
 
@@ -174,6 +175,42 @@ While locked:
 Before arming, hold SF and press **SW5**: the padlock opens 🔓. The padlock cannot be opened in flight, since the buttons are locked.
 
 > ℹ️ The SYS, MDL, TELE, PAGE and RTN keys and the roller cannot be locked by EdgeTX Switcher. EdgeTX has its own lock: in **Radio Setup**, turn on **Key lock (SYS+MDL hold)**, then hold SYS and MDL together to lock or unlock.
+
+## Confirmation by telemetry
+
+The status table shows what the radio **asks for**. With telemetry, it can also show whether the drone has **done** it: arming, for example, can be refused by the flight controller although the switch of the radio is in position.
+
+![Two status tables: arming confirmed, arming not confirmed](img/telemetry.png)
+
+| Sign | Meaning | Sound |
+| --- | --- | --- |
+| Green tick | The drone confirms the requested state. | None. |
+| Red cross | The drone has not confirmed it after the delay (3 seconds by default). | One announcement, once: “Telemetry failure”, or your own. |
+| No sign | Nothing is checked: waiting for the answer, drone off, or a state the drone says nothing about. | None. |
+
+A channel without a cell in the status table can be checked too: the announcement is then the only sign.
+
+### What the drone can confirm
+
+The answer comes from a **telemetry sensor** of the model. The `FM` sensor (flight mode), sent by Betaflight and INAV through an ELRS or Crossfire receiver, is enough for the main points:
+
+| State | Confirmed by `FM` |
+| --- | --- |
+| Arming | Yes. |
+| Angle, Horizon and Acro flight modes | Yes. |
+| Airmode | In Acro only: in Angle and Horizon, the drone says nothing about it. |
+| Turtle mode, buzzer, power, PIT mode | Not with Betaflight. |
+
+### What is needed
+
+1. **On the drone**: telemetry enabled. In Betaflight, it is the **Telemetry** feature of the Configuration tab.
+2. **On the radio**: the `FM` sensor in **Model > Telemetry**. The editor adds it to the model; without the editor, start the sensor discovery with the drone on.
+3. **With ELRS**: a sufficient **Telem Ratio** setting, for example 1:8 or 1:16. The lower it is, the later the answer comes: lengthen the delay accordingly. The **Race** setting stops telemetry once armed: arming could never be confirmed.
+4. **In the file**: the [`[TELEMETRY]`](#telemetry-confirmation-by-telemetry) section, written by the editor or by hand.
+
+The sensor has at least 10 seconds to give its first value after the link comes up: switching the drone on does not trigger an announcement. A lost link clears the signs without an announcement: EdgeTX already reports it. Failure announcements follow the `MUTE` switch.
+
+> ⚠️ A green tick says that the flight controller reports this state. It does not replace the check before flying.
 
 ## Touch mode
 
@@ -359,6 +396,7 @@ This part describes each line of the file. With the editor, you do not need to r
 | `[PAGE]` | 1 to 15 | One section per page, in display order. |
 | `[STATUS]` | 0 or 1 | The status table. |
 | `[FOOTER_MENU]` | 0 or 1 | The Footer menu. |
+| `[TELEMETRY]` | 0 or 1 | What telemetry must confirm. |
 | `[TOPBAR]` | 0 or 1 | The top bar of touch mode. |
 
 The smallest valid file creates one page with a group of three buttons:
@@ -519,6 +557,39 @@ S1 = 100, armed,  ARMED,    FRAME, RED, BLINK=YES
 
 Without any `Sn` line there is no table: the buttons take the whole height.
 
+### [TELEMETRY]: confirmation by telemetry
+
+The section is optional and needs EdgeTX Switcher 0.7.3 or later: an older script refuses a file that contains it. It describes up to 12 channels; for each one, a sensor and what it must say for each value of the channel.
+
+```
+[TELEMETRY]
+FAIL_DELAY = 3
+CH5 = FM
+CH5 = 0,    DISARMED
+CH5 = 100,  ARMED
+CH6 = FM, mode_fail, 5
+CH6 = -100, IS ANGL STAB
+CH6 = 0,    IS HOR
+CH6 = 100,  IS ACRO AIR
+```
+
+| Line | Role |
+| --- | --- |
+| `FAIL_DELAY` | Common delay before the cross and the announcement, from 0.5 to 20 seconds (3 by default). |
+| `FAIL_SOUND` | Common failure announcement, in `SOUND_DIR`. Without this line: “Telemetry failure”, supplied in `/SCRIPTS/SWPAGE/LANG/`. |
+| `CHn = sensor, announcement, delay` | Checked channel and name of the sensor, as the radio shows it. The announcement and the delay of this channel are optional; `-` takes the common setting. |
+| `CHn = value, check` | One line per value of the channel, as in the status table: value in %, then what the sensor must say. |
+
+| Check | Confirmed when |
+| --- | --- |
+| `ARMED`, `DISARMED` | The drone is armed, disarmed (`FM` sensor). |
+| `IS ANGL STAB` | The text of the sensor is one of these words. |
+| `NOT RTH` | The text of the sensor is none of these words. |
+| `> 50`, `< 50` | The number given by the sensor is above, below. |
+| `-` | Never checked: no sign, no announcement. |
+
+Write **every** value of the channel, with `-` for those that are not checked: a missing value would be read as the nearest one. The sign appears in each cell of the status table that watches the channel. If no sound file is found, the radio plays two beeps.
+
 ### Colours
 
 | Name | Code | Name | Code |
@@ -596,6 +667,8 @@ EdgeTX Switcher never stays silent: every problem produces a message.
 | A button is not announced. | The sound file is missing, or the `MUTE` switch is in position. |
 | The page indicator does not appear. | Place the SwPgNum widget in the top bar. |
 | A change has no effect. | Restart the radio. |
+| A red cross although the drone is armed. | Telemetry is off or too slow (ELRS Telem Ratio setting, never **Race**), or the delay is too short. |
+| Neither tick nor cross. | The `FM` sensor is missing from the model, telemetry is off on the drone, or this state has no check in `[TELEMETRY]`. |
 | Touching does nothing. | Make a long press on the screen. Check `TOUCH = ON` and the App mode layout. During the in-flight lock, touch is off. |
 | 6-position selector: a position does nothing. | It is the position already in place: go through another position, or use the `SIXPOS_APPLY` switch. |
 
@@ -625,7 +698,7 @@ EdgeTX Switcher is designed never to leave an output in an unknown state.
 EdgeTX Switcher is made to stay light, even on the least powerful radios:
 
 - EdgeTX computes and sends the channels in a priority task; Lua scripts always come after. EdgeTX Switcher therefore cannot delay the flying controls.
-- Twenty times a second, the script uses about 550 Lua instructions and the display about 2,900, for a limit of 20,000 set by EdgeTX. With the Footer menu open, the display goes up to 7,600. These figures are measured on the test bench, with the real code of the script.
+- Twenty times a second, the script uses about 550 Lua instructions and the display about 2,900, for a limit of 20,000 set by EdgeTX. With the Footer menu open, the display goes up to 7,600. With twelve channels checked by telemetry, the maximum, the script goes up to 3,000. These figures are measured on the test bench, with the real code of the script.
 - The settings file is read in small pieces at start-up, then the parts only used to read it are freed from memory.
 
 To see the real load on your radio, open the **Statistics** screen of the main menu, **DEBUG** page: **Tmix max** is the longest computation of the channels, and **Lua scripts** gives the longest duration of the scripts. Reset the values on this page, use the radio on the ground for a few minutes while changing pages, then read them again.
@@ -680,11 +753,13 @@ Touch mode needs a radio with a touch screen (TX15, TX16S, T18…). On a 320 px 
 | MOMENTARY button | Footer menu button that gives a short pulse at each press. |
 | Output | What a button drives: a logical switch or a global variable. |
 | Page | A set of functions for the six buttons. |
+| Sensor | Value received from the drone by telemetry, listed in **Model > Telemetry**. `FM` is the flight mode. |
 | Single button | Button in no group: each press turns it on or off. |
 | Special function | Line of the model that triggers an action. One of them starts the engine. |
 | Status table | The cells at the bottom of the screen, showing the state of the channels. |
 | Sticky | Logical switch type that keeps its state. It is the only one a script can drive. |
 | SwPage, SwPgNum | Technical names of the two widgets: the button table and the page indicator. |
+| Telemetry | Information sent by the drone to the radio. |
 | Toggle | Button type that is on only while pressed. |
 | Widget | Small display program placed in a zone of the screen. |
 
@@ -700,5 +775,6 @@ Reports are public: leave out anything personal.
 
 | Version | Changes |
 | --- | --- |
+| 0.7.3 | **Confirmation by telemetry** (optional `[TELEMETRY]` section): a small green tick in the cell of the status table when the drone confirms the requested state, a small red cross and an announcement when it does not. Delay and announcement common or own to each channel. Without this section, nothing changes. |
 | 0.7.2 | Safer lock in flight: if the arming channel cannot be read for a moment, the radio stays locked; if the script meets an error, disarming always gives the touch screen back. |
 | 0.7.1 | First published version: EdgeTX Switcher (the radio script) and its editor EdgeTX Switcher Config. |

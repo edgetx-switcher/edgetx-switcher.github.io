@@ -1,7 +1,7 @@
 /* Reference runner for EdgeTX Switcher Config's simulation engine (not part of EdgeTX).
    Runs only when ORACLE_SCEN is set: loads RADIO/radio.yml and a model .yml with the firmware's own YAML reader,
    then plays a scenario with the firmware's own mixer (evalMixes) and logical switches.
-   Scenario lines:  radio <path> | model <path> | reset | ana <i> <v> | sw <i> <-1|0|1> | fs <i> <0|1> | trim <fm> <i> <v> | write <path> | writeradio <path>
+   Scenario lines:  radio <path> | model <path> | reset | ana <i> <v> | sw <i> <-1|0|1> | fs <i> <0|1> | trim <fm> <i> <v> | write <path> | writeradio <path> | crsffm <text>
                     step <n> (each step = 10 ms: switches read, evalMixes(1), every 10th step logicalSwitchesTimerTick()) | dump
    dump prints: D fm=<n> ch=<32 outputs> ls=<64 bits> gv=<15 values of the current flight mode> */
 #include "gtests.h"
@@ -17,6 +17,7 @@
 extern uint8_t s_mixer_first_run_done;
 extern void initCustomSwitches();
 void logicalSwitchesTimerTick();
+void processCrossfireTelemetryFrame(uint8_t module, uint8_t* rxBuffer, uint8_t rxBufferCount);
 extern int32_t act[MAX_MIXERS];
 extern MixState mixState[MAX_MIXERS];
 
@@ -101,6 +102,11 @@ TEST(Oracle, Run)
       tree.generate([](void* o, const char* str, size_t len) -> bool { ((std::string*)o)->append(str, len); return true; }, &body);
       uint16_t sum = crc16(0, (const uint8_t*)body.data(), body.size(), 0xFFFF);
       FILE* f = fopen(p.c_str(), "wb"); fprintf(f, "checksum: %u\r\n", (unsigned)sum); fwrite(body.data(), 1, body.size(), f); fclose(f);
+    }
+    else if (cmd == "crsffm"){   /* a CRSF flight mode frame (0x21) received by module 0, then the text of every text sensor of the model */
+      std::string t; in >> t; uint8_t b[64] = {0}; b[0] = 0xEA; b[1] = (uint8_t)(t.size() + 3); b[2] = 0x21; memcpy(b + 3, t.c_str(), t.size() + 1);
+      processCrossfireTelemetryFrame(0, b, (uint8_t)(t.size() + 5));
+      fprintf(out, "T"); for (int i = 0; i < MAX_TELEMETRY_SENSORS; i++) if (g_model.telemetrySensors[i].isAvailable() && g_model.telemetrySensors[i].unit == UNIT_TEXT) fprintf(out, " %d:%.4s=%s", i, g_model.telemetrySensors[i].label, telemetryItems[i].text); fprintf(out, "\n");
     }
     else if (cmd == "dump"){
       uint8_t fm = getFlightMode();

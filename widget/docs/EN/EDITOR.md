@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.14.0
+Version 0.15.0
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -217,6 +217,7 @@ The file opens in **TEST** mode (in green). On the preview, a green **T** badge 
 | Hear the announcements | Turn on the **Audio** switch. The announcements are those of the buttons, of the pages, of the cells of the status table and of the Play track functions of the model. |
 | Try the in-flight lock | Turn on the **Armed** switch. If the padlock is closed, LOCKED is shown and the buttons are locked; if only trims turn the pages, the arrows no longer turn them. |
 | Change the status table | Drag the ranges of the channels under the screen (or ← and → when a range is selected). |
+| Simulate the answer of the drone | Under **Simulated telemetry** (when the [confirmation by telemetry](#confirmation-by-telemetry) is on), touch a channel so that the drone no longer confirms it. |
 | Go back to the starting state | Click **Reset**. |
 
 Under each key, the text of its cell is shown, as on the radio.
@@ -282,12 +283,31 @@ The type of the group, RADIO or EXCLUSIVE, is chosen in its settings.
 The tabs at the top of the right column open:
 
 - **Footer** (footer menu): its buttons, the controls that show it and the length of the pulses;
-- **Status** (status table): its cells, the channels watched and the text of each value;
+- **Status** (status table): its cells, the channels watched, the text of each value and the confirmation by telemetry;
 - **Global** (general settings): the language, the controls that turn pages, the announcements, the colours, the in-flight lock, touch mode and the 6-position selector.
 
 In the general settings and the status table, the keys of the current page stay shown with their bubbles, as for the Footer menu. Touch one to edit it: its page opens, with that key chosen.
 
 A **Default value** link puts a setting back to its original value.
+
+### Confirmation by telemetry
+
+The drone can confirm that the requested state is really its own: a small green tick appears in the cell of the status table, or a small red cross with an announcement if it does not confirm it. The principle, what the drone can confirm and what is needed on the drone and ELRS side are described in the manual of the script, part [Confirmation by telemetry](MANUAL.md#confirmation-by-telemetry).
+
+![Status tab: confirmation by telemetry](img/editor_telemetry.jpg)
+
+In the **Status** tab, turn on **Check the real state of the drone**. The editor recognises arming and the flight mode from your cells and from the lock, and prepares their check. You then set, if needed:
+
+- the **common failure announcement**: “Telemetry failure”, supplied, or one of yours;
+- the **common delay**: the time given to the drone to answer, from 0.5 to 20 seconds;
+- for **each checked channel**: the expected answer for each value (Armed, Disarmed, Angle mode…), an announcement and a delay of its own, and the sensor to read;
+- **Add a channel…**: a channel without a cell can be checked too; the announcement is then the only sign.
+
+The same settings are also in each cell, under its values. When a value or the channel of the cell changes, the check follows. If nothing can be checked (turtle mode, buzzer…), the editor says so.
+
+When the `FM` sensor is missing from the EdgeTX model, it is added at the save, like the other settings EdgeTX Switcher needs.
+
+**In TEST**, a drone is simulated under the screen, and in the TEST part of the Model page: on or off, and for each checked channel, confirms or does not confirm. The delay, the cross and the announcement are those of the radio.
 
 ### Copying a button or a cell
 
@@ -476,6 +496,7 @@ The model file (`/MODELS/*.yml`) holds settings that EdgeTX Switcher needs. The 
 | Logical switches of the outputs | Created if missing: Sticky, Persistent. |
 | Logical switch of the lock (`LOCK_TOUCH`) | Created if missing: Sticky, not persistent. |
 | Special functions | “Run the script swpage” and “No Touch” during the lock, if missing. |
+| `FM` sensor (flight mode) | Added if missing, when the confirmation by telemetry reads it and the module is ELRS or Crossfire. |
 | Trims named in the file (`PAGE_PREV`, `PAGE_NEXT`, `SWITCH` of the Footer menu) | Disabled in the flight modes, so that they no longer offset the stick at each press. The confirmation flags it in orange, with the name of the trim. On a plane, a glider or a helicopter, choose the arrows of the Footer menu instead. **A trim that no line names is never touched**: it stays for flying. |
 
 **Rules:**
@@ -750,6 +771,7 @@ The gear ⚙️, top right, opens the settings of the editor. They change nothin
 | Setting | Role |
 | --- | --- |
 | 🌐 **Language** | Language of the editor (also from the FR / EN menu, top right). The language of the radio messages is set in the general settings of the file. |
+| 🧩 **Display** | **Full**: every setting. **Simplified**: see [below](#simplified-display). |
 | 👓 **Comfort** | Large text, help always shown, show the guided tour again, list of keyboard shortcuts. |
 | 🔘 **Shape of the keys under the screen** | Each shape is shown by its drawing: round, square, rectangles, vertical rectangles or arrows. The **Space in the middle** option leaves a small space between the two halves of the row (3 and 3 buttons, or 2 and 2 on a radio with 4 buttons), for every shape. The example shows the result. |
 | 💾 **Working place** | The structure of Companion, or the SD card of the radio: the same choice as **Open a working place…**. It is also used for the announcements and the backgrounds. |
@@ -758,6 +780,15 @@ The gear ⚙️, top right, opens the settings of the editor. They change nothin
 | 📐 **Radio and screen sizes** | The radio of the preview. **See the preview on every screen size** shows the page on the four EdgeTX screen sizes (drawn only when you open it). |
 | 📤 **Saving these settings** | Exports or imports the tool settings, for another device. |
 | 🔄 **Tool version** | **Check for an update**: only when you press this button, the editor asks its official page for the number of the latest version; nothing else is sent. If a newer version exists, **Update now** installs it and restarts the editor (your work in progress is kept). An offline copy (zip) points to the download page. |
+
+### Simplified display
+
+The **Simplified** display shows the common settings and folds the others. It is chosen on the welcome screen or in the tool settings, and stays chosen on this device.
+
+- **Buttons page**: in each frame, the less common settings are under a single line, **Advanced options**. The line names those your file uses; a click opens them.
+- **Model page**: eight parts are shown. **More parts** opens the others (logical switches, inputs, mixes, outputs, flight modes, variables, special functions, whole file). A part with a change waiting stays shown.
+
+Nothing is removed or changed in your files, and a point to check in a folded setting opens it.
 
 ## Keyboard shortcuts
 
@@ -827,6 +858,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.15.0 | **Confirmation by telemetry** (EdgeTX Switcher 0.7.3): green tick or red cross in the status table, failure announcement common or own to each channel, adjustable delay, `FM` sensor added to the model, simulated drone in TEST. **Simplified display**, as an option: the less common settings are folded. Model page: name of the model, file, radio and EdgeTX version at the top left; Write / Read button of fixed width; a theme is chosen without the page moving, the thumbnail chosen is orange. |
 | 0.14.0 | **Buttons and Model pages, one radio**: the test is shared (arming, channels, Footer, sound, announcements, pages, trims), a setting changed on one side acts at once on the other, the model is shown as the save will write it, and the number of points to check is the same. **Undo and Redo** on both pages, in the order of the work, even after a save. **Model page**: parts with short names, sorted by theme with a pictogram, the part shown on an orange background, band of pictograms on a phone; Write / Read button with two sides; an open form ends with Confirm or Cancel, and a message explains it. Touch mode set from the Screens part too. Fixed: the threshold of a logical switch beyond the ranges of the radio was accepted; the arrow keys turned the page while a range was being set. |
 | 0.13.0 | **Buttons linked to the channels**: the channel and the value of each button, linked one by one or all at once, and the ranges to enter in Betaflight or INAV. **Ground check**: a sheet to tick made from the model, printable, where only the changed lines are to be done again. **Trims**: a trim that no line of the file names is never disabled any more; a second page brings the arrows of the Footer menu. **New settings**: switch positions at start-up, names of the switches and pots, model picture, duplicate for another craft. Pages quicker on a slow device. Fixed: the advice given after a profile for a global variable. |
 | 0.12.0 | **Safer writings**: the calibration, internal module and selected model of a radio are never replaced; a file changed meanwhile is not overwritten; an interrupted writing is found and put right at the next opening; the settings the flight depends on are pointed out when they change; an older EdgeTX asks for confirmation; missing files are named. **Model part**: no box at the top of the page any more, one **Read / Write** button and the check button in the top bar, always visible. **Histories** in the Open · Import menu, with the **automatic copies** to put back and the versions of the model to take back. **Live test**: trims (checked with the firmware, 28800 states) and a padlock on every momentary switch. **Screen theme**: choose one, or make one from a photo. Changes of the model not saved are kept if the app closes. Fixed: the failsafe was offered with ELRS / Crossfire, where the radio does not send it; the trims of the model had a wrong number (T1 to T4). |

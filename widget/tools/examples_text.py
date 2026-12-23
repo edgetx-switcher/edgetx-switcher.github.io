@@ -18,6 +18,23 @@ C['EN'] = {
 #ZONE = SWITCH, 2, !SC-, AUDIO ON, 64D264, AUDIO OFF, FF6464
 #ZONE = PAGE, 1
 #ZONE = TIME, 1""",
+ 'TELEBLOCK': """# ==============================================================================
+#  [TELEMETRY]: does the drone confirm the state asked by a channel? Green tick in the cell of the channel when
+#  it does; red cross and one announcement when it does not after FAIL_DELAY seconds. Remove the “#” to use it.
+#  CHn = sensor, own announcement, own delay (the last two are optional), then one line per value of the channel:
+#  CHn = value, check. Checks: ARMED, DISARMED, IS words, NOT words, > number, < number, - (none).
+#  FM: flight mode sensor, sent by Betaflight and INAV (telemetry on). FAIL_SOUND = announcement for every channel.
+# ==============================================================================
+
+#[TELEMETRY]
+#FAIL_DELAY = 3
+#CH5 = FM
+#CH5 = 0,    DISARMED
+#CH5 = 100,  ARMED
+#CH6 = FM
+#CH6 = -100, IS ANGL STAB
+#CH6 = 0,    IS HOR
+#CH6 = 100,  IS ACRO AIR""",
  'TITLE': 'settings of buttons SW1..SW6 by pages (example)',
  'NAME': 'The file name must be the exact model name:  /SCRIPTS/SWPAGE/<model name>.txt',
  'COPY': 'Copy this file there, rename it, adapt it. After a change: restart the radio.',
@@ -79,6 +96,25 @@ C['FR'] = {
 #ZONE = SWITCH, 2, !SC-, AUDIO ON, 64D264, AUDIO OFF, FF6464
 #ZONE = PAGE, 1
 #ZONE = TIME, 1""",
+ 'TELEBLOCK': """# ==============================================================================
+#  [TELEMETRY] : le drone confirme-t-il l'état demandé par une voie ? Coche verte dans la case de la voie s'il le
+#  confirme ; croix rouge et une seule annonce s'il ne le confirme pas après FAIL_DELAY secondes.
+#  Retirer les « # » pour l'utiliser.
+#  CHn = capteur, annonce propre, délai propre (les deux derniers facultatifs), puis une ligne par valeur de la voie :
+#  CHn = valeur, contrôle. Contrôles : ARMED, DISARMED, IS mots, NOT mots, > nombre, < nombre, - (aucun).
+#  FM : capteur du mode de vol, envoyé par Betaflight et INAV (télémétrie activée).
+#  FAIL_SOUND = annonce commune à toutes les voies (sans cette ligne : « Échec télémétrie », fournie).
+# ==============================================================================
+
+#[TELEMETRY]
+#FAIL_DELAY = 3
+#CH5 = FM
+#CH5 = 0,    DISARMED
+#CH5 = 100,  ARMED
+#CH6 = FM
+#CH6 = -100, IS ANGL STAB
+#CH6 = 0,    IS HOR
+#CH6 = 100,  IS ACRO AIR""",
  'TITLE': 'paramétrage des boutons SW1..SW6 par pages (exemple)',
  'NAME': 'Le fichier doit porter le nom exact du modèle :  /SCRIPTS/SWPAGE/<nom du modèle>.txt',
  'COPY': "Copier ce fichier à cet endroit, le renommer, l'adapter. Après modification : redémarrer la radio.",

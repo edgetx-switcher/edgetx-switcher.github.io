@@ -19,6 +19,10 @@ local LIBFILE = "/SCRIPTS/SWPAGE/swlib.lua"
 local ERRFILE = "/SCRIPTS/SWPAGE/error.log"
 local SETTLE  = 25      -- delai (x10 ms) avant de verifier qu'une sortie a bien pris sa valeur
 local RETRY   = 3       -- nombre de re-ecritures avant de signaler un defaut sur un bouton
+local TTICK   = 10      -- telemetrie : une lecture toutes les 100 ms (x10 ms)
+local TGRACE  = 1000    -- capteur jamais recu depuis la liaison : 10 s au moins avant de declarer un echec (demarrage du drone)
+local TSAME   = 500     -- l'annonce d'echec commune n'est pas repetee avant 5 s (x10 ms)
+local TLOST   = 1000    -- liaison absente depuis 10 s : drone eteint, plus rien n'est attendu de la telemetrie
 local LEDTICK = 100     -- re-ecriture periodique des LEDs (x10 ms)
 local VSTEP   = 2       -- boutons inactifs dont les sorties sont verifiees a chaque cycle (a tour de role)
 
@@ -46,6 +50,9 @@ local maskF, fmaskF = 0, 0       -- etats et defauts des boutons du menu Footer
 local SHM_FOOT = 14
 local SHM_CMD = 13               -- commandes du tactile envoyees par le widget (numero * 16 + code)
 local SHM_POP = 12               -- fenetre d'information a afficher par le widget (numero * 16 + Footer 8 + bouton)
+local SHM_TELE = 11              -- signes de la telemetrie, 2 bits par voie suivie
+local tele                       -- voies suivies par la telemetrie (nil : aucune)
+local tTele, tLink, linkOn, teleM = 0, nil, false, 0
 local popSeq = 0                 -- numero de la derniere fenetre demandee
 local cmdLast = 0                -- derniere commande traitee
 local navSync = false             -- vrai : reprendre l'etat des inters de page sans changer de page
@@ -191,7 +198,8 @@ end
 -- appui dans le meme groupe remplace l'annonce en attente et relance le delai : apres une serie
 -- d'appuis rapides, seule la derniere fonction choisie est dite.
 -- name = chemin complet du fichier son (prepare au demarrage), ou nil ; num = numero a dire, ou nil.
-local function say(key, name, num)
+-- delay : delai propre a cette annonce (x10 ms), sinon celui des pages ou des boutons.
+local function say(key, name, num, delay)
   local e
   for i = 1, np do
     if pend[i].key == key then e = pend[i] end
@@ -207,7 +215,7 @@ local function say(key, name, num)
   end
   e.name = name
   e.num = num
-  e.d = (key == cfg.pages) and cfg.annDelayPage or cfg.annDelay     -- delai propre aux pages
+  e.d = delay or ((key == cfg.pages) and cfg.annDelayPage or cfg.annDelay)     -- delai propre aux pages
   e.t = now
 end
 
@@ -219,6 +227,9 @@ local function speak(t)
       if not muted then
         if e.name then
           pcall(playFile, e.name)
+        elseif e.num == -1 then
+          pcall(playTone, 700, 180, 80, 0, -8)           -- echec sans fichier son : deux bips descendants
+          pcall(playTone, 500, 300, 0, 0, -8)
         elseif e.num then
           pcall(playNumber, e.num, 0)
         end
@@ -377,6 +388,185 @@ local function press(i)
     end
     say(g, b.sp, nil)
   end
+end
+
+---------------------------------------------------------------------------------------------------
+-- Telemetrie : l'etat demande (la valeur d'une voie) est-il confirme par le drone ?
+--   confirme : coche verte, aucun son. Non confirme au bout du delai : croix rouge et une annonce, une seule
+--   fois. Aucun signe tant que rien n'est recu, pendant l'attente, ou si le capteur ne dit rien de cet etat.
+---------------------------------------------------------------------------------------------------
+
+-- Texte du capteur de mode de vol (FM). Betaflight ajoute * (ou ! ou ?) quand le drone est desarme ; INAV
+-- ecrit OK, WAIT ou !ERR. "!FS!" (failsafe) ne dit rien de l'armement. Lu seulement quand il change.
+local function decode(s, v)
+  s.v = v
+  s.txt, s.num, s.arm = nil, nil, nil
+  if type(v) == "number" then
+    s.num = v
+  elseif type(v) == "string" then
+    local u = string.upper(v)
+    if u == "" then return end
+    if u ~= "!FS!" then
+      local z = string.sub(u, -1)
+      local dis = z == "*" or z == "!" or z == "?"
+      if dis and #u > 1 then u = string.sub(u, 1, -2) end
+      s.arm = not (dis or u == "OK" or u == "WAIT" or u == "!ERR")
+    end
+    s.txt = u
+  end
+end
+
+-- Le capteur confirme-t-il ce test ? 1 oui, -1 non, 0 il n'en dit rien
+local function says(q, s)
+  if not q then return 0 end
+  local op = q.op
+  if op <= 2 then
+    if s.arm == nil then return 0 end
+    return (s.arm == (op == 1)) and 1 or -1
+  elseif op <= 4 then
+    if not s.txt then return 0 end
+    local hit = q.set[s.txt] == true
+    if op == 4 then return hit and -1 or 1 end
+    return hit and 1 or 0
+  end
+  if not s.num then return 0 end
+  if op == 5 then return (s.num > q.n) and 1 or -1 end
+  return (s.num < q.n) and 1 or -1
+end
+
+local function watch(c, s, t)
+  local v = getValue(MIXSRC_CH1 + c.ch - 1)
+  if type(v) ~= "number" then return end
+  -- etat demande : la valeur la plus proche de la voie, comme dans le tableau d'etat
+  local pct = v * 100 / 1024
+  local vals = c.vals
+  local k, dm
+  for i = 1, #vals do
+    local d = vals[i].v - pct
+    if d < 0 then d = -d end
+    if not dm or d < dm then dm, k = d, i end
+  end
+  if not k then return end
+  if k ~= c.k then
+    if c.k then c.tCmd = t end                -- changement demande par le pilote (pas l'etat au demarrage)
+    c.k, c.tBad, c.said, c.mark = k, nil, false, 0
+  end
+  local q = vals[k].q
+  local r = 0
+  if not tLink then
+    c.tCmd = nil                              -- aucune telemetrie : rien n'est attendu
+  elseif not q then
+    r = 0
+  elseif not linkOn then
+    -- liaison perdue : EdgeTX l'annonce lui-meme ; seul un changement demande depuis n'est pas confirme
+    if c.tCmd and c.tCmd >= tLink then r = -1 end
+  elseif not s.cur then
+    r = -1                                    -- liaison presente, mais ce capteur ne donne rien
+  else
+    r = says(q, s)
+    if r == 0 and q.op == 3 then
+      -- autre texte : c'est un refus s'il confirme une autre valeur de la voie, sinon il ne dit rien
+      for i = 1, #vals do
+        if i ~= k and says(vals[i].q, s) == 1 then r = -1 end
+      end
+    end
+  end
+  if r >= 0 then
+    c.mark, c.tBad = r, nil
+    if r == 1 or not tLink then c.said = false end
+    return
+  end
+  local d = c.delay or tele.delay
+  if not s.seen and d < TGRACE then d = TGRACE end
+  if not c.tBad then
+    c.tBad = t
+    c.mark = 0
+  end
+  if (t - c.tBad) >= d then
+    c.mark = 2
+    if not c.said then
+      c.said = true
+      if c.sp then
+        say(c, c.sp, nil, 0)
+      elseif not tele.tS or (t - tele.tS) >= TSAME then
+        tele.tS = t                           -- meme cause, plusieurs voies : l'annonce commune n'est dite qu'une fois
+        say(tele, tele.sp, (not tele.sp) and -1 or nil, 0)
+      end
+    end
+  end
+end
+
+local function teleCycle(t)
+  if (t - tTele) < TTICK then return end
+  tTele = t
+  local rssi = getRSSI()
+  linkOn = type(rssi) == "number" and rssi > 0
+  local ss = tele.sens
+  if linkOn then
+    tLink = t
+  elseif tLink and (t - tLink) > TLOST then
+    tLink = nil
+    for i = 1, #ss do ss[i].seen, ss[i].v = false, nil end
+  end
+  for i = 1, #ss do
+    local s = ss[i]
+    s.cur = false
+    if linkOn then
+      if not s.id and (t - s.tId) >= 200 then
+        s.tId = t                             -- capteur decouvert apres le demarrage : cherche toutes les 2 s
+        local f = getFieldInfo(s.name)
+        s.id = type(f) == "table" and f.id or nil
+      end
+      if s.id then
+        local v, cur = getSourceValue(s.id)
+        if v ~= nil and cur then
+          if v ~= s.v then decode(s, v) end
+          s.seen, s.cur = true, true
+        end
+      end
+    end
+  end
+  local m, w = 0, 1
+  for i = 1, #tele do
+    local c = tele[i]
+    watch(c, ss[c.si], t)
+    m = m + c.mark * w
+    w = w * 4
+  end
+  if m ~= teleM then
+    teleM = m
+    setShmVar(SHM_TELE, m)
+  end
+end
+
+-- Au demarrage : capteurs distincts, fichiers des annonces d'echec (verifies : un echec doit toujours s'entendre)
+local function initTele(dir, code, file)
+  tele = nil
+  tTele, tLink, linkOn, teleM = -TTICK, nil, false, 0
+  local te = cfg.tele
+  if not te or #te == 0 or not (getSourceValue and getRSSI and getFieldInfo) then return end
+  local function exists(p)
+    local f = io.open(p, "r")
+    if not f then return nil end
+    io.close(f)
+    return p
+  end
+  te.sp = (te.snd and exists(cfg.sounds .. te.snd .. ".wav")) or exists(dir .. code .. "/" .. file .. ".wav")
+          or exists(dir .. "EN/" .. file .. ".wav")
+  te.sens = {}
+  for i = 1, #te do
+    local c = te[i]
+    c.sp = c.snd and exists(cfg.sounds .. c.snd .. ".wav") or nil
+    c.mark, c.said = 0, false
+    for j = 1, #te.sens do
+      if te.sens[j].name == c.src then c.si = j end
+    end
+    if not c.si then
+      c.si = #te.sens + 1
+      te.sens[c.si] = { name = c.src, tId = -200, seen = false, cur = false }
+    end
+  end
+  tele = te
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -688,6 +878,7 @@ end
 
 local function init()
   cfg = nil
+  tele = nil
   status = 1
   page = 1
   queue, qn = {}, 0
@@ -715,6 +906,8 @@ local function init()
     SHM_STATE, SHM_BEAT, SHM_FOOT, SHM_CMD = lib.SHM_STATE, lib.SHM_BEAT, lib.SHM_FOOT, lib.SHM_CMD
     SHM_POP = lib.SHM_POP or SHM_POP
     setShmVar(SHM_POP, 0)            -- aucune fenetre en attente au demarrage
+    SHM_TELE = lib.SHM_TELE or SHM_TELE
+    setShmVar(SHM_TELE, 0)
     local c, err = lib.load()
     if not c then error(err, 0) end
     cfg = c
@@ -731,6 +924,7 @@ local function init()
     if cfg.counter then gvLast = model.getGlobalVariable(cfg.counter, 0) end
     cmdLast = getShmVar and getShmVar(SHM_CMD) or 0      -- une commande d'avant le demarrage est ignoree
     if cfg.ftrList then ftrOn = ftrHeld() end
+    initTele(lib.LANGDIR, cfg.lang, lib.TELESND)
     if cfg.lockArm then
       locked = lockState()
       if cfg.lockLs then sticky(cfg.lockLs, locked) end   -- toujours ecrit au demarrage
@@ -754,6 +948,11 @@ local function run()
     local okL, eL = true, nil
     if cfg.lockArm then okL, eL = pcall(lockCycle) end
     local ok, e = pcall(cycle)
+    -- la telemetrie a part : une erreur y est notee, sans jamais gener les boutons ni leur affichage
+    if tele then
+      local okT, eT = pcall(teleCycle, now)
+      if not okT then log(eT) end
+    end
     if ok and not okL then ok, e = false, eL end
     if ok then
       status = 0

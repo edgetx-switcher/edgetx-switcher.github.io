@@ -15,7 +15,9 @@ import test_footer as F
 boot, state, err, tap = F.boot, F.state, F.err, F.tap
 L60 = 59
 API = ['getTime', 'getValue', 'getSwitchValue', 'getLogicalSwitchValue', 'setStickySwitch', 'getShmVar', 'setShmVar',
-       'setCFSLedColor', 'playFile', 'playNumber', 'model.getGlobalVariable', 'model.setGlobalVariable']
+       'setCFSLedColor', 'playFile', 'playNumber', 'model.getGlobalVariable', 'model.setGlobalVariable',
+       'getSourceValue', 'getRSSI', 'getFieldInfo', 'playTone']      # 0.7.3 : telemetrie
+TELE = '\n[TELEMETRY]\nFAIL_DELAY = 0.5\nCH5 = FM\nCH5 = 0, DISARMED\nCH5 = 100, ARMED\nCH6 = NEUF\nCH6 = 0, IS A\n'
 
 
 class Faults:
@@ -49,8 +51,9 @@ def arm(s, on):
 
 
 def start(armed):
-    s = boot(USER)
+    s = boot(USER + TELE)
     s.radio.ch = [0] * 32
+    s.radio.sensors, s.radio.tele, s.radio.rssi = ['FM'], {'FM': 'ANGL*'}, 90
     s.eng_state.lua.globals()   # (le tableau des voies est relu par getValue a chaque appel)
     s.step(4)
     for n in (1, 3, 5):

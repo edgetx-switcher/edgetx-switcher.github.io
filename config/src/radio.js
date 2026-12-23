@@ -1,4 +1,4 @@
-/* ===== RADIO: faithful JavaScript port of SwPage 0.7.2 (swlib.lua + widget SwPage/main.lua)
+/* ===== RADIO: faithful JavaScript port of SwPage 0.7.3 (swlib.lua + widget SwPage/main.lua)
    Same reading, same checks, same layout, same drawing, with the EdgeTX 2.12.5 fonts. ===== */
 const RADIO = (() => {
 'use strict';
@@ -274,6 +274,42 @@ function parseStatus(st, cfg, k, v){
   cell.vals.push({v:val, txt, mode, col, bOn, bOff, ln:st.ln});
   return null;
 }
+/* [TELEMETRY] (swlib parseTest, parseTele) */
+const TELOP = {ARMED:1, DISARMED:2, IS:3, NOT:4};
+function parseTest(x){
+  let m = /^([<>])\s*(-?[\d.]+)$/.exec(x);
+  if (m){ const n = num(m[2]); return n === null ? null : {op:m[1] === '>' ? 5 : 6, n}; }
+  m = /^([A-Z]+)\s*(.*)$/.exec(upper(x)); const op = m && TELOP[m[1]];
+  if (!op) return null;
+  if (op <= 2) return m[2] === '' ? {op} : null;
+  const w = m[2].split(/\s+/).filter(Boolean);
+  return w.length > 0 && w.length <= 8 ? {op, set:new Set(w)} : null;
+}
+function teleDelay(k, v){ const d = num(v); return d === null || d < 0.5 || d > 20 ? [null, T('TELE_DELAY', k)] : [floor(d * 100 + 0.5)]; }
+function parseTele(st, cfg, k, v){
+  const te = cfg.tele;
+  if (k === 'FAIL_SOUND'){ te.snd = v !== '' && v !== '-' ? v : null; return null; }
+  if (k === 'FAIL_DELAY'){ const [d, e] = teleDelay(k, v); if (d === null) return e; te.delay = d; return null; }
+  const m = /^CH(\d+)$/.exec(k), ch = m ? +m[1] : null;
+  if (ch === null) return T('UNKNOWN_PARAM', k);
+  if (ch < 1 || ch > 32) return T('CH_RANGE', k);
+  const f = fieldsOf(v); let c = te.list.find(x => x.ch === ch); const val = num(f[0]);
+  if (val === null){
+    if (c) return T('TWICE', '[TELEMETRY]', k);
+    if (f[0] === '' || blen(f[0]) > 6 || f.length > 3) return T('TELE_SENSOR', k);
+    if (te.list.length >= MAXCELLS) return T('TELE_MAX', MAXCELLS);
+    c = {ch, src:f[0], vals:[], ln:st.ln};
+    if (f[1] && f[1] !== '-') c.snd = f[1];
+    if (f[2] && f[2] !== '-'){ const [d, e] = teleDelay(k, f[2]); if (d === null) return e; c.delay = d; }
+    te.list.push(c); return null;
+  }
+  if (!c) return T('TELE_SENSOR', k);
+  if (val < -150 || val > 150) return T('CELL_BAD_VALUE', f[0]);
+  if (c.vals.length >= 12) return T('CELL_MAX_VALUES', 12);
+  const has = f[1] && f[1] !== '-', q = has ? parseTest(f[1]) : null;
+  if (f.length > 2 || (has && !q)) return T('TELE_TEST', v);
+  c.vals.push({v:val, q}); return null;
+}
 /* [TOPBAR] (swlib parseZone) */
 const MAXZONES = 8, MAXZTEXT = 12;
 const ZEX = {PAGE:'PAGE, 1', TIME:'TIME, 1', RADIO:'RADIO, 1', VALUE:'VALUE, 1, tx-voltage, BAT', TIMER:'TIMER, 1, 1', TEXT:'TEXT, 2, TINYWHOOP, WHITE',
@@ -336,6 +372,7 @@ function parseLine(st, line){
     const sec = upper(trim(sm[1])); st.sec = sec;
     if (sec === 'GENERAL') st.cur = null;
     else if (sec === 'STATUS') st.cur = null;
+    else if (sec === 'TELEMETRY'){ if (cfg.tele) return T('ONE_SECTION', '[TELEMETRY]'); cfg.tele = {delay:300, list:[]}; st.cur = null; }
     else if (sec === 'TOPBAR'){ if (cfg.zones) return T('ONE_SECTION', '[TOPBAR]'); cfg.zones = []; st.cur = null; }
     else if (sec === 'FOOTER_MENU'){ if (cfg.ftr) return T('ONE_SECTION', '[FOOTER_MENU]'); st.cur = {name:'', btn:{}, grp:[], ln:st.ln, ftr:true}; cfg.ftr = st.cur; }
     else if (sec === 'PAGE'){ if (cfg.pages.length >= MAXPAGES) return MAXPAGES + ' pages maximum'; st.cur = {name:'', btn:{}, grp:[], ln:st.ln, num:cfg.pages.length + 1}; cfg.pages.push(st.cur); }
@@ -348,6 +385,7 @@ function parseLine(st, line){
   const k = upper(km[1]), v = km[2];
   if (sec === 'GENERAL') return parseGeneral(cfg, k, v);
   if (sec === 'STATUS') return parseStatus(st, cfg, k, v);
+  if (sec === 'TELEMETRY') return parseTele(st, cfg, k, v);
   if (sec === 'TOPBAR'){ if (k !== 'ZONE') return T('UNKNOWN_PARAM', k); return parseZone(cfg, v); }
   const cur = st.cur;
   const dm = /^SW(\d)$/.exec(k); const d = dm ? +dm[1] : null;
@@ -462,6 +500,14 @@ function checkOutputs(cfg){
   if (cfg.lockLs !== undefined){ if (!cfg.lockArm) return E(0, T('LOCK_TOUCH_NEEDS')); if (lsOwner[cfg.lockLs]) return E(0, T('LOCK_TOUCH_USED', cfg.lockLs + 1)); }
   if (cfg.counter !== undefined && gvOwner[cfg.counter]) return E(0, T('COUNTER_USED', cfg.counter + 1));
   for (let n = cfg.cells + 1; n <= MAXCELLS; n++){ const cell = cfg.status[n]; if (cell) return E(cell.ln, T('CELL_BEYOND', n, cfg.cells)); }
+  /* telemetry: a cell of the status table shows the mark of its channel; paths of the announcements */
+  const te = cfg.tele;
+  if (te){
+    if (te.snd && blen(cfg.sounds) + blen(te.snd) + 4 > MAXPATH) return E(0, T('SOUND_PATH', MAXPATH, cfg.sounds + te.snd + '.wav'));
+    for (let i = 0; i < te.list.length; i++){ const c = te.list[i];
+      if (c.snd && blen(cfg.sounds) + blen(c.snd) + 4 > MAXPATH) return E(c.ln, T('SOUND_PATH', MAXPATH, cfg.sounds + c.snd + '.wav'));
+      for (let n = 1; n <= MAXCELLS; n++){ const cell = cfg.status[n]; if (cell && cell.ch === c.ch) cell.tw = i + 1; } }
+  }
   return null;
 }
 /* switches cannot be looked up without the radio: names are compared as written (T1-/T1+ = AUTO) */
@@ -877,6 +923,7 @@ function buildPic(key, s){
   parse(v === 'OFF' ? lineS : fillS, ops); if (v !== 'OFF') parse(kS, kops);
   return [ops, kops];
 }
+const TMARK = [null, '#CHECK_ON', '#CROSS_ON'], TCOL = [null, q([40, 230, 70]), q([255, 60, 60])];
 function drawOps(lcd, ops, x, y, col){
   for (const o of ops){
     if (o[0] === 1) lcd.fillTri(x + o[1], y + o[2], x + o[3], y + o[4], x + o[5], y + o[6], col);
@@ -968,6 +1015,15 @@ function render(ctx, R, o){
       if (mode === 'FRAME') lcd.drawRect(x0, y0, bw, bh, best.edgeq, FRAME);
       if (txt){ const [tw, th] = fx.sizeText(txt, fi); const px = S.x[i] + floor((S.w[i] - tw) / 2), py = S.y[i] + floor(rs / 2 - th * 0.47 + 0.5);
         if (dark) put(txt, fi, px, py, BLACK, false); else put(txt, fi, px, py, WHITE, shadow); }
+    }
+    /* marks of the telemetry, over the cells: small green tick or red cross on a black disc, in the corner */
+    const tm = o.tele || 0; if (!tm || alarm) return;
+    for (let i = 1; i <= S.n; i++){
+      const cell = cfg.status[i], m = cell && cell.tw ? floor(tm / Math.pow(4, cell.tw - 1)) % 4 : 0; if (m !== 1 && m !== 2) continue;
+      const bw = S.bw[i]; let r = floor(Math.min(rs, bw / 3) * 0.14); if (r < 5) r = 5;
+      const cx = S.x0[i] + bw - r - 2, cy = S.y0[i] + r + 2;
+      lcd.fillCircle(cx, cy, r + 1, WHITE); lcd.fillCircle(cx, cy, r, BLACK);
+      picture(lcd, TMARK[m], 2 * r - 2, cx - r + 1, cy - r + 1, TCOL[m], false);
     }
   };
   const digitCell = (L, row, mask) => {

@@ -57,6 +57,10 @@ LOCK_ARMED_SYNTAX = LOCK_ARMED = voie, > ou <, seuil en % de -100 à 100 (ex. LO
 LOCK_TOUCH_SYNTAX = LOCK_TOUCH = inter logique de L1 à L64 (ex. LOCK_TOUCH = L60)
 LOCK_TEXT_LEN = LOCK_TEXT : 1 à %1 caractères
 DELAY_RANGE = %1 entre 0 et 5 secondes (avec un point : 0.6)
+TELE_SENSOR = [TELEMETRY] %1 : donnez d'abord le capteur (ex. %1 = FM)
+TELE_TEST = [TELEMETRY] : test non reconnu : %1 (ARMED, DISARMED, IS ANGL, NOT ANGL, > 5, < 5)
+TELE_DELAY = [TELEMETRY] %1 : délai de 0.5 à 20 secondes
+TELE_MAX = [TELEMETRY] : %1 voies au plus
 UNKNOWN_PARAM = paramètre inconnu : %1
 CELL_RANGE = cases S1 à S%1 : %2
 CH_RANGE = voie hors limites : %1

@@ -19,7 +19,8 @@ function split(text){
   const eol = /\r\n/.test(text) ? '\r\n' : '\n';
   const L = String(text).split(/\r?\n/);
   const last = L.length && L[L.length - 1] === '' ? L.pop() : null;
-  return {L, eol, endEol:last !== null};
+  const m = /^( +)\S/m.exec(text);                 /* 3 on the radio, 2 when Companion has written the file */
+  return {L, eol, endEol:last !== null, ind:m ? m[1].length : IND};
 }
 function join(f){ return f.L.join(f.eol) + (f.endEol ? f.eol : ''); }
 function tree(L){
@@ -54,6 +55,8 @@ function read(text){
   const cf = node(r, ['customFn']); if (cf) for (const [k, c] of cf.kids) o.cf[+k] = sub(c);
   const cs = node(r, ['customSwitches']); if (cs) for (const [k, c] of cs.kids) o.csw[k] = sub(c);
   const fm = node(r, ['flightModeData']); if (fm) for (const [k, c] of fm.kids) o.fm[+k] = sub(c);
+  o.tel = {}; const te = node(r, ['telemetrySensors']); if (te) for (const [k, c] of te.kids) o.tel[+k] = sub(c);
+  o.mod = {}; const md = node(r, ['moduleData']); if (md) for (const [k, c] of md.kids) o.mod[+k] = sub(c);
   o.scr = {}; const sc = node(r, ['screenData']); if (sc) for (const [k, c] of sc.kids) o.scr[+k] = sub(c);
   return o;
 }
@@ -85,7 +88,9 @@ function needs(cfg, U, radioYml){
       } else if ((m = /^(RUD|ELE|THR|AIL)[-+]$/.exec(it))) trims.add(STICKS[m[1]]);
     }
   }
-  return {sws, ls:[...ls].sort((a, b) => a - b), lock:lock && armed ? +lock[1] : 0, trims:[...trims].sort(), trimUnknown, touch:g('TOUCH') === 'ON'};
+  /* sensors the telemetry confirmation reads, once per name (a channel without any test asks nothing) */
+  const sens = new Set(); if (cfg.tele) for (const w of cfg.tele.rows || []) if (w.src && (w.vals || []).some(v => { const x = U.telTest(v.test); return x && x.op; })) sens.add(w.src);
+  return {sens:[...sens], sws, ls:[...ls].sort((a, b) => a - b), lock:lock && armed ? +lock[1] : 0, trims:[...trims].sort(), trimUnknown, touch:g('TOUCH') === 'ON'};
 }
 
 /* ---------- the plan: changes (each applied separately) and problems (nothing written for them) ---------- */
@@ -149,6 +154,14 @@ function plan(cfg, U, text, o){
     const trims = (f, n) => { const q = y.fm[f] && y.fm[f].trim && y.fm[f].trim[s], m = off.has(f) ? 31 : +(q && q.mode) || 0; if (m === 31 || m === 18) return false; return +f === 0 || (m >> 1) === +f || m % 2 === 1 || n > 9 ? true : trims(String(m >> 1), n + 1); };
     if (trims(fm, 0)){ off.add(fm); changes.push({id:'trim', stick:s, fm:+fm, set:[{path:['flightModeData', fm, 'trim', String(s), 'mode'], v:TRIM_OFF}].concat(t ? [] : [{path:['flightModeData', fm, 'trim', String(s), 'value'], v:'0', before:'mode'}])}); }
   } }
+  /* sensor of the flight mode, read to confirm the state of the drone: added as the firmware creates it when it
+     discovers it (crossfire.cpp: frame 0x21, instance 0, text). Another sensor is only asked for */
+  const known = Object.values(y.tel).map(x => String(x.label || '')), crsf = Object.values(y.mod).some(m => m && /CROSSFIRE|ELRS|MULTIMODULE_ELRS/i.test(m.type || ''));
+  for (const s of nd.sens) if (!known.includes(s)){
+    let i = -1; for (let k = 0; k < 60 && i < 0; k++) if (!y.tel[k] && !changes.some(c => c.sen === k)) i = k;
+    if (s === 'FM' && crsf && i >= 0) changes.push({id:'senFM', sen:i, set:[[['id1', 'id'], '33'], [['id2', 'instance'], '0'], [['label'], '"FM"'], [['subId'], '0'], [['type'], 'TYPE_CUSTOM'], [['unit'], '42'], [['prec'], '0'], [['autoOffset'], '0'], [['filter'], '0'], [['logs'], '1'], [['persistent'], '0'], [['onlyPositive'], '0'], [['cfg', 'param'], '0']].map(([k, v]) => ({path:['telemetrySensors', String(i)].concat(k), v}))});
+    else issues.push({sev:'warn', id:'noSensor', v:s});
+  }
   /* the view showing the widget: the widget needs the whole zone EdgeTX gives under the top bar (layout 1 x 1, top bar
      on, flight mode, sliders and trims off: layout.cpp getMainZone), or the whole screen in touch mode (App mode) */
   const scr = Object.entries(y.scr).find(([, c]) => c && c.layoutData && c.layoutData.zones && c.layoutData.zones['0'] && c.layoutData.zones['0'].widgetName === 'SwPage');
@@ -183,9 +196,9 @@ function setPath(f, path, v, before){
       parent = n; continue;
     }
     /* insert the missing key (and the rest of the path) at its place among its siblings */
-    const ind = parent === r ? 0 : parent.ind + IND;
+    const kid = [...parent.kids.values()][0], ind = parent === r ? 0 : kid ? kid.ind : parent.ind + (f.ind || IND);
     const lines = []; let ii = ind;
-    for (let e = d; e < path.length; e++){ const kk = String(path[e]); lines.push(' '.repeat(ii) + kk + ':' + (e === path.length - 1 ? ' ' + v : /^(\d+|[A-Z]+\d+)$/.test(kk) ? '' : ' ')); ii += IND; }
+    for (let e = d; e < path.length; e++){ const kk = String(path[e]); lines.push(' '.repeat(ii) + kk + ':' + (e === path.length - 1 ? ' ' + v : /^(\d+|[A-Z]+\d+)$/.test(kk) ? '' : ' ')); ii += f.ind || IND; }
     let at = parent === r ? f.L.length : parent.end;
     if (parent === r){ const k0 = ORDER.indexOf(k); if (k0 >= 0){ const nxt = sibs0(parent).find(x => ORDER.indexOf(x.key) > k0); if (nxt) at = nxt.line; } }
     const sibs = [...parent.kids.values()];

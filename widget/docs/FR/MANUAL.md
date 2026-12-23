@@ -1,6 +1,6 @@
 # EdgeTX Switcher — Manuel d'utilisation
 
-Version 0.7.2
+Version 0.7.3
 
 ![Les six boutons de la radio et leur page à l'écran](../img/radio.png)
 
@@ -14,17 +14,18 @@ Version 0.7.2
 4. [Changer de page](#changer-de-page)
 5. [Le menu Footer](#le-menu-footer)
 6. [Le verrouillage en vol](#le-verrouillage-en-vol)
-7. [Le mode tactile](#le-mode-tactile)
-8. [Radios à sélecteur 6 positions](#radios-à-sélecteur-6-positions)
-9. [Installer sur la radio](#installer-sur-la-radio)
-10. [Paramétrer](#paramétrer)
-11. [Référence du fichier de paramétrage](#référence-du-fichier-de-paramétrage)
-12. [Messages et dépannage](#messages-et-dépannage)
-13. [Sûreté](#sûreté)
-14. [Radios compatibles](#radios-compatibles)
-15. [Lexique](#lexique)
-16. [Signaler un problème](#signaler-un-problème)
-17. [Historique des versions](#historique-des-versions)
+7. [La confirmation par la télémétrie](#la-confirmation-par-la-télémétrie)
+8. [Le mode tactile](#le-mode-tactile)
+9. [Radios à sélecteur 6 positions](#radios-à-sélecteur-6-positions)
+10. [Installer sur la radio](#installer-sur-la-radio)
+11. [Paramétrer](#paramétrer)
+12. [Référence du fichier de paramétrage](#référence-du-fichier-de-paramétrage)
+13. [Messages et dépannage](#messages-et-dépannage)
+14. [Sûreté](#sûreté)
+15. [Radios compatibles](#radios-compatibles)
+16. [Lexique](#lexique)
+17. [Signaler un problème](#signaler-un-problème)
+18. [Historique des versions](#historique-des-versions)
 
 ## En bref
 
@@ -57,7 +58,7 @@ EdgeTX Switcher occupe un écran entier de la radio. En haut, les boutons de la 
 | ③ | **Bouton actif** | Sa case est encadrée ou remplie de sa couleur. |
 | ④ | **Groupe sur deux lignes** | Le bord en pointillés indique que le groupe continue sur la ligne suivante. |
 | ⑤ | **Bouton seul** | Une case arrondie des deux côtés, détachée de ses voisines. |
-| ⑥ | **Tableau d'état** | L'état des voies importantes, identique sur toutes les pages. Un cadre ou un fond coloré signale un état à surveiller. |
+| ⑥ | **Tableau d'état** | L'état des voies importantes, identique sur toutes les pages. Un cadre ou un fond coloré signale un état à surveiller. En option, une coche ou une croix dit si le drone [confirme cet état](#la-confirmation-par-la-télémétrie). |
 
 Sur la radio, les six boutons portent les numéros 1 à 6 : ce sont les boutons SW1 à SW6 d'EdgeTX.
 
@@ -174,6 +175,42 @@ Pendant le verrouillage :
 Avant d'armer, maintenez SF et appuyez sur **SW5** : le cadenas s'ouvre 🔓. Le cadenas ne peut pas être ouvert en vol, puisque les boutons sont bloqués.
 
 > ℹ️ Les touches SYS, MDL, TELE, PAGE, RTN et la molette ne peuvent pas être bloquées par EdgeTX Switcher. EdgeTX propose son propre verrouillage : dans **Radio > Réglages**, activez **Key lock (SYS+MDL hold)**, puis maintenez SYS et MDL ensemble pour verrouiller ou déverrouiller.
+
+## La confirmation par la télémétrie
+
+Le tableau d'état montre ce que la radio **demande**. Avec la télémétrie, il peut aussi montrer si le drone l'a **fait** : l'armement, par exemple, peut être refusé par le contrôleur de vol alors que l'inter de la radio est bien en position.
+
+![Deux tableaux d'état : armement confirmé, armement non confirmé](img/telemetry.png)
+
+| Signe | Sens | Son |
+| --- | --- | --- |
+| Coche verte | Le drone confirme l'état demandé. | Aucun. |
+| Croix rouge | Le drone ne l'a pas confirmé après le délai (3 secondes par défaut). | Une annonce, une seule fois : « Échec télémétrie », ou la vôtre. |
+| Aucun signe | Rien n'est vérifié : attente de la réponse, drone éteint, ou état dont le drone ne dit rien. | Aucun. |
+
+Une voie qui n'a pas de case dans le tableau d'état peut aussi être contrôlée : l'annonce est alors le seul signe.
+
+### Ce que le drone peut confirmer
+
+La réponse vient d'un **capteur de télémétrie** du modèle. Le capteur `FM` (mode de vol), envoyé par Betaflight et INAV à travers un récepteur ELRS ou Crossfire, suffit pour l'essentiel :
+
+| État | Confirmé par `FM` |
+| --- | --- |
+| Armement | Oui. |
+| Mode de vol Angle, Horizon, Acro | Oui. |
+| Airmode | En Acro seulement : en Angle et en Horizon, le drone n'en dit rien. |
+| Mode tortue, buzzer, puissance, mode PIT | Non avec Betaflight. |
+
+### Ce qu'il faut
+
+1. **Sur le drone** : la télémétrie activée. Dans Betaflight, c'est la fonction **Telemetry** de l'onglet Configuration.
+2. **Sur la radio** : le capteur `FM` dans **Modèle > Télémétrie**. L'éditeur l'ajoute au modèle ; sans l'éditeur, lancez la recherche de capteurs avec le drone allumé.
+3. **Avec ELRS** : un réglage **Telem Ratio** suffisant, par exemple 1:8 ou 1:16. Plus il est faible, plus la réponse tarde : allongez alors le délai. Le réglage **Race** coupe la télémétrie une fois armé : l'armement ne pourrait jamais être confirmé.
+4. **Dans le fichier** : la section [`[TELEMETRY]`](#telemetry--la-confirmation-par-la-télémétrie), écrite par l'éditeur ou à la main.
+
+Le capteur a au moins 10 secondes pour donner sa première valeur après l'arrivée de la liaison : allumer le drone ne déclenche pas d'annonce. Une liaison perdue efface les signes sans annonce : EdgeTX la signale déjà. Les annonces d'échec suivent l'inter `MUTE`.
+
+> ⚠️ Une coche verte dit que le contrôleur de vol annonce cet état. Elle ne remplace pas la vérification avant de voler.
 
 ## Le mode tactile
 
@@ -359,6 +396,7 @@ Cette partie décrit chaque ligne du fichier. Avec l'éditeur, vous n'avez pas b
 | `[PAGE]` | 1 à 15 | Une section par page, dans l'ordre d'affichage. |
 | `[STATUS]` | 0 ou 1 | Le tableau d'état. |
 | `[FOOTER_MENU]` | 0 ou 1 | Le menu Footer. |
+| `[TELEMETRY]` | 0 ou 1 | Ce que la télémétrie doit confirmer. |
 | `[TOPBAR]` | 0 ou 1 | La barre du haut du mode tactile. |
 
 Le plus petit fichier valide crée une page avec un groupe de trois boutons :
@@ -519,6 +557,39 @@ S1 = 100, armed,  ARMED,    FRAME, RED, BLINK=YES
 
 Sans ligne `Sn`, il n'y a pas de tableau : les boutons prennent toute la hauteur.
 
+### [TELEMETRY] : la confirmation par la télémétrie
+
+La section est facultative et demande EdgeTX Switcher 0.7.3 ou plus récent : un script plus ancien refuse un fichier qui la contient. Elle décrit jusqu'à 12 voies ; pour chacune, un capteur et ce qu'il doit dire pour chaque valeur de la voie.
+
+```
+[TELEMETRY]
+FAIL_DELAY = 3
+CH5 = FM
+CH5 = 0,    DISARMED
+CH5 = 100,  ARMED
+CH6 = FM, echec_mode, 5
+CH6 = -100, IS ANGL STAB
+CH6 = 0,    IS HOR
+CH6 = 100,  IS ACRO AIR
+```
+
+| Ligne | Rôle |
+| --- | --- |
+| `FAIL_DELAY` | Délai commun avant la croix et l'annonce, de 0.5 à 20 secondes (3 par défaut). |
+| `FAIL_SOUND` | Annonce d'échec commune, dans `SOUND_DIR`. Sans cette ligne : « Échec télémétrie », fournie dans `/SCRIPTS/SWPAGE/LANG/`. |
+| `CHn = capteur, annonce, délai` | Voie contrôlée et nom du capteur, tel que la radio l'affiche. L'annonce et le délai propres à cette voie sont facultatifs ; `-` prend le réglage commun. |
+| `CHn = valeur, contrôle` | Une ligne par valeur de la voie, comme dans le tableau d'état : valeur en %, puis ce que le capteur doit dire. |
+
+| Contrôle | Confirmé quand |
+| --- | --- |
+| `ARMED`, `DISARMED` | Le drone est armé, désarmé (capteur `FM`). |
+| `IS ANGL STAB` | Le texte du capteur est l'un de ces mots. |
+| `NOT RTH` | Le texte du capteur n'est aucun de ces mots. |
+| `> 50`, `< 50` | Le nombre donné par le capteur est supérieur, inférieur. |
+| `-` | Jamais vérifié : ni signe, ni annonce. |
+
+Écrivez **toutes** les valeurs de la voie, avec `-` pour celles qui ne se vérifient pas : une valeur absente serait lue comme la plus proche. Le signe apparaît dans chaque case du tableau d'état qui surveille la voie. Si aucun fichier son n'est trouvé, la radio joue deux bips.
+
 ### Couleurs
 
 | Nom | Code | Nom | Code |
@@ -596,6 +667,8 @@ EdgeTX Switcher ne reste jamais silencieux : chaque anomalie produit un message.
 | Un bouton n'est pas annoncé. | Le fichier son manque, ou l'inter `MUTE` est en position. |
 | L'indicateur de page n'apparaît pas. | Placez le widget SwPgNum dans la barre de titre. |
 | Une modification reste sans effet. | Redémarrez la radio. |
+| Une croix rouge alors que le drone est armé. | La télémétrie est coupée ou trop lente (réglage Telem Ratio d'ELRS, jamais **Race**), ou le délai est trop court. |
+| Ni coche ni croix. | Le capteur `FM` manque dans le modèle, la télémétrie est coupée sur le drone, ou cet état n'a pas de contrôle dans `[TELEMETRY]`. |
 | Le toucher ne fait rien. | Faites un appui long sur l'écran. Vérifiez `TOUCH = ON` et la disposition App mode. Pendant le verrouillage en vol, le toucher est coupé. |
 | Sélecteur 6 positions : une position ne fait rien. | C'est la position déjà en place : passez par une autre position, ou utilisez l'inter `SIXPOS_APPLY`. |
 
@@ -625,7 +698,7 @@ EdgeTX Switcher est conçu pour ne jamais laisser une sortie dans un état incon
 EdgeTX Switcher est prévu pour rester léger, même sur les radios les moins puissantes :
 
 - EdgeTX calcule et envoie les voies dans une tâche prioritaire ; les scripts Lua passent toujours après. EdgeTX Switcher ne peut donc pas retarder les ordres de pilotage.
-- Vingt fois par seconde, le script utilise environ 550 instructions Lua et l'affichage environ 2 900, pour une limite de 20 000 fixée par EdgeTX. Le menu Footer ouvert, l'affichage monte à 7 600. Ces mesures sont faites sur le banc d'essai, avec le vrai code du script.
+- Vingt fois par seconde, le script utilise environ 550 instructions Lua et l'affichage environ 2 900, pour une limite de 20 000 fixée par EdgeTX. Le menu Footer ouvert, l'affichage monte à 7 600. Avec douze voies contrôlées par la télémétrie, le maximum, le script monte à 3 000. Ces mesures sont faites sur le banc d'essai, avec le vrai code du script.
 - Le fichier de paramétrage est lu par petits morceaux au démarrage, puis les parties qui ne servent qu'à le lire sont libérées de la mémoire.
 
 Pour voir la charge réelle sur votre radio, ouvrez l'écran **Statistiques** du menu principal, page **DEBUG** : **Tmix max** est le calcul des voies le plus long, et **Lua scripts** donne la durée la plus longue des scripts. Remettez les valeurs à zéro sur cette page, utilisez la radio au sol quelques minutes en changeant de page, puis relisez-les.
@@ -670,6 +743,7 @@ Le mode tactile demande une radio à écran tactile (TX15, TX16S, T18…). Sur u
 | Mode tactile | Option d'EdgeTX Switcher qui permet de toucher les cases à l'écran. |
 | Plein écran | État d'un widget qui reçoit le toucher et les touches de la radio. Il s'obtient par un appui long. |
 | Sélecteur 6 positions | Six touches lumineuses dont une seule est enfoncée à la fois (TX16S MK II, T16, T18). |
+| Capteur | Valeur reçue du drone par la télémétrie, listée dans **Modèle > Télémétrie**. `FM` est le mode de vol. |
 | Bistable | Type d'inter logique qui garde son état. C'est le seul qu'un script peut commander. |
 | Bouton MOMENTARY | Bouton du menu Footer qui donne une courte impulsion à chaque appui. |
 | Bouton seul | Bouton qui n'est dans aucun groupe : chaque appui l'allume ou l'éteint. |
@@ -683,6 +757,7 @@ Le mode tactile demande une radio à écran tactile (TX15, TX16S, T18…). Sur u
 | SwPage, SwPgNum | Noms techniques des deux widgets : le tableau des boutons et l'indicateur de page. |
 | Tableau d'état | Les cases du bas de l'écran, qui affichent l'état des voies. |
 | Témoin de groupe | Case carrée à gauche d'une ligne : numéro du bouton actif du groupe. |
+| Télémétrie | Informations envoyées par le drone à la radio. |
 | Toggle | Type de bouton actif seulement pendant l'appui. |
 | Variable globale | Valeur numérique du modèle, de GV1 à GV15, lue par les mixages. |
 | Voie | Signal envoyé au drone, de CH1 à CH32. |
@@ -700,5 +775,6 @@ Les signalements sont publics : n'y mettez rien de personnel.
 
 | Version | Apports |
 | --- | --- |
+| 0.7.3 | **Confirmation par la télémétrie** (section facultative `[TELEMETRY]`) : une petite coche verte dans la case du tableau d'état quand le drone confirme l'état demandé, une petite croix rouge et une annonce quand il ne le confirme pas. Délai et annonce communs ou propres à chaque voie. Sans cette section, rien ne change. |
 | 0.7.2 | Verrouillage en vol plus sûr : si la voie d’armement est un instant illisible, la radio reste verrouillée ; en cas d’erreur du script, désarmer rend toujours l’écran tactile. |
 | 0.7.1 | Première version publiée : EdgeTX Switcher (le script de la radio) et son éditeur EdgeTX Switcher Config. |

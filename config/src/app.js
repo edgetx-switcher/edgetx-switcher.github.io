@@ -227,8 +227,8 @@ const Snd = {
     if (this.busy) return; const it = this.queue.shift(); if (!it) return; this.busy = true;
     const done = () => { this.busy = false; this.cur = null; this.pump(); };
     try {
-      if (!Struct.ok()){ if (!this.told.has('nostruct')){ this.told.add('nostruct'); toast(t('sndNoStruct')); } return done(); }
-      const b = await this.buffer(it.path);
+      if (!it.data && !Struct.ok()){ if (!this.told.has('nostruct')){ this.told.add('nostruct'); toast(t('sndNoStruct')); } return done(); }
+      const b = it.data ? decodeWav(it.data.buffer.slice(it.data.byteOffset, it.data.byteOffset + it.data.byteLength), this.ctx) : await this.buffer(it.path);
       if (!b){
         if (it.num !== undefined && 'speechSynthesis' in window){ const u = new SpeechSynthesisUtterance(String(it.num)); u.lang = it.lang || 'fr'; u.volume = P.volume; u.onend = done; u.onerror = done; if (!this.told.has(it.path)){ this.told.add(it.path); toast(t('sndNumSynth', {path:it.path})); } speechSynthesis.speak(u); return; }
         if (!this.told.has(it.path)){ this.told.add(it.path); toast(t('sndMissing', {path:it.path})); }
@@ -240,12 +240,13 @@ const Snd = {
   }
 };
 const pend = new Map(); let pendT = 0;
-function say(key, path, num, delay){
+/* data: the sound itself, for one carried by the editor */
+function say(key, path, num, delay, data){
   if (!path && num === undefined) return;
-  pend.set(key, {path, num, at:Date.now() + delay * 1000});
+  pend.set(key, {path, num, data, at:Date.now() + delay * 1000});
   if (!pendT) pendT = setInterval(() => {
     const now = Date.now();
-    for (const [k, e] of pend) if (now >= e.at){ pend.delete(k); if (!S.muted) Snd.play(e.path ? {path:e.path} : {path:numPath(e.num), num:e.num, lang:voiceLang()}); }
+    for (const [k, e] of pend) if (now >= e.at){ pend.delete(k); if (!S.muted) Snd.play(e.path ? {path:e.path, data:e.data} : {path:numPath(e.num), num:e.num, lang:voiceLang()}); }
     if (!pend.size){ clearInterval(pendT); pendT = 0; }
   }, 30);
 }
@@ -305,6 +306,7 @@ function soundsUsed(cfg){
     if (sec.kv && sec.kv.SOUND) add(String(sec.kv.SOUND.v).trim());
   }
   if (c.status && c.status.cells) for (const cell of Object.values(c.status.cells)) for (const v of cell.vals || []) add(v.ann);
+  if (c.tele){ if (c.tele.kv.FAIL_SOUND) add(String(c.tele.kv.FAIL_SOUND.v).trim()); for (const r of c.tele.rows) add(r.snd); }
   return [...out].filter(Boolean);
 }
 /* choose a sound for a button: check, convert if needed, name, copy into the announcement folder of the structure */
@@ -737,7 +739,7 @@ function testShow(){
     const sig = JSON.stringify([s2.st, S.armed, isLocked(), tFoot, S.muted, S.page, s2.zoneOff, s2.vals, s2.trims, [...Test.forced.keys()], s2.secs]);
     if (sig !== tSig){ tSig = sig; tMoved = now; testStage(); }
   }
-  if (MV.on) MV.paintLive();
+  if (MV.on) MV.paintLive(); TELEUI.run();
 }
 /* language folder of the sounds of the radio */
 function radioVoice(){ const m = /^\s*ttsLanguage:[ \t]*"?(\w+)"?/m.exec(W.radio || ''); return m ? m[1] : S.cfg ? voiceDir() : 'en'; }
@@ -820,6 +822,7 @@ function testZone(i){
 }
 /* as when the radio is switched on: buttons, controls, channels, on both pages */
 function testReset(){
+  TELEUI.reset();
   pend.clear(); Snd.stop(); S.footForce = S.muteForce = false; tNav = null; tGv = tSix = undefined; if (S.cfg) simReset();
   if (tStale) testLoad(); if (Test.sim){ Test.reset(); tQuiet = true; for (let k = 0; k < 4; k++){ Test.step(12); testEngine(true); } testShow(); }
   toast(t('simReset')); if (S.cfg && !MV.on) refresh('stage'); testRun();
@@ -1298,6 +1301,7 @@ async function swPackage(){
   try {
     const bin = Uint8Array.from(atob(SWPKG.gz), c => c.charCodeAt(0));
     pkgCache = JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    for (const p in pkgCache) if (typeof pkgCache[p] !== 'string') pkgCache[p] = Uint8Array.from(atob(pkgCache[p].b64), c => c.charCodeAt(0));   /* sounds */
   } catch (e) { return null; }
   return pkgCache;
 }
@@ -1521,6 +1525,7 @@ function modelChangeText(c){
   if (c.id === 'cfScript') return t('mcScript', {i:c.cf + 1});
   if (c.id === 'cfTouch') return t('mcTouch', {i:c.cf + 1, n:c.n});
   if (c.id === 'trim') return t('mcTrim', {s:STICK_N()[c.stick], fm:c.fm});
+  if (c.id === 'senFM') return t('mcSenFM', {i:c.sen + 1});
   if (c.id === 'screen') return t(c.touch ? 'mcScreenApp' : 'mcScreen1x1', {n:c.n});
   return c.id;
 }
@@ -1530,6 +1535,7 @@ function modelIssueText(i){
   if (i.id === 'lsPersistHand') return t(i.persist === '1' ? 'miPersistOn' : 'miPersistOff', {n:i.n});
   if (i.id === 'cfScriptOff') return t('miScriptOff', {i:i.i});
   if (i.id === 'trimMode') return t('miTrimMode', {v:i.v});
+  if (i.id === 'noSensor') return t('miNoSensor', {v:i.v});
   return t('mi_' + i.id);
 }
 /* a trim given to EdgeTX Switcher no longer trims its stick: said plainly before writing */
@@ -1557,6 +1563,9 @@ const W = {extra:new Map(), imported:false, radio:null};
 const normP = p => '/' + String(p).split('/').filter(Boolean).join('/');
 const placeOk = () => Struct.kind === 'handle' && !!Struct.root;
 const semverOf = (y) => (/^semver:[ \t]*"?(\d+\.\d+\.\d+)/m.exec(y || '') || [])[1] || '';
+/* the radio of the list for a board name of EdgeTX (radio.yml) */
+const BOARD_RADIO = {tx15:'TX15', gx15:'TX15', tx16smk3:'TX16S3', tx16s:'TX16S2', t16:'TX16S2', t18:'TX16S2', gx10:'GX10', t15:'T15', t15pro:'T15P', t15h7:'T15P', t22:'T15P', t18h7:'T18H7', v15:'V15', v12:'V12', st16:'ST16', pa01:'PA01'};
+const radioOfBoard = (b) => U.RADIOS.find(r => r.id === BOARD_RADIO[String(b || '').toLowerCase()]) || null;
 const boardOf = (y) => (/^board:[ \t]*"?([\w-]+)/m.exec(y || '') || [])[1] || '';
 function anyDirty(){ return !!((S.cfg && S.dirty) || MV.dirty || W.imported); }
 /* the radio settings of the set: those of the working place, with the changes made in the Model view */
@@ -1962,7 +1971,7 @@ async function outSet(withUsed){
   const rad = radioOut();
   if (rad) files.push({path:'/RADIO/radio.yml', data:enc8(rad), text:true, kind:'radio'});
   const pkg = await swPackage();
-  if (pkg) for (const [p, s2] of Object.entries(pkg)) files.push({path:p, data:enc8(s2), text:true, kind:'pkg'});
+  if (pkg) for (const [p, s2] of Object.entries(pkg)) files.push({path:p, data:typeof s2 === 'string' ? enc8(s2) : s2, text:typeof s2 === 'string', kind:'pkg'});
   let used = new Map(), missing = [];
   if (withUsed){ const pl = srcStruct(); if (pl){ Busy.open(t('bzRead', {name:pl.name}), 'read'); try { used = await readUsed(pl, S.cfg, mout, rad); missing = (used.missing || []).filter(p => !W.extra.has(p.toLowerCase())); } finally { await Busy.close(); } } }
   /* a theme made here and not chosen in the end is not written */
@@ -2484,6 +2493,8 @@ function bgImages(){
     if (bgImgs.key === key){ bgImgs.list = l; bgImgs.p = null; } return l; })();
   return bgImgs.p;
 }
+const simplePick = (then) => field(t('advTitle'), h('div', {class:'f', id:'advPick'}, seg([{v:1, l:t('advSimple')}, {v:0, l:t('advFull')}], P.simple ? 1 : 0, (v) => { setSimple(!!v); if (then) then(); }, t('advTitle')), h('div', {class:'help', text:t(P.simple ? 'advSimpleHelp' : 'advFullHelp')})));
+function setSimple(on){ P.simple = on; savePrefs(); advSeen.clear(); if (MV.on) MV.render(); if (S.cfg && !$('#app').hidden) refresh('all'); }
 async function openTool(){
   HREF = 'tool';
   const box = h('div', {class:'dbody', style:'padding:0'});
@@ -2514,6 +2525,7 @@ async function openTool(){
       : Struct.pending ? t('structPending', {name:Struct.pending.name}) : t('structOff');
     box.replaceChildren(
       sect(t('toolLang'), null, seg([{v:'fr', l:'Français'}, {v:'en', l:'English'}], L, (v) => { setUiLang(v); openTool(); })),
+      sect(t('advTitle'), null, simplePick(() => draw())),
       sect(t('toolComfort'), null,
         tog(t('bigText'), P.big, (on) => { P.big = on; savePrefs(); applyComfort(); }, t('bigTextHelp')),
         tog(t('helpAll'), P.helpAll, (on) => { P.helpAll = on; savePrefs(); if (S.cfg) refresh('all'); draw(); }, t('helpAllHelp')),
@@ -2713,20 +2725,18 @@ function refresh(what){
 }
 
 /* ---------- top bar ---------- */
-/* computer: the top bar always fits; it gives up, in this order, the radio name, the labels of History / Undo / Redo, the tool name, the long labels,
-   then the labels of Open and Save (icons and tips stay) */
+/* computer: the top bar always fits; it gives up, in this order, the labels of Undo / Redo, of the other page, the long labels of
+   Open and Save, the name of the tool, every label (icons and tips stay), the words of the Read / Write switch, the second line, then the name of the model file. What is being worked on (the file or the model, and the
+   radio) stays in sight, on the two pages */
 function fitTop(){
   const top = document.querySelector('.top'); if (!top) return;
-  const steps = ['f1', 'f15', 'f2', 'f3', 'f4']; top.classList.remove(...steps);
+  const steps = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9']; top.classList.remove(...steps);
   if (matchMedia('(max-width: 700px)').matches) return;
-  const R = (e) => e.getBoundingClientRect(), a = top.querySelector('.acts'), b = top.querySelector('.brand'), f = top.querySelector('.fname');
-  const mn = $('#mvName');
+  const R = (e) => e.getBoundingClientRect(), a = top.querySelector('.acts'), b = top.querySelector('.brand'), f = [...top.querySelectorAll('.fname')].find(e => !e.hidden);
   const over = () => {
-    if (mn && !mn.hidden && mn.offsetParent && (R(mn).right > R(a).left + 1 || R(b).right > R(mn).left + 1 || mn.scrollWidth > mn.clientWidth + 1)) return true;
     if (top.scrollWidth > top.clientWidth + 1 || R(a).right > R(top).right + 1 || [...a.children].some(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1)) return true;
-    if (!f || f.hidden) return R(b).right > R(a).left + 1;
-    const rn = $('#radioName'); if (rn && rn.offsetParent && rn.scrollWidth > rn.clientWidth + 1) return true;
-    return R(b).right > R(f).left + 1 || R(f).right > R(a).left + 1 || f.scrollWidth > f.clientWidth + 1;
+    if (!f) return R(b).right > R(a).left + 1;
+    return R(b).right > R(f).left + 1 || R(f).right > R(a).left + 1 || [f, ...f.children].some(e => e.scrollWidth > e.clientWidth + 1);
   };
   for (const st of steps){ if (!over()) return; top.classList.add(st); }
 }
@@ -2744,7 +2754,8 @@ function checkBtn(tip){
 /* the check button in the Model view: green when all is well; the tip sums up, the click opens the details */
 function mvCheckBtn(){
   const b = $('#bCheck'), s2 = MV.status(); mPts = MV.points(); checkBtn(t('checkTip') + '\n' + s2.where);
-  const nm = $('#mvName'), o = MV.state.o; if (nm){ nm.hidden = !o; nm.textContent = o ? (o.name || '') + ' · ' + MV.state.file.split('/').pop() : ''; nm.title = s2.where; }
+  const nm = $('#mvName'), o = MV.state.o; nm.hidden = !o; nm.title = s2.where;
+  if (o){ const bd = MV.board(), r = radioOfBoard(bd); const fl = MV.state.file.split('/').pop(); $('#mvName1').replaceChildren(h('span', {text:o.name || fl}), o.name ? h('span', {class:'nf', text:' · ' + fl}) : ''); $('#mvName2').textContent = (r ? r.name.split(' /')[0] : bd.toUpperCase()) + ' · EdgeTX ' + (o.semver || '?'); }
   b.hidden = !s2.has;
 }
 function renderTop(){
@@ -2927,7 +2938,7 @@ async function reusePages(){
   const first = S.cfg.pages.length;
   change(c => {
     c.pages.push(...copies);
-    if (r.all){ c.general = JSON.parse(JSON.stringify(other.general)); if (other.footer) c.footer = JSON.parse(JSON.stringify(other.footer)); c.status = other.status ? JSON.parse(JSON.stringify(other.status)) : null; }
+    if (r.all){ c.general = JSON.parse(JSON.stringify(other.general)); if (other.footer) c.footer = JSON.parse(JSON.stringify(other.footer)); c.status = other.status ? JSON.parse(JSON.stringify(other.status)) : null; c.tele = other.tele ? JSON.parse(JSON.stringify(other.tele)) : null; }
     navFix(c);
   }, {resetSim:true});
   if (copies.length){ S.view = 'page'; S.page = first; refresh('all'); }
@@ -2986,7 +2997,7 @@ function paint(ctx, scrKey, pageIdx, o){
     const nb = cfg.nbtn, sec = S.cfg.pages[page - 1], fOn = !!(o.footer && cfg.ftr);
     const chan = (i, cell) => { const v = S.sim && S.sim.st[i]; return v === undefined ? (cell.vals[0] ? cell.vals[0].v : 0) : v; };
     const hits = RADIO.renderApp(ctx, r0, {page, mask:maskOf(sec, page - 1, false, nb), ftrOn:fOn, ftrMask:fOn ? maskOf(S.cfg.footer, page - 1, true, nb) : 0,
-      lock:o.lock, t:Math.floor((o.t || 0) / 10), chan, popup:o.popup || null, full:S.mode === 'test' && !o.lock, screenW:W, zoneOn:(i) => !(S.sim && S.sim.zoneOff && S.sim.zoneOff[i]), trims:S.sim && S.sim.trims, value:(src) => S.sim && S.sim.vals && S.sim.vals[src.toLowerCase()]});
+      lock:o.lock, t:Math.floor((o.t || 0) / 10), chan, popup:o.popup || null, full:S.mode === 'test' && !o.lock, screenW:W, tele:TELEUI.marks(), zoneOn:(i) => !(S.sim && S.sim.zoneOff && S.sim.zoneOff[i]), trims:S.sim && S.sim.trims, value:(src) => S.sim && S.sim.vals && S.sim.vals[src.toLowerCase()]});
     if (o.sel){
       ctx.strokeStyle = '#FFB020'; ctx.lineWidth = 2; ctx.setLineDash([5, 3]);
       for (const hh of hits){
@@ -3017,7 +3028,7 @@ function paint(ctx, scrKey, pageIdx, o){
     const fOn = !!(o.footer && cfg.ftr);
     const chan = (i, cell) => { const v = S.sim && S.sim.st[i]; return v === undefined ? (cell.vals[0] ? cell.vals[0].v : 0) : v; };
     hits = RADIO.render(ctx, r, {page, mask:maskOf(sec, page - 1, false, nb), ftrOn:fOn, ftrMask:fOn ? maskOf(S.cfg.footer, page - 1, true, nb) : 0,
-      lock:o.lock, t:Math.floor((o.t || 0) / 10), chan, popup:o.popup || null});
+      lock:o.lock, t:Math.floor((o.t || 0) / 10), chan, tele:TELEUI.marks(), popup:o.popup || null});
     if (o.sel){
       ctx.strokeStyle = '#FFB020'; ctx.lineWidth = 2; ctx.setLineDash([5, 3]);
       for (const hh of hits){
@@ -3036,7 +3047,7 @@ function paint(ctx, scrKey, pageIdx, o){
 let thumbMem = new Map(), bgN = 0; const bgIds = new WeakMap();
 function thumbBase(){
   const c = S.cfg, sk = scr(), r = radioOf(sk), im = S.bg && S.bg.complete && S.bg.naturalWidth ? S.bg : null; if (im && !bgIds.has(im)) bgIds.set(im, ++bgN);
-  return JSON.stringify([sk, L, S.mode, modelName(), c.pages.length, im ? bgIds.get(im) + ':' + im.src.length : 0, r.err || 0, c.general.kv, c.status, c.topbar, !!c.footer, S.sim && S.sim.st, S.sim && S.sim.zoneOff, S.sim && S.sim.trims]);
+  return JSON.stringify([sk, L, S.mode, modelName(), c.pages.length, im ? bgIds.get(im) + ':' + im.src.length : 0, r.err || 0, c.general.kv, c.status, c.tele ? [c.tele, TELEUI.marks()] : 0, c.topbar, !!c.footer, S.sim && S.sim.st, S.sim && S.sim.zoneOff, S.sim && S.sim.trims]);
 }
 const thumbSig = (base, i) => base + '|' + i + '|' + maskOf(S.cfg.pages[i], i, false, 6) + '|' + JSON.stringify(S.cfg.pages[i]);
 function drawThumbs(cvs, base){
@@ -3599,7 +3610,7 @@ async function cpConfirmCell(src, tgt){
   }, [{l:t('cancel'), v:null}, {l:t('cpGo'), v:'go', pri:true}], {nolog:true});
   if (r !== 'go') return;
   cand = build(); if (!(+ch >= 1 && +ch <= 32) || cpNewErrors(cand).length){ toast(t('cpErr')); return; }
-  change(cc => { cc.status.cells[tgt.n] = cand.status.cells[tgt.n]; }, {resetSim:true});
+  change(cc => { cc.status.cells[tgt.n] = cand.status.cells[tgt.n]; if (cc.tele) U.teleSync(cc, tgt.n, {ch:cc.status.cells[tgt.n].ch, vals:[]}); }, {resetSim:true});
   S.view = 'status'; S.sel = {kind:'st', n:tgt.n}; refresh('all'); toast(t('cellDone', {n:tgt.n}));
 }
 document.addEventListener('touchmove', (e) => { if (cp.armed || cp.active) e.preventDefault(); }, {passive:false});
@@ -3675,8 +3686,8 @@ function renderSim(){
   };
   const bar = h('div', {class:'simtop'}, arrow(-1), h('button', {class:'btn small', text:t('reset'), on:{click:() => testReset()}}),
     isSix() ? h('button', {class:'btn small', id:'sixApply', title:t('sixApplyTip'), text:t('sixApplyBtn', {sw:U.gval(S.cfg, 'SIXPOS_APPLY') || '—'}), on:{click:sixApply}}) : null, arrow(1));
-  box.append(bar);
-  if (!c.status) return;
+  box.append(bar); const teleBox = () => { const b = TELEUI.bar(); if (b){ box.append(b); TELEUI.run(); TELEUI.paintBar(); } };
+  if (!c.status){ teleBox(); return; }
   loadChSrc();
   const cols = Math.max(1, Math.min(12, parseInt(c.status.kv.MAX_COLUMNS && c.status.kv.MAX_COLUMNS.v, 10) || 3));
   const grid = h('div', {class:'stgrid', style:'--c:' + cols});
@@ -3702,6 +3713,7 @@ function renderSim(){
       h('span', {class:'stn', text:'ST' + k})));
   }
   if (any){ box.append(h('p', {class:'stcap', text:t('stCaption')})); box.append(grid); }
+  teleBox();
 }
 
 /* ---------- inspector building blocks ---------- */
@@ -3764,6 +3776,21 @@ const swListUI = (items, onChange, o) => {
 function stepper(v, lo, hi, onPick, label){
   return h('div', {class:'row'}, h('button', {class:'btn small', text:'−', 'aria-label':'−', disabled:v <= lo, on:{click:() => onPick(v - 1)}}), h('b', {text:String(v), style:'min-width:2.2rem;text-align:center', 'aria-label':label || null}), h('button', {class:'btn small', text:'+', 'aria-label':'+', disabled:v >= hi, on:{click:() => onPick(v + 1)}}));
 }
+/* ---------- simplified display (a setting of the tool): the less common settings of a card are folded under one line that
+   names those in use. Nothing is removed nor changed: they stay one click away, and the full display shows everything ---------- */
+const ADV = (label, set, el) => el ? {adv:true, label, set:!!set, el} : null;
+const advSeen = new Set(); let advAll = false;
+function fold(key, ...items){
+  items = items.flat().filter(Boolean); const isA = (x) => x && x.adv === true;
+  if (!P.simple) return items.map(x => isA(x) ? x.el : x);
+  const list = items.filter(isA), base = items.filter(x => !isA(x)); if (!list.length) return base;
+  const set = [...new Set(list.filter(x => x.set && x.label).map(x => x.label))], els = list.flatMap(x => x.el);
+  const bad = els.some(e => e && e.querySelector && e.querySelector('.issues-box'));
+  const d = h('details', {class:'advopt', 'data-adv':key, open:advAll || bad || advSeen.has(key)}, h('summary', null, h('b', {text:t('advMore')}), h('small', {class:set.length ? 'set' : '', text:set.length ? t('advSet', {list:set.join(', ')}) : t('advNone')})), h('div', {class:'advbody'}, els));
+  d.addEventListener('toggle', () => { if (d.open) advSeen.add(key); else advSeen.delete(key); });
+  return base.concat(d);
+}
+const kvSetIn = (sec, k) => !!(sec && sec.kv && sec.kv[k] && String(sec.kv[k].v).trim() !== '');
 function issuesBox(pred){
   const list = S.issues.filter(pred); if (!list.length) return null;
   return h('div', {class:'issues-box'}, list.slice(0, 8).map(i => h('div', {class:'iss ' + i.sev, svg:i.sev === 'error' ? SVG.x : SVG.warn}, h('span', null, i.radio ? h('span', {class:'where', text:t('radioSays')}) : null, i.msg))));
@@ -3814,18 +3841,18 @@ function pageCard(){
   });
   const name = txt(kvGet(p, 'NAME'), {id:'f-name', max:50, onInput:(v) => change(cc => kvSet(cc.pages[i], 'NAME', v), {key:'pname' + i, keepInsp:true})});
   const giv = U.up(kvGet(p, 'GROUP_INDICATOR') || 'MAIN');
-  return card(t('pageCard', {n:i + 1}), kvGet(p, 'NAME'),
+  return card(t('pageCard', {n:i + 1}), kvGet(p, 'NAME'), ...fold('page',
     field(t('pageName'), name, t('pageNameHelp')),
     tog(t('showTitle'), U.up(kvGet(p, 'TITLE')) === 'YES', (on) => change(cc => kvSet(cc.pages[i], 'TITLE', on ? 'YES' : ''))),
     field(t('perRow'), seg(colOpts, cur, (x) => change(cc => kvSet(cc.pages[i], 'MAX_COLUMNS', x === 3 && !cc.pages[i].kv.MAX_COLUMNS ? '' : x)), t('perRow')), t('perRowHelp')),
-    field(t('indicators'), seg([{v:'MAIN', l:t('indMain')}, {v:'ON', l:t('indOn')}, {v:'OFF', l:t('indOff')}], giv, (x) => change(cc => kvSet(cc.pages[i], 'GROUP_INDICATOR', x === 'MAIN' ? '' : x)), t('indicators'))),
-    field(t('pageSound'), h('div', {class:'row'}, playBtn(() => kvGet(S.cfg.pages[i], 'SOUND') ? sndPath(kvGet(S.cfg.pages[i], 'SOUND')) : numPath(i + 1)), txt(kvGet(p, 'SOUND'), {mono:true, ph:'page_vtx', onInput:(v) => change(cc => kvSet(cc.pages[i], 'SOUND', v.trim()), {key:'psnd' + i, keepInsp:true})})), t('pageSoundHelp')),
+    ADV(t('indicators'), giv !== 'MAIN', field(t('indicators'), seg([{v:'MAIN', l:t('indMain')}, {v:'ON', l:t('indOn')}, {v:'OFF', l:t('indOff')}], giv, (x) => change(cc => kvSet(cc.pages[i], 'GROUP_INDICATOR', x === 'MAIN' ? '' : x)), t('indicators')))),
+    ADV(t('pageSound'), kvSetIn(p, 'SOUND'), field(t('pageSound'), h('div', {class:'row'}, playBtn(() => kvGet(S.cfg.pages[i], 'SOUND') ? sndPath(kvGet(S.cfg.pages[i], 'SOUND')) : numPath(i + 1)), txt(kvGet(p, 'SOUND'), {mono:true, ph:'page_vtx', onInput:(v) => change(cc => kvSet(cc.pages[i], 'SOUND', v.trim()), {key:'psnd' + i, keepInsp:true})})), t('pageSoundHelp'))),
     h('div', {class:'row'},
       h('button', {class:'btn small', svg:SVG.up, disabled:i === 0, on:{click:() => movePage(i, i - 1)}}, t('moveLeft')),
       h('button', {class:'btn small', svg:SVG.down, disabled:i === c.pages.length - 1, on:{click:() => movePage(i, i + 1)}}, t('moveRight')),
       h('button', {class:'btn small', svg:SVG.copy, disabled:c.pages.length >= 15, on:{click:() => dupPage(i, i + 1)}}, t('duplicate')),
       h('button', {class:'btn small danger', svg:SVG.trash, disabled:c.pages.length <= 1, on:{click:async () => { if (await dialog(t('delete'), h('p', {text:t('deletePageQ', {n:i + 1, name:kvGet(p, 'NAME')})}), [{l:t('cancel'), v:false}, {l:t('deleteOk'), v:true, pri:true}])){ change(cc => cc.pages.splice(i, 1), {resetSim:true}); S.page = Math.max(0, i - 1); S.sel = null; refresh('all'); } }}}, t('delete'))),
-    issuesSlot(x => x.where.view === 'page' && x.where.page === i && !x.where.sw));
+    issuesSlot(x => x.where.view === 'page' && x.where.page === i && !x.where.sw)));
 }
 function groupCard(sec, gi, compact){
   const g = sec.groups[gi], a = Math.min(...g.sws), b = Math.max(...g.sws);
@@ -3924,15 +3951,15 @@ function buttonCard(sec, n){
     h('div', {class:'row'}, h('button', {class:'btn small', svg:ICONS.svg('STAR', 'OFF'), on:{click:() => pickPicto(b.txt, (v) => change(() => { B().txt = v; }))}}, t('picto'))), noRoom), t('textHelp')));
   if (role === 'SINGLE' || role === 'MOMENTARY'){
     const to = opt(b, 'TEXT_OFF'), tv = to ? to.v : '', tp = U.picto(tv);
-    out.push(field(t('textOff'), h('div', {class:'f'},
+    out.push(ADV(t('textOff'), !!to, field(t('textOff'), h('div', {class:'f'},
       tp ? h('div', {class:'row'}, h('span', {class:'chip', svg:icon(tp.name, tp.variant)}, ' ' + tp.name), h('button', {class:'btn small', text:t('removePicto'), on:{click:() => change(() => setOpt(B(), 'TEXT_OFF', null))}})) :
         txt(tv, {upper:true, max:8, aria:t('textOff'), accept:(v) => { const o0 = opt(B(), 'TEXT_OFF'); return v.length < (o0 && o0.v || '').length || fitsWith(bb => setOpt(bb, 'TEXT_OFF', v || null)); }, onReject:() => toast(t('noRoom')), onInput:(v) => change(() => setOpt(B(), 'TEXT_OFF', v.trim() || null), {key:'toff' + n, keepInsp:true})}),
-      h('div', {class:'row'}, h('button', {class:'btn small', svg:ICONS.svg('STAR', 'OFF'), on:{click:() => pickPicto(tv, (v) => change(() => setOpt(B(), 'TEXT_OFF', v || null)))}}, t('picto')))), t('textOffHelp')));
+      h('div', {class:'row'}, h('button', {class:'btn small', svg:ICONS.svg('STAR', 'OFF'), on:{click:() => pickPicto(tv, (v) => change(() => setOpt(B(), 'TEXT_OFF', v || null)))}}, t('picto')))), t('textOffHelp'))));
   }
   /* information window shown on each press (POPUP=) */
   { const po = opt(b, 'POPUP');
-    out.push(field(t('popup'), txt(po ? po.v : '', {id:'inPopup', max:60, ph:t('popupPh'), aria:t('popup'),
-      onInput:(v) => change(() => setOpt(B(), 'POPUP', v.replace(/,/g, ' ').trim() || null), {key:'pop' + n, keepInsp:true})}), t('popupHelp'))); }
+    out.push(ADV(t('popup'), !!po, field(t('popup'), txt(po ? po.v : '', {id:'inPopup', max:60, ph:t('popupPh'), aria:t('popup'),
+      onInput:(v) => change(() => setOpt(B(), 'POPUP', v.replace(/,/g, ' ').trim() || null), {key:'pop' + n, keepInsp:true})}), t('popupHelp')))); }
   /* announcement */
   const annIn = txt(b.ann, {mono:true, aria:t('ann'), onInput:(v) => { change(() => { B().ann = v.trim(); }, {key:'ann' + n, keepInsp:true}); annHelp.textContent = t('annHelp', {path:U.soundDir(S.cfg) + (v.trim() || '…') + '.wav'}); }});
   const annHelp = h('div', {class:'help', text:t('annHelp', {path:U.soundDir(c) + (b.ann || '…') + '.wav'})});
@@ -3940,11 +3967,12 @@ function buttonCard(sec, n){
   const annPick = h('button', {class:'btn small', id:'sndPick', disabled:!Struct.ok(), title:Struct.ok() ? t('sndPickTip') : t('sndPickNoStruct'), on:{click:() => pickSound((v) => { change(() => { B().ann = v; }); }, b.ann)}}, t('sndPick'));
   out.push(h('div', {class:'f'}, h('div', {class:'lab'}, h('label', {text:t('ann')}), playBtn(() => sndPath(B().ann)), h('button', {class:'reset', text:t('fromText'), on:{click:() => { const v = (b.txt && !U.picto(b.txt) ? b.txt : 'sw' + n).toLowerCase().replace(/[\s=\/]/g, '_').replace(/[^\x21-\x7e]/g, ''); change(() => { B().ann = v; }); }}})), annIn, annHelp, annSt, h('div', {class:'row'}, annPick)));
   /* outputs */
-  out.push(outputsUI(b, role, isF, B));
+  /* the outputs are what links a button to a channel: folded only when the model is there to say it in clear below */
+  { const o = outputsUI(b, role, isF, B), lk = P.simple && !(isF && role === 'MOMENTARY') && MV.getSet() && MV.linkRow({page:S.page, isF, n}); out.push(lk && lk.can ? ADV(t('outs'), b.outs.length > 0, o) : o); }
   { const slot = h('div', {id:'lkSlot'}); slot._at = {page:S.page, isF, n}; fillLink(slot); out.push(slot); }
   /* colours */
   out.push(field(t('colorOn'), colorPick(b.on || 'GREEN', false, (v) => change(() => { B().on = v; }), t('colorOn'))));
-  out.push(field(t('colorOff'), colorPick(b.off, true, (v) => change(() => { B().off = v; }), t('colorOff'))));
+  out.push(ADV(t('colorOff'), !!b.off && b.off !== '-', field(t('colorOff'), colorPick(b.off, true, (v) => change(() => { B().off = v; }), t('colorOff')))));
   /* behaviour */
   const beh = [];
   if (role !== 'MOMENTARY'){
@@ -3969,9 +3997,11 @@ function buttonCard(sec, n){
   const xo = (b.opts || []).filter(o => !known.includes(o.k));
   if (xo.length) beh.push(field(t('extraOpts'), h('div', {class:'chips'}, xo.map(o => h('span', {class:'chip'}, U.optStr(o), h('button', {svg:SVG.x, 'aria-label':t('remove'), on:{click:() => change(() => { const bb = B(); bb.opts = bb.opts.filter(x => x !== bb.opts.find(y => U.optStr(y) === U.optStr(o))); })}}))))));
   beh.push(field(t('note'), txt((b.cm || '').replace(/^#\s?/, ''), {onInput:(v) => change(() => { B().cm = v.trim() ? '# ' + v.trim() : ''; }, {key:'cm' + n, keepInsp:true})}), t('noteHelp')));
+  if (P.simple){ const inUse = [['DEFAULT', 'isDefault'], ['BLINK', 'blink'], ['MUTE', 'mute'], ['SOUND_OFF', 'soundOff'], ['LOCK', 'lock']].filter(([k]) => opt(b, k)).map(([, l]) => ADV(t(l), true, []));
+    return [card(t('btnCard', {n}), sub, issuesSlot(where), ...fold('btn', out, inUse, beh.map(e => ADV('', false, e))))]; }
   const det = h('details', {class:'card', open:ls.get('etxm.behOpen', false)}, h('summary', {text:t('behaviour')}), h('div', {class:'body'}, beh));
   det.addEventListener('toggle', () => ls.set('etxm.behOpen', det.open));
-  return [card(t('btnCard', {n}), sub, issuesSlot(where), ...out), det];
+  return [card(t('btnCard', {n}), sub, issuesSlot(where), ...fold('btn', out)), det];
 }
 /* what the button drives in the EdgeTX model of the set, and the way to link it to a channel (links.js) */
 function fillLink(slot){
@@ -4172,25 +4202,26 @@ function generalUI(){
     F(t('genLang'), 'LANGUAGE', h('select', {class:'sel', on:{change:(e) => setG('LANGUAGE', e.target.value)}}, U.LANGS.map(l => h('option', {value:l, selected:l === U.up(G('LANGUAGE') || 'EN'), text:LANG_NAMES[l] + ' (' + l + ')'}))), t('genLangHelp'))));
   const pp = U.splitList(G('PAGE_PREV') || ''), pn = U.splitList(G('PAGE_NEXT') || '');
   const counter = h('select', {class:'sel', on:{change:(e) => setG('PAGE_COUNTER_GV', e.target.value)}}, h('option', {value:'', text:'—'}), range(1, radioDef().gv).map(i => h('option', {value:i, selected:String(i) === G('PAGE_COUNTER_GV'), text:'GV' + i})));
-  out.push(card(t('genPages'), null,
+  const inG = (k) => kvSetIn(gsec, k) && U.up(G(k)) !== U.up(String(U.GSPEC[k] && U.GSPEC[k].def !== undefined ? U.GSPEC[k].def : ''));
+  out.push(card(t('genPages'), null, ...fold('gpages',
     F(t('prev'), 'PAGE_PREV', swListUI(pp, (l) => setG('PAGE_PREV', l.join(', ')), {auto:true, min0:true}), t('swHelpNav')), iss('PAGE_PREV'),
     F(t('next'), 'PAGE_NEXT', swListUI(pn, (l) => setG('PAGE_NEXT', l.join(', ')), {auto:true, min0:true})), iss('PAGE_NEXT'),
-    F(t('counter'), 'PAGE_COUNTER_GV', counter, t('counterHelp'))));
+    ADV(t('counter'), inG('PAGE_COUNTER_GV'), F(t('counter'), 'PAGE_COUNTER_GV', counter, t('counterHelp'))))));
   const num = (k, lo, hi, step) => h('input', {class:'in short', type:'number', min:lo, max:hi, step, value:G(k) || U.GSPEC[k].def, on:{change:(e) => { const v = Math.min(hi, Math.max(lo, +e.target.value || 0)); setG(k, String(+v.toFixed(2))); }}});
-  out.push(card(t('genAnn'), null,
+  out.push(card(t('genAnn'), null, ...fold('gann',
     tog(t('annPage'), U.up(G('ANNOUNCE_PAGE') || 'YES') === 'YES', (on) => setG('ANNOUNCE_PAGE', on ? '' : 'NO')),
-    F(t('annDelay'), 'ANNOUNCE_DELAY', num('ANNOUNCE_DELAY', 0, 5, 0.1)), F(t('annPageDelay'), 'ANNOUNCE_PAGE_DELAY', num('ANNOUNCE_PAGE_DELAY', 0, 5, 0.1)), F(t('popupTime'), 'POPUP_TIME', num('POPUP_TIME', 0.5, 10, 0.5)),
+    ADV(t('annDelay'), inG('ANNOUNCE_DELAY'), F(t('annDelay'), 'ANNOUNCE_DELAY', num('ANNOUNCE_DELAY', 0, 5, 0.1))), ADV(t('annPageDelay'), inG('ANNOUNCE_PAGE_DELAY'), F(t('annPageDelay'), 'ANNOUNCE_PAGE_DELAY', num('ANNOUNCE_PAGE_DELAY', 0, 5, 0.1))), ADV(t('popupTime'), inG('POPUP_TIME'), F(t('popupTime'), 'POPUP_TIME', num('POPUP_TIME', 0.5, 10, 0.5))),
     F(t('muteSw'), 'MUTE', txt(G('MUTE'), {mono:true, ph:'SC-', onChange:(v) => setG('MUTE', v.trim())}), t('muteSwHelp')), iss('MUTE'),
-    F(t('soundDir'), 'SOUND_DIR', txt(G('SOUND_DIR'), {mono:true, ph:'/SOUNDS/' + (U.LANG_DIR[lang] || 'en') + '/', onChange:(v) => setG('SOUND_DIR', v.trim())}), t('soundDirHelp', {dir:'/SOUNDS/' + (U.LANG_DIR[lang] || 'en') + '/'}))));
+    ADV(t('soundDir'), inG('SOUND_DIR') && U.up(G('SOUND_DIR')).replace(/\/$/, '') !== U.up('/SOUNDS/' + (U.LANG_DIR[lang] || 'en')), F(t('soundDir'), 'SOUND_DIR', txt(G('SOUND_DIR'), {mono:true, ph:'/SOUNDS/' + (U.LANG_DIR[lang] || 'en') + '/', onChange:(v) => setG('SOUND_DIR', v.trim())}), t('soundDirHelp', {dir:'/SOUNDS/' + (U.LANG_DIR[lang] || 'en') + '/'}))))));
   out.push(card(t('genStart'), null, seg([{v:'MEMORY', l:t('stMem')}, {v:'DEFAULT', l:t('stDef')}], U.up(G('STARTUP') || 'MEMORY'), (v) => setG('STARTUP', v === 'MEMORY' && !gsec.kv.STARTUP ? '' : v))));
   const et = h('input', {class:'in short', value:gsec.kv.EMPTY_TEXT ? G('EMPTY_TEXT') : '', placeholder:(U.LANG_TEXT[lang] || U.LANG_TEXT.EN).empty, maxlength:8, on:{change:(e) => setG('EMPTY_TEXT', e.target.value.toUpperCase().trim())}});
-  out.push(card(t('genLook'), null,
+  out.push(card(t('genLook'), null, ...fold('glook',
     F(t('hl'), 'HIGHLIGHT', seg([{v:'FILL', l:t('hlFill')}, {v:'FRAME', l:t('hlFrame')}, {v:'NONE', l:t('hlNone')}], U.up(G('HIGHLIGHT') || 'FILL'), (v) => setG('HIGHLIGHT', v))),
-    F(t('indStyle'), 'INDICATOR_STYLE', seg([{v:'FILL', l:t('hlFill')}, {v:'FRAME', l:t('hlFrame')}], U.up(G('INDICATOR_STYLE') || 'FILL'), (v) => setG('INDICATOR_STYLE', v))),
-    tog(t('indMainL'), U.up(G('GROUP_INDICATOR_MAIN') || 'ON') !== 'OFF', (on) => setG('GROUP_INDICATOR_MAIN', on ? '' : 'OFF')),
-    tog(t('shadow'), U.up(G('SHADOW') || 'YES') !== 'NO', (on) => setG('SHADOW', on ? '' : 'NO')),
-    F(t('emptyText'), 'EMPTY_TEXT', et, t('emptyHelp', {d:(U.LANG_TEXT[lang] || U.LANG_TEXT.EN).empty})),
-    F(t('ledOff'), 'LED_OFF', colorPick(G('LED_OFF') || 'RM_BLUE', false, (v) => setG('LED_OFF', v)))));
+    ADV(t('indStyle'), inG('INDICATOR_STYLE'), F(t('indStyle'), 'INDICATOR_STYLE', seg([{v:'FILL', l:t('hlFill')}, {v:'FRAME', l:t('hlFrame')}], U.up(G('INDICATOR_STYLE') || 'FILL'), (v) => setG('INDICATOR_STYLE', v)))),
+    ADV(t('indMainL'), inG('GROUP_INDICATOR_MAIN'), tog(t('indMainL'), U.up(G('GROUP_INDICATOR_MAIN') || 'ON') !== 'OFF', (on) => setG('GROUP_INDICATOR_MAIN', on ? '' : 'OFF'))),
+    ADV(t('shadow'), inG('SHADOW'), tog(t('shadow'), U.up(G('SHADOW') || 'YES') !== 'NO', (on) => setG('SHADOW', on ? '' : 'NO'))),
+    ADV(t('emptyText'), !!gsec.kv.EMPTY_TEXT && U.up(G('EMPTY_TEXT')) !== U.up((U.LANG_TEXT[lang] || U.LANG_TEXT.EN).empty), F(t('emptyText'), 'EMPTY_TEXT', et, t('emptyHelp', {d:(U.LANG_TEXT[lang] || U.LANG_TEXT.EN).empty}))),
+    ADV(t('ledOff'), inG('LED_OFF'), F(t('ledOff'), 'LED_OFF', colorPick(G('LED_OFF') || 'RM_BLUE', false, (v) => setG('LED_OFF', v)))))));
   /* touch mode */
   const touchOn = U.up(G('TOUCH') || 'OFF') === 'ON', rdef = radioDef();
   const tbody = [touchToggle()];
@@ -4228,12 +4259,12 @@ function generalUI(){
     for (const x of [ch, op, th]) x.addEventListener('change', upd);
     lockBody.push(field(t('lockCond'), h('div', {class:'row'}, ch, op, th, h('span', {text:'%'}))));
     const ltn = (G('LOCK_TOUCH') || '').replace(/^L0?/i, '');
-    lockBody.push(F(t('lockTouch'), 'LOCK_TOUCH', h('select', {class:'sel', on:{change:(e) => setG('LOCK_TOUCH', e.target.value ? 'L' + e.target.value : '')}}, h('option', {value:'', text:'—'}), range(1, 64).map(i => h('option', {value:i, selected:String(i) === ltn, text:'L' + String(i).padStart(2, '0')}))), t('lockTouchHelp')));
-    lockBody.push(F(t('lockText'), 'LOCK_TEXT', h('input', {class:'in', maxlength:16, value:gsec.kv.LOCK_TEXT ? G('LOCK_TEXT') : '', placeholder:(U.LANG_TEXT[lang] || U.LANG_TEXT.EN).lock, on:{change:(e) => setG('LOCK_TEXT', e.target.value.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7E]/g, '').trim())}}), t('lockTextHelp')));
+    lockBody.push(ADV(t('lockTouch'), U.up(G('LOCK_TOUCH')) !== 'L60', F(t('lockTouch'), 'LOCK_TOUCH', h('select', {class:'sel', on:{change:(e) => setG('LOCK_TOUCH', e.target.value ? 'L' + e.target.value : '')}}, h('option', {value:'', text:'—'}), range(1, 64).map(i => h('option', {value:i, selected:String(i) === ltn, text:'L' + String(i).padStart(2, '0')}))), t('lockTouchHelp'))));
+    lockBody.push(ADV(t('lockText'), inG('LOCK_TEXT') && U.up(G('LOCK_TEXT')) !== U.up((U.LANG_TEXT[lang] || U.LANG_TEXT.EN).lock), F(t('lockText'), 'LOCK_TEXT', h('input', {class:'in', maxlength:16, value:gsec.kv.LOCK_TEXT ? G('LOCK_TEXT') : '', placeholder:(U.LANG_TEXT[lang] || U.LANG_TEXT.EN).lock, on:{change:(e) => setG('LOCK_TEXT', e.target.value.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7E]/g, '').trim())}}), t('lockTextHelp'))));
     const lb = lockBtn();
     lockBody.push(h('p', {class:'hint', text:lb ? t('lockBtnAt', {w:(lb.key === 'footer' ? t('footer') : t('page') + ' ' + (+lb.key.slice(1) + 1)) + ' › SW' + lb.n}) : t('lockNeedBtn')}));
   }
-  out.push(card(t('genLock'), null, ...lockBody, iss('LOCK_ARMED'), iss('LOCK_TOUCH'), iss('LOCK_TEXT')));
+  out.push(card(t('genLock'), null, ...fold('glock', lockBody), iss('LOCK_ARMED'), iss('LOCK_TOUCH'), iss('LOCK_TEXT')));
   /* buttons order */
   const bm = (G('BUTTONS') || 'SW1 SW2 SW3 SW4 SW5 SW6').split(/\s+/);
   const setButtons = async (v) => {
@@ -4258,10 +4289,10 @@ function generalUI(){
     }, {resetSim:true, key:'gBUTTONS'});
   };
   const presets = [{l:t('preset6'), v:''}, {l:t('preset4'), v:'SW1 SW2 SW3 SW4 - -'}, {l:t('presetSwap'), v:'SW4 SW5 SW6 SW1 SW2 SW3'}];
-  out.push(card(t('genBtns'), null,
+  out.push(card(t('genBtns'), null, ...fold('gbtns',
     h('div', {class:'row'}, presets.map(p => h('button', {class:'btn small', text:p.l, on:{click:() => setButtons(p.v)}}))),
-    h('div', {class:'row'}, range(0, 5).map(i => h('select', {class:'sel', 'aria-label':'#' + (i + 1), on:{change:(e) => { const a = bm.slice(); while (a.length < 6) a.push('-'); a[i] = e.target.value; setButtons(a.join(' ')); }}}, ['SW1', 'SW2', 'SW3', 'SW4', 'SW5', 'SW6', '-'].map(x => h('option', {value:x, selected:U.up(bm[i] || '-') === x, text:(i + 1) + ': ' + x}))))),
-    h('div', {class:'help', text:t('btnsHelp')}), iss('BUTTONS')));
+    ADV(t('genBtns'), inG('BUTTONS'), h('div', {class:'row'}, range(0, 5).map(i => h('select', {class:'sel', 'aria-label':'#' + (i + 1), on:{change:(e) => { const a = bm.slice(); while (a.length < 6) a.push('-'); a[i] = e.target.value; setButtons(a.join(' ')); }}}, ['SW1', 'SW2', 'SW3', 'SW4', 'SW5', 'SW6', '-'].map(x => h('option', {value:x, selected:U.up(bm[i] || '-') === x, text:(i + 1) + ': ' + x})))))),
+    h('div', {class:'help', text:t('btnsHelp')}), iss('BUTTONS'))));
   if (gsec.unknown.length) out.push(unknownCard(gsec));
   out.push(issuesSlot(x => x.where.view === 'general' && !x.where.key));
   return out;
@@ -4278,11 +4309,11 @@ function footerCard(){
     body.push(field(t('fSwitch'), swListUI(sw, (l) => change(cc => kvSet(cc.footer, 'SWITCH', l.join(', '))), {min0:false}), t('fSwitchHelp')));
     const n = U.nButtons(c), cur = U.cols(f, 3);
     body.push(field(t('perRow'), seg([1, 2, 3, 4, 5, 6].filter(x => x <= n).map(x => ({v:x, l:String(x), disabled:Math.ceil(n / x) > 2})), cur, (x) => change(cc => kvSet(cc.footer, 'MAX_COLUMNS', x)))));
-    body.push(field(t('momTime'), h('input', {class:'in short', type:'number', min:0.1, max:5, step:0.1, value:kvGet(f, 'MOMENTARY_TIME') || 0.3, on:{change:(e) => change(cc => kvSet(cc.footer, 'MOMENTARY_TIME', String(+Math.min(5, Math.max(0.1, +e.target.value || 0.3)).toFixed(2))))}})));
+    body.push(ADV(t('momTime'), kvSetIn(f, 'MOMENTARY_TIME') && +kvGet(f, 'MOMENTARY_TIME') !== 0.3, field(t('momTime'), h('input', {class:'in short', type:'number', min:0.1, max:5, step:0.1, value:kvGet(f, 'MOMENTARY_TIME') || 0.3, on:{change:(e) => change(cc => kvSet(cc.footer, 'MOMENTARY_TIME', String(+Math.min(5, Math.max(0.1, +e.target.value || 0.3)).toFixed(2))))}}))));
     if (f.unknown.length) body.push(unknownCard(f));
     body.push(issuesSlot(x => x.where.view === 'footer' && !x.where.sw));
   }
-  return card(t('footerCard'), null, ...body);
+  return card(t('footerCard'), null, ...fold('footer', body));
 }
 /* status table */
 function statusUI(){
@@ -4299,22 +4330,25 @@ function statusUI(){
     }
     body.push(grid);
     if (s.unknown.length) body.push(unknownCard(s));
-    body.push(issuesSlot(x => x.where.view === 'status' && !x.where.cell));
+    body.push(issuesSlot(x => x.where.view === 'status' && !x.where.cell && !x.where.tele));
   }
   out.push(card(t('statusCard'), null, ...body));
   if (s && S.sel && S.sel.kind === 'st') out.push(cellCard(S.sel.n));
+  out.push(...TELEUI.cards());
   return out;
 }
 function cellCard(n){
   const c = S.cfg, s = c.status, cell = s.cells[n];
   const C = () => S.cfg.status.cells[n];
-  const chSel = h('select', {class:'sel', on:{change:(e) => { const v = e.target.value; change(cc => { if (!v){ delete cc.status.cells[n]; return; } const ce = cc.status.cells[n] || (cc.status.cells[n] = {pre:[], cm:'', vals:[]}); ce.ch = +v; if (!ce.vals.length) ce.vals.push({v:'0', ann:'', txt:'CH' + v, disp:'NONE', color:'', blink:'', x:[], pre:[], cm:''}); for (const x of ce.vals) delete x.beforeCh; }, {resetSim:true}); }}},
+  /* the telemetry check of the channel follows the values of its cell */
+  const synced = (fn) => (cc) => { const was = U.teleWas(cc, n); fn(cc); U.teleSync(cc, n, was); };
+  const chSel = h('select', {class:'sel', on:{change:(e) => { const v = e.target.value; change(synced(cc => { if (!v){ delete cc.status.cells[n]; return; } const ce = cc.status.cells[n] || (cc.status.cells[n] = {pre:[], cm:'', vals:[]}); ce.ch = +v; if (!ce.vals.length) ce.vals.push({v:'0', ann:'', txt:'CH' + v, disp:'NONE', color:'', blink:'', x:[], pre:[], cm:''}); for (const x of ce.vals) delete x.beforeCh; }), {resetSim:true}); }}},
     h('option', {value:'', text:t('noChannel')}), range(1, 32).map(i => h('option', {value:i, selected:cell && cell.ch === i, text:'CH' + i})));
   const body = [field(t('channel'), chSel)];
   if (cell && cell.ch !== undefined){
     const rows = cell.vals.map((v, i) => {
       const V = () => C().vals[i];
-      const ch = (fn, key) => change(() => fn(V()), key ? {key:'st' + n + key + i, keepInsp:true} : undefined);
+      const ch = (fn, key) => change(synced(() => fn(V())), key ? {key:'st' + n + key + i, keepInsp:true} : undefined);
       const val = h('input', {class:'in tiny', type:'number', min:-150, max:150, value:U.isNum(v.v) ? +v.v : 0, 'aria-label':t('value'), on:{change:(e) => ch(x => { x.v = String(Math.round(Math.min(150, Math.max(-150, +e.target.value || 0)))); })}});
       const tx = txt(v.txt, {upper:true, max:8, aria:t('text'), ph:U.up(v.ann).slice(0, 8), onInput:(x) => ch(q => { q.txt = x.trim(); }, 't')});
       const an = txt(v.ann, {mono:true, aria:t('ann'), ph:'-', onInput:(x) => ch(q => { q.ann = x.trim(); }, 'a')});
@@ -4323,25 +4357,164 @@ function cellCard(n){
         [['NO', t('blinkNo')], ['YES', t('blinkYes') + ' (0.5/0.5)'], ['0.7/0.3', '0.7/0.3'], ['0.3/0.3', '0.3/0.3'], ['1/1', '1/1']].concat(/^\d/.test(bl) && !['0.7/0.3', '0.3/0.3', '1/1'].includes(bl) ? [[bl, bl]] : []).map(([k, l]) => h('option', {value:k, selected:k === bl, text:l})));
       return h('div', {class:'valrow'},
         h('div', {class:'vhead'}, h('label', null, h('span', {text:t('value')}), val), h('button', {class:'btn small', text:t('showValue'), on:{click:() => { simEnsure(); S.sim.st[n] = +v.v; drawMain(); renderSim(); }}}), h('span', {class:'grow'}),
-          h('button', {class:'btn small ghost', svg:SVG.trash, 'aria-label':t('remove'), on:{click:() => change(() => { C().vals.splice(i, 1); })}})),
+          h('button', {class:'btn small ghost', svg:SVG.trash, 'aria-label':t('remove'), on:{click:() => change(synced(() => { C().vals.splice(i, 1); }))}})),
         field(t('text'), tx), field(t('ann'), an),
         field(t('disp'), seg([{v:'NONE', l:t('dNone')}, {v:'FRAME', l:t('dFrame')}, {v:'FILL', l:t('dFill')}], v.disp || 'NONE', (d) => ch(q => { q.disp = d; if (d !== 'NONE' && !q.color) q.color = 'RED'; if (d === 'NONE'){ q.blink = ''; } }))),
         (v.disp === 'FILL' || v.disp === 'FRAME') ? field(t('colorOn'), colorPick(v.color, false, (col) => ch(q => { q.color = col; }))) : null,
         (v.disp === 'FILL' || v.disp === 'FRAME') ? field(t('blink'), blinkSel) : null);
     });
     body.push(field(t('values'), h('div', {class:'vals'}, rows), t('valuesHelp')));
-    if (cell.vals.length < 12) body.push(h('button', {class:'btn small', svg:SVG.plus, on:{click:() => change(() => { const ce = C(); const used = ce.vals.map(x => +x.v); let nv = 100; for (const cand of [100, -100, 0, 50, -50, 150, -150]) if (!used.includes(cand)){ nv = cand; break; } ce.vals.push({v:String(nv), ann:'', txt:'', disp:'NONE', color:'', blink:'', x:[], pre:[], cm:''}); })}}, t('addValue')));
-    body.push(field(t('note'), txt((cell.cm || '').replace(/^#\s?/, ''), {onInput:(v) => change(() => { C().cm = v.trim() ? '# ' + v.trim() : ''; }, {key:'stcm' + n, keepInsp:true})}), t('noteHelp')));
+    if (cell.vals.length < 12) body.push(h('button', {class:'btn small', svg:SVG.plus, on:{click:() => change(synced(() => { const ce = C(); const used = ce.vals.map(x => +x.v); let nv = 100; for (const cand of [100, -100, 0, 50, -50, 150, -150]) if (!used.includes(cand)){ nv = cand; break; } ce.vals.push({v:String(nv), ann:'', txt:'', disp:'NONE', color:'', blink:'', x:[], pre:[], cm:''}); }))}}, t('addValue')));
+    body.push(TELEUI.inCell(cell.ch));
+    body.push(ADV(t('note'), false, field(t('note'), txt((cell.cm || '').replace(/^#\s?/, ''), {onInput:(v) => change(() => { C().cm = v.trim() ? '# ' + v.trim() : ''; }, {key:'stcm' + n, keepInsp:true})}), t('noteHelp'))));
   }
   if (cell && cell.ch !== undefined){
     const chn = cell.ch, auto = chSrc.map && chSrc.map[chn] || '';
     const inp = h('input', {class:'in swname', maxlength:2, value:swManual(chn), placeholder:auto.length <= 2 ? auto || '—' : '—', 'aria-label':t('swManual'), title:t('swManualHelp', {auto:auto || '—'}), spellcheck:'false', autocomplete:'off',
       on:{input:(e) => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 2); e.target.value = v; e.target.classList.toggle('bad', v.length === 1); if (v.length !== 1){ setSwManual(chn, v); if (S.mode === 'test') renderSim(); } }}});
     return h('section', {class:'card'}, h('h2', null, t('cellCard', {n}), h('span', {class:'swhead'}, inp, h('span', {class:'sub', text:'CH' + chn}))),
-      h('div', {class:'body'}, issuesSlot(x => x.where.view === 'status' && x.where.cell === n), ...body));
+      h('div', {class:'body'}, issuesSlot(x => x.where.view === 'status' && x.where.cell === n), ...fold('cell', body)));
   }
   return card(t('cellCard', {n}), '', issuesSlot(x => x.where.view === 'status' && x.where.cell === n), ...body);
 }
+/* ---------- telemetry confirmation: the test (simulated drone, played by tele.js as the script does), the marks of the
+   preview, and the settings on the Status page ---------- */
+const TELEUI = (() => {
+const T = {eng:null, key:'', on:true, no:new Set(), have:new Map(), timer:0, first:0, open:0};
+const teleCfg = () => { const r = S.cfg && S.cfg.tele && S.text ? radioOf(scr()) : null;   /* a file being opened is not read yet */
+  return r && !r.err && r.cfg.tele && r.cfg.tele.list.length ? r.cfg : null; };
+/* value of a channel in %, from the model under test, else from the status cells */
+function chanOf(ch){
+  if (linked()) return Test.outs()[ch - 1] / 10.24;
+  const c = S.cfg, k = c.status && Object.keys(c.status.cells).find(x => c.status.cells[x].ch === ch); if (k && S.sim && S.sim.st[k] !== undefined) return S.sim.st[k];
+  const a = armSpec(); return a && a.ch === ch ? armValue({vals:[]}, a, S.armed) : undefined;
+}
+const active = () => !!S.cfg && !!S.sim && !!teleCfg() && (MV.on ? MV.state.sec === 'test' && linked() : S.mode === 'test' && !$('#app').hidden);
+/* the engine of the test, made again when the section changes; which own announcements exist is looked up once */
+function engine(){
+  const cfg = teleCfg(); if (!cfg){ T.eng = null; T.key = ''; return null; }
+  const key = JSON.stringify([S.cfg.tele.kv, S.cfg.tele.rows.map(r => [r.ch, r.src, r.snd, r.delay, r.vals.map(v => [v.v, v.test])]), U.soundDir(S.cfg)]);
+  if (T.eng && T.key === key) return T.eng;
+  T.key = key; T.have.clear(); T.first = now(); const te = cfg.tele;
+  for (const n of [te.snd, ...te.list.map(c => c.snd)]) if (n && !T.have.has(n)){ T.have.set(n, true); if (Struct.ok()) Struct.file(sndPath(n)).then(f => T.have.set(n, !!f)).catch(() => {}); }
+  T.eng = TELE.create(te, {chan:chanOf, rssi:() => T.on ? 90 : 0, sensor:() => T.on ? ['', true] : null, force:(c) => T.no.has(c.ch) ? -1 : 1, own:(c) => T.have.get(c.snd) !== false, say:sayFail});
+  return T.eng;
+}
+const now = () => Math.round(Date.now() / 100) * 10;
+/* own announcement, else the common one, else the one shipped with the script: as the radio does */
+async function sayFail(own){
+  const te = teleCfg(), name = own || (te && te.tele.snd && T.have.get(te.tele.snd) !== false ? te.tele.snd : '');
+  if (name){ say('tele' + name, sndPath(name), undefined, 0); return; }
+  const d = await shipped(); if (d) say('tele', '@telfail', undefined, 0, d);
+}
+async function shipped(){ const p = await swPackage(); return p && (p['/SCRIPTS/SWPAGE/LANG/' + U.lang(S.cfg) + '/telfail.wav'] || p['/SCRIPTS/SWPAGE/LANG/EN/telfail.wav']) || null; }
+async function playShipped(){ const d = await shipped(); if (d) playBytes(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength)); }
+function tick(){
+  if (!active()){ clearInterval(T.timer); T.timer = 0; T.eng = null; T.key = ''; return; }
+  const e = engine(); if (e && e.cycle(now())) changed();
+}
+/* called whenever the test may have started: does nothing while it already runs */
+function run(){ if (T.timer || !active()) return; T.timer = setInterval(tick, 100); tick(); }
+function changed(){ paintBar(); if (MV.on) MV.paintLive(); else drawMain(); }
+/* marks to draw: those of the test; while editing, a tick on each cell whose state is checked, to show the place it takes */
+function marks(){
+  const cfg = teleCfg(); if (!cfg) return 0;
+  if (MV.on ? MV.state.sec === 'test' : S.mode === 'test') return T.eng ? T.eng.marks : 0;
+  let m = 0, x = 1; for (const c of cfg.tele.list){ const q0 = U.teleCells(S.cfg, c.ch)[0], n0 = q0 && Object.keys(S.cfg.status.cells).find(k2 => S.cfg.status.cells[k2] === q0), v = q0 ? (S.sim && S.sim.st[n0] !== undefined ? S.sim.st[n0] : +q0.vals[0].v) : undefined; let k = null, dm; for (const q of c.vals){ const d = Math.abs(q.v - (v === undefined ? 0 : v)); if (dm === undefined || d < dm){ dm = d; k = q; } } if (k && k.q) m += x; x *= 4; }
+  return m;
+}
+function reset(){ T.on = true; T.no.clear(); T.eng = null; T.key = ''; }
+
+/* ---------- the simulated drone, under the status cells of the test ---------- */
+const valText = (ch, v) => { const x = U.teleCells(S.cfg, ch).flatMap(q => q.vals).find(q => +q.v === +v); return x ? U.up(x.txt || x.ann || '') : ''; };
+const nearText = (ch) => { const v = chanOf(ch), c = U.teleCells(S.cfg, ch)[0], n = c && v !== undefined ? U.nearestVal(c, v) : null; return n ? U.up(n.txt || n.ann || '') : ''; };
+function bar(){
+  const cfg = teleCfg(); if (!cfg) return null;
+  const rows = cfg.tele.list.filter(c => c.vals.some(v => v.q));
+  return h('div', {class:'telebar'}, h('p', {class:'stcap', text:t('teSimCap')}),
+    h('div', {class:'telerow'}, seg([{v:1, l:t('teSimOn')}, {v:0, l:t('teSimOff')}], T.on ? 1 : 0, (v) => { T.on = !!v; tick(); for (const b of document.querySelectorAll('.telebar')) b.replaceWith(bar()); paintBar(); }, t('teSimCap'))),
+    h('div', {class:'telerow'}, T.on ? rows.map(c => h('button', {class:'telechip', 'data-tele':c.ch, 'aria-pressed':String(T.no.has(c.ch)), title:t('teSimTip'), on:{click:() => { if (T.no.has(c.ch)) T.no.delete(c.ch); else T.no.add(c.ch); tick(); paintBar(); }}}, h('i', {class:'temk'}), stack('b', chTexts(c.ch)), stack('span', [t('teSimYes'), t('teSimNo')]))) : null));
+}
+/* one place for several texts, as wide as the widest: nothing moves when the text changes */
+const stack = (tag, list) => h(tag, {class:'testack'}, list.map(x => h('span', {text:x})));
+const show = (e, x) => { for (const k of e.children) k.classList.toggle('on', k.textContent === x); };
+const chTexts = (ch) => { const l = [...new Set(U.teleCells(S.cfg, ch).flatMap(x => x.vals.map(v => U.up(v.txt || v.ann || ''))).filter(Boolean))]; return l.length ? l : ['CH' + ch]; };
+function paintBar(){
+  for (const b of document.querySelectorAll('.telebar [data-tele]')){
+    const ch = +b.dataset.tele, m = T.eng ? T.eng.mark(ch) : 0, no = T.no.has(ch), st = m === 1 ? 'ok' : m === 2 ? 'ko' : no ? 'wait' : 'none', tx = nearText(ch);
+    b.setAttribute('aria-pressed', String(no)); b.className = 'telechip ' + st; b.children[0].textContent = m === 1 ? '✓' : m === 2 ? '✗' : no && T.eng && T.eng.wait ? '…' : '–';
+    show(b.children[1], tx || 'CH' + ch); show(b.children[2], t(no ? 'teSimNo' : 'teSimYes'));
+    b.setAttribute('aria-label', (tx || 'CH' + ch) + ' : ' + t(no ? 'teSimNo' : 'teSimYes'));
+  }
+}
+
+/* ---------- settings ---------- */
+const row = (ch) => S.cfg.tele && S.cfg.tele.rows.find(r => r.ch === ch);
+const CHOICES = [['', 'teNo'], ['ARMED', 'teArmed'], ['DISARMED', 'teDisarmed'], ['IS ANGL STAB', 'teAngl'], ['IS HOR', 'teHor'], ['IS ACRO AIR', 'teAcro'], ['IS AIR', 'teAir'], ['IS ACRO', 'teNoAir'], ['IS RTH', 'teRth']];
+/* sensors of the model of the set (null: no model) */
+function sensors(){ const m = MV.getSet(); if (!m) return null; try { return [...new Set(Object.values(MODEL.read(m.text).tel).map(x => String(x.label || '')).filter(Boolean))]; } catch (e) { return null; } }
+const chLabel = (ch) => { const l = [...new Set(U.teleCells(S.cfg, ch).flatMap(x => x.vals.map(v => U.up(v.txt || v.ann))).filter(Boolean))].slice(0, 3).join(' / '); return 'CH' + ch + (l ? ' · ' + l : ''); };
+const setTe = (fn, key) => change((cc) => fn(cc.tele, cc), key ? {key:'te' + key, keepInsp:true} : undefined);
+function watchCh(ch, on){
+  change(cc => { if (on){ if (!cc.tele){ cc.tele = U.newTele(); cc.tele.kv.FAIL_DELAY = {key:'FAIL_DELAY', v:'3', pre:[], cm:''}; } if (!cc.tele.rows.some(r => r.ch === ch)) cc.tele.rows.push(U.teleRow(cc, ch)); } else if (cc.tele) cc.tele.rows = cc.tele.rows.filter(r => r.ch !== ch); });
+}
+const delayIn = (v, on) => h('span', {class:'row'}, h('input', {class:'in tiny', type:'number', min:0.5, max:20, step:0.5, value:U.isNum(v) ? +v : 3, 'aria-label':t('teDelay'), on:{change:(e) => { const x = Math.min(20, Math.max(0.5, Math.round((+String(e.target.value).replace(',', '.') || 3) * 10) / 10)); e.target.value = x; on(String(x)); }}}), h('span', {text:t('teSec')}));
+const soundIn = (v, key, set) => { const st = h('div', {class:'help'}); if (v) sndStatus(st, v); const inp = txt(v, {mono:true, aria:t('ann'), ph:'-', onInput:(x) => { set(x.trim(), key); }});
+  return h('div', {class:'f'}, h('div', {class:'row nowrap'}, inp, playBtn(() => inp.value.trim() ? sndPath(inp.value.trim()) : null)), st, h('div', {class:'row'}, h('button', {class:'btn small', disabled:!Struct.ok(), title:Struct.ok() ? t('sndPickTip') : t('sndPickNoStruct'), on:{click:() => pickSound((x) => set(x), v)}}, t('sndPick')))); };
+/* everything about one watched channel */
+function form(ch){
+  const r = row(ch), R = () => row(ch), te = S.cfg.tele, kind = U.teleKind(S.cfg, ch), known = sensors(), cells = U.teleCells(S.cfg, ch), out = [];
+  const list = [...new Set(['FM', ...(known || []), r.src].filter(Boolean))], txtSen = r.src === 'FM' || !known || !known.includes(r.src);
+  out.push(ADV(t('teSensor'), r.src !== 'FM', field(t('teSensor'), h('select', {class:'sel', 'data-te':'sensor', on:{change:(e) => { const v = e.target.value; setTe(() => { R().src = v; }); }}}, list.map(s => h('option', {value:s, selected:s === r.src, text:s === 'FM' ? t('teFM') : s + (known && !known.includes(s) ? ' ' + t('teSenNo') : '')}))), t('teSensorHelp'))));
+  if (r.src === 'FM' && known && !known.includes('FM')) out.push(h('p', {class:'help', text:t('teFmAdd')}));
+  const rows = r.vals.map((v, i) => {
+    const V = () => R().vals[i], x = U.telTest(v.test), num = !txtSen || (x && (x.op === '>' || x.op === '<')), std = CHOICES.some(q => q[0] === (v.test || '')), nm = valText(ch, v.v);
+    const pick = h('select', {class:'sel', 'data-te':'test', 'aria-label':t('teExpect') + ' ' + (nm || v.v), on:{change:(e) => { const z = e.target.value; setTe(() => { V().test = z === '*' ? (num ? '> 0' : 'IS X') : z; }); }}},
+      (num ? [['', 'teNo']] : CHOICES).map(([k, l]) => h('option', {value:k, selected:k === (v.test || ''), text:t(l)})), h('option', {value:'*', selected:!std || (num && !!v.test), text:t(num ? 'teNumb' : 'teOther')}));
+    const own = !std || (num && v.test) ? txt(v.test, {mono:true, aria:t('teTest'), onInput:(z) => setTe(() => { V().test = z.trim(); }, 't' + ch + '_' + i)}) : null;
+    return h('div', {class:'teval'}, cells.length ? h('b', null, nm || '—', h('small', {text:' ' + (+v.v) + ' %'})) : h('label', null, h('input', {class:'in tiny', type:'number', min:-150, max:150, value:U.isNum(v.v) ? +v.v : 0, 'aria-label':t('value'), on:{change:(e) => { const z = String(Math.round(Math.min(150, Math.max(-150, +e.target.value || 0)))); setTe(() => { V().v = z; }); }}}), ' %'),
+      h('div', {class:'f'}, pick, own ? h('div', {class:'f'}, own, h('div', {class:'help', text:t('teTestHelp')})) : null),
+      !cells.length || !nm ? h('button', {class:'btn small ghost', svg:SVG.trash, 'aria-label':t('remove'), on:{click:() => setTe(() => { R().vals.splice(i, 1); })}}) : null);
+  });
+  if (!cells.length && r.vals.length < 12) rows.push(h('button', {class:'btn small', svg:SVG.plus, on:{click:() => setTe(() => { const used = R().vals.map(q => +q.v), nv = [100, -100, 0, 50, -50, 150, -150, 25, 75, -25, -75, 10].find(q => !used.includes(q)); R().vals.push({v:String(nv === undefined ? 1 : nv), test:'', pre:[], cm:''}); })}}, t('addValue')));
+  out.push(field(t('teExpect'), h('div', {class:'tevals'}, rows), t('teExpectHelp')));
+  if (r.src === 'FM') out.push(h('p', {class:'help', text:t(kind === 'arm' ? 'teKnowArm' : kind === 'mode' ? 'teKnowMode' : kind === 'air' ? 'teKnowAir' : 'teKnowNone')}));
+  const dfS = te.kv.FAIL_SOUND && te.kv.FAIL_SOUND.v.trim(), dfD = te.kv.FAIL_DELAY ? te.kv.FAIL_DELAY.v.trim() : '3';
+  out.push(ADV(t('teAnn'), !!r.snd, field(t('teAnn'), h('div', {class:'f'}, seg([{v:0, l:t('teCommon')}, {v:1, l:t('teOwn')}], r.snd ? 1 : T.own === ch ? 1 : 0, (v) => { T.own = v ? ch : 0; if (v){ refresh('all'); return; } setTe(() => { R().snd = ''; }); }, t('teAnn')),
+    r.snd || T.own === ch ? soundIn(r.snd, 's' + ch, (v, k) => { T.own = ch; setTe(() => { R().snd = v; }, k); }) : h('div', {class:'help', text:dfS && dfS !== '-' ? dfS + '.wav' : t('teShipped')})), t('teAnnHelp'))));
+  out.push(ADV(t('teDelay'), !!r.delay, field(t('teDelay'), h('div', {class:'f'}, seg([{v:0, l:t('teCommonD', {n:num1(dfD)})}, {v:1, l:t('teOwnD')}], r.delay ? 1 : 0, (v) => setTe(() => { R().delay = v ? dfD : ''; }), t('teDelay')), r.delay ? delayIn(r.delay, (v) => setTe(() => { R().delay = v; })) : null), t('teDelayHelp'))));
+  out.push(issuesSlot(x => x.where.view === 'status' && x.where.tele === ch));
+  return h('div', {class:'teform', 'data-tech':ch}, fold('te' + ch, out));
+}
+const num1 = (v) => U.isNum(v) ? String(+v).replace('.', L === 'fr' ? ',' : '.') : '?';
+/* the settings common to every channel, and the list of the channels watched, shown on the screen or not */
+function cards(){
+  const c = S.cfg, te = c.tele, body = [tog(t('teOn'), !!te, (on) => { change(cc => { cc.tele = on ? U.teleStart(cc) : null; }); T.open = 0; }, t('teHelp'))];
+  if (te){
+    body.push(h('p', {class:'telegend'}, h('span', null, h('i', {class:'temk ok', text:'✓'}), t('teLegOk')), h('span', null, h('i', {class:'temk ko', text:'✗'}), t('teLegKo'))));
+    const kvs = (k, v) => setTe(q => { if (v) q.kv[k] = Object.assign({key:k, pre:[], cm:''}, q.kv[k], {v}); else delete q.kv[k]; }), fs = te.kv.FAIL_SOUND ? te.kv.FAIL_SOUND.v.trim().replace(/^-$/, '') : '';
+    body.push(field(t('teAnnAll'), h('div', {class:'f'}, seg([{v:0, l:t('teShippedB')}, {v:1, l:t('teMine')}], fs || T.own === -1 ? 1 : 0, (v) => { T.own = v ? -1 : 0; if (v){ refresh('all'); return; } kvs('FAIL_SOUND', ''); }, t('teAnnAll')),
+      fs || T.own === -1 ? soundIn(fs, 'all', (v, k) => { T.own = -1; setTe(q => { if (v) q.kv.FAIL_SOUND = Object.assign({key:'FAIL_SOUND', pre:[], cm:''}, q.kv.FAIL_SOUND, {v}); else delete q.kv.FAIL_SOUND; }, k); }) : h('div', {class:'row'}, h('button', {class:'btn small', id:'tePlay', svg:ICONS.svg('PLAY', 'ON'), on:{click:playShipped}}, t('teListen')))), t('teAnnAllHelp')));
+    body.push(field(t('teDelayAll'), delayIn(te.kv.FAIL_DELAY ? te.kv.FAIL_DELAY.v : '3', (v) => kvs('FAIL_DELAY', v)), t('teDelayAllHelp')));
+    const sel = S.sel && S.sel.kind === 'st' && c.status && c.status.cells[S.sel.n] ? c.status.cells[S.sel.n].ch : 0;
+    const items = te.rows.map(r => { const open = T.open === r.ch && r.ch !== sel, bad = S.issues.some(i => i.where.tele === r.ch), n = r.vals.filter(v => { const x = U.telTest(v.test); return x && x.op; }).length;
+      return h('div', {class:'teitem' + (open ? ' open' : '')}, h('div', {class:'tehead'}, h('button', {class:'tename', 'data-teopen':r.ch, 'aria-expanded':String(open), on:{click:() => { T.open = open ? 0 : r.ch; if (r.ch === sel){ T.open = r.ch; S.sel = null; } refresh('all'); }}}, h('b', {text:chLabel(r.ch)}), h('small', {class:bad ? 'warn' : '', text:t(n ? 'teRowN' : 'teRow0', {s:r.src, n, m:r.vals.length}) + (r.ch === sel ? ' · ' + t('teAbove') : '') + (U.teleCells(c, r.ch).length ? '' : ' · ' + t('teHidden'))})),
+        h('button', {class:'btn small ghost', svg:SVG.trash, 'aria-label':t('remove') + ' CH' + r.ch, 'data-tedel':r.ch, on:{click:() => watchCh(r.ch, false)}})), open ? form(r.ch) : null); });
+    const free = range(1, 32).filter(k => !row(k)), named = free.filter(k => U.teleCells(c, k).length || (armSpec() || {}).ch === k);
+    body.push(field(t('teList'), h('div', {class:'telist'}, items.length ? items : h('p', {class:'help', text:t('teEmpty')}),
+      te.rows.length < 12 ? h('select', {class:'sel', id:'teAdd', 'aria-label':t('teAdd'), on:{change:(e) => { const ch = +e.target.value; if (!ch) return; T.open = ch; watchCh(ch, true); }}}, h('option', {value:'', text:t('teAdd')}), named.concat(free.filter(k => !named.includes(k))).map(k => h('option', {value:k, text:chLabel(k)}))) : null), t('teListHelp')));
+    if (te.unknown.length) body.push(unknownCard(te));
+    body.push(issuesSlot(x => x.where.view === 'status' && x.where.tele === true));
+  }
+  return [h('section', {class:'card', id:'teCard'}, h('h2', null, t('teCard')), h('div', {class:'body'}, body))];
+}
+/* in the card of a status cell: the check of its channel */
+function inCell(ch){
+  const r = row(ch);
+  return h('div', {class:'tecell'}, tog(t('teCellOn', {ch}), !!r, (on) => watchCh(ch, on), t('teCellHelp')), r ? form(ch) : null);
+}
+return {run, tick, marks, bar, paintBar, cards, inCell, reset, state:T, stop(){ clearInterval(T.timer); T.timer = 0; T.eng = null; T.key = ''; }};
+})();
 /* text view (center) */
 function renderTextView(){
   const box = $('#textview'); if (!box) return;
@@ -4356,7 +4529,7 @@ function renderTextView(){
 /* issues drawer */
 function whereLabel(w){
   if (w.view === 'page') return t('page') + ' ' + (w.page + 1) + (S.cfg.pages[w.page] ? ' « ' + kvGet(S.cfg.pages[w.page], 'NAME') + ' »' : '') + (w.sw ? ' › SW' + w.sw : '');
-  if (w.view === 'status') return t('where_status') + (w.cell ? ' › S' + w.cell : '');
+  if (w.view === 'status') return t('where_status') + (w.cell ? ' › S' + w.cell : '') + (w.tele ? ' › ' + t('teCard') + (w.tele === true ? '' : ', CH' + w.tele) : '');
   return t('where_' + w.view) + (w.sw ? ' › SW' + w.sw : '') + (w.key ? ' › ' + w.key : '');
 }
 function goTo(w){
@@ -4366,7 +4539,9 @@ function goTo(w){
   if (w.view === 'footer') S.footerShow = true;
   if (w.sw) S.sel = {kind:'btn', n:w.sw}; else if (w.group !== undefined) S.sel = {kind:'grp', gi:w.group};
   if (w.cell) S.sel = {kind:'st', n:w.cell};
-  S.mode = 'edit'; showViewPanes(); refresh('all');
+  if (w.tele) TELEUI.state.open = w.tele === true ? 0 : w.tele;
+  S.mode = 'edit'; advAll = true; showViewPanes(); refresh('all'); advAll = false;
+  if (w.tele){ const x = $('#teCard'); if (x) x.scrollIntoView({block:'nearest'}); }
   if (window.innerWidth < 1000) setTimeout(() => $('#insp').scrollIntoView({behavior:'smooth'}), 60);
 }
 function renderIssues(){
@@ -4405,9 +4580,20 @@ function modeBtn(){
   g.className = 'seg modesw' + (ed ? ' ed' : ''); g.dataset.mode = ed ? 'write' : 'read'; g.setAttribute('aria-label', t(ed ? 'mvModeEditTip' : 'mvModeReadTip'));
   const half = (w, k) => { const on = ed === w, word = t(k).toLocaleUpperCase(L), one = word.normalize('NFD')[0]; return h('button', {id:w ? 'bWrite' : 'bRead', class:(w ? 'w' : 'r') + (on ? ' on' : ''), 'aria-pressed':String(on), 'aria-label':t(k), title:on ? t(w ? 'mvModeEditTip' : 'mvModeReadTip') : t(w ? 'mvGoWrite' : 'mvGoRead'), on:{click:() => MV.setEdit(w)}},
     h('span', {class:'mf', text:on ? one : word}), h('span', {class:'ms1', 'aria-hidden':'true', text:one})); };
-  g.replaceChildren(half(true, 'mvModeEdit'), half(false, 'mvModeRead'));
+  g.replaceChildren(half(true, 'mvModeEdit'), half(false, 'mvModeRead')); modeWidth(g, ed);
 }
-function showApp(){ $('#bMode').hidden = $('#mvName').hidden = true; if (MV.on){ MV.state.on = false; $('#modelview').hidden = true; document.body.classList.remove('inmodel'); modelBtn(); } setTimeout(fitTop, 0); setTimeout(() => startTour(false), 400); $('#welcome').hidden = true; $('#app').hidden = false; for (const id of ['#bSave', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = false; $('#fname').parentElement.hidden = false; showViewPanes(); }
+/* the switch keeps one width in a language: the wider of its two states, so that no word is cut and nothing moves when it is turned */
+function modeWidth(g, ed){
+  const key = L + '|' + getComputedStyle(g).fontSize + '|' + getComputedStyle(g).fontFamily + '|' + (document.fonts ? document.fonts.status : '');
+  if (modeWidth.key !== key){
+    const probe = (w) => { const p = g.cloneNode(true); p.removeAttribute('id'); p.className = 'seg modesw'; p.style.cssText = 'position:absolute;visibility:hidden;width:max-content;left:0;top:0';
+      [...p.children].forEach((b, i) => { const mine = (i === 0) === w, word = t(i ? 'mvModeRead' : 'mvModeEdit').toLocaleUpperCase(L); b.removeAttribute('id'); b.className = (i ? 'r' : 'w') + (mine ? ' on' : ''); b.querySelector('.mf').textContent = mine ? word.normalize('NFD')[0] : word; });
+      document.body.append(p); const n = p.getBoundingClientRect().width; p.remove(); return n; };
+    modeWidth.w = Math.ceil(Math.max(probe(true), probe(false))) + 2; modeWidth.key = key;
+  }
+  g.style.width = modeWidth.w + 'px';
+}
+function showApp(){ $('#bMode').hidden = $('#mvName').hidden = true; if (MV.on){ MV.state.on = false; $('#modelview').hidden = true; document.body.classList.remove('inmodel'); modelBtn(); } setTimeout(fitTop, 0); setTimeout(() => startTour(false), 400); $('#welcome').hidden = true; $('#app').hidden = false; for (const id of ['#bSave', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = false; $('#fname').closest('.fname').hidden = false; showViewPanes(); }
 
 /* Installation help on the welcome screen: shown on the official https page when the app is not installed yet.
    The browser's own install button only exists in Chrome/Edge, so every device gets its steps here. */
@@ -4426,7 +4612,7 @@ function installHelp(){
 }
 async function showWelcome(){ $('#bMode').hidden = $('#mvName').hidden = true; if (MV.on){ MV.state.on = false; $('#modelview').hidden = true; document.body.classList.remove('inmodel'); modelBtn(); } setTimeout(fitTop, 0);
   $('#app').hidden = true; $('#welcome').hidden = false;
-  for (const id of ['#bSave', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = true; $('#fname').parentElement.hidden = true;
+  for (const id of ['#bSave', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = true; $('#fname').closest('.fname').hidden = true;
   const w = $('#welcome'); w.replaceChildren();
   const draft = ls.get('etxm.draft', null);
   const kids = [h('h1', {text:t('welcomeTitle')}), h('p', {class:'lead', text:t('welcomeLead')}), h('p', {class:'help privacy', id:'welcomePrivacy', text:t('privacy')})];
@@ -4451,6 +4637,7 @@ async function showWelcome(){ $('#bMode').hidden = $('#mvName').hidden = true; i
     h('button', {class:'choice', id:'wProfile', svg:SVG.copy, on:{click:() => openProfiles(false)}}, h('b', {text:t('wProfile')}), h('span', {text:t('wProfileSub')})),
     h('button', {class:'choice', svg:SVG.plus, on:{click:newFile}}, h('b', {text:t('wNew')}), h('span', {text:t('wNewSub')})),
     h('button', {class:'choice', id:'wModel', svg:SVG.model, on:{click:() => MV.open()}}, h('b', {text:t('mvWelcome')}), h('span', {text:t('mvWelcomeSub')}))));
+  kids.push(h('div', {class:'wsimple'}, simplePick(() => showWelcome())));
   kids.push(h('div', {class:'drop', text:t('drop')}));
   kids.push(h('div', {class:'steps'}, [t('step1'), t('step2'), t('step3'), t('step4')].map(s => h('div', {text:s}))));
   const inst = installHelp(); if (inst) kids.push(inst);
@@ -4614,22 +4801,22 @@ async function appSetup(){
 
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */
 const TXT_BTNS = ['#bClose'];   /* hidden in the model view; Open, Undo, Redo, Save and the check act there too */
-const MV = MODELUI({h, t, $, toast, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, sync:testToggles,
-    state:() => ({arm:!!(S.cfg && armSpec()), footer:!!(S.cfg && S.cfg.footer), mute:S.cfg ? U.gval(S.cfg, 'MUTE') || '' : '', blink:!!S.cfg && needsAnim()})}, ground:groundStore, linked:() => { if (S.cfg && !MV.on) refresh('all'); }, touch:setTouch, closePanel:() => closeIssues(), btnPoints:btnPts, toButtons:() => { MV.close(); if (!MV.on) openIssues(); }, fmtDate,
+const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, marks:() => TELEUI.marks(), telebar:() => { const b = TELEUI.bar(); if (b) setTimeout(() => { TELEUI.run(); TELEUI.paintBar(); }, 0); return b; }, sync:testToggles,
+    state:() => ({arm:!!(S.cfg && armSpec()), footer:!!(S.cfg && S.cfg.footer), mute:S.cfg ? U.gval(S.cfg, 'MUTE') || '' : '', blink:!!S.cfg && needsAnim()})}, ground:groundStore, linked:() => { if (S.cfg && !MV.on) refresh('all'); }, touch:setTouch, lcd:(b) => { const r = radioOfBoard(b); return r ? r.scr.split('x').map(Number) : null; }, closePanel:() => closeIssues(), btnPoints:btnPts, toButtons:() => { MV.close(); if (!MV.on) openIssues(); }, fmtDate,
   save:() => saveHere(), openMenu:() => openMenu(), hasSet:() => !!S.cfg, placeName:() => Struct.ok() ? Struct.name : '', isDirtyTxt:() => !!(S.cfg && S.dirty),
   ensureModel:async () => { if (S.cfg && !MV.getSet() && Struct.ok()){ try { await syncModelFor(S.file); } catch (e) {} } },
   modelChanged:() => { chSrc.key = ''; if (MV.dirty) saveDraftSoon(); if (S.cfg){ dirtyNow(); validateNow(); refresh('top'); } },
   addModelVersion,
   modelVersions:async (file) => { try { return await Store.list('model:' + file); } catch (e) { return []; } },
   ownLs:(path) => { if (!path) return []; const o = ls.get('etxm.own', {})['struct:' + Struct.name + '|' + path.toLowerCase()]; return o ? o.ls : []; },
-  onEnter:() => { MV.prev = !$('#app').hidden ? 'app' : 'welcome'; $('#app').hidden = true; $('#welcome').hidden = true; for (const id of TXT_BTNS) $(id).hidden = true; $('#fname').parentElement.hidden = true; for (const id of ['#bSave', '#bCheck', '#bUndo', '#bRedo']){ $(id).hidden = false; if (id === '#bSave' || id === '#bCheck') $(id).disabled = false; $(id).classList.remove('blocked'); } closeIssues(); MV.dirtyMark();
+  onEnter:() => { MV.prev = !$('#app').hidden ? 'app' : 'welcome'; $('#app').hidden = true; $('#welcome').hidden = true; for (const id of TXT_BTNS) $(id).hidden = true; $('#fname').closest('.fname').hidden = true; for (const id of ['#bSave', '#bCheck', '#bUndo', '#bRedo']){ $(id).hidden = false; if (id === '#bSave' || id === '#bCheck') $(id).disabled = false; $(id).classList.remove('blocked'); } closeIssues(); MV.dirtyMark();
     modelBtn(); modeBtn(); setTimeout(fitTop, 0); },
   did:(s2, what) => { S.undo.push({m:s2, imp:s2.imp, what:what || t('mvBtn'), on:MV.on ? 'model' : 'buttons'}); if (S.undo.length > 200) S.undo.shift(); S.redo = []; S.lastKey = ''; renderTop(); }, forget:histForget, imported:() => W.imported, changeText:(c) => modelChangeText(c),
   taken:() => { W.imported = true; saveDraftSoon(); renderTop(); },
   onRender:() => { modeBtn(); renderTop(); if ($('#drawer').classList.contains('open')) renderIssues(); fitTop(); },
   crit:critBox, themes:{list:async () => { const src = srcStruct(); return src ? srcThemes(src) : []; }, file:async (p) => { const x = W.extra.get(p.toLowerCase()); if (x) return x.data; const src = srcStruct(); return src ? src.read(p) : null; }, add:(files) => { for (const f of files) W.extra.set(f.path.toLowerCase(), f); }, drop:(folder) => { for (const k of [...W.extra.keys()]) if (k.startsWith('/themes/' + folder.toLowerCase() + '/')) W.extra.delete(k); }, photos:() => Struct.ok() ? Struct.list('/', /\.(png|jpe?g|bmp|webp)$/i) : [], photo:(p) => Struct.file(p)},
   onLeave:() => { closeIssues(); $('#bMode').hidden = true; $('#mvName').hidden = true; modelBtn(); document.body.classList.toggle('isdirty', anyDirty()); if (S.cfg){ showApp(); refresh('all'); } else showWelcome(); }});
-if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S, T:Test, Snd, change, refresh, zone:testZone, drawn:0, redraw:() => { thumbMem = new Map(); refresh('all'); }});   /* the browser tests look inside; never set otherwise */
+if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S, T:Test, Tele:TELEUI, Snd, change, refresh, zone:testZone, drawn:0, redraw:() => { thumbMem = new Map(); refresh('all'); }});   /* the browser tests look inside; never set otherwise */
 /* ---------- start ---------- */
 (async () => {
   buildChrome(); wire(); appSetup(); applyComfort();

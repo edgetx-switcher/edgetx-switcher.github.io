@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.14.0
+Version 0.15.0
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre l'ensemble d'un modèle (fichier des boutons, modèle EdgeTX, réglages de la radio) depuis votre copie de la carte ou depuis la radio, vous le modifiez d'un clic, et il sauvegarde tout ensemble. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -217,6 +217,7 @@ Le fichier s'ouvre en mode **TEST** (en vert). Sur l'aperçu, une pastille verte
 | Entendre les annonces | Activez l'interrupteur **Audio**. Les annonces sont celles des boutons, des pages, des cases du tableau d'état et des fonctions Play track du modèle. |
 | Essayer le verrouillage en vol | Activez l'interrupteur **Armé**. Si le cadenas est fermé, VERROUILLE s'affiche et les boutons sont bloqués ; si seuls des trims tournent les pages, les flèches ne les tournent plus. |
 | Faire varier le tableau d'état | Faites glisser les plages des voies sous l'écran (ou ← et → quand une plage est choisie). |
+| Simuler la réponse du drone | Sous **Télémétrie simulée** (quand la [confirmation par la télémétrie](#la-confirmation-par-la-télémétrie) est activée), touchez une voie pour que le drone ne la confirme plus. |
 | Repartir de l'état de départ | Cliquez sur **Remettre à zéro**. |
 
 Sous chaque touche s'affiche le texte de sa case, comme sur la radio.
@@ -282,12 +283,31 @@ Le type du groupe, RADIO ou EXCLUSIVE, se choisit dans ses réglages.
 Les onglets en haut de la colonne de droite ouvrent :
 
 - **Footer** (menu Footer) : ses boutons, les commandes qui l'affichent et la durée des impulsions ;
-- **État** (tableau d'état) : ses cases, les voies surveillées et le texte de chaque valeur ;
+- **État** (tableau d'état) : ses cases, les voies surveillées, le texte de chaque valeur et la confirmation par la télémétrie ;
 - **Global** (réglages généraux) : la langue, les commandes qui tournent les pages, les annonces, les couleurs, le verrouillage en vol, le mode tactile et le sélecteur 6 positions.
 
 Dans les réglages généraux et le tableau d'état, les touches de la page en cours restent affichées avec leurs bulles, comme pour le menu Footer. Touchez-en une pour la modifier : sa page s'ouvre, avec cette touche choisie.
 
 Un lien **Valeur par défaut** remet un réglage à sa valeur d'origine.
+
+### La confirmation par la télémétrie
+
+Le drone peut confirmer que l'état demandé est bien le sien : une petite coche verte apparaît dans la case du tableau d'état, ou une petite croix rouge avec une annonce s'il ne le confirme pas. Le principe, ce que le drone peut confirmer et ce qu'il faut côté drone et ELRS sont décrits dans le manuel du script, partie [La confirmation par la télémétrie](MANUAL.md#la-confirmation-par-la-télémétrie).
+
+![Onglet État : la confirmation par la télémétrie](img/editor_telemetry.jpg)
+
+Dans l'onglet **État**, activez **Contrôler l'état réel du drone**. L'éditeur reconnaît l'armement et le mode de vol à vos cases et au verrouillage, et prépare leur contrôle. Vous réglez ensuite, au besoin :
+
+- l'**annonce d'échec commune** : « Échec télémétrie », fournie, ou l'une des vôtres ;
+- le **délai commun** : le temps laissé au drone pour répondre, de 0,5 à 20 secondes ;
+- pour **chaque voie contrôlée** : la réponse attendue pour chaque valeur (Armé, Désarmé, Mode Angle…), une annonce et un délai qui lui sont propres, et le capteur à lire ;
+- **Ajouter une voie…** : une voie sans case peut aussi être contrôlée ; l'annonce est alors le seul signe.
+
+Les mêmes réglages sont aussi dans chaque case, sous ses valeurs. Quand une valeur ou la voie de la case change, le contrôle suit. Si rien ne peut être vérifié (mode tortue, buzzer…), l'éditeur le dit.
+
+Quand le capteur `FM` manque dans le modèle EdgeTX, il y est ajouté à la sauvegarde, comme les autres réglages dont EdgeTX Switcher a besoin.
+
+**En TEST**, un drone est simulé sous l'écran, et dans la partie TEST de la page Modèle : allumé ou éteint, et pour chaque voie contrôlée, confirme ou ne confirme pas. Le délai, la croix et l'annonce sont ceux de la radio.
 
 ### Copier un bouton ou une case
 
@@ -476,6 +496,7 @@ Le fichier du modèle (`/MODELS/*.yml`) contient des réglages dont EdgeTX Switc
 | Inters logiques des sorties | Créés s'ils manquent : Bistable, Persistant. |
 | Inter logique du verrouillage (`LOCK_TOUCH`) | Créé s'il manque : Bistable, non persistant. |
 | Fonctions spéciales | « Lancer le script swpage » et « Non tactile » pendant le verrouillage, si elles manquent. |
+| Capteur `FM` (mode de vol) | Ajouté s'il manque, quand la confirmation par la télémétrie le lit et que le module est ELRS ou Crossfire. |
 | Trims nommés dans le fichier (`PAGE_PREV`, `PAGE_NEXT`, `SWITCH` du menu Footer) | Désactivés dans les phases de vol, pour ne plus décaler le manche à chaque appui. La confirmation le signale en orange, avec le nom du trim. Sur un avion, un planeur ou un hélicoptère, choisissez plutôt les flèches du menu Footer. **Un trim qu'aucune ligne ne nomme n'est jamais touché** : il reste au pilotage. |
 
 **Règles :**
@@ -750,6 +771,7 @@ La roue dentée ⚙️, en haut à droite, ouvre les réglages de l'éditeur. Il
 | Réglage | Rôle |
 | --- | --- |
 | 🌐 **Langue** | Langue de l'éditeur (aussi par le menu FR / EN en haut à droite). La langue des messages de la radio se règle dans les réglages généraux du fichier. |
+| 🧩 **Affichage** | **Complet** : tous les réglages. **Simplifié** : voir [ci-dessous](#laffichage-simplifié). |
 | 👓 **Confort** | Grands caractères, aides toujours visibles, revoir la visite guidée, liste des raccourcis clavier. |
 | 🔘 **Forme des boutons sous l'écran** | Chaque forme est montrée par son dessin : ronds, carrés, rectangles, rectangles verticaux ou flèches. L'option **Espace au centre** laisse un petit espace entre les deux moitiés de la rangée (3 et 3 boutons, ou 2 et 2 sur une radio à 4 boutons), pour toutes les formes. L'exemple montre le résultat. |
 | 💾 **Lieu de travail** | La structure de Companion, ou la carte SD de la radio : le même choix que **Ouvrir un lieu de travail…**. Il sert aussi aux annonces et aux fonds d'écran. |
@@ -758,6 +780,15 @@ La roue dentée ⚙️, en haut à droite, ouvre les réglages de l'éditeur. Il
 | 📐 **Radio et tailles d'écran** | La radio de l'aperçu. **Voir l'aperçu sur toutes les tailles d'écran** montre la page sur les quatre tailles d'écran d'EdgeTX (dessinées seulement quand vous l'ouvrez). |
 | 📤 **Sauvegarder ces réglages** | Exporte ou importe les réglages de l'outil, pour un autre appareil. |
 | 🔄 **Version de l'outil** | **Rechercher une mise à jour** : seulement quand vous appuyez sur ce bouton, l'éditeur demande à sa page officielle le numéro de la dernière version ; rien d'autre n'est envoyé. Si une version plus récente existe, **Mettre à jour maintenant** l'installe et redémarre l'éditeur (votre travail en cours est gardé). Une copie hors ligne (zip) renvoie à la page de téléchargement. |
+
+### L'affichage simplifié
+
+L'affichage **Simplifié** montre les réglages courants et replie les autres. Il se choisit sur l'écran d'accueil ou dans les réglages de l'outil, et reste choisi sur cet appareil.
+
+- **Page Boutons** : dans chaque cadre, les réglages les moins courants sont sous une seule ligne, **Options avancées**. La ligne nomme ceux que votre fichier utilise ; un clic les ouvre.
+- **Page Modèle** : huit parties sont affichées. **Plus de parties** ouvre les autres (inters logiques, entrées, mixages, sorties, phases de vol, variables, fonctions spéciales, tout le fichier). Une partie qui contient une modification en attente reste affichée.
+
+Rien n'est retiré ni changé dans vos fichiers, et un point à vérifier dans un réglage replié l'ouvre.
 
 ## Raccourcis clavier
 
@@ -827,6 +858,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.15.0 | **Confirmation par la télémétrie** (EdgeTX Switcher 0.7.3) : coche verte ou croix rouge dans le tableau d'état, annonce d'échec commune ou propre à chaque voie, délai réglable, capteur `FM` ajouté au modèle, drone simulé en TEST. **Affichage simplifié**, au choix : les réglages les moins courants sont repliés. Page Modèle : nom du modèle, fichier, radio et version d'EdgeTX en haut à gauche ; bouton Écriture / Lecture de largeur fixe ; choix d'un thème sans que la page bouge, vignette choisie en orange. |
 | 0.14.0 | **Pages Boutons et Modèle, une seule radio** : l'essai est commun (armement, voies, Footer, son, annonces, pages, trims), un réglage changé d'un côté agit aussitôt de l'autre, le modèle est montré tel que la sauvegarde l'écrira, et le nombre de points à vérifier est le même. **Annuler et Rétablir** sur les deux pages, dans l'ordre du travail, même après une sauvegarde. **Page Modèle** : parties aux noms courts, rangées par thème avec un pictogramme, partie affichée sur fond orange, bandeau de pictogrammes sur téléphone ; bouton Écriture / Lecture à deux côtés ; un formulaire ouvert se termine par Valider ou Annuler, et un message l'explique. Mode tactile réglable depuis la partie Écrans. Corrigé : le seuil d'un inter logique hors des plages de la radio était accepté ; les flèches du clavier tournaient la page pendant le réglage d'une plage. |
 | 0.13.0 | **Boutons reliés aux voies** : la voie et la valeur de chaque bouton, reliées une par une ou toutes à la fois, et les plages à saisir dans Betaflight ou INAV. **Contrôle au sol** : une fiche à cocher faite à partir du modèle, imprimable, où seules les lignes modifiées sont à refaire. **Trims** : un trim qu'aucune ligne du fichier ne nomme n'est plus jamais désactivé ; une deuxième page apporte les flèches du menu Footer. **Nouveaux réglages** : position des interrupteurs au démarrage, noms des interrupteurs et potentiomètres, image du modèle, duplication pour un autre appareil. Pages plus réactives sur un appareil lent. Corrigé : la consigne donnée après un profil pour une variable globale. |
 | 0.12.0 | **Écritures plus sûres** : l'étalonnage, le module interne et le modèle sélectionné d'une radio ne sont jamais remplacés ; un fichier changé entre-temps n'est pas écrasé ; une écriture interrompue est retrouvée et réparée à l'ouverture suivante ; les réglages dont dépend le vol sont signalés quand ils changent ; une version d'EdgeTX plus ancienne demande confirmation ; les fichiers manquants sont nommés. **Partie Modèle** : plus de cadre en haut de page, un seul bouton **Lecture / Écriture** et le bouton de contrôle dans la barre du haut, toujours visibles. **Historiques** dans le menu Ouvrir · Importer, avec les **copies automatiques** à remettre et les versions du modèle à reprendre. **Essai en direct** : trims (vérifiés avec le firmware, 28800 états) et cadenas sur chaque interrupteur momentané. **Thème de l'écran** : choix, et création à partir d'une photo. Les modifications du modèle non sauvegardées sont gardées si l'application se ferme. Corrigé : le failsafe était proposé avec ELRS / Crossfire, où la radio ne l'envoie pas ; les trims du modèle portaient un mauvais numéro (T1 à T4). |

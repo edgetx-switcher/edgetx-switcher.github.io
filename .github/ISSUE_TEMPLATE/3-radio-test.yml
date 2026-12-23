@@ -18,7 +18,7 @@ body:
     id: version
     attributes:
       label: EdgeTX Switcher version / Version d'EdgeTX Switcher
-      placeholder: "0.7.2"
+      placeholder: "0.7.3"
     validations:
       required: true
   - type: checkboxes

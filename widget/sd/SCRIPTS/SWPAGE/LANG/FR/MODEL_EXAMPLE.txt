@@ -134,6 +134,27 @@ S6 = 100,  pitmodon, PIT_ON,   FRAME, BLUE , BLINK=YES
 
 
 # ==============================================================================
+#  [TELEMETRY] : le drone confirme-t-il l'état demandé par une voie ? Coche verte dans la case de la voie s'il le
+#  confirme ; croix rouge et une seule annonce s'il ne le confirme pas après FAIL_DELAY secondes.
+#  Retirer les « # » pour l'utiliser.
+#  CHn = capteur, annonce propre, délai propre (les deux derniers facultatifs), puis une ligne par valeur de la voie :
+#  CHn = valeur, contrôle. Contrôles : ARMED, DISARMED, IS mots, NOT mots, > nombre, < nombre, - (aucun).
+#  FM : capteur du mode de vol, envoyé par Betaflight et INAV (télémétrie activée).
+#  FAIL_SOUND = annonce commune à toutes les voies (sans cette ligne : « Échec télémétrie », fournie).
+# ==============================================================================
+
+#[TELEMETRY]
+#FAIL_DELAY = 3
+#CH5 = FM
+#CH5 = 0,    DISARMED
+#CH5 = 100,  ARMED
+#CH6 = FM
+#CH6 = -100, IS ANGL STAB
+#CH6 = 0,    IS HOR
+#CH6 = 100,  IS ACRO AIR
+
+
+# ==============================================================================
 #  [FOOTER_MENU] : affiché en bas à la place du tableau d'état TANT QUE SWITCH est actif (SF_ = SF en bas,
 #  type Toggle). SW1..SW6 commandent alors le menu. Les alarmes clignotantes s'affichent par-dessus.
 #  Pas de groupe. Bouton seul : chaque appui l'active ou le désactive. GROUP = SWn : MOMENTARY = impulsion de MOMENTARY_TIME ;

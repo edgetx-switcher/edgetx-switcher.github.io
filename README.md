@@ -31,6 +31,7 @@ Step-by-step installation for each device: [editor manual, “Installing the edi
 | 🔊 **Voice announcements** | The radio announces the setting you choose and the page number. |
 | 📊 **Status table** | The bottom of the screen shows the state of important channels in plain words. |
 | ⬅️➡️ **Footer menu** | An extra row of buttons, called up by holding a switch; among other things, it turns the pages. |
+| 📡 **Confirmation by telemetry** | As an option, a green tick in the status table when the drone confirms the requested state; a red cross and an announcement if it does not. |
 | 🔒 **In-flight lock** | Once armed, the buttons and the touch screen can be locked. |
 | 👆 **Touch mode** | As an option, the buttons can also be touched on the screen. |
 | 🌍 **14 languages** | Radio messages in English, French, Spanish, German, Italian, Portuguese, Dutch, Polish, Russian, Japanese, Korean, Chinese, Arabic and Indonesian. |

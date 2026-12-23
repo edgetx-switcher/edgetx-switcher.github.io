@@ -13,7 +13,7 @@
 
 local M = {}
 
-M.VERSION   = "0.7.2"
+M.VERSION   = "0.7.3"
 M.DIR       = "/SCRIPTS/SWPAGE/"
 M.ERRFILE   = "/SCRIPTS/SWPAGE/error.log"
 M.LANGDIR   = "/SCRIPTS/SWPAGE/LANG/"   -- un dossier par langue : LANG/<code>/messages.txt
@@ -22,6 +22,8 @@ M.SHM_BEAT  = 16      -- variable partagee Lua : battement de coeur du moteur
 M.SHM_FOOT  = 14      -- variable partagee Lua : etats et defauts des boutons du menu Footer (moteur -> widget)
 M.SHM_CMD   = 13      -- variable partagee Lua : commandes du tactile (widget -> moteur) : numero * 16 + code
 M.SHM_POP   = 12      -- variable partagee Lua : fenetre d'information a afficher (moteur -> widget) : numero * 16 + (Footer 8) + bouton
+M.SHM_TELE  = 11      -- variable partagee Lua : confirmation par la telemetrie (moteur -> widget), 2 bits par voie suivie
+M.TELESND   = "telfail"   -- annonce d'echec par defaut : LANG/<code>/telfail.wav
 M.NB        = 6       -- nombre maxi de boutons d'une page (SW1..SW6)
 M.MAXPAGES  = 15
 M.MAXLABEL  = 8
@@ -880,6 +882,85 @@ local function parseStatus(st, cfg, k, v)
   return nil
 end
 
+-- Section [TELEMETRY] : l'etat demande par une voie est-il confirme par un capteur ? Reglages communs
+-- "FAIL_SOUND = annonce" et "FAIL_DELAY = secondes", puis pour chaque voie suivie "CHn = capteur, annonce, delai"
+-- (annonce et delai propres, facultatifs) et une ligne par valeur "CHn = valeur, test". Tests :
+--   ARMED / DISARMED : etat d'armement lu dans le mode de vol (capteur FM) ; IS a b : le texte est l'un de
+--   ceux-la ; NOT a b : aucun de ceux-la ; > n, < n : valeur du capteur. Rien ou "-" : pas de test.
+local TOP = { ARMED = 1, DISARMED = 2, IS = 3, NOT = 4 }
+local function parseTest(x)
+  local op, rest = match(x, "^([<>])%s*(%-?[%d%.]+)$")
+  if op then
+    local n = tonumber(rest)
+    return n and { op = (op == ">") and 5 or 6, n = n }
+  end
+  op, rest = match(upper(x), "^(%u+)%s*(.*)$")
+  op = op and TOP[op]
+  if not op then return nil end
+  if op <= 2 then return (rest == "") and { op = op } or nil end
+  local set, n = {}, 0
+  for w in string.gmatch(rest, "%S+") do
+    set[w] = true
+    n = n + 1
+  end
+  return (n > 0 and n <= 8) and { op = op, set = set } or nil
+end
+
+local function teleDelay(k, v)
+  local d = tonumber(v)
+  if not d or d < 0.5 or d > 20 then return nil, T("TELE_DELAY", k) end
+  return floor(d * 100 + 0.5)
+end
+
+local function parseTele(st, cfg, k, v)
+  local te = cfg.tele
+  if k == "FAIL_SOUND" then
+    te.snd = (v ~= "" and v ~= "-") and v or nil
+    return nil
+  elseif k == "FAIL_DELAY" then
+    local d, e = teleDelay(k, v)
+    if not d then return e end
+    te.delay = d
+    return nil
+  end
+  local ch = tonumber(match(k, "^CH(%d+)$"))
+  if not ch then return T("UNKNOWN_PARAM", k) end
+  if ch < 1 or ch > 32 then return T("CH_RANGE", k) end
+  local f, nf = {}, 0
+  for x in string.gmatch(v .. ",", "%s*(.-)%s*,") do
+    nf = nf + 1
+    f[nf] = x
+  end
+  local c
+  for i = 1, #te do
+    if te[i].ch == ch then c = te[i] end
+  end
+  local val = tonumber(f[1])
+  if not val then
+    -- capteur de la voie
+    if c then return T("TWICE", "[TELEMETRY]", k) end
+    if f[1] == "" or #f[1] > 6 or nf > 3 then return T("TELE_SENSOR", k) end
+    if #te >= M.MAXCELLS then return T("TELE_MAX", M.MAXCELLS) end
+    c = { ch = ch, src = f[1], vals = {}, ln = st.ln }
+    if f[2] and f[2] ~= "" and f[2] ~= "-" then c.snd = f[2] end
+    if f[3] and f[3] ~= "" and f[3] ~= "-" then
+      local d, e = teleDelay(k, f[3])
+      if not d then return e end
+      c.delay = d
+    end
+    te[#te + 1] = c
+    return nil
+  end
+  if not c then return T("TELE_SENSOR", k) end
+  if val < -150 or val > 150 then return T("CELL_BAD_VALUE", f[1]) end
+  if #c.vals >= 12 then return T("CELL_MAX_VALUES", 12) end
+  local q
+  if f[2] and f[2] ~= "" and f[2] ~= "-" then q = parseTest(f[2]) end
+  if nf > 2 or (not q and f[2] and f[2] ~= "" and f[2] ~= "-") then return T("TELE_TEST", v) end
+  c.vals[#c.vals + 1] = { v = val, q = q }
+  return nil
+end
+
 -- Traite une ligne du fichier. Retourne nil, ou un message d'erreur.
 -- Section [TOPBAR] : barre du haut dessinee par le widget en mode tactile (TOUCH = ON, vue en plein ecran).
 -- Une ligne par zone, de gauche a droite : "ZONE = type, largeur, ..." (largeur en unites de la barre
@@ -961,6 +1042,10 @@ local function parseLine(st, line)
       st.cur = nil
     elseif sec == "STATUS" then
       st.cur = nil
+    elseif sec == "TELEMETRY" then
+      if cfg.tele then return T("ONE_SECTION", "[TELEMETRY]") end
+      cfg.tele = { delay = 300 }
+      st.cur = nil
     elseif sec == "TOPBAR" then
       if cfg.zones then return T("ONE_SECTION", "[TOPBAR]") end
       cfg.zones = {}
@@ -985,6 +1070,7 @@ local function parseLine(st, line)
   k = upper(k)
   if sec == "GENERAL" then return parseGeneral(cfg, k, v) end
   if sec == "STATUS" then return parseStatus(st, cfg, k, v) end
+  if sec == "TELEMETRY" then return parseTele(st, cfg, k, v) end
   if sec == "TOPBAR" then
     if k ~= "ZONE" then return T("UNKNOWN_PARAM", k) end
     return parseZone(cfg, v)
@@ -1233,6 +1319,23 @@ local function checkOutputs(cfg)
     local cell = cfg.status[n]
     if cell then
       return T("LINE", cell.ln) .. T("CELL_BEYOND", n, cfg.cells)
+    end
+  end
+  -- telemetrie : une case du tableau d'etat montre le signe de sa voie ; chemins des annonces d'echec
+  local te = cfg.tele
+  if te then
+    if te.snd and #cfg.sounds + #te.snd + 4 > M.MAXPATH then
+      return T("SOUND_PATH", M.MAXPATH, cfg.sounds .. te.snd .. ".wav")
+    end
+    for i = 1, #te do
+      local c = te[i]
+      if c.snd and #cfg.sounds + #c.snd + 4 > M.MAXPATH then
+        return T("LINE", c.ln) .. T("SOUND_PATH", M.MAXPATH, cfg.sounds .. c.snd .. ".wav")
+      end
+      for n = 1, M.MAXCELLS do
+        local cell = cfg.status[n]
+        if cell and cell.ch == c.ch then cell.tw = i end
+      end
     end
   end
   return nil

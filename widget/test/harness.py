@@ -237,8 +237,28 @@ class LuaState:
             return R.tele.get(i)
         g.getValue = getValue
         UNIT = {'RQly': 13, '1RSS': 29, 'RxBt': 1, 'Curr': 2}
+        # capteurs : numero 6000 + rang ; R.sensors = capteurs du modele (meme sans valeur recue), R.old = valeurs perdues
+        R.sensors = getattr(R, 'sensors', [])
+        R.old = getattr(R, 'old', set())
+
+        def sensor_id(n):
+            if n in R.tele and n not in R.sensors:
+                R.sensors.append(n)
+            return 6000 + R.sensors.index(n) if n in R.sensors else None
         g.getFieldInfo = lambda n: (lua.table(name=n, id=9000, unit=0) if (str(n).lower() == '6pos' and R.six is not None)
-                                    else lua.table(name=n, unit=UNIT.get(n, 0)) if (n in R.tele) else None)
+                                    else lua.table(name=n, id=sensor_id(n), unit=UNIT.get(n, 0)) if sensor_id(n) else None)
+
+        def getSourceValue(i):
+            # comme luaGetSourceValue : rien si la valeur n'a jamais ete recue, sinon valeur, en cours, fraiche
+            if isinstance(i, (int, float)) and i >= 6000 and i < 9000:
+                n = R.sensors[int(i) - 6000]
+                if n not in R.tele:
+                    return None
+                return R.tele[n], n not in R.old, n not in R.old
+            return getValue(i), True, True
+        g.getSourceValue = getSourceValue
+        R.tones = getattr(R, 'tones', [])
+        g.playTone = lambda f, d, p, fl=0, inc=0, vol=None: R.tones.append((f, d))
         g.getDateTime = lambda: lua.table(year=2026, mon=12, day=5, hour=18, min=42, sec=7)
         g.getGeneralSettings = lambda: lua.table(battMin=6.4, battMax=8.4)
         R.rssi = getattr(R, 'rssi', 87)

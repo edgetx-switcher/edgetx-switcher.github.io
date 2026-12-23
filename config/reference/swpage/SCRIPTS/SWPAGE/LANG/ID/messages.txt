@@ -57,6 +57,10 @@ LOCK_ARMED_SYNTAX = LOCK_ARMED = channel, > atau <, ambang dalam % dari -100 sam
 LOCK_TOUCH_SYNTAX = LOCK_TOUCH = logical switch dari L1 sampai L64 (mis. LOCK_TOUCH = L60)
 LOCK_TEXT_LEN = LOCK_TEXT: 1 sampai %1 karakter
 DELAY_RANGE = %1 antara 0 dan 5 detik (pakai titik: 0.6)
+TELE_SENSOR = [TELEMETRY] %1: give the sensor first (ex. %1 = FM)
+TELE_TEST = [TELEMETRY]: test not understood: %1 (ARMED, DISARMED, IS ANGL, NOT ANGL, > 5, < 5)
+TELE_DELAY = [TELEMETRY] %1: delay from 0.5 to 20 seconds
+TELE_MAX = [TELEMETRY]: %1 channels at most
 UNKNOWN_PARAM = parameter tidak dikenal: %1
 CELL_RANGE = sel S1 sampai S%1: %2
 CH_RANGE = channel di luar jangkauan: %1

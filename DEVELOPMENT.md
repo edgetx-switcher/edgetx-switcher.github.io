@@ -23,7 +23,7 @@ sh widget/tools/get_edgetx.sh               # EdgeTX 2.12.5 fonts and translatio
 
 ```
 python3 tools/check_repo.py    # versions, embedded script copy, addresses, no network calls (seconds)
-sh widget/run_tests.sh         # radio script: 12 suites, ~1.4 million checks (a few minutes)
+sh widget/run_tests.sh         # radio script: 13 suites, ~1.4 million checks (a few minutes)
 sh config/run_tests.sh         # editor: 55 suites (about 30 minutes)
 ```
 

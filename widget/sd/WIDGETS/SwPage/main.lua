@@ -665,8 +665,13 @@ end
 -- Tableau d'etat (en bas de la zone, identique sur toutes les pages)
 -- alarm : menu Footer affiche par-dessus le tableau d'etat. Seules les cases qui clignotent sont alors
 -- dessinees, et seulement pendant leur phase allumee, sur un fond noir qui masque le Footer a cet endroit
+local TMARK = { "#CHECK_ON", "#CROSS_ON" }
+local TCOL = { lcd.RGB(40, 230, 70), lcd.RGB(255, 60, 60) }
 local function statusDraw(w, t, alarm)
   local cfg = w.cfg
+  -- telemetrie : 2 bits par voie suivie (0 rien, 1 etat confirme, 2 non confirme)
+  local tm = cfg.tele and getShmVar and getShmVar(lib.SHM_TELE) or 0
+  if type(tm) ~= "number" or tm < 0 then tm = 0 end
   local S = w.S
   local rs, fi = S.rs, S.fi
   local shadow = cfg.shadow
@@ -726,6 +731,23 @@ local function statusDraw(w, t, alarm)
         put(txt, fi, p[2], p[3], WHITE, shadow)
       end
     end
+    end
+  end
+  -- signes de la telemetrie, par-dessus les cases : petite coche verte ou petite croix rouge sur un disque noir,
+  -- dans le coin (pas sur les alarmes montrees par-dessus le menu Footer)
+  if tm > 0 and not alarm then
+    for i = 1, S.n do
+      local cell = status[i]
+      local m = cell and cell.tw and floor(tm / 4 ^ (cell.tw - 1)) % 4 or 0
+      if m == 1 or m == 2 then
+        local bw = S.bw[i]
+        local r = floor((rs < bw / 3 and rs or bw / 3) * 0.14)
+        if r < 5 then r = 5 end
+        local cx, cy = S.x0[i] + bw - r - 2, S.y0[i] + r + 2
+        fillCircle(cx, cy, r + 1, WHITE)
+        fillCircle(cx, cy, r, BLACK)
+        picture(TMARK[m], 2 * r - 2, cx - r + 1, cy - r + 1, TCOL[m], false)
+      end
     end
   end
 end

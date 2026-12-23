@@ -57,6 +57,10 @@ LOCK_ARMED_SYNTAX = LOCK_ARMED = канал, > или <, порог в % от -1
 LOCK_TOUCH_SYNTAX = LOCK_TOUCH = лог. переключатель от L1 до L64 (напр. LOCK_TOUCH = L60)
 LOCK_TEXT_LEN = LOCK_TEXT: от 1 до %1 символов
 DELAY_RANGE = %1 от 0 до 5 секунд (с точкой: 0.6)
+TELE_SENSOR = [TELEMETRY] %1: give the sensor first (ex. %1 = FM)
+TELE_TEST = [TELEMETRY]: test not understood: %1 (ARMED, DISARMED, IS ANGL, NOT ANGL, > 5, < 5)
+TELE_DELAY = [TELEMETRY] %1: delay from 0.5 to 20 seconds
+TELE_MAX = [TELEMETRY]: %1 channels at most
 UNKNOWN_PARAM = неизвестный параметр: %1
 CELL_RANGE = ячейки S1..S%1: %2
 CH_RANGE = канал вне диапазона: %1

@@ -123,6 +123,9 @@ S6 = 0,    pitmodof, 25mW,     NONE
 S6 = 100,  pitmodon, PIT_ON,   FRAME, BLUE , BLINK=YES
 
 
+{TELEBLOCK}
+
+
 # ==============================================================================
 #  {FOOTER1}
 #  {FOOTER2}
@@ -144,14 +147,14 @@ SW5 = unlock, £P£UNLOCK£P£,     -,         ORANGE, BLUE,  TEXT_OFF=£P£LOCK
 SW6 = next,   £P£ARROW_R_ON£P£, PAGE_NEXT, YELLOW, GREEN, TEXT_OFF=£P£ARROW_R_OFF£P£, MUTE
 '''
 
-KEYS = sorted(set(re.findall(r'\{([A-Z0-9_]+)\}', TEMPLATE)) - {'CODE', 'SND', 'TOUCHBLOCK', 'POPUPOPT', 'NAVNOTE'})
+KEYS = sorted(set(re.findall(r'\{([A-Z0-9_]+)\}', TEMPLATE)) - {'CODE', 'SND', 'TOUCHBLOCK', 'TELEBLOCK', 'POPUPOPT', 'NAVNOTE'})
 
 
 def render(code):
     t = C[code]
     missing = [k for k in KEYS if k not in t]
     assert not missing, (code, missing)
-    extra = [k for k in t if k not in KEYS and k not in ('TOUCHBLOCK', 'POPUP_EX', 'NAV_NOTE')]
+    extra = [k for k in t if k not in KEYS and k not in ('TOUCHBLOCK', 'TELEBLOCK', 'POPUP_EX', 'NAV_NOTE')]
     assert not extra, (code, extra)
 
     def rep(m):
@@ -164,6 +167,8 @@ def render(code):
             return '\n'.join('# ' + x for x in t.get('NAV_NOTE', C['EN']['NAV_NOTE']).split('\n'))
         if k == 'POPUPOPT':
             return ', POPUP=' + t.get('POPUP_EX', C['EN']['POPUP_EX'])   # information window: English text where none
+        if k == 'TELEBLOCK':
+            return t.get(k, C['EN'][k])       # telemetry: English text where none
         if k == 'TOUCHBLOCK':
             return t.get(k, '')               # touch mode and 6-position selector: FR and EN only
         # a text on several lines continues as comment lines at the same indent

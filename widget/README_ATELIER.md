@@ -1,4 +1,4 @@
-# Atelier de développement EdgeTX Switcher (script de la radio, nom technique SwPage) — v0.7.2
+# Atelier de développement EdgeTX Switcher (script de la radio, nom technique SwPage) — v0.7.3
 
 *English summary: this folder holds the radio script (`sd/`), its documentation (`docs/`), its test bench (`test/`), generators (`tools/`) and packaging (`make_package.sh`). Quick start: `sh tools/get_edgetx.sh` then `sh run_tests.sh`. See also [../DEVELOPMENT.md](../DEVELOPMENT.md).*
 
@@ -9,12 +9,12 @@ Dossier `widget/` du dépôt https://github.com/edgetx-switcher/edgetx-switcher.
 ```
 pip install -r requirements-dev.txt      # depuis la racine du dépôt (lupa, pillow…)
 sh widget/tools/get_edgetx.sh            # extraits des sources d'EdgeTX 2.12.5 (polices, traductions), ~30 Mo, une fois
-sh widget/run_tests.sh                   # 12 suites ; code de sortie 0 seulement si toutes réussissent
+sh widget/run_tests.sh                   # 13 suites ; code de sortie 0 seulement si toutes réussissent
 ```
 
 `get_edgetx.sh` télécharge depuis GitHub les seuls dossiers utiles d'EdgeTX 2.12.5 dans `widget/third_party/edgetx/` (non conservé dans le dépôt). `EDGETX_SRC` permet d'indiquer un autre emplacement. Le moteur de rendu `lvsim/render` est un exécutable Linux x86-64 qui ne dépend que de la libc.
 
-Résultat attendu de `run_tests.sh` : 12 suites, `EXIT 0` pour chacune (environ 1,4 million de vérifications, quelques minutes).
+Résultat attendu de `run_tests.sh` : 13 suites, `EXIT 0` pour chacune (environ 1,4 million de vérifications, quelques minutes).
 
 ## Contenu
 
@@ -25,7 +25,7 @@ Résultat attendu de `run_tests.sh` : 12 suites, `EXIT 0` pour chacune (environ 
 | `docs/` | Documentation de toutes les langues retenues, copiée dans le paquet sous `DOCS/` : `README.md` (index), `<LANG>/MANUAL.md` (manuel d'utilisation), `<LANG>/EDITOR.md` (manuel de l'éditeur), `img/` (images sans texte d'une langue) et `<LANG>/img/` (images avec les textes de la langue). Langues présentes : FR, EN. Images du widget : `python3 test/docfigs.py ../docs` (façade de radio `test/tx15art.py`, fond `test/fixtures/fond_whoop.png`) ; captures de l'éditeur : `tools/docshots.py <dossier docs>` de l'atelier de l'éditeur, enregistrées en JPEG sous `<LANG>/img/editor_*.jpg`. |
 | `test/` | Banc d'essai (voir plus bas). `fixtures/` : fichiers de paramétrage figés pour les tests. |
 | `tools/` | Génération des fichiers de langue et des exemples commentés. |
-| `run_tests.sh` | Lance les 12 suites en parallèle. |
+| `run_tests.sh` | Lance les 13 suites en parallèle. |
 | `make_package.sh` | Fabrique `EdgeTX-Switcher_v<version>.zip` (contrôle que la version est celle de `swlib.lua` et du titre de `paquet/README.md`). Le paquet contient les manuels de `docs/`, dont celui de l'éditeur : mettre `docs/<LANG>/EDITOR.md` à jour avant de fabriquer le paquet. |
 | `lvsim/` | Moteur de rendu : le vrai code de dessin LVGL d'EdgeTX 2.12.5 compilé pour le PC (`render`, source `render.c`, `lv_conf.h`). |
 | `third_party/edgetx/radio/src/` | Téléchargé par `tools/get_edgetx.sh` (hors dépôt). Extraits des sources d'EdgeTX 2.12.5 : polices LVGL et Roboto, fichiers de traduction `translations/i18n/*.h` (jeux de caractères des firmwares RU, JA, KO, ZH). |
@@ -37,6 +37,16 @@ Résultat attendu de `run_tests.sh` : 12 suites, `EXIT 0` pour chacune (environ 
 ## Boutons liés et verrouillage des trims (0.9.7)
 
 `checkOutputs` (swlib) : des boutons hors groupe qui ont exactement les mêmes sorties (signature `b.lsig`, ordre indifférent) sont liés (`b.link`, `b.lead`) et peuvent partager L et GV ; tous MOMENTARY ou aucun (`LINK_MOM`) ; sinon `LINK_RULE` (hors groupe) ou `LS_USED` / `GV_USED` (dans un groupe). Moteur : `follow(b)` recopie l'état (et la fin d'impulsion) sur les boutons liés ; au démarrage, actifs si l'un l'est. Verrouillage : `M.isTrim(idx)` ; `cfg.trimSet` = trims parmi PAGE_PREV / PAGE_NEXT / SWITCH du Footer, ignorés par le moteur quand la radio est verrouillée ; `navSync` évite un changement de page au passage verrouillé / déverrouillé.
+
+## Confirmation par la télémétrie (0.7.3)
+
+Section `[TELEMETRY]` lue par `parseTele` (swlib) dans `cfg.tele` ; le contrôle est lié à la voie, et `cell.tw` donne le rang de la voie à chaque case du tableau d'état qui la surveille. Le moteur (`teleCycle`, une lecture toutes les 100 ms) lit chaque capteur une fois (`getSourceValue`, qui dit aussi si la valeur est en cours), compare avec le contrôle de la valeur demandée (`watch`) et publie les signes dans la variable partagée 11 : 2 bits par voie, 0 rien, 1 confirmé, 2 non confirmé. Le widget dessine les signes par-dessus les cases. Règles : un seul son par échec ; l'annonce commune n'est pas répétée avant 5 s ; 10 s au moins pour la première valeur d'un capteur ; liaison absente depuis 10 s : plus rien n'est attendu. Une erreur dans cette partie est notée dans `error.log` sans arrêter les boutons (`pcall` séparé).
+
+Textes du capteur `FM` : Betaflight ajoute `*` (désarmé), `!` (armement refusé) ou `?` ; INAV écrit `OK`, `WAIT` ou `!ERR` quand il est désarmé. `!FS!` ne dit rien de l'armement.
+
+`LANG/<CODE>/telfail.wav` (DE, EN, ES, FR, NL) : 16 kHz, mono, faits avec la synthèse vocale Piper (voix et licences : `THIRD_PARTY.md`). Les autres langues utilisent l'anglais.
+
+L'éditeur a un portage de ce moteur (`config/src/tele.js`). Après un changement de `swpage.lua` : `python3 test/record_tele.py`, qui enregistre la référence rejouée par `config/test/tele.js`.
 
 ## Banc d'essai
 
@@ -51,6 +61,7 @@ Résultat attendu de `run_tests.sh` : 12 suites, `EXIT 0` pour chacune (environ 
 | `test_footer.py` | Menu Footer, MOMENTARY, plusieurs inters (dont T1- à T4+), pictogrammes, alarmes, coût. |
 | `test_lock.py` | Verrouillage en vol (LOCK, LOCK_ARMED, LOCK_TOUCH, LOCK_TEXT), affichage sur 5 radios. |
 | `test_popup.py` | Fenêtre d'information (option `POPUP=`, `POPUP_TIME`, 0.9.9) : lecture et refus (plus de 60 caractères, durée hors de 0.5 à 10 s), demande du moteur à chaque appui (variable partagée 12 : `numéro * 16 + Footer 8 + bouton`), affichage par le widget au-dessus de tout avec la version, disparition après la durée, coût d'un affichage. |
+| `test_tele.py` | Confirmation par la télémétrie : contrôles, délais, coche, croix et annonces, liaison absente ou perdue, démarrage du drone, sections fausses, dessin du signe sur 4 tailles d'écran, exemples livrés, fichiers son, coût avec 12 voies, événements au hasard. |
 | `test_i18n.py` | 14 langues : fichiers complets, exemples chargés sans erreur, messages dans la langue, dossier d'annonces, fichier livré. |
 | `test_six.py` | Sélecteur 6 positions (`SIXPOS`, `SIXPOS_APPLY`) : appuis par les positions et par la valeur, application par un inter, repère du widget, erreurs de paramétrage, refus sur une radio sans sélecteur. |
 | `test_link.py` | Boutons liés : boutons hors groupe aux mêmes sorties (page et Footer, MOMENTARY), état commun, démarrage, erreurs (`LS_USED`, `LINK_RULE`, `LINK_MOM`). |

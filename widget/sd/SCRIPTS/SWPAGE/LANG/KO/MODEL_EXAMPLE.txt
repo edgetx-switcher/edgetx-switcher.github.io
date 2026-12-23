@@ -120,6 +120,25 @@ S6 = 100,  pitmodon, PIT_ON,   FRAME, BLUE , BLINK=YES
 
 
 # ==============================================================================
+#  [TELEMETRY]: does the drone confirm the state asked by a channel? Green tick in the cell of the channel when
+#  it does; red cross and one announcement when it does not after FAIL_DELAY seconds. Remove the “#” to use it.
+#  CHn = sensor, own announcement, own delay (the last two are optional), then one line per value of the channel:
+#  CHn = value, check. Checks: ARMED, DISARMED, IS words, NOT words, > number, < number, - (none).
+#  FM: flight mode sensor, sent by Betaflight and INAV (telemetry on). FAIL_SOUND = announcement for every channel.
+# ==============================================================================
+
+#[TELEMETRY]
+#FAIL_DELAY = 3
+#CH5 = FM
+#CH5 = 0,    DISARMED
+#CH5 = 100,  ARMED
+#CH6 = FM
+#CH6 = -100, IS ANGL STAB
+#CH6 = 0,    IS HOR
+#CH6 = 100,  IS ACRO AIR
+
+
+# ==============================================================================
 #  [FOOTER_MENU]: SWITCH 가 켜져 있는 동안 상태 표 대신 아래쪽에 표시 (SF_ = SF 아래,
 #  토글 유형). 그동안 SW1..SW6 은 메뉴를 제어. 깜박이는 상태 경보는 그 위에 표시.
 #  그룹 없음. 단일 버튼: 누를 때마다 켜기/끄기. GROUP = SWn : MOMENTARY = MOMENTARY_TIME 펄스;

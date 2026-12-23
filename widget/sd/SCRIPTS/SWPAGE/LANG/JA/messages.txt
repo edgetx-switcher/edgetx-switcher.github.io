@@ -57,6 +57,10 @@ LOCK_ARMED_SYNTAX = LOCK_ARMED = チャンネル, > または <, -100 から 100
 LOCK_TOUCH_SYNTAX = LOCK_TOUCH = L1 から L64 の論理スイッチ (e.g. LOCK_TOUCH = L60)
 LOCK_TEXT_LEN = LOCK_TEXT: 1 から %1 chars
 DELAY_RANGE = %1 は 0 から 5 秒 (ドット: 0.6)
+TELE_SENSOR = [TELEMETRY] %1: give the sensor first (ex. %1 = FM)
+TELE_TEST = [TELEMETRY]: test not understood: %1 (ARMED, DISARMED, IS ANGL, NOT ANGL, > 5, < 5)
+TELE_DELAY = [TELEMETRY] %1: delay from 0.5 to 20 seconds
+TELE_MAX = [TELEMETRY]: %1 channels at most
 UNKNOWN_PARAM = 不明なパラメータ: %1
 CELL_RANGE = S1 から S%1: %2
 CH_RANGE = 範囲外のチャンネル: %1

@@ -57,6 +57,10 @@ LOCK_ARMED_SYNTAX = LOCK_ARMED = canal, > o <, umbral en % de -100 a 100 (ej. LO
 LOCK_TOUCH_SYNTAX = LOCK_TOUCH = interruptor lógico de L1 a L64 (ej. LOCK_TOUCH = L60)
 LOCK_TEXT_LEN = LOCK_TEXT: de 1 a %1 caracteres
 DELAY_RANGE = %1 entre 0 y 5 segundos (con punto: 0.6)
+TELE_SENSOR = [TELEMETRY] %1: indique primero el sensor (ej. %1 = FM)
+TELE_TEST = [TELEMETRY]: prueba no reconocida: %1 (ARMED, DISARMED, IS ANGL, NOT ANGL, > 5, < 5)
+TELE_DELAY = [TELEMETRY] %1: retardo de 0.5 a 20 segundos
+TELE_MAX = [TELEMETRY]: %1 canales como máximo
 UNKNOWN_PARAM = parámetro desconocido: %1
 CELL_RANGE = casillas S1 a S%1: %2
 CH_RANGE = canal fuera de rango: %1

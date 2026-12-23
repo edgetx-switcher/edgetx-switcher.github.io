@@ -1,7 +1,7 @@
 /* ===== EdgeTX Switcher editor — core: format v0.13.0 (parse, write, check, layout) ===== */
 const SWP = (() => {
 'use strict';
-const FORMAT = '0.7.2';
+const FORMAT = '0.7.3';
 const LANGS = ['EN','FR','ES','DE','IT','PT','NL','PL','RU','JA','KO','ZH','AR','ID'];
 const LANG_DIR = {EN:'en',FR:'fr',ES:'es',DE:'de',IT:'it',PT:'pt',NL:'nl',PL:'pl',RU:'ru',JA:'jp',KO:'ko',ZH:'cn',AR:'en',ID:'en'};
 const LANG_TEXT = {FR:{empty:'VIDE',lock:'VERROUILLE'},EN:{empty:'EMPTY',lock:'LOCKED'},DE:{empty:'LEER',lock:'GESPERRT'},ES:{empty:'VACIO',lock:'BLOQUEADO'},IT:{empty:'VUOTO',lock:'BLOCCATO'},PT:{empty:'VAZIO',lock:'BLOQUEADO'},NL:{empty:'LEEG',lock:'VERGRENDELD'},PL:{empty:'PUSTE',lock:'ZABLOKOWANE'},ID:{empty:'KOSONG',lock:'TERKUNCI'}};
@@ -41,7 +41,8 @@ const GSPEC = Object.fromEntries(GKEYS.map(([k,t,o])=>[k,Object.assign({t},o)]))
 const PKEYS = ['NAME','TITLE','MAX_COLUMNS','GROUP_INDICATOR','SOUND'];
 const FKEYS = ['SWITCH','MAX_COLUMNS','MOMENTARY_TIME'];
 const SKEYS = ['CELLS','MAX_COLUMNS'];
-const SECTIONS = ['GENERAL','PAGE','FOOTER_MENU','STATUS','TOPBAR'];
+const SECTIONS = ['GENERAL','PAGE','FOOTER_MENU','STATUS','TELEMETRY','TOPBAR'];
+const TKEYS = ['FAIL_SOUND','FAIL_DELAY'];
 /* [TOPBAR] zones (touch mode): fields expected per type (min, max), as the widget reads them */
 const ZTYPES = ['PAGE','TIME','RADIO','VALUE','TIMER','TEXT','SWITCH'];
 const ZFIELDS = {PAGE:[2,2], TIME:[2,2], RADIO:[2,2], VALUE:[3,4], TIMER:[2,3], TEXT:[3,4], SWITCH:[7,7]};
@@ -171,6 +172,17 @@ const MSG = {
   zColor:'Zone {n} : couleur « {v} » inconnue.',
   zSw:'Zone {n} : « {v} » ne ressemble pas à un nom d’inter EdgeTX (ex. SC-, !SC-, SA^, L12).',
   zTooMany:'Barre du haut : 8 zones au plus.',
+  teDelay:'Télémétrie : délai de 0,5 à 20 secondes.',
+  teCh:'Télémétrie : la voie va de CH1 à CH32.',
+  teSensor:'Télémétrie, CH{n} : nom du capteur de 1 à 6 caractères (FM, RQly…).',
+  teTwice:'Télémétrie : CH{n} est décrite deux fois.',
+  teMax:'Télémétrie : 12 voies suivies au plus.',
+  teVals:'Télémétrie, CH{n} : 12 valeurs au plus.',
+  teVal:'Télémétrie, CH{n} : valeur « {v} » hors de −150 à 150.',
+  teTest:'Télémétrie, CH{n} : contrôle « {v} » non compris (ARMED, DISARMED, IS mots, NOT mots, > nombre, < nombre).',
+  teNone:'Télémétrie, CH{n} : aucune valeur n’est vérifiée, il n’y aura jamais de coche ni d’annonce.',
+  teMissing:'Télémétrie, CH{n} : la valeur {v} du tableau d’état n’y figure pas ; elle serait contrôlée comme la valeur la plus proche.',
+  teSame:'Télémétrie, CH{n} : les valeurs {a} et {b} attendent la même réponse ; un refus ne pourra pas être reconnu.',
   topbarNoTouch:'La barre du haut ne sert qu’en mode tactile (TOUCH = ON).',
   touchUnknown:'Écran tactile de cette radio non vérifié : le mode tactile ne fonctionnera que si elle en a un.',
   touchNone:'Cette radio n’a pas d’écran tactile : TOUCH = ON restera sans effet.'
@@ -297,6 +309,17 @@ const MSG = {
   zColor:'Zone {n}: unknown colour “{v}”.',
   zSw:'Zone {n}: “{v}” does not look like an EdgeTX switch name (e.g. SC-, !SC-, SA^, L12).',
   zTooMany:'Top bar: 8 zones at most.',
+  teDelay:'Telemetry: delay from 0.5 to 20 seconds.',
+  teCh:'Telemetry: the channel goes from CH1 to CH32.',
+  teSensor:'Telemetry, CH{n}: sensor name of 1 to 6 characters (FM, RQly…).',
+  teTwice:'Telemetry: CH{n} is described twice.',
+  teMax:'Telemetry: 12 watched channels at most.',
+  teVals:'Telemetry, CH{n}: 12 values at most.',
+  teVal:'Telemetry, CH{n}: value “{v}” outside −150 to 150.',
+  teTest:'Telemetry, CH{n}: check “{v}” not understood (ARMED, DISARMED, IS words, NOT words, > number, < number).',
+  teNone:'Telemetry, CH{n}: no value is checked, there will never be a tick nor an announcement.',
+  teMissing:'Telemetry, CH{n}: value {v} of the status table is not listed; it would be checked as the nearest value.',
+  teSame:'Telemetry, CH{n}: values {a} and {b} expect the same answer; a refusal cannot be recognised.',
   topbarNoTouch:'The top bar is only used in touch mode (TOUCH = ON).',
   touchUnknown:'This radio’s touch screen is not verified: touch mode only works if it has one.',
   touchNone:'This radio has no touch screen: TOUCH = ON will have no effect.'
@@ -336,7 +359,7 @@ function newPage(name, nbtn){
   return p;
 }
 function emptyCfg(){
-  return {eol:'\r\n', order:['GENERAL','PAGES'], general:{pre:[], cm:'', kv:{}, unknown:[]}, pages:[], footer:null, status:null, topbar:null,
+  return {eol:'\r\n', order:['GENERAL','PAGES'], general:{pre:[], cm:'', kv:{}, unknown:[]}, pages:[], footer:null, status:null, topbar:null, tele:null,
           tail:[], orphans:[], unknownSections:[], dup:[]};
 }
 function newCfg(){
@@ -410,6 +433,72 @@ function parseStatusVal(val){
   for (const o of f.slice(5)){ if (!o) continue; const m = /^BLINK\s*=\s*(.*)$/i.exec(o); if (m) v.blink = up(m[1].trim()); else v.x.push(o); }
   return v;
 }
+/* [TELEMETRY]: a channel followed by a sensor, and what the sensor must say for each of its values.
+   A test is '' (none), 'ARMED', 'DISARMED', 'IS a b', 'NOT a b', '> n' or '< n' (as the script reads them) */
+const telFields = (w) => { const f = [w.src || '', w.snd || '-', w.delay || '-']; while (f.length > 1 && f[f.length - 1] === '-') f.pop(); return f; };
+const telTest = (x) => {
+  x = String(x || '').trim(); if (!x || x === '-') return {op:'', words:[], n:''};
+  let m = /^([<>])\s*(-?[\d.]+)$/.exec(x); if (m && isFinite(+m[2])) return {op:m[1], words:[], n:m[2]};
+  m = /^([A-Z]+)\s*(.*)$/.exec(up(x)); const words = m ? m[2].split(/\s+/).filter(Boolean) : [];
+  if (m && (m[1] === 'ARMED' || m[1] === 'DISARMED') && !words.length) return {op:m[1], words, n:''};
+  if (m && (m[1] === 'IS' || m[1] === 'NOT') && words.length && words.length <= 8) return {op:m[1], words, n:''};
+  return null;
+};
+const newTele = () => ({pre:[''], cm:'', kv:{}, rows:[], unknown:[]});
+/* what a channel commands, from the lock and the texts of its status cells: 'arm', 'mode', 'air' or '' (not known).
+   Only these three can be confirmed by the flight mode sensor of Betaflight and INAV */
+const plainUp = s => up(String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+const teleCells = (c, ch) => c.status ? Object.keys(c.status.cells).map(Number).sort((a, b) => a - b).map(k => c.status.cells[k]).filter(x => x.ch === ch && x.vals.length) : [];
+const armOf = (c) => { const m = /^CH\s*(\d+)\s*([<>])\s*(-?\d+(?:\.\d+)?)$/i.exec(gval(c, 'LOCK_ARMED') || ''); return m ? {ch:+m[1], on:(x) => m[2] === '>' ? x > +m[3] : x < +m[3], gt:m[2] === '>', thr:+m[3]} : null; };
+const MODES = [[/ANGL|STAB/, 'IS ANGL STAB'], [/HORI|HORZ/, 'IS HOR'], [/ACRO|RATE/, 'IS ACRO AIR'], [/RTH|RESCUE/, 'IS RTH'], [/POSH|POS ?HOLD/, 'IS POSH'], [/ALTH|ALT ?HOLD/, 'IS ALTH'], [/MANU/, 'IS MANU']];
+const teleMode = (s) => { const m = MODES.find(([re]) => re.test(s)); return m ? m[1] : ''; };
+function teleKind(c, ch){
+  const a = armOf(c); if (a && a.ch === ch) return 'arm';
+  const tx = teleCells(c, ch).flatMap(x => x.vals.map(v => plainUp(v.txt + ' ' + v.ann)));
+  if (tx.filter(teleMode).length >= 2) return 'mode';
+  if (tx.some(s => /AIR ?_?M|AIRM/.test(s))) return 'air';
+  return tx.some(s => /(^|[^LH])ARM(E|\b|_)/.test(s) || /DE?S?ARM|DISARM/.test(s)) ? 'arm' : '';
+}
+/* the check proposed for one value of a channel */
+function teleGuess(c, ch, v, text){
+  const k = teleKind(c, ch), s = plainUp(text), a = armOf(c);
+  if (k === 'arm') return a && a.ch === ch ? (a.on(+v) ? 'ARMED' : 'DISARMED') : /DE?S?ARM|DISARM|OFF|SAFE/.test(s) ? 'DISARMED' : /ARM/.test(s) ? 'ARMED' : '';
+  if (k === 'mode') return teleMode(s);
+  if (k === 'air') return /OFF|_OF\b|NON|SANS|\bNO\b/.test(s) ? 'IS ACRO' : /ON\b|AIR/.test(s) ? 'IS AIR' : '';
+  return '';
+}
+const teleVal = (c, ch, v, text) => ({v:String(v), test:teleGuess(c, ch, v, text), pre:[], cm:''});
+/* a watched channel, with every value of its status cells (a value left out would be read as the nearest one) */
+function teleRow(c, ch){
+  const vals = [], a = armOf(c);
+  for (const x of teleCells(c, ch)) for (const v of x.vals) if (isNum(v.v) && !vals.some(q => +q.v === +v.v)) vals.push(teleVal(c, ch, v.v, v.txt + ' ' + v.ann));
+  if (!vals.length) for (const v of a && a.ch === ch ? (a.gt ? [a.thr >= 0 ? 0 : -100, 100] : [a.thr <= 0 ? 0 : 100, -100]) : [-100, 100]) vals.push(teleVal(c, ch, v, ''));
+  return {ch, src:'FM', snd:'', delay:'', vals, pre:[''], cm:''};
+}
+/* telemetry switched on: arming and flight mode, which Betaflight and INAV confirm, are watched at once */
+function teleStart(c){
+  const t = newTele(), chs = new Set(), a = armOf(c); if (a) chs.add(a.ch);
+  if (c.status) for (const x of Object.values(c.status.cells)) if (x.ch !== undefined && x.vals.length) chs.add(x.ch);
+  t.kv.FAIL_DELAY = {key:'FAIL_DELAY', v:'3', pre:[], cm:''};
+  for (const ch of [...chs].sort((x, y) => x - y)) if (['arm', 'mode'].includes(teleKind(c, ch))) t.rows.push(teleRow(c, ch));
+  return t;
+}
+/* a status cell has changed (n: its number; was: {ch, vals:[[object, value before]]}): its watched channel follows, so
+   that each value of the cell keeps its own check */
+const teleWas = (c, n) => { const x = c.status && c.status.cells[n]; return x ? {ch:x.ch, vals:x.vals.map(v => [v, String(v.v).trim()])} : null; };
+function teleSync(c, n, was){
+  if (!c.tele || !was || was.ch === undefined) return; const x = c.status && c.status.cells[n], row = (ch) => c.tele.rows.find(r => r.ch === ch);
+  if (!x || x.ch === undefined) return;
+  if (x.ch !== was.ch){ const r = row(was.ch); if (r && !teleCells(c, was.ch).length && !row(x.ch)) r.ch = x.ch; }
+  const r = row(x.ch); if (!r) return;
+  const held = (v) => teleCells(c, x.ch).some(q => q.vals.some(z => +z.v === +v));
+  for (const [o, v] of was.vals){
+    const i = r.vals.findIndex(z => +z.v === +v); if (i < 0) continue; const now = x.vals.includes(o) ? String(o.v).trim() : null;
+    if (now !== null && +now === +v) continue; if (held(v)) continue;
+    if (now !== null && isNum(now) && !r.vals.some(z => +z.v === +now)) r.vals[i].v = now; else r.vals.splice(i, 1);
+  }
+  for (const v of x.vals) if (isNum(v.v) && !r.vals.some(z => +z.v === +v.v)) r.vals.push(teleVal(c, x.ch, v.v, v.txt + ' ' + v.ann));
+}
 /* signatures: an item whose signature has not changed is written back exactly as it was read */
 const optStr = (o) => o.v === undefined ? o.k : o.k + '=' + o.v;
 function btnFields(b){
@@ -432,7 +521,9 @@ const SIG = {
   ch: c => 'CH' + c.ch,
   val: v => stValFields(v).join(','),
   raw: u => u.raw,
-  zone: z => z.f.join(',')
+  zone: z => z.f.join(','),
+  tch: w => 'CH' + w.ch + '=' + telFields(w).join(','),
+  tval: v => String(v.v).trim() + ',' + (v.test || '')
 };
 function stamp(it, kind, raw, ord){ it.raw = raw; it.ord = ord; it.cm0 = it.cm || ''; it.sk = kind; it.sig0 = SIG[kind](it); return it; }
 
@@ -455,14 +546,14 @@ function parse(text){
       const name = up(sm[1].trim());
       kind = name; const p = take();
       if (name === 'PAGE'){ sec = {pre:p, cm, kv:{}, groups:[], btn:{}, unknown:[], line, raw, ord:line}; c.pages.push(sec); if (!c.order.includes('PAGES')) c.order.push('PAGES'); return; }
-      const key = {GENERAL:'general', FOOTER_MENU:'footer', STATUS:'status', TOPBAR:'topbar'}[name];
+      const key = {GENERAL:'general', FOOTER_MENU:'footer', STATUS:'status', TOPBAR:'topbar', TELEMETRY:'tele'}[name];
       if (!key){ sec = {name:sm[1].trim(), pre:p, cm, lines:[], line, raw}; c.order.push('U' + c.unknownSections.length); c.unknownSections.push(sec); kind = 'UNKNOWN'; return; }
       if (seen[name]){
-        if (name === 'FOOTER_MENU' || name === 'TOPBAR') c.dup.push({name, line});
+        if (name === 'FOOTER_MENU' || name === 'TOPBAR' || name === 'TELEMETRY') c.dup.push({name, line});
         sec = c[key]; sec.unknown.push(stamp({raw:body, pre:p, cm, line, dupHeader:true}, 'raw', raw, line)); return;
       }
       seen[name] = true; if (!c.order.includes(name)) c.order.push(name);
-      sec = name === 'GENERAL' ? {pre:p, cm, kv:{}, unknown:[]} : name === 'STATUS' ? {pre:p, cm, kv:{}, cells:{}, unknown:[]} : name === 'TOPBAR' ? {pre:p, cm, kv:{}, zones:[], unknown:[]} : {pre:p, cm, kv:{}, groups:[], btn:{}, unknown:[]};
+      sec = name === 'GENERAL' ? {pre:p, cm, kv:{}, unknown:[]} : name === 'STATUS' ? {pre:p, cm, kv:{}, cells:{}, unknown:[]} : name === 'TOPBAR' ? {pre:p, cm, kv:{}, zones:[], unknown:[]} : name === 'TELEMETRY' ? {pre:p, cm, kv:{}, rows:[], unknown:[]} : {pre:p, cm, kv:{}, groups:[], btn:{}, unknown:[]};
       sec.line = line; sec.raw = raw; sec.ord = line; c[key] = sec; return;
     }
     if (!sec){ c.orphans.push(stamp({raw:body, pre:take(), cm, line}, 'raw', raw, line)); return; }
@@ -479,6 +570,14 @@ function parse(text){
     if (kind === 'GENERAL'){ if (!kvSet(GKEYS.map(k=>k[0]))) sec.unknown.push(stamp(Object.assign(item, {raw:body}), 'raw', raw, line)); return; }
     if (kind === 'TOPBAR'){
       if (key === 'ZONE') sec.zones.push(stamp(Object.assign(item, {f:zoneFields(val)}), 'zone', raw, line));
+      else sec.unknown.push(stamp(Object.assign(item, {raw:body}), 'raw', raw, line));
+      return;
+    }
+    if (kind === 'TELEMETRY'){
+      if (kvSet(TKEYS)) return;
+      const m = /^CH(\d+)$/.exec(key), f = val.split(',').map(x => x.trim()), row = m && sec.rows.find(r => r.ch === +m[1]);
+      if (m && row && f[0] !== '' && isFinite(+f[0]) && f.length <= 2) row.vals.push(stamp(Object.assign(item, {v:f[0], test:dash(f[1] || '')}), 'tval', raw, line));
+      else if (m && !row && f[0] !== '' && !isFinite(+f[0]) && f.length <= 3) sec.rows.push(stamp(Object.assign(item, {ch:+m[1], src:f[0], snd:dash(f[1] || ''), delay:dash(f[2] || ''), vals:[]}), 'tch', raw, line));
       else sec.unknown.push(stamp(Object.assign(item, {raw:body}), 'raw', raw, line));
       return;
     }
@@ -514,8 +613,8 @@ function parse(text){
 
 /* ---------- write ---------- */
 function canonOrder(c){
-  const want = ['GENERAL','PAGES','FOOTER_MENU','STATUS','TOPBAR'];
-  const has = k => k === 'GENERAL' || k === 'PAGES' || (k[0] === 'U' && (c.unknownSections || [])[+k.slice(1)]) || (k === 'FOOTER_MENU' && c.footer) || (k === 'STATUS' && c.status) || (k === 'TOPBAR' && c.topbar);
+  const want = ['GENERAL','PAGES','FOOTER_MENU','STATUS','TELEMETRY','TOPBAR'];
+  const has = k => k === 'GENERAL' || k === 'PAGES' || (k[0] === 'U' && (c.unknownSections || [])[+k.slice(1)]) || (k === 'FOOTER_MENU' && c.footer) || (k === 'STATUS' && c.status) || (k === 'TOPBAR' && c.topbar) || (k === 'TELEMETRY' && c.tele);
   const order = (c.order || []).filter(has);
   for (const k of want) if (has(k) && !order.includes(k)){
     let at = order.length;
@@ -630,6 +729,16 @@ function serialize(c, map){
     else if (k[0] === 'U'){ const u = c.unknownSections[+k.slice(1)]; u.done = true; if (!(u.pre||[]).length && !u.raw) push(''); pushPre(u.pre); push(u.raw || ('[' + u.name + ']'), {view:'text'}); for (const l of u.lines){ pushPre(l.pre); push(l.rawLine || l.raw, {view:'text'}); } }
     else if (k === 'FOOTER_MENU'){ header(c.footer, 'FOOTER_MENU', {view:'footer'}); section(c.footer, FKEYS, 'FOOTER_MENU', {view:'footer'}); }
     else if (k === 'STATUS'){ header(c.status, 'STATUS', {view:'status'}); section(c.status, SKEYS, 'STATUS', {view:'status'}); }
+    else if (k === 'TELEMETRY'){
+      const te = c.tele, w0 = {view:'status', tele:true}; header(te, 'TELEMETRY', w0);
+      const ent = []; let last = te.ord || 0, k2 = 0; const at = (it) => { const o = it.ord !== undefined ? Math.max(it.ord, last + 1e-7) : last + (++k2) * 1e-5; last = o; return o; };
+      for (const kk of TKEYS) if (te.kv[kk]) ent.push({o:at(te.kv[kk]), it:te.kv[kk], sk:'kv', fmt:() => kk + ' = ' + te.kv[kk].v, w:w0});
+      for (const r of te.rows){ const w = {view:'status', tele:r.ch}; ent.push({o:at(r), it:r, sk:'tch', fmt:() => 'CH' + r.ch + ' = ' + telFields(r).join(', '), w});
+        for (const v of r.vals) ent.push({o:at(v), it:v, sk:'tval', fmt:() => 'CH' + r.ch + ' = ' + String(v.v).trim() + ', ' + (v.test || '-'), w}); }
+      for (const u of te.unknown || []) ent.push({o:u.ord !== undefined ? u.ord : last + 0.5, it:u, sk:'raw', fmt:() => u.raw, w:w0});
+      ent.sort((a, b) => a.o - b.o);
+      for (const e of ent){ if (!e.it.sk) e.it.sk = e.sk; emit(e.it, e.fmt, e.w); }
+    }
     else if (k === 'TOPBAR'){
       const tbs = c.topbar, w0 = {view:'topbar'};
       header(tbs, 'TOPBAR', w0);
@@ -657,6 +766,7 @@ function semantic(c){
   return JSON.stringify({g:sec(c.general), p:c.pages.map(sec), f:sec(c.footer),
     s:c.status && {kv:sec(c.status).kv, u:sec(c.status).u, c:Object.fromEntries(Object.entries(c.status.cells).map(([k,v]) => [k, [v.ch, v.vals.map(x => stValFields(x).join(','))]]))},
     us:(c.unknownSections||[]).map(u => [u.name, u.lines.map(l => l.raw)]), o:(c.orphans||[]).map(o=>o.raw),
+    te:c.tele && {kv:sec(c.tele).kv, r:c.tele.rows.map(r => [SIG.tch(r), r.vals.map(SIG.tval)]), u:sec(c.tele).u},
     tb:c.topbar && {z:c.topbar.zones.map(z => z.f.join(',')), u:(c.topbar.unknown||[]).filter(u=>!u.dupHeader).map(u => u.raw)}});
 }
 
@@ -962,6 +1072,35 @@ function validate(c, env){
     }
   }
 
+  /* telemetry */
+  const te = c.tele;
+  if (te){
+    const w0 = {view:'status', tele:true};
+    unknownLines(te, w0);
+    const dl = te.kv.FAIL_DELAY ? te.kv.FAIL_DELAY.v.trim() : '3';
+    const badDelay = (x) => !isNum(x) || +x < 0.5 || +x > 20;
+    if (badDelay(dl)) E(Object.assign({key:'FAIL_DELAY'}, w0), 'teDelay', {});
+    const snd = (w, name) => { if (!name || name === '-') return; const p = sdir + name + '.wav'; if (p.length > LIM.soundPath) E(w, 'soundPath', {path:p, n:p.length}); else if (!soundNameOk(name)) W(w, 'soundBad', {v:name}); };
+    snd(Object.assign({key:'FAIL_SOUND'}, w0), te.kv.FAIL_SOUND ? te.kv.FAIL_SOUND.v.trim() : '');
+    if (te.rows.length > 12) E(w0, 'teMax', {});
+    te.rows.forEach((r) => {
+      const n = r.ch, w = {view:'status', tele:n};
+      if (n < 1 || n > LIM.chMax) E(w, 'teCh', {});
+      if (!r.src || utf8len(r.src) > 6 || r.src.includes(',')) E(w, 'teSensor', {n});
+      if (r.delay && badDelay(r.delay)) E(w, 'teDelay', {});
+      snd(w, r.snd);
+      if (r.vals.length > LIM.vals) E(w, 'teVals', {n});
+      const by = {};
+      for (const v of r.vals){
+        if (!isNum(v.v) || Math.abs(+v.v) > LIM.chVal) E(w, 'teVal', {n, v:v.v});
+        const x = telTest(v.test); if (!x) E(w, 'teTest', {n, v:v.test});
+        else if (x.op && x.op !== 'NOT'){ const k = x.op + (x.n ? +x.n : '') + [...x.words].sort().join(' '); if (by[k] !== undefined && +by[k] !== +v.v) W(w, 'teSame', {n, a:by[k], b:v.v}); by[k] = v.v; }
+      }
+      if (!r.vals.some(v => { const x = telTest(v.test); return !x || x.op; })) W(w, 'teNone', {n});
+      else if (c.status) for (const cell of Object.values(c.status.cells)) if (cell.ch === n) for (const v of cell.vals) if (isNum(v.v) && !r.vals.some(z => +z.v === +v.v)){ W(w, 'teMissing', {n, v:v.v}); break; }
+    });
+  }
+
   /* touch mode and top bar */
   const touchOn = up(kvv('TOUCH') || 'OFF') === 'ON';
   if (touchOn && env.touch === false) W({view:'general', key:'TOUCH'}, 'touchNone', {});
@@ -1163,7 +1302,7 @@ function nearestVal(cell, x){
 
 return {FORMAT, LANGS, LANG_DIR, LANG_TEXT, COLORS, PICTOS, LIM, GKEYS, GSPEC, PKEYS, SCREENS, TIERS, RADIOS, SW_RE, MSG,
   setLang, msg, up, isNum, isInt, isColor, colorHex, picto, hasPictoSign, soundNameOk, clone,
-  modelFile, newBtn, newPage, newCfg, hasNav, addNav, newStatus, newFooter, newTopbar, newZone, zoneFields, ZTYPES, ZFIELDS, parse, parseButton, parseGroup, parseOpts, serialize, semantic, optStr, btnFields,
+  telTest, telFields, newTele, TKEYS, teleKind, teleGuess, teleRow, teleStart, teleWas, teleSync, teleCells, plainUp, modelFile, newBtn, newPage, newCfg, hasNav, addNav, newStatus, newFooter, newTopbar, newZone, zoneFields, ZTYPES, ZFIELDS, parse, parseButton, parseGroup, parseOpts, serialize, semantic, optStr, btnFields,
   gval, lang, soundDir, emptyText, lockText, buttonsMap, nButtons, cols, splitList, groupOf, btnRole, effBtn, intIn,
   validate, utf8len, frame, cellsFor, pageTier, statusGeo, statusShape, indicatorOn, textInner, nearestVal, FONT, FIT, layoutIssues};
 })();

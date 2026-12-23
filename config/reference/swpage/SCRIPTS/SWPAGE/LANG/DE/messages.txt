@@ -57,6 +57,10 @@ LOCK_ARMED_SYNTAX = LOCK_ARMED = Kanal, > oder <, Schwelle in % von -100 bis 100
 LOCK_TOUCH_SYNTAX = LOCK_TOUCH = Logischer Schalter von L1 bis L64 (z. B. LOCK_TOUCH = L60)
 LOCK_TEXT_LEN = LOCK_TEXT: 1 bis %1 Zeichen
 DELAY_RANGE = %1 zwischen 0 und 5 Sekunden (mit Punkt: 0.6)
+TELE_SENSOR = [TELEMETRY] %1: zuerst den Sensor angeben (z. B. %1 = FM)
+TELE_TEST = [TELEMETRY]: Test nicht erkannt: %1 (ARMED, DISARMED, IS ANGL, NOT ANGL, > 5, < 5)
+TELE_DELAY = [TELEMETRY] %1: Verzögerung von 0.5 bis 20 Sekunden
+TELE_MAX = [TELEMETRY]: höchstens %1 Kanäle
 UNKNOWN_PARAM = unbekannter Parameter: %1
 CELL_RANGE = Felder S1 bis S%1: %2
 CH_RANGE = Kanal außerhalb des Bereichs: %1

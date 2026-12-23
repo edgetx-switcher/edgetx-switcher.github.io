@@ -120,6 +120,25 @@ S6 = 100,  pitmodon, PIT_ON,   FRAME, BLUE , BLINK=YES
 
 
 # ==============================================================================
+#  [TELEMETRY]: does the drone confirm the state asked by a channel? Green tick in the cell of the channel when
+#  it does; red cross and one announcement when it does not after FAIL_DELAY seconds. Remove the “#” to use it.
+#  CHn = sensor, own announcement, own delay (the last two are optional), then one line per value of the channel:
+#  CHn = value, check. Checks: ARMED, DISARMED, IS words, NOT words, > number, < number, - (none).
+#  FM: flight mode sensor, sent by Betaflight and INAV (telemetry on). FAIL_SOUND = announcement for every channel.
+# ==============================================================================
+
+#[TELEMETRY]
+#FAIL_DELAY = 3
+#CH5 = FM
+#CH5 = 0,    DISARMED
+#CH5 = 100,  ARMED
+#CH6 = FM
+#CH6 = -100, IS ANGL STAB
+#CH6 = 0,    IS HOR
+#CH6 = 100,  IS ACRO AIR
+
+
+# ==============================================================================
 #  [FOOTER_MENU]: يظهر في الأسفل بدل جدول الحالة ما دام SWITCH نشطًا (SF_ = SF للأسفل،
 #  نوع Toggle). عندها تتحكم SW1..SW6 بالقائمة. إنذارات الحالة الوامضة تظهر فوقها.
 #  لا مجموعات. زر منفرد: كل ضغطة تبدّل حالته. GROUP = SWn : MOMENTARY = نبضة مدتها MOMENTARY_TIME؛
