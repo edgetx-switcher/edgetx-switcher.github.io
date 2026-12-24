@@ -1,6 +1,6 @@
 """Screenshots of the Model view for the editor's manual, in French and English:
-    python3 tools/docshots_model.py <docs folder>     (writes editor_model*.jpg, editor_links.jpg, editor_ground.jpg, editor_open.jpg, editor_theme.jpg in <docs>/FR/img and EN/img)"""
-import asyncio, base64, os, sys
+    python3 tools/docshots_model.py <docs folder>     (writes editor_model*.jpg, editor_links.jpg, editor_ground.jpg, editor_open.jpg, editor_theme.jpg, editor_leds.jpg in <docs>/FR/img and EN/img)"""
+import asyncio, base64, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'test'))
 from playwright.async_api import async_playwright
 from paths import TINY, FIXT, launch_args, NO_TOUR, serve_dist
@@ -25,6 +25,7 @@ async def run(docs, lang, url, b):
     await slide('Thr', -100); await pg.wait_for_timeout(200)
     await sw.filter(has_text='SE').locator('button').last.click(); await pg.wait_for_timeout(100)
     await sw.filter(has_text='SF').locator('.mvlk').click(); await pg.wait_for_timeout(500); await slide('Thr', -40); await slide('Ail', 25); await pg.wait_for_timeout(400)
+    await pg.evaluate("() => { const m = document.querySelector('#modelview'), r = document.querySelector('.mvgims').getBoundingClientRect(); m.scrollTop += r.bottom - innerHeight + 14; }"); await pg.wait_for_timeout(400)
     await shoot(pg, P('editor_model_test.jpg'))
     for sec, name in (('link', 'editor_links.jpg'), ('ground', 'editor_ground.jpg')):
         await pg.click('.mvtab[data-sec=%s]' % sec); await pg.wait_for_function("() => /µs/.test(document.querySelector('#mvBody').innerText)"); await pg.wait_for_timeout(600)
@@ -39,6 +40,16 @@ async def run(docs, lang, url, b):
     await pg.locator('.mvtab[data-sec=more]').click(force=True); await pg.mouse.move(640, 700); await pg.wait_for_timeout(700); await shoot(pg, P('editor_model_wait.jpg')); await pg.click('#mvNagCancel')
     await pg.set_viewport_size({'width':1280, 'height':1180}); await pg.click('#bOpen'); await pg.wait_for_timeout(400)
     bx = await pg.locator('#modal .dlg').bounding_box(); await shoot(pg, P('editor_open.jpg'), {'x':bx['x'] - 10, 'y':bx['y'] - 10, 'width':bx['width'] + 20, 'height':min(1180 - bx['y'] + 10, bx['height'] + 20)})
+    await ctx.close()
+    # the sticks and their LEDs, under the screen of the Buttons page: a rainbow
+    ctx = await b.new_context(viewport={'width':1280, 'height':1000})
+    for s in (NO_TOUR, FAKE_TREES, BUSY_AUTO, "localStorage.setItem('etxm.lang', JSON.stringify('%s'))" % lang): await ctx.add_init_script(s)
+    files['MODELS/model1.yml'] = re.sub(r'(?m)^customFn:[^\n]*\n(?:[ \t]+[^\n]*\n)*', 'customFn: \r\n   0:\r\n      swtch: "ON"\r\n      func: RGB_LED\r\n      def: "rainbw,1,On"\r\n', files['MODELS/model1.yml'])
+    pg = await ctx.new_page(); await pg.goto(url); await pg.wait_for_timeout(400); await place_with(pg, 'SD', files); await pg.keyboard.press('t'); await pg.wait_for_timeout(600)
+    c = pg.locator('#simbar .gim[data-gim=r]'); await c.scroll_into_view_if_needed(); await pg.evaluate("document.querySelector('.stcap').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(200); bx = await c.bounding_box(); x, y = bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2
+    await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.move(x + 14, y - 18, steps=4); await pg.mouse.up(); await pg.mouse.move(5, 5); await pg.wait_for_timeout(700)
+    s_, z = await pg.locator('#radio').bounding_box(), await pg.locator('#simbar').bounding_box(); top = z['y'] - 190
+    await shoot(pg, P('editor_leds.jpg'), {'x':s_['x'] - 16, 'y':top, 'width':s_['width'] + 32, 'height':min(1000 - top, z['height'] + 200)})
     await ctx.close()
 
 async def main():

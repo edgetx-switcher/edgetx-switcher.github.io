@@ -43,6 +43,9 @@ const FKEYS = ['SWITCH','MAX_COLUMNS','MOMENTARY_TIME'];
 const SKEYS = ['CELLS','MAX_COLUMNS'];
 const SECTIONS = ['GENERAL','PAGE','FOOTER_MENU','STATUS','TELEMETRY','TOPBAR'];
 const TKEYS = ['FAIL_SOUND','FAIL_DELAY'];
+const TELE_DELAY = '5';   /* delay written in a new section (without the line, the script waits 3 s) */
+/* sensors of the radio link: they are filled by the radio and its receiver, and say nothing about the drone */
+const LINK_SENSORS = ['1RSS', '2RSS', 'RQly', 'RSNR', 'ANT', 'RFMD', 'TPWR', 'TRSS', 'TQly', 'TSNR', 'RRSP', 'RPWR', 'TRSP', 'TFPS', 'RSSI'];
 /* [TOPBAR] zones (touch mode): fields expected per type (min, max), as the widget reads them */
 const ZTYPES = ['PAGE','TIME','RADIO','VALUE','TIMER','TEXT','SWITCH'];
 const ZFIELDS = {PAGE:[2,2], TIME:[2,2], RADIO:[2,2], VALUE:[3,4], TIMER:[2,3], TEXT:[3,4], SWITCH:[7,7]};
@@ -436,6 +439,8 @@ function parseStatusVal(val){
 /* [TELEMETRY]: a channel followed by a sensor, and what the sensor must say for each of its values.
    A test is '' (none), 'ARMED', 'DISARMED', 'IS a b', 'NOT a b', '> n' or '< n' (as the script reads them) */
 const telFields = (w) => { const f = [w.src || '', w.snd || '-', w.delay || '-']; while (f.length > 1 && f[f.length - 1] === '-') f.pop(); return f; };
+/* does this check suit the sensor? FM gives a text, the other sensors a number (known: their names, null: no model) */
+const teleFits = (src, test, known) => { const x = telTest(test); if (!x || !x.op) return true; const num = x.op === '>' || x.op === '<'; return src === 'FM' ? !num : num || !known || !known.includes(src); };
 const telTest = (x) => {
   x = String(x || '').trim(); if (!x || x === '-') return {op:'', words:[], n:''};
   let m = /^([<>])\s*(-?[\d.]+)$/.exec(x); if (m && isFinite(+m[2])) return {op:m[1], words:[], n:m[2]};
@@ -479,7 +484,7 @@ function teleRow(c, ch){
 function teleStart(c){
   const t = newTele(), chs = new Set(), a = armOf(c); if (a) chs.add(a.ch);
   if (c.status) for (const x of Object.values(c.status.cells)) if (x.ch !== undefined && x.vals.length) chs.add(x.ch);
-  t.kv.FAIL_DELAY = {key:'FAIL_DELAY', v:'3', pre:[], cm:''};
+  t.kv.FAIL_DELAY = {key:'FAIL_DELAY', v:TELE_DELAY, pre:[], cm:''};
   for (const ch of [...chs].sort((x, y) => x - y)) if (['arm', 'mode'].includes(teleKind(c, ch))) t.rows.push(teleRow(c, ch));
   return t;
 }
@@ -1152,19 +1157,31 @@ const SCREENS = {
 const TIERS = {480:[[48,1],[32,1],[24,0],[16,1],[13,0]], 800:[[66,1],[44,1],[33,0],[22,1],[18,0]], 320:[[38,1],[25,1],[19,0],[13,1],[10,0]]};
 const ROWMAX = {480:54, 800:90, 320:36};
 const TITLEF = {480:16, 800:22, 320:13};
+/* one line for each radio, also when two of them have the same screen. board: its name in EdgeTX (radio.yml); touch, gv: as in
+   the hardware files of EdgeTX; six: 6-position selector instead of buttons; keys: shape of the buttons and space between
+   the two halves of the row, seen on the pictures of the radio (absent: not known, the shape chosen stays) */
 const RADIOS = [
-  {id:'TX15', name:'RadioMaster TX15 / TX15 MAX / GX15', scr:'480x320', gv:15, touch:true},
-  {id:'TX16S3', name:'RadioMaster TX16S MK3', scr:'800x480', gv:15, touch:true},
-  {id:'TX16S2', name:'RadioMaster TX16S MK II / MK I, Jumper T16 / T18 (6POS)', scr:'480x272', gv:9, touch:true, six:true},
-  {id:'GX10', name:'RadioMaster GX10', scr:'320x240', gv:15},
-  {id:'T15P', name:'Jumper T15 Pro / T15-H7 / T22', scr:'480x320', gv:15},
-  {id:'T15', name:'Jumper T15', scr:'480x320', gv:9, noLed:true},
-  {id:'T18H7', name:'Jumper T18H7', scr:'480x272', gv:15},
-  {id:'V15', name:'HelloRadioSky V15', scr:'480x272', gv:15},
-  {id:'V12', name:'HelloRadioSky V12', scr:'320x240', gv:15},
-  {id:'ST16', name:'FlySky ST16', scr:'480x320', gv:15},
-  {id:'PA01', name:'FlySky PA01', scr:'320x240', gv:15, four:true}
-];
+  {id:'TX15', brand:'RadioMaster', model:'TX15', board:'tx15', scr:'480x320', gv:15, touch:true, keys:{shape:'round', gap:true}},
+  {id:'TX15M', brand:'RadioMaster', model:'TX15 MAX', board:'tx15', scr:'480x320', gv:15, touch:true, keys:{shape:'round', gap:true}},
+  {id:'GX15', brand:'RadioMaster', model:'GX15', board:'gx15', scr:'480x320', gv:15, touch:true, keys:{shape:'round', gap:true}},
+  {id:'TX16S3', brand:'RadioMaster', model:'TX16S MK3', board:'tx16smk3', scr:'800x480', gv:15, touch:true, keys:{shape:'round', gap:true}},
+  {id:'TX16S3M', brand:'RadioMaster', model:'TX16S MK3 MAX', board:'tx16smk3', scr:'800x480', gv:15, touch:true, keys:{shape:'round', gap:true}},
+  {id:'TX16S2', brand:'RadioMaster', model:'TX16S MK II', board:'tx16s', scr:'480x272', gv:9, touch:true, six:true, keys:{shape:'arrow', gap:true}},
+  {id:'TX16S1', brand:'RadioMaster', model:'TX16S MK I', board:'tx16s', scr:'480x272', gv:9, touch:true, six:true, keys:{shape:'arrow', gap:true}},
+  {id:'GX10', brand:'RadioMaster', model:'GX10', board:'gx10', scr:'320x240', gv:15, touch:true},
+  {id:'GX10M', brand:'RadioMaster', model:'GX10 MAX', board:'gx10', scr:'320x240', gv:15, touch:true},
+  {id:'T15', brand:'Jumper', model:'T15', board:'t15', scr:'480x320', gv:9, touch:true, noLed:true, keys:{shape:'rect', gap:true}},
+  {id:'T15P', brand:'Jumper', model:'T15 Pro', board:'t15pro', scr:'480x320', gv:15, touch:true, keys:{shape:'rect', gap:true}},
+  {id:'T15H7', brand:'Jumper', model:'T15-H7', board:'t15h7', scr:'480x320', gv:15, touch:true},
+  {id:'T16', brand:'Jumper', model:'T16', board:'t16', scr:'480x272', gv:9, touch:true, six:true, keys:{shape:'rect', gap:false}},
+  {id:'T18', brand:'Jumper', model:'T18', board:'t18', scr:'480x272', gv:9, touch:true, six:true, keys:{shape:'rect', gap:false}},
+  {id:'T18H7', brand:'Jumper', model:'T18-H7', board:'t18h7', scr:'480x272', gv:15, touch:true},
+  {id:'T22', brand:'Jumper', model:'T22', board:'t22', scr:'480x320', gv:15, touch:true},
+  {id:'V12', brand:'HelloRadioSky', model:'V12', board:'v12', scr:'320x240', gv:15, touch:false, keys:{shape:'vrect', gap:true}},
+  {id:'V15', brand:'HelloRadioSky', model:'V15', board:'v15', scr:'480x272', gv:15, touch:true, keys:{shape:'vrect'}},
+  {id:'PA01', brand:'FlySky', model:'PA01', board:'pa01', scr:'320x240', gv:15, touch:true, four:true, keys:{shape:'rect', gap:true}},
+  {id:'ST16', brand:'FlySky', model:'ST16', board:'st16', scr:'480x320', gv:15, touch:true, keys:{shape:'rect', gap:false}}
+].map(r => Object.assign(r, {name:r.brand + ' ' + r.model}));
 
 function statusShape(c){
   const s = c.status;
@@ -1302,7 +1319,7 @@ function nearestVal(cell, x){
 
 return {FORMAT, LANGS, LANG_DIR, LANG_TEXT, COLORS, PICTOS, LIM, GKEYS, GSPEC, PKEYS, SCREENS, TIERS, RADIOS, SW_RE, MSG,
   setLang, msg, up, isNum, isInt, isColor, colorHex, picto, hasPictoSign, soundNameOk, clone,
-  telTest, telFields, newTele, TKEYS, teleKind, teleGuess, teleRow, teleStart, teleWas, teleSync, teleCells, plainUp, modelFile, newBtn, newPage, newCfg, hasNav, addNav, newStatus, newFooter, newTopbar, newZone, zoneFields, ZTYPES, ZFIELDS, parse, parseButton, parseGroup, parseOpts, serialize, semantic, optStr, btnFields,
+  telTest, teleFits, LINK_SENSORS, TELE_DELAY, telFields, newTele, TKEYS, teleKind, teleGuess, teleRow, teleStart, teleWas, teleSync, teleCells, plainUp, modelFile, newBtn, newPage, newCfg, hasNav, addNav, newStatus, newFooter, newTopbar, newZone, zoneFields, ZTYPES, ZFIELDS, parse, parseButton, parseGroup, parseOpts, serialize, semantic, optStr, btnFields,
   gval, lang, soundDir, emptyText, lockText, buttonsMap, nButtons, cols, splitList, groupOf, btnRole, effBtn, intIn,
   validate, utf8len, frame, cellsFor, pageTier, statusGeo, statusShape, indicatorOn, textInner, nearestVal, FONT, FIT, layoutIssues};
 })();

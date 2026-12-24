@@ -57,4 +57,6 @@ The logical switch editor (`config/src/modeledit.js`) is checked the same way: t
 
 The Buttons page and the Model page test one radio: `config/src/tester.js` holds the only simulator, the forced channels and the search for the switches that give a value to a channel; `config/src/app.js` plays the cycle of the radio script on it and tells both pages. A page never keeps a test state of its own. The `tester` suite checks it on random models, `ui35` in the browser, in both directions.
 
+The LEDs around the sticks: `config/src/led.js` runs the Lua scripts of the special functions as the firmware does (one Lua state, a cycle every 50 ms), `config/src/ring.js` draws them, and `config/tools/oracle/leds.js` records the colours computed by the firmware, which the `led` suite replays. The scripts and the Lua engine are in `config/third_party/`; run `python3 config/tools/make_leds.py` after changing them.
+
 The links between buttons and channels (`config/src/links.js`) are computed with the same engine and checked with `config/tools/oracle/links.js`: the channel sent by the firmware must be the value asked in the editor, for each state of each control.

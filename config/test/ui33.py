@@ -91,7 +91,7 @@ async def main():
         await place_with(pg, 'SD', card(TR)); await pg.click('#bModel'); await pg.wait_for_timeout(300); await pg.click('.mvtab[data-sec=test]'); await pg.wait_for_timeout(400)
         S = lambda: pg.evaluate("() => { const s = __etxTest.T.sim; return {sf:s.state().hw[s.model.swNames.indexOf('SF')], tr:[0, 1, 2, 3].map(i => [s.trimKey(i, false), s.trimKey(i, true)]), v:[0, 1, 2, 3].map(i => s.trimState(i)), out:s.state().out.slice(0, 4)}; }")
         sf = await pg.evaluate("__etxTest.T.sim.model.swNames.indexOf('SF')")
-        check(await pg.locator('#mvTrimsLive .mvtr').count() == 4 and await pg.locator('[data-trk]').count() == 8 and (await pg.locator('#mvTrimsLive').inner_text()).index('T1 (Ail)') < (await pg.locator('#mvTrimsLive').inner_text()).index('T4 (Rud)'), 'the 4 trims, 2 momentary buttons each, named as on the radio (T1 = Ail in mode 2)')
+        check(await pg.locator('#mvTrimsLive .mvtr').count() == 4 and await pg.locator('[data-trk]').count() == 8 and await pg.locator('#mvTrimsLive .mvtr b').all_inner_texts() == ['T3 (Thr)', 'T2 (Ele)', 'T4 (Rud)', 'T1 (Ail)'], 'the 4 trims at their place on the radio, 2 momentary buttons each, named as on the radio (T1 = Ail in mode 2)')
         bb = await pg.locator('[data-swb="%d:2"]' % sf).bounding_box(); await pg.mouse.move(bb['x'] + 5, bb['y'] + 5); await pg.mouse.down(); await pg.wait_for_timeout(120)
         a = (await S())['sf']; await pg.mouse.up(); await pg.wait_for_timeout(120)
         check(a == 2 and (await S())['sf'] == 0, 'SF held: active; released: off')

@@ -66,7 +66,7 @@ async def telemetry(b, url, errs):
     check(await pg.locator('#teCard').count() == 1 and not await pg.is_checked('#teCard .tog') and await tele(pg) is None, 'telemetry: off, nothing in the file')
     await pg.click('#teCard label.togrow'); await pg.wait_for_timeout(200)
     t = await tele(pg); check(t == [[5, 'FM', '', '', [[0, 'DISARMED'], [100, 'ARMED']]], [6, 'FM', '', '', [[-100, 'IS ANGL STAB'], [0, 'IS HOR'], [100, 'IS ACRO AIR']]]], 'one click: arming and flight mode are watched, nothing else %r' % t)
-    x = await text(pg); sec = '[TELEMETRY]\nFAIL_DELAY = 3\n\nCH5 = FM\nCH5 = 0, DISARMED\nCH5 = 100, ARMED\n\nCH6 = FM\nCH6 = -100, IS ANGL STAB\nCH6 = 0, IS HOR\nCH6 = 100, IS ACRO AIR\n'; check(x.count(sec) == 1 and x.replace(sec, '').split() == T0.split() and x.startswith(T0.rstrip('\n')[:2000]), 'the section is added, the rest of the file is the same')
+    x = await text(pg); sec = '[TELEMETRY]\nFAIL_DELAY = 5\n\nCH5 = FM\nCH5 = 0, DISARMED\nCH5 = 100, ARMED\n\nCH6 = FM\nCH6 = -100, IS ANGL STAB\nCH6 = 0, IS HOR\nCH6 = 100, IS ACRO AIR\n'; check(x.count(sec) == 1 and x.replace(sec, '').split() == T0.split() and x.startswith(T0.rstrip('\n')[:2000]), 'the section is added, the rest of the file is the same')
     check(await marks(pg) == [None, 5], 'the preview shows a tick on both cells')
     await pg.click('#bUndo'); await pg.wait_for_timeout(150); check(await tele(pg) is None and await text(pg) == T0, 'undone'); await pg.click('#bRedo'); await pg.wait_for_timeout(150); check((await tele(pg)) == t, 'redone')
     # what the drone can confirm is said

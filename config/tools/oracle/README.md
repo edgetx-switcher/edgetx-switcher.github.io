@@ -9,6 +9,7 @@
 - `settings.js`: checks the settings changed one by one (0.11.0): 1400 model changes and 300 of start-up positions, names and picture (timers, model settings, trainer, RF alerts, modules and ELRS arming, failsafe positions, telemetry sensors renamed or deleted, several at once) and 600 changes of `radio.yml` (general radio settings, radio trainer); the firmware reads each file and writes it back (`write`, and `writeradio` which writes `radio.yml` with its checksum as the radio does): identical to the byte. Recorded into `config/test/fixtures/settings_reference.json.gz`, replayed by the `settings` test suite.
 - Command `crsffm <text>` of `zz_oracle.cpp`: a CRSF flight mode frame (0x21) goes through the firmware's own telemetry code; the text received by each text sensor of the model is printed. Used to check the `FM` sensor that `config/src/model.js` adds (the model is then written back by the firmware, identical).
 - `links.js`: checks the links between buttons and channels (`config/src/links.js`): seeded buttons files and models, every control linked, each state applied as the script does; the channel sent by the firmware must be the value asked in the editor.
+- `leds.js`: records the colour of each LED around the sticks, cycle by cycle, computed by the firmware's own Lua engine for the 21 LED scripts of the EdgeTX SD card and three scripts written for the test (commands `sd`, `leds` and `led` of `zz_oracle.cpp`), into `led_reference.json.gz`, replayed by the `led` suite.
 - `record.js`: records firmware results into `config/test/fixtures/sim_reference.json.gz`; with `lua` as 4th argument, scenarios that also call what the EdgeTX Switcher script calls (`setStickySwitch`, `model.setGlobalVariable`, commands `sticky` and `gvset` of `zz_oracle.cpp`) into `lua_reference.json.gz`. The `modelsim` test suite replays them on every run (GitHub included), without the firmware build.
 
 ## Build the firmware reference (Linux)
@@ -33,6 +34,7 @@ node config/tools/oracle/record.js edgetx/build/native/gtests-radio 4 70 lua
 node config/tools/oracle/edits.js edgetx/build/native/gtests-radio 1400 1050 400
 node config/tools/oracle/settings.js edgetx/build/native/gtests-radio 1400 600 300
 node config/tools/oracle/links.js edgetx/build/native/gtests-radio 60
+node config/tools/oracle/leds.js edgetx/build/native/gtests-radio 60
 ```
 
 A new EdgeTX version: build it, run `compare.js` on every model and radio of the fixtures, fix the engine until everything is identical, then `record.js` and `edits.js`.

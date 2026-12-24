@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.15.1
+Version 0.16.0
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -199,7 +199,7 @@ To reach the SD card, plug the radio in by USB and choose **USB Storage** mode o
 
 On a phone or in a narrow window, these tabs (**Global**, **Footer**, **Status**, **Bar**) are above the pages.
 
-At the top, choose your **radio**: the preview takes the size of its screen, and the keys take the shape of those of the radio.
+The **radio** is recognised by itself when you open a radio or a structure. To choose another one, click its name, under the name of the file (or ⚙️ > **Radio and screen sizes**): each radio has its own line, even when two radios have the same screen. The preview takes the size of its screen, and the keys take the shape of its buttons when it is known ([details](#tool-settings)).
 
 Each setting has a one-sentence help behind a small **?**, with a link to the part of the manual. **Large text** and permanently shown help are set in the tool settings.
 
@@ -217,6 +217,7 @@ The file opens in **TEST** mode (in green). On the preview, a green **T** badge 
 | Hear the announcements | Turn on the **Audio** switch. The announcements are those of the buttons, of the pages, of the cells of the status table and of the Play track functions of the model. |
 | Try the in-flight lock | Turn on the **Armed** switch. If the padlock is closed, LOCKED is shown and the buttons are locked; if only trims turn the pages, the arrows no longer turn them. |
 | Change the status table | Drag the ranges of the channels under the screen (or ← and → when a range is selected). |
+| Move a stick | Drag its drawing under the screen, when the radio has LEDs around its sticks (see [below](#the-sticks-and-their-leds)), or use the **TEST** part of the **Model** page. |
 | Simulate the answer of the drone | Under **Simulated telemetry** (when the [confirmation by telemetry](#confirmation-by-telemetry) is on), touch a channel so that the drone no longer confirms it. |
 | Go back to the starting state | Click **Reset**. |
 
@@ -231,6 +232,20 @@ Under each key, the text of its cell is shown, as on the radio.
 Without an EdgeTX model, the **Armed** switch and the ranges act on the screen alone.
 
 Click **EDIT** (in red) to change the settings.
+
+### The sticks and their LEDs
+
+Some radios have a ring of LEDs around each stick. EdgeTX lights them with Lua scripts stored in `/SCRIPTS/RGBLED/`, started by the **RGB leds** special functions of the model or of the radio: fixed colour, rainbow, moving dot, light that follows the stick…
+
+![TEST: the sticks and their LEDs, on each side of Reset](img/editor_leds.jpg)
+
+- **Buttons page**: when the radio has these LEDs and the model uses them, a stick is drawn on each side of **Reset**.
+- **Model page**, **TEST** part: the two sticks are always drawn, with their trims; the ring lights up if the radio has one.
+- **The real scripts run**, those of the SD card of the working place, 20 times a second as on the radio. When a button triggers another special function, the light changes at once. When the working place does not have this folder, the editor uses the scripts supplied with EdgeTX.
+- **Moving a stick**: drag its drawing; at the edge of the ring, it is at the end of its travel. Double-click or double tap: back to the centre. The sliders of the Model page and the channels follow.
+- A script that is not on the SD card, or that stops on an error, is named under the sticks.
+
+Radios for which EdgeTX gives the place of the LEDs: RadioMaster TX15, TX15 MAX, GX15, GX10, TX16S MK3, FlySky ST16. On the Jumper T15 Pro, T18-H7 and T22, EdgeTX drives a single colour for the whole: the ring is plain. The rings are sometimes optional: the editor shows what the model asks for, not what is fitted on your radio. The colours were compared with those of the EdgeTX 2.12.5 firmware compiled from its sources, over more than 6000 cycles, with the 21 scripts of EdgeTX.
 
 ## EDIT mode
 
@@ -299,11 +314,13 @@ The drone can confirm that the requested state is really its own: a small green 
 In the **Status** tab, turn on **Check the real state of the drone**. The editor recognises arming and the flight mode from your cells and from the lock, and prepares their check. You then set, if needed:
 
 - the **common failure announcement**: “Telemetry failure”, supplied, or one of yours;
-- the **common delay**: the time given to the drone to answer, from 0.5 to 20 seconds;
-- for **each checked channel**: the expected answer for each value (Armed, Disarmed, Angle mode…), an announcement and a delay of its own, and the sensor to read;
+- the **common delay**: the time given to the drone to answer, from 0.5 to 20 seconds (5 seconds at the start);
+- for **each checked channel**: the expected answer for each value (Armed, Disarmed, Angle mode…), an announcement and a delay of its own, and the sensor to read. `FM` gives the flight mode; another sensor of the drone gives a number. The sensors of the **radio link** (`RQly`, `TPWR`, `1RSS`…) are apart in the list: they say nothing about the drone;
 - **Add a channel…**: a channel without a cell can be checked too; the announcement is then the only sign.
 
-The same settings are also in each cell, under its values. When a value or the channel of the cell changes, the check follows. If nothing can be checked (turtle mode, buzzer…), the editor says so.
+The same settings are also in each cell, under its values. When a value or the channel of the cell changes, the check follows. If nothing can be checked (turtle mode, buzzer, video power or PIT mode with Betaflight), the editor says so.
+
+For the flight mode to come back more often with Betaflight, switch off the measurements you do not use. In its CLI: `set telemetry_disabled_pitch = ON`, `set telemetry_disabled_roll = ON`, `set telemetry_disabled_heading = ON`, `set telemetry_disabled_altitude = ON`, then `save`.
 
 When the `FM` sensor is missing from the EdgeTX model, it is added at the save, like the other settings EdgeTX Switcher needs.
 
@@ -373,7 +390,7 @@ In TEST, the preview shows the touch-mode view; a click on a “state of a switc
 
 > ⚠️ **Experimental**: this mode has not been tried on a real radio yet.
 
-For the TX16S MK II and MK I, T16 and T18, choose the radio **TX16S MK II / MK I, T16 / T18 (6POS)**. In **General settings > 6-position selector**, turn on **The 6 positions are the buttons**:
+For the TX16S MK II and MK I, T16 and T18, choose your radio in the list. In **General settings > 6-position selector**, turn on **The 6 positions are the buttons**:
 
 - the source of the selector is usually `6POS`;
 - the “apply the position” switch is optional, for example `SH_`;
@@ -589,17 +606,17 @@ The numbers are those of the radio and of Companion: L1 is the first logical swi
 
 ### TEST
 
-The **TEST** part computes the model as the radio does, every 10 ms: move the sticks and the S1 and S2 pots (sliders; double-click to centre), the switches (SA to SF by their type, momentary SF) and the trims. You see each channel live (in % and µs), the EdgeTX Switcher screen, the flight mode, the logical switches that are on and the global variables.
+The **TEST** part computes the model as the radio does, every 10 ms: move the sticks (by their slider or by dragging their drawing: one follows the other) and the S1 and S2 pots (double-click to centre), the switches (SA to SF by their type, momentary SF) and the trims. You see each channel live (in % and µs), the EdgeTX Switcher screen, the flight mode, the logical switches that are on and the global variables.
 
 **The same radio as on the Buttons page.** The **Footer**, **Audio** and **Armed** switches are the same as on the Buttons page, and whatever you do on one page shows on the other, announcements included. A setting changed on one side acts at once on the other, without interrupting the test. **All centred** puts the sticks back to the centre; **Reset** starts again as when the model is switched on (persistent logical switches in their saved state, buttons in their start state), on both pages.
 
-**Momentary switches and trims.** SF and the two buttons of each trim (− and +) act while you press. The **padlock** next to them keeps them pressed, to try several controls together; **Release all** frees them all. Showing the Footer menu closes the padlock of the switch that calls it. The trims are named by their place on the radio (T1 right horizontal, T2 right vertical, T3 left vertical, T4 left horizontal) and by their stick. Their value, or “off”, shows between the two buttons; a button held repeats as on the radio, and a trim chosen in `PAGE_PREV` / `PAGE_NEXT` turns the page.
+**Momentary switches and trims.** SF and the two buttons of each trim (− and +) act while you press. The **padlock** next to them keeps them pressed, to try several controls together; **Release all** frees them all. Showing the Footer menu closes the padlock of the switch that calls it. The trims are named by their place on the radio (T1 right horizontal, T2 right vertical, T3 left vertical, T4 left horizontal) and by their stick. They are drawn at their place: T3 and T2 between the two sticks, T4 and T1 below. Their value, or “off”, shows between the two buttons; a button held repeats as on the radio, and a trim chosen in `PAGE_PREV` / `PAGE_NEXT` turns the page.
 
-**The buttons SW1 to SW6** act through the EdgeTX Switcher pages, as on the radio. The **EdgeTX Switcher** box shows the current page (◀ ▶ to turn the pages) and its six buttons; a press does what the script does: RADIO or EXCLUSIVE groups, momentary buttons, Sticky logical switches toggled, global variables written (active or inactive value), page turned by the counter variable, buttons blocked while the radio is armed (lock). This behaviour was checked against the firmware compiled from its sources (3360 states with the script's calls). Without the buttons file of this model, SW1 to SW6 are moved directly, and the tool says so. The other Lua scripts of the model are named as not simulated.
+**The buttons SW1 to SW6** act through the EdgeTX Switcher pages, as on the radio. The **EdgeTX Switcher** box shows the current page (◀ ▶ to turn the pages) and its six buttons; a press does what the script does: RADIO or EXCLUSIVE groups, momentary buttons, Sticky logical switches toggled, global variables written (active or inactive value), page turned by the counter variable, buttons blocked while the radio is armed (lock). This behaviour was checked against the firmware compiled from its sources (3360 states with the script's calls). Without the buttons file of this model, SW1 to SW6 are moved directly, and the tool says so. The scripts of the [LEDs of the sticks](#the-sticks-and-their-leds) run; the other Lua scripts of the model are named as not simulated.
 
 ![TEST: model armed, channels, screen and logical switches live](img/editor_model_test.jpg)
 
-This computation is the EdgeTX 2.12 firmware's: it was compared, state by state, with the firmware compiled from its sources, on test models that use every function (logical switches, flight modes with fades, global variables, inputs, curves, mixer lines, delays and slow, outputs, Override and Adjust GV functions). Telemetry, timers, Lua scripts other than EdgeTX Switcher and trainer are not simulated (value 0, switch off); the tool says so when the model uses them. Before flying, always check on the ground, propellers off, on the radio itself.
+This computation is the EdgeTX 2.12 firmware's: it was compared, state by state, with the firmware compiled from its sources, on test models that use every function (logical switches, flight modes with fades, global variables, inputs, curves, mixer lines, delays and slow, outputs, Override and Adjust GV functions). Telemetry, timers, Lua scripts other than EdgeTX Switcher and those of the LEDs, and trainer are not simulated (value 0, switch off); the tool says so when the model uses them. Before flying, always check on the ground, propellers off, on the radio itself.
 
 ### Editing the logical switches
 
@@ -773,11 +790,11 @@ The gear ⚙️, top right, opens the settings of the editor. They change nothin
 | 🌐 **Language** | Language of the editor (also from the FR / EN menu, top right). The language of the radio messages is set in the general settings of the file. |
 | 🧩 **Display** | **Full**: every setting. **Simplified**: see [below](#simplified-display). |
 | 👓 **Comfort** | Large text, help always shown, show the guided tour again, list of keyboard shortcuts. |
-| 🔘 **Shape of the keys under the screen** | Each shape is shown by its drawing: round, square, rectangles, vertical rectangles or arrows. The **Space in the middle** option leaves a small space between the two halves of the row (3 and 3 buttons, or 2 and 2 on a radio with 4 buttons), for every shape. The example shows the result. |
+| 🔘 **Shape of the keys under the screen** | Each shape is shown by its drawing: round, square, rectangles, vertical rectangles or arrows. The **Space in the middle** option leaves a small space between the two halves of the row (3 and 3 buttons, or 2 and 2 on a radio with 4 buttons), for every shape. The example shows the result. Choosing a radio sets the shape and the space as on its buttons, when they are known; you can change them afterwards. |
 | 💾 **Working place** | The structure of Companion, or the SD card of the radio: the same choice as **Open a working place…**. It is also used for the announcements and the backgrounds. |
 | 🔊 **Voice announcements** | Turns the announcements on in TEST and sets their volume. |
 | 🖼️ **Preview background** | Shows the background image of your radio, to judge how readable the texts are. The pictures of the SD card are read after the settings open, then kept: on a phone, the list may take a few seconds to fill the first time. |
-| 📐 **Radio and screen sizes** | The radio of the preview. **See the preview on every screen size** shows the page on the four EdgeTX screen sizes (drawn only when you open it). |
+| 📐 **Radio and screen sizes** | The radio of the preview: 20 radios, one per line, sorted by brand. When a working place is opened, it is recognised by its settings (`radio.yml`); a TX15 and a TX15 MAX are the same there, your choice is kept. **See the preview on every screen size** shows the page on the four EdgeTX screen sizes (drawn only when you open it). |
 | 📤 **Saving these settings** | Exports or imports the tool settings, for another device. |
 | 🔄 **Tool version** | **Check for an update**: only when you press this button, the editor asks its official page for the number of the latest version; nothing else is sent. If a newer version exists, **Update now** installs it and restarts the editor (your work in progress is kept). An offline copy (zip) points to the download page. |
 
@@ -858,6 +875,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.16.0 | **LEDs of the sticks** in TEST, on both pages, with the real Lua scripts of the model. **Sticks drawn**, linked with the sliders both ways, trims at their place around them. **One line per radio** (20 radios), recognised when opening; the keys take the shape and the spacing of its buttons; touch screen known for each radio. **Telemetry**: sensors of the radio link apart, check set back when the sensor changes in kind, altitude and position hold, manual mode and turtle mode of INAV, 5 s delay at the start. Fixed: the help wrongly advised another sensor for the video power and PIT mode. |
 | 0.15.1 | Fixed: in TEST, an announcement played both by a special function of the model and by a status cell could be heard twice, depending on the moment of the press. |
 | 0.15.0 | **Confirmation by telemetry** (EdgeTX Switcher 0.7.3): green tick or red cross in the status table, failure announcement common or own to each channel, adjustable delay, `FM` sensor added to the model, simulated drone in TEST. **Simplified display**, as an option: the less common settings are folded. Model page: name of the model, file, radio and EdgeTX version at the top left; Write / Read button of fixed width; a theme is chosen without the page moving, the thumbnail chosen is orange. |
 | 0.14.0 | **Buttons and Model pages, one radio**: the test is shared (arming, channels, Footer, sound, announcements, pages, trims), a setting changed on one side acts at once on the other, the model is shown as the save will write it, and the number of points to check is the same. **Undo and Redo** on both pages, in the order of the work, even after a save. **Model page**: parts with short names, sorted by theme with a pictogram, the part shown on an orange background, band of pictograms on a phone; Write / Read button with two sides; an open form ends with Confirm or Cancel, and a message explains it. Touch mode set from the Screens part too. Fixed: the threshold of a logical switch beyond the ranges of the radio was accepted; the arrow keys turned the page while a range was being set. |

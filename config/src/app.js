@@ -362,6 +362,7 @@ async function preview(path){ Snd.stop(); await needSD(); if (!Struct.ok()){ toa
 /* ---------- state ---------- */
 const S = {cfg:null, file:'', handle:null, dirty:false, view:'page', page:0, sel:null, radio:P.radio, muted:false, mode:'test', footerShow:false, armed:false,
   sim:null, undo:[], redo:[], lastKey:'', lastT:0, issues:[], bg:null, compare:false, encNote:''};
+/* the radio of the preview */
 const radioDef = () => U.RADIOS.find(r => r.id === S.radio) || U.RADIOS[0];
 const scr = () => radioDef().scr;
 const env = () => ({measure, screen:scr(), gvMax:radioDef().gv});
@@ -696,7 +697,7 @@ let tLinked = false, tStale = true, tFresh = true, tQuiet = true, tTimer = 0, tL
 function testLoad(){
   tStale = false; const m = MV.getSet(); if (!m){ if (Test.sim) Test.drop(); tLinked = false; tFresh = false; return false; }
   const B = buttonsFor(m.name, m.text), fresh = tFresh || !Test.sim; tFresh = false;
-  const changed = Test.load(B ? B.model : m.text, m.radio, {fresh}), was = tLinked; tLinked = !!(B && Test.sim);
+  const changed = Test.load(B ? B.model : m.text, m.radio, {fresh}), was = tLinked; if (fresh) STICKUI.reset(); tLinked = !!(B && Test.sim);
   if (Test.sim && (changed || was !== tLinked)){ tNav = null; tGv = tSix = undefined; tQuiet = true; if (tLinked) simEnsure(); for (let k = 0; k < 4; k++){ Test.step(12); testEngine(true); } testShow(); }
   return !!Test.sim;
 }
@@ -740,7 +741,7 @@ function testShow(){
     const sig = JSON.stringify([s2.st, S.armed, isLocked(), tFoot, S.muted, S.page, s2.zoneOff, s2.vals, s2.trims, [...Test.forced.keys()], s2.secs]);
     if (sig !== tSig){ tSig = sig; tMoved = now; testStage(); }
   }
-  if (MV.on) MV.paintLive(); TELEUI.run();
+  if (MV.on) MV.paintLive(); TELEUI.run(); STICKUI.run();
 }
 /* language folder of the sounds of the radio */
 function radioVoice(){ const m = /^\s*ttsLanguage:[ \t]*"?(\w+)"?/m.exec(W.radio || ''); return m ? m[1] : S.cfg ? voiceDir() : 'en'; }
@@ -825,9 +826,78 @@ function testZone(i){
 function testReset(){
   TELEUI.reset();
   pend.clear(); Snd.stop(); S.footForce = S.muteForce = false; tNav = null; tGv = tSix = undefined; if (S.cfg) simReset();
-  if (tStale) testLoad(); if (Test.sim){ Test.reset(); tQuiet = true; for (let k = 0; k < 4; k++){ Test.step(12); testEngine(true); } testShow(); }
+  if (tStale) testLoad(); if (Test.sim){ Test.reset(); STICKUI.reset(); tQuiet = true; for (let k = 0; k < 4; k++){ Test.step(12); testEngine(true); } testShow(); }
   toast(t('simReset')); if (S.cfg && !MV.on) refresh('stage'); testRun();
 }
+/* ---------- the sticks with their ring of LEDs, on the two pages: they show and move the same sticks as the sliders of
+   the Model page; the LEDs are lit by the Lua scripts of the special functions "RGB leds" (led.js), those of the SD card
+   of the set, else those EdgeTX ships ---------- */
+const STICKUI = (() => {
+const E = LEDS.create(LEDDATA), calm = matchMedia('(prefers-reduced-motion: reduce)'), texts = new Map();
+let timer = 0, last = 0, clock = 0, sig = '', seq = 0, next = 0, simNow = null, noteTx = '';
+const board = () => (boardOf(radioOut() || '') || radioDef().board || '').toLowerCase(), lay = () => LEDS.LAYOUT[board()] || null;
+/* the Buttons page shows the rings when the radio has LEDs around its sticks and a function that lights them */
+let want = false; const wanted = () => tStale ? want : (want = tLinked && !!Test.sim && !!lay() && LEDS.functions(Test.sim).length > 0);   /* not read again yet: as before */
+/* a script: in the set, on the SD card, else in EdgeTX when the card has no folder of LED scripts at all; null: missing */
+async function read(name){
+  const p = '/SCRIPTS/RGBLED/' + name + '.lua', x = W.extra.get(p.toLowerCase()); if (x) return dec8(x.data);
+  const own = Object.keys(LEDDATA.scripts).find(k => k.toLowerCase() === name.toLowerCase()), src = srcStruct();
+  if (src) try { const b = await src.read(p); if (b) return dec8(b); if ((await src.list('/SCRIPTS/RGBLED')).some(f => /\.lua$/i.test(f))) return null; } catch (e) {}
+  return own ? LEDDATA.scripts[own] : null;
+}
+/* the scripts follow the radio under test: started again only when their functions, or the radio, are not the same */
+function follow(){
+  const sim = Test.sim; if (sim === simNow && sig) return; simNow = sim; if (!sim || !lay()){ E.drop(); sig = '-'; note(); return; }
+  const list = LEDS.functions(sim), s2 = JSON.stringify([board(), semverOf(Test.text), list]); if (s2 === sig){ E.follow(sim); return; } sig = s2;
+  const my = ++seq, go = () => { E.load(sim, board(), n => texts.get(n), true, semverOf(Test.text)); last = performance.now() - 50; note(); run(); }, need = [...new Set(list.map(f => f.name))].filter(n => !texts.has(n));
+  if (!need.length){ go(); return; }
+  Promise.all(need.map(async n => [n, await read(n)])).then(l => { for (const [n, x] of l) texts.set(n, x); if (my === seq && Test.sim === sim) go(); else { sig = ''; simNow = null; run(); } });
+}
+/* as when the radio is switched on: LEDs off, scripts read again and started again */
+function reset(){ seq++; sig = ''; simNow = null; texts.clear(); E.drop(); }
+const cvs = () => [...document.querySelectorAll('canvas[data-gim]')].filter(c => c.clientWidth && c._off !== true);
+/* where a stick is: left horizontal, left vertical, right vertical, right horizontal, in the order of the radio */
+const AX = {l:[0, 1], r:[3, 2]}, pos = (side) => AX[side].map(i => Test.sim.analog(i) / 1024);
+function paint(){
+  if (!Test.sim) return; const L = lay(), now = performance.now(), still = now < next; let lit = false;
+  for (const c of cvs()){ const r = c._ring; if (!still && r && r.rev !== E.rev) lit = true; if (RINGS.paint(c, c.dataset.gim, L, E.led, still && r ? r.rev : E.rev, pos(c.dataset.gim))) name(c); }
+  /* the light takes one sixth of the time at most: a slow device shows fewer pictures of it, the scripts keep their speed.
+     Fewer animations asked for on the device: one picture a second */
+  if (lit){ const end = performance.now(); next = calm.matches ? now + 1000 : end + (end - now) * 5 - 25; }
+}
+/* the position in words, for the pointer and for screen readers */
+function name(c){ const s = c.dataset.gim, tx = t(s === 'l' ? 'gimLeft' : 'gimRight') + ' : ' + AX[s].map(i => axis(i) + ' ' + Math.round(Test.sim.analog(i) / 10.24) + ' %').join(', '); c.setAttribute('aria-label', tx); c.title = tx + '\n' + t('gimTip'); }
+const axis = (i) => ['Rud', 'Ele', 'Thr', 'Ail'].find(n => Test.sim.stickIndex(n) === i);
+function tick(){
+  timer = 0; if (!testing() || !E.active || !cvs().length) return; let k = 0;
+  while (performance.now() - last >= 50 && k < 4){ last += 50; clock += 5; E.cycle(clock); k++; } if (performance.now() - last >= 50) last = performance.now();   /* 20 cycles a second, as the radio */
+  paint(); if (E.errors.length || E.missing.length) note();
+  timer = setTimeout(tick, Math.max(10, 50 - (performance.now() - last)));
+}
+/* called whenever the test shows something new: does nothing while nothing has moved */
+function run(){ if (!Test.sim || !testing()) return; if (!MV.on && wanted() !== !!$('#simbar .simgim')){ renderSim(); return; } if (!document.querySelector('canvas[data-gim]')) return; follow(); paint(); if (!timer && E.active){ last = performance.now() - 50; timer = setTimeout(tick, 0); } }
+/* what the radio would say: a script not on the card, a script that stops */
+function note(){
+  const l = E.missing.map(n => t('ledMissing', {s:n + '.lua'})).concat(E.errors.map(e => t(/CPU limit/.test(e.msg) ? 'ledLong' : /attempt to call a nil value \(global/.test(e.msg) ? 'ledCall' : 'ledError', {s:e.name + '.lua', e:e.msg.replace(/^.*?\.lua:/, ''), f:(/global '(\w+)'/.exec(e.msg) || [])[1] || ''})));
+  noteTx = l.join('\n'); for (const p of document.querySelectorAll('[data-gimnote]')) if (p.textContent !== noteTx){ p.textContent = noteTx; p.hidden = !noteTx; }
+}
+const noteEl = () => h('p', {class:'hint warn gimnote', 'data-gimnote':'1', hidden:!noteTx, text:noteTx});
+const io = new IntersectionObserver((l) => { for (const e of l) e.target._off = !e.isIntersecting; if (l.some(e => e.isIntersecting)) run(); }, {rootMargin:'80px'});
+/* one stick: dragged to the ring, it is at the end of its travel; two clicks or two taps: back to the centre. The same
+   canvas is used again when the page is built again: nothing is computed twice */
+const made = {};
+function make(side, cls){
+  const had = made[side + cls]; if (had){ if (had._ring) had._ring.at = ''; return had; }
+  const c = made[side + cls] = h('canvas', {class:'gim ' + cls, 'data-gim':side, role:'img', 'aria-label':t(side === 'l' ? 'gimLeft' : 'gimRight')}); let tap = 0, to = null, raf = 0;
+  const put = () => { raf = 0; if (!to || !Test.sim) return; AX[side].forEach((i, k) => { const v = Math.max(-100, Math.min(100, Math.round(to[k] * 100))), p = Math.abs(v) < 5 ? 0 : v; Test.sim.setAnalog(i, p * 10.24); const n = axis(i); if (n) Test.ui.sticks[n] = p; }); testNow(); };
+  const move = (e) => { const r = c.getBoundingClientRect(), R = r.width / 2 * (lay() ? .7 : .86) * .94; to = [(e.clientX - r.left - r.width / 2) / R, -(e.clientY - r.top - r.height / 2) / R]; if (!raf) raf = requestAnimationFrame(put); };
+  c.addEventListener('pointerdown', (e) => { if (e.button > 0) return; e.preventDefault(); if (e.timeStamp - tap < 350){ tap = 0; to = [0, 0]; put(); return; } tap = e.timeStamp; try { c.setPointerCapture(e.pointerId); } catch (x) {} c.classList.add('held'); move(e); });
+  c.addEventListener('pointermove', (e) => { if (c.classList.contains('held')) move(e); });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) c.addEventListener(n, () => c.classList.remove('held'));
+  c.addEventListener('contextmenu', (e) => e.preventDefault()); io.observe(c); return c;
+}
+return {make, run, reset, wanted, noteEl, board, engine:E};
+})();
 /* the screen of the radio, drawn in the Model page too */
 function testScreen(cv){
   if (!cv || !S.cfg || !tLinked) return; const [Ws, Hs, tb] = RADIO.screen(scr()); if (cv.width !== Ws){ cv.width = Ws; cv.height = Hs + tb; }
@@ -1565,8 +1635,14 @@ const normP = p => '/' + String(p).split('/').filter(Boolean).join('/');
 const placeOk = () => Struct.kind === 'handle' && !!Struct.root;
 const semverOf = (y) => (/^semver:[ \t]*"?(\d+\.\d+\.\d+)/m.exec(y || '') || [])[1] || '';
 /* the radio of the list for a board name of EdgeTX (radio.yml) */
-const BOARD_RADIO = {tx15:'TX15', gx15:'TX15', tx16smk3:'TX16S3', tx16s:'TX16S2', t16:'TX16S2', t18:'TX16S2', gx10:'GX10', t15:'T15', t15pro:'T15P', t15h7:'T15P', t22:'T15P', t18h7:'T18H7', v15:'V15', v12:'V12', st16:'ST16', pa01:'PA01'};
-const radioOfBoard = (b) => U.RADIOS.find(r => r.id === BOARD_RADIO[String(b || '').toLowerCase()]) || null;
+const radioOfBoard = (b) => { b = String(b || '').toLowerCase(); return !b ? null : radioDef().board === b ? radioDef() : U.RADIOS.find(r => r.board === b) || null; };   /* several radios may share a board: the one chosen first */
+/* a radio chosen: its screen, its touch screen, its variables; its buttons take the shape of the real ones, which can be changed after */
+function pickRadio(id){
+  const r = U.RADIOS.find(x => x.id === id); if (!r) return; S.radio = P.radio = r.id;
+  if (r.keys){ P.shape = r.keys.shape; if (r.keys.gap !== undefined) P.gapMid = r.keys.gap; } savePrefs(); mcache.clear();
+}
+/* the set says which radio it is for: the preview follows it (TX15 or TX15 MAX: the same for EdgeTX, the choice stays) */
+function followRadio(){ const b = boardOf(W.radio || '').toLowerCase(), r = radioOfBoard(b); if (!r || r.id === S.radio) return; pickRadio(r.id); toast(t('radioAuto', {name:r.name})); }
 const boardOf = (y) => (/^board:[ \t]*"?([\w-]+)/m.exec(y || '') || [])[1] || '';
 function anyDirty(){ return !!((S.cfg && S.dirty) || MV.dirty || W.imported); }
 /* the radio settings of the set: those of the working place, with the changes made in the Model view */
@@ -1714,7 +1790,7 @@ async function syncModelFor(file){
   const src = srcStruct();
   W.radio = null;
   if (!src){ MV.clearSet(); return; }
-  try { const rb = await src.read('/RADIO/radio.yml'); if (rb) W.radio = dec8(rb); } catch (e) {}
+  try { const rb = await src.read('/RADIO/radio.yml'); if (rb) W.radio = dec8(rb); } catch (e) {} followRadio();
   let models = []; try { models = await srcModels(src); } catch (e) {}
   const m = modelFor(models, file);
   if (m) MV.loadSet(m.text, W.radio, m.path); else MV.clearSet();
@@ -1723,7 +1799,7 @@ async function syncModelFor(file){
 /* ---------- Open: the working place and one of its sets ---------- */
 async function openSet(src, sel, handleOf){
   const set = await readSet(src, sel);
-  W.radio = set.radio; resetSet();
+  W.radio = set.radio; resetSet(); followRadio();
   if (set.model) MV.loadSet(set.model.text, set.radio, set.model.path); else MV.clearSet();
   if (set.txt !== null){ S.srcPath = sel.txt; await loadText(set.txt, sel.file, handleOf ? await handleOf(sel.txt) : null, 'opened', true); }
   else {
@@ -1848,7 +1924,7 @@ async function importSet(src){
     const c = U.newCfg(); c.general.kv.LANGUAGE = {v:L === 'fr' ? 'FR' : 'EN', pre:[], cm:''};
     await loadText(U.serialize(c), sel.file, null, null, true);
   }
-  if (set.radio !== null && stRad !== 'same') W.radio = set.radio;
+  if (set.radio !== null && stRad !== 'same'){ W.radio = set.radio; followRadio(); }
   if (set.model){
     /* the model keeps its place in the working place: the file it was read from there */
     MV.loadSet(set.model.text, W.radio, cur ? cur.path : set.model.path);
@@ -1941,7 +2017,7 @@ async function unstashWork(key, draft){
   if (!s || !s.text || (draft && s.file !== draft.file)) return false;
   if (!draft){ try { await Store.kvSet(key, null); } catch (e) {} }
   else if ((draft.ts || 0) > (s.ts || 0)) s.text = draft.text;   /* the buttons were kept a moment later than the set */
-  W.radio = s.radio || null; resetSet();
+  W.radio = s.radio || null; resetSet(); followRadio();
   if (s.model) MV.loadSet(s.model.text, W.radio, s.model.path); else MV.clearSet();
   const hd = placeOk() ? await Struct.handleOf(SWDIR + s.file) : null;
   S.srcPath = hd ? SWDIR + s.file : '';
@@ -2505,6 +2581,10 @@ async function openTool(){
   /* a section: its title, and its long help behind a "?" next to the title */
   const sect = (title, help, ...kids) => { const [q, hb] = helpParts(Array.isArray(help) ? help.filter(Boolean).join('\n\n') : help, true);
     return h('section', {class:'card'}, h('h2', {class:'qh'}, h('span', {text:title}), q), h('div', {class:'body'}, hb, kids)); };
+  /* made again when the radio changes: its buttons give the shape */
+  const keysBox = h('div', {class:'f', id:'keysBox'}), paintKeys = () => keysBox.replaceChildren(shapePick(),
+    tog(t('gapMid'), P.gapMid !== false, (on) => { P.gapMid = on; savePrefs(); const d = $('#shapeDemo'); if (d) d.replaceWith(shapeDemo()); if (S.cfg) renderStrip(); }, t('gapMidHelp')), shapeDemo());
+  paintKeys();
   const cmpBox = h('div', {class:'compare', id:'compare'});
   /* the preview on every screen size: drawn only when opened (it costs time on a phone) */
   const cmpDet = h('details', {class:'cmpdet', on:{toggle:() => { if (cmpDet.open) drawCompare(cmpBox); }}}, h('summary', {text:t('compareShow')}), cmpBox);
@@ -2532,9 +2612,7 @@ async function openTool(){
         tog(t('helpAll'), P.helpAll, (on) => { P.helpAll = on; savePrefs(); if (S.cfg) refresh('all'); draw(); }, t('helpAllHelp')),
         h('div', {class:'row btns'}, h('button', {class:'btn small', text:t('tourAgain'), on:{click:() => { $('#modal').classList.remove('open'); setTimeout(() => startTour(true), 120); }}}),
           h('button', {class:'btn small', text:t('keysTitle'), on:{click:() => { $('#modal').classList.remove('open'); setTimeout(showKeys, 120); }}}))),
-      sect(t('toolShape'), null, shapePick(),
-        tog(t('gapMid'), P.gapMid !== false, (on) => { P.gapMid = on; savePrefs(); const d = $('#shapeDemo'); if (d) d.replaceWith(shapeDemo()); if (S.cfg) renderStrip(); }, t('gapMidHelp')),
-        shapeDemo()),
+      sect(t('toolShape'), null, keysBox),
       sect(t('toolStruct'), [t('toolStructHelp'), Struct.canPick() ? t('structNoteFsa') : t('structNoteInput'), fsaInfo()], h('p', {class:'structline'}, h('b', {text:structLine})),
         h('div', {class:'row btns'},
           h('button', {class:'btn small pri', text:t('structPick'), on:{click:async () => {
@@ -2551,7 +2629,7 @@ async function openTool(){
         P.bgMode === 'struct' ? bgSel() : null,
         P.bgMode === 'file' ? h('div', {class:'row btns'}, h('button', {class:'btn small', text:t('bgChange'), on:{click:() => imgIn.click()}})) : null),
       S.cfg ? sect(t('fileText'), t('fileTextTool'), h('button', {class:'btn small', svg:SVG.file, on:{click:() => { document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); S.view = 'text'; S.sel = null; S.footerShow = false; refresh('all'); }}}, t('fileTextOpen'))) : '',
-      sect(t('toolRadio'), S.cfg ? t('compareHelp') : null, h('select', {class:'sel', 'aria-label':t('radioLabel'), on:{change:(e) => { S.radio = P.radio = e.target.value; savePrefs(); mcache.clear(); if (S.cfg) refresh('all'); draw().then(() => { if (cmpDet.open) drawCompare(cmpBox); }); }}}, U.RADIOS.map(r => h('option', {value:r.id, selected:r.id === P.radio, text:r.name + ' · ' + r.scr.replace('x', '×')}))),
+      sect(t('toolRadio'), S.cfg ? t('compareHelp') : null, h('select', {class:'sel', id:'toolRadioSel', 'aria-label':t('radioLabel'), on:{change:(e) => { pickRadio(e.target.value); paintKeys(); if (S.cfg) refresh('all'); draw().then(() => { if (cmpDet.open) drawCompare(cmpBox); }); }}}, [...new Set(U.RADIOS.map(r => r.brand))].map(b => h('optgroup', {label:b}, U.RADIOS.filter(r => r.brand === b).map(r => h('option', {value:r.id, selected:r.id === P.radio, text:r.model + ' · ' + r.scr.replace('x', '×')}))))), h('div', {class:'help', text:t('radioHelp')}),
         S.cfg ? cmpDet : null),
       sect(t('toolBackup'), t('toolBackupHelp'),
         h('div', {class:'row btns'}, h('button', {class:'btn small', text:t('toolExport'), on:{click:exportTool}}), h('button', {class:'btn small', text:t('toolImport'), on:{click:async () => { if (window.showOpenFilePicker && window.self === window.top){ if (await pickToolFile()) draw(); } else impIn.click(); }}}))),
@@ -2624,10 +2702,10 @@ async function resumeAll(){
 }
 async function importTool(d){
   if (!d || !/^edgetx-(switcher-config|menu-editor)$/.test(d.app || '') || d.kind !== 'settings') throw new Error(t('toolBadFile'));
-  const allowed = ['shape', 'sounds', 'volume', 'bgMode', 'bgPath', 'radio', 'swNames', 'ts'];
+  const allowed = ['shape', 'gapMid', 'sounds', 'volume', 'bgMode', 'bgPath', 'radio', 'swNames', 'ts'];
   for (const k of allowed) if (d.prefs && d.prefs[k] !== undefined) P[k] = d.prefs[k];
   if (d.bg && /^data:image\//.test(d.bg)){ const blob = await (await fetch(d.bg)).blob().catch(() => null); if (blob) await Store.kvSet('bg', blob); }
-  S.radio = P.radio; savePrefs();
+  if (!U.RADIOS.some(r => r.id === P.radio)) P.radio = U.RADIOS[0].id; S.radio = P.radio; savePrefs();
   if (d.lang === 'fr' || d.lang === 'en') setUiLang(d.lang);
   await applyBg(); if (S.cfg) refresh('all');
 }
@@ -2756,14 +2834,14 @@ function checkBtn(tip){
 function mvCheckBtn(){
   const b = $('#bCheck'), s2 = MV.status(); mPts = MV.points(); checkBtn(t('checkTip') + '\n' + s2.where);
   const nm = $('#mvName'), o = MV.state.o; nm.hidden = !o; nm.title = s2.where;
-  if (o){ const bd = MV.board(), r = radioOfBoard(bd); const fl = MV.state.file.split('/').pop(); $('#mvName1').replaceChildren(h('span', {text:o.name || fl}), o.name ? h('span', {class:'nf', text:' · ' + fl}) : ''); $('#mvName2').textContent = (r ? r.name.split(' /')[0] : bd.toUpperCase()) + ' · EdgeTX ' + (o.semver || '?'); }
+  if (o){ const bd = MV.board(), r = radioOfBoard(bd); const fl = MV.state.file.split('/').pop(); $('#mvName1').replaceChildren(h('span', {text:o.name || fl}), o.name ? h('span', {class:'nf', text:' · ' + fl}) : ''); $('#mvName2').textContent = (r ? r.name : bd.toUpperCase()) + ' · EdgeTX ' + (o.semver || '?'); }
   b.hidden = !s2.has;
 }
 function renderTop(){
   const el = $('#fname'); if (document.activeElement !== el) el.value = S.file;
   try { const cs = getComputedStyle(el), m = (renderTop.cv = renderTop.cv || document.createElement('canvas')).getContext('2d'); m.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
     el.style.width = Math.ceil(Math.min(420, Math.max(60, m.measureText(el.value || '').width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 6))) + 'px'; } catch (e) {}
-  const rn = $('#radioName'); if (rn){ rn.textContent = (U.RADIOS.find(r => r.id === S.radio) || {name:''}).name.split(' /')[0] + ' · ' + scr().replace('x', '×'); rn.title = t('toolRadio'); }
+  const rn = $('#radioName'); if (rn){ rn.textContent = radioDef().name + ' · ' + scr().replace('x', '×'); rn.title = t('radioPick'); rn.onclick = () => { if (S.gp) return; openTool().then(() => setTimeout(() => { const e = $('#toolRadioSel'); if (e){ e.scrollIntoView({block:'center'}); e.focus(); } }, 80)); }; }
   $('#dirty').hidden = !anyDirty(); document.body.classList.toggle('isdirty', anyDirty());
   const hs = (id, l, k) => { const b2 = $(id), e = l[l.length - 1]; b2.disabled = !l.length; b2.title = t(k) + (e && typeof e !== 'string' ? ' : ' + e.what + ' (' + t('mvBtn') + ')' : ''); };
   hs('#bUndo', S.undo, 'undo'); hs('#bRedo', S.redo, 'redo');
@@ -3196,14 +3274,14 @@ function onCanvasClick(e){
 function drawCompare(box){
   if (!box || !box.isConnected || !S.cfg) return;
   const keys = ['480x320', '480x272', '320x240', '800x480'];
-  if (box.children.length !== keys.length) box.replaceChildren(...keys.map(k => h('figure', {title:t('radioLabel'), on:{click:() => { if (k === scr()) return; const r = U.RADIOS.find(x => x.scr === k); if (!r) return; S.radio = P.radio = r.id; savePrefs(); mcache.clear(); refresh('all'); const sel = box.parentElement.querySelector('select'); if (sel) sel.value = r.id; drawCompare(box); }}}, h('canvas', {'data-s':k}), h('figcaption'))));
+  if (box.children.length !== keys.length) box.replaceChildren(...keys.map(k => h('figure', {title:t('radioLabel'), on:{click:() => { if (k === scr()) return; const r = U.RADIOS.find(x => x.scr === k); if (!r) return; pickRadio(r.id); refresh('all'); const sel = box.parentElement.querySelector('select'); if (sel) sel.value = r.id; drawCompare(box); }}}, h('canvas', {'data-s':k}), h('figcaption'))));
   for (const fig of box.children){
     const cv = fig.querySelector('canvas'), k = cv.dataset.s, [W, H, tb] = RADIO.screen(k);
     cv.width = W; cv.height = H + tb;
     paint(cv.getContext('2d'), k, S.page, {footer:S.footerShow || S.view === 'footer', lock:isLocked(), t:0});
     fig.classList.toggle('on', k === scr());
     const r = radioOf(k);
-    fig.querySelector('figcaption').textContent = k.replace('x', ' × ') + ' — ' + U.RADIOS.filter(x => x.scr === k).map(x => x.name.split(' /')[0]).join(', ') + (r.err ? ' — ⚠ ' + r.err.msg : '');
+    fig.querySelector('figcaption').textContent = k.replace('x', ' × ') + ' — ' + U.RADIOS.filter(x => x.scr === k).map(x => x.model).join(', ') + (r.err ? ' — ⚠ ' + r.err.msg : '');
   }
 }
 
@@ -3687,7 +3765,8 @@ function renderSim(){
   };
   const bar = h('div', {class:'simtop'}, arrow(-1), h('button', {class:'btn small', text:t('reset'), on:{click:() => testReset()}}),
     isSix() ? h('button', {class:'btn small', id:'sixApply', title:t('sixApplyTip'), text:t('sixApplyBtn', {sw:U.gval(S.cfg, 'SIXPOS_APPLY') || '—'}), on:{click:sixApply}}) : null, arrow(1));
-  box.append(bar); const teleBox = () => { const b = TELEUI.bar(); if (b){ box.append(b); TELEUI.run(); TELEUI.paintBar(); } };
+  if (STICKUI.wanted()) box.append(h('div', {class:'simgim'}, STICKUI.make('l', 'small'), bar, STICKUI.make('r', 'small')), STICKUI.noteEl()); else box.append(bar);
+  setTimeout(STICKUI.run, 0); const teleBox = () => { const b = TELEUI.bar(); if (b){ box.append(b); TELEUI.run(); TELEUI.paintBar(); } };
   if (!c.status){ teleBox(); return; }
   loadChSrc();
   const cols = Math.max(1, Math.min(12, parseInt(c.status.kv.MAX_COLUMNS && c.status.kv.MAX_COLUMNS.v, 10) || 3));
@@ -4451,30 +4530,35 @@ function paintBar(){
 
 /* ---------- settings ---------- */
 const row = (ch) => S.cfg.tele && S.cfg.tele.rows.find(r => r.ch === ch);
-const CHOICES = [['', 'teNo'], ['ARMED', 'teArmed'], ['DISARMED', 'teDisarmed'], ['IS ANGL STAB', 'teAngl'], ['IS HOR', 'teHor'], ['IS ACRO AIR', 'teAcro'], ['IS AIR', 'teAir'], ['IS ACRO', 'teNoAir'], ['IS RTH', 'teRth']];
+const CHOICES = [['', 'teNo'], ['ARMED', 'teArmed'], ['DISARMED', 'teDisarmed'], ['IS ANGL STAB', 'teAngl'], ['IS HOR', 'teHor'], ['IS ACRO AIR', 'teAcro'], ['IS AIR', 'teAir'], ['IS ACRO', 'teNoAir'], ['IS RTH', 'teRth'],
+  ['IS ALTH AH', 'teAlth'], ['IS POSH HOLD LOTR', 'tePosh'], ['IS MANU PASS', 'teManu'], ['IS TURT', 'teTurt']];
 /* sensors of the model of the set (null: no model) */
 function sensors(){ const m = MV.getSet(); if (!m) return null; try { return [...new Set(Object.values(MODEL.read(m.text).tel).map(x => String(x.label || '')).filter(Boolean))]; } catch (e) { return null; } }
+const isLink = (s) => U.LINK_SENSORS.includes(s);
 const chLabel = (ch) => { const l = [...new Set(U.teleCells(S.cfg, ch).flatMap(x => x.vals.map(v => U.up(v.txt || v.ann))).filter(Boolean))].slice(0, 3).join(' / '); return 'CH' + ch + (l ? ' · ' + l : ''); };
 const setTe = (fn, key) => change((cc) => fn(cc.tele, cc), key ? {key:'te' + key, keepInsp:true} : undefined);
 function watchCh(ch, on){
-  change(cc => { if (on){ if (!cc.tele){ cc.tele = U.newTele(); cc.tele.kv.FAIL_DELAY = {key:'FAIL_DELAY', v:'3', pre:[], cm:''}; } if (!cc.tele.rows.some(r => r.ch === ch)) cc.tele.rows.push(U.teleRow(cc, ch)); } else if (cc.tele) cc.tele.rows = cc.tele.rows.filter(r => r.ch !== ch); });
+  change(cc => { if (on){ if (!cc.tele){ cc.tele = U.newTele(); cc.tele.kv.FAIL_DELAY = {key:'FAIL_DELAY', v:U.TELE_DELAY, pre:[], cm:''}; } if (!cc.tele.rows.some(r => r.ch === ch)) cc.tele.rows.push(U.teleRow(cc, ch)); } else if (cc.tele) cc.tele.rows = cc.tele.rows.filter(r => r.ch !== ch); });
 }
 const delayIn = (v, on) => h('span', {class:'row'}, h('input', {class:'in tiny', type:'number', min:0.5, max:20, step:0.5, value:U.isNum(v) ? +v : 3, 'aria-label':t('teDelay'), on:{change:(e) => { const x = Math.min(20, Math.max(0.5, Math.round((+String(e.target.value).replace(',', '.') || 3) * 10) / 10)); e.target.value = x; on(String(x)); }}}), h('span', {text:t('teSec')}));
 const soundIn = (v, key, set) => { const st = h('div', {class:'help'}); if (v) sndStatus(st, v); const inp = txt(v, {mono:true, aria:t('ann'), ph:'-', onInput:(x) => { set(x.trim(), key); }});
   return h('div', {class:'f'}, h('div', {class:'row nowrap'}, inp, playBtn(() => inp.value.trim() ? sndPath(inp.value.trim()) : null)), st, h('div', {class:'row'}, h('button', {class:'btn small', disabled:!Struct.ok(), title:Struct.ok() ? t('sndPickTip') : t('sndPickNoStruct'), on:{click:() => pickSound((x) => set(x), v)}}, t('sndPick')))); };
 /* everything about one watched channel */
-function form(ch){
+function form(ch){ const was = HREF; HREF = 'tele'; try { return form0(ch); } finally { HREF = was; } }
+function form0(ch){
   const r = row(ch), R = () => row(ch), te = S.cfg.tele, kind = U.teleKind(S.cfg, ch), known = sensors(), cells = U.teleCells(S.cfg, ch), out = [];
   const list = [...new Set(['FM', ...(known || []), r.src].filter(Boolean))], txtSen = r.src === 'FM' || !known || !known.includes(r.src);
-  out.push(ADV(t('teSensor'), r.src !== 'FM', field(t('teSensor'), h('select', {class:'sel', 'data-te':'sensor', on:{change:(e) => { const v = e.target.value; setTe(() => { R().src = v; }); }}}, list.map(s => h('option', {value:s, selected:s === r.src, text:s === 'FM' ? t('teFM') : s + (known && !known.includes(s) ? ' ' + t('teSenNo') : '')}))), t('teSensorHelp'))));
+  out.push(ADV(t('teSensor'), r.src !== 'FM', field(t('teSensor'), h('select', {class:'sel', 'data-te':'sensor', on:{change:(e) => { const v = e.target.value; let n = 0; setTe(() => { R().src = v; for (const q of R().vals) if (!U.teleFits(v, q.test, known)){ q.test = ''; n++; } }); if (n) toast(t('teCleared', {n})); }}},
+    [list.filter(s => !isLink(s)), list.filter(isLink)].map((l, i) => { const o = l.map(s => h('option', {value:s, selected:s === r.src, text:s === 'FM' ? t('teFM') : s + (known && !known.includes(s) ? ' ' + t('teSenNo') : '')})); return i && o.length ? h('optgroup', {label:t('teLinkGrp')}, o) : o; })), t('teSensorHelp'))));
+  if (isLink(r.src)) out.push(h('p', {class:'hint warn', 'data-te':'link', text:t('teLink', {s:r.src})}));
   if (r.src === 'FM' && known && !known.includes('FM')) out.push(h('p', {class:'help', text:t('teFmAdd')}));
   const rows = r.vals.map((v, i) => {
-    const V = () => R().vals[i], x = U.telTest(v.test), num = !txtSen || (x && (x.op === '>' || x.op === '<')), std = CHOICES.some(q => q[0] === (v.test || '')), nm = valText(ch, v.v);
+    const V = () => R().vals[i], x = U.telTest(v.test), num = !txtSen || (x && (x.op === '>' || x.op === '<')), std = CHOICES.some(q => q[0] === (v.test || '')), nm = valText(ch, v.v), misfit = !U.teleFits(r.src, v.test, known);
     const pick = h('select', {class:'sel', 'data-te':'test', 'aria-label':t('teExpect') + ' ' + (nm || v.v), on:{change:(e) => { const z = e.target.value; setTe(() => { V().test = z === '*' ? (num ? '> 0' : 'IS X') : z; }); }}},
       (num ? [['', 'teNo']] : CHOICES).map(([k, l]) => h('option', {value:k, selected:k === (v.test || ''), text:t(l)})), h('option', {value:'*', selected:!std || (num && !!v.test), text:t(num ? 'teNumb' : 'teOther')}));
     const own = !std || (num && v.test) ? txt(v.test, {mono:true, aria:t('teTest'), onInput:(z) => setTe(() => { V().test = z.trim(); }, 't' + ch + '_' + i)}) : null;
     return h('div', {class:'teval'}, cells.length ? h('b', null, nm || '—', h('small', {text:' ' + (+v.v) + ' %'})) : h('label', null, h('input', {class:'in tiny', type:'number', min:-150, max:150, value:U.isNum(v.v) ? +v.v : 0, 'aria-label':t('value'), on:{change:(e) => { const z = String(Math.round(Math.min(150, Math.max(-150, +e.target.value || 0)))); setTe(() => { V().v = z; }); }}}), ' %'),
-      h('div', {class:'f'}, pick, own ? h('div', {class:'f'}, own, h('div', {class:'help', text:t('teTestHelp')})) : null),
+      h('div', {class:'f'}, pick, own ? h('div', {class:'f'}, own, h('div', {class:'help', text:t('teTestHelp')})) : null, misfit ? h('div', {class:'hint warn', text:t(r.src === 'FM' ? 'teMisText' : 'teMisNum', {s:r.src})}) : null),
       !cells.length || !nm ? h('button', {class:'btn small ghost', svg:SVG.trash, 'aria-label':t('remove'), on:{click:() => setTe(() => { R().vals.splice(i, 1); })}}) : null);
   });
   if (!cells.length && r.vals.length < 12) rows.push(h('button', {class:'btn small', svg:SVG.plus, on:{click:() => setTe(() => { const used = R().vals.map(q => +q.v), nv = [100, -100, 0, 50, -50, 150, -150, 25, 75, -25, -75, 10].find(q => !used.includes(q)); R().vals.push({v:String(nv === undefined ? 1 : nv), test:'', pre:[], cm:''}); })}}, t('addValue')));
@@ -4489,8 +4573,9 @@ function form(ch){
 }
 const num1 = (v) => U.isNum(v) ? String(+v).replace('.', L === 'fr' ? ',' : '.') : '?';
 /* the settings common to every channel, and the list of the channels watched, shown on the screen or not */
-function cards(){
-  const c = S.cfg, te = c.tele, body = [tog(t('teOn'), !!te, (on) => { change(cc => { cc.tele = on ? U.teleStart(cc) : null; }); T.open = 0; }, t('teHelp'))];
+function cards(){ const was = HREF; HREF = 'tele'; try { return cards0(); } finally { HREF = was; } }
+function cards0(){
+  const c = S.cfg, te = c.tele, known = sensors(), body = [tog(t('teOn'), !!te, (on) => { change(cc => { cc.tele = on ? U.teleStart(cc) : null; }); T.open = 0; }, t('teHelp'))];
   if (te){
     body.push(h('p', {class:'telegend'}, h('span', null, h('i', {class:'temk ok', text:'✓'}), t('teLegOk')), h('span', null, h('i', {class:'temk ko', text:'✗'}), t('teLegKo'))));
     const kvs = (k, v) => setTe(q => { if (v) q.kv[k] = Object.assign({key:k, pre:[], cm:''}, q.kv[k], {v}); else delete q.kv[k]; }), fs = te.kv.FAIL_SOUND ? te.kv.FAIL_SOUND.v.trim().replace(/^-$/, '') : '';
@@ -4498,7 +4583,7 @@ function cards(){
       fs || T.own === -1 ? soundIn(fs, 'all', (v, k) => { T.own = -1; setTe(q => { if (v) q.kv.FAIL_SOUND = Object.assign({key:'FAIL_SOUND', pre:[], cm:''}, q.kv.FAIL_SOUND, {v}); else delete q.kv.FAIL_SOUND; }, k); }) : h('div', {class:'row'}, h('button', {class:'btn small', id:'tePlay', svg:ICONS.svg('PLAY', 'ON'), on:{click:playShipped}}, t('teListen')))), t('teAnnAllHelp')));
     body.push(field(t('teDelayAll'), delayIn(te.kv.FAIL_DELAY ? te.kv.FAIL_DELAY.v : '3', (v) => kvs('FAIL_DELAY', v)), t('teDelayAllHelp')));
     const sel = S.sel && S.sel.kind === 'st' && c.status && c.status.cells[S.sel.n] ? c.status.cells[S.sel.n].ch : 0;
-    const items = te.rows.map(r => { const open = T.open === r.ch && r.ch !== sel, bad = S.issues.some(i => i.where.tele === r.ch), n = r.vals.filter(v => { const x = U.telTest(v.test); return x && x.op; }).length;
+    const items = te.rows.map(r => { const open = T.open === r.ch && r.ch !== sel, bad = S.issues.some(i => i.where.tele === r.ch), n = r.vals.filter(v => { const x = U.telTest(v.test); return x && x.op && U.teleFits(r.src, v.test, known); }).length;
       return h('div', {class:'teitem' + (open ? ' open' : '')}, h('div', {class:'tehead'}, h('button', {class:'tename', 'data-teopen':r.ch, 'aria-expanded':String(open), on:{click:() => { T.open = open ? 0 : r.ch; if (r.ch === sel){ T.open = r.ch; S.sel = null; } refresh('all'); }}}, h('b', {text:chLabel(r.ch)}), h('small', {class:bad ? 'warn' : '', text:t(n ? 'teRowN' : 'teRow0', {s:r.src, n, m:r.vals.length}) + (r.ch === sel ? ' · ' + t('teAbove') : '') + (U.teleCells(c, r.ch).length ? '' : ' · ' + t('teHidden'))})),
         h('button', {class:'btn small ghost', svg:SVG.trash, 'aria-label':t('remove') + ' CH' + r.ch, 'data-tedel':r.ch, on:{click:() => watchCh(r.ch, false)}})), open ? form(r.ch) : null); });
     const free = range(1, 32).filter(k => !row(k)), named = free.filter(k => U.teleCells(c, k).length || (armSpec() || {}).ch === k);
@@ -4802,7 +4887,7 @@ async function appSetup(){
 
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */
 const TXT_BTNS = ['#bClose'];   /* hidden in the model view; Open, Undo, Redo, Save and the check act there too */
-const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, marks:() => TELEUI.marks(), telebar:() => { const b = TELEUI.bar(); if (b) setTimeout(() => { TELEUI.run(); TELEUI.paintBar(); }, 0); return b; }, sync:testToggles,
+const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, marks:() => TELEUI.marks(), stick:STICKUI.make, stickNote:STICKUI.noteEl, telebar:() => { const b = TELEUI.bar(); if (b) setTimeout(() => { TELEUI.run(); TELEUI.paintBar(); }, 0); return b; }, sync:testToggles,
     state:() => ({arm:!!(S.cfg && armSpec()), footer:!!(S.cfg && S.cfg.footer), mute:S.cfg ? U.gval(S.cfg, 'MUTE') || '' : '', blink:!!S.cfg && needsAnim()})}, ground:groundStore, linked:() => { if (S.cfg && !MV.on) refresh('all'); }, touch:setTouch, lcd:(b) => { const r = radioOfBoard(b); return r ? r.scr.split('x').map(Number) : null; }, closePanel:() => closeIssues(), btnPoints:btnPts, toButtons:() => { MV.close(); if (!MV.on) openIssues(); }, fmtDate,
   save:() => saveHere(), openMenu:() => openMenu(), hasSet:() => !!S.cfg, placeName:() => Struct.ok() ? Struct.name : '', isDirtyTxt:() => !!(S.cfg && S.dirty),
   ensureModel:async () => { if (S.cfg && !MV.getSet() && Struct.ok()){ try { await syncModelFor(S.file); } catch (e) {} } },
@@ -4817,7 +4902,7 @@ const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, log
   onRender:() => { modeBtn(); renderTop(); if ($('#drawer').classList.contains('open')) renderIssues(); fitTop(); },
   crit:critBox, themes:{list:async () => { const src = srcStruct(); return src ? srcThemes(src) : []; }, file:async (p) => { const x = W.extra.get(p.toLowerCase()); if (x) return x.data; const src = srcStruct(); return src ? src.read(p) : null; }, add:(files) => { for (const f of files) W.extra.set(f.path.toLowerCase(), f); }, drop:(folder) => { for (const k of [...W.extra.keys()]) if (k.startsWith('/themes/' + folder.toLowerCase() + '/')) W.extra.delete(k); }, photos:() => Struct.ok() ? Struct.list('/', /\.(png|jpe?g|bmp|webp)$/i) : [], photo:(p) => Struct.file(p)},
   onLeave:() => { closeIssues(); $('#bMode').hidden = true; $('#mvName').hidden = true; modelBtn(); document.body.classList.toggle('isdirty', anyDirty()); if (S.cfg){ showApp(); refresh('all'); } else showWelcome(); }});
-if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S, T:Test, Tele:TELEUI, Snd, change, refresh, zone:testZone, drawn:0, redraw:() => { thumbMem = new Map(); refresh('all'); }});   /* the browser tests look inside; never set otherwise */
+if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S, T:Test, Tele:TELEUI, Sticks:STICKUI, Snd, change, refresh, zone:testZone, drawn:0, redraw:() => { thumbMem = new Map(); refresh('all'); }});   /* the browser tests look inside; never set otherwise */
 /* ---------- start ---------- */
 (async () => {
   buildChrome(); wire(); appSetup(); applyComfort();

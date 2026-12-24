@@ -743,12 +743,16 @@ function create(modelText, radioText, opts){
     save(){ return copy(S); }, restore(s){ Object.assign(S, copy(s)); },
     /* the special functions whose switch is on now (index in M.sfs) */
     sfOn(){ return feature(M.sfFlag) ? M.sfs.map(f => !!f.sw && f.active !== 0 && getSwitch(f.sw)) : M.sfs.map(() => false); },
+    /* the same for the global functions of the radio (index in M.gfs); which of the two lists are in use */
+    gfOn(){ return feature(M.gfFlag) ? M.gfs.map(f => !!f.sw && f.active !== 0 && getSwitch(f.sw)) : M.gfs.map(() => false); },
+    sfEnabled(){ return {model:!!feature(M.sfFlag), radio:!!feature(M.gfFlag)}; },
     /* Lua setStickySwitch(i, on), i from 0: false = written, true = buffer full (as the firmware) */
     setStickySwitch(i, on){ const v = (1 << 6) | (on ? 1 << 7 : 0) | (i & 0x3f); if (!S.luaBuf[S.luaW]){ S.luaBuf[S.luaW] = v; S.luaW = (S.luaW + 1) % 8; return false; } return true; },
     /* Lua model.setGlobalVariable(g, fm, v): the value of a flight mode (ignored outside -1024..1024) */
     /* Lua model.getGlobalVariable(g, fm): the value of that mode (following its link) */
     getGlobalVariable(g, fm){ return S.gvVal[gvFm(fm, g)][g]; },
     setGlobalVariable(g, fm, v){ if (fm >= 0 && fm < MAX_FM && g >= 0 && g < NUM_GV && v >= -GVAR_MAX && v <= GVAR_MAX) S.gvVal[gvFm(fm, g)][g] = v; },   /* setGVarValue: follows the link to another mode */
+    analog(i){ return S.ana[i]; },
     setAnalog(i, v){ S.ana[i] = lim(-1024, Math.round(v), 1024); },
     setStick(name, v){ const k = STICKS.indexOf(name); if (k >= 0) S.ana[MODE_LUT[Math.min(M.stickMode, 3)][k]] = lim(-1024, Math.round(v), 1024); },
     stickIndex(name){ const k = STICKS.indexOf(name); return k < 0 ? -1 : MODE_LUT[Math.min(M.stickMode, 3)][k]; },

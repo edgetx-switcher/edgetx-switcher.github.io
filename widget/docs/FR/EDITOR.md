@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.15.1
+Version 0.16.0
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre l'ensemble d'un modèle (fichier des boutons, modèle EdgeTX, réglages de la radio) depuis votre copie de la carte ou depuis la radio, vous le modifiez d'un clic, et il sauvegarde tout ensemble. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -199,7 +199,7 @@ Pour atteindre la carte SD, branchez la radio en USB et choisissez le mode **Sto
 
 Sur un téléphone ou dans une fenêtre étroite, ces onglets (**Global**, **Footer**, **État**, **Barre**) sont au-dessus des pages.
 
-En haut, choisissez votre **radio** : l'aperçu prend la taille de son écran, et les touches prennent la forme de celles de la radio.
+La **radio** est reconnue toute seule quand vous ouvrez une radio ou une structure. Pour en choisir une autre, cliquez sur son nom, sous le nom du fichier (ou ⚙️ > **Radio et tailles d'écran**) : chaque radio a sa ligne, même quand deux radios ont le même écran. L'aperçu prend la taille de son écran, et les touches prennent la forme de ses boutons quand elle est connue ([détails](#les-réglages-de-loutil)).
 
 Chaque réglage a une aide d'une phrase derrière un petit **?**, avec un lien vers la partie du manuel. Les **grands caractères** et l'affichage permanent des aides se règlent dans les réglages de l'outil.
 
@@ -217,6 +217,7 @@ Le fichier s'ouvre en mode **TEST** (en vert). Sur l'aperçu, une pastille verte
 | Entendre les annonces | Activez l'interrupteur **Audio**. Les annonces sont celles des boutons, des pages, des cases du tableau d'état et des fonctions Play track du modèle. |
 | Essayer le verrouillage en vol | Activez l'interrupteur **Armé**. Si le cadenas est fermé, VERROUILLE s'affiche et les boutons sont bloqués ; si seuls des trims tournent les pages, les flèches ne les tournent plus. |
 | Faire varier le tableau d'état | Faites glisser les plages des voies sous l'écran (ou ← et → quand une plage est choisie). |
+| Bouger un manche | Faites glisser son dessin sous l'écran, quand la radio a des LEDs autour des manches (voir [ci-dessous](#les-manches-et-leurs-leds)), ou utilisez la partie **TEST** de la page **Modèle**. |
 | Simuler la réponse du drone | Sous **Télémétrie simulée** (quand la [confirmation par la télémétrie](#la-confirmation-par-la-télémétrie) est activée), touchez une voie pour que le drone ne la confirme plus. |
 | Repartir de l'état de départ | Cliquez sur **Remettre à zéro**. |
 
@@ -231,6 +232,20 @@ Sous chaque touche s'affiche le texte de sa case, comme sur la radio.
 Sans modèle EdgeTX, l'interrupteur **Armé** et les plages agissent seuls sur l'écran.
 
 Cliquez sur **EDITION** (en rouge) pour modifier le paramétrage.
+
+### Les manches et leurs LEDs
+
+Certaines radios ont un anneau de LEDs autour de chaque manche. EdgeTX les allume avec des scripts Lua rangés dans `/SCRIPTS/RGBLED/`, lancés par les fonctions spéciales **LEDs RGB** du modèle ou de la radio : couleur fixe, arc-en-ciel, point qui tourne, lumière qui suit le manche…
+
+![TEST : les manches et leurs LEDs, de chaque côté de Remettre à zéro](img/editor_leds.jpg)
+
+- **Page Boutons** : quand la radio a ces LEDs et que le modèle les utilise, un manche est dessiné de chaque côté de **Remettre à zéro**.
+- **Page Modèle**, partie **TEST** : les deux manches sont toujours dessinés, avec leurs trims ; l'anneau s'allume si la radio en a un.
+- **Les vrais scripts sont exécutés**, ceux de la carte SD du lieu de travail, 20 fois par seconde comme sur la radio. Quand un bouton déclenche une autre fonction spéciale, la lumière change aussitôt. Quand le lieu de travail n'a pas ce dossier, l'éditeur utilise les scripts fournis par EdgeTX.
+- **Bouger un manche** : faites glisser son dessin ; au bord de l'anneau, il est en butée. Double-clic ou double appui : retour au centre. Les curseurs de la page Modèle et les voies suivent.
+- Un script absent de la carte SD, ou qui s'arrête sur une erreur, est nommé sous les manches.
+
+Radios dont EdgeTX donne la place des LEDs : RadioMaster TX15, TX15 MAX, GX15, GX10, TX16S MK3, FlySky ST16. Sur les Jumper T15 Pro, T18-H7 et T22, EdgeTX ne commande qu'une couleur pour l'ensemble : l'anneau est uni. Les anneaux sont parfois en option : l'éditeur montre ce que le modèle demande, pas ce qui est monté sur votre radio. Les couleurs ont été comparées à celles du firmware EdgeTX 2.12.5 compilé depuis ses sources, sur plus de 6000 cycles, avec les 21 scripts d'EdgeTX.
 
 ## Le mode EDITION
 
@@ -299,11 +314,13 @@ Le drone peut confirmer que l'état demandé est bien le sien : une petite coche
 Dans l'onglet **État**, activez **Contrôler l'état réel du drone**. L'éditeur reconnaît l'armement et le mode de vol à vos cases et au verrouillage, et prépare leur contrôle. Vous réglez ensuite, au besoin :
 
 - l'**annonce d'échec commune** : « Échec télémétrie », fournie, ou l'une des vôtres ;
-- le **délai commun** : le temps laissé au drone pour répondre, de 0,5 à 20 secondes ;
-- pour **chaque voie contrôlée** : la réponse attendue pour chaque valeur (Armé, Désarmé, Mode Angle…), une annonce et un délai qui lui sont propres, et le capteur à lire ;
+- le **délai commun** : le temps laissé au drone pour répondre, de 0,5 à 20 secondes (5 secondes au départ) ;
+- pour **chaque voie contrôlée** : la réponse attendue pour chaque valeur (Armé, Désarmé, Mode Angle…), une annonce et un délai qui lui sont propres, et le capteur à lire. `FM` donne le mode de vol ; un autre capteur du drone donne un nombre. Les capteurs de la **liaison radio** (`RQly`, `TPWR`, `1RSS`…) sont à part dans la liste : ils ne disent rien du drone ;
 - **Ajouter une voie…** : une voie sans case peut aussi être contrôlée ; l'annonce est alors le seul signe.
 
-Les mêmes réglages sont aussi dans chaque case, sous ses valeurs. Quand une valeur ou la voie de la case change, le contrôle suit. Si rien ne peut être vérifié (mode tortue, buzzer…), l'éditeur le dit.
+Les mêmes réglages sont aussi dans chaque case, sous ses valeurs. Quand une valeur ou la voie de la case change, le contrôle suit. Si rien ne peut être vérifié (mode tortue, buzzer, puissance vidéo ou mode PIT avec Betaflight), l'éditeur le dit.
+
+Pour que le mode de vol revienne plus souvent avec Betaflight, coupez les mesures dont vous ne vous servez pas. Dans son CLI : `set telemetry_disabled_pitch = ON`, `set telemetry_disabled_roll = ON`, `set telemetry_disabled_heading = ON`, `set telemetry_disabled_altitude = ON`, puis `save`.
 
 Quand le capteur `FM` manque dans le modèle EdgeTX, il y est ajouté à la sauvegarde, comme les autres réglages dont EdgeTX Switcher a besoin.
 
@@ -373,7 +390,7 @@ En TEST, l'aperçu montre la vue du mode tactile ; un clic sur une zone « état
 
 > ⚠️ **Expérimental** : ce mode n'a pas encore été essayé sur une vraie radio.
 
-Pour les TX16S MK II et MK I, T16 et T18, choisissez la radio **TX16S MK II / MK I, T16 / T18 (6POS)**. Dans **Réglages généraux > Sélecteur 6 positions**, activez **Les 6 positions sont les boutons** :
+Pour les TX16S MK II et MK I, T16 et T18, choisissez votre radio dans la liste. Dans **Réglages généraux > Sélecteur 6 positions**, activez **Les 6 positions sont les boutons** :
 
 - la source du sélecteur est `6POS` en général ;
 - l'inter « appliquer la position » est facultatif, par exemple `SH_` ;
@@ -589,17 +606,17 @@ Les numéros sont ceux de la radio et de Companion : L1 est le premier inter log
 
 ### TEST
 
-La partie **TEST** calcule le modèle comme la radio, toutes les 10 ms : bougez les manches et les potentiomètres S1 et S2 (curseurs ; double-clic pour revenir au centre), les interrupteurs (SA à SF selon leur type, SF momentané) et les trims. Vous voyez en direct chaque voie (en % et en µs), l'écran d'EdgeTX Switcher, la phase de vol, les inters logiques allumés et les variables globales.
+La partie **TEST** calcule le modèle comme la radio, toutes les 10 ms : bougez les manches (par leur curseur ou en faisant glisser leur dessin : l'un suit l'autre) et les potentiomètres S1 et S2 (double-clic pour revenir au centre), les interrupteurs (SA à SF selon leur type, SF momentané) et les trims. Vous voyez en direct chaque voie (en % et en µs), l'écran d'EdgeTX Switcher, la phase de vol, les inters logiques allumés et les variables globales.
 
 **La même radio que la page Boutons.** Les interrupteurs **Footer**, **Audio** et **Armé** sont les mêmes que sur la page Boutons, et tout ce que vous faites sur une page se retrouve sur l'autre, annonces comprises. Un réglage changé d'un côté agit aussitôt de l'autre, sans interrompre l'essai. **Tout au centre** remet les manches au centre ; **Remettre à zéro** repart comme à l'allumage du modèle (inters logiques persistants dans leur état enregistré, boutons à leur état de départ), sur les deux pages.
 
-**Interrupteurs momentanés et trims.** SF et les deux boutons de chaque trim (− et +) agissent tant que vous appuyez. Le **cadenas** à côté garde l'appui, pour essayer plusieurs commandes ensemble ; **Tout relâcher** les libère tous. Afficher le menu Footer ferme le cadenas de l'interrupteur qui l'appelle. Les trims portent le nom de leur place sur la radio (T1 horizontal droit, T2 vertical droit, T3 vertical gauche, T4 horizontal gauche) et celui de leur manche. Leur valeur, ou « désactivé », s'affiche entre les deux boutons ; un appui maintenu se répète comme sur la radio, et un trim choisi dans `PAGE_PREV` / `PAGE_NEXT` tourne la page.
+**Interrupteurs momentanés et trims.** SF et les deux boutons de chaque trim (− et +) agissent tant que vous appuyez. Le **cadenas** à côté garde l'appui, pour essayer plusieurs commandes ensemble ; **Tout relâcher** les libère tous. Afficher le menu Footer ferme le cadenas de l'interrupteur qui l'appelle. Les trims portent le nom de leur place sur la radio (T1 horizontal droit, T2 vertical droit, T3 vertical gauche, T4 horizontal gauche) et celui de leur manche. Ils sont dessinés à leur place : T3 et T2 entre les deux manches, T4 et T1 dessous. Leur valeur, ou « désactivé », s'affiche entre les deux boutons ; un appui maintenu se répète comme sur la radio, et un trim choisi dans `PAGE_PREV` / `PAGE_NEXT` tourne la page.
 
-**Les boutons SW1 à SW6** agissent par les pages d'EdgeTX Switcher, comme sur la radio. Le cadre **EdgeTX Switcher** montre la page en cours (◀ ▶ pour tourner les pages) et ses six boutons ; un appui fait ce que fait le script : groupes RADIO ou EXCLU, boutons momentanés, inters logiques Sticky basculés, variables globales écrites (valeur active ou inactive), page tournée par la variable de compteur, boutons bloqués quand la radio est armée (verrouillage). Ce comportement a été vérifié avec le firmware compilé depuis ses sources (3360 états avec les appels du script). Sans le fichier des boutons de ce modèle, SW1 à SW6 se manipulent directement, et c'est indiqué. Les autres scripts Lua du modèle sont nommés comme non simulés.
+**Les boutons SW1 à SW6** agissent par les pages d'EdgeTX Switcher, comme sur la radio. Le cadre **EdgeTX Switcher** montre la page en cours (◀ ▶ pour tourner les pages) et ses six boutons ; un appui fait ce que fait le script : groupes RADIO ou EXCLU, boutons momentanés, inters logiques Sticky basculés, variables globales écrites (valeur active ou inactive), page tournée par la variable de compteur, boutons bloqués quand la radio est armée (verrouillage). Ce comportement a été vérifié avec le firmware compilé depuis ses sources (3360 états avec les appels du script). Sans le fichier des boutons de ce modèle, SW1 à SW6 se manipulent directement, et c'est indiqué. Les scripts des [LEDs des manches](#les-manches-et-leurs-leds) sont exécutés ; les autres scripts Lua du modèle sont nommés comme non simulés.
 
 ![TEST : modèle armé, voies, écran et inters logiques en direct](img/editor_model_test.jpg)
 
-Ce calcul est celui du firmware EdgeTX 2.12 : il a été comparé, état par état, au firmware compilé depuis ses sources, sur des modèles d'essai qui utilisent toutes les fonctions (inters logiques, phases de vol avec fondus, variables globales, entrées, courbes, mixages, délais et ralentis, sorties, fonctions Override et Adjust GV). La télémétrie, les minuteurs, les scripts Lua autres qu'EdgeTX Switcher et l'écolage ne sont pas simulés (valeur 0, inter éteint) ; l'outil l'indique quand le modèle les utilise. Avant de voler, vérifiez toujours au sol, hélices retirées, sur la radio elle-même.
+Ce calcul est celui du firmware EdgeTX 2.12 : il a été comparé, état par état, au firmware compilé depuis ses sources, sur des modèles d'essai qui utilisent toutes les fonctions (inters logiques, phases de vol avec fondus, variables globales, entrées, courbes, mixages, délais et ralentis, sorties, fonctions Override et Adjust GV). La télémétrie, les minuteurs, les scripts Lua autres qu'EdgeTX Switcher et que ceux des LEDs, et l'écolage ne sont pas simulés (valeur 0, inter éteint) ; l'outil l'indique quand le modèle les utilise. Avant de voler, vérifiez toujours au sol, hélices retirées, sur la radio elle-même.
 
 ### Modifier les inters logiques
 
@@ -773,11 +790,11 @@ La roue dentée ⚙️, en haut à droite, ouvre les réglages de l'éditeur. Il
 | 🌐 **Langue** | Langue de l'éditeur (aussi par le menu FR / EN en haut à droite). La langue des messages de la radio se règle dans les réglages généraux du fichier. |
 | 🧩 **Affichage** | **Complet** : tous les réglages. **Simplifié** : voir [ci-dessous](#laffichage-simplifié). |
 | 👓 **Confort** | Grands caractères, aides toujours visibles, revoir la visite guidée, liste des raccourcis clavier. |
-| 🔘 **Forme des boutons sous l'écran** | Chaque forme est montrée par son dessin : ronds, carrés, rectangles, rectangles verticaux ou flèches. L'option **Espace au centre** laisse un petit espace entre les deux moitiés de la rangée (3 et 3 boutons, ou 2 et 2 sur une radio à 4 boutons), pour toutes les formes. L'exemple montre le résultat. |
+| 🔘 **Forme des boutons sous l'écran** | Chaque forme est montrée par son dessin : ronds, carrés, rectangles, rectangles verticaux ou flèches. L'option **Espace au centre** laisse un petit espace entre les deux moitiés de la rangée (3 et 3 boutons, ou 2 et 2 sur une radio à 4 boutons), pour toutes les formes. L'exemple montre le résultat. Choisir une radio règle la forme et l'espace comme sur ses boutons, quand ils sont connus ; vous pouvez les changer ensuite. |
 | 💾 **Lieu de travail** | La structure de Companion, ou la carte SD de la radio : le même choix que **Ouvrir un lieu de travail…**. Il sert aussi aux annonces et aux fonds d'écran. |
 | 🔊 **Annonces vocales** | Active les annonces en TEST et règle leur volume. |
 | 🖼️ **Fond d'écran de l'aperçu** | Affiche l'image de fond de votre radio, pour juger la lisibilité des textes. Les images de la carte SD sont lues après l'ouverture des réglages, puis gardées : sur un téléphone, la liste peut mettre quelques secondes à se remplir la première fois. |
-| 📐 **Radio et tailles d'écran** | La radio de l'aperçu. **Voir l'aperçu sur toutes les tailles d'écran** montre la page sur les quatre tailles d'écran d'EdgeTX (dessinées seulement quand vous l'ouvrez). |
+| 📐 **Radio et tailles d'écran** | La radio de l'aperçu : 20 radios, une par ligne, rangées par marque. À l'ouverture d'un lieu de travail, elle est reconnue par ses réglages (`radio.yml`) ; une TX15 et une TX15 MAX y sont identiques, votre choix est gardé. **Voir l'aperçu sur toutes les tailles d'écran** montre la page sur les quatre tailles d'écran d'EdgeTX (dessinées seulement quand vous l'ouvrez). |
 | 📤 **Sauvegarder ces réglages** | Exporte ou importe les réglages de l'outil, pour un autre appareil. |
 | 🔄 **Version de l'outil** | **Rechercher une mise à jour** : seulement quand vous appuyez sur ce bouton, l'éditeur demande à sa page officielle le numéro de la dernière version ; rien d'autre n'est envoyé. Si une version plus récente existe, **Mettre à jour maintenant** l'installe et redémarre l'éditeur (votre travail en cours est gardé). Une copie hors ligne (zip) renvoie à la page de téléchargement. |
 
@@ -858,6 +875,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.16.0 | **LEDs des manches** en TEST, sur les deux pages, avec les vrais scripts Lua du modèle. **Manches dessinés**, liés aux curseurs dans les deux sens, trims à leur place autour. **Une ligne par radio** (20 radios), reconnue à l'ouverture ; les touches prennent la forme et l'espace de ses boutons ; écran tactile connu pour chaque radio. **Télémétrie** : capteurs de la liaison radio à part, contrôle remis à zéro quand le capteur change de nature, maintien d'altitude et de position, mode manuel et mode tortue d'INAV, délai de 5 s au départ. Corrigé : l'aide proposait à tort un autre capteur pour la puissance vidéo et le mode PIT. |
 | 0.15.1 | Corrigé : en TEST, une annonce jouée à la fois par une fonction spéciale du modèle et par une case du tableau d'état pouvait être entendue deux fois, selon l'instant de l'appui. |
 | 0.15.0 | **Confirmation par la télémétrie** (EdgeTX Switcher 0.7.3) : coche verte ou croix rouge dans le tableau d'état, annonce d'échec commune ou propre à chaque voie, délai réglable, capteur `FM` ajouté au modèle, drone simulé en TEST. **Affichage simplifié**, au choix : les réglages les moins courants sont repliés. Page Modèle : nom du modèle, fichier, radio et version d'EdgeTX en haut à gauche ; bouton Écriture / Lecture de largeur fixe ; choix d'un thème sans que la page bouge, vignette choisie en orange. |
 | 0.14.0 | **Pages Boutons et Modèle, une seule radio** : l'essai est commun (armement, voies, Footer, son, annonces, pages, trims), un réglage changé d'un côté agit aussitôt de l'autre, le modèle est montré tel que la sauvegarde l'écrira, et le nombre de points à vérifier est le même. **Annuler et Rétablir** sur les deux pages, dans l'ordre du travail, même après une sauvegarde. **Page Modèle** : parties aux noms courts, rangées par thème avec un pictogramme, partie affichée sur fond orange, bandeau de pictogrammes sur téléphone ; bouton Écriture / Lecture à deux côtés ; un formulaire ouvert se termine par Valider ou Annuler, et un message l'explique. Mode tactile réglable depuis la partie Écrans. Corrigé : le seuil d'un inter logique hors des plages de la radio était accepté ; les flèches du clavier tournaient la page pendant le réglage d'une plage. |

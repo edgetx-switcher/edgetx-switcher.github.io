@@ -10,6 +10,11 @@
 #include "storage/yaml/yaml_datastructs.h"
 #include "curves.h"
 #include "crc.h"
+#include "lua/lua_api.h"
+#include "lua/lua_states.h"
+#include "hal/rgbleds.h"
+#include "boards/generic_stm32/rgb_leds.h"
+#include "simpgmspace.h"
 #include <fstream>
 #include <sstream>
 #include <cstdlib>
@@ -107,6 +112,23 @@ TEST(Oracle, Run)
       std::string t; in >> t; uint8_t b[64] = {0}; b[0] = 0xEA; b[1] = (uint8_t)(t.size() + 3); b[2] = 0x21; memcpy(b + 3, t.c_str(), t.size() + 1);
       processCrossfireTelemetryFrame(0, b, (uint8_t)(t.size() + 5));
       fprintf(out, "T"); for (int i = 0; i < MAX_TELEMETRY_SENSORS; i++) if (g_model.telemetrySensors[i].isAvailable() && g_model.telemetrySensors[i].unit == UNIT_TEXT) fprintf(out, " %d:%.4s=%s", i, g_model.telemetrySensors[i].label, telemetryItems[i].text); fprintf(out, "\n");
+    }
+    else if (cmd == "sd"){ std::string p; in >> p; simuFatfsSetPaths(p.c_str(), nullptr); }   /* the folder used as the SD card */
+    else if (cmd == "leds"){   /* the scripts of the special functions loaded again, every LED off, as when a model is loaded */
+      for (int i = 0; i < LED_STRIP_LENGTH; i++) rgbSetLedColor(i, 0, 0, 0);
+      memset(&modelFunctionsContext, 0, sizeof(modelFunctionsContext)); memset(&globalFunctionsContext, 0, sizeof(globalFunctionsContext));
+      luaInitMainState(); luaInit(); LUA_LOAD_MODEL_SCRIPTS(); luaTask(false);
+      fprintf(out, "T %lu\n", (unsigned long)get_tmr10ms());
+    }
+    else if (cmd == "led"){   /* n cycles of 50 ms: functions, then the Lua scripts; the colour of each LED after each cycle (sticks first, then the buttons) */
+      int n; in >> n;
+      for (int k = 0; k < n; k++){
+        for (int j = 0; j < 5; j++){ g_tmr10ms++; getSwitchesPosition(false); evalMixes(1); if (++ticks % 10 == 0) logicalSwitchesTimerTick(); }
+        luaTask(false);
+        fprintf(out, "L");
+        for (int i = 0; i < BLING_LED_STRIP_LENGTH; i++) fprintf(out, " %06x", (unsigned)rgbGetLedColor(BLING_LED_STRIP_START + i));
+        fprintf(out, "\n");
+      }
     }
     else if (cmd == "dump"){
       uint8_t fm = getFlightMode();
