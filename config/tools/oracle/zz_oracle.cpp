@@ -23,6 +23,14 @@ extern uint8_t s_mixer_first_run_done;
 extern void initCustomSwitches();
 void logicalSwitchesTimerTick();
 void processCrossfireTelemetryFrame(uint8_t module, uint8_t* rxBuffer, uint8_t rxBufferCount);
+void doMixerPeriodicUpdates();
+extern uint16_t sessionTimer;
+extern uint8_t flightModeTransitionLast;
+extern tmr10ms_t flightModeTransitionTime;
+/* every tone the firmware asks for: audio.cpp calls this hook at the start of AudioQueue::playTone (one line added, see README.md) */
+extern void (*oracleTone)(uint16_t freq, uint16_t len, uint16_t pause, uint8_t flags, int8_t freqIncr);
+static FILE* toneOut = nullptr; static unsigned long toneTick = 0;
+static void logTone(uint16_t f, uint16_t l, uint16_t p, uint8_t fl, int8_t inc){ if (toneOut) fprintf(toneOut, "B %lu %d %d %d %d %d\n", toneTick, f, l, p, fl, inc); }
 extern int32_t act[MAX_MIXERS];
 extern MixState mixState[MAX_MIXERS];
 
@@ -82,6 +90,21 @@ TEST(Oracle, Run)
         checkTrims();
       }
     }
+    else if (cmd == "syncb"){ for (int k = 0; k < 100; k++){ g_tmr10ms++; doMixerPeriodicUpdates(); } }   /* before "reset": one whole second, so that the static counters of doMixerPeriodicUpdates() start at 0 */
+    else if (cmd == "resetb"){   /* after "reset": timers as at model load, sounds from the start */
+      for (int i = 0; i < MAX_TIMERS; i++) timerReset(i);
+      restoreTimers(); sessionTimer = 0; toneTick = 0; START_SILENCE_PERIOD(); mainRequestFlags = 0; toneOut = out; oracleTone = logTone;
+      flightModeTransitionTime = get_tmr10ms(); flightModeTransitionLast = 255;
+      memset(modelFunctionsContext.lastFunctionTime, 0, sizeof(modelFunctionsContext.lastFunctionTime)); memset(globalFunctionsContext.lastFunctionTime, 0, sizeof(globalFunctionsContext.lastFunctionTime));
+    }
+    else if (cmd == "stepb"){   /* one step = 10 ms with everything the radio does every 10 ms in the mixer task: timers, warnings, trims (doMixerPeriodicUpdates). Tones: B <step> <freq> <len> <pause> <flags> <incr> */
+      int n; in >> n;
+      for (int k = 0; k < n; k++){
+        g_tmr10ms++; toneTick++; keysPollingCycle(); getSwitchesPosition(!s_mixer_first_run_done); evalMixes(1); doMixerPeriodicUpdates();
+        if (mainRequestFlags & (1 << REQUEST_FLIGHT_RESET)){ mainRequestFlags &= ~(1 << REQUEST_FLIGHT_RESET); flightReset(false); }
+      }
+    }
+    else if (cmd == "dumpb"){ fprintf(out, "M %d %d %d\n", (int)timersStates[0].val, (int)timersStates[1].val, (int)timersStates[2].val); }
     else if (cmd == "dumpt"){   /* the value of each trim in each flight mode */
       fprintf(out, "T");
       for (int f = 0; f < MAX_FLIGHT_MODES; f++) for (int i = 0; i < 4; i++) fprintf(out, " %d", getTrimValue(f, i));

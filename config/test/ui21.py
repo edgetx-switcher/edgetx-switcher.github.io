@@ -131,7 +131,7 @@ async def main():
         # ---- 5. example row of the key shapes: readable on phones and on a computer ----
         async def demo_ok(label):
             bad = []
-            for shape in ('round', 'square', 'rect', 'vrect', 'arrow'):
+            for shape in ('round', 'square', 'rect', 'vrect', 'arrow', 'fork'):
                 for gap in (True, False):
                     await pg.locator('.shapepick [data-shape=%s]' % shape).click()
                     tg = pg.locator('#modal .togrow', has_text='Espace au centre').locator('input')
@@ -146,7 +146,7 @@ async def main():
                         const all = caps.concat(kr); if (Math.min(...all.map(x => x.left)) < card.left - 1 || Math.max(...all.map(x => x.right)) > card.right + 1) out.push('outside its frame');
                         return out; }''')
                     if r: bad.append('%s%s: %s' % (shape, ' gap' if gap else '', ', '.join(r)))
-            check(not bad, '%s: example row readable for the 5 shapes, with and without the gap %s' % (label, bad or ''))
+            check(not bad, '%s: example row readable for the 6 shapes, with and without the gap %s' % (label, bad or ''))
         async def strip_ok(label):
             r = await pg.evaluate('''() => { const caps = [...document.querySelectorAll('#strip .key .cap')].map(e => e.getBoundingClientRect()), kts = [...document.querySelectorAll('#strip .key .kt')], out = [];
                 const kr = kts.map(e => e.getBoundingClientRect());
@@ -157,7 +157,7 @@ async def main():
         async def open_shapes():
             await pg.evaluate("document.querySelector('#bTool').click()"); await pg.wait_for_timeout(400)
             await pg.locator('#shapeDemo').scroll_into_view_if_needed()
-        for shape in ('round', 'square', 'rect', 'vrect', 'arrow'):
+        for shape in ('round', 'square', 'rect', 'vrect', 'arrow', 'fork'):
             await pg.evaluate("(s) => { const p = JSON.parse(localStorage.getItem('etxm.prefs')); p.shape = s; localStorage.setItem('etxm.prefs', JSON.stringify(p)); }", shape)
             await pg.evaluate("document.querySelector('#bTool').click()"); await pg.wait_for_timeout(300)
             await pg.locator('.shapepick [data-shape=%s]' % shape).click(); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
@@ -169,7 +169,7 @@ async def main():
         await big.click(); await pg.wait_for_timeout(200); await pg.locator('#shapeDemo').scroll_into_view_if_needed()
         await demo_ok('phone 412 px, large text')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        for shape in ('round', 'square', 'rect', 'vrect', 'arrow'):
+        for shape in ('round', 'square', 'rect', 'vrect', 'arrow', 'fork'):
             await pg.evaluate("document.querySelector('#bTool').click()"); await pg.wait_for_timeout(300)
             await pg.locator('.shapepick [data-shape=%s]' % shape).click(); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
             await strip_ok('phone 412 px, large text, %s' % shape)
@@ -219,7 +219,7 @@ async def main():
         await pg.screenshot(path=f'{SHOTS}/216_pc_narrow_big.png')
         await pg.evaluate("() => { const p = JSON.parse(localStorage.getItem('etxm.prefs') || '{}'); p.big = false; localStorage.setItem('etxm.prefs', JSON.stringify(p)); }")
         await pg.set_viewport_size({'width': 1280, 'height': 860}); await pg.reload(); await pg.wait_for_timeout(900)
-        for shape in ('round', 'square', 'rect', 'vrect', 'arrow'):
+        for shape in ('round', 'square', 'rect', 'vrect', 'arrow', 'fork'):
             await pg.evaluate("document.querySelector('#bTool').click()"); await pg.wait_for_timeout(300)
             await pg.locator('.shapepick [data-shape=%s]' % shape).click(); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
             await strip_ok('computer 1280 px, %s' % shape)

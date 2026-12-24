@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.16.0
+Version 0.16.1
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -214,7 +214,8 @@ The file opens in **TEST** mode (in green). On the preview, a green **T** badge 
 | Press a button | Click its key or its cell, or type 1 to 6 on the keyboard. |
 | Change page | Click the arrows under the screen, or use ← and → on the keyboard. |
 | Show the Footer menu | Turn on the **Footer** switch (the name of each switch is written just above it). |
-| Hear the announcements | Turn on the **Audio** switch. The announcements are those of the buttons, of the pages, of the cells of the status table and of the Play track functions of the model. |
+| Hear the announcements | Turn on the **Audio** switch. The announcements are those of the buttons, of the pages and of the cells of the status table. Those of the Play track functions of the model are always heard: on the radio too, the `MUTE` switch does not cut them. |
+| Hear and see the beeps | Look at the **Beeps** loudspeaker, to the right of **Armed**: it lights up at each beep of the radio (see [below](#the-beeps)). |
 | Try the in-flight lock | Turn on the **Armed** switch. If the padlock is closed, LOCKED is shown and the buttons are locked; if only trims turn the pages, the arrows no longer turn them. |
 | Change the status table | Drag the ranges of the channels under the screen (or ← and → when a range is selected). |
 | Move a stick | Drag its drawing under the screen, when the radio has LEDs around its sticks (see [below](#the-sticks-and-their-leds)), or use the **TEST** part of the **Model** page. |
@@ -246,6 +247,26 @@ Some radios have a ring of LEDs around each stick. EdgeTX lights them with Lua s
 - A script that is not on the SD card, or that stops on an error, is named under the sticks.
 
 Radios for which EdgeTX gives the place of the LEDs: RadioMaster TX15, TX15 MAX, GX15, GX10, TX16S MK3, FlySky ST16. On the Jumper T15 Pro, T18-H7 and T22, EdgeTX drives a single colour for the whole: the ring is plain. The rings are sometimes optional: the editor shows what the model asks for, not what is fitted on your radio. The colours were compared with those of the EdgeTX 2.12.5 firmware compiled from its sources, over more than 6000 cycles, with the 21 scripts of EdgeTX.
+
+### The beeps
+
+The **Beeps** loudspeaker, to the right of the **Armed** switch on the Buttons and Model pages, is grey at rest. It lights up once per beep: two quick flashes for a double beep, three for a triple one. The beep is heard at the same time, with the pitch and the length of the radio.
+
+| What beeps | Details |
+| --- | --- |
+| **Mix warning** (Warning 1, 2 or 3 of a mix line) | 1, 2 or 3 beeps every 4 seconds while the line acts |
+| **Play sound** functions | The 16 sounds of EdgeTX, with their repeat |
+| **Trims** | At each step, at the centre and at the end; a trim turned off does not beep |
+| **Sticks and pots at the centre** | If they are chosen in **Center beep**, in the model settings on the radio |
+| **Timers** | Countdown and end; the timers run in TEST, and a **Timer** zone of the top bar shows their value |
+
+- **Why this beep?** Hover over the loudspeaker, or touch it: the last beep is explained, for example “mix warning, CH8 BUZZER (1 beep)”.
+- When the SD card of the working place has a voice file for an event (`SYSTEM/midtrim.wav`, `mixwarn1.wav`, `timovr1.wav`…), the radio plays it instead of the beep: so does the editor.
+- **Loudspeaker crossed out**: the **Beeps** setting of the radio is on “none” or on “alerts only” (**Radio settings** part).
+- The sound is turned off in the tool settings; the loudspeaker still lights up.
+- Not simulated: the alerts of the radio (battery, telemetry lost, checks at power on), the beep of the keys and of the screen, and the vibrations.
+
+The beeps and the timers were compared with the EdgeTX 2.12.5 firmware compiled from its sources: more than 340,000 beeps identical, at the same instant.
 
 ## EDIT mode
 
@@ -573,7 +594,7 @@ The **Model** button of the top bar, or **Read an EdgeTX model** on the welcome 
 
 **The buttons of the top bar**, visible even at the bottom of the page:
 
-- **Write / Read**, a button with two sides. The mode in force is reduced to its initial: **R** on green in Read, **W** blinking in red in Write. The other side bears the full name of the mode a click chooses. On a phone, only the two initials are shown. In **Read**, nothing can be changed; **Write** lets you change the logical switches, mixes, inputs, outputs, curves, flight modes, global variables, special functions, screens, timers, model settings, modules, sensors and the radio settings (see below);
+- **Write / Read**, right after the name of the model, a button with two sides; the other buttons are in the same order as on the Buttons page. The mode in force is reduced to its initial: **R** on green in Read, **W** blinking in red in Write. The other side bears the full name of the mode a click chooses. On a phone, only the two initials are shown. In **Read**, nothing can be changed; **Write** lets you change the logical switches, mixes, inputs, outputs, curves, flight modes, global variables, special functions, screens, timers, model settings, modules, sensors and the radio settings (see below);
 - **Undo** and **Redo**: the same as on the Buttons page (see [Undoing a change](#undoing-a-change));
 - **the check**: a green tick when everything is in order, otherwise the number of points to check. The tip sums up; a click opens the details: points to check (each one leads to its part), file and working place, changes waiting, **settings the flight depends on** (stick mode, throttle, arming, module, failsafe, throttle warning), room used and result of the format check.
 
@@ -608,7 +629,7 @@ The numbers are those of the radio and of Companion: L1 is the first logical swi
 
 The **TEST** part computes the model as the radio does, every 10 ms: move the sticks (by their slider or by dragging their drawing: one follows the other) and the S1 and S2 pots (double-click to centre), the switches (SA to SF by their type, momentary SF) and the trims. You see each channel live (in % and µs), the EdgeTX Switcher screen, the flight mode, the logical switches that are on and the global variables.
 
-**The same radio as on the Buttons page.** The **Footer**, **Audio** and **Armed** switches are the same as on the Buttons page, and whatever you do on one page shows on the other, announcements included. A setting changed on one side acts at once on the other, without interrupting the test. **All centred** puts the sticks back to the centre; **Reset** starts again as when the model is switched on (persistent logical switches in their saved state, buttons in their start state), on both pages.
+**The same radio as on the Buttons page.** The **Footer**, **Audio** and **Armed** switches and the **[Beeps](#the-beeps)** loudspeaker are the same as on the Buttons page, and whatever you do on one page shows on the other, announcements included. A setting changed on one side acts at once on the other, without interrupting the test. **All centred** puts the sticks back to the centre; **Reset** starts again as when the model is switched on (persistent logical switches in their saved state, buttons in their start state), on both pages.
 
 **Momentary switches and trims.** SF and the two buttons of each trim (− and +) act while you press. The **padlock** next to them keeps them pressed, to try several controls together; **Release all** frees them all. Showing the Footer menu closes the padlock of the switch that calls it. The trims are named by their place on the radio (T1 right horizontal, T2 right vertical, T3 left vertical, T4 left horizontal) and by their stick. They are drawn at their place: T3 and T2 between the two sticks, T4 and T1 below. Their value, or “off”, shows between the two buttons; a button held repeats as on the radio, and a trim chosen in `PAGE_PREV` / `PAGE_NEXT` turns the page.
 
@@ -616,7 +637,7 @@ The **TEST** part computes the model as the radio does, every 10 ms: move the st
 
 ![TEST: model armed, channels, screen and logical switches live](img/editor_model_test.jpg)
 
-This computation is the EdgeTX 2.12 firmware's: it was compared, state by state, with the firmware compiled from its sources, on test models that use every function (logical switches, flight modes with fades, global variables, inputs, curves, mixer lines, delays and slow, outputs, Override and Adjust GV functions). Telemetry, timers, Lua scripts other than EdgeTX Switcher and those of the LEDs, and trainer are not simulated (value 0, switch off); the tool says so when the model uses them. Before flying, always check on the ground, propellers off, on the radio itself.
+This computation is the EdgeTX 2.12 firmware's: it was compared, state by state, with the firmware compiled from its sources, on test models that use every function (logical switches, flight modes with fades, global variables, inputs, curves, mixer lines, delays and slow, outputs, Override and Adjust GV functions, timers, beeps). Telemetry, Lua scripts other than EdgeTX Switcher and those of the LEDs, and trainer are not simulated (value 0, switch off); the tool says so when the model uses them. Before flying, always check on the ground, propellers off, on the radio itself.
 
 ### Editing the logical switches
 
@@ -790,7 +811,7 @@ The gear ⚙️, top right, opens the settings of the editor. They change nothin
 | 🌐 **Language** | Language of the editor (also from the FR / EN menu, top right). The language of the radio messages is set in the general settings of the file. |
 | 🧩 **Display** | **Full**: every setting. **Simplified**: see [below](#simplified-display). |
 | 👓 **Comfort** | Large text, help always shown, show the guided tour again, list of keyboard shortcuts. |
-| 🔘 **Shape of the keys under the screen** | Each shape is shown by its drawing: round, square, rectangles, vertical rectangles or arrows. The **Space in the middle** option leaves a small space between the two halves of the row (3 and 3 buttons, or 2 and 2 on a radio with 4 buttons), for every shape. The example shows the result. Choosing a radio sets the shape and the space as on its buttons, when they are known; you can change them afterwards. |
+| 🔘 **Shape of the keys under the screen** | Each shape is shown by its drawing: round, square, rectangles, vertical rectangles, arrows or forks. The **Space in the middle** option leaves a small space between the two halves of the row (3 and 3 buttons, or 2 and 2 on a radio with 4 buttons), for every shape. The example shows the result. Choosing a radio sets the shape and the space as on its buttons, when they are known; you can change them afterwards. |
 | 💾 **Working place** | The structure of Companion, or the SD card of the radio: the same choice as **Open a working place…**. It is also used for the announcements and the backgrounds. |
 | 🔊 **Voice announcements** | Turns the announcements on in TEST and sets their volume. |
 | 🖼️ **Preview background** | Shows the background image of your radio, to judge how readable the texts are. The pictures of the SD card are read after the settings open, then kept: on a phone, the list may take a few seconds to fill the first time. |
@@ -875,6 +896,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.16.1 | **Beeps**: a loudspeaker, on the Buttons and Model pages, lights up and sounds at each beep of the radio (mix warnings, Play sound, trims, centres, timers) and says why. **Timers** simulated in TEST. **Model page**: Write / Read button beside the name of the model, the rest at the same positions as on the Buttons page. **Keys** of the RadioMaster GX10 and GX10 MAX and of the Jumper T15-H7, T18-H7 and T22, with a new shape, forks. Fixed: with arrow keys, the ring of the long press and the frame of the groups could not be seen; in TEST, **Audio** also cut the Play track functions of the model. |
 | 0.16.0 | **LEDs of the sticks** in TEST, on both pages, with the real Lua scripts of the model. **Sticks drawn**, linked with the sliders both ways, trims at their place around them. **One line per radio** (20 radios), recognised when opening; the keys take the shape and the spacing of its buttons; touch screen known for each radio. **Telemetry**: sensors of the radio link apart, check set back when the sensor changes in kind, altitude and position hold, manual mode and turtle mode of INAV, 5 s delay at the start. Fixed: the help wrongly advised another sensor for the video power and PIT mode. |
 | 0.15.1 | Fixed: in TEST, an announcement played both by a special function of the model and by a status cell could be heard twice, depending on the moment of the press. |
 | 0.15.0 | **Confirmation by telemetry** (EdgeTX Switcher 0.7.3): green tick or red cross in the status table, failure announcement common or own to each channel, adjustable delay, `FM` sensor added to the model, simulated drone in TEST. **Simplified display**, as an option: the less common settings are folded. Model page: name of the model, file, radio and EdgeTX version at the top left; Write / Read button of fixed width; a theme is chosen without the page moving, the thumbnail chosen is orange. |

@@ -1118,6 +1118,11 @@ function render(ctx, R, o){
 const TBF = [3, 4, 5, 6, 7];
 const C_KEY = q([255, 196, 0]), C_DIM = q([150, 150, 150]);
 const POP_BG = q([24, 28, 36]), POP_DIM = q([150, 160, 175]);
+/* timerText() of the widget: the name of the timer (TMR1 if it has none) and its value; tm: {v, name}, absent: at zero */
+function timerText(tm, n){
+  const v = tm ? Math.abs(tm.v) : 0, two = (x) => String(x).padStart(2, '0'), hh = Math.floor(v / 3600);
+  return [tm && tm.name || 'TMR' + n, (tm && tm.v < 0 ? '-' : '') + (hh ? hh + ':' : '') + two(Math.floor(v / 60) % 60) + ':' + two(v % 60)];
+}
 function renderApp(ctx, R, o){
   const {cfg, fx, G} = R; const lcd = Lcd(ctx, fx);
   const hdr = o.hdr || 'rgba(12,63,102,0.92)';
@@ -1140,7 +1145,7 @@ function renderApp(ctx, R, o){
       if (bl > 10){ lcd.drawRect(bx, by, bl, bh, WHITE); lcd.fillRect(bx + bl, by + floor(bh / 4), 2, bh - 2 * floor(bh / 4), WHITE); lcd.fillRect(bx + 2, by + 2, floor((bl - 4) * 0.8 + 0.5), bh - 4, q([0, 200, 60])); }
     }
     else if (z.t === 'VALUE'){ const v = (o.value && o.value(z.src)) || (z.src.toLowerCase() === 'tx-voltage' ? '7.9V' : /^ch\d+$/i.test(z.src) ? '0%' : '---'); labelled(z.label, v, x, y, l, h); }
-    else if (z.t === 'TIMER') labelled('TMR' + z.n, '00:00', x, y, l, h);
+    else if (z.t === 'TIMER'){ const [lab, txt] = timerText(o.timer && o.timer(z.n - 1), z.n); labelled(lab, txt, x, y, l, h); }
     else if (z.t === 'TEXT') centered(z.text, x, y, l, h, z.col ? q(z.col) : WHITE);
     else if (z.t === 'SWITCH'){ const on = o.zoneOn ? o.zoneOn(i) : true; const bg = on ? z.cOn : z.cOff; if (bg) lcd.fillRect(x, y, l, h, q(bg)); centered(on ? z.on : z.off, x, y, l, h, WHITE, 2); }
   });
@@ -1166,6 +1171,6 @@ function message(ctx, scr, txt){
   lcd.fillRect(0, 0, W, H, BLACK); lcd.textLines(4, 2, W - 8, H - 4, txt, 7, WHITE);
 }
 function T2(lang, key, ...a){ const old = LANG; setLanguage(lang); const s = T(key, ...a); LANG = old; return s; }
-return {load, render, renderApp, appGeom, topbarUnits, ZEX, message, screen, fontsFor, TOPBAR, T:T2, setLanguage, LANGUAGES, Lcd, sizeText:(scr, txt, fi) => fontsFor(scr).sizeText(txt, fi)};
+return {load, render, renderApp, timerText, appGeom, topbarUnits, ZEX, message, screen, fontsFor, TOPBAR, T:T2, setLanguage, LANGUAGES, Lcd, sizeText:(scr, txt, fi) => fontsFor(scr).sizeText(txt, fi)};
 })();
 if (typeof module !== 'undefined') module.exports = RADIO;

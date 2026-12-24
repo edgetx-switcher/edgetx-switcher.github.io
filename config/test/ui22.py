@@ -24,7 +24,7 @@ async def open_tiny(pg, URL):
     await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
 
 TOP_OK = '''() => { const top = document.querySelector('.top'), R = e => e.getBoundingClientRect(), out = [];
-  const vis = [...document.querySelectorAll('.top .brand, .top .fname, .top .acts>*')].filter(e => e.offsetParent && R(e).width > 0);
+  const vis = [...document.querySelectorAll('.top .brand, .top .fname, .top>#bMode, .top .acts>*')].filter(e => e.offsetParent && R(e).width > 0);
   for (const e of vis){ const r = R(e); if (r.left < -1 || r.right > innerWidth + 1) out.push((e.id || e.className) + ' outside');
     if (e.scrollWidth > e.clientWidth + 1 && e.tagName === 'BUTTON') out.push(e.id + ' text cut'); }
   for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++){ const a = R(vis[i]), b = R(vis[j]);

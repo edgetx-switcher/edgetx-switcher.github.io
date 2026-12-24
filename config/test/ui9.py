@@ -166,11 +166,29 @@ async def main():
         # ---- 8. keys like those of the radio ----
         check('gap3' in (await pg.locator('#strip').get_attribute('class')) and 'shape-round' in (await pg.locator('#strip').get_attribute('class')), 'TX15: round keys, space between SW3 and SW4')
         await pg.click('#bTool'); await pg.wait_for_timeout(300)
-        check(await pg.locator('#modal .shapepick button').count() == 5 and await pg.locator('#modal .shapepick button[data-shape=arrow] svg').count() == 1, 'tool: the shapes drawn, one drawing per choice')
+        check(await pg.locator('#modal .shapepick button').count() == 6 and await pg.locator('#modal .shapepick button[data-shape=arrow] svg').count() == 1, 'tool: the shapes drawn, one drawing per choice')
         await pg.click('#modal .shapepick button[data-shape=arrow]'); await pg.wait_for_timeout(300)
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         cls = await pg.locator('#strip').get_attribute('class')
         check('shape-arrow' in cls and await pg.locator('#strip .key.c1.pl').count() == 1 and await pg.locator('#strip .key.c6.pr').count() == 1, 'arrows: keys 1-3 point left, 4-6 right')
+        # cut-out keys: the ring of the long press, the frames of the group and the check are whole (seen on the screen)
+        for shape in ('arrow', 'fork', 'rect'):
+            await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.click('#modal .shapepick button[data-shape=%s]' % shape); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(250)
+            box = lambda i: pg.locator('#strip .key.c%d .cap' % i).bounding_box()
+            async def frame(i, colour):   # pixels of that colour above and below the key, outside its box, over its whole width
+                c = await box(i); from PIL import Image; import io
+                im = Image.open(io.BytesIO(await pg.screenshot(clip={'x':c['x'], 'y':c['y'] - 9, 'width':c['width'], 'height':c['height'] + 18}))).convert('RGB'); w, h = im.size
+                hit = lambda y0, y1: sum(any(sum(abs(a - b) for a, b in zip(im.getpixel((x, y)), colour)) < 90 for y in range(y0, y1)) for x in range(4, w - 4)) / (w - 8)
+                return min(hit(0, 9), hit(h - 9, h))
+            c = await box(2); await pg.mouse.move(c['x'] + c['width'] / 2, c['y'] + c['height'] / 2); await pg.mouse.down(); await pg.wait_for_timeout(520)
+            ring = await pg.evaluate("() => { const k = document.querySelector('#strip .key.lping .cap'); if (!k) return null; const a = getComputedStyle(k, '::after'); return [getComputedStyle(k).clipPath, a.top, a.content]; }")
+            await pg.wait_for_timeout(700); await pg.mouse.up(); await pg.mouse.move(5, 5); await pg.wait_for_timeout(300)
+            check(ring and ring[0] == 'none' and ring[1] == '-7px', '%s: the ring of the long press is not cut %r' % (shape, ring))
+            cl = await pg.evaluate("() => [...document.querySelectorAll('#strip .key')].map(k => k.classList.contains('gpin') ? 'in' : k.classList.contains('gpcand') ? 'near' : '')")
+            f = [round(await frame(i + 1, (255, 176, 32)), 2) for i, v in enumerate(cl) if v == 'in']; n = [round(await frame(i + 1, (20, 98, 184)), 2) for i, v in enumerate(cl) if v == 'near']
+            check(f and n and min(f) > .9 and min(n) > .4, '%s: a frame around each key of the group, dashes around its neighbours %r %r %r' % (shape, cl, f, n))
+            g = await pg.locator('#strip .key.c2 .gpok').bounding_box(); check(abs(g['width'] - g['height']) < 1.5, '%s: the green check is round %r' % (shape, g))
+            await pg.keyboard.press('Escape'); await pg.wait_for_timeout(250)
         check(not errs, 'no page error %r' % errs)
         await b.close()
     os.remove(newsnd)

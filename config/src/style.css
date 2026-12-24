@@ -414,21 +414,29 @@ table.keys{border-collapse:collapse;width:100%}table.keys td{padding:.3rem .4rem
 .addpage.reuse{border-style:dotted;color:var(--mute);font-weight:600}
 .reuselist{display:grid;gap:.35rem;max-height:min(50vh,26rem);overflow:auto;margin:.4rem 0}
 .reuselist small{color:var(--mute)}
-/* keys like those of the radio: vertical rectangles, arrows, real gap between two keys */
+/* keys like those of the radio: vertical rectangles, arrows, forks, real gap between two keys */
 .shape-vrect .key .cap{width:1.9rem;height:3.4rem;border-radius:7px}
 .shape-vrect .key .led{inset:.35rem;border-radius:4px}
 .shape-vrect .key.lping .cap::after{border-radius:10px}
-.shape-arrow .key .cap{width:4.2rem;height:2.5rem;border-radius:5px}
-.shape-arrow .key.pl .cap{clip-path:polygon(0 50%,32% 0,100% 0,100% 100%,32% 100%)}
-.shape-arrow .key.pr .cap{clip-path:polygon(0 0,68% 0,100% 50%,68% 100%,0 100%)}
+/* arrows and forks: only the drawing of the key is cut out (::before), never the key itself: the ring of the long
+   press, the frames of a group and its green check stay whole */
+.shape-arrow .key .cap,.shape-fork .key .cap{width:4.2rem;height:2.5rem;border-radius:5px;background:none;box-shadow:none}
+.shape-arrow .key .cap::before,.shape-fork .key .cap::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#3A4047,#1F2328);box-shadow:inset 0 -3px 0 rgba(0,0,0,.4);clip-path:var(--cut)}
+.shape-arrow .key.pl{--cut:polygon(0 50%,32% 0,100% 0,100% 100%,32% 100%)}
+.shape-arrow .key.pr{--cut:polygon(0 0,68% 0,100% 50%,68% 100%,0 100%)}
+.shape-fork .key.pl{--cut:polygon(0 30%,46% 30%,80% 0,100% 8%,83% 50%,100% 92%,80% 100%,46% 70%,0 70%)}
+.shape-fork .key.pr{--cut:polygon(100% 30%,54% 30%,20% 0,0 8%,17% 50%,0 92%,20% 100%,54% 70%,100% 70%)}
+.shape-fork .key .led{inset:.3rem;border-radius:0;clip-path:var(--cut)}
+.shape-arrow .key.lping .cap::after,.shape-fork .key.lping .cap::after{border-radius:9px}
+.shape-arrow .key .gpok,.shape-fork .key .gpok{inset:8% auto 8% 50%;width:auto;aspect-ratio:1;transform:translateX(-50%)}
 .shape-arrow .key .led{inset:.45rem .8rem;border-radius:4px}
 .shape-arrow .key.pl .led{left:1.3rem}.shape-arrow .key.pr .led{right:1.3rem}
-.shape-arrow .key.on .cap{outline:none}.shape-arrow .key.on{filter:drop-shadow(0 0 1.5px var(--sel)) drop-shadow(0 0 1.5px var(--sel)) drop-shadow(0 0 1.5px var(--sel))}
+.strip:not(.gp).shape-arrow .key.on .cap,.strip:not(.gp).shape-fork .key.on .cap{outline:none}.strip:not(.gp).shape-arrow .key.on,.strip:not(.gp).shape-fork .key.on{filter:drop-shadow(0 0 1.5px var(--sel)) drop-shadow(0 0 1.5px var(--sel)) drop-shadow(0 0 1.5px var(--sel))}
 .strip.gap3 .key.c3,.strip.gap3 .kn.c3,.strip.gap3 .bub.be3{margin-right:1.1rem}
 .strip.gap3 .key.c4,.strip.gap3 .kn.c4,.strip.gap3 .bub.bs4{margin-left:1.1rem}
 .strip.gap2 .key.c2,.strip.gap2 .kn.c2,.strip.gap2 .bub.be2{margin-right:1.1rem}
 .strip.gap2 .key.c3,.strip.gap2 .kn.c3,.strip.gap2 .bub.bs3{margin-left:1.1rem}
-@media (max-width:700px){.shape-vrect .key .cap{width:1.6rem;height:2.9rem}.shape-arrow .key .cap{width:3.2rem;height:2rem}.strip.gap3 .key.c3,.strip.gap3 .kn.c3,.strip.gap3 .bub.be3{margin-right:.5rem}.strip.gap3 .key.c4,.strip.gap3 .kn.c4,.strip.gap3 .bub.bs4{margin-left:.5rem}.strip.gap2 .key.c2,.strip.gap2 .kn.c2,.strip.gap2 .bub.be2{margin-right:.5rem}.strip.gap2 .key.c3,.strip.gap2 .kn.c3,.strip.gap2 .bub.bs3{margin-left:.5rem}}
+@media (max-width:700px){.shape-vrect .key .cap{width:1.6rem;height:2.9rem}.shape-arrow .key .cap,.shape-fork .key .cap{width:3.2rem;height:2rem}.strip.gap3 .key.c3,.strip.gap3 .kn.c3,.strip.gap3 .bub.be3{margin-right:.5rem}.strip.gap3 .key.c4,.strip.gap3 .kn.c4,.strip.gap3 .bub.bs4{margin-left:.5rem}.strip.gap2 .key.c2,.strip.gap2 .kn.c2,.strip.gap2 .bub.be2{margin-right:.5rem}.strip.gap2 .key.c3,.strip.gap2 .kn.c3,.strip.gap2 .bub.bs3{margin-left:.5rem}}
 
 /* Open / Import: two clearly separate actions */
 .oicard{display:grid;gap:.5rem;padding:.8rem;border:2px solid var(--line);border-left-width:.45rem;border-radius:14px;background:var(--panel2)}
@@ -564,7 +572,7 @@ h2.qh .qbtn{font-size:.72em}
 /* a key never wider than its column (large text, rectangles, arrows): the row keeps a gap between two keys */
 .strip .grid{container-type:inline-size}
 .strip .key .cap{max-width:calc(100cqw / var(--n) - .8rem)}
-.strip.shape-rect .key .cap{max-height:calc((100cqw / var(--n) - .8rem) * .52)}.strip.shape-arrow .key .cap{max-height:calc((100cqw / var(--n) - .8rem) * .6)}
+.strip.shape-rect .key .cap{max-height:calc((100cqw / var(--n) - .8rem) * .52)}.strip.shape-arrow .key .cap,.strip.shape-fork .key .cap{max-height:calc((100cqw / var(--n) - .8rem) * .6)}
 /* example row of the tool settings: smaller keys, so the six fit with their names */
 #shapeDemo .key{min-width:0;padding:.35rem 0 .3rem;gap:.25rem}
 #shapeDemo .key .cap{width:2.3rem;height:2.3rem;border-radius:9px}
@@ -574,20 +582,21 @@ h2.qh .qbtn{font-size:.72em}
 #shapeDemo.shape-rect .key .led{inset:.28rem;border-radius:4px}
 #shapeDemo.shape-vrect .key .cap{width:1.4rem;height:2.5rem;border-radius:6px}
 #shapeDemo.shape-vrect .key .led{inset:.26rem;border-radius:3px}
-#shapeDemo.shape-arrow .key .cap{width:3rem;height:1.8rem;border-radius:4px}
+#shapeDemo.shape-arrow .key .cap,#shapeDemo.shape-fork .key .cap{width:3rem;height:1.8rem;border-radius:4px}
 #shapeDemo.shape-arrow .key .led{inset:.32rem .55rem}
+#shapeDemo.shape-fork .key .led{inset:.22rem;border-radius:0}
 #shapeDemo.shape-arrow .key.pl .led{left:.95rem}#shapeDemo.shape-arrow .key.pr .led{right:.95rem}
 #shapeDemo .key .kt{font-size:.62rem;letter-spacing:-.01em}
 #shapeDemo .bub{margin:0 .1rem}
 #shapeDemo .grid{container-type:inline-size}
 #shapeDemo .key .cap{max-width:calc(100cqw / 6 - .75rem)}
-#shapeDemo.shape-rect .key .cap{max-height:calc((100cqw / 6 - .75rem) * .52)}#shapeDemo.shape-arrow .key .cap{max-height:calc((100cqw / 6 - .75rem) * .6)}
+#shapeDemo.shape-rect .key .cap{max-height:calc((100cqw / 6 - .75rem) * .52)}#shapeDemo.shape-arrow .key .cap,#shapeDemo.shape-fork .key .cap{max-height:calc((100cqw / 6 - .75rem) * .6)}
 #shapeDemo.gap3 .key.c3,#shapeDemo.gap3 .bub.be3{margin-right:.45rem}#shapeDemo.gap3 .key.c4,#shapeDemo.gap3 .bub.bs4{margin-left:.45rem}
 @media (max-width:700px){
  #shapeDemo .key .cap{width:2rem;height:2rem}
  #shapeDemo.shape-rect .key .cap{width:2.55rem;height:1.4rem}
  #shapeDemo.shape-vrect .key .cap{width:1.25rem;height:2.2rem}
- #shapeDemo.shape-arrow .key .cap{width:2.55rem;height:1.6rem}
+ #shapeDemo.shape-arrow .key .cap,#shapeDemo.shape-fork .key .cap{width:2.55rem;height:1.6rem}
  #shapeDemo.shape-arrow .key.pl .led{left:.8rem}#shapeDemo.shape-arrow .key.pr .led{right:.8rem}
  #shapeDemo .key .kt{font-size:.56rem}
  #shapeDemo.gap3 .key.c3,#shapeDemo.gap3 .bub.be3{margin-right:.3rem}#shapeDemo.gap3 .key.c4,#shapeDemo.gap3 .bub.bs4{margin-left:.3rem}
@@ -622,12 +631,21 @@ body.isdirty #bSave::after{content:'';position:absolute;top:.15rem;right:.15rem;
 .top.f4 #brandName,.top.f4 #brandSub{display:none}
 .top.f5 #bOpen .lbs,.top.f5 #bSave .lbs{display:none}
 .top.f7 .fname .l2{display:none}.top.f8 .fname .nf{display:none}.top.f9 .fname{display:none}
+.top.f10{gap:.25rem;padding-left:.35rem;padding-right:.35rem}.top.f10 .acts{gap:0}.top.f10 .acts .btn,.top.f10 .acts .btn.ghost{padding-left:.3rem;padding-right:.3rem}.top.f10 .acts .check{padding-left:.25rem;padding-right:.25rem}
 .top.f6 .modesw{width:auto!important}.top.f6 .modesw .mf,.top.f6 .modesw button.on .mf{display:none}.top.f6 .modesw button .ms1,.top.f6 .modesw button.on .ms1{display:inline-flex;align-items:center;justify-content:center;min-width:1.55em;height:1.55em;font-weight:800}
 .top .fname{min-width:0}
 @media (min-width:701px){.acts>*{flex-shrink:0}.top .brand{flex-shrink:1;min-width:0;overflow:hidden}}
 @media (min-width:701px){.top .fname{flex:1 1 auto}}
+/* Model page: Read / Write right after the name of the model; the other buttons at the right, in the same order as on the Buttons page */
+@media (min-width:701px){.top #mvName{flex:0 1 auto;min-width:0}.top>#bMode{margin-left:.2rem}}
 @media (min-width:1001px){.pagegrid{grid-template-columns:minmax(0,1fr)}}
 .togrow.ghostslot{visibility:hidden}
+/* the loudspeaker: grey, lit at each beep; crossed out when the radio is set to be quiet */
+.bip{display:grid;place-items:center;width:3.3rem;height:1.9rem;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:var(--mute)}
+.bip .ic{width:1.35rem;height:1.35rem;vertical-align:0;opacity:.75}.bip .wv,.bip .no{opacity:0}
+.bip.lit{background:var(--sel);border-color:var(--sel);color:#201500;box-shadow:0 0 0 3px color-mix(in srgb,var(--sel) 35%,transparent)}.bip.lit .ic,.bip.lit .wv{opacity:1}
+.bip.off:not(.lit) .no{opacity:1}
+@media (max-width:700px){.bip{width:2.6rem;height:1.5rem}.bip .ic{width:1.15rem;height:1.15rem}:root[data-big] .bip{width:2.1rem;height:1.2rem}:root[data-big] .bip .ic{width:.95rem;height:.95rem}}
 /* ===== EdgeTX model view (read only) ===== */
 .mview{height:calc(100dvh - var(--toph));overflow:auto;padding:.8rem 1rem 2rem}
 .mvwrap{max-width:84rem;margin:0 auto;display:grid;gap:.7rem}

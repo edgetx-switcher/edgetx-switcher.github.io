@@ -141,9 +141,11 @@ function create(SIM, LK){
       else if (/^\d+$/.test(rep) && +rep > 0 && now - was[i] >= +rep * 1000){ sfWas[i] = now; out.push(f.p[0]); } });
     return out;
   }
+  /* the beeps of the model since the last call, in the order of the radio (modelsim.js takeBeeps) */
+  const beeps = () => sim ? sim.takeBeeps() : [];
   /* what each trim shows, by place T1 to T4, in trim steps */
   const trims = () => { const md = radio ? Math.max(0, Math.min(3, M().stickMode)) : 1; return TRIMPOS.map(r => { const x = sim.trimState(r[md]); return x.mode === 'trim' ? x.v : 0; }); };
-  return {load, drop, reset, step, outs, pct, isOn, canSet, setOn, named, go, force, forced, lever, reach, write, putSw, tracks, trims, ui,
+  return {load, drop, reset, step, outs, pct, isOn, canSet, setOn, named, go, force, forced, lever, reach, write, putSw, tracks, beeps, trims, ui,
     setReader(f){ obj = f; }, get sim(){ return sim; }, get text(){ return text; }};
 }
 return {create, TRIMPOS};

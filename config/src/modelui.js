@@ -936,7 +936,7 @@ function MODELUI(env){
   /* Armed, Audio, Footer: the switches of the Buttons page (TEST), in the same state */
   function testBar(){
     const s2 = swApi() ? env.test.state() : {}, tog = (k, label, set, tip) => h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', 'data-tt':k, title:tip || null, on:{change:(e) => set(e.target.checked)}}), h('span', {text:label}));
-    return h('div', {class:'stagebar mvtestbar', id:'mvTestBar'}, s2.footer ? tog('foot', t('footerShort'), (on) => env.test.foot(on)) : null, s2.mute ? tog('audio', t('audio'), (on) => env.test.audio(on), t('simMute', {sw:s2.mute})) : null, s2.arm ? tog('arm', t('armedShort'), (on) => env.test.arm(on)) : null,
+    return h('div', {class:'stagebar mvtestbar', id:'mvTestBar'}, s2.footer ? tog('foot', t('footerShort'), (on) => env.test.foot(on)) : null, s2.mute ? tog('audio', t('audio'), (on) => env.test.audio(on), t('simMute', {sw:s2.mute})) : null, s2.arm ? tog('arm', t('armedShort'), (on) => env.test.arm(on)) : null, env.test.bip ? env.test.bip() : null,
       h('span', {class:'sp'}), h('button', {class:'btn', id:'mvRestart', title:t('mvResetTip'), on:{click:() => { env.test.reset(); render(); }}}, t('reset')));
   }
   const pct = (v) => (v / 10.24).toFixed(1);

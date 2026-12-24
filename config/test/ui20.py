@@ -31,8 +31,8 @@ async def main():
         pg = await opened(ctx, URL, errs)
 
         # ---- 1. stage bar: each switch has its name just above it ----
-        rows = await pg.evaluate("() => [...document.querySelectorAll('#stagebar .togrow')].map(l => { const s = l.querySelector('span').getBoundingClientRect(), i = l.querySelector('input').getBoundingClientRect(); return [l.textContent, s.bottom, i.top, Math.abs((s.left + s.right) / 2 - (i.left + i.right) / 2)]; })")
-        check(len(rows) == 3, 'three switches in simulation: Footer, Audio, Armé (%r)' % [r[0] for r in rows])
+        rows = await pg.evaluate("() => [...document.querySelectorAll('#stagebar .togrow')].map(l => { const s = l.querySelector('span').getBoundingClientRect(), i = l.querySelector('input, .bip').getBoundingClientRect(); return [l.textContent, s.bottom, i.top, Math.abs((s.left + s.right) / 2 - (i.left + i.right) / 2)]; })")
+        check(len(rows) == 4, 'three switches in simulation: Footer, Audio, Armé, and the loudspeaker (%r)' % [r[0] for r in rows])
         check(all(0 <= r[2] - r[1] <= 3 and r[3] < 6 for r in rows), 'each name sits right above its switch, centred (%r)' % rows)
         await pg.screenshot(path=f'{SHOTS}/200_toggles.png')
 
@@ -120,7 +120,7 @@ async def main():
             bb = await pg.locator(sel).bounding_box()
             check(bb and bb['x'] >= 0 and bb['x'] + bb['width'] <= 412.5 and bb['width'] >= 30, 'large text: %s inside the screen (%r)' % (sel, bb and round(bb['x'] + bb['width'])))
         rows = await pg.evaluate("() => [...document.querySelectorAll('#stagebar .seg, #stagebar .togrow')].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top + r.height / 2), Math.round(r.right)]; })")
-        check(len(rows) == 4 and max(r[0] for r in rows) - min(r[0] for r in rows) <= 12 and max(r[1] for r in rows) <= 412, 'large text: EDITION, SIMULATION and the three switches on one line (%r)' % rows)
+        check(len(rows) == 5 and max(r[0] for r in rows) - min(r[0] for r in rows) <= 12 and max(r[1] for r in rows) <= 412, 'large text: EDITION, SIMULATION the three switches and the loudspeaker on one line (%r)' % rows)
         await pg.screenshot(path=f'{SHOTS}/203_big_top.png')
         check(not errs, 'no page error %r' % errs)
         await b.close()

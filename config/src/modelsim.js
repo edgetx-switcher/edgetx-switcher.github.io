@@ -5,7 +5,8 @@
    compiled from the EdgeTX sources (config/tools/oracle/): same scenarios, same outputs (test/modelsim.js).
    One step = 10 ms: mixer (switches read as they are now), and every 10th step the logical switch timers
    (Timer, Sticky, Edge, delays and durations: 100 ms units, as on the radio).
-   Not simulated (value 0, switch off): telemetry, timers, Lua scripts, trainer, 6-position pots. The trim buttons are: checkTrims() of edgetx.cpp and the key repeat of keys.cpp. ===== */
+   Not simulated (value 0, switch off): telemetry, Lua scripts, trainer, 6-position pots. The trim buttons are: checkTrims() of edgetx.cpp and the key repeat of keys.cpp;
+   so are the three timers (timers.cpp) and every beep these parts make (audio.cpp): trims, sticks at the centre, mix warnings, timers, Play Sound. ===== */
 const MODELSIM = (() => {
 'use strict';
 const Y = (typeof ETXYAML !== 'undefined') ? ETXYAML : require('./etxyaml.js');
@@ -14,6 +15,16 @@ const CS_INIT = -32768, GVAR_MAX = 1024, OVERRIDE_UNDEF = -4096, MAX_ACT = 0xfff
 const STICKS = ['Rud', 'Ele', 'Thr', 'Ail'];
 /* the trim buttons as switches (yaml_datastructs_funcs.cpp): 2 per trim, minus then plus */
 const TRIM_KEYS = ['TrimRudLeft', 'TrimRudRight', 'TrimEleDown', 'TrimEleUp', 'TrimThrDown', 'TrimThrUp', 'TrimAilLeft', 'TrimAilRight', 'TrimT5Down', 'TrimT5Up', 'TrimT6Down', 'TrimT6Up', 'TrimT7Down', 'TrimT7Up', 'TrimT8Down', 'TrimT8Up'];
+const TIMER_MODES = ['OFF', 'ON', 'START', 'THR', 'THR_REL', 'THR_START'];
+/* ----- beeps: a tone is [frequency, length, pause, flags, step of the frequency]; flags: repeats (0 to 15) + NOW, as playTone() ----- */
+const NOW = 0x10, BF = 2250;
+/* the 16 sounds of Play Sound (audioEvent, AU_SPECIAL_SOUND_…), by their name in the model file */
+const SOUNDS = {Bp1:[[BF, 60, 20, 0, 0]], Bp2:[[BF, 120, 20, 0, 0]], Bp3:[[BF, 200, 20, 0, 0]], Wrn1:[[BF + 600, 120, 40, 2, 0]], Wrn2:[[BF + 900, 120, 40, 2, 0]], Chee:[[BF + 900, 80, 20, 2, 2]],
+  Rata:[[BF + 1500, 40, 80, 10, 0]], Tick:[[BF + 1500, 40, 400, 2, 0]], Sirn:[[450, 160, 40, 2, 2]], Ring:[[BF + 750, 40, 20, 10, 0], [BF + 750, 40, 80, 1, 0], [BF + 750, 40, 20, 10, 0]],
+  SciF:[[2550, 80, 20, 2, -1], [1950, 80, 20, 2, 1], [2250, 80, 20, 0, 0]], Robt:[[2250, 40, 20, 1, 0], [1650, 120, 20, 1, 0], [2550, 120, 20, 1, 0]], Chrp:[[BF + 1200, 40, 20, 2, 0], [BF + 1620, 40, 20, 3, 0]],
+  Tada:[[1650, 80, 40, 0, 0], [2850, 80, 40, 0, 0], [3450, 64, 36, 2, 0]], Crck:[[2550, 40, 80, 3, 0], [2550, 40, 160, 1, 0], [2550, 40, 80, 3, 0]],
+  Alrm:[[1650, 32, 68, 2, 0], [2250, 64, 156, 1, 0], [1650, 64, 76, 2, 0], [2250, 32, 168, 1, 0]]};
+const BEEP_MODES = {mode_quiet:-2, mode_alarms:-1, mode_nokeys:0, mode_all:1};
 const MODE_LUT = [[0, 1, 2, 3], [0, 2, 1, 3], [3, 1, 2, 0], [3, 2, 1, 0]];
 /* C helpers */
 const tr = Math.trunc;
@@ -61,6 +72,7 @@ function load(modelText, radioText){
     else if (swNames.includes(s)) k = {k:'sw', n:swNames.indexOf(s)};
     else if (s === 'MAX') k = {k:'max'};
     else if (s === 'MIN') k = {k:'min'};
+    else if ((x = /^Tmr([1-3])$/.exec(s))) k = {k:'tmr', n:+x[1] - 1};
     else { k = {k:'zero', name:s}; unsupported.add(s); }
     k.inv = inv; return k;
   };
@@ -85,7 +97,7 @@ function load(modelText, radioText){
 
   const expos = (Array.isArray(m.expoData) ? m.expoData : []).map(e => ({mode:+e.mode || 0, scale:+e.scale || 0, trimSource:+e.trimSource || 0, src:src(e.srcRaw), weight:snv(e.weight), offset:snv(e.offset),
     sw:swtch(e.swtch), curve:curve(e.curve), chn:+e.chn || 0, fm:fmBits(e.flightModes)})).filter(e => e.src);
-  const mixes = (Array.isArray(m.mixData) ? m.mixData : []).map(x => ({dest:+x.destCh || 0, src:src(x.srcRaw), carryTrim:+x.carryTrim || 0, mixWarn:+x.mixWarn || 0, mltpx:x.mltpx || 'ADD',
+  const mixes = (Array.isArray(m.mixData) ? m.mixData : []).map(x => ({dest:+x.destCh || 0, src:src(x.srcRaw), carryTrim:+x.carryTrim || 0, mixWarn:+x.mixWarn || 0, name:unq(x.name), mltpx:x.mltpx || 'ADD',
     delayPrec:+x.delayPrec || 0, speedPrec:+x.speedPrec || 0, fm:fmBits(x.flightModes), weight:snv(x.weight), offset:snv(x.offset), sw:swtch(x.swtch),
     delayUp:+x.delayUp || 0, delayDown:+x.delayDown || 0, speedUp:+x.speedUp || 0, speedDown:+x.speedDown || 0, curve:curve(x.curve)})).filter(x => x.src);
   /* at model load the radio sorts the lines by channel, keeping their order within a channel (sortMixerLines) */
@@ -127,10 +139,14 @@ function load(modelText, radioText){
       else { const s = src(p[2]); d.srcv = s; if (s && s.k === 'trim') d.trimGv = true; } }
     else { d.other = true; d.p = p; }
     return d; }).sort((a, b) => a.i - b.i);
+  const timers = [0, 1, 2].map(i => { const x = (m.timers || {})[i] || {}; return {start:+x.start || 0, sw:swtch(x.swtch), value:+x.value || 0, mode:Math.max(0, TIMER_MODES.indexOf(x.mode)), countdown:+x.countdownBeep || 0, minute:x.minuteBeep === '1',
+    keep:+x.persistent || 0, from:{0:20, 1:30, '-1':10}[+x.countdownStart || 0] || 5, elapsed:x.showElapsed === '1', name:unq(x.name)}; });
   const fsStart = swNames.map((n, i) => { if (!isFs[i]) return null; const c = cs[n] || cs[String(+n.slice(2) - 1)] || {}; return {start:c.start || 'START_OFF', state:c.state === '1', type:c.type, group:+c.group || 0}; });
   const ovr = (f) => ({model:{GLOBAL:0, OFF:1, ON:2}[m[f]] || 0, radio:+r[f] || 0});
   return {expos, mixes, ls, fms, gvars, limits, curves, sfs:cf(m.customFn), gfs:cf(r.customFn), swNames, swType, isFs, fsStart, pots, stickMode,
     thrReversed:m.throttleReversed === '1', thrTrim:m.thrTrim === '1', extendedTrims:m.extendedTrims === '1', thrTrimSw:+m.thrTrimSw || 0, trimInc:+m.trimInc || 0,
+    timers, thrTrace:src(m.thrTraceSrc) || {k:'stick', n:2}, centreBeep:+m.beepANACenter || 0,
+    beep:{mode:BEEP_MODES[r.beepMode] === undefined ? 0 : BEEP_MODES[r.beepMode], len:r.beepLength === undefined ? 0 : +r.beepLength - 2, pitch:15 * tr((+r.speakerPitch || 0) / 15)},
     sfFlag:ovr('modelSFDisabled'), gfFlag:ovr('radioGFDisabled'), switchesDelay:+r.switchesDelay || 0, unsupported:[...unsupported]};
 }
 
@@ -147,7 +163,7 @@ function create(modelText, radioText, opts){
     S.hw = M.swNames.map(() => 0);                            /* hardware position 0 up, 1 mid, 2 down */
     S.swPos = M.swNames.map(() => 0); S.midStart = M.swNames.map(() => 0);
     S.cfs = M.swNames.map(() => false);
-    S.tmr = 0; S.ticks = 0;
+    S.tmr = 0; S.ticks = 0; S.clock = 0;
     S.trimVal = M.fms.map(f => f.trims.map(t => t.value));
     S.gvVal = M.fms.map(f => f.gv.slice());
     S.lsw = []; for (let f = 0; f < MAX_FM; f++){ const a = []; for (let i = 0; i < NUM_LS; i++) a.push({state:false, lastValue:CS_INIT, timerState:0, timer:0, deltaTimer:0}); S.lsw.push(a); }
@@ -157,13 +173,16 @@ function create(modelText, radioText, opts){
     S.fpAct = new Array(MAX_FM).fill(0); S.delta = 0; S.fade = 0; S.lastFm = 255;
     S.safety = new Array(NUM_CH).fill(OVERRIDE_UNDEF); S.sfActive = {model:0n, radio:0n};
     S.tkeys = TRIM_KEYS.map(() => ({on:false, vals:0, cnt:0, state:0, killed:false})); S.trimEvt = null; S.trimGvar = new Array(8).fill(-1);
+    startTimers(); S.sec = 0; S.warn = 0; S.warnBy = []; S.fmT = -1; S.fmHeard = 255; S.centre = 0; S.quiet = 0;
     S.luaBuf = new Array(8).fill(0); S.luaR = 0; S.luaW = 0;   /* luaSetStickySwitchBuffer: CircularBuffer<uint8_t, 8> */
     /* logicalSwitchesInit(false) at model load: a persistent Sticky starts in its saved state */
     M.ls.forEach((l, i) => { if (l.func === 'FUNC_STICKY' && l.persist) S.lsw[S.curFm][i].lastValue = l.lsState ? 1 : 0; });
     /* function switches at start (setFSStartupPosition) */
     M.fsStart.forEach((f, i) => { if (!f) return; let st = f.start; if (f.type === 'TOGGLE') st = 'START_OFF'; S.cfs[i] = st === 'START_ON' ? true : st === 'START_OFF' ? false : f.state; });
-    readSwitches(true); evalMixes(1); S.firstRun = true; S.ticks = 0;
+    readSwitches(true); evalMixes(1); S.firstRun = true; S.ticks = 0; startTimers();
   }
+  /* the timers, the sounds and the resets start with the first cycle */
+  function startTimers(){ S.tst = M.timers.map(t => ({state:0, val:t.keep ? t.value : t.start, ms:0, cnt:0, sum:0})); S.lastT = {model:{}, radio:{}}; S.beeps = []; S.flightReset = false; }
   /* ----- switches ----- */
   function readSwitches(startup){   /* getSwitchesPosition: a 3-position switch shows its middle after SWITCHES_DELAY */
     const delay = 15 + M.switchesDelay;
@@ -174,7 +193,7 @@ function create(modelText, radioText, opts){
       else if (!S.midStart[i]) S.midStart[i] = S.tmr;
     });
   }
-  function getSwitch(s){
+  function getSwitch(s, midDelay){
     if (!s) return true;
     let r;
     switch (s.k){
@@ -184,12 +203,13 @@ function create(modelText, radioText, opts){
         const i = s.n; if (i < 0){ r = false; break; }
         if (M.isFs[i]){ const v = S.cfs[i]; r = s.pos === 0 ? !v : (s.pos === 2 ? v : false); break; }
         const t = M.swType[i];
-        r = S.hw[i] === s.pos;   /* switchState(): the position read now (the middle delay only serves sound functions) */
-        if (!r && s.pos === 2 && (t === '2POS' || t === 'TOGGLE')) r = S.hw[i] === 1;
+        const at = midDelay ? S.swPos[i] : S.hw[i];   /* switchState(): the position read now; the middle delay only serves sound functions */
+        r = at === s.pos;
+        if (!r && s.pos === 2 && (t === '2POS' || t === 'TOGGLE')) r = at === 1;
         break;
       }
       case 'ls': r = S.lsw[S.curFm][s.n].state; break;
-      case 'fm': r = s.n === S.curFm; break;
+      case 'fm': r = s.n === (midDelay ? S.fmHeard : S.curFm); break;
       case 'trimkey': r = S.tkeys[s.n].on; break;   /* trimDown(): the button read now */
       default: r = false;
     }
@@ -237,6 +257,7 @@ function create(modelText, radioText, opts){
       case 'ls': v = getSwitch({k:'ls', n:s.n}) ? 1024 : -1024; break;
       case 'ch': v = S.exChans[s.n]; break;
       case 'gv': v = gvValue(s.n, S.curFm); break;
+      case 'tmr': v = S.tst[s.n].val; break;
       default: v = 0;
     }
     return s.inv ? -v : v;
@@ -309,10 +330,14 @@ function create(modelText, radioText, opts){
     return x;
   }
   /* ----- inputs ----- */
-  function evalInputs(){
-    const thr = MODE_LUT[Math.min(M.stickMode, 3)].indexOf(2);
+  function evalInputs(normal){
     S.cal = S.ana.map((v, i) => (M.thrReversed && i === MODE_LUT[Math.min(M.stickMode, 3)][2] && i < 4) ? -v : v);
-    void thr;
+    if (normal){   /* a stick or a pot that comes to its centre beeps, if the model asks for it (Center beep) */
+      let now = 0;
+      S.cal.forEach((v, i) => { const m = 1 << (i < 4 ? MODE_LUT[Math.min(M.stickMode, 3)].indexOf(i) : i), d = tr(Math.abs(v) / 16);
+        if (d === 0 || (d === 1 && (S.centre & m))){ now |= m; if ((M.centreBeep & m) && !(S.centre & m) && S.firstRun) sound('centre', [[BF + 1500, 80, 20, NOW, 0]], {n:i, file:i < 4 ? 'midstck' + (i + 1) : i < 6 ? 'midpot' + (i - 3) : 'midslid' + (i - 5)}); } });
+      S.centre = now;
+    }
     applyExpos();
     for (let i = 0; i < 8; i++) S.trims[i] = getTrimValue(S.curFm, i) * 2;
   }
@@ -371,7 +396,7 @@ function create(modelText, radioText, opts){
         result = ls.func === 'FUNC_EQUAL' ? x === y : ls.func === 'FUNC_GREATER' ? x > y : x < y;
       } else {
         if (ls.tele){ result = false; return delayDuration(ls, ctx, result); }
-        y = (ls.v1 && ls.v1.k === 'gv') ? ls.v2 : c100toRESX(ls.v2);
+        y = (ls.v1 && (ls.v1.k === 'gv' || ls.v1.k === 'tmr')) ? ls.v2 : c100toRESX(ls.v2);
         switch (ls.func){
           case 'FUNC_VEQUAL': result = x === y; break;
           case 'FUNC_VALMOSTEQUAL': result = (ls.v1 && ls.v1.k === 'gv') ? x === y : Math.abs(x - y) < tr(1024 / STICK_TOLERANCE); break;
@@ -473,7 +498,8 @@ function create(modelText, radioText, opts){
   }
   /* ----- mixer of one flight mode ----- */
   function evalFlightModeMixes(normal, tick){
-    evalInputs();
+    let warn = 0; const warnBy = [];
+    evalInputs(normal);
     if (tick) evalLogicalSwitches();
     S.chans.fill(0);
     let pass = 0, dirty = 0xffffffff;
@@ -523,6 +549,7 @@ function create(modelText, radioText, opts){
             else if (mixCondition) continue;
           }
         }
+        if (md.mixWarn && normal && (!mixCondition || mixEnabled || ms.delay)){ warn |= 1 << (md.mixWarn - 1); if (!warnBy.includes(i)) warnBy.push(i); }
         if (applyOC){
           if (md.carryTrim === 0) v += srcTrim(md.src, v);
         }
@@ -556,6 +583,7 @@ function create(modelText, radioText, opts){
       tick = 0;
       dirty = (dirty & passDirty) >>> 0;
     } while (++pass < 5 && dirty);
+    S.warn = warn; S.warnBy = warnBy;
   }
   function getFlightMode(){ for (let i = 1; i < MAX_FM; i++){ const f = M.fms[i]; if (f.sw && getSwitch(f.sw)) return i; } return 0; }
   /* ----- special functions: Override channel, Adjust GV ----- */
@@ -567,8 +595,10 @@ function create(modelText, radioText, opts){
     for (let i = 0; i < list.length; i++){
       const f = list[i]; if (!f.sw) continue;
       const mask = 1n << BigInt(f.i);
-      let act = getSwitch(f.sw); if (f.active === 0) act = false;
-      if (act){
+      const heard = f.func === 'PLAY_SOUND';
+      let act = getSwitch(f.sw, heard); if (f.active === 0 || (f.other && f.p[f.func === 'SET_TIMER' ? 2 : 1] === '0')) act = false;
+      if (!act) S.lastT[key][f.i] = 0;
+      else {
         if (f.func === 'OVERRIDE_CHANNEL') S.safety[f.ch] = f.param;
         else if (f.func === 'ADJUST_GVAR'){
           const g = M.gvars[f.gv], gmin = -1024 + g.min, gmax = 1024 - g.max;
@@ -579,10 +609,66 @@ function create(modelText, radioText, opts){
           else if (!f.trimGv && f.mode === 'Src') setGv(f.gv, lim(gmin, cRESXto100(value(f.srcv)), gmax), S.curFm);
           else if (!f.trimGv && f.mode === 'SrcRaw') setGv(f.gv, lim(gmin, value(f.srcv), gmax), S.curFm);   /* raw value (functions.cpp: getValue without calcRESXto100) */
         }
+        else if (heard){ if (repeatNow(f, key) && SOUNDS[f.p[0]]) sound('sf', SOUNDS[f.p[0]], {n:f.i, list:key, name:f.p[0]}); }
+        else if (f.func === 'SET_TIMER'){ const n = +String(f.p[0]).slice(3) - 1; if (S.tst[n]) S.tst[n] = {state:0, val:+f.p[1] || 0, ms:0, cnt:S.tst[n].cnt, sum:S.tst[n].sum}; }
+        else if (f.func === 'RESET'){
+          const n = /^Tmr[1-3]$/.test(f.p[0]) ? +f.p[0][3] - 1 : -1; if (n >= 0) timerReset(n);
+          else if (f.p[0] === 'All'){ if (!(S.sfActive[key] & mask)) S.flightReset = true; }
+          else if (f.p[0] === 'Trims') for (let k = 0; k < 8; k++) setTrimValue(S.curFm, k, 0);
+        }
         newActive |= mask;
       }
     }
     S.sfActive[key] = newActive;
+  }
+  /* isRepeatDelayElapsed(): 1x (0) once, !1x once but not at the start, else every n seconds */
+  function repeatNow(f, key){
+    const rep = String(f.p[2] === undefined ? '1x' : f.p[2]), no = rep === '!1x', n = /^\d+$/.test(rep) ? +rep : 0, L = S.lastT[key], t = S.clock;
+    if (no && t - S.quiet <= 50) L[f.i] = t;
+    if (!L[f.i] || (n && t - L[f.i] >= 100 * n)){ L[f.i] = t; return true; } return false;
+  }
+  /* ----- beeps: what the radio would play, with its reason, read by takeBeeps(). always: also when the radio is set to be quiet */
+  function sound(id, tones, o, always){ if (!always && M.beep.mode < 0) return; if (S.beeps.length < 64) S.beeps.push(Object.assign({id, t:S.clock, tones}, o)); }
+  /* ----- timers (timers.cpp) ----- */
+  function timerReset(i){ const t = S.tst[i]; t.state = 0; t.val = M.timers[i].start; t.ms = 0; }
+  function throttleTrace(){   /* 0 to 128: the source of the throttle trace, the stick unless the model names a pot or a channel */
+    const s = M.thrTrace; let v;
+    if (s.k === 'ch'){ const l = M.limits[s.n], mx = c1000toRESX(limVal(l, 'max', S.curFm)), mn = c1000toRESX(limVal(l, 'min', S.curFm)), d = mx - mn;
+      v = l.revert ? i16(-S.out[s.n] + mx) : i16(S.out[s.n] - mn); if (d !== 0 && d !== 2048) v = i16(tr((v * 2048) / d)); if (v < 0) v = 0; }
+    else v = RESX + (s.k === 'pot' ? S.cal[4 + s.n] : S.cal[MODE_LUT[Math.min(M.stickMode, 3)][2]]);
+    return v >> 4;
+  }
+  function evalTimers(thr){
+    M.timers.forEach((m, i) => {
+      if (!m.mode) return; const t = S.tst[i], MD = TIMER_MODES[m.mode];
+      if (t.state === 0 && MD !== 'THR_START' && MD !== 'START'){ t.state = 1; t.cnt = 0; t.sum = 0; }
+      if (MD === 'THR_REL'){ t.cnt = u16(t.cnt + 1); t.sum = u16(t.sum + thr); }
+      if (++t.ms < 100) return; if (t.val === 8388607 || t.val === -8388608) return; t.ms -= 100;
+      let v = t.val; if (m.start) v = m.start - v;
+      const on = getSwitch(m.sw), begin = () => { t.state = 1; t.cnt = 0; t.sum = 0; };
+      if (MD === 'START'){ if (on && t.state === 0) begin(); if (t.state !== 0) v++; }
+      else if (on){
+        if (MD === 'ON') v++;
+        else if (MD === 'THR'){ if (thr) v++; }
+        else if (MD === 'THR_REL'){ if (tr(t.sum / t.cnt) >= 128){ v++; t.sum = u16(t.sum - 128 * t.cnt); } t.cnt = 0; }
+        else if (MD === 'THR_START'){ if (thr > 13 && t.state === 0) begin(); if (t.state !== 0) v++; }
+      }
+      if (t.state === 1){ if (m.start && v >= m.start){ sound('timerEnd', [[BF + 150, 300, 20, NOW, 0]], {n:i, file:'timovr' + (i + 1)}); t.state = 2; } }
+      else if (t.state === 2 && v >= m.start + 60) t.state = 3;
+      if (m.start) v = m.start - v;
+      if (v === t.val) return; t.val = v; if (t.state !== 1) return;
+      if (m.countdown && m.start) countdown(m, i, v);
+      if (m.minute && (m.elapsed ? m.start - v : v) % 60 === 0) sound('minute', [], {n:i, min:tr((m.elapsed ? m.start - v : v) / 60)}, true);
+    });
+  }
+  function countdown(m, i, v){   /* audioTimerCountdown: 1 beeps, 2 voice */
+    const f = BF + 150, go = (l, fl) => sound('countdown', [[f, l, 20, fl, 0]], {n:i, v}, true);
+    if (m.countdown === 1){ if (v === 0) go(300, NOW); else if (v > 0 && v <= m.from) go(100, NOW); else if (v === 30) go(120, 2); else if (v === 20) go(120, 1); else if (v === 10) go(120, NOW); }
+    else if (m.countdown === 2 && v >= 0 && v <= m.from){ const n = m.elapsed ? m.start - v : v; if (n < 60) sound('countdown', [], {n:i, v, say:n}, true); }
+  }
+  function flightReset(){   /* Reset › Flight: timers (not those kept until a manual reset), logical switches */
+    M.timers.forEach((m, i) => { if (m.keep !== 2) timerReset(i); }); S.firstRun = false; S.quiet = S.clock; S.flightReset = false;
+    S.lsw.forEach(a => a.forEach(c => { c.state = false; c.lastValue = CS_INIT; c.timerState = 0; c.timer = 0; c.deltaTimer = 0; }));
   }
   /* ----- trim buttons ----- */
   function keyInput(k){   /* Key::input(), every 10 ms: 0, 'first', 'rept' (keys.cpp) */
@@ -617,17 +703,19 @@ function create(modelText, radioText, opts){
     if (thro) v = 4;
     if (g >= 0) v = mode === TRIM_3POS ? RESX : 1;
     let after = i16(up ? before + v : before - v);
-    if (!thro && before !== 0 && mode !== TRIM_3POS && ((!(after < 0) === (before < 0)) || after === 0)){ after = 0; key.state = 98; key.cnt = 0; }
-    const kill = () => { if (key.state) key.killed = true; };
+    if (!thro && before !== 0 && mode !== TRIM_3POS && ((!(after < 0) === (before < 0)) || after === 0)){ after = 0; sound('trimMid', [[1920, 80, 20, NOW, 0]], {n:idx, file:'midtrim'}); key.state = 98; key.cnt = 0; }
+    let press = true;
+    const kill = (top) => { press = false; sound(top ? 'trimMax' : 'trimMin', [[top ? 128 * 8 + 1920 : -128 * 8 + 1920, 80, 20, NOW, 0]], {n:idx, file:top ? 'maxtrim' : 'mintrim'}); if (key.state) key.killed = true; };
     if (g >= 0){
       const lo = -GVAR_MAX + M.gvars[g].min, hi = GVAR_MAX - M.gvars[g].max;
-      if (after < lo){ after = lo; kill(); } else if (after > hi){ after = hi; kill(); }
+      if (after < lo){ after = lo; kill(false); } else if (after > hi){ after = hi; kill(true); }
       setGv(g, after, S.curFm);
     } else {
       const hi = M.extendedTrims ? 512 : 128, lo = -hi;
-      if (before >= lo && after <= lo) kill(); else if (before <= hi && after >= hi) kill();
-      setTrimValue(phase, idx, lim(lo, after, hi));
+      if (before >= lo && after <= lo) kill(false); else if (before <= hi && after >= hi) kill(true);
+      after = lim(lo, after, hi); if (!setTrimValue(phase, idx, after)) return;
     }
+    if (press) sound('trim', [[lim(-128, after, 128) * 8 + 1920, 40, 20, NOW, 0]], {n:idx, v:after});
   }
   function setTrimValue(phase, idx, trim){   /* the trim moved in a flight mode changes the trim that mode uses */
     for (let k = 0; k < MAX_FM; k++){
@@ -676,8 +764,9 @@ function create(modelText, radioText, opts){
         else { S.fade &= ~mask; S.fpAct[S.lastFm] = 0; S.fpAct[fm] = MAX_ACT; }
         S.lsw[fm] = S.lsw[S.lastFm].map(c => Object.assign({}, c));   /* logicalSwitchesCopyState */
       }
-      S.lastFm = fm;
+      S.lastFm = fm; S.fmT = S.clock + 1;
     }
+    if (S.fmT > 0 && S.clock + 1 > S.fmT + 15 + M.switchesDelay){ S.fmT = 0; S.fmHeard = fm; }   /* flightModeTransitionLast */
     let weight = 0; const sum = new Array(NUM_CH).fill(0);
     if (S.fade){
       for (let p = 0; p < MAX_FM; p++){
@@ -691,8 +780,8 @@ function create(modelText, radioText, opts){
       S.curFm = fm;
     } else { S.curFm = fm; evalFlightModeMixes(true, tick); }
     if (tick){
-      if (feature(M.gfFlag)) evalFunctions(M.gfs, 'radio'); else S.sfActive.radio = 0n;
-      if (feature(M.sfFlag)) evalFunctions(M.sfs, 'model'); else S.sfActive.model = 0n;
+      if (feature(M.gfFlag)) evalFunctions(M.gfs, 'radio'); else { S.sfActive.radio = 0n; S.lastT.radio = {}; }
+      if (feature(M.sfFlag)) evalFunctions(M.sfs, 'model'); else { S.sfActive.model = 0n; S.lastT.model = {}; }
       if (!feature(M.gfFlag) && !feature(M.sfFlag)) S.safety.fill(OVERRIDE_UNDEF);
     }
     for (let i = 0; i < NUM_CH; i++){
@@ -712,9 +801,11 @@ function create(modelText, radioText, opts){
   /* ----- public ----- */
   function step(n){
     for (let k = 0; k < (n || 1); k++){
-      S.tmr = u16(S.tmr + 1); pollTrims(); readSwitches(false); evalMixes(1);
+      S.tmr = u16(S.tmr + 1); S.clock++; pollTrims(); readSwitches(!S.firstRun); evalMixes(1);
+      evalTimers(throttleTrace());   /* doMixerPeriodicUpdates() */
       if (++S.ticks % 10 === 0) timerTick();
-      checkTrims();
+      if (S.ticks % 100 === 0){ S.sec++; for (let w = 0; w < 3; w++) if ((S.warn & (1 << w)) && (S.sec & 3) === w) sound('mixWarn', [[BF + 1440 + 120 * w, 48, 32, w, 0]], {n:w + 1, file:'mixwarn' + (w + 1), by:S.warnBy.filter(i => M.mixes[i].mixWarn === w + 1).map(i => [M.mixes[i].dest + 1, M.mixes[i].name])}); }
+      checkTrims(); S.firstRun = true; if (S.flightReset) flightReset();
     }
   }
   /* ----- a copy of the whole state, to try something and come back; the state carried over when the model changes ----- */
@@ -728,7 +819,9 @@ function create(modelText, radioText, opts){
     M.pots.forEach((n, i) => { const j = P.pots.indexOf(n); if (j >= 0) S.ana[4 + i] = s.ana[4 + j]; });
     M.swNames.forEach((n, i) => { const j = P.swNames.indexOf(n); if (j < 0) return;
       if (M.isFs[i]){ if (P.isFs[j]) S.cfs[i] = s.cfs[j]; } else if (M.swType[i] === P.swType[j]){ S.hw[i] = s.hw[j]; S.swPos[i] = s.swPos[j]; } });
-    S.tkeys = copy(s.tkeys); S.tmr = s.tmr; S.ticks = s.ticks;
+    S.tkeys = copy(s.tkeys); S.tmr = s.tmr; S.ticks = s.ticks; S.clock = s.clock; S.sec = s.sec; S.centre = s.centre; S.quiet = s.quiet; S.fmT = s.fmT; S.fmHeard = s.fmHeard; S.beeps = copy(s.beeps);
+    M.timers.forEach((t, i) => { if (same(t, P.timers[i])) S.tst[i] = copy(s.tst[i]); });
+    for (const [L, k, Q] of [[M.sfs, 'model', P.sfs], [M.gfs, 'radio', P.gfs]]) L.forEach(f => { const q = Q.find(x => x.i === f.i); if (q && same(f, q) && s.lastT[k][f.i]) S.lastT[k][f.i] = s.lastT[k][f.i]; });
     M.fms.forEach((f, i) => { f.trims.forEach((t, k) => { if (same(t, P.fms[i].trims[k])) S.trimVal[i][k] = s.trimVal[i][k]; }); f.gv.forEach((v, g) => { if (v === P.fms[i].gv[g]) S.gvVal[i][g] = s.gvVal[i][g]; }); });
     const def = (l) => Object.assign({}, l, {lsState:0});
     M.ls.forEach((l, i) => { if (P.ls[i] && l.func !== 'FUNC_NONE' && same(def(l), def(P.ls[i]))) for (let f = 0; f < MAX_FM; f++) S.lsw[f][i] = copy(s.lsw[f][i]); });
@@ -741,6 +834,9 @@ function create(modelText, radioText, opts){
   return {
     model:M, reset, step, adopt,
     save(){ return copy(S); }, restore(s){ Object.assign(S, copy(s)); },
+    /* the beeps since the last call: [{id, t, tones, n, …}], in the order of the radio */
+    takeBeeps(){ const b = S.beeps; S.beeps = []; return b; },
+    timer(i){ return S.tst[i].val; },
     /* the special functions whose switch is on now (index in M.sfs) */
     sfOn(){ return feature(M.sfFlag) ? M.sfs.map(f => !!f.sw && f.active !== 0 && getSwitch(f.sw)) : M.sfs.map(() => false); },
     /* the same for the global functions of the radio (index in M.gfs); which of the two lists are in use */
@@ -773,6 +869,6 @@ function create(modelText, radioText, opts){
   };
 }
 
-return {TRIM_KEYS, create, load, lswTimerValue, timerValue2lsw};
+return {TRIM_KEYS, SOUNDS, create, load, lswTimerValue, timerValue2lsw};
 })();
 if (typeof module !== 'undefined') module.exports = MODELSIM;

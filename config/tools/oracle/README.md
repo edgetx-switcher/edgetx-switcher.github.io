@@ -10,6 +10,7 @@
 - Command `crsffm <text>` of `zz_oracle.cpp`: a CRSF flight mode frame (0x21) goes through the firmware's own telemetry code; the text received by each text sensor of the model is printed. Used to check the `FM` sensor that `config/src/model.js` adds (the model is then written back by the firmware, identical).
 - `links.js`: checks the links between buttons and channels (`config/src/links.js`): seeded buttons files and models, every control linked, each state applied as the script does; the channel sent by the firmware must be the value asked in the editor.
 - `leds.js`: records the colour of each LED around the sticks, cycle by cycle, computed by the firmware's own Lua engine for the 21 LED scripts of the EdgeTX SD card and three scripts written for the test (commands `sd`, `leds` and `led` of `zz_oracle.cpp`), into `led_reference.json.gz`, replayed by the `led` suite.
+- `beeps.js`: compares, then records in `beep_reference.json.gz`, every tone the firmware asks for (`AudioQueue::playTone`) and the value of the three timers, over random models (timers of every mode, Play Sound, Reset, Set Timer, mix warnings, centre beeps, trims) and random controls; commands `syncb`, `resetb`, `stepb` and `dumpb` of `zz_oracle.cpp`. Add `check` as 6th argument to compare only.
 - `record.js`: records firmware results into `config/test/fixtures/sim_reference.json.gz`; with `lua` as 4th argument, scenarios that also call what the EdgeTX Switcher script calls (`setStickySwitch`, `model.setGlobalVariable`, commands `sticky` and `gvset` of `zz_oracle.cpp`) into `lua_reference.json.gz`. The `modelsim` test suite replays them on every run (GitHub included), without the firmware build.
 
 ## Build the firmware reference (Linux)
@@ -18,6 +19,8 @@
 git clone --depth 1 --branch v2.12.5 --recurse-submodules --shallow-submodules https://github.com/EdgeTX/edgetx.git
 pip install clang==18.1.8          # Python bindings matching the system libclang (libclang.so must exist, e.g. libclang-dev)
 cp config/tools/oracle/zz_oracle.cpp edgetx/radio/src/tests/
+# the tones are read at the start of playTone() (two lines added to audio.cpp, for this reference build only)
+sed -i 's/^void AudioQueue::playTone(uint16_t freq.*$/void (*oracleTone)(uint16_t, uint16_t, uint16_t, uint8_t, int8_t) = nullptr;\n&/; /AudioQueue::playTone(uint16_t freq/{n;s/^{$/{ if (oracleTone) oracleTone(freq, len, pause, flags, freqIncr);/}' edgetx/radio/src/audio.cpp
 mkdir edgetx/build && cd edgetx/build
 cmake -G Ninja -DPCB=TX15 -DCMAKE_BUILD_TYPE=Debug -DDISABLE_COMPANION=YES ..
 ninja native-configure && ninja -C native gtests-radio
@@ -35,6 +38,7 @@ node config/tools/oracle/edits.js edgetx/build/native/gtests-radio 1400 1050 400
 node config/tools/oracle/settings.js edgetx/build/native/gtests-radio 1400 600 300
 node config/tools/oracle/links.js edgetx/build/native/gtests-radio 60
 node config/tools/oracle/leds.js edgetx/build/native/gtests-radio 60
+node config/tools/oracle/beeps.js edgetx/build/native/gtests-radio 3 45
 ```
 
 A new EdgeTX version: build it, run `compare.js` on every model and radio of the fixtures, fix the engine until everything is identical, then `record.js` and `edits.js`.
