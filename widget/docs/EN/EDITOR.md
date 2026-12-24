@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.16.1
+Version 0.17.1
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -216,6 +216,7 @@ The file opens in **TEST** mode (in green). On the preview, a green **T** badge 
 | Show the Footer menu | Turn on the **Footer** switch (the name of each switch is written just above it). |
 | Hear the announcements | Turn on the **Audio** switch. The announcements are those of the buttons, of the pages and of the cells of the status table. Those of the Play track functions of the model are always heard: on the radio too, the `MUTE` switch does not cut them. |
 | Hear and see the beeps | Look at the **Beeps** loudspeaker, to the right of **Armed**: it lights up at each beep of the radio (see [below](#the-beeps)). |
+| Drive the test with the real radio | Plug it in by USB, in Joystick mode (see [below](#the-real-radio)). |
 | Try the in-flight lock | Turn on the **Armed** switch. If the padlock is closed, LOCKED is shown and the buttons are locked; if only trims turn the pages, the arrows no longer turn them. |
 | Change the status table | Drag the ranges of the channels under the screen (or ← and → when a range is selected). |
 | Move a stick | Drag its drawing under the screen, when the radio has LEDs around its sticks (see [below](#the-sticks-and-their-leds)), or use the **TEST** part of the **Model** page. |
@@ -267,6 +268,40 @@ The **Beeps** loudspeaker, to the right of the **Armed** switch on the Buttons a
 - Not simulated: the alerts of the radio (battery, telemetry lost, checks at power on), the beep of the keys and of the screen, and the vibrations.
 
 The beeps and the timers were compared with the EdgeTX 2.12.5 firmware compiled from its sources: more than 340,000 beeps identical, at the same instant.
+
+### The real radio
+
+> ⚠️ **Experimental**: this mode has not been tried yet with a real radio.
+
+Plugged in by USB, your radio can drive the test: you move its sticks and its switches, and the Buttons and Model pages follow. There is nothing to install.
+
+1. Open your model in the editor and choose **TEST**.
+2. Plug in the radio, turned on, by USB. On the radio, choose **USB Joystick (HID)**. A radio has only one mode per plug-in: after Storage mode, unplug it and plug it in again.
+3. On the radio, choose the same model, then move a stick. The **Radio** switch, to the right of **Beeps**, turns on by itself and a green line names the radio.
+
+> ⚠️ **The radio keeps transmitting.** Leave the drone or the plane off, or remove its propellers.
+
+![TEST: the real radio drives, a button the radio does not report has a dotted number](img/editor_usb.jpg)
+
+In this mode, an EdgeTX radio only sends its channels. From the model, the editor finds the controls that produce them:
+
+| The radio sends | The editor finds |
+| --- | --- |
+| **CH1 to CH8**: their value, from −100 to +100 % | The position of the sticks and pots, the switches and the buttons that give this value |
+| **CH9 to CH32**: only “above zero” or not | The switch or the button that takes the channel from one side to the other |
+| Neither the page shown, nor the Footer menu, nor the trims | Nothing: they are driven in the editor |
+
+- **Dotted number** under a key: the radio does not report this button, because no value received changes when it is pressed. Click it in the editor. The whole list is behind **Details**.
+- **Last gesture received**: the green line says what the editor has just found, for example “SE↓ + SF (CH5)”. When several controls give the same value, it chooses the simplest gesture.
+- **Not received yet**: on some devices, a channel only arrives once it has moved. Move each stick and each switch once.
+- **Forced value**: no control of the model gives the value received. Check that the radio is on the same model, with the same settings.
+- **Sounds**: the radio plays its announcements and its beeps, and the editor plays its own. When the radio is plugged in, nothing is played for the controls already moved on it. To silence the editor, turn off **Play the announcements and the beeps in the editor too** in **Details**; the **Beeps** loudspeaker still lights up.
+- **Pages**: a trim or a key that turns the pages on the radio does not turn those of the editor, because the radio does not send it. Turn them in the editor, with the arrows or the trims of the Model page. When the editor recognises a button pressed on the radio, it shows the page of this button.
+- **Take over again**: turn off the **Radio** switch. While it is on, a control that the radio holds cannot be moved in the editor.
+
+It takes Chrome or Edge on a computer, or Chrome 156 (or later) on Android. On iPhone and iPad, a browser does not receive the radio. The USB joystick of the model must be in **Classic** mode, the starting setting of EdgeTX.
+
+Checked with the USB reports computed by the EdgeTX 2.12.5 firmware compiled from its sources, read as Chrome on Windows and Chrome on Android do: 216 gestures on a quad, a tiny whoop, a flying wing, a glider and a helicopter, all found.
 
 ## EDIT mode
 
@@ -629,7 +664,7 @@ The numbers are those of the radio and of Companion: L1 is the first logical swi
 
 The **TEST** part computes the model as the radio does, every 10 ms: move the sticks (by their slider or by dragging their drawing: one follows the other) and the S1 and S2 pots (double-click to centre), the switches (SA to SF by their type, momentary SF) and the trims. You see each channel live (in % and µs), the EdgeTX Switcher screen, the flight mode, the logical switches that are on and the global variables.
 
-**The same radio as on the Buttons page.** The **Footer**, **Audio** and **Armed** switches and the **[Beeps](#the-beeps)** loudspeaker are the same as on the Buttons page, and whatever you do on one page shows on the other, announcements included. A setting changed on one side acts at once on the other, without interrupting the test. **All centred** puts the sticks back to the centre; **Reset** starts again as when the model is switched on (persistent logical switches in their saved state, buttons in their start state), on both pages.
+**The same radio as on the Buttons page.** The **Footer**, **Audio**, **Armed** and **[Radio](#the-real-radio)** switches and the **[Beeps](#the-beeps)** loudspeaker are the same as on the Buttons page, and whatever you do on one page shows on the other, announcements included. A setting changed on one side acts at once on the other, without interrupting the test. **All centred** puts the sticks back to the centre; **Reset** starts again as when the model is switched on (persistent logical switches in their saved state, buttons in their start state), on both pages.
 
 **Momentary switches and trims.** SF and the two buttons of each trim (− and +) act while you press. The **padlock** next to them keeps them pressed, to try several controls together; **Release all** frees them all. Showing the Footer menu closes the padlock of the switch that calls it. The trims are named by their place on the radio (T1 right horizontal, T2 right vertical, T3 left vertical, T4 left horizontal) and by their stick. They are drawn at their place: T3 and T2 between the two sticks, T4 and T1 below. Their value, or “off”, shows between the two buttons; a button held repeats as on the radio, and a trim chosen in `PAGE_PREV` / `PAGE_NEXT` turns the page.
 
@@ -896,6 +931,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.17.1 | **The real radio drives the test**: plugged in by USB in Joystick mode, it moves the sticks, the switches, the arming, the channels and the buttons of the Buttons and Model pages, with nothing to install. The buttons it does not report have a dotted number. On a computer and on Android. |
 | 0.16.1 | **Beeps**: a loudspeaker, on the Buttons and Model pages, lights up and sounds at each beep of the radio (mix warnings, Play sound, trims, centres, timers) and says why. **Timers** simulated in TEST. **Model page**: Write / Read button beside the name of the model, the rest at the same positions as on the Buttons page. **Keys** of the RadioMaster GX10 and GX10 MAX and of the Jumper T15-H7, T18-H7 and T22, with a new shape, forks. Fixed: with arrow keys, the ring of the long press and the frame of the groups could not be seen; in TEST, **Audio** also cut the Play track functions of the model. |
 | 0.16.0 | **LEDs of the sticks** in TEST, on both pages, with the real Lua scripts of the model. **Sticks drawn**, linked with the sliders both ways, trims at their place around them. **One line per radio** (20 radios), recognised when opening; the keys take the shape and the spacing of its buttons; touch screen known for each radio. **Telemetry**: sensors of the radio link apart, check set back when the sensor changes in kind, altitude and position hold, manual mode and turtle mode of INAV, 5 s delay at the start. Fixed: the help wrongly advised another sensor for the video power and PIT mode. |
 | 0.15.1 | Fixed: in TEST, an announcement played both by a special function of the model and by a status cell could be heard twice, depending on the moment of the press. |

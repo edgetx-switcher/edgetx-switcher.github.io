@@ -29,7 +29,7 @@ function create(SIM, LK){
   function drop(){ sim = null; text = null; radio = null; dep = null; cont = null; sfWas = null; forced.clear(); ui.sticks = {}; ui.pots = {}; ui.lock = {}; ui.free = {}; }
   /* as when the radio is switched on (created again: the engine keeps the saved states of the Sticky switches in the model) */
   function reset(){ if (!sim) return; sim = SIM.create(text, radio); ui.sticks = {}; ui.pots = {}; ui.lock = {}; ui.free = {}; forced.clear(); sfWas = null; cont = null; }
-  const outs = () => { const o = sim.state().out; for (const [c, f] of forced){ if (Math.abs(o[c] - f.was) > 5) forced.delete(c); else o[c] = f.v; } return o; };
+  const outs = () => { const o = sim.state().out; for (const [c, f] of forced){ if (!f.usb && Math.abs(o[c] - f.was) > 5) forced.delete(c); else o[c] = f.v; } return o; };   /* usb: received from the radio, kept by follow.js */
   const pct = (c) => outs()[c] / 10.24;
   const step = (n) => { if (sim && n > 0) sim.step(n); };
 
@@ -66,6 +66,8 @@ function create(SIM, LK){
   let obj = null;
   const swList = (ch) => { const d = deps().ch[ch], m = M(); return (d ? [...d.sw] : []).map(n => m.swNames.indexOf(n)).filter(i => i >= 0 && !m.isFs[i] && m.swType[i] !== 'NONE').slice(0, 4); };
   const posOf = (i) => M().swType[i] === '3POS' ? [0, 1, 2] : [0, 2];
+  /* can these outputs of the script act on the channel? */
+  const leads = (ch, out) => { const d = deps().ch[ch]; return !!d && (Object.keys(out.ls || {}).some(n => d.ls.has(+n)) || Object.keys(out.gv || {}).some(n => d.gv.has(+n))); };
   /* a stick or a pot that moves the channel over at least half of its travel: {k, n, lo, hi} (values at both ends) */
   function lever(ch){
     const hw = sim.state(), key = ch + '|' + hw.hw.join() + '|' + hw.fm; if (cont && cont.key === key) return cont.v;
@@ -100,7 +102,7 @@ function create(SIM, LK){
       if (v1 || v2) better({moves, thr, hold:!v2, cost:(v2 ? 0 : 1000) + 2 * others() + (moves.some(([i, p]) => m.swType[i] === 'TOGGLE' && !p) ? 0 : 1)});   /* one held is let go first */
     };
     const tryBtn = (b) => { sim.restore(base); write(b.out); sim.step(slow); if (ok(sim.state().out[ch])) better({btn:b, cost:others()}); };
-    const dv = deps().ch[ch], bs = (buttons || []).filter(b => dv && (Object.keys(b.out.ls).some(n => dv.ls.has(+n)) || Object.keys(b.out.gv).some(n => dv.gv.has(+n))));
+    const bs = (buttons || []).filter(b => leads(ch, b.out));
     for (const thr of [false, true]){
       for (let size = 1; size <= 3 && !(found && !found.hold); size++){
         const walk = (k, acc) => { if (acc.length === size){ trySw(acc, thr); return; } if (k >= sw.length) return; for (const p of posOf(sw[k])) if (p !== hw0[sw[k]]) walk(k + 1, acc.concat([[sw[k], p]])); walk(k + 1, acc); };
@@ -145,7 +147,9 @@ function create(SIM, LK){
   const beeps = () => sim ? sim.takeBeeps() : [];
   /* what each trim shows, by place T1 to T4, in trim steps */
   const trims = () => { const md = radio ? Math.max(0, Math.min(3, M().stickMode)) : 1; return TRIMPOS.map(r => { const x = sim.trimState(r[md]); return x.mode === 'trim' ? x.v : 0; }); };
-  return {load, drop, reset, step, outs, pct, isOn, canSet, setOn, named, go, force, forced, lever, reach, write, putSw, tracks, beeps, trims, ui,
+  /* forced, and it has to be said (a value received from the radio a moment ago may still find its control) */
+  const imposed = (c) => { const f = forced.get(c); return !!f && !f.wait; };
+  return {load, drop, reset, step, outs, pct, isOn, canSet, setOn, named, go, force, forced, imposed, lever, reach, write, putSw, tracks, beeps, trims, ui, swList, posOf, leads, get slow(){ return slow; },
     setReader(f){ obj = f; }, get sim(){ return sim; }, get text(){ return text; }};
 }
 return {create, TRIMPOS};

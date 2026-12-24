@@ -11,6 +11,7 @@
 - `links.js`: checks the links between buttons and channels (`config/src/links.js`): seeded buttons files and models, every control linked, each state applied as the script does; the channel sent by the firmware must be the value asked in the editor.
 - `leds.js`: records the colour of each LED around the sticks, cycle by cycle, computed by the firmware's own Lua engine for the 21 LED scripts of the EdgeTX SD card and three scripts written for the test (commands `sd`, `leds` and `led` of `zz_oracle.cpp`), into `led_reference.json.gz`, replayed by the `led` suite.
 - `beeps.js`: compares, then records in `beep_reference.json.gz`, every tone the firmware asks for (`AudioQueue::playTone`) and the value of the three timers, over random models (timers of every mode, Play Sound, Reset, Set Timer, mix warnings, centre beeps, trims) and random controls; commands `syncb`, `resetb`, `stepb` and `dumpb` of `zz_oracle.cpp`. Add `check` as 6th argument to compare only.
+- `usb.js`: flies the models of `config/test/usbcases.js` with the firmware and records what the radio sends in “USB Joystick (HID)” mode, byte by byte (`usbReport()` of `usb_joystick.cpp`; commands `chans` and `usb` of `zz_oracle.cpp`), after checking that the engine gives the same reports; into `usb_reference.json.gz`, replayed by the `follow` suite.
 - `record.js`: records firmware results into `config/test/fixtures/sim_reference.json.gz`; with `lua` as 4th argument, scenarios that also call what the EdgeTX Switcher script calls (`setStickySwitch`, `model.setGlobalVariable`, commands `sticky` and `gvset` of `zz_oracle.cpp`) into `lua_reference.json.gz`. The `modelsim` test suite replays them on every run (GitHub included), without the firmware build.
 
 ## Build the firmware reference (Linux)
@@ -39,6 +40,7 @@ node config/tools/oracle/settings.js edgetx/build/native/gtests-radio 1400 600 3
 node config/tools/oracle/links.js edgetx/build/native/gtests-radio 60
 node config/tools/oracle/leds.js edgetx/build/native/gtests-radio 60
 node config/tools/oracle/beeps.js edgetx/build/native/gtests-radio 3 45
+node config/tools/oracle/usb.js edgetx/build/native/gtests-radio
 ```
 
 A new EdgeTX version: build it, run `compare.js` on every model and radio of the fixtures, fix the engine until everything is identical, then `record.js` and `edits.js`.

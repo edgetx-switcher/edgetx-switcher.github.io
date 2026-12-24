@@ -809,7 +809,19 @@ function create(modelText, radioText, opts){
     }
   }
   /* ----- a copy of the whole state, to try something and come back; the state carried over when the model changes ----- */
-  const copy = (x) => Array.isArray(x) ? x.map(copy) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, copy(v)])) : x;
+  const obj = (x) => x !== null && typeof x === 'object';
+  function copy(x){
+    if (!obj(x)) return x;
+    if (Array.isArray(x)){ const n = x.length, r = new Array(n); for (let i = 0; i < n; i++) r[i] = obj(x[i]) ? copy(x[i]) : x[i]; return r; }
+    const r = {}; for (const k in x) r[k] = obj(x[k]) ? copy(x[k]) : x[k]; return r;
+  }
+  /* d becomes as s, in the objects it already has: ten times faster than a copy, for a search that comes back hundreds of times */
+  function put(d, s){
+    if (Array.isArray(s)){ const n = s.length; if (d.length !== n) d.length = n; for (let i = 0; i < n; i++) d[i] = into(d[i], s[i]); return d; }
+    if ('deltaTimer' in s){ d.state = s.state; d.lastValue = s.lastValue; d.timerState = s.timerState; d.timer = s.timer; d.deltaTimer = s.deltaTimer; return d; }   /* 576 of them: the logical switches of the 9 flight modes */
+    for (const k in d) if (!(k in s)) delete d[k]; for (const k in s) d[k] = into(d[k], s[k]); return d;
+  }
+  const into = (d, s) => !obj(s) ? s : obj(d) && Array.isArray(d) === Array.isArray(s) ? put(d, s) : copy(s);
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   /* another version of the same model, changed while the radio is on: the controls stay where they are; a logical
      switch, a trim, a global variable or a mix line keeps its state when its own settings did not change */
@@ -833,7 +845,7 @@ function create(modelText, radioText, opts){
   reset();
   return {
     model:M, reset, step, adopt,
-    save(){ return copy(S); }, restore(s){ Object.assign(S, copy(s)); },
+    save(){ return copy(S); }, restore(s){ put(S, s); },
     /* the beeps since the last call: [{id, t, tones, n, …}], in the order of the radio */
     takeBeeps(){ const b = S.beeps; S.beeps = []; return b; },
     timer(i){ return S.tst[i].val; },

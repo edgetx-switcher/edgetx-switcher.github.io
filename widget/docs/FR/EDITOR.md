@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.16.1
+Version 0.17.1
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre l'ensemble d'un modèle (fichier des boutons, modèle EdgeTX, réglages de la radio) depuis votre copie de la carte ou depuis la radio, vous le modifiez d'un clic, et il sauvegarde tout ensemble. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -216,6 +216,7 @@ Le fichier s'ouvre en mode **TEST** (en vert). Sur l'aperçu, une pastille verte
 | Afficher le menu Footer | Activez l'interrupteur **Footer** (le nom de chaque interrupteur est écrit juste au-dessus). |
 | Entendre les annonces | Activez l'interrupteur **Audio**. Les annonces sont celles des boutons, des pages et des cases du tableau d'état. Celles des fonctions Play track du modèle s'entendent toujours : sur la radio non plus, l'interrupteur `MUTE` ne les coupe pas. |
 | Entendre et voir les bips | Regardez le haut-parleur **Bips**, à droite d'**Armé** : il s'allume à chaque bip de la radio (voir [ci-dessous](#les-bips)). |
+| Commander le test avec la vraie radio | Branchez-la en USB, en mode Joystick (voir [ci-dessous](#la-vraie-radio)). |
 | Essayer le verrouillage en vol | Activez l'interrupteur **Armé**. Si le cadenas est fermé, VERROUILLE s'affiche et les boutons sont bloqués ; si seuls des trims tournent les pages, les flèches ne les tournent plus. |
 | Faire varier le tableau d'état | Faites glisser les plages des voies sous l'écran (ou ← et → quand une plage est choisie). |
 | Bouger un manche | Faites glisser son dessin sous l'écran, quand la radio a des LEDs autour des manches (voir [ci-dessous](#les-manches-et-leurs-leds)), ou utilisez la partie **TEST** de la page **Modèle**. |
@@ -267,6 +268,40 @@ Le haut-parleur **Bips**, à droite de l'interrupteur **Armé** sur les pages Bo
 - Ne sont pas simulés : les alertes de la radio (batterie, perte de télémétrie, contrôles à l'allumage), le bip des touches et de l'écran, et les vibrations.
 
 Les bips et les minuteurs ont été comparés au firmware EdgeTX 2.12.5 compilé depuis ses sources : plus de 340 000 bips identiques, au même instant.
+
+### La vraie radio
+
+> ⚠️ **Expérimental** : ce mode n'a pas encore été essayé avec une vraie radio.
+
+Branchée en USB, votre radio peut commander le test : vous bougez ses manches et ses interrupteurs, et les pages Boutons et Modèle suivent. Il n'y a rien à installer.
+
+1. Ouvrez votre modèle dans l'éditeur et choisissez **TEST**.
+2. Branchez la radio allumée en USB. Sur la radio, choisissez **Joystick USB (HID)**. Une radio n'a qu'un mode par branchement : après le mode Stockage, débranchez-la puis rebranchez-la.
+3. Sur la radio, choisissez le même modèle, puis bougez un manche. L'interrupteur **Radio**, à droite de **Bips**, s'allume tout seul et une ligne verte nomme la radio.
+
+> ⚠️ **La radio continue d'émettre.** Gardez le drone ou l'avion éteint, ou retirez ses hélices.
+
+![TEST : la vraie radio commande, un bouton que la radio ne signale pas a son numéro en pointillés](img/editor_usb.jpg)
+
+Dans ce mode, une radio EdgeTX n'envoie que ses voies. À partir du modèle, l'éditeur retrouve les commandes qui les produisent :
+
+| La radio envoie | L'éditeur retrouve |
+| --- | --- |
+| **CH1 à CH8** : leur valeur, de −100 à +100 % | La position des manches et des potentiomètres, les interrupteurs et les boutons qui donnent cette valeur |
+| **CH9 à CH32** : seulement « au-dessus de zéro » ou non | L'interrupteur ou le bouton qui fait passer la voie d'un côté à l'autre |
+| Ni la page affichée, ni le menu Footer, ni les trims | Rien : ils se commandent dans l'éditeur |
+
+- **Numéro en pointillés** sous une touche : la radio ne signale pas ce bouton, parce qu'aucune valeur reçue ne change quand on l'appuie. Cliquez-le dans l'éditeur. La liste complète est derrière **Détails**.
+- **Dernier geste reçu** : la ligne verte dit ce que l'éditeur vient de retrouver, par exemple « SE↓ + SF (CH5) ». Quand plusieurs commandes donnent la même valeur, il choisit le geste le plus simple.
+- **Pas encore reçues** : sur certains appareils, une voie n'arrive qu'une fois qu'elle a bougé. Bougez chaque manche et chaque interrupteur une fois.
+- **Valeur imposée** : aucune commande du modèle ne donne la valeur reçue. Vérifiez que la radio est bien sur le même modèle, avec les mêmes réglages.
+- **Sons** : la radio joue ses annonces et ses bips, et l'éditeur joue les siens. Au branchement, il ne joue rien pour les commandes déjà déplacées sur la radio. Pour le faire taire, éteignez **Jouer aussi les annonces et les bips dans l'éditeur** dans **Détails** ; le haut-parleur **Bips** continue de s'allumer.
+- **Pages** : un trim ou une touche qui tourne les pages sur la radio ne tourne pas celles de l'éditeur, parce que la radio ne l'envoie pas. Tournez-les dans l'éditeur, avec les flèches ou les trims de la page Modèle. Quand l'éditeur reconnaît un bouton appuyé sur la radio, il affiche la page de ce bouton.
+- **Reprendre la main** : éteignez l'interrupteur **Radio**. Tant qu'il est allumé, une commande que la radio tient ne peut pas être bougée dans l'éditeur.
+
+Il faut Chrome ou Edge sur ordinateur, ou Chrome 156 (ou plus récent) sur Android. Sur iPhone et iPad, un navigateur ne reçoit pas la radio. Le joystick USB du modèle doit être en mode **Classique**, le réglage de départ d'EdgeTX.
+
+Vérifié avec les trames USB calculées par le firmware EdgeTX 2.12.5 compilé depuis ses sources, lues comme le font Chrome sur Windows et Chrome sur Android : 216 gestes sur un quadri, un tiny whoop, une aile volante, un planeur et un hélicoptère, tous retrouvés.
 
 ## Le mode EDITION
 
@@ -629,7 +664,7 @@ Les numéros sont ceux de la radio et de Companion : L1 est le premier inter log
 
 La partie **TEST** calcule le modèle comme la radio, toutes les 10 ms : bougez les manches (par leur curseur ou en faisant glisser leur dessin : l'un suit l'autre) et les potentiomètres S1 et S2 (double-clic pour revenir au centre), les interrupteurs (SA à SF selon leur type, SF momentané) et les trims. Vous voyez en direct chaque voie (en % et en µs), l'écran d'EdgeTX Switcher, la phase de vol, les inters logiques allumés et les variables globales.
 
-**La même radio que la page Boutons.** Les interrupteurs **Footer**, **Audio** et **Armé** et le haut-parleur **[Bips](#les-bips)** sont les mêmes que sur la page Boutons, et tout ce que vous faites sur une page se retrouve sur l'autre, annonces comprises. Un réglage changé d'un côté agit aussitôt de l'autre, sans interrompre l'essai. **Tout au centre** remet les manches au centre ; **Remettre à zéro** repart comme à l'allumage du modèle (inters logiques persistants dans leur état enregistré, boutons à leur état de départ), sur les deux pages.
+**La même radio que la page Boutons.** Les interrupteurs **Footer**, **Audio**, **Armé** et **[Radio](#la-vraie-radio)** et le haut-parleur **[Bips](#les-bips)** sont les mêmes que sur la page Boutons, et tout ce que vous faites sur une page se retrouve sur l'autre, annonces comprises. Un réglage changé d'un côté agit aussitôt de l'autre, sans interrompre l'essai. **Tout au centre** remet les manches au centre ; **Remettre à zéro** repart comme à l'allumage du modèle (inters logiques persistants dans leur état enregistré, boutons à leur état de départ), sur les deux pages.
 
 **Interrupteurs momentanés et trims.** SF et les deux boutons de chaque trim (− et +) agissent tant que vous appuyez. Le **cadenas** à côté garde l'appui, pour essayer plusieurs commandes ensemble ; **Tout relâcher** les libère tous. Afficher le menu Footer ferme le cadenas de l'interrupteur qui l'appelle. Les trims portent le nom de leur place sur la radio (T1 horizontal droit, T2 vertical droit, T3 vertical gauche, T4 horizontal gauche) et celui de leur manche. Ils sont dessinés à leur place : T3 et T2 entre les deux manches, T4 et T1 dessous. Leur valeur, ou « désactivé », s'affiche entre les deux boutons ; un appui maintenu se répète comme sur la radio, et un trim choisi dans `PAGE_PREV` / `PAGE_NEXT` tourne la page.
 
@@ -896,6 +931,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.17.1 | **La vraie radio commande le test** : branchée en USB en mode Joystick, elle fait bouger les manches, les interrupteurs, l'armement, les voies et les boutons des pages Boutons et Modèle, sans rien installer. Les boutons qu'elle ne signale pas ont leur numéro en pointillés. Sur ordinateur et sur Android. |
 | 0.16.1 | **Bips** : un haut-parleur, sur les pages Boutons et Modèle, s'allume et sonne à chaque bip de la radio (avertissements de mixage, Play sound, trims, centres, minuteurs) et dit pourquoi. **Minuteurs** simulés en TEST. **Page Modèle** : bouton Écriture / Lecture à côté du nom du modèle, mêmes positions que sur la page Boutons pour le reste. **Touches** des RadioMaster GX10 et GX10 MAX et des Jumper T15-H7, T18-H7 et T22, avec une nouvelle forme, les fourches. Corrigé : avec les touches en flèche, l'anneau de l'appui long et le cadre des groupes ne se voyaient pas ; en TEST, **Audio** coupait aussi les fonctions Play track du modèle. |
 | 0.16.0 | **LEDs des manches** en TEST, sur les deux pages, avec les vrais scripts Lua du modèle. **Manches dessinés**, liés aux curseurs dans les deux sens, trims à leur place autour. **Une ligne par radio** (20 radios), reconnue à l'ouverture ; les touches prennent la forme et l'espace de ses boutons ; écran tactile connu pour chaque radio. **Télémétrie** : capteurs de la liaison radio à part, contrôle remis à zéro quand le capteur change de nature, maintien d'altitude et de position, mode manuel et mode tortue d'INAV, délai de 5 s au départ. Corrigé : l'aide proposait à tort un autre capteur pour la puissance vidéo et le mode PIT. |
 | 0.15.1 | Corrigé : en TEST, une annonce jouée à la fois par une fonction spéciale du modèle et par une case du tableau d'état pouvait être entendue deux fois, selon l'instant de l'appui. |

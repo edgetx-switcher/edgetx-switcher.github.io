@@ -1,4 +1,4 @@
-# Atelier de développement — EdgeTX Switcher Config, éditeur de paramétrage (v0.16.1)
+# Atelier de développement — EdgeTX Switcher Config, éditeur de paramétrage (v0.17.1)
 
 *English summary: this folder holds the editor (`src/`), its test bench (`test/`), its tools and the reference copy of the radio script (`reference/`). Quick start: `sh install.sh` then `sh run_tests.sh`. See also [../DEVELOPMENT.md](../DEVELOPMENT.md).*
 
@@ -10,7 +10,7 @@ L'éditeur est un seul fichier `index.html`. Il est publié sous trois formes à
 
 ```
 sh config/install.sh          # depuis la racine du dépôt : vérifie Node et Python, installe ce qui manque, fabrique dist/
-sh config/run_tests.sh        # tous les essais (57 suites) ; code de sortie 0 seulement si tout réussit
+sh config/run_tests.sh        # tous les essais (63 suites) ; code de sortie 0 seulement si tout réussit
 ```
 
 `install.sh` vérifie Node (18 ou plus) et Python 3, installe au besoin les modules Python `lupa` (Lua dans Python, pour le vrai `swlib.lua`), `pillow` (icônes), `lz4` (polices) et `playwright` (essais d'interface) — versions fixées dans `requirements-dev.txt` à la racine. Il utilise le Chrome de la machine s'il existe, sinon le Chromium de Playwright, puis fabrique une première fois `dist/`. Sur un poste, un module impossible à installer ne bloque rien : les essais qui en dépendent sont signalés « ignoré ». Sur GitHub (variable `CI`), une suite ignorée compte comme un échec.
@@ -70,6 +70,8 @@ sh config/run_tests.sh        # tous les essais (57 suites) ; code de sortie 0 s
 | beep | `test/beep.js` | 0.16.1 : bips et minuteurs du modèle (`src/modelsim.js`) comparés au firmware EdgeTX 2.12.5 (`fixtures/beep_reference.json.gz`, enregistré par `tools/oracle/beeps.js`) ; chaque sorte de bip avec sa raison ; ce qui s'entend et ce qui se voit (`src/beep.js`) |
 | ui37 | `test/ui37.py` | 0.16.0 : une ligne par radio (forme des touches, écran tactile, radio reconnue à l'ouverture) ; manches dessinés et curseurs liés dans les deux sens, souris, doigt, mode de manche 1 ; mise en page à 12 largeurs ; LEDs dessinées, scripts de la carte SD, messages ; carte de télémétrie. |
 | ui38 | `test/ui38.py` | 0.16.1 : haut-parleur des bips sur les deux pages (un éclat par bip, son, raison, fichiers vocaux, radio sans sons), minuteurs en TEST, bouton Écriture / Lecture à côté du nom du modèle à 12 largeurs |
+| follow | `test/follow.js` | 0.17.0 : la vraie radio commande l'essai (`src/follow.js`) : trames USB du firmware EdgeTX 2.12.5 (`fixtures/usb_reference.json.gz`, enregistrées par `tools/oracle/usb.js` sur les modèles de `test/usbcases.js`) lues comme par Chrome sur Windows et sur Android (`test/usbpad.js`) ; valeurs relues exactement, gestes retrouvés, boutons, verrouillage, voies inexpliquées, sorties saturées, courbes, recherche qui ne dérange pas l'essai. |
+| ui39 | `test/ui39.py` | 0.17.0 : deux éditeurs, l'un joue la radio de l'autre : manches, interrupteurs, armement, tortue, boutons et page, page Modèle, téléphone, commandes refusées ou acceptées ici, mêmes sons que la radio à chaque geste et aucun au branchement (0.17.1), débranchement, autres navigateurs, mauvais modèle, 11 largeurs. |
 | settings | `test/settings.js` | 0.11.0–0.13.0 : 2300 changements de réglages (positions des interrupteurs au démarrage, noms, image, minuteurs, réglages du modèle, écolage, alertes, modules, failsafe, capteurs, réglages et écolage de la radio) rejoués à l'octet près contre la référence du firmware (`tools/oracle/settings.js`) ; contrôles avant écriture (somme de contrôle, valeur en lecture seule refusée, structure à zéro retirée comme le firmware). |
 | ui25 | `test/ui25.py` | 0.9.0 : vue Modèle (lecture seule) sur ordinateur et téléphone, en français et en anglais : ouverture depuis l'accueil et la barre du haut, modèle et `radio.yml` choisis ensemble ou trouvés sur la carte, état du contrôle, chaîne de CH5, références cliquables, toutes les parties, raccourcis inactifs, Échap, langue changée, fichier illisible, version inconnue, retour à la configuration intacte, rien d'écrit ni de téléchargé. 0.10.0 : modèle de l'ensemble du lieu de travail, fichiers .yml seuls importés (illisible, EdgeTX 2.9). |
 | render | `test/render.py` | Aperçu de l'écran image par image (217 images : TinyWhoop, 14 exemples, fichiers d'essai ; toutes les pages en EDITION et TEST, menu Footer), comparé aux empreintes de `test/render_golden.json` (faites avec l'éditeur 0.7.6 ; en 0.8.1, les 6 images de `touch_ok.txt` en EDITION montrent « MODE EDITION » dans la barre virtuelle). Changement voulu du dessin : `python3 test/render.py --update`. |
@@ -90,6 +92,7 @@ Les copies d'écran des essais sont écrites dans `shots/`. Limite : la phase 4 
 | `src/profiles.js` | Profils prêts à l'emploi (15) : pages de boutons par type d'appareil, bâties sur l'exemple de la langue ; groupes de choix -> une variable globale (une valeur par bouton), boutons seuls -> un inter logique ; numéros qui évitent ceux du modèle ; verrouillage selon la voie d'armement. Jamais d'armement ni de coupure moteur sur un bouton. |
 | `src/tele.js` | Confirmation par la télémétrie : portage de la partie télémétrie du moteur de la radio (`swpage.lua`), pour l'essai. Un changement dans `swpage.lua` demande `python3 widget/test/record_tele.py`, puis `node test/tele.js`. |
 | `src/tester.js` | Essai commun aux pages Boutons et Modèle : le seul simulateur, voies imposées, recherche des commandes qui donnent une valeur à une voie, cadenas, sons des fonctions spéciales. Sans écran : `app.js` y joue le cycle du script et prévient les deux pages. |
+| `src/follow.js` | La vraie radio commande l'essai : lecture du joystick USB selon le navigateur, puis recherche des commandes qui donnent les voies reçues. Sans écran ; `app.js` (`USB`) la relie à l'essai commun. |
 | `src/beep.js` | Des sons demandés par la radio (`playTone`) aux bips joués et aux éclats du haut-parleur. Sans écran ; `app.js` (`BIP`) les relie à l'essai commun. |
 | `src/led.js`, `src/ring.js` | LEDs des manches : scripts Lua exécutés comme par EdgeTX (sans écran), puis dessin des manches et de leur anneau. `app.js` (`STICKUI`) les relie à l'essai commun. |
 | `src/leddata.js` | Moteur Lua (Fengari) et scripts LED d'EdgeTX, écrit par `tools/make_leds.py` à partir de `third_party/`. Ne pas modifier à la main. |

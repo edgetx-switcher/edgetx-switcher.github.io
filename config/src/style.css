@@ -917,3 +917,15 @@ p.iss{margin:0}.iss.info{color:var(--mute)}
 #simbar{container-type:inline-size}
 @container (max-width:23rem){.simgim{flex-wrap:wrap;gap:.5rem 3rem}.simgim .simtop{order:3;flex-basis:100%}}
 button#radioName{border:0;background:none;font-family:inherit;line-height:inherit;text-align:left;min-height:0;cursor:pointer;align-self:flex-start;border-radius:6px;max-width:100%}button#radioName:hover{text-decoration:underline}
+/* the real radio drives the test: one line under the switches, the same on the two pages */
+.usbline{flex:1 0 100%;min-width:0;padding:.35rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:.88em;line-height:1.35}
+.usbline[hidden]{display:none}.usbline p{margin:.3rem 0 .1rem;color:var(--mute)}.usbline p.warn{color:var(--warn);font-weight:600}
+.usbmain{display:flex;align-items:baseline;gap:.5rem}.usbmain span{flex:1;min-width:0}.usbmain .linkbtn{flex:none}
+.usbmain .dot{flex:none;align-self:center;width:.65rem;height:.65rem;border-radius:50%;background:var(--mute)}
+.usbline.live{border-color:#18a53a}.usbline.live .dot{background:#18c93f;box-shadow:0 0 0 3px color-mix(in srgb,#18c93f 28%,transparent)}
+.usbline.live .usbmain span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kn.nousb{justify-self:center;align-self:start;padding:0 .4rem;border:1px dashed currentColor;border-radius:999px}.mvswk.nousb{border-style:dashed}
+.usbinfo{display:block}.usbinfo h3{margin:1rem 0 .3rem;font-size:1em}.usbinfo ol,.usbinfo ul{margin:.2rem 0;padding-left:1.3rem}.usbinfo li{margin:.25rem 0}.usbinfo .togrow{margin-top:.8rem}
+.usbsafe{margin:.7rem 0;padding:.5rem .7rem;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-weight:600}
+@media (max-width:700px){.usbline{padding:.3rem .55rem}.usbline.live .usbmain span{white-space:normal;min-height:2.7em}.usbmain .dot{align-self:flex-start;margin-top:.35em}}
+@media (max-width:430px){.stagebar{gap:.35rem .27rem}.stagebar .seg button{padding:.2rem .38rem}.mvtestbar .btn{padding-left:.6rem;padding-right:.6rem}}

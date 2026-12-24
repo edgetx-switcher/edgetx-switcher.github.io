@@ -24,7 +24,7 @@ sh widget/tools/get_edgetx.sh               # EdgeTX 2.12.5 fonts and translatio
 ```
 python3 tools/check_repo.py    # versions, embedded script copy, addresses, no network calls (seconds)
 sh widget/run_tests.sh         # radio script: 13 suites, ~1.4 million checks (a few minutes)
-sh config/run_tests.sh         # editor: 55 suites (about 30 minutes)
+sh config/run_tests.sh         # editor: 63 suites (about 40 minutes)
 ```
 
 The same tests run on GitHub for every push and pull request (`.github/workflows/tests.yml`). A suite skipped for a missing tool counts as a failure on GitHub.
@@ -58,6 +58,8 @@ The logical switch editor (`config/src/modeledit.js`) is checked the same way: t
 The Buttons page and the Model page test one radio: `config/src/tester.js` holds the only simulator, the forced channels and the search for the switches that give a value to a channel; `config/src/app.js` plays the cycle of the radio script on it and tells both pages. A page never keeps a test state of its own. The `tester` suite checks it on random models, `ui35` in the browser, in both directions.
 
 The beeps: `config/src/modelsim.js` notes every tone the firmware would ask for (trims, sticks at the centre, mix warnings, timers, Play Sound), `config/src/beep.js` turns them into sine waves and flashes of the loudspeaker, and `config/tools/oracle/beeps.js` compares the tones and the timers with the firmware (`beep` suite).
+
+The real radio driving the test: `config/src/follow.js` reads the USB joystick of the radio as each browser gives it (`pad()`) and finds the sticks, switches and buttons that give the channels received (`create()`); `config/src/app.js` (`USB`) ties it to the shared test. `config/tools/oracle/usb.js` records the USB reports computed by the firmware, `config/test/usbpad.js` turns them into what Chrome gives on Windows and on Android (from the sources of Chromium, Android and Linux), the `follow` suite makes the editor follow them, and `ui39` plays one editor as the radio of another. A search never runs longer than 10 ms at a time and never touches the test under way.
 
 The LEDs around the sticks: `config/src/led.js` runs the Lua scripts of the special functions as the firmware does (one Lua state, a cycle every 50 ms), `config/src/ring.js` draws them, and `config/tools/oracle/leds.js` records the colours computed by the firmware, which the `led` suite replays. The scripts and the Lua engine are in `config/third_party/`; run `python3 config/tools/make_leds.py` after changing them.
 

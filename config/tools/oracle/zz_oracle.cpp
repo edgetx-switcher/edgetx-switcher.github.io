@@ -1,7 +1,7 @@
 /* Reference runner for EdgeTX Switcher Config's simulation engine (not part of EdgeTX).
    Runs only when ORACLE_SCEN is set: loads RADIO/radio.yml and a model .yml with the firmware's own YAML reader,
    then plays a scenario with the firmware's own mixer (evalMixes) and logical switches.
-   Scenario lines:  radio <path> | model <path> | reset | ana <i> <v> | sw <i> <-1|0|1> | fs <i> <0|1> | trim <fm> <i> <v> | write <path> | writeradio <path> | crsffm <text>
+   Scenario lines:  radio <path> | model <path> | reset | ana <i> <v> | sw <i> <-1|0|1> | fs <i> <0|1> | trim <fm> <i> <v> | write <path> | writeradio <path> | crsffm <text> | chans <32 values> | usb
                     step <n> (each step = 10 ms: switches read, evalMixes(1), every 10th step logicalSwitchesTimerTick()) | dump
    dump prints: D fm=<n> ch=<32 outputs> ls=<64 bits> gv=<15 values of the current flight mode> */
 #include "gtests.h"
@@ -15,6 +15,7 @@
 #include "hal/rgbleds.h"
 #include "boards/generic_stm32/rgb_leds.h"
 #include "simpgmspace.h"
+#include "usb_joystick.h"
 #include <fstream>
 #include <sstream>
 #include <cstdlib>
@@ -105,6 +106,9 @@ TEST(Oracle, Run)
       }
     }
     else if (cmd == "dumpb"){ fprintf(out, "M %d %d %d\n", (int)timersStates[0].val, (int)timersStates[1].val, (int)timersStates[2].val); }
+    else if (cmd == "chans"){ for (int i = 0; i < MAX_OUTPUT_CHANNELS; i++){ int v = 0; in >> v; channelOutputs[i] = v; } }   /* values of the outputs, set by hand */
+    else if (cmd == "usb"){   /* what the radio sends in "USB Joystick" mode (usb_joystick.cpp): the bytes of the report, in hexadecimal */
+      setupUSBJoystick(); usbReport_t r = usbReport(); fprintf(out, "U "); for (int i = 0; i < r.size; i++) fprintf(out, "%02x", r.ptr[i]); fprintf(out, "\n"); }
     else if (cmd == "dumpt"){   /* the value of each trim in each flight mode */
       fprintf(out, "T");
       for (int f = 0; f < MAX_FLIGHT_MODES; f++) for (int i = 0; i < 4; i++) fprintf(out, " %d", getTrimValue(f, i));

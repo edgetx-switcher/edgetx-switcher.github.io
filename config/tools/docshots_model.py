@@ -1,5 +1,5 @@
 """Screenshots of the Model view for the editor's manual, in French and English:
-    python3 tools/docshots_model.py <docs folder>     (writes editor_model*.jpg, editor_links.jpg, editor_ground.jpg, editor_open.jpg, editor_theme.jpg, editor_leds.jpg in <docs>/FR/img and EN/img)"""
+    python3 tools/docshots_model.py <docs folder>     (writes editor_model*.jpg, editor_links.jpg, editor_ground.jpg, editor_open.jpg, editor_theme.jpg, editor_leds.jpg, editor_usb.jpg in <docs>/FR/img and EN/img)"""
 import asyncio, base64, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'test'))
 from playwright.async_api import async_playwright
@@ -51,6 +51,14 @@ async def run(docs, lang, url, b):
     s_, z = await pg.locator('#radio').bounding_box(), await pg.locator('#simbar').bounding_box(); top = z['y'] - 190
     await shoot(pg, P('editor_leds.jpg'), {'x':s_['x'] - 16, 'y':top, 'width':s_['width'] + 32, 'height':min(1000 - top, z['height'] + 200)})
     await ctx.close()
+    # the real radio drives: armed on the radio, a stick moved (its report is made here, test/usbpad.js)
+    ctx = await b.new_context(viewport={'width':1280, 'height':1000})
+    for s in ('window.__etxTest = {};', NO_TOUR, FAKE_TREES, BUSY_AUTO, "localStorage.setItem('etxm.lang', JSON.stringify('%s'))" % lang): await ctx.add_init_script(s)
+    pg = await ctx.new_page(); await pg.goto(url); await pg.wait_for_timeout(400); await place_with(pg, 'SD', files); await pg.keyboard.press('t'); await pg.wait_for_timeout(600)
+    lib = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'test', 'usbpad.js'), encoding='utf-8').read()
+    await pg.evaluate("() => { " + lib + "; const d = USBPAD.windows(), o = __etxTest.T.sim.state().out; window.__send = (e) => { for (const [c, v] of Object.entries(e)) o[c - 1] = v; d.send(USBPAD.encode(o)); }; window.__send({3:-1024}); navigator.getGamepads = () => [d.pad()]; dispatchEvent(new Event('gamepadconnected')); }"); await pg.wait_for_timeout(700)
+    await pg.evaluate("window.__send({6:0, 1:450, 2:350})"); await pg.wait_for_timeout(900); await pg.evaluate("window.__send({5:1024})"); await pg.wait_for_timeout(4200)
+    s_, z = await pg.locator('#stagebar').bounding_box(), await pg.locator('#radio').bounding_box(); await shoot(pg, P('editor_usb.jpg'), {'x':z['x'] - 16, 'y':s_['y'] - 10, 'width':z['width'] + 32, 'height':z['y'] + z['height'] - s_['y'] + 22}); await ctx.close()
 
 async def main():
     url, srv = serve_dist()

@@ -920,11 +920,11 @@ function MODELUI(env){
   function swPress(n, isF){ const api = swApi(); if (!api || !T.sim) return; api.press(n, isF); env.test.now(); paintSwitcher(); }
   function paintSwitcher(){
     const box = document.getElementById('mvSwitcher'), api = swApi(); if (!box || !api) return;
-    const sig = JSON.stringify([api.page, api.name, api.locked, api.buttons, api.footer]); if (box._sig === sig) return; box._sig = sig;
+    const sig = JSON.stringify([api.page, api.name, api.locked, api.buttons, api.footer, env.test.usbMute ? api.buttons.concat(api.footer).map(b => env.test.usbMute(b.n, b.isF)) : 0]); if (box._sig === sig) return; box._sig = sig;
     box.replaceChildren(...switcherKids(api).flat(Infinity).filter(Boolean));
   }
   function switcherKids(api){
-    const key = (b) => h('button', {class:'btn mvswk' + (b.on ? ' on' : ''), 'data-swk':(b.isF ? 'f' : '') + b.n, title:b.role, on:{click:() => swPress(b.n, b.isF)}}, h('small', {text:'SW' + b.n}), h('span', {text:b.txt}));
+    const key = (b) => h('button', {class:'btn mvswk' + (b.on ? ' on' : '') + (env.test.usbMute && env.test.usbMute(b.n, b.isF) ? ' nousb' : ''), 'data-swk':(b.isF ? 'f' : '') + b.n, title:b.role, on:{click:() => swPress(b.n, b.isF)}}, h('small', {text:'SW' + b.n}), h('span', {text:b.txt}));
     return [h('div', {class:'mvct'}, h('b', {text:'EdgeTX Switcher'}), ' ', h('small', {text:api.file})),
       h('div', {class:'mvswnav'}, h('button', {class:'btn', id:'mvSwPrev', disabled:api.pages < 2, 'aria-label':t('mvSwPrev'), on:{click:() => { api.turn(-1); paintSwitcher(); }}}, '◀'),
         h('span', {id:'mvSwPage', text:t('mvSwPage', {n:api.page + 1, of:api.pages}) + (api.name ? ' · ' + api.name : '')}),
@@ -935,16 +935,16 @@ function MODELUI(env){
   }
   /* Armed, Audio, Footer: the switches of the Buttons page (TEST), in the same state */
   function testBar(){
-    const s2 = swApi() ? env.test.state() : {}, tog = (k, label, set, tip) => h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', 'data-tt':k, title:tip || null, on:{change:(e) => set(e.target.checked)}}), h('span', {text:label}));
-    return h('div', {class:'stagebar mvtestbar', id:'mvTestBar'}, s2.footer ? tog('foot', t('footerShort'), (on) => env.test.foot(on)) : null, s2.mute ? tog('audio', t('audio'), (on) => env.test.audio(on), t('simMute', {sw:s2.mute})) : null, s2.arm ? tog('arm', t('armedShort'), (on) => env.test.arm(on)) : null, env.test.bip ? env.test.bip() : null,
-      h('span', {class:'sp'}), h('button', {class:'btn', id:'mvRestart', title:t('mvResetTip'), on:{click:() => { env.test.reset(); render(); }}}, t('reset')));
+    const usb = env.test.usb ? env.test.usb() : [null, null], s2 = swApi() ? env.test.state() : {}, tog = (k, label, set, tip) => h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', 'data-tt':k, title:tip || null, on:{change:(e) => set(e.target.checked)}}), h('span', {text:label}));
+    return h('div', {class:'stagebar mvtestbar', id:'mvTestBar'}, s2.footer ? tog('foot', t('footerShort'), (on) => env.test.foot(on)) : null, s2.mute ? tog('audio', t('audio'), (on) => env.test.audio(on), t('simMute', {sw:s2.mute})) : null, s2.arm ? tog('arm', t('armedShort'), (on) => env.test.arm(on)) : null, env.test.bip ? env.test.bip() : null, usb[0],
+      h('span', {class:'sp'}), h('button', {class:'btn', id:'mvRestart', title:t('mvResetTip'), on:{click:() => { env.test.reset(); render(); }}}, t('reset')), usb[1]);
   }
   const pct = (v) => (v / 10.24).toFixed(1);
   function paintLive(){
     const sim = T.sim, o = V.o, root = document.getElementById('mvLive'); if (!sim || !root || V.sec !== 'test') return;
     const st = sim.state(), out = T.outs(), U2 = T.ui;
     root.querySelectorAll('[data-ch]').forEach(row => {
-      const c = +row.dataset.ch, v = out[c], w = Math.min(50, Math.abs(v) / 1024 * 50), fc = T.forced.has(c);
+      const c = +row.dataset.ch, v = out[c], w = Math.min(50, Math.abs(v) / 1024 * 50), fc = T.imposed(c);
       const bar = row.querySelector('.mvbar i'); bar.style.left = (v < 0 ? 50 - w : 50) + '%'; bar.style.width = w + '%';
       const ppm = Math.round(((o.outputs[c] && o.outputs[c].ppmCenter) || 1500) + v / 2), tx = pct(v) + ' % · ' + ppm + ' ' + t('mvUs'), el = row.querySelector('.mvval'); if (el.textContent !== tx) el.textContent = tx;
       if (row.classList.contains('forced') !== fc){ row.classList.toggle('forced', fc); row.title = fc ? t('tForcedTip') : ''; }

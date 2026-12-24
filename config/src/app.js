@@ -222,12 +222,12 @@ const Snd = {
     if (f){ const ab = await f.arrayBuffer(); b = decodeWav(ab, this.ctx); if (!b) try { b = await this.ctx.decodeAudioData(ab.slice(0)); } catch (e) { b = null; } }
     this.cache.set(path, b); return b;
   },
-  play(item){ if (!P.sounds || !this.ready()) return; this.queue.push(item); this.pump(); },
+  play(item){ if (!item.own && USB.silent()){ if (item.plan) BIP.light(item.plan); return; } if (!P.sounds || !this.ready()) return; this.queue.push(item); this.pump(); },
   stop(){ this.queue = []; for (const o of this.osc.splice(0)) try { o.stop(); } catch (e) {} try { if (this.cur) this.cur.stop(); } catch (e) {} },
   /* the beeps of the radio (BEEPS.plan): sine waves, as the firmware */
   osc:[],
   tone(pl){
-    if (!P.sounds || !this.ready() || this.ctx.state !== 'running') return; const t0 = this.ctx.currentTime + .005;
+    if (!P.sounds || USB.silent() || !this.ready() || this.ctx.state !== 'running') return; const t0 = this.ctx.currentTime + .005;
     for (const b of pl.list) try { const o = this.ctx.createOscillator(), g = this.ctx.createGain(), a = t0 + b.at / 1000, z = a + b.len / 1000;
       o.frequency.setValueAtTime(b.f, a); if (b.f2 !== b.f) o.frequency.linearRampToValueAtTime(b.f2, z);
       g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(P.volume * .3, a + .002); g.gain.setValueAtTime(P.volume * .3, z - .003); g.gain.linearRampToValueAtTime(0, z);
@@ -368,7 +368,7 @@ async function sndStatus(el, name){
   el.className = 'help ' + (wavOk(w) ? 'ok' : 'warn');
   el.replaceChildren(wavOk(w) ? '✓ ' + wavDesc(w) : '⚠ ' + t('sndBadFmt', {fmt:wavDesc(w)}), wavOk(w) || Struct.kind !== 'handle' ? '' : h('button', {class:'reset', text:t('sndFix'), on:{click:() => pickSound(() => { refresh('all'); }, name, f)}}));
 }
-async function preview(path){ Snd.stop(); await needSD(); if (!Struct.ok()){ toast(t('sndNoStruct')); return; } Snd.told.delete(path); Snd.play({path}); }
+async function preview(path){ Snd.stop(); await needSD(); if (!Struct.ok()){ toast(t('sndNoStruct')); return; } Snd.told.delete(path); Snd.play({path, own:true}); }
 
 /* ---------- state ---------- */
 const S = {cfg:null, file:'', handle:null, dirty:false, view:'page', page:0, sel:null, radio:P.radio, muted:false, mode:'test', footerShow:false, armed:false,
@@ -750,7 +750,7 @@ function testShow(){
     const out = all, c = S.cfg, s2 = S.sim, a = armSpec(); if (a) S.armed = armedAt(a, out[a.ch - 1] / 10.24);
     if (c.status) for (const k of Object.keys(c.status.cells)){ const cell = c.status.cells[k]; if (cell.ch === undefined || !cell.vals.length) continue; s2.st[k] = Math.round(out[cell.ch - 1] / 1.024) / 10; cellSay(+k, quiet); }
     if (c.topbar){ s2.zoneOff = {}; s2.vals = {}; const g = Test.sim.state().gv; c.topbar.zones.forEach((z, i) => { const ty = U.up(z.f[0]); let m; if (ty === 'SWITCH' && Test.named(z.f[2])) s2.zoneOff[i] = !Test.isOn(z.f[2]); else if (ty === 'VALUE' && (m = /^(ch|gv)(\d+)$/i.exec(z.f[2] || ''))) s2.vals[z.f[2].toLowerCase()] = m[1].toLowerCase() === 'ch' ? Math.floor(out[+m[2] - 1] / 10.24 + 0.5) + '%' : String(g[+m[2] - 1]); }); s2.trims = Test.trims(); s2.tmr = c.topbar.zones.some(z => U.up(z.f[0]) === 'TIMER') ? [0, 1, 2].map(i => ({v:Test.sim.timer(i), name:Test.sim.model.timers[i].name})) : null; }
-    const sig = JSON.stringify([s2.st, S.armed, isLocked(), tFoot, S.muted, S.page, s2.zoneOff, s2.vals, s2.trims, s2.tmr, [...Test.forced.keys()], s2.secs]);
+    const sig = JSON.stringify([s2.st, S.armed, isLocked(), tFoot, S.muted, S.page, s2.zoneOff, s2.vals, s2.trims, s2.tmr, [...Test.forced.keys()].filter(Test.imposed), s2.secs]);
     if (sig !== tSig){ tSig = sig; tMoved = now; testStage(); }
   }
   if (MV.on) MV.paintLive(); TELEUI.run(); STICKUI.run();
@@ -762,7 +762,7 @@ function testStage(all){
   testToggles(); if (MV.on || !S.cfg || $('#app').hidden) return;
   let strip = false; if (testStage.foot !== S.footerShow){ testStage.foot = S.footerShow; strip = true; }
   for (const e of document.querySelectorAll('#simbar input[data-st]')){
-    const k = +e.dataset.st, cell = S.cfg.status && S.cfg.status.cells[k]; if (!cell) continue; const v = S.sim.st[k], box = e.parentElement, fc = tLinked && Test.forced.has(cell.ch - 1);
+    const k = +e.dataset.st, cell = S.cfg.status && S.cfg.status.cells[k]; if (!cell) continue; const v = S.sim.st[k], box = e.parentElement, fc = tLinked && Test.imposed(cell.ch - 1);
     if (v !== undefined && (S.slide !== k || all) && +e.value !== Math.round(v)) e.value = Math.round(v);
     const sv = U.nearestVal(cell, v === undefined ? 0 : v), tx = U.up(sv ? (sv.txt || sv.ann || 'DEFAUT') : ''), b = box.querySelector('b'); if (b && b.textContent !== tx) b.textContent = tx;
     if (box.classList.contains('forced') !== fc){ box.classList.toggle('forced', fc); const src = swNameOf(cell.ch); box.title = fc ? t('tForcedTip') : src ? '' : stWhy(); box.querySelector('.stsrc').textContent = (src ? src + ' - ' : '') + 'CH' + cell.ch + (fc ? ' · ' + t('tForcedTag') : ''); }
@@ -772,9 +772,9 @@ function testStage(all){
   clearTimeout(tThumb); tThumb = setTimeout(() => { if (S.cfg && !MV.on) drawThumbs([...document.querySelectorAll('#navlist canvas.thumb')]); }, 250);
 }
 /* Footer, Audio, Armed: the same switches on the two pages */
-function testToggles(){ const st = {foot:MV.on || S.mode === 'test' ? (tLinked ? tFoot : S.footerShow) : S.footerShow, audio:!S.muted, arm:S.armed}; for (const e of document.querySelectorAll('input[data-tt]')) if (e.checked !== !!st[e.dataset.tt]) e.checked = !!st[e.dataset.tt]; }
+function testToggles(){ const st = {foot:MV.on || S.mode === 'test' ? (tLinked ? tFoot : S.footerShow) : S.footerShow, audio:!S.muted, arm:S.armed, usb:USB.on}; for (const e of document.querySelectorAll('input[data-tt]')) if (e.checked !== !!st[e.dataset.tt]) e.checked = !!st[e.dataset.tt]; }
 /* after an action: the radio reacts at once */
-function testNow(){ if (!Test.sim) return; for (let k = 0; k < 2; k++){ Test.step(4); testEngine(); } Test.step(4); testShow(); tMoved = Date.now(); testRun(); }
+function testNow(){ if (!Test.sim) return; for (let k = 0; k < 2; k++){ Test.step(4); testEngine(); } Test.step(4); USB.hand(); testShow(); tMoved = Date.now(); testRun(); }
 const testing = () => !!Test.sim && document.visibilityState !== 'hidden' && (MV.on ? MV.state.sec === 'test' : tLinked && !!S.cfg && !$('#app').hidden && S.mode === 'test');
 /* the time of the radio passes while a TEST is shown: 20 times a second, less often when nothing has moved for a while */
 function testRun(){
@@ -782,21 +782,22 @@ function testRun(){
   tLast = performance.now(); tAcc = 0;
   const tick = () => {
     if (tStale) testLoad();
-    if (!testing()){ tTimer = 0; return; }
+    if (!testing()){ tTimer = 0; USB.pause(); return; }
+    USB.tick();
     const now = performance.now(); tAcc += Math.min(500, now - tLast); tLast = now;
     let n = Math.floor(tAcc / 10); tAcc -= n * 10; while (n > 0){ Test.step(Math.min(5, n)); n -= 5; testEngine(); }
-    testShow(); tTimer = setTimeout(tick, Date.now() - tMoved > 4000 ? 160 : 50);
+    testShow(); tTimer = setTimeout(tick, USB.live ? 33 : Date.now() - tMoved > 4000 ? 160 : 50);
   };
   tTimer = setTimeout(tick, 50);
 }
 /* the buttons that could give a value to a channel, and the outputs of the script once pressed */
-function buttonMoves(){
+function buttonMoves(all){
   const c = S.cfg, list = [], keep = JSON.stringify(S.sim.secs), secs = c.pages.map((p, i) => ({sec:p, key:'p' + i, page:i, isF:false})); if (c.footer) secs.push({sec:c.footer, key:'footer', page:-1, isF:true});
   for (const x of secs) for (let n = 1; n <= 6; n++){
-    const b = x.sec.btn[n]; if (!b || b.kind !== 'def' || !lsigOf(b)) continue; const role = U.btnRole(x.sec, n, x.isF); if (role === 'MOMENTARY') continue;
-    const st = S.sim.secs[x.key]; if (!st || (role === 'RADIO' && st.act[n])) continue;
-    const gi = U.groupOf(x.sec, n), g = gi >= 0 ? x.sec.groups[gi] : null, was = st.act[n]; if (g && role !== 'SINGLE') for (const k of g.sws) st.act[k] = 0; st.act[n] = role === 'RADIO' ? 1 : was ? 0 : 1; if (role === 'SINGLE') linkFollow(b, role, st, n);
-    list.push({page:x.page, isF:x.isF, n, txt:plainTxt(b.txt) || 'SW' + n, out:switcherOutputs()}); S.sim.secs = JSON.parse(keep);
+    const b = x.sec.btn[n]; if (!b || b.kind !== 'def' || !lsigOf(b)) continue; const role = U.btnRole(x.sec, n, x.isF), mom = role === 'MOMENTARY'; if (mom && !all) continue;
+    const st = S.sim.secs[x.key]; if (!st || (role === 'RADIO' && st.act[n]) || (mom && st.until && st.until[n] > Date.now())) continue;
+    const gi = U.groupOf(x.sec, n), g = gi >= 0 ? x.sec.groups[gi] : null, was = st.act[n]; if (mom){ st.until = st.until || {}; st.until[n] = Date.now() + 1e6; } else { if (g && role !== 'SINGLE') for (const k of g.sws) st.act[k] = 0; st.act[n] = role === 'RADIO' ? 1 : was ? 0 : 1; } if (role === 'SINGLE' || mom) linkFollow(b, role, st, n);
+    list.push({page:x.page, isF:x.isF, n, role, gi, mom, other:!x.isF && x.page !== S.page, txt:plainTxt(b.txt) || 'SW' + n, out:switcherOutputs()}); S.sim.secs = JSON.parse(keep);
   }
   return list;
 }
@@ -836,7 +837,7 @@ function testZone(i){
 }
 /* as when the radio is switched on: buttons, controls, channels, on both pages */
 function testReset(){
-  TELEUI.reset();
+  TELEUI.reset(); USB.reset();
   pend.clear(); Snd.stop(); BIP.reset(); S.footForce = S.muteForce = false; tNav = null; tGv = tSix = undefined; if (S.cfg) simReset();
   if (tStale) testLoad(); if (Test.sim){ Test.reset(); STICKUI.reset(); tQuiet = true; for (let k = 0; k < 4; k++){ Test.step(12); testEngine(true); } testShow(); }
   toast(t('simReset')); if (S.cfg && !MV.on) refresh('stage'); testRun();
@@ -893,13 +894,13 @@ function take(l, quiet){
     if (pl.now && performance.now() < busy) continue;   /* PLAY_NOW: at once, dropped while another one is playing */
     last = why(b) + ' (' + count(pl) + ')';
     if (pl.now){ busy = performance.now() + pl.ms; Snd.tone(pl); light(pl); }
-    else if (P.sounds && Snd.ready()) Snd.play({plan:pl}); else light(pl);
+    else if (USB.silent()) light(pl); else if (P.sounds && Snd.ready()) Snd.play({plan:pl}); else light(pl);
   }
   paint();
 }
 const button = (ghost) => h('div', {class:'togrow up bipw' + (ghost ? ' ghostslot' : ''), 'aria-hidden':ghost ? 'true' : null, inert:ghost ? '' : null},
   h('button', {type:'button', class:'bip' + (radio().mode < 0 ? ' off' : ''), 'data-bip':'1', title:title(), 'aria-label':t('bips'), svg:SVG.bip, on:{click:() => toast(title())}}), h('span', {text:t('bips')}));
-return {take, light, button, reset:() => { clear(); busy = 0; last = ''; paint(); }, clear, silent:() => radio().mode === -2, get last(){ return last; }, card:() => card};
+return {take, light, button, lever:leverName, reset:() => { clear(); busy = 0; last = ''; paint(); }, clear, silent:() => radio().mode === -2, get last(){ return last; }, card:() => card};
 })();
 const STICKUI = (() => {
 const E = LEDS.create(LEDDATA), calm = matchMedia('(prefers-reduced-motion: reduce)'), texts = new Map();
@@ -966,6 +967,84 @@ function make(side, cls){
   c.addEventListener('contextmenu', (e) => e.preventDefault()); io.observe(c); return c;
 }
 return {make, run, reset, wanted, noteEl, board, engine:E};
+})();
+/* ---------- the real radio, plugged in "USB Joystick (HID)" mode, drives the test of the two pages (follow.js). The
+   editor plays its sounds as in any test, except while it catches up with the radio just plugged in. What the radio does not send stays in the hand of the
+   user here: the page shown, the Footer menu, the sound cut, the trims, the buttons that change no channel received ---------- */
+const USB = (() => {
+const can = typeof navigator.getGamepads === 'function', reader = FOLLOW.pad();
+const F = FOLLOW.create(Test, {moves:() => tLinked && S.sim ? buttonMoves(true).sort((a, b) => a.other - b.other) : null, press:pressFor, locked:() => tLinked && asModel(isLocked), armCh:() => { const a = tLinked && armSpec(); return a ? a.ch - 1 : -1; }});
+let on = false, off = false, state = 'off', live = false, busy = false, name = '', kind = '', got = [], back = null, sig = '', told = 0, denied = false, raw = '', mute = new Set(), muteKey = '', muteT = 0, late = 0, calm = 0;
+const pads = () => { denied = false; try { return can ? [...navigator.getGamepads()] : []; } catch (e) { denied = true; return []; } };   /* a page shown inside another one may not be allowed to read a gamepad */
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+/* armed or not in the model itself: the value received may be shown before its switches are found, and the buttons still answer then */
+function asModel(f){ const a = armSpec(), w = S.armed; if (a) S.armed = armedAt(a, Test.sim.state().out[a.ch - 1] / 10.24); try { return f(); } finally { S.armed = w; } }
+/* a button found from the channels: its page is the one the radio shows */
+function pressFor(b){ const turn = !b.isF && b.page !== S.page; busy = true; try { if (turn){ S.page = b.page; if (S.view !== 'page') S.view = 'page'; S.sel = null; } asModel(() => press(b.n, b.isF, 'slider')); } finally { busy = false; } if (turn) refresh('all'); }
+const keep = () => { back = {n:F.count(), sim:Test.sim, s:Test.sim.save(), secs:S.sim ? JSON.stringify(S.sim.secs) : null, ui:JSON.stringify(Test.ui)}; };
+function put(){ Test.sim.restore(back.s); if (back.secs && S.sim) S.sim.secs = JSON.parse(back.secs); const u = JSON.parse(back.ui); for (const k of ['sticks', 'pots', 'lock']) Test.ui[k] = u[k]; }
+/* moved here while the radio drives: kept when the radio does not say otherwise */
+function hand(){
+  if (!live || busy || !back || back.sim !== Test.sim || F.settled() <= back.n) return;
+  put(); const now = Date.now(); if (now - told > 4000){ told = now; toast(t('usbHas', {name})); } if (!MV.on) setTimeout(() => refresh('stage'), 0);
+}
+function set(st){ if (st === state) return; const was = live; state = st; live = st === 'live'; if (was && !live){ F.reset(); back = null; mute = new Set(); muteKey = ''; marks(); } if (live && !was){ F.reset(); Snd.stop(); catchUp(); } }
+/* the switches and the buttons already moved on the radio when it is plugged in are found one after the other: nothing is announced for them,
+   until all is explained and the model has had the time to follow (a logical switch looks every 100 ms) */
+function catchUp(){ late = performance.now(); calm = 0; pend.clear(); }
+function caughtUp(now){ if (!F.calm()) calm = 0; else if (!calm) calm = now; if ((calm && now - calm > 300) || now - late > 6000){ late = 0; pend.clear(); } }
+function tick(){
+  const g = FOLLOW.find(pads()); if (g && !on && !off){ on = true; toast(t('usbFound', {name:FOLLOW.nameOf(g)})); }
+  if (!on){ set('off'); paint(); return; }
+  if (!Test.sim || (!MV.on && !tLinked)){ set('nomodel'); paint(); return; }
+  if (!g){ set(ios ? 'ios' : denied ? 'denied' : 'wait'); reader.reset(); paint(); return; }
+  raw = g.id + ' · ' + g.axes.length + ' axes · ' + g.buttons.length + ' buttons';
+  name = FOLLOW.nameOf(g); const r = reader.read(g); kind = r.kind; got = reader.reach(g);
+  if (kind === 'few') set('few'); else if (kind === 'other') set('other'); else if (r.ch) set('live'); else if (state !== 'live') set('still');
+  if (live){ const now = performance.now(); if (r.ch) F.feed(r.ch, now); if (F.run(now)) tMoved = Date.now(); if (late) caughtUp(now); keep(); muted(); }
+  paint();
+}
+/* the buttons that the radio cannot tell from the others: computed again when a button, the page or the model changes */
+function muted(){
+  if (!tLinked || !S.sim) return; const k = JSON.stringify([S.page, Object.values(S.sim.secs).map(x => x.act), F.want.map(w => w !== null)]); if ((k === muteKey && mute.sim === Test.sim) || muteT) return;
+  muteT = setTimeout(() => { muteT = 0; if (!live || !Test.sim) return; muteKey = k;
+    const c = S.cfg, l = buttonMoves(true), m = F.mute(l), next = new Set(), key = (b) => (b.isF ? 'footer' : 'p' + b.page) + ':' + b.n, grp = new Map();
+    for (const [b, x] of m.list){ if (b.role !== 'RADIO'){ if (x === m.now) next.add(key(b)); continue; } const id = (b.isF ? 'f' : b.page) + '|' + b.gi; if (!grp.has(id)) grp.set(id, [[null, m.now, b]]); grp.get(id).push([b, x, b]); }
+    for (const a of grp.values()) for (const [b, x, o] of a) if (a.filter(q => q[1] === x).length > 1){ if (b) next.add(key(b)); else { const sec = o.isF ? c.footer : c.pages[o.page], st = S.sim.secs[o.isF ? 'footer' : 'p' + o.page]; for (const n of sec.groups[o.gi].sws) if (st.act[n]) next.add(key(Object.assign({}, o, {n}))); } }
+    /* no output at all: nothing to send */
+    c.pages.map((p, i) => [p, 'p' + i, false]).concat(c.footer ? [[c.footer, 'footer', true]] : []).forEach(([sec, k2, isF]) => { for (let n = 1; n <= 6; n++){ const b = sec.btn[n]; if (b && b.kind === 'def' && !lsigOf(b)) next.add(k2 + ':' + n); } });
+    next.sim = Test.sim; const same = next.size === mute.size && [...next].every(x => mute.has(x)); mute = next; if (!same){ marks(); sig = ''; paint(); } }, 60);
+}
+const mutes = (sec, n) => live && mute.has(sec + ':' + n);
+function marks(){ for (const e of document.querySelectorAll('[data-kn]')){ const [k, n] = e.dataset.kn.split(':'); e.classList.toggle('nousb', mutes(k, n)); } if (MV.on) MV.paintLive(); }
+const cl = (l) => l.map(c => 'CH' + c).join(', ');
+function words(){
+  const say = {wait:'usbWait', still:'usbStill', few:'usbFew', other:'usbOther', ios:'usbIos', nomodel:'usbNoModel', denied:'usbDenied'}[state]; if (!live) return {main:state === 'pause' ? t('usbLive', {name}) : say ? t(say, {name, url:PROJECT_SITE.replace(/^https:\/\/|\/$/g, '')}) : '', more:[]};
+  const s2 = F.status(), g = s2.last, more = [], here = tLinked && [...mute].some(x => x.startsWith((tFoot ? 'footer' : 'p' + S.page) + ':'));
+  if (s2.missing.length) more.push(['warn', t('usbMissing', {l:cl(s2.missing)})]);
+  if (s2.forced.length) more.push(['warn', t('usbForced', {l:cl(s2.forced), m:(MV.getSet() || {}).name || ''})]);
+  if (here) more.push(['', t('usbMute')]);
+  return {main:t('usbLive', {name}) + (g ? ' · ' + t('usbLast', {g:g.btn ? g.btn.txt + (g.btn.isF ? ' (Footer)' : ' (' + t('lkPage', {n:g.btn.page + 1}) + ')') : g.pot !== undefined ? BIP.lever(4 + g.pot) : g.moves.join(' + '), ch:'CH' + g.ch}) : ''), more};
+}
+function fill(e){
+  const w = words(); e.hidden = state === 'off'; e.classList.toggle('live', live || state === 'pause');
+  e.replaceChildren(h('div', {class:'usbmain'}, h('i', {class:'dot', 'aria-hidden':'true'}), h('span', {text:w.main, title:live ? w.main : null}), h('button', {class:'linkbtn', type:'button', text:t(live ? 'usbMore' : 'usbHow'), on:{click:info}})), ...w.more.map(([c, x]) => h('p', {class:c, text:x})));
+}
+function paint(){ const w = words(), k = state + '|' + JSON.stringify(w); if (k === sig) return; sig = k; document.querySelectorAll('[data-usb]').forEach(fill); testToggles(); }
+const line = () => { const e = h('div', {class:'usbline', 'data-usb':'1', role:'status'}); fill(e); return e; };
+const button = (ghost) => h('label', {class:'togrow up' + (ghost ? ' ghostslot' : ''), 'aria-hidden':ghost ? 'true' : null, inert:ghost ? '' : null, title:t('usbTip')}, h('input', {type:'checkbox', class:'tog', 'data-tt':'usb', checked:on, on:{change:(e) => { on = e.target.checked; off = !on; if (!on){ set('off'); paint(); testNow(); } else { tick(); reader.reset(); } testRun(); }}}), h('span', {text:t('usb')}));
+/* how to plug it in, what the radio sends, what stays to be done here */
+function info(){
+  const all = tLinked && live ? [...mute].map(x => x.split(':')).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]) : [], by = new Map(); for (const [k, n] of all){ const sec = k === 'footer' ? S.cfg.footer : S.cfg.pages[+k.slice(1)], b = sec && sec.btn[n], w = k === 'footer' ? 'Footer' : t('lkPage', {n:+k.slice(1) + 1}); by.set(w, (by.get(w) || []).concat((b && plainTxt(b.txt)) || 'SW' + n)); }
+  const cut = got.filter(c => c > 8), gaps = []; for (let c = 9; c <= 32; c++) if (!cut.includes(c)) gaps.push(c);
+  const snd = h('input', {type:'checkbox', class:'tog', checked:P.usbSound !== false, on:{change:(e) => { P.usbSound = e.target.checked; savePrefs(); }}});
+  return dialog(t('usbTitle'), h('div', {class:'usbinfo'}, h('ol', null, [1, 2, 3].map(i => h('li', {text:t('usbStep' + i)}))), h('p', {class:'usbsafe', text:t('usbSafe')}), h('h3', {text:t('usbSends')}), h('ul', null, h('li', {text:t('usbS1')}), h('li', {text:t('usbS2') + (live && gaps.length ? ' ' + t('usbGaps', {l:gaps.length > 6 ? cl(gaps.filter(c => c < 24)) + ', CH24–CH32' : cl(gaps)}) : '')}), h('li', {text:t('usbS3')})),
+    by.size ? [h('h3', {text:t('usbNot')}), h('ul', null, [...by].map(([w, l]) => h('li', null, h('b', {text:w + ' : '}), l.join(', '))))] : null, h('label', {class:'togrow'}, snd, h('span', {text:t('usbSound')})), raw && on ? h('p', {class:'hint', text:raw}) : null), [{l:t('close'), v:null, pri:true}], {nolog:true});
+}
+/* plugged in while a test is shown: seen at once (nothing is asked, nothing is installed) */
+if (can){ addEventListener('gamepadconnected', () => testRun()); addEventListener('gamepaddisconnected', () => testRun()); }
+return {can, tick, hand, button, line, mutes, info, paint, pause:() => { if (live) set('pause'); },   /* the test is no longer shown: it is taken up again from what the radio sends then */
+  about:() => (on ? state : 'off') + (raw ? ' · ' + raw + (live ? ' · CH ' + F.status().known.join(',') : '') : ''),  reset:() => { F.reset(); back = null; if (live) catchUp(); }, silent:() => live && (late > 0 || P.usbSound === false), F, get on(){ return on; }, get live(){ return live; }, get state(){ return state; }};
 })();
 /* the screen of the radio, drawn in the Model page too */
 function testScreen(cv){
@@ -1095,7 +1174,7 @@ function reportInfo(){
   return ['EdgeTX Switcher Config ' + APP_VERSION + ' · EdgeTX Switcher ' + SWPKG.version,
     'Browser: ' + navigator.userAgent, 'Screen: ' + screen.width + '×' + screen.height + ' · window ' + innerWidth + '×' + innerHeight,
     'Language: ' + (navigator.language || '?') + ' · radio: ' + (P.radio || '?') + ' · installed: ' + (matchMedia('(display-mode: standalone)').matches ? 'yes' : 'no') + ' · ' + location.protocol,
-    '', '--- log (' + l.length + ' lines) ---',
+    'Radio by USB: ' + USB.about(), '', '--- log (' + l.length + ' lines) ---',
     l.map(([ts, k, x]) => logStamp(ts) + '  ' + (k === 'err' ? '[!] ' : '') + x.replace(/\n/g, '\n                     ')).join('\n')].join('\n');
 }
 async function reportProblem(){
@@ -3228,6 +3307,7 @@ function renderStageBar(){
   if (U.gval(S.cfg, 'MUTE')) bar.append(h('label', {class:'togrow up' + (S.mode === 'test' ? '' : ' ghostslot'), 'aria-hidden':S.mode === 'test' ? null : 'true', inert:S.mode === 'test' ? null : ''}, h('input', {type:'checkbox', class:'tog', 'data-tt':'audio', checked:!S.muted, title:t('simMute', {sw:U.gval(S.cfg, 'MUTE')}), on:{change:(e) => testAudio(e.target.checked)}}), h('span', {text:t('audio')})));
   if (U.gval(S.cfg, 'LOCK_ARMED')) bar.append(h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', id:'armTog', 'data-tt':'arm', checked:S.armed, on:{change:(e) => setArmed(e.target.checked)}}), h('span', {text:t('armedShort')})));
   bar.append(BIP.button(S.mode !== 'test'));   /* the loudspeaker: in EDITION its place stays empty, as Audio */
+  if (USB.can) bar.append(USB.button(S.mode !== 'test')); if (S.mode === 'test') bar.append(USB.line());
   $('#radio').classList.toggle('test', S.mode === 'test');
   $('#stage').classList.toggle('test', S.mode === 'test');
   $('#caption').replaceChildren(S.mode === 'test' ? qline(t('hScreenTest'), t('captionTest')) : qline(t('hScreenEdit'), t('captionEdit')));
@@ -3417,7 +3497,7 @@ function renderStrip(){
         /* grouping by long press: the green check sits inside the starting key, never between two keys */
         isAnchor ? h('span', {class:'gpok', svg:SVG.ok, 'aria-hidden':'true'}) : null),
       h('span', {class:'kt', svg:p && p.ok ? icon(p.name, p.variant) : null, text:p && p.ok ? null : (U.up(label) || '·')}));
-    grid.append(k, h('span', {class:'kn c' + i, style:'grid-column:' + i, text:'SW' + i + (map[i - 1] !== 'SW' + i ? ' → ' + map[i - 1] : '')}));
+    grid.append(k, h('span', {class:'kn c' + i + (!editing && USB.mutes(isF ? 'footer' : 'p' + S.page, i) ? ' nousb' : ''), 'data-kn':(isF ? 'footer' : 'p' + S.page) + ':' + i, style:'grid-column:' + i, text:'SW' + i + (map[i - 1] !== 'SW' + i ? ' → ' + map[i - 1] : '')}));
   }
   /* narrow columns (phone, vertical keys): the handles go under the row of keys */
   const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
@@ -3850,7 +3930,7 @@ function renderSim(){
     const shown = U.nearestVal(cell, v);
     const txtOf = (sv) => U.up(sv ? (sv.txt || sv.ann || 'DEFAUT') : '');
     const lab = h('b', {text:txtOf(shown)});
-    const src = swNameOf(cell.ch), forced = tLinked && Test.forced.has(cell.ch - 1);
+    const src = swNameOf(cell.ch), forced = tLinked && Test.imposed(cell.ch - 1);
     const name = (src ? src + ' - ' : '') + 'CH' + cell.ch;
     const rg = h('input', {type:'range', min:-150, max:150, step:1, value:Math.round(v), 'data-st':k, 'aria-label':'ST' + k + ' ' + name, on:{
       pointerdown:() => { S.slide = k; }, pointerup:() => { S.slide = 0; }, pointercancel:() => { S.slide = 0; }, blur:() => { if (S.slide === k) S.slide = 0; },
@@ -4958,7 +5038,7 @@ async function appSetup(){
 
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */
 const TXT_BTNS = ['#bClose'];   /* hidden in the model view; Open, Undo, Redo, Save and the check act there too */
-const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, marks:() => TELEUI.marks(), stick:STICKUI.make, stickNote:STICKUI.noteEl, bip:() => BIP.button(false), telebar:() => { const b = TELEUI.bar(); if (b) setTimeout(() => { TELEUI.run(); TELEUI.paintBar(); }, 0); return b; }, sync:testToggles,
+const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, marks:() => TELEUI.marks(), stick:STICKUI.make, stickNote:STICKUI.noteEl, bip:() => BIP.button(false), usb:() => USB.can ? [USB.button(false), USB.line()] : [null, null], usbMute:(n, isF) => USB.mutes(isF ? 'footer' : 'p' + S.page, n), telebar:() => { const b = TELEUI.bar(); if (b) setTimeout(() => { TELEUI.run(); TELEUI.paintBar(); }, 0); return b; }, sync:testToggles,
     state:() => ({arm:!!(S.cfg && armSpec()), footer:!!(S.cfg && S.cfg.footer), mute:S.cfg ? U.gval(S.cfg, 'MUTE') || '' : '', blink:!!S.cfg && needsAnim()})}, ground:groundStore, linked:() => { if (S.cfg && !MV.on) refresh('all'); }, touch:setTouch, lcd:(b) => { const r = radioOfBoard(b); return r ? r.scr.split('x').map(Number) : null; }, closePanel:() => closeIssues(), btnPoints:btnPts, toButtons:() => { MV.close(); if (!MV.on) openIssues(); }, fmtDate,
   save:() => saveHere(), openMenu:() => openMenu(), hasSet:() => !!S.cfg, placeName:() => Struct.ok() ? Struct.name : '', isDirtyTxt:() => !!(S.cfg && S.dirty),
   ensureModel:async () => { if (S.cfg && !MV.getSet() && Struct.ok()){ try { await syncModelFor(S.file); } catch (e) {} } },
@@ -4973,7 +5053,7 @@ const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, log
   onRender:() => { modeBtn(); renderTop(); if ($('#drawer').classList.contains('open')) renderIssues(); fitTop(); },
   crit:critBox, themes:{list:async () => { const src = srcStruct(); return src ? srcThemes(src) : []; }, file:async (p) => { const x = W.extra.get(p.toLowerCase()); if (x) return x.data; const src = srcStruct(); return src ? src.read(p) : null; }, add:(files) => { for (const f of files) W.extra.set(f.path.toLowerCase(), f); }, drop:(folder) => { for (const k of [...W.extra.keys()]) if (k.startsWith('/themes/' + folder.toLowerCase() + '/')) W.extra.delete(k); }, photos:() => Struct.ok() ? Struct.list('/', /\.(png|jpe?g|bmp|webp)$/i) : [], photo:(p) => Struct.file(p)},
   onLeave:() => { closeIssues(); $('#bMode').hidden = true; $('#mvName').hidden = true; modelBtn(); document.body.classList.toggle('isdirty', anyDirty()); if (S.cfg){ showApp(); refresh('all'); } else showWelcome(); }});
-if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S, T:Test, Tele:TELEUI, Sticks:STICKUI, Bip:BIP, run:testRun, Snd, change, refresh, zone:testZone, drawn:0, redraw:() => { thumbMem = new Map(); refresh('all'); }});   /* the browser tests look inside; never set otherwise */
+if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S, T:Test, Tele:TELEUI, Sticks:STICKUI, Bip:BIP, Usb:USB, run:testRun, Snd, change, refresh, zone:testZone, drawn:0, redraw:() => { thumbMem = new Map(); refresh('all'); }});   /* the browser tests look inside; never set otherwise */
 /* ---------- start ---------- */
 (async () => {
   buildChrome(); wire(); appSetup(); applyComfort();
