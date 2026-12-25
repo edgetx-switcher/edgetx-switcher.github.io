@@ -200,12 +200,16 @@ function* armingG(B, d, ch, isOn){
   let combos = [[]]; for (const p of poss){ const nx = []; for (const c of combos) for (const x of p) nx.push(c.concat(x)); combos = nx; }
   combos = combos.sort((a, b) => a.filter(x => x).length - b.filter(x => x).length).slice(0, 81);
   const thr = (v) => B.sim.setStick('Thr', v), put = (c) => c.forEach((p, k) => B.sim.setSwitch(sw[k], p)), run = (n) => B.sim.step(Math.max(n || 22, Math.min(B.slow, 150))), on = () => isOn(B.outs()[ch]);
-  const tryIt = (c, t) => { B.reset(); thr(t); run(); const was = on(); put(c); run(); return !was && on(); };
+  let from = null;   /* where the switches start, when it is not at rest */
+  const tryIt = (c, t) => { B.reset(); if (from) put(from); thr(t); run(); const was = on(); put(c); run(); return !was && on(); };
   B.reset(); thr(-RESX); run(); if (on()) return {always:true};
-  let best = null; for (const c of combos){ if (c.some(x => x) && tryIt(c, -RESX)){ best = c; break; } yield; } if (!best) return {none:true};
+  let best = null; for (const c of combos){ if (c.some(x => x) && tryIt(c, -RESX)){ best = c; break; } yield; } 
+  /* armed with the switch up: it has to come from down there */
+  if (!best) for (let k = 0; k < sw.length && !best; k++){ if (M.swType[sw[k]] === 'TOGGLE') continue; from = sw.map((_, i) => i === k ? 2 : 0); for (const c of combos){ if (c[k] === 0 && tryIt(c, -RESX)){ best = c; break; } yield; } }
+  if (!best) return {none:true};
   /* the momentary ones are let go before looking for what disarms, as a pilot does */
   const letGo = () => { best.forEach((p, k) => { if (M.swType[sw[k]] === 'TOGGLE') B.sim.setSwitch(sw[k], 0); }); run(); };
-  const level = B.outs()[ch], how = best.map((p, k) => ({name:M.swNames[sw[k]], pos:p, type:M.swType[sw[k]]})).filter(x => x.pos);
+  const level = B.outs()[ch], how = best.map((p, k) => ({name:M.swNames[sw[k]], pos:p, type:M.swType[sw[k]]})).filter((x, k) => x.pos || (from && from[k]));
   const off = [];
   for (let k = 0; k < sw.length; k++) for (const p of poss[k]){ if (p === best[k]) continue; yield; if (!tryIt(best, -RESX)) break; letGo(); const still = on(); if (!still) break; B.sim.setSwitch(sw[k], p); run(35); if (!on()) off.push({name:M.swNames[sw[k]], pos:p, type:M.swType[sw[k]], level:B.outs()[ch]}); }
   /* released momentary switches: still armed? */

@@ -1,6 +1,6 @@
 """Screenshots of the Model view for the editor's manual, in French and English:
-    python3 tools/docshots_model.py <docs folder>     (writes editor_model*.jpg, editor_links.jpg, editor_ground.jpg, editor_open.jpg, editor_theme.jpg, editor_leds.jpg, editor_usb.jpg in <docs>/FR/img and EN/img)"""
-import asyncio, base64, os, re, sys
+    python3 tools/docshots_model.py <docs folder>     (writes editor_model*.jpg, editor_links.jpg, editor_ground.jpg, editor_open.jpg, editor_theme.jpg, editor_leds.jpg, editor_usb.jpg, editor_wire.jpg in <docs>/FR/img and EN/img)"""
+import asyncio, base64, os, re, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'test'))
 from playwright.async_api import async_playwright
 from paths import TINY, FIXT, launch_args, NO_TOUR, serve_dist
@@ -41,6 +41,14 @@ async def run(docs, lang, url, b):
     await pg.set_viewport_size({'width':1280, 'height':1180}); await pg.click('#bOpen'); await pg.wait_for_timeout(400)
     bx = await pg.locator('#modal .dlg').bounding_box(); await shoot(pg, P('editor_open.jpg'), {'x':bx['x'] - 10, 'y':bx['y'] - 10, 'width':bx['width'] + 20, 'height':min(1180 - bx['y'] + 10, bx['height'] + 20)})
     await ctx.close()
+    # a new drone, a few needs linked
+    here = os.path.dirname(os.path.abspath(__file__)); bare = subprocess.run(['node', '-e', "process.stdout.write(Buffer.from(require('./wirecases.js').bare.replace('name: \"TinyWhoop\"', 'name: \"5 inch\"'), 'latin1'))"], cwd=os.path.join(here, '..', 'test'), capture_output=True, check=True).stdout.decode('latin1'); assert '5 inch' in bare
+    ctx = await b.new_context(viewport={'width':1280, 'height':1240})
+    for s in ('window.__etxTest = {};', NO_TOUR, FAKE_TREES, BUSY_AUTO, "localStorage.setItem('etxm.lang', JSON.stringify('%s'))" % lang): await ctx.add_init_script(s)
+    pg = await ctx.new_page(); await pg.goto(url); await pg.wait_for_timeout(400); await place_with(pg, 'SD', {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':bare, 'RADIO/radio.yml':rd('radio_20261213.yml')})
+    await pg.click('#bModel'); await pg.click('.mvtab[data-sec=wire]'); await pg.click('[data-veh=quad]'); await pg.click('#wrToEdit'); await pg.wait_for_timeout(300)
+    for n, c in (('mode', 'SA'), ('turtle', 'SB'), ('beep', 'SC'), ('rth', 'SD'), ('pit', 'P1'), ('arm', 'SE')): await pg.click('[data-n="n:%s"]' % n); await pg.click('#wr [data-c="%s"] .hit' % c); await pg.wait_for_timeout(250)
+    await pg.check('#wrC_hold'); await pg.wait_for_timeout(200); await pg.evaluate("document.querySelector('#modelview').scrollTop = 0"); await pg.mouse.move(5, 5); await pg.wait_for_timeout(4500); await shoot(pg, P('editor_wire.jpg')); await ctx.close()
     # the sticks and their LEDs, under the screen of the Buttons page: a rainbow
     ctx = await b.new_context(viewport={'width':1280, 'height':1000})
     for s in (NO_TOUR, FAKE_TREES, BUSY_AUTO, "localStorage.setItem('etxm.lang', JSON.stringify('%s'))" % lang): await ctx.add_init_script(s)

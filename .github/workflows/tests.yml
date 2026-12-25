@@ -42,7 +42,7 @@ jobs:
   editor:
     name: Editor (EdgeTX Switcher Config)
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

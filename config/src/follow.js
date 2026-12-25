@@ -116,19 +116,21 @@ function create(T, env){
     for (let k = 1; k <= 3 && !best && sw.length && st0.ana[thr] > -RESX; k++) yield* some(k, true, 0, []);
     return best;
   }
-  /* a slice of the search: the engine is given back as it was */
-  function look(){
-    const cur = sim().save(), J0 = J, k0 = jKey, t0 = clock(); let r; sim().restore(job.at);
-    do { r = job.gen.next(); } while (!r.done && clock() - t0 < BUDGET);
-    job.at = r.done ? null : sim().save(); sim().restore(cur); J = J0; jKey = k0; return r;
+  /* a slice of a search: the engine is given back as it was, whatever happens */
+  function slice(j){
+    const cur = sim().save(), J0 = J, k0 = jKey, t0 = clock(); let r = null; sim().restore(j.at);
+    try { do { r = j.gen.next(); } while (!r.done && clock() - t0 < BUDGET); j.at = r.done ? null : sim().save(); return r; }
+    finally { if (!r) job = null; sim().restore(cur); J = J0; jKey = k0; }
   }
   function apply(r, ch){
     const m = sim().model;
     if (r.btn) env.press(r.btn); else if (r.pot !== undefined){ sim().setAnalog(r.pot, r.v); show(); sim().step(T.slow); }
     else { const up = r.thr && low(); for (const [i, p] of r.moves) T.putSw(i, p); if (!r.hold){ sim().step(T.slow); for (const [i, p] of r.moves) if (mom(i) && p === 2) T.putSw(i, 0); } if (up) up(); sim().step(T.slow); }
-    last = {ch:ch + 1, btn:r.btn || null, pot:r.pot === undefined ? undefined : r.pot - 4, moves:r.pot !== undefined ? [m.pots[r.pot - 4]] : r.moves ? r.moves.map(([i, p]) => m.swNames[i] + (m.isFs[i] || (mom(i) && p === 2) ? '' : p === 0 ? '↑' : p === 1 ? '−' : '↓')) : null}; J = null;
+    last = {ch:ch + 1, btn:r.btn || null, pot:r.pot === undefined ? undefined : r.pot - 4, v:r.v, moves:r.pot !== undefined ? [m.pots[r.pot - 4]] : r.moves ? r.moves.map(([i, p]) => m.swNames[i] + (m.isFs[i] || (mom(i) && p === 2) ? '' : p === 0 ? '↑' : p === 1 ? '−' : '↓')) : null}; J = null;
   }
 
+  /* the pages or the model have changed: what was being looked for may no longer exist */
+  function drop(){ job = null; fail = {}; }
   const moves = (lock) => { const l = env.moves(); return l && lock ? [] : l; };   /* null: no buttons file, the function switches are moved */
   /* one look at the radio: at most one gesture found, so that nothing ever waits. Returns true when something moved */
   function run(now){
@@ -153,7 +155,7 @@ function create(T, env){
       }
     }
     if (job){
-      const r = look(); if (r.done){ const c = job.ch; job = null;
+      const r = slice(job); if (r.done){ const c = job.ch; job = null;
         if (r.value === 'soon') delete fail[c]; else if (r.value){ apply(r.value, c); moved = true; fail = {}; out = sim().state().out; } else fail[c] = {w:want[c], key:ctlKey(sim().state()) + '|' + env.locked(), at:now}; }
     }
     force(out, now); return moved;
@@ -171,12 +173,42 @@ function create(T, env){
   /* everything received is explained, or was given up: nothing is being looked for any more */
   const calm = () => { const o = sim().state().out; return !job && want.every((w, c) => fits(c, o[c]) || !!fail[c]); };
   function settled(){ const base = sim().save(); sim().step(T.slow); const n = misses(track(3, 5).out); sim().restore(base); J = null; return n; }
+  /* ----- what the radio tells of each control of this model, the others at rest: everything ('all'); a pot: only the levels it passes ('step');
+     a switch: some positions look the same ('part'), or something changes only together with another switch ('with'), or in a rarer case
+     ('rare'); nothing ('none'). can: the channels this browser gives, from 1 ----- */
+  let study = null;
+  function* survey(can){
+    const m = sim().model, rest = () => sim().state().out.map(clip), NM = ['↑', '−', '↓'], thr = sim().stickIndex('Thr'), hands = m.swNames.map((_, i) => i).filter(i => !m.isFs[i] && m.swType[i] !== 'NONE');
+    const near = (a, b) => !a.some((v, c) => can.includes(c + 1) && (isAna(c) ? Math.abs(v - b[c]) > TOL : (v > 0) !== (b[c] > 0)));
+    for (const i of hands) sim().setSwitch(i, 0); for (let i = 0; i < 4 + m.pots.length; i++) sim().setAnalog(i, i === thr ? -RESX : 0); sim().step(T.slow * 2); const base = sim().save(), list = [];
+    const at = (f) => { sim().restore(base); f(); sim().step(T.slow); return rest(); }, sw = (i, p) => m.isFs[i] ? sim().setFs(i, p === 2) : sim().setSwitch(i, p);
+    const groups = (i, more) => { const g = []; for (const p of T.posOf(i)){ const o = at(() => { if (more) more(); sw(i, p); }), x = g.find(q => near(q.o, o)); if (x) x.l.push(NM[p]); else g.push({o, l:[NM[p]]}); } return g.map(x => x.l); };
+    for (let i = 0; i < 4 + m.pots.length; i++){
+      let best = {how:'none'}; for (const up of i === thr ? [0] : [0, 1]){
+        const put1 = (v) => at(() => { if (up) sim().setAnalog(thr, 0); sim().setAnalog(i, v); }), ch = new Set(), cut = []; let ref = put1(-RESX), was = -RESX, n = 0;
+        for (let v = -RESX + 64; v <= RESX; v += 64){ const o = put1(v); if (!near(ref, o)){ n++; o.forEach((x, c) => { if (can.includes(c + 1) && (isAna(c) ? Math.abs(x - ref[c]) > TOL : (x > 0) !== (ref[c] > 0))) ch.add(c + 1); }); if (cut.length < 6){ let a = was, b = v; while (b - a > 2){ const q = (a + b) >> 1; if (near(ref, put1(q))) a = q; else b = q; } cut.push(Math.round(b / 10.24)); } ref = o; } was = v; yield; }
+        if (n > 5){ best = {how:'all'}; break; } if (n && best.how === 'none') best = {how:'step', cut, ch:[...ch]};
+      }
+      list.push(Object.assign({k:i < 4 ? 'stick' : 'pot', i:i < 4 ? i : i - 4}, best));
+    }
+    for (const i of m.swNames.map((_, q) => q).filter(q => m.isFs[q] || hands.includes(q))){
+      const g = groups(i), full = T.posOf(i).length; yield; if (g.length === full){ list.push({k:'sw', i, how:'all'}); continue; } if (g.length > 1){ list.push({k:'sw', i, how:'part', same:g.filter(l => l.length > 1)}); continue; }
+      const w = []; for (const j of hands) if (j !== i) for (const p of T.posOf(j)) if (p && !w.includes(j)){ if (groups(i, () => sw(j, p)).length > 1) w.push(j); yield; }
+      const high = !w.length && groups(i, () => sim().setAnalog(thr, RESX)).length > 1; list.push(w.length ? {k:'sw', i, how:'with', w} : {k:'sw', i, how:high || can.some(c => T.swList(c - 1).includes(i)) ? 'rare' : 'none'}); yield;
+    }
+    return list;
+  }
+  /* a little at each look, when nothing is being searched; true once when it is known (again: another model, another browser) */
+  function learn(can){
+    if (!sim() || job) return false; const k = can.join(); if (!study || study.sim !== sim() || study.k !== k) study = {sim:sim(), k, at:sim().save(), gen:survey(can), list:null}; if (study.list) return false;
+    const r = slice(study); if (!r.done) return false; study.list = r.value; return true;
+  }
   /* the buttons whose press changes nothing the radio sends, from where the test is */
-  function mute(list){
-    const base = sim().save(), see = (o) => o.map((v, c) => want[c] === null ? '' : isAna(c) ? Math.round(clip(v) / TOL) : v > 0).join(), at = (b) => { sim().restore(base); put([0, 0, 0, 0].map((_, i) => i === sim().stickIndex('Thr') ? -RESX : 0)); if (b) T.write(b.out); sim().step(T.slow); return see(sim().state().out); };
+  function mute(list, can){
+    const base = sim().save(), see = (o) => o.map((v, c) => want[c] === null && !(can && can.includes(c + 1)) ? '' : isAna(c) ? Math.round(clip(v) / TOL) : v > 0).join(), at = (b) => { sim().restore(base); put([0, 0, 0, 0].map((_, i) => i === sim().stickIndex('Thr') ? -RESX : 0)); if (b) T.write(b.out); sim().step(T.slow); return see(sim().state().out); };
     const s0 = at(null), r = list.map(b => [b, at(b)]); sim().restore(base); return {now:s0, list:r};
   }
-  return {feed, run, reset, clear, status, count, settled, calm, mute, get want(){ return want; }};
+  return {feed, run, reset, drop, clear, status, count, settled, calm, mute, learn, get searching(){ return !!job; }, get controls(){ return study && study.sim === T.sim ? study.list : null; }, get want(){ return want; }};
 }
 return {isRadio, nameOf, kindOf, pad, find, create, TOL, HOLD};
 })();

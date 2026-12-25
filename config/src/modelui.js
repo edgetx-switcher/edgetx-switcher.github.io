@@ -222,12 +222,13 @@ function MODELUI(env){
   const chip = (x) => h('span', {class:'mvref' + (x && x.ref ? ' link' : ''), text:x ? x.t : '—', on:x && x.ref ? {click:() => go(x.ref)} : null});
   const secTitle = (k) => t('s' + k[0].toUpperCase() + k.slice(1));
   /* the tabs, by theme; each has its pictogram (alone on a small screen, with the name of the one shown) */
-  const GROUPS = [['mvG_try', ['test', 'ground']], ['mvG_ctl', ['link', 'sw', 'ls']], ['mvG_mix', ['inputs', 'channels', 'out']], ['mvG_fly', ['fm', 'gv', 'sf']], ['mvG_set', ['scr', 'more', 'radio']], ['mvG_file', ['all', 'check']]];
+  const GROUPS = [['mvG_try', ['test', 'ground']], ['mvG_ctl', ['wire', 'link', 'sw', 'ls']], ['mvG_mix', ['inputs', 'channels', 'out']], ['mvG_fly', ['fm', 'gv', 'sf']], ['mvG_set', ['scr', 'more', 'radio']], ['mvG_file', ['all', 'check']]];
   const P1 = (d, x) => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="' + d + '"/>' + (x || '') + '</svg>';
   const dot = (x, y, q) => '<circle cx="' + x + '" cy="' + y + '" r="' + (q || 2) + '" fill="currentColor"/>';
   const ICON = {
     test:P1('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', '<path fill="currentColor" d="M10 8l6 4-6 4z"/>'),
     ground:P1('M9 4H6v17h12V4h-3M9 3h6v3H9zM9 13l2 2 4-4.500'),
+    wire:P1('M6 8.500v3c0 3 2 4 5 4h2c3 0 5 1 5 4', '<g fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="5.500" r="2.800"/></g>' + dot(18, 20, 2.6)),
     link:P1('M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500'),
     sw:P1('M5 20h14M8 20v-4h8v4M12 16L16 5', dot(16.6, 4.6, 2.4)),
     ls:P1('M7 5h4a7 7 0 0 1 0 14H7zM3 9h4M3 15h4M18 12h3'),
@@ -244,10 +245,10 @@ function MODELUI(env){
     check:P1('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 11l2 2 4-4')
   };
   const SECS = GROUPS.flatMap(g => g[1]);
-  const BASIC = ['test', 'ground', 'link', 'sw', 'scr', 'more', 'radio', 'check'];
+  const BASIC = ['test', 'ground', 'wire', 'link', 'sw', 'scr', 'more', 'radio', 'check'];
   const TOUCH = {ls:() => V.edits.size, inputs:() => V.g.inp.size, channels:() => V.g.mix.size, out:() => V.g.out.size, fm:() => V.g.fm.size, gv:() => V.g.gv.size, sf:() => V.g.sf.size};
   const touched = (k) => !!(TOUCH[k] && TOUCH[k]());
-  const SECKEY = {channels:'sChannels', link:'sLink', ground:'sGround', test:'sTest', ls:'sLs', inputs:'sInputs', gv:'sGv', fm:'sFm', sf:'sSf', sw:'sSw', out:'sOut', scr:'sScr', more:'sMore', radio:'sRadio', all:'sAll', check:'sCheck'};
+  const SECKEY = {wire:'sWire', channels:'sChannels', link:'sLink', ground:'sGround', test:'sTest', ls:'sLs', inputs:'sInputs', gv:'sGv', fm:'sFm', sf:'sSf', sw:'sSw', out:'sOut', scr:'sScr', more:'sMore', radio:'sRadio', all:'sAll', check:'sCheck'};
 
   /* ---------- entering / leaving ---------- */
   async function open(){
@@ -263,7 +264,7 @@ function MODELUI(env){
   }
   /* ---------- the model of the set: given by app.js (opened, imported, saved) ---------- */
   function loadSet(text, radioText, path){ env.forget && env.forget(); V.edit = V.edit && !!text; setFile(text, radioText, path, null); V.lastPend = 0; }
-  function clearSet(){ V.text = null; V.o = null; V.orig = null; V.file = ''; V.err = null; V.base = null; V.full = null; env.test.stale(true); clearEdits(); V.editing = null; V.form = null; V.gform = null; V.lastPend = 0; if (V.on) render(); }
+  function clearSet(){ WU.reset(); V.text = null; V.o = null; V.orig = null; V.file = ''; V.err = null; V.base = null; V.full = null; env.test.stale(true); clearEdits(); V.editing = null; V.form = null; V.gform = null; V.lastPend = 0; if (V.on) render(); }
   function setRadio(radioText){ V.radioText = radioText || null; V.radioOrig = V.radioText; V.rg = new Map(); env.forget && env.forget(); if (V.text){ try { buildO(); } catch (e) {} } if (V.on) render(); }
   function getSet(){ return V.text ? {text:V.text, path:V.file, name:V.o ? V.o.name : '', radio:V.radioText, radioBase:V.radioOrig, radioChanged:V.radioText !== V.radioOrig} : null; }
   /* after the set was written: what is in the working place is the new start */
@@ -273,7 +274,7 @@ function MODELUI(env){
     return !!(await env.dialog(t('mvDropAll'), h('p', {text:t('mvDropQ', {n:pend()})}), [{l:t('mvCancel'), v:false}, {l:t('mvDropGo'), v:true, pri:true, danger:true}]));
   }
   function setFile(text, radioText, file, src){
-    themeList = null;
+    themeList = null; WU.reset();
     V.text = text; V.radioText = radioText || null; V.radioOrig = V.radioText; V.file = file; V.err = null; V.o = null; V.focus = null;
     V.orig = text; clearEdits(); V.editing = null; V.form = null; V.gform = null; V.base = null; env.test.stale(true); try { V.base = Y.obj(Y.parse(text).root) || {}; } catch (e) {}
     V.start = text; V.startBase = V.base;
@@ -459,6 +460,7 @@ function MODELUI(env){
   /* ---------- sections ---------- */
   const card = (key, title, ...kids) => h('div', {class:'mvcard' + (V.focus === key ? ' focus' : ''), 'data-key':key}, title ? h('div', {class:'mvct'}, title) : null, kids);
   const S = {
+    wire:(o) => WU.section(o),
     channels(o){
       const E = V.edit && canSections(), F = V.gform && V.gform.kind === 'mix' ? V.gform : null, top = [];
       if (V.edit && !canSections()) top.push(h('p', {class:'mvwarn', text:t('mvSecVer')}));
@@ -941,6 +943,7 @@ function MODELUI(env){
   }
   const pct = (v) => (v / 10.24).toFixed(1);
   function paintLive(){
+    if (V.sec === 'wire'){ WU.paint(); return; }
     const sim = T.sim, o = V.o, root = document.getElementById('mvLive'); if (!sim || !root || V.sec !== 'test') return;
     const st = sim.state(), out = T.outs(), U2 = T.ui;
     root.querySelectorAll('[data-ch]').forEach(row => {
@@ -959,6 +962,7 @@ function MODELUI(env){
     const lk = JSON.stringify(U2.lock); if (lk !== V.lkSig){ V.lkSig = lk; for (const f of Object.values(U2.show || {})) f(); }
     const ul = root.querySelector('#mvUnlockAll'); if (ul) ul.disabled = !Object.values(U2.lock).some(Boolean);
     root.querySelectorAll('[data-swb]:not(.hold)').forEach(b => { const [i, p] = b.dataset.swb.split(':').map(Number); b.classList.toggle('on', sim.model.isFs[i] ? (p === 2) === st.cfs[i] : st.hw[i] === p); });
+    if (env.test.usbSay) root.querySelectorAll('[data-say]').forEach(e => { const [k, i] = e.dataset.say.split(':'), s2 = env.test.usbSay(k, +i); if (e.textContent !== s2){ e.textContent = s2; e.hidden = !s2; e.parentElement.classList.toggle('saysusb', !!s2); } });
     paintSwitcher(); env.test.sync();
     const cv = document.getElementById('mvScr'); if (cv){ const ph = env.test.state().blink ? Math.floor(performance.now() / 250) : 0, sg = (document.getElementById('mvSwitcher') || {})._sig + '|' + env.test.marks() + '|' + out.join() + '|' + T.trims().join() + '|' + ph + '|' + Math.floor(Date.now() / 60000) + !!(document.querySelector('#mvTestBar [data-tt=foot]') || {}).checked; if (cv._sig !== sg){ cv._sig = sg; env.test.screen(cv); } }
   }
@@ -979,7 +983,7 @@ function MODELUI(env){
         const poss = ty === '2POS' ? [0, 2] : [0, 1, 2];
         btns = poss.map(p => h('button', {class:'btn mvswb', 'data-swb':i + ':' + p, on:{click:() => { T.sim.setSwitch(i, p); now(); }}}, ['↑', '−', '↓'][p]));
       }
-      return h('div', {class:'mvsw'}, h('b', {text:n}), btns);
+      return h('div', {class:'mvsw'}, h('b', {text:n}), btns, saySlot('sw:' + i));
     }));
     /* the trims: two momentary buttons each, named by their place on the radio (T1 to T4) and their stick */
     const nT = trimCount(o), order = [...Array(nT).keys()].sort((a, b) => trimPlace(a) - trimPlace(b));
@@ -1002,7 +1006,7 @@ function MODELUI(env){
     const notSim = M.unsupported.filter(x => !(api && /lua/i.test(x))).concat(M.ls.some(l => l.tele) ? ['telemetry'] : [], scripts.length ? [t('mvLuaOther', {list:[...new Set(scripts)].join(', ')})] : []);
     const box = h('div', {id:'mvLive', class:'mvlive'},
       h('div', {class:'mvlcol'}, h('div', {class:'mvct'}, h('b', {text:t('mvSticks')})), sticks, h('div', {class:'mvct'}, h('b', {text:t('mvSwitches')})), sws,
-        h('div', {class:'mvct'}, h('b', {text:t('mvTrimsLive')})), trims, env.test.stickNote(), h('p', {class:'help', text:t('mvLockHelp')}),
+        h('div', {class:'mvct'}, h('b', {text:t('mvTrimsLive')})), saySlot('trims'), trims, env.test.stickNote(), h('p', {class:'help', text:t('mvLockHelp')}),
         h('div', {class:'mvbtns'}, h('button', {class:'btn small', id:'mvUnlockAll', on:{click:() => { for (const f of Object.values(T.ui.free)) f(); now(); }}}, t('mvUnlockAll'))),
         api ? h('div', {class:'mvswp', id:'mvSwitcher'}) : (M.swNames.some(n => /^SW[1-6]$/.test(n)) ? h('p', {class:'help', id:'mvNoSwitcher', text:t('mvNoSwitcher')}) : null),
         h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvCenter', on:{click:() => { ['Rud', 'Ele', 'Thr', 'Ail'].forEach(n => { T.sim.setStick(n, 0); T.ui.sticks[n] = 0; }); M.pots.forEach((n, i) => { T.sim.setPot(i, 0); T.ui.pots[n] = 0; }); now(); }}}, t('mvCenter')))),
@@ -1038,10 +1042,12 @@ function MODELUI(env){
   const stickMode = () => { const r = radioObj(V.radioText); return Math.max(0, Math.min(3, r ? +r.stickMode || 0 : 1)); };
   const trimPlace = (ti) => ti > 3 ? ti + 1 : TRIMPOS.findIndex(r => r[stickMode()] === ti) + 1;
   const trimTag = (ti) => ti > 3 ? 'T' + (ti + 1) : 'T' + trimPlace(ti) + ' (' + TR_NAMES[ti] + ')';
+  /* the real radio drives: what it does not tell of a control is written under it */
+  const saySlot = (k) => h('small', {class:'usbsay', 'data-say':k, hidden:true});
   function slider(name, key, set, val, keep, pot){
     const out = h('output', {text:String(val)});
     const r = h('input', {type:'range', min:-100, max:100, step:1, value:val, 'aria-label':name, 'data-stick':name, 'data-key':key, 'data-pot':pot ? '1' : null, on:{pointerdown:() => { V.stick = r; }, change:() => { V.stick = null; }, input:() => { const v = +r.value; out.textContent = v; set(v * 10.24); keep(v); env.test.now(); }, dblclick:() => { r.value = 0; r.dispatchEvent(new Event('input')); }}});
-    return h('label', {class:'mvsl'}, h('span', {text:name}), r, out);
+    return h('label', {class:'mvsl'}, h('span', {text:name}), r, out, saySlot(pot ? 'pot:' + T.sim.model.pots.indexOf(key) : 'stick:' + T.sim.stickIndex(key)));
   }
   function usedSw(o, name){
     const out = [], seen = new Set();
@@ -1302,6 +1308,17 @@ function MODELUI(env){
     }
     logAdd('info', 'L' + n + ' : ' + (ls ? ED.defOf(ls) + ' (' + ls.func + ')' : t('mvStDel')));
     return true;
+  }
+  /* several groups and logical switches at once, as one change (one step of Undo); all or nothing.
+     e: {ls:Map n → def|null, mix:Map ch → lines, inp:Map i → lines, sf:Map i → function|null, tmr:Map i → {mode, swtch, start}|null} */
+  function setMany(what, e){
+    record(what); const keep = {edits:new Map(V.edits), g:copyG(V.g)}, base = V.base || {}, full = fullB();
+    for (const [n, ls] of e.ls){ const o0 = origLs(n); if ((ls === null && !o0) || (ls && o0 && lsKey(ED.norm(ls)) === lsKey(ED.norm(o0)))) V.edits.delete(n); else V.edits.set(n, ls); }
+    const put = (kind, key, val) => { const m = V.g[kind], had = m.has(key); if (sameG(val, grp[kind](base, key)) || (!had && val && sameG(val, grp[kind](full, key)))) m.delete(key); else m.set(key, val); };
+    for (const [ch, l] of e.mix || []) put('mix', ch, l); for (const [i, l] of e.inp || []) put('inp', i, {lines:l, name:grp.inp(full, i).name}); for (const [i, f] of e.sf || []) put('sf', i, f);
+    for (const [i, x] of e.tmr || []) put('tmr', i, Object.assign({}, grp.tmr(full, i) || ED.TIMER0, x || {mode:'OFF', swtch:'NONE', start:'0'}));
+    const r = rebuild(); if (r.ok){ logAdd('info', what); lkCache = null; return true; }
+    V.edits = keep.edits; V.g = keep.g; rebuild(); env.dialog(t('mvTitle'), h('p', {text:t('mvApplyFail', {why:(r.issues || []).map(x => x.id + (x.key ? ' ' + x.key : '') + (x.n ? ' L' + x.n : '')).join(', ')})})); return false;
   }
   /* choices offered in the form, in the radio's words */
   const srcOptions = (o) => ED.srcTokens(o).map(x => Object.assign(x, {label:MR.src(x.tok, o.ctx).t}));
@@ -2254,6 +2271,8 @@ function MODELUI(env){
   /* ---------- the page ---------- */
   function render(){
     const root = $('#modelview'); if (!root) return;
+    /* the tab « Connect » is drawn again after each change: the control in use keeps the keyboard */
+    const ae = V.sec === 'wire' && document.activeElement && root.contains(document.activeElement) ? document.activeElement : null, keepFocus = !ae ? '' : ae.id ? '#' + CSS.escape(ae.id) : ['c', 'n', 'p', 'act', 'arm', 'st'].filter(k => ae.dataset && ae.dataset[k] !== undefined).map(k => '#wr [data-' + k + '="' + CSS.escape(ae.dataset[k]) + '"]')[0] || '';
     syncO(); if (!isBusy()) V.nag = false;
     dirtyMark();
     env.onRender && env.onRender();
@@ -2280,7 +2299,8 @@ function MODELUI(env){
     body.querySelectorAll('[data-wait]').forEach(e => e.setAttribute('aria-disabled', 'true'));
     if (V.nag) body.prepend(nagBar());
     { const pb = document.getElementById('mvPending'); root.style.setProperty('--pendh', pb ? pb.offsetHeight + 'px' : '0px'); root.style.setProperty('--pendm', pb ? '2rem' : '0px'); }   /* the tabs and the message stay below the bar of the waiting changes */
-    if (V.sec === 'test'){ env.test.sync(); env.test.run(); }
+    if (V.sec === 'test' || V.sec === 'wire'){ env.test.sync(); env.test.run(); }
+    if (keepFocus){ const el = document.querySelector(keepFocus); if (el && document.activeElement === document.body) el.focus({preventScroll:true}); }
     /* small screens: the tabs are one line of pictograms; the one shown stays in sight */
     const on = nav.querySelector('.mvtab.on'); if (on && nav.scrollWidth > nav.clientWidth + 2){ nav.scrollLeft = left; const a = on.getBoundingClientRect(), b = nav.getBoundingClientRect(); if (V.navSec !== V.sec || a.left < b.left + 40 || a.right > b.right - 40) nav.scrollLeft += (a.left + a.width / 2) - (b.left + b.width / 2); }
     if (on && nav.scrollHeight > nav.clientHeight + 2 && nav.scrollWidth <= nav.clientWidth + 2){ nav.scrollTop = down; const a = on.getBoundingClientRect(), b = nav.getBoundingClientRect(); if (a.top < b.top + 6) nav.scrollTop -= b.top + 6 - a.top; else if (a.bottom > b.bottom - 6) nav.scrollTop += a.bottom - b.bottom + 6; }
@@ -2291,6 +2311,8 @@ function MODELUI(env){
   { const root = $('#modelview'), stop = (e) => { const w = e.target.closest && e.target.closest('[data-wait]'); if (!w || (e.type === 'keydown' && !['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key))) return; e.preventDefault(); e.stopPropagation(); if (e.type === 'click' || e.type === 'keydown' || (e.type === 'pointerdown' && w.tagName === 'SELECT')) guard(); };
     if (root) for (const ev of ['pointerdown', 'mousedown', 'click', 'keydown']) root.addEventListener(ev, stop, true); }
 
-  return {open, close, render, linkRow, linkDialog, autoLink, unlinked, section:(k) => { V.sec = k; V.focus = null; }, setEdit:setMode, guard, restore, snap, paintLive, status, points, sync:syncO, panel, themesChanged:() => { themeList = null; themeDrawn.clear(); }, board, setText, loadSet, clearSet, setRadio, getSet, afterSave, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, changeRows, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
+  const WU = WIREUI({h, t, T, V, env, LK, ED, MR, Y, toast, render, go, guard, setMode, canSections, setMany, lkBase, lkMeasure, radioObj, ppmOf, lsText, lineRow, slider, momentary, swApi, CL, stickMode});
+
+  return {open, close, render, setMany, wire:WU, linkRow, linkDialog, autoLink, unlinked, section:(k) => { V.sec = k; V.focus = null; }, setEdit:setMode, guard, restore, snap, paintLive, status, points, sync:syncO, panel, themesChanged:() => { themeList = null; themeDrawn.clear(); }, board, setText, loadSet, clearSet, setRadio, getSet, afterSave, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, changeRows, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
 }
 if (typeof module !== 'undefined') module.exports = {MODELUI_TEXT, MODELUI_SF};

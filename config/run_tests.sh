@@ -18,6 +18,7 @@ skipped() { printf '%-15s ignore  (%s)\n' "$1" "$2"; skip=$((skip + 1)); }
 
 echo "Atelier EdgeTX Switcher Config $(cat VERSION) - widget de reference $(sed -n 's/^M\.VERSION *= *"\(.*\)".*/\1/p' reference/swpage/SCRIPTS/SWPAGE/swlib.lua)"
 run build sh tools/make_app.sh
+run names node test/names.js
 run unit node test/test.js
 run roundtrip node test/roundtrip.js
 run fuzz node test/fuzz.js
@@ -30,6 +31,7 @@ run modelsim node test/modelsim.js
 run modeledit node test/modeledit.js
 run settings node test/settings.js
 run channels node test/channels.js
+run wires node test/wires.js
 run tester node test/tester.js
 run led node test/led.js
 run beep node test/beep.js
@@ -84,12 +86,14 @@ then
   run ui37 python3 test/ui37.py
   run ui38 python3 test/ui38.py
   run ui39 python3 test/ui39.py
+  run ui40 python3 test/ui40.py
+  run ui41 python3 test/ui41.py
   run render python3 test/render.py
   run uiinstall python3 test/uiinstall.py
   run app_pwa python3 test/app_pwa.py
   run app_clean python3 test/app_clean.py
 else
-  for s in ui ui2 ui3 ui4 ui5 ui6 ui7 ui8 ui9 ui10 ui11 ui12 ui13 ui14 ui15 ui16 ui17 ui18 ui19 ui20 ui21 ui22 ui23 ui24 ui25 ui26 ui27 ui28 ui29 ui30 ui31 ui32 ui33 ui34 ui35 ui36 ui37 ui38 ui39 render uiinstall app_pwa app_clean; do skipped $s "Playwright ou navigateur absent : sh install.sh"; done
+  for s in ui ui2 ui3 ui4 ui5 ui6 ui7 ui8 ui9 ui10 ui11 ui12 ui13 ui14 ui15 ui16 ui17 ui18 ui19 ui20 ui21 ui22 ui23 ui24 ui25 ui26 ui27 ui28 ui29 ui30 ui31 ui32 ui33 ui34 ui35 ui36 ui37 ui38 ui39 ui40 render uiinstall app_pwa app_clean; do skipped $s "Playwright ou navigateur absent : sh install.sh"; done
 fi
 echo "-----"
 echo "$pass suite(s) OK, $fail echec(s), $skip ignoree(s)${failed:+ - echecs :$failed}"

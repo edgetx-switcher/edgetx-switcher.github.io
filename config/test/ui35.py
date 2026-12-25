@@ -44,11 +44,11 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**launch_args())
         # ================= tabs =================
-        for lang, names in (('fr', 'TEST|Contrôle au sol|Boutons et voies|Inters physiques|Inters logiques|Entrées|Voies|Sorties|Phases de vol|Variables (GV)|Fonctions (SF)|Écrans|Réglages modèle|Réglages radio|Tout le fichier|Vérification'),
-                            ('en', 'TEST|Ground check|Buttons and channels|Physical switches|Logical switches|Inputs|Channels|Outputs|Flight modes|Variables (GV)|Functions (SF)|Screens|Model settings|Radio settings|Whole file|File check')):
+        for lang, names in (('fr', 'TEST|Contrôle au sol|Relier|Boutons et voies|Inters physiques|Inters logiques|Entrées|Voies|Sorties|Phases de vol|Variables (GV)|Fonctions (SF)|Écrans|Réglages modèle|Réglages radio|Tout le fichier|Vérification'),
+                            ('en', 'TEST|Ground check|Connect|Buttons and channels|Physical switches|Logical switches|Inputs|Channels|Outputs|Flight modes|Variables (GV)|Functions (SF)|Screens|Model settings|Radio settings|Whole file|File check')):
             ctx, pg = await page(b, errs, lang); await start(pg, url); await model(pg)
             t = await pg.evaluate("[...document.querySelectorAll('.mvtab')].map(e => [e.innerText.trim(), e.querySelectorAll('.mvti svg path').length, e.offsetHeight, e.scrollWidth <= e.clientWidth, e.title.length > e.innerText.trim().length || /^(TEST)$/.test(e.innerText.trim())])")
-            check('|'.join(x[0] for x in t) == names and all(x[1] and x[3] and x[2] < 45 and x[4] for x in t), '%s: 16 short tabs on one line each, a pictogram and a tip on each' % lang)
+            check('|'.join(x[0] for x in t) == names and all(x[1] and x[3] and x[2] < 45 and x[4] for x in t), '%s: 17 short tabs on one line each, a pictogram and a tip on each' % lang)
             check(await pg.locator('.mvgrp').count() == 6 and all([await pg.locator('.mvgt').nth(i).is_visible() for i in range(6)]), '%s: six themes named' % lang)
             check(await pg.evaluate("document.querySelector('.mvnav').offsetWidth < 240 && document.querySelector('.mvnav').scrollHeight <= document.querySelector('.mvnav').clientHeight + 1"), '%s: a narrow column, all the tabs in sight at 900 px' % lang)
             on = await pg.evaluate("() => { const e = document.querySelector('.mvtab.on'), c = getComputedStyle(e); const q = getComputedStyle(document.querySelector('.mvtab:not(.on)')); return [c.backgroundColor, c.fontWeight, q.backgroundColor]; }")

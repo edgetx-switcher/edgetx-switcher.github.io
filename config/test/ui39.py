@@ -10,6 +10,7 @@ FAKE = """([kind, late]) => { const d = kind === 'win' ? USBPAD.windows() : USBP
 HEX = "() => USBPAD.encode(__etxTest.T.sim.state().out)"
 STATE = """() => { const { S, T, Usb } = __etxTest, a = {}; for (const [k, x] of Object.entries(S.sim.secs)) a[k] = Object.keys(x.act).filter(n => x.act[n]).join(''); const e = [...document.querySelectorAll('[data-usb]')].filter(x => x.getBoundingClientRect().width).pop();
   return {page:S.page, act:a, armed:S.armed, st:Object.values(S.sim.st).map(v => Math.round(v)), hw:T.sim.state().hw.join(''), out:T.outs(), ana:T.sim.state().ana.slice(0, 4), usb:Usb.state, line:e ? e.innerText.replace(/\\s+/g, ' ') : '', forced:[...T.forced.keys()].filter(T.imposed).map(c => c + 1)}; }"""
+JOURNAL = "() => JSON.parse(localStorage.getItem('etxm.log') || '[]').filter(l => l[1] === 'err' && !/ResizeObserver loop/.test(l[2])).map(l => l[2])"   # that one is a notice of the browser (drawn again at the next image), not an error
 class Duo:
     async def open(s, b, url, errs, kind='win', late=False, files=None, afiles=None, **o):
         s.ca, s.A = await page(b, errs, **o); s.cb, s.B = await page(b, errs, **o)
@@ -23,7 +24,10 @@ class Duo:
     async def plug(s, on=True): await ev(s.B, "on => { window.__pad.on = on; dispatchEvent(new Event(on ? 'gamepadconnected' : 'gamepaddisconnected')); }", on); await s.B.wait_for_timeout(500)
     async def both(s, ms=700): await s.B.wait_for_timeout(ms); return await ev(s.A, STATE), await ev(s.B, STATE)
     async def set(s, js): await ev(s.A, "() => { const T = __etxTest.T; %s; __etxTest.run(); }" % js)
-    async def close(s): s.run = False; await s.task; await s.ca.close(); await s.cb.close()
+    async def close(s, broken=False):
+        # an error during the test does not stop it any more: it is in the journal, which must hold none
+        for pg in (s.A, s.B): j = await ev(pg, JOURNAL); check(broken or not j, 'the journal holds an error: %r' % j[:2]) if j else None
+        s.run = False; await s.task; await s.ca.close(); await s.cb.close()
 def same(a, b, tol=14):
     c = lambda v: max(-1024, min(1023, v)); return a['armed'] == b['armed'] and a['st'] == b['st'] and all(abs(c(x) - c(y)) <= tol for x, y in zip(a['out'][:8], b['out'][:8])) and all((x > 0) == (y > 0) for x, y in zip(a['out'][8:], b['out'][8:]))
 KEY = lambda pg, n: ev(pg, "n => document.querySelectorAll('#strip .key')[n - 1].click()", n)

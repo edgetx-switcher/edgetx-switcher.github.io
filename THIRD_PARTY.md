@@ -8,6 +8,7 @@
 | “Telemetry failure” announcements, `widget/sd/SCRIPTS/SWPAGE/LANG/<LANG>/telfail.wav`, made with the Piper speech synthesis (MIT) | radio script and editor | Voices: French “siwis” (SIWIS corpus) and English “libritts” (LibriTTS corpus), CC BY 4.0; German “thorsten” and Dutch “nathalie”, CC0; Spanish “carlfm”, public domain |
 | Fengari (fengari-web 0.1.4, Benoit Giannangeli, Daurnimator) | Lua engine that runs the LED scripts in the editor's test, `config/third_party/fengari/`, copied into `config/src/leddata.js` (decimals kept on 32 bits, as in EdgeTX) | MIT (`config/third_party/fengari/LICENSE`) |
 | LED scripts of the EdgeTX SD card (`/SCRIPTS/RGBLED`, 21 files, unchanged) | `config/third_party/edgetx-leds/`, copied into `config/src/leddata.js`; run by the editor when the SD card opened has none | GPL-2.0, https://github.com/EdgeTX/edgetx-sdcard |
+| Acorn 8.19.2 (Marijn Haverbeke and contributors) | JavaScript parser of the test `config/test/names.js` (tests only, not distributed in the packages), `config/third_party/acorn/` | MIT (`config/third_party/acorn/LICENSE`) |
 | LVGL | drawing engine compiled into the test tool `widget/lvsim/render` (tests only, not distributed in the packages) | MIT |
 | EdgeTX 2.12.5 sources (fonts, translation tables) | downloaded by `widget/tools/get_edgetx.sh` into `widget/third_party/` for the tests; not stored in this repository | GPL-2.0, https://github.com/EdgeTX/edgetx |
 

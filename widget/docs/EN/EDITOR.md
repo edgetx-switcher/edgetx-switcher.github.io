@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.17.1
+Version 0.18.0
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -21,19 +21,20 @@ Version 0.17.1
 11. [Open or import](#open-or-import)
 12. [Save or export](#save-or-export)
 13. [The EdgeTX model](#the-edgetx-model)
-14. [Link the buttons to the channels](#link-the-buttons-to-the-channels)
-15. [The ground check](#the-ground-check)
-16. [Reading a whole EdgeTX model](#reading-a-whole-edgetx-model)
-17. [Ready-made profiles](#ready-made-profiles)
-18. [Histories](#histories)
-19. [The log](#the-log)
-20. [Quitting](#quitting)
-21. [Tool settings](#tool-settings)
-22. [Keyboard shortcuts](#keyboard-shortcuts)
-23. [Updating, uninstalling](#updating-uninstalling)
-24. [Frequently asked questions](#frequently-asked-questions)
-25. [Reporting a problem](#reporting-a-problem)
-26. [Version history](#version-history)
+14. [Connect a button to a need](#connect-a-button-to-a-need)
+15. [Link the buttons to the channels](#link-the-buttons-to-the-channels)
+16. [The ground check](#the-ground-check)
+17. [Reading a whole EdgeTX model](#reading-a-whole-edgetx-model)
+18. [Ready-made profiles](#ready-made-profiles)
+19. [Histories](#histories)
+20. [The log](#the-log)
+21. [Quitting](#quitting)
+22. [Tool settings](#tool-settings)
+23. [Keyboard shortcuts](#keyboard-shortcuts)
+24. [Updating, uninstalling](#updating-uninstalling)
+25. [Frequently asked questions](#frequently-asked-questions)
+26. [Reporting a problem](#reporting-a-problem)
+27. [Version history](#version-history)
 
 ## At a glance
 
@@ -44,6 +45,7 @@ Version 0.17.1
 | ✅ **You save without errors** | The file is checked exactly as on the radio, with the same messages. The EdgeTX model is checked too. |
 | 💾 **Everything goes together** | The editor works on a working place (the structure of Companion or the radio): EdgeTX Switcher, buttons, EdgeTX model, radio settings and files used are read, saved and copied together, never half. |
 | 🧩 **The model is completed** | Buttons SW1 to SW6, logical switches and special functions are set for you, without touching what you set by hand. |
+| 🔌 **One button, one need** | You connect a switch to “Arm”, “Flight mode” or “Flaps” with a cable; the editor writes the logical switches and the channels. |
 | 🔗 **The buttons are linked to the channels** | The editor says what each button sends, writes the mixes for you and gives the ranges to enter in the flight controller. |
 | 🛬 **You check on the ground with a sheet** | Everything the model does, line by line, with the expected values and boxes to tick. |
 | 🕒 **You lose nothing** | Each opening and each save keeps a dated version; a log keeps every message. |
@@ -271,7 +273,7 @@ The beeps and the timers were compared with the EdgeTX 2.12.5 firmware compiled 
 
 ### The real radio
 
-> ⚠️ **Experimental**: this mode has not been tried yet with a real radio.
+> ⚠️ **Experimental**: this mode is recent. It has been tried with a RadioMaster TX15 MAX.
 
 Plugged in by USB, your radio can drive the test: you move its sticks and its switches, and the Buttons and Model pages follow. There is nothing to install.
 
@@ -289,9 +291,11 @@ In this mode, an EdgeTX radio only sends its channels. From the model, the edito
 | --- | --- |
 | **CH1 to CH8**: their value, from −100 to +100 % | The position of the sticks and pots, the switches and the buttons that give this value |
 | **CH9 to CH32**: only “above zero” or not | The switch or the button that takes the channel from one side to the other |
-| Neither the page shown, nor the Footer menu, nor the trims | Nothing: they are driven in the editor |
+| Nothing else: neither the page shown, nor the press on SW1 to SW6, nor the trims | A button or a switch is found by the channel it changes; when it changes none, it is clicked in the editor |
 
-- **Dotted number** under a key: the radio does not report this button, because no value received changes when it is pressed. Click it in the editor. The whole list is behind **Details**.
+- **Dotted number** under a key: the radio does not report this button, because no value received changes when it is pressed. Click it in the editor.
+- **What the radio tells of each control**: written under the pots and the switches of the **Model** page, and summed up behind **Details**. Examples: “reported only when it passes −90 % (CH12)” for a pot used only as a threshold, whose position the radio does not send; “reported only with SF” for a combination; “not reported by the radio” for a control that no channel depends on.
+- **Footer menu**: it also opens in the editor if its switch changes a channel by itself. Otherwise, use the **Footer** switch of the editor. Its ◀ ▶ buttons change no channel: the radio does not report them.
 - **Last gesture received**: the green line says what the editor has just found, for example “SE↓ + SF (CH5)”. When several controls give the same value, it chooses the simplest gesture.
 - **Not received yet**: on some devices, a channel only arrives once it has moved. Move each stick and each switch once.
 - **Forced value**: no control of the model gives the value received. Check that the radio is on the same model, with the same settings.
@@ -585,6 +589,49 @@ The files written by Companion (texts without quotes, settings of another radio)
 
 > ⚠️ **With EdgeTX Companion**: writing an old copy of the model to the radio erases these settings. Read the radio in Companion first, or import it into the editor.
 
+## Connect a button to a need
+
+The **Connect** part of the Model page saves you from making logical switches yourself. You choose a control of the radio, then what it must do; the editor writes the logical switches, mixes, inputs, special functions or timer needed. They are ordinary EdgeTX settings, readable on the radio and in Companion.
+
+![Connect: the radio, the needs and the cables between them](img/editor_wire.jpg)
+
+**Before you start**, switch to **Write**, then say what the craft is (drone, plane, glider, helicopter, car, boat) and the flight controller (Betaflight, INAV, ArduPilot, Rotorflight, or none). The list of needs and the texts follow. This choice is kept on this device, for each model. The file `RADIO/radio.yml` is necessary: it gives the type of each switch.
+
+**Connect**, in three ways:
+
+- touch a control of the drawn radio, then a need of the list;
+- or a need, then one of the outlined controls, those that suit it;
+- or drag the cable from a control to a need.
+
+The controls are the switches, the momentary buttons, the pots and sliders, the 6-position selector, and the buttons of the EdgeTX Switcher pages. **Another need…** opens the whole list, with a search. The last ones, under **Your own**, bear the name you give them. A control already in use is never taken without the editor asking.
+
+**Set.** Under the radio, a sentence says what the link does. Depending on the control, you choose the position that acts, the option of each position, the way to press (hold, one press, hold for one second, long press) or the threshold of a pot.
+
+**Safeties.** A link can act only under conditions: throttle low or at neutral, while holding a momentary button, craft armed or disarmed, link up, another switch in a position, or a telemetry value above or below a figure. The conditions most useful to each need are offered first.
+
+**Try it.** The **Try it** frame holds the controls the link needs. It shows the result and, when nothing happens, the reason (“Refused: the throttle is not low”). It is the same test as in TEST and on the Buttons page.
+
+**In the flight controller.** A line gives what is left to set: the mode and the range of Betaflight, INAV or Rotorflight (“ARM on AUX 1, from 1500 to 2100”), or the parameters of ArduPilot (`RC7_OPTION`, `FLTMODE1`…).
+
+### Arming
+
+The **Arm** link (or **Enable the motor** for a craft without flight controller) follows four rules:
+
+- it arms when the switch is moved, if all the conditions are met at that moment;
+- it never arms by itself when the throttle comes down;
+- it does not arm when the radio is switched on with the switch already in the arming position;
+- putting the switch back always disarms, at once, without any condition.
+
+These rules were checked with the EdgeTX 2.12.5 firmware. The flight controller keeps its own safeties.
+
+### Settings made by hand
+
+A channel set in another way appears in the list with a dotted outline, the name recognised from its mixes and the controls that move it. **It is never changed.** **Take over here…** replaces it by a link, after showing the before, the after and the values sent. For an arming made by hand, the editor tries it and points out the cases where it would arm without the expected gesture.
+
+Complex settings (wing mixes, curves, flight modes) stay in the other parts of the Model page. **See what the editor writes** leads to each setting made. If you change one of these settings by hand, the channel is “made by hand” again: nothing is forced back.
+
+**Change the control** moves the link to another control: the channel, the options and the conditions stay the same. **Disconnect** removes what the link had written. **Undo** goes back one link at a time. Nothing is written to the radio before **Save**.
+
 ## Link the buttons to the channels
 
 A button drives a logical switch or a global variable; to act on the drone, this output must go out on a **channel**. The editor shows these links and writes them, without going through Companion.
@@ -639,7 +686,8 @@ The **Model** button of the top bar, or **Read an EdgeTX model** on the welcome 
 | --- | --- | --- |
 | Try | TEST | The model computed as the radio does, live (see below). |
 | | Ground check | The sheet to tick before flying (see [above](#the-ground-check)). |
-| Controls | Buttons and channels | What each EdgeTX Switcher button sends, and the ranges for the flight controller (see [above](#link-the-buttons-to-the-channels)). |
+| Controls | Connect | A control of the radio connected to a need, with no logical switch to handle (see [above](#connect-a-button-to-a-need)). |
+| | Buttons and channels | What each EdgeTX Switcher button sends, and the ranges for the flight controller (see [above](#link-the-buttons-to-the-channels)). |
 | | Physical switches | Type and start position of each switch; each pot under the radio's name (S1 and S2 on the TX15), its type and what uses it; each trim and its setting in each flight mode. |
 | | Logical switches | Each one in a sentence, with its conditions (AND, duration, delay, persistent) and the list of what uses it. |
 | Mixing | Inputs | Where each input comes from. |
@@ -859,7 +907,7 @@ The gear ⚙️, top right, opens the settings of the editor. They change nothin
 The **Simplified** display shows the common settings and folds the others. It is chosen on the welcome screen or in the tool settings, and stays chosen on this device.
 
 - **Buttons page**: in each frame, the less common settings are under a single line, **Advanced options**. The line names those your file uses; a click opens them.
-- **Model page**: eight parts are shown. **More parts** opens the others (logical switches, inputs, mixes, outputs, flight modes, variables, special functions, whole file). A part with a change waiting stays shown.
+- **Model page**: nine parts are shown. **More parts** opens the others (logical switches, inputs, mixes, outputs, flight modes, variables, special functions, whole file). A part with a change waiting stays shown.
 
 Nothing is removed or changed in your files, and a point to check in a folded setting opens it.
 
@@ -931,6 +979,8 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.18.0 | **Connect a button to a need**: new part of the Model page. A control of the radio is connected with a cable to what it must do (more than 60 needs for drones, planes, gliders, helicopters, cars and boats, with Betaflight, INAV, ArduPilot, Rotorflight or no controller); the editor writes the logical switches, mixes and inputs, gives the line to set in the flight controller and lets you try it at once. Safeties in words, arming checked with the firmware. Settings made by hand are recognised and never changed. The ground check recognises an arming with the switch up. |
+| 0.17.2 | Fixed: with the real radio, turning S1 or S2 could stop the test until the editor was restarted. An error no longer stops the test nor the reading of the radio. What the radio tells of each control is written on the Model page and in **Details**. |
 | 0.17.1 | **The real radio drives the test**: plugged in by USB in Joystick mode, it moves the sticks, the switches, the arming, the channels and the buttons of the Buttons and Model pages, with nothing to install. The buttons it does not report have a dotted number. On a computer and on Android. |
 | 0.16.1 | **Beeps**: a loudspeaker, on the Buttons and Model pages, lights up and sounds at each beep of the radio (mix warnings, Play sound, trims, centres, timers) and says why. **Timers** simulated in TEST. **Model page**: Write / Read button beside the name of the model, the rest at the same positions as on the Buttons page. **Keys** of the RadioMaster GX10 and GX10 MAX and of the Jumper T15-H7, T18-H7 and T22, with a new shape, forks. Fixed: with arrow keys, the ring of the long press and the frame of the groups could not be seen; in TEST, **Audio** also cut the Play track functions of the model. |
 | 0.16.0 | **LEDs of the sticks** in TEST, on both pages, with the real Lua scripts of the model. **Sticks drawn**, linked with the sliders both ways, trims at their place around them. **One line per radio** (20 radios), recognised when opening; the keys take the shape and the spacing of its buttons; touch screen known for each radio. **Telemetry**: sensors of the radio link apart, check set back when the sensor changes in kind, altitude and position hold, manual mode and turtle mode of INAV, 5 s delay at the start. Fixed: the help wrongly advised another sensor for the video power and PIT mode. |

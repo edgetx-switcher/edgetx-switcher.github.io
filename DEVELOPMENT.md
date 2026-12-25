@@ -24,7 +24,7 @@ sh widget/tools/get_edgetx.sh               # EdgeTX 2.12.5 fonts and translatio
 ```
 python3 tools/check_repo.py    # versions, embedded script copy, addresses, no network calls (seconds)
 sh widget/run_tests.sh         # radio script: 13 suites, ~1.4 million checks (a few minutes)
-sh config/run_tests.sh         # editor: 63 suites (about 40 minutes)
+sh config/run_tests.sh         # editor: 67 suites (about 55 minutes)
 ```
 
 The same tests run on GitHub for every push and pull request (`.github/workflows/tests.yml`). A suite skipped for a missing tool counts as a failure on GitHub.
@@ -59,8 +59,10 @@ The Buttons page and the Model page test one radio: `config/src/tester.js` holds
 
 The beeps: `config/src/modelsim.js` notes every tone the firmware would ask for (trims, sticks at the centre, mix warnings, timers, Play Sound), `config/src/beep.js` turns them into sine waves and flashes of the loudspeaker, and `config/tools/oracle/beeps.js` compares the tones and the timers with the firmware (`beep` suite).
 
-The real radio driving the test: `config/src/follow.js` reads the USB joystick of the radio as each browser gives it (`pad()`) and finds the sticks, switches and buttons that give the channels received (`create()`); `config/src/app.js` (`USB`) ties it to the shared test. `config/tools/oracle/usb.js` records the USB reports computed by the firmware, `config/test/usbpad.js` turns them into what Chrome gives on Windows and on Android (from the sources of Chromium, Android and Linux), the `follow` suite makes the editor follow them, and `ui39` plays one editor as the radio of another. A search never runs longer than 10 ms at a time and never touches the test under way.
+The real radio driving the test: `config/src/follow.js` reads the USB joystick of the radio as each browser gives it (`pad()`) and finds the sticks, switches and buttons that give the channels received (`create()`); `config/src/app.js` (`USB`) ties it to the shared test. `config/tools/oracle/usb.js` records the USB reports computed by the firmware, `config/test/usbpad.js` turns them into what Chrome gives on Windows and on Android (from the sources of Chromium, Android and Linux), the `follow` suite makes the editor follow them, and `ui39` plays one editor as the radio of another. A search never runs longer than 10 ms at a time and never touches the test under way. `learn()` works out what the radio tells of each control of the model, which the Model page and **Details** say in words. `ui40` moves every control one by one with the screen shown, then breaks each part of the test on purpose and clicks at random: an error is written in the journal and never stops the test (`safe()` in `app.js`). The `names` suite checks that every name used in the editor is defined.
 
 The LEDs around the sticks: `config/src/led.js` runs the Lua scripts of the special functions as the firmware does (one Lua state, a cycle every 50 ms), `config/src/ring.js` draws them, and `config/tools/oracle/leds.js` records the colours computed by the firmware, which the `led` suite replays. The scripts and the Lua engine are in `config/third_party/`; run `python3 config/tools/make_leds.py` after changing them.
+
+“Connect a button to a need”: `config/src/wires.js` holds the catalogue of needs (texts, safeties, names in each flight controller), `compile()` turns a link into ordinary EdgeTX settings, `read()` finds the links of a model again (a link is one only when `compile()` gives back exactly what the model holds), and `config/src/wireui.js` draws the part. To add a need, add a line to `NEEDS`: the tests try it with every control. The `wires` suite flies seeded links on the engine, `config/tools/oracle/wires.js` compares them with the firmware, `ui41` uses the screen.
 
 The links between buttons and channels (`config/src/links.js`) are computed with the same engine and checked with `config/tools/oracle/links.js`: the channel sent by the firmware must be the value asked in the editor, for each state of each control.

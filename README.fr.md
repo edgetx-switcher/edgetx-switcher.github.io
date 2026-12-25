@@ -32,6 +32,7 @@ Installation pas à pas pour chaque appareil : [manuel de l'éditeur, « Install
 | 📊 **Tableau d'état** | Le bas de l'écran montre en clair l'état des voies importantes. |
 | ⬅️➡️ **Menu Footer** | Une rangée de boutons en plus, appelée en maintenant un inter ; elle sert entre autres à tourner les pages. |
 | 📡 **Confirmation par la télémétrie** | En option, une coche verte dans le tableau d'état quand le drone confirme l'état demandé ; une croix rouge et une annonce sinon. |
+| 🔌 **Un bouton, un besoin** | Dans l'éditeur, un câble relie un interrupteur à « Armer », « Mode de vol » ou « Volets » ; les interrupteurs logiques et les voies sont écrits pour vous. |
 | 🔒 **Verrouillage en vol** | Une fois armé, les boutons et l'écran tactile peuvent être verrouillés. |
 | 👆 **Mode tactile** | En option, les boutons se touchent aussi à l'écran. |
 | 🌍 **14 langues** | Messages de la radio en anglais, français, espagnol, allemand, italien, portugais, néerlandais, polonais, russe, japonais, coréen, chinois, arabe et indonésien. |

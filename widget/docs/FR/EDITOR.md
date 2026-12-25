@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.17.1
+Version 0.18.0
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre l'ensemble d'un modèle (fichier des boutons, modèle EdgeTX, réglages de la radio) depuis votre copie de la carte ou depuis la radio, vous le modifiez d'un clic, et il sauvegarde tout ensemble. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -21,19 +21,20 @@ Version 0.17.1
 11. [Ouvrir ou importer](#ouvrir-ou-importer)
 12. [Sauvegarder ou exporter](#sauvegarder-ou-exporter)
 13. [Le modèle EdgeTX](#le-modèle-edgetx)
-14. [Relier les boutons aux voies](#relier-les-boutons-aux-voies)
-15. [Le contrôle au sol](#le-contrôle-au-sol)
-16. [Lire tout un modèle EdgeTX](#lire-tout-un-modèle-edgetx)
-17. [Les profils prêts à l'emploi](#les-profils-prêts-à-lemploi)
-18. [Les historiques](#les-historiques)
-19. [Le journal](#le-journal)
-20. [Quitter](#quitter)
-21. [Les réglages de l'outil](#les-réglages-de-loutil)
-22. [Raccourcis clavier](#raccourcis-clavier)
-23. [Mettre à jour, désinstaller](#mettre-à-jour-désinstaller)
-24. [Questions fréquentes](#questions-fréquentes)
-25. [Signaler un problème](#signaler-un-problème)
-26. [Historique des versions](#historique-des-versions)
+14. [Relier un bouton à un besoin](#relier-un-bouton-à-un-besoin)
+15. [Relier les boutons aux voies](#relier-les-boutons-aux-voies)
+16. [Le contrôle au sol](#le-contrôle-au-sol)
+17. [Lire tout un modèle EdgeTX](#lire-tout-un-modèle-edgetx)
+18. [Les profils prêts à l'emploi](#les-profils-prêts-à-lemploi)
+19. [Les historiques](#les-historiques)
+20. [Le journal](#le-journal)
+21. [Quitter](#quitter)
+22. [Les réglages de l'outil](#les-réglages-de-loutil)
+23. [Raccourcis clavier](#raccourcis-clavier)
+24. [Mettre à jour, désinstaller](#mettre-à-jour-désinstaller)
+25. [Questions fréquentes](#questions-fréquentes)
+26. [Signaler un problème](#signaler-un-problème)
+27. [Historique des versions](#historique-des-versions)
 
 ## En bref
 
@@ -44,6 +45,7 @@ Version 0.17.1
 | ✅ **Vous enregistrez sans erreur** | Le fichier est contrôlé exactement comme sur la radio, avec les mêmes messages. Le modèle EdgeTX est contrôlé aussi. |
 | 💾 **Tout va ensemble** | L'éditeur travaille sur un lieu de travail (la structure de Companion ou la radio) : EdgeTX Switcher, boutons, modèle EdgeTX, réglages de la radio et fichiers utilisés sont lus, sauvegardés et copiés ensemble, jamais à moitié. |
 | 🧩 **Le modèle est complété** | Boutons SW1 à SW6, inters logiques et fonctions spéciales sont réglés pour vous, sans toucher à ce que vous avez réglé à la main. |
+| 🔌 **Un bouton, un besoin** | Vous reliez un interrupteur à « Armer », « Mode de vol » ou « Volets » par un câble ; l'éditeur écrit les interrupteurs logiques et les voies. |
 | 🔗 **Les boutons sont reliés aux voies** | L'éditeur dit ce que chaque bouton envoie, écrit les mixages à votre place et donne les plages à saisir dans le contrôleur de vol. |
 | 🛬 **Vous contrôlez au sol avec une fiche** | Tout ce que fait le modèle, ligne par ligne, avec les valeurs attendues et des cases à cocher. |
 | 🕒 **Vous ne perdez rien** | Chaque ouverture et chaque enregistrement gardent une version datée ; un journal garde chaque message. |
@@ -271,7 +273,7 @@ Les bips et les minuteurs ont été comparés au firmware EdgeTX 2.12.5 compilé
 
 ### La vraie radio
 
-> ⚠️ **Expérimental** : ce mode n'a pas encore été essayé avec une vraie radio.
+> ⚠️ **Expérimental** : ce mode est récent. Il a été essayé avec une RadioMaster TX15 MAX.
 
 Branchée en USB, votre radio peut commander le test : vous bougez ses manches et ses interrupteurs, et les pages Boutons et Modèle suivent. Il n'y a rien à installer.
 
@@ -289,9 +291,11 @@ Dans ce mode, une radio EdgeTX n'envoie que ses voies. À partir du modèle, l'�
 | --- | --- |
 | **CH1 à CH8** : leur valeur, de −100 à +100 % | La position des manches et des potentiomètres, les interrupteurs et les boutons qui donnent cette valeur |
 | **CH9 à CH32** : seulement « au-dessus de zéro » ou non | L'interrupteur ou le bouton qui fait passer la voie d'un côté à l'autre |
-| Ni la page affichée, ni le menu Footer, ni les trims | Rien : ils se commandent dans l'éditeur |
+| Rien d'autre : ni la page affichée, ni l'appui sur SW1 à SW6, ni les trims | Un bouton ou un interrupteur est retrouvé par la voie qu'il change ; s'il n'en change aucune, il se clique dans l'éditeur |
 
-- **Numéro en pointillés** sous une touche : la radio ne signale pas ce bouton, parce qu'aucune valeur reçue ne change quand on l'appuie. Cliquez-le dans l'éditeur. La liste complète est derrière **Détails**.
+- **Numéro en pointillés** sous une touche : la radio ne signale pas ce bouton, parce qu'aucune valeur reçue ne change quand on l'appuie. Cliquez-le dans l'éditeur.
+- **Ce que la radio dit de chaque commande** : écrit sous les potentiomètres et les interrupteurs de la page **Modèle**, et résumé derrière **Détails**. Exemples : « signalé seulement au passage de −90 % (CH12) » pour un potentiomètre qui ne sert que de seuil, dont la radio n'envoie pas la position ; « signalé seulement avec SF » pour une combinaison ; « non signalé par la radio » pour une commande dont aucune voie ne dépend.
+- **Menu Footer** : il s'ouvre aussi dans l'éditeur si son interrupteur change une voie à lui seul. Sinon, utilisez l'interrupteur **Footer** de l'éditeur. Ses boutons ◀ ▶ ne changent aucune voie : la radio ne les signale pas.
 - **Dernier geste reçu** : la ligne verte dit ce que l'éditeur vient de retrouver, par exemple « SE↓ + SF (CH5) ». Quand plusieurs commandes donnent la même valeur, il choisit le geste le plus simple.
 - **Pas encore reçues** : sur certains appareils, une voie n'arrive qu'une fois qu'elle a bougé. Bougez chaque manche et chaque interrupteur une fois.
 - **Valeur imposée** : aucune commande du modèle ne donne la valeur reçue. Vérifiez que la radio est bien sur le même modèle, avec les mêmes réglages.
@@ -585,6 +589,49 @@ Les fichiers écrits par Companion (textes sans guillemets, réglages d'une autr
 
 > ⚠️ **Avec EdgeTX Companion** : écrire sur la radio une ancienne copie du modèle efface ces réglages. Relisez d'abord la radio dans Companion, ou importez-la dans l'éditeur.
 
+## Relier un bouton à un besoin
+
+La partie **Relier** de la page Modèle évite de créer soi-même des interrupteurs logiques. Vous choisissez une commande de la radio, puis ce qu'elle doit faire ; l'éditeur écrit les interrupteurs logiques, les mixages, les entrées, les fonctions spéciales ou le chronomètre nécessaires. Ce sont des réglages EdgeTX ordinaires, lisibles sur la radio et dans Companion.
+
+![Relier : la radio, les besoins et les câbles qui les relient](img/editor_wire.jpg)
+
+**Avant de commencer**, passez en **Écriture**, puis indiquez l'appareil (drone, avion, planeur, hélicoptère, voiture, bateau) et le contrôleur de vol (Betaflight, INAV, ArduPilot, Rotorflight, ou aucun). La liste des besoins et les textes s'y adaptent. Ce choix est gardé sur cet appareil, pour chaque modèle. Le fichier `RADIO/radio.yml` est nécessaire : il donne le type de chaque interrupteur.
+
+**Relier**, de trois façons :
+
+- touchez une commande de la radio dessinée, puis un besoin de la liste ;
+- ou un besoin, puis une des commandes entourées, celles qui conviennent ;
+- ou tirez le câble d'une commande jusqu'à un besoin.
+
+Les commandes sont les interrupteurs, les boutons à retour, les potentiomètres et curseurs, le sélecteur 6 positions, et les boutons des pages d'EdgeTX Switcher. **Autre besoin…** ouvre la liste complète, avec une recherche. Les derniers, sous **À vous**, portent le nom que vous leur donnez. Une commande qui sert déjà n'est jamais reprise sans que l'éditeur le demande.
+
+**Régler.** Sous la radio, une phrase dit ce que fait le lien. Selon la commande, vous choisissez la position qui agit, l'option de chaque position, la façon d'appuyer (tenir, un appui, tenir une seconde, appui long) ou le seuil d'un potentiomètre.
+
+**Sécurités.** Un lien peut n'agir que sous conditions : gaz en bas ou au neutre, en tenant un bouton à retour, appareil armé ou désarmé, liaison établie, un autre interrupteur dans une position, ou une mesure de télémétrie au-dessus ou au-dessous d'une valeur. Les conditions les plus utiles à chaque besoin sont proposées d'avance.
+
+**Essayer.** Le cadre **Essayer** contient les commandes utiles au lien. Il montre le résultat et, si rien ne se passe, la raison (« Refusé : les gaz ne sont pas en bas »). C'est le même essai que dans TEST et sur la page Boutons.
+
+**Dans le contrôleur de vol.** Une ligne donne ce qu'il reste à régler : le mode et la plage de Betaflight, d'INAV ou de Rotorflight (« ARM sur AUX 1, de 1500 à 2100 »), ou les paramètres d'ArduPilot (`RC7_OPTION`, `FLTMODE1`…).
+
+### L'armement
+
+Le lien **Armer** (ou **Autoriser le moteur** pour un appareil sans contrôleur de vol) suit quatre règles :
+
+- il arme au moment où l'interrupteur bouge, si toutes les conditions sont réunies à cet instant ;
+- il n'arme jamais tout seul quand les gaz redescendent ;
+- il n'arme pas si la radio est allumée avec l'interrupteur déjà en position d'armement ;
+- remettre l'interrupteur désarme toujours, tout de suite, sans condition.
+
+Ces règles ont été vérifiées avec le firmware EdgeTX 2.12.5. Le contrôleur de vol garde ses propres sécurités.
+
+### Les réglages faits à la main
+
+Une voie réglée autrement apparaît dans la liste avec un contour en pointillés, le nom reconnu d'après ses mixages et les commandes qui la font bouger. **Elle n'est jamais modifiée.** **Reprendre ici…** la remplace par un lien, après avoir montré l'avant, l'après et les valeurs envoyées. Pour un armement réglé à la main, l'éditeur l'essaie et signale les cas où il armerait sans le geste attendu.
+
+Les réglages complexes (mélanges d'ailes, courbes, phases de vol) restent dans les autres parties de la page Modèle. **Voir ce que l'éditeur écrit** mène à chaque réglage créé. Si vous modifiez un de ces réglages à la main, la voie redevient « réglée à la main » : rien n'est remis de force.
+
+**Changer de commande** déplace le lien vers une autre commande : la voie, les options et les conditions restent les mêmes. **Défaire le lien** retire ce qu'il avait écrit. **Annuler** revient en arrière, un lien à la fois. Rien n'est écrit dans la radio avant **Sauvegarder**.
+
 ## Relier les boutons aux voies
 
 Un bouton commande un inter logique ou une variable globale ; pour agir sur le drone, cette sortie doit partir sur une **voie**. L'éditeur montre ces liaisons et les écrit, sans passer par Companion.
@@ -639,7 +686,8 @@ Le bouton **Modèle** de la barre du haut, ou **Lire un modèle EdgeTX** sur l'�
 | --- | --- | --- |
 | Essayer | TEST | Le modèle calculé comme la radio, en direct (voir plus bas). |
 | | Contrôle au sol | La fiche à cocher avant de voler (voir [plus haut](#le-contrôle-au-sol)). |
-| Commandes | Boutons et voies | Ce que chaque bouton d'EdgeTX Switcher envoie, et les plages du contrôleur de vol (voir [plus haut](#relier-les-boutons-aux-voies)). |
+| Commandes | Relier | Une commande de la radio reliée à un besoin, sans interrupteur logique à gérer (voir [plus haut](#relier-un-bouton-à-un-besoin)). |
+| | Boutons et voies | Ce que chaque bouton d'EdgeTX Switcher envoie, et les plages du contrôleur de vol (voir [plus haut](#relier-les-boutons-aux-voies)). |
 | | Inters physiques | Type et position de départ de chaque interrupteur ; chaque potentiomètre sous le nom de la radio (S1 et S2 sur la TX15), son type et ce qui l'utilise ; chaque trim et son réglage dans chaque phase de vol. |
 | | Inters logiques | Chaque inter en une phrase, avec ses conditions (ET, durée, délai, persistant) et la liste de ce qui l'utilise. |
 | Mixage | Entrées | D'où vient chaque entrée. |
@@ -859,7 +907,7 @@ La roue dentée ⚙️, en haut à droite, ouvre les réglages de l'éditeur. Il
 L'affichage **Simplifié** montre les réglages courants et replie les autres. Il se choisit sur l'écran d'accueil ou dans les réglages de l'outil, et reste choisi sur cet appareil.
 
 - **Page Boutons** : dans chaque cadre, les réglages les moins courants sont sous une seule ligne, **Options avancées**. La ligne nomme ceux que votre fichier utilise ; un clic les ouvre.
-- **Page Modèle** : huit parties sont affichées. **Plus de parties** ouvre les autres (inters logiques, entrées, mixages, sorties, phases de vol, variables, fonctions spéciales, tout le fichier). Une partie qui contient une modification en attente reste affichée.
+- **Page Modèle** : neuf parties sont affichées. **Plus de parties** ouvre les autres (inters logiques, entrées, mixages, sorties, phases de vol, variables, fonctions spéciales, tout le fichier). Une partie qui contient une modification en attente reste affichée.
 
 Rien n'est retiré ni changé dans vos fichiers, et un point à vérifier dans un réglage replié l'ouvre.
 
@@ -931,6 +979,8 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.18.0 | **Relier un bouton à un besoin** : nouvelle partie de la page Modèle. Une commande de la radio est reliée par un câble à ce qu'elle doit faire (plus de 60 besoins pour drone, avion, planeur, hélicoptère, voiture et bateau, avec Betaflight, INAV, ArduPilot, Rotorflight ou sans contrôleur) ; l'éditeur écrit les interrupteurs logiques, les mixages et les entrées, donne la ligne à régler dans le contrôleur de vol et laisse essayer aussitôt. Sécurités en mots, armement vérifié avec le firmware. Les réglages faits à la main sont reconnus et jamais modifiés. Le contrôle au sol reconnaît un armement interrupteur vers le haut. |
+| 0.17.2 | Corrigé : avec la vraie radio, tourner S1 ou S2 pouvait arrêter le test jusqu'au redémarrage de l'éditeur. Une erreur n'arrête plus le test ni la lecture de la radio. Ce que la radio dit de chaque commande est écrit sur la page Modèle et dans **Détails**. |
 | 0.17.1 | **La vraie radio commande le test** : branchée en USB en mode Joystick, elle fait bouger les manches, les interrupteurs, l'armement, les voies et les boutons des pages Boutons et Modèle, sans rien installer. Les boutons qu'elle ne signale pas ont leur numéro en pointillés. Sur ordinateur et sur Android. |
 | 0.16.1 | **Bips** : un haut-parleur, sur les pages Boutons et Modèle, s'allume et sonne à chaque bip de la radio (avertissements de mixage, Play sound, trims, centres, minuteurs) et dit pourquoi. **Minuteurs** simulés en TEST. **Page Modèle** : bouton Écriture / Lecture à côté du nom du modèle, mêmes positions que sur la page Boutons pour le reste. **Touches** des RadioMaster GX10 et GX10 MAX et des Jumper T15-H7, T18-H7 et T22, avec une nouvelle forme, les fourches. Corrigé : avec les touches en flèche, l'anneau de l'appui long et le cadre des groupes ne se voyaient pas ; en TEST, **Audio** coupait aussi les fonctions Play track du modèle. |
 | 0.16.0 | **LEDs des manches** en TEST, sur les deux pages, avec les vrais scripts Lua du modèle. **Manches dessinés**, liés aux curseurs dans les deux sens, trims à leur place autour. **Une ligne par radio** (20 radios), reconnue à l'ouverture ; les touches prennent la forme et l'espace de ses boutons ; écran tactile connu pour chaque radio. **Télémétrie** : capteurs de la liaison radio à part, contrôle remis à zéro quand le capteur change de nature, maintien d'altitude et de position, mode manuel et mode tortue d'INAV, délai de 5 s au départ. Corrigé : l'aide proposait à tort un autre capteur pour la puissance vidéo et le mode PIT. |

@@ -85,6 +85,8 @@ function load(modelText, radioText){
     else if ((x = /^L(\d+)$/.exec(s))) k = {k:'ls', n:+x[1] - 1};
     else if ((x = /^FM(\d)$/.exec(s))) k = {k:'fm', n:+x[1]};
     else if (TRIM_KEYS.includes(s)) k = {k:'trimkey', n:TRIM_KEYS.indexOf(s)};
+    else if ((x = /^6P(\d)(\d)$/.exec(s)) && +x[1] < pots.length) k = {k:'multi', n:+x[1], pos:+x[2]};
+    else if (s === 'TELEMETRY_STREAMING') k = {k:'stream'};
     else if (s === 'ON') k = {k:'on'};
     else if (s === 'ONE') k = {k:'one'};
     else { k = {k:'off', name:s}; unsupported.add(s); }
@@ -110,7 +112,7 @@ function load(modelText, radioText){
     else if (['FUNC_EQUAL', 'FUNC_GREATER', 'FUNC_LESS'].includes(f)){ d.v1 = src(p[0]); d.v2 = src(p[1]); }
     else if (f === 'FUNC_TIMER'){ d.v1 = timerValue2lsw(+p[0] || 0); d.v2 = timerValue2lsw(+p[1] || 0); }
     else if (f !== 'FUNC_NONE'){ d.v1 = src(p[0]); d.v2 = +p[1] || 0; }
-    if (d.v1 && d.v1.k === 'zero' && /^tele/.test(d.v1.name)) d.tele = true;
+    if (d.v1 && d.v1.k === 'zero' && /^tele/.test(d.v1.name)) d.tele = d.v1.name;
     ls[+k] = d;
   }
   const fms = []; for (let f = 0; f < MAX_FM; f++){
@@ -209,6 +211,8 @@ function create(modelText, radioText, opts){
         break;
       }
       case 'ls': r = S.lsw[S.curFm][s.n].state; break;
+      case 'multi': r = Math.round((S.cal[4 + s.n] + 1024) / 2048 * 5) === s.pos; break;   /* six-position selector: the step the pot is on */
+      case 'stream': r = !!S.stream; break;   /* no telemetry here unless the test says so (setTele) */
       case 'fm': r = s.n === (midDelay ? S.fmHeard : S.curFm); break;
       case 'trimkey': r = S.tkeys[s.n].on; break;   /* trimDown(): the button read now */
       default: r = false;
@@ -395,7 +399,7 @@ function create(modelText, radioText, opts){
         y = lsValue(ls.v2);
         result = ls.func === 'FUNC_EQUAL' ? x === y : ls.func === 'FUNC_GREATER' ? x > y : x < y;
       } else {
-        if (ls.tele){ result = false; return delayDuration(ls, ctx, result); }
+        if (ls.tele){ const q = S.stream && S.teleV ? S.teleV[ls.tele] : undefined; result = q === undefined ? false : ls.func === 'FUNC_VPOS' ? q > ls.v2 : ls.func === 'FUNC_VNEG' ? q < ls.v2 : false; return delayDuration(ls, ctx, result); }
         y = (ls.v1 && (ls.v1.k === 'gv' || ls.v1.k === 'tmr')) ? ls.v2 : c100toRESX(ls.v2);
         switch (ls.func){
           case 'FUNC_VEQUAL': result = x === y; break;
@@ -831,7 +835,7 @@ function create(modelText, radioText, opts){
     M.pots.forEach((n, i) => { const j = P.pots.indexOf(n); if (j >= 0) S.ana[4 + i] = s.ana[4 + j]; });
     M.swNames.forEach((n, i) => { const j = P.swNames.indexOf(n); if (j < 0) return;
       if (M.isFs[i]){ if (P.isFs[j]) S.cfs[i] = s.cfs[j]; } else if (M.swType[i] === P.swType[j]){ S.hw[i] = s.hw[j]; S.swPos[i] = s.swPos[j]; } });
-    S.tkeys = copy(s.tkeys); S.tmr = s.tmr; S.ticks = s.ticks; S.clock = s.clock; S.sec = s.sec; S.centre = s.centre; S.quiet = s.quiet; S.fmT = s.fmT; S.fmHeard = s.fmHeard; S.beeps = copy(s.beeps);
+    S.stream = s.stream; S.teleV = copy(s.teleV || {}); S.tkeys = copy(s.tkeys); S.tmr = s.tmr; S.ticks = s.ticks; S.clock = s.clock; S.sec = s.sec; S.centre = s.centre; S.quiet = s.quiet; S.fmT = s.fmT; S.fmHeard = s.fmHeard; S.beeps = copy(s.beeps);
     M.timers.forEach((t, i) => { if (same(t, P.timers[i])) S.tst[i] = copy(s.tst[i]); });
     for (const [L, k, Q] of [[M.sfs, 'model', P.sfs], [M.gfs, 'radio', P.gfs]]) L.forEach(f => { const q = Q.find(x => x.i === f.i); if (q && same(f, q) && s.lastT[k][f.i]) S.lastT[k][f.i] = s.lastT[k][f.i]; });
     M.fms.forEach((f, i) => { f.trims.forEach((t, k) => { if (same(t, P.fms[i].trims[k])) S.trimVal[i][k] = s.trimVal[i][k]; }); f.gv.forEach((v, g) => { if (v === P.fms[i].gv[g]) S.gvVal[i][g] = s.gvVal[i][g]; }); });
@@ -864,6 +868,8 @@ function create(modelText, radioText, opts){
     setAnalog(i, v){ S.ana[i] = lim(-1024, Math.round(v), 1024); },
     setStick(name, v){ const k = STICKS.indexOf(name); if (k >= 0) S.ana[MODE_LUT[Math.min(M.stickMode, 3)][k]] = lim(-1024, Math.round(v), 1024); },
     stickIndex(name){ const k = STICKS.indexOf(name); return k < 0 ? -1 : MODE_LUT[Math.min(M.stickMode, 3)][k]; },
+    /* a telemetry link for the test: on or not, and the raw values of the sensors ({'tele(n)': value}) */
+    setTele(on, v){ S.stream = !!on; if (v) S.teleV = Object.assign({}, S.teleV, v); }, tele(){ return {on:!!S.stream, v:Object.assign({}, S.teleV)}; },
     setPot(i, v){ S.ana[4 + i] = lim(-1024, Math.round(v), 1024); },
     setSwitch(i, pos){ S.hw[i] = pos; },           /* pos 0 up, 1 middle, 2 down */
     setFs(i, on){ S.cfs[i] = !!on; },
