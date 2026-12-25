@@ -1,0 +1,30 @@
+name: 💡 Idea or question / Idée ou question
+description: Suggest an improvement or ask how to do something / Proposer une amélioration ou demander comment faire
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please write in English or French. / Écrivez en français ou en anglais.**
+        Want to write the code yourself? Describe it here first and wait for the maintainer's agreement (see CONTRIBUTING.md). / Vous voulez écrire le code vous-même ? Décrivez-le d'abord ici et attendez l'accord du mainteneur (voir CONTRIBUTING.fr.md).
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need, and why? / De quoi avez-vous besoin, et pourquoi ?
+      description: Describe the situation in flight or on the bench, not only the solution. / Décrivez la situation en vol ou à l'atelier, pas seulement la solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea / Votre idée
+  - type: input
+    id: radio
+    attributes:
+      label: Radio and EdgeTX version (if useful) / Radio et version d'EdgeTX (si utile)
+  - type: checkboxes
+    id: code
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to write the code myself (pull request in English). / J'aimerais écrire le code moi-même (pull request en anglais).

@@ -1,0 +1,345 @@
+# ==============================================================================
+#  EdgeTX Switcher - Paramétrage des boutons SW1..SW6 par pages
+#  Modèle : TinyWhoop
+#
+#  Ce fichier doit porter le nom exact du modèle :  /SCRIPTS/SWPAGE/<nom du modèle>.txt
+#  Pour un nouveau drone : copier ce fichier, le renommer au nom du nouveau modèle, l'adapter.
+#  Après modification : redémarrer la radio (ou re-sélectionner le modèle).
+#  Tout ce qui suit un "#" est un commentaire.
+# ==============================================================================
+
+
+[GENERAL]
+TOUCH = ON
+TRIMS = ON
+
+# --- Langue des messages ---
+# Langue des messages d'erreur et des textes affichés par l'outil (les mots-clés du fichier restent en anglais) :
+#   EN anglais (par défaut), FR français, ES espagnol, DE allemand, IT italien, PT portugais, NL néerlandais,
+#   PL polonais, RU russe, JA japonais, KO coréen, ZH chinois (mandarin), AR arabe, ID indonésien/malais
+# Textes dans /SCRIPTS/SWPAGE/LANG/<code>/messages.txt. Le russe, le japonais, le coréen et le chinois
+# s'affichent avec un firmware EdgeTX dans la même langue ; l'arabe n'existe dans aucun firmware EdgeTX :
+# ses messages restent en anglais sur la radio.
+LANGUAGE     = FR
+
+# --- Changement de page ---
+# Nom des inters tel que la radio les affiche. Les trims s'écrivent <manche>- et <manche>+ :
+#   "-" = vers la gauche (ou le bas), "+" = vers la droite (ou le haut)
+#   manches : Ail, Gaz, Prf, Dir (radio en français)  /  Ail, Thr, Ele, Rud (radio en anglais)
+# Ou par leur place sur la radio, quels que soient sa langue et le mode : T1- T1+ (horizontal droit),
+#   T2- T2+ (vertical droit), T3- T3+ (vertical gauche), T4- T4+ (horizontal gauche).
+# T1 = trim horizontal sous le manche droit = trim des ailerons (modes 1 et 2) :
+PAGE_PREV    = Ail-             # T1 vers la gauche : page précédente
+PAGE_NEXT    = Ail+             # T1 vers la droite : page suivante
+# Autres inters possibles, avec leur position : SA^ (haut)  SA- (milieu)  SA_ (bas)  !SA_ (tout sauf bas)  L25
+# Jusqu'à 6 inters par sens, séparés par une virgule (l'un ou l'autre tourne la page), par exemple :
+#   PAGE_PREV = Ail-, L25
+#   PAGE_NEXT = Ail+, L26
+# Les boutons PAGE_PREV / PAGE_NEXT du menu Footer (plus bas) tournent aussi les pages.
+# AUTO (ou les deux lignes supprimées) : le trim horizontal du manche droit est trouvé tout seul,
+# quels que soient la langue de la radio et le mode de pilotage :
+#   PAGE_PREV = AUTO
+#   PAGE_NEXT = AUTO
+
+# --- Boutons ---
+# EdgeTX Switcher ne fonctionne qu'avec les boutons de fonction SW1 à SW6 : rien à écrire, ils sont
+# reconnus tout seuls. Les inters et les sélecteurs ne sont pas acceptés.
+# Ligne facultative, pour changer l'ordre des boutons ou indiquer ceux qui manquent ("-", en fin de ligne) :
+#   BUTTONS = SW1 SW2 SW3 SW4 - -                       radio à 4 boutons de fonction
+
+# Variante "aucun appui perdu, même très bref" (coûte 2 fonctions spéciales + 1 variable globale) :
+# retirer le "#" de la ligne PAGE_COUNTER_GV et créer dans le modèle 2 fonctions spéciales :
+#   Inter Ail+  >  Ajuster VG9  >  Inc/décrémenter  >  +1
+#   Inter Ail-  >  Ajuster VG9  >  Inc/décrémenter  >  -1
+# (PAGE_PREV et PAGE_NEXT sont alors ignorés)
+#PAGE_COUNTER_GV = 9
+
+# --- Annonces vocales ---
+SOUND_DIR     = /SOUNDS/fr/     # dossier des fichiers .wav
+MUTE          = SC-             # pas d'annonce quand SC est au milieu (laisser vide : toujours annoncer)
+ANNOUNCE_PAGE = YES             # dit le numéro de la page quand on la tourne (YES / NO)
+ANNOUNCE_DELAY = 0.6            # boutons SW1..SW6 : secondes d'attente avant l'annonce. Si un autre bouton du
+                                # MEME groupe est appuyé entre-temps, seul le dernier est annoncé.
+                                # Deux boutons de groupes différents sont toujours annoncés tous les deux.
+ANNOUNCE_PAGE_DELAY = 0.3       # même principe pour le numéro de page quand on tourne les pages (0 = immédiat)
+
+# --- Mise sous tension ---
+#   MEMORY  : chaque bouton reprend l'état mémorisé par ses sorties (inter logique "Persistant", GV)
+#   DEFAULT : chaque groupe repart sur son bouton marqué DEFAULT
+STARTUP      = MEMORY
+
+# --- LEDs ---
+LED_OFF      = BLACK            # couleur d'un bouton inactif (sauf indication contraire sur sa ligne)
+
+# --- Verrouillage en vol ---
+# Le bouton qui porte l'option LOCK (le cadenas, SW5 du menu Footer) est fermé à chaque démarrage.
+# Quand le drone est armé ET que le cadenas est fermé, la radio se verrouille :
+#   - SW1..SW6 n'ont plus aucun effet (pages et menu Footer), le trim T1 tourne toujours les pages ;
+#   - l'écran tactile est coupé par la fonction spéciale "Non tactile" (voir LOCK_TOUCH) ;
+#   - le texte LOCK_TEXT s'affiche au milieu de l'écran.
+# Désarmer déverrouille toujours tout. Pour voler sans verrou : ouvrir le cadenas avant d'armer.
+LOCK_ARMED   = CH5 > 50         # drone armé quand la voie 5 dépasse 50 %
+# Inter logique qui coupe l'écran tactile. À créer dans le modèle :
+#   Inters logiques : L60 de type "Bistable", V1 et V2 à "---", Persistant DÉCOCHÉ
+#   Fonctions spéciales : Inter L60 > "Non tactile" > coché
+# (Facultatif : V2 = position "désarmé" de l'inter d'armement, pour déverrouiller même sans le script.)
+LOCK_TOUCH   = L60
+LOCK_TEXT    = VERROUILLE       # texte affiché, 16 caractères au plus. Sans accent en très grande police
+                                # (la police du firmware n'a pas les lettres accentuées à cette taille).
+                                # Sans cette ligne : le texte de la langue choisie.
+
+# --- Affichage du widget ---
+HIGHLIGHT = FRAME               # case du bouton actif :
+                                #   FILL  : remplie de la couleur de sa LED
+                                #   FRAME : cadre épais de la couleur de la LED, image de fond visible
+                                #   NONE  : aucune mise en évidence
+INDICATOR_STYLE = FILL          # témoin de groupe (case carrée du numéro actif) : FILL ou FRAME
+GROUP_INDICATOR_MAIN = ON       # témoins de groupe sur les pages réglées GROUP_INDICATOR = MAIN : ON ou OFF
+SHADOW       = YES              # ombre noire sous les textes blancs (lisibilité sur l'image de fond)
+EMPTY_TEXT   = VIDE             # texte des boutons non utilisés (laisser vide : case vide ;
+                                # sans cette ligne : le texte de la langue choisie)
+
+
+# ==============================================================================
+#  UNE SECTION [PAGE] PAR PAGE (15 pages maximum), dans l'ordre d'affichage
+#
+#  NAME = texte           nom de la page, 50 caractères maximum
+#  TITLE = YES / NO       affiche le nom de la page entre les deux tableaux (NO par défaut).
+#                         Un titre trop long est coupé ; s'il n'y a pas la place, il n'est pas affiché.
+#  MAX_COLUMNS = 3        boutons par ligne (3 par défaut). Les boutons tiennent sur 2 lignes au plus :
+#                         3 au moins avec 6 boutons. Autant de colonnes que de boutons : une seule ligne.
+#  GROUP_INDICATOR = MAIN témoins de groupe de la page : ON, OFF, ou MAIN (réglage GROUP_INDICATOR_MAIN).
+#                         Sans témoin (ou sur une seule ligne), les boutons prennent toute la largeur.
+#
+#  SWn = annonce, texte, sorties, couleur ON, couleur OFF, options
+#
+#    annonce  nom du fichier son joué à l'appui (annonce.wav dans le dossier SOUND_DIR)
+#    texte    texte affiché dans la case, 8 caractères maximum, toujours en majuscules
+#             (laissé vide : le nom de l'annonce en majuscules)
+#             Un bouton sans ligne (ou "SWn = NONE") est inutilisé.
+#    sorties  ce que le bouton commande quand il est actif (plusieurs possibles, séparées par un espace) :
+#               L22            inter logique 22 : type "Bistable", V1 et V2 laissés à "---"
+#               GV3=100        variable globale 3 mise à 100 (bouton d'un groupe RADIO)
+#               GV3=100/0      variable globale 3 : 100 si actif, 0 si inactif
+#               -              aucune sortie (bouton mémorisé par le script seulement)
+#    couleur ON   LED et case du bouton actif
+#    couleur OFF  LED et case du bouton inactif. "-" (ou rien) : LED à la couleur LED_OFF et case
+#                 sans couleur.
+#             couleurs : RED GREEN BLUE ORANGE AMBER YELLOW CYAN PURPLE MAGENTA PINK WHITE BLACK RM_BLUE
+#             ou 6 chiffres hexa RRGGBB (ex. FF8800).
+#    options  DEFAULT         bouton actif du groupe quand rien n'est mémorisé (sinon : le premier du groupe)
+#             SOUND_OFF=xxx   son joué quand le bouton est désactivé
+#             MUTE            aucune annonce pour ce bouton
+#             BLINK=...       le fond ou le cadre du bouton clignote (le texte reste fixe) :
+#                               BLINK=ACTIVE     seulement quand le bouton est ACTIF ; pendant la phase
+#                                                éteinte, la case prend l'aspect du bouton inactif
+#                               BLINK=INACTIVE   seulement quand le bouton est INACTIF (il faut une couleur
+#                                                OFF) ; pendant la phase éteinte, la case est sans couleur
+#                               BLINK=NO         aucun clignotement (comme sans l'option)
+#                             Rythme par défaut : 0,5 s allumé / 0,5 s éteint. Pour le régler, ajouter les
+#                             durées en secondes (de 0.1 à 10, avec un POINT) après ACTIVE ou INACTIVE :
+#                               BLINK=ACTIVE 0.7/0.3    0,7 s allumé / 0,3 s éteint
+#                               BLINK=INACTIVE 0.4      0,4 s allumé / 0,4 s éteint
+#
+#  GROUPES : un groupe réunit 2, 3, 4, 5 ou 6 boutons QUI SE SUIVENT. Exemples :
+#      GROUP = SW1 SW2 : RADIO                        groupe de 2
+#      GROUP = SW4 SW5 SW6 : RADIO                    groupe de 3
+#      GROUP = SW1 SW2 SW3 SW4 : RADIO                groupe de 4 (déborde sur la 2e ligne)
+#      GROUP = SW1 SW2 SW3 SW4 SW5 SW6 : RADIO        groupe de 6
+#    : RADIO       un seul bouton actif, toujours un actif
+#    : EXCLUSIVE   un seul bouton actif au plus ; rappuyer dessus le désactive
+#  Le témoin (case carrée) d'une ligne affiche le numéro du bouton actif du groupe qui COMMENCE sur
+#  cette ligne. Un seul groupe peut commencer par ligne : sinon un "E" rouge s'affiche dans le témoin.
+#
+#  BOUTON SEUL (groupe de 1) : un bouton qui n'est dans aucun groupe. Chaque appui l'active ou le
+#  désactive. Rien à écrire de plus ("GROUP = SW3" est accepté et veut dire la même chose).
+#  Option réservée au bouton seul :
+#      TEXT_OFF=xxx    texte affiché quand il est inactif (sinon le même texte que lorsqu'il est actif)
+# ==============================================================================
+
+
+[PAGE]
+MAX_COLUMNS = 6
+NAME   = GAZ+PID
+GROUP  = SW1 SW2 SW3 : RADIO
+GROUP  = SW4 SW5 SW6 : RADIO
+# Limiteur de gaz par variables globales : VOIE3 = une seule ligne  E3:Thr  Ratio(VG1)  Décalage(VG2)
+SW1 = pcent_1,  PWR1,  GV1=60  GV2=-40, RED,    -
+SW2 = pcent_2,  PWR2,  GV1=80  GV2=-20, ORANGE, -
+SW3 = pcent_3,  PWR3,  GV1=100 GV2=0,  GREEN,  -
+SW4 = fm-1,     PID1,     L10,  RED,    -
+SW5 = fm-2,     PID2,     L11,  AMBER,  -
+SW6 = fm-3,     PID3,     L12,  GREEN,  -
+
+
+[PAGE]
+NAME   = LEDS1
+GROUP  = SW1 SW2 SW3 SW4 : EXCLUSIVE
+GROUP  = SW5 SW6 : RADIO
+# Pas encore de sortie ("-") : les boutons fonctionnent et sont mémorisés par le script.
+# Pour leur faire commander quelque chose, remplacer "-" par un inter logique libre (ex. L22, L23, L24).
+SW1 = led_on,   LED_ON,   -,  GREEN,  -
+SW2 = blink_on, BLINK_ON, -,  AMBER,  -
+SW3 = led_off,  LED_OFF,  -,  RED,    -
+SW4 = Roll_Led, ROLL_LED, -,  YELLOW, -
+SW5 = fastm_on, FASTM_ON, -,  RED,    -
+SW6 = fastm_of, FASTM_OF, -,  GREEN,  -
+
+[PAGE]
+NAME   = LEDS2
+GROUP  = SW1 SW2 SW3 SW4 : RADIO
+GROUP  = SW5 : EXCLUSIVE
+GROUP  = SW6 : EXCLUSIVE
+# Pas encore de sortie ("-") : les boutons fonctionnent et sont mémorisés par le script.
+# Pour leur faire commander quelque chose, remplacer "-" par un inter logique libre (ex. L22, L23, L24).
+SW1 = l2_on,    L2_ON,    -,  GREEN,  -
+SW2 = bl2_on,   BL2_ON,   -,  AMBER,  -
+SW3 = l2_off,   L2_OFF,   -,  RED,    -
+SW4 = Roll_L2,  ROLL_L2,  -,  YELLOW, -
+SW5 = bip_of,   BIP_OF,   -,  RED,    -,  TEXT_OFF=bip_on , BLINK=ACTIVE
+SW6 = audio_of, AUDIO_OF, -,  RED,    -,  TEXT_OFF=audio_on , BLINK=ACTIVE
+
+[PAGE]
+NAME   = VOLUME
+GROUP  = SW1 SW2 SW3 SW4 SW5 SW6 : RADIO
+# Pas encore de sortie ("-") : les boutons fonctionnent et sont mémorisés par le script.
+# Pour leur faire commander quelque chose, remplacer "-" par un inter logique libre (ex. L22, L23, L24).
+SW1 = vol1, VOL1, -,  WHITE,  -
+SW2 = vol2, VOL2, -,  WHITE,  -
+SW3 = vol3, VOL3, -,  WHITE,  -
+SW4 = vol4, VOL4, -,  WHITE,  -
+SW5 = vol5, VOL5, -,  WHITE,  -
+SW6 = vol6, VOL6, -,  WHITE,  -
+
+[PAGE]
+NAME   = TEST
+GROUP  = SW1 : RADIO
+GROUP  = SW2 : RADIO
+GROUP  = SW3 : RADIO
+GROUP  = SW4 : RADIO
+GROUP  = SW5 : RADIO
+GROUP  = SW6 : RADIO
+# Pas encore de sortie ("-") : les boutons fonctionnent et sont mémorisés par le script.
+# Pour leur faire commander quelque chose, remplacer "-" par un inter logique libre (ex. L22, L23, L24).
+SW1 = tst1, TST_1, -,  WHITE,  -
+SW2 = tst2, TST_2, -,  WHITE,  -
+SW3 = tst3, TST_3, -,  WHITE,  -
+SW4 = tst4, TST_4, -,  WHITE,  -
+SW5 = tst5, TST_5, -,  WHITE,  -
+SW6 = tst6, TST_6, -,  WHITE,  -
+
+
+# ==============================================================================
+#  [STATUS] : tableau d'état en bas du widget, affiché quelle que soit la page.
+#  Chaque case montre l'état d'une VOIE (affichage seul : aucune annonce n'est jouée ici).
+#
+#  CELLS = 6                nombre de cases, de 1 à 12 (6 par défaut)
+#  MAX_COLUMNS = 3          cases par ligne (3 par défaut) ; les cases se suivent de gauche à droite
+#                           puis de haut en bas, le tableau reste collé en bas de l'écran :
+#     S1 S2 S3      (1re ligne d'état)
+#     S4 S5 S6      (2e ligne d'état)
+#
+#  Sn = CHn                                                  la voie affichée dans la case n
+#  Sn = valeur, annonce, texte, affichage, couleur, BLINK=   une ligne par valeur de la voie
+#
+#    valeur     valeur de la voie en % (-100, 0, 100...). La valeur la plus proche de la voie est retenue.
+#    annonce    nom de l'annonce de cet état ; sert de texte (en majuscules) si "texte" est vide
+#    texte      texte de substitution, 8 caractères maximum (facultatif)
+#               sans annonce ni texte, la case affiche DEFAUT
+#    affichage  quand cette valeur est active : FILL (case remplie), FRAME (cadre coloré) ou NONE
+#    couleur    couleur du FILL ou du FRAME (inutile avec NONE)
+#    BLINK=     facultatif : le FILL ou le FRAME clignote quand cette valeur est active
+#               BLINK=YES (0,5 s / 0,5 s), BLINK=0.7/0.3 (0,7 s allumé / 0,3 s éteint), BLINK=NO
+#
+#  Tous les textes du tableau d'état ont la même taille : la plus grande où ils tiennent tous dans
+#  leur case. Une case sans ligne "Sn = CHn" reste vide. Sans ligne Sn, il n'y a pas de tableau d'état.
+# ==============================================================================
+
+[STATUS]
+S1 = CH5                                        # armement
+S1 = 0,    disarm,   DISARMED, NONE
+S1 = 100,  armed,    ARMED,    FRAME,  RED , BLINK=YES
+
+S2 = CH7                                        # mode tortue
+S2 = 0,    tortue_d, TORT_OFF, NONE
+S2 = 100,  tortue_a, TORTUE,   FILL,  RED , BLINK=YES
+
+S3 = CH8                                        # buzzer
+S3 = 0,    -,        BUZZ_OFF, NONE
+S3 = 100,  buzact,   BUZZER,   FILL,  YELLOW , BLINK=YES
+
+S4 = CH6                                        # mode de vol
+S4 = -100, mdv_angl, ANGLE,    FRAME, GREEN
+S4 = 0,    mdv_horz, HORIZON,  FRAME, AMBER
+S4 = 100,  mdv_acro, ACRO,     FRAME, RED
+
+S5 = CH11                                       # air mode
+S5 = 100,  airmon,   AIRM_ON,  FILL,  RED
+S5 = -100, airmoff,  AIRM_OFF, FRAME, GREEN
+
+S6 = CH12                                       # mode PIT
+S6 = 0,    pitmodof, 25mW,  NONE
+S6 = 100,  pitmodon, PIT_ON,   FRAME, BLUE , BLINK=YES
+
+
+# ==============================================================================
+#  [FOOTER_MENU] : menu affiché en bas de l'écran, à la place du tableau d'état, sur toutes les pages,
+#  TANT QUE son inter est actif (comme une touche Shift). Les lignes de boutons de la page restent
+#  affichées en haut. Pendant ce temps, SW1..SW6 commandent les boutons du menu Footer (et leurs LEDs
+#  en prennent les couleurs) ; à son relâchement, le tableau d'état revient.
+#  Le menu est calé tout en bas : sur une seule ligne, il occupe la ligne du bas.
+#  Alarmes : une case du tableau d'état qui clignote (BLINK=) s'affiche quand même, par-dessus le
+#  menu Footer et à sa place, pendant sa phase allumée.
+#
+#  SWITCH = SF_             inter qui affiche le menu (SF_ par défaut : SF en bas). Inter momentané
+#                           (type Toggle dans le matériel de la radio), trim ou inter logique.
+#                           Jusqu'à 6 inters, séparés par une virgule : l'un ou l'autre affiche le menu.
+#                           Un trim utilisé ici ne trimme plus : le désactiver dans les modes de vol.
+#  MAX_COLUMNS = 3          boutons par ligne, comme pour une page (2 lignes au plus)
+#  MOMENTARY_TIME = 0.3     durée de l'impulsion d'un bouton MOMENTARY (0.1 à 5 secondes)
+#
+#  Pas de groupe : chaque bouton est seul. Deux types :
+#    bouton seul (rien à écrire, ou GROUP = SWn : RADIO) : chaque appui l'active ou le désactive ;
+#                 son état reste mémorisé quand le menu disparaît
+#    GROUP = SWn : MOMENTARY   chaque appui donne une impulsion de MOMENTARY_TIME : le bouton est
+#                 actif pendant ce temps, puis se désactive. Au repos, sa case est en pointillés.
+#                 L'impulsion s'arrête aussi dès que le menu Footer disparaît.
+#                 Sortie spéciale : PAGE_PREV ou PAGE_NEXT (tourne la page à chaque appui).
+#                 Options DEFAULT et BLINK non permises.
+#  Option LOCK (sur un seul bouton seul, sans sortie ni DEFAULT) : ce bouton est le cadenas du
+#  verrouillage en vol (voir LOCK_ARMED dans [GENERAL]). Inactif = cadenas fermé.
+#  Lignes SWn : comme dans une page.
+#
+#  PICTOGRAMMES (dans tous les boutons, pages comprises) : texte £P£NOM£P£ à la place du texte,
+#  forme pleine avec NOM ou NOM_ON, forme en contour avec NOM_OFF (ex. TEXT_OFF=£P£ARROW_R_OFF£P£).
+#  Hors d'une case remplie (FILL), le pictogramme prend la couleur de l'état du bouton :
+#  couleur ON quand il est actif, couleur OFF (si elle est donnée) sinon, blanc à défaut.
+#    ARROW_L ARROW_R ARROW_U ARROW_D  flèches        PREV NEXT      précédent / suivant
+#    PLAY PAUSE                       lecture, pause  SQUARE CIRCLE TRIANGLE STAR   formes
+#    PLUS MINUS CROSS CHECK           +  -  croix  coche
+#    PARAM                            roue dentée     BOLT           éclair
+#    BATTERY POWER                    batterie, marche/arrêt
+#    SOUND MUTE                       son, sans son   WARNING        alerte
+#    HOME FLAG MENU                   maison, drapeau, menu
+#    LOCK UNLOCK                      cadenas fermé, cadenas ouvert
+# ==============================================================================
+
+[FOOTER_MENU]
+SWITCH         = SF_, T3-, T3+, T2-, T2+     # SF en bas, ou T3 / T2 poussé dans un sens ou l'autre
+MAX_COLUMNS    = 6
+MOMENTARY_TIME = 0.3
+GROUP = SW1 : MOMENTARY
+GROUP = SW4 : MOMENTARY
+GROUP = SW5 : RADIO
+GROUP = SW6 : MOMENTARY
+SW1 = prev,   £P£ARROW_L_ON£P£, PAGE_PREV, YELLOW, GREEN, TEXT_OFF=£P£ARROW_L_OFF£P£, MUTE
+# Réglages : impulsion à chaque appui (pas encore de sortie : remplacer "-" par L.. ou GV..)
+SW4 = param,  £P£PARAM_ON£P£,   -,         YELLOW, WHITE, TEXT_OFF=£P£PARAM_OFF£P£, MUTE
+# Cadenas (option LOCK) : fermé (inactif, bleu) à chaque démarrage, ouvert (actif, orange) quand on l'active.
+# Voir LOCK_ARMED dans [GENERAL].
+SW5 = unlock, £P£UNLOCK£P£,   -,         ORANGE, BLUE, TEXT_OFF=£P£LOCK£P£, MUTE, LOCK
+SW6 = next,   £P£ARROW_R_ON£P£, PAGE_NEXT, YELLOW, GREEN, TEXT_OFF=£P£ARROW_R_OFF£P£, MUTE
+
+[TOPBAR]
+ZONE = PAGE, 1
+[TOPBAR]

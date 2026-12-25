@@ -1,0 +1,10 @@
+# downloaded or generated, never stored in the repository
+widget/third_party/
+widget/out/
+config/dist/
+config/shots/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini

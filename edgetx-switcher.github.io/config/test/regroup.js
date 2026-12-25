@@ -1,0 +1,22 @@
+const {REF, FIXT} = require('./paths.js');
+const U = require('../src/core.js'); const fs = require('fs');
+const app = fs.readFileSync('src/app.js', 'utf8');
+const grab = (name) => { const i = app.indexOf('function ' + name + '('); let d = 0, j = app.indexOf('{', i); for (let k = j; k < app.length; k++){ if (app[k] === '{') d++; else if (app[k] === '}'){ d--; if (!d) return app.slice(i, k + 1); } } };
+const t = (k) => k; const toast = () => {};
+const opt = (b, k) => (b.opts || []).find(o => o.k === k);
+function setOpt(b, k, v){ b.opts = b.opts || []; const i = b.opts.findIndex(o => o.k === k); if (v === null || v === undefined || v === false || v === ''){ if (i >= 0) b.opts.splice(i, 1); return; } const o = v === true ? {k} : {k, v}; if (i >= 0) b.opts[i] = o; else b.opts.push(o); }
+const range = (a, b) => { const r = []; for (let i = a; i <= b; i++) r.push(i); return r; };
+const roles = (sec, isF) => { const r = {}; for (let n = 1; n <= 6; n++) r[n] = U.btnRole(sec, n, isF); return r; };
+eval(grab('adaptRoles') + ';' + grab('regroup') + ';globalThis.regroup = regroup;');
+const c = U.parse(fs.readFileSync(REF + 'SCRIPTS/SWPAGE/TinyWhoop.txt', 'utf8'));
+const sec = c.pages[1];
+console.log(sec.groups.map(g => g.sws.join(' ') + ':' + g.type));
+regroup(sec, 1, 4, 1, 3);
+console.log(sec.groups.map(g => g.sws.join(' ') + ':' + g.type));
+const txt = U.serialize(c); const c2 = U.parse(txt);
+const a = JSON.parse(U.semantic(c)), b = JSON.parse(U.semantic(c2));
+const same = JSON.stringify(a.p[1]) === JSON.stringify(b.p[1]);
+console.log(same ? 'page same' : JSON.stringify(a.p[1].g) + '\n' + JSON.stringify(b.p[1].g));
+if (!same) process.exit(1);
+console.log(txt.split('\n').filter(l => /^GROUP/.test(l)).slice(0, 6));
+console.log('regroup OK');
