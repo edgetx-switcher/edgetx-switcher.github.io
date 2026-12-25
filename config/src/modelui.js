@@ -1315,11 +1315,14 @@ function MODELUI(env){
     record(what); const keep = {edits:new Map(V.edits), g:copyG(V.g)}, base = V.base || {}, full = fullB();
     for (const [n, ls] of e.ls){ const o0 = origLs(n); if ((ls === null && !o0) || (ls && o0 && lsKey(ED.norm(ls)) === lsKey(ED.norm(o0)))) V.edits.delete(n); else V.edits.set(n, ls); }
     const put = (kind, key, val) => { const m = V.g[kind], had = m.has(key); if (sameG(val, grp[kind](base, key)) || (!had && val && sameG(val, grp[kind](full, key)))) m.delete(key); else m.set(key, val); };
-    for (const [ch, l] of e.mix || []) put('mix', ch, l); for (const [i, l] of e.inp || []) put('inp', i, {lines:l, name:grp.inp(full, i).name}); for (const [i, f] of e.sf || []) put('sf', i, f);
+    for (const [ch, l] of e.mix || []) put('mix', ch, l); for (const [i, l] of e.inp || []) put('inp', i, {lines:l, name:grp.inp(full, i).name}); for (const [i, f] of e.sf || []) put('sf', i, f); for (const [i, f] of e.fm || []) put('fm', i, f);
     for (const [i, x] of e.tmr || []) put('tmr', i, Object.assign({}, grp.tmr(full, i) || ED.TIMER0, x || {mode:'OFF', swtch:'NONE', start:'0'}));
     const r = rebuild(); if (r.ok){ logAdd('info', what); lkCache = null; return true; }
     V.edits = keep.edits; V.g = keep.g; rebuild(); env.dialog(t('mvTitle'), h('p', {text:t('mvApplyFail', {why:(r.issues || []).map(x => x.id + (x.key ? ' ' + x.key : '') + (x.n ? ' L' + x.n : '')).join(', ')})})); return false;
   }
+  /* a trim that no longer moves the neutral: off in the flight modes that have their own (one that takes the trim of another one
+     follows it), as « Connect to the model » does. → [flight modes that still trim], and the change */
+  function trimUse(o, ti){ const own = o.fms.filter(f => { const x = f.trims[ti]; return x && x.kind !== 'off' && x.kind !== '3pos' && (f.n === 0 || x.kind === 'own' || x.add); }).map(f => f.n), fm = new Map(); if (!o.fms.some(f => f.n === 0)) own.unshift(0); for (const i of own){ const x = JSON.parse(JSON.stringify(curFm(i) || fmOf(null))), v = x.trim[ti] || {value:'0'}; x.trim[ti] = {value:v.value, mode:'31'}; fm.set(i, x); } return {own, fm}; }
   /* choices offered in the form, in the radio's words */
   const srcOptions = (o) => ED.srcTokens(o).map(x => Object.assign(x, {label:MR.src(x.tok, o.ctx).t}));
   const swOptions = (o, withNone) => ED.swTokens(o, withNone).map(x => Object.assign(x, {label:x.tok === 'NONE' ? t('mvAlwaysOpt') : x.tok === 'ONE' ? 'One' : MR.sw(x.tok, o.ctx).t}));
@@ -2311,7 +2314,7 @@ function MODELUI(env){
   { const root = $('#modelview'), stop = (e) => { const w = e.target.closest && e.target.closest('[data-wait]'); if (!w || (e.type === 'keydown' && !['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key))) return; e.preventDefault(); e.stopPropagation(); if (e.type === 'click' || e.type === 'keydown' || (e.type === 'pointerdown' && w.tagName === 'SELECT')) guard(); };
     if (root) for (const ev of ['pointerdown', 'mousedown', 'click', 'keydown']) root.addEventListener(ev, stop, true); }
 
-  const WU = WIREUI({h, t, T, V, env, LK, ED, MR, Y, toast, render, go, guard, setMode, canSections, setMany, lkBase, lkMeasure, radioObj, ppmOf, lsText, lineRow, slider, momentary, swApi, CL, stickMode});
+  const WU = WIREUI({h, t, T, V, env, LK, ED, MR, Y, toast, render, go, guard, setMode, canSections, setMany, lkBase, lkMeasure, radioObj, ppmOf, lsText, lineRow, slider, momentary, swApi, CL, stickMode, trimPlace, trimCount, trimUse, crit:env.crit});
 
   return {open, close, render, setMany, wire:WU, linkRow, linkDialog, autoLink, unlinked, section:(k) => { V.sec = k; V.focus = null; }, setEdit:setMode, guard, restore, snap, paintLive, status, points, sync:syncO, panel, themesChanged:() => { themeList = null; themeDrawn.clear(); }, board, setText, loadSet, clearSet, setRadio, getSet, afterSave, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, changeRows, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
 }

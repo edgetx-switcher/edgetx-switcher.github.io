@@ -42,7 +42,7 @@ GitHub Desktop est le logiciel gratuit de GitHub qui envoie des fichiers sans ta
 
 ### 1.4 Copier les fichiers du projet
 
-1. Décompressez `edgetx-switcher.github.io_depot_v0.7.3_v0.18.0.zip` (clic droit > **Extraire tout**).
+1. Décompressez `edgetx-switcher.github.io_depot_v0.7.3_v0.19.0.zip` (clic droit > **Extraire tout**).
 2. Ouvrez le dossier extrait `edgetx-switcher.github.io` : vous voyez `.github`, `config`, `tools`, `widget`, `README.md`, `LICENSE`…
 3. Sélectionnez **tout son contenu** (Ctrl+A) et copiez-le (Ctrl+C).
 4. Collez-le (Ctrl+V) dans le dossier ouvert à l'étape 1.3.
@@ -123,7 +123,7 @@ Cela est arrivé à la toute première publication : GitHub n'a pas remplacé la
 ## 6. Publier une nouvelle version
 
 1. Je vous livre le dépôt mis à jour (un zip) avec la liste des fichiers supprimés, s'il y en a.
-2. **D'abord**, dans GitHub Desktop, cliquez sur **Fetch origin** : si le bouton devient **Pull origin** (parce que vous avez modifié un fichier sur le site de GitHub), cliquez dessus. Ensuite, dans le dossier du dépôt sur votre ordinateur, supprimez les fichiers de la liste, puis copiez-collez le contenu du zip par-dessus (**Remplacer les fichiers**).
+2. **D'abord**, dans GitHub Desktop, cliquez sur **Fetch origin** : si le bouton devient **Pull origin** (parce que vous avez modifié un fichier sur le site de GitHub), cliquez dessus. Ensuite, dans le dossier du dépôt sur votre ordinateur, supprimez les fichiers de la liste, puis ouvrez le dossier `edgetx-switcher.github.io` extrait du zip, sélectionnez **tout son contenu** (Ctrl+A, `.github` compris) et collez-le par-dessus (**Remplacer les fichiers**). Ne collez pas le dossier lui-même : les fichiers se retrouveraient un cran trop bas. Contrôle : GitHub Desktop doit montrer `config/VERSION` parmi les fichiers modifiés, et non `edgetx-switcher.github.io/config/VERSION`.
 3. GitHub Desktop montre les changements : **Summary** = le résumé que je vous donne, **Commit to main**, **Push origin**.
 4. Attendez ✅ vert dans **Actions > Tests**, puis refaites la [partie 3](#3-la-première-publication) (étapes 1 à 5).
 

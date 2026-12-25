@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.18.0
+Version 0.19.0
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -591,27 +591,51 @@ The files written by Companion (texts without quotes, settings of another radio)
 
 ## Connect a button to a need
 
-The **Connect** part of the Model page saves you from making logical switches yourself. You choose a control of the radio, then what it must do; the editor writes the logical switches, mixes, inputs, special functions or timer needed. They are ordinary EdgeTX settings, readable on the radio and in Companion.
+The **Connect** part of the Model page shows the radio, what each control does, and the cables between the two. It saves you from making logical switches yourself: you choose a control, then what it must do; the editor writes the logical switches, mixes, inputs, special functions or timer needed. They are ordinary EdgeTX settings, readable on the radio and in Companion.
 
-![Connect: the radio, the needs and the cables between them](img/editor_wire.jpg)
+![Connect: the radio, the settings of the model and the cables between them](img/editor_wire.jpg)
 
-**Before you start**, switch to **Write**, then say what the craft is (drone, plane, glider, helicopter, car, boat) and the flight controller (Betaflight, INAV, ArduPilot, Rotorflight, or none). The list of needs and the texts follow. This choice is kept on this device, for each model. The file `RADIO/radio.yml` is necessary: it gives the type of each switch.
+### What is shown
 
-**Connect**, in three ways:
+**The pages.** Page **0** holds the controls of the radio: switches, momentary buttons, pots, sliders, 6-position selector, trims and LEDs of the sticks. The next pages are those of your buttons: the picture comes closer to the keys and the screen, and only the settings of that page are shown. The radio drawn is the one chosen in the editor; its controls are in their places and move with the test.
 
-- touch a control of the drawn radio, then a need of the list;
-- or a need, then one of the outlined controls, those that suit it;
-- or drag the cable from a control to a need.
+**The cables.** Each setting of the model has a colour. The cable of its main control is thick; those of the other controls it needs, of the beeps and of the LEDs are thinner, with their own dashes. Touch a setting, or a control: only the cables concerned remain. **All the links** shows them all.
 
-The controls are the switches, the momentary buttons, the pots and sliders, the 6-position selector, and the buttons of the EdgeTX Switcher pages. **Another need…** opens the whole list, with a search. The last ones, under **Your own**, bear the name you give them. A control already in use is never taken without the editor asking.
+**The positions.** Under each name, signs say in which position the controls must be: `SB↓ + SF↓` for the turtle mode, `SB− + SF↓` for the airmode, `S1 < −90 %` for a pot. When a setting is chosen, these positions also appear on the radio, next to the name of each control.
 
-**Set.** Under the radio, a sentence says what the link does. Depending on the control, you choose the position that acts, the option of each position, the way to press (hold, one press, hold for one second, long press) or the threshold of a pot.
+**Read** shows everything and changes nothing. **Write** lets you connect and set.
+
+### Connect
+
+**Before you start**, say what the craft is (drone, plane, glider, helicopter, car, boat) and the flight controller (Betaflight, INAV, ArduPilot, Rotorflight, or none): the button on the right of **Sheets to print…** changes it. The list of needs and the texts follow. This choice is kept on this device, for each model. The file `RADIO/radio.yml` is necessary: it gives the type of each switch.
+
+Three ways to connect:
+
+- touch a control, then **Connect … to…** and choose what it must do;
+- or **Another need…**, then touch one of the outlined controls, those that suit it; **Choose from a list…** gives the same ones, page by page;
+- or drag the cable from a control to a setting.
+
+A need added with **Another need…** stays in sight in Write mode until the editor is closed. It is written in the model only when it is connected; otherwise it goes back to the list. The last ones of the list, under **Your own**, bear the name you give them.
+
+A control dropped on a setting that already has one is never taken without a question: **Both together** (both are needed), or one **instead** of the other.
+
+**Buttons of the pages.** On their page, a group of buttons is connected like a switch. A free key can be chosen too: the editor makes the button, or the group of buttons for a choice with several positions, then connects it. The buttons that switch nothing yet have a dashed outline. **Undo** takes the button and its link back in one go.
+
+**Trims.** Each side of a trim is a momentary button. A trim that still sets the neutral of its stick says so: **Switch off its setting of the neutral** makes it available.
+
+### Set
+
+Under the radio, a sentence says what the link does. Depending on the control, you choose the position that acts, the option of each position, or the way to press (hold, one press, hold for one second, long press). For a pot, choose the side that acts, **When turned up** or **When turned down**, then the limit; the active zone is drawn.
 
 **Safeties.** A link can act only under conditions: throttle low or at neutral, while holding a momentary button, craft armed or disarmed, link up, another switch in a position, or a telemetry value above or below a figure. The conditions most useful to each need are offered first.
 
-**Try it.** The **Try it** frame holds the controls the link needs. It shows the result and, when nothing happens, the reason (“Refused: the throttle is not low”). It is the same test as in TEST and on the Buttons page.
+**Sounds, vibration and LEDs.** For each state of the setting: 1, 2 or 3 repeated beeps, an announcement of the SD card, a sound of the radio, a vibration or a colour of the LEDs. They follow the setting: when its control changes, they change with it; when the link is removed, they are taken away.
+
+**Try it.** The **Try it** frame holds the controls the setting needs. It shows the result and, when nothing happens, the reason (“Refused: the throttle is not low”). It is the same test as in TEST and on the Buttons page.
 
 **In the flight controller.** A line gives what is left to set: the mode and the range of Betaflight, INAV or Rotorflight (“ARM on AUX 1, from 1500 to 2100”), or the parameters of ArduPilot (`RC7_OPTION`, `FLTMODE1`…).
+
+**Change the control** keeps the channel, the options, the conditions and the sounds. **Disconnect** removes what the link had written. **Undo** goes back one change at a time. Nothing is written to the radio before **Save**.
 
 ### Arming
 
@@ -624,13 +648,21 @@ The **Arm** link (or **Enable the motor** for a craft without flight controller)
 
 These rules were checked with the EdgeTX 2.12.5 firmware. The flight controller keeps its own safeties.
 
-### Settings made by hand
+### Settings already in the model
 
-A channel set in another way appears in the list with a dotted outline, the name recognised from its mixes and the controls that move it. **It is never changed.** **Take over here…** replaces it by a link, after showing the before, the after and the values sent. For an arming made by hand, the editor tries it and points out the cases where it would arm without the expected gesture.
+A channel set by hand, on the radio or in Companion, is set here like the others: control, position, limit, conditions, value sent, name, beeps, sounds and LEDs. **Only what you change is modified**, where it is written; all the rest of the model is kept as it is. A logical switch that is used elsewhere too is not touched: the editor makes a copy of it.
 
-Complex settings (wing mixes, curves, flight modes) stay in the other parts of the Model page. **See what the editor writes** leads to each setting made. If you change one of these settings by hand, the channel is “made by hand” again: nothing is forced back.
+For an arming made by hand, the editor tries it and points out the cases where it would arm without the expected gesture. **Correct these points…** writes it according to the four rules above, with the same values, the same name, the same beeps and the same delays, after showing the before and the after. **Name each position…** does the same for a switch sent directly to a channel, such as the flight modes.
 
-**Change the control** moves the link to another control: the channel, the options and the conditions stay the same. **Disconnect** removes what the link had written. **Undo** goes back one link at a time. Nothing is written to the radio before **Save**.
+The buttons that set a global variable, for example a throttle limit, show the value each one gives, to change on the spot. Wing mixes, curves and flight modes stay in the other parts of the Model page. **See what the editor writes**, or **See the lines of this setting**, leads to each setting.
+
+### The sheets to print
+
+**Sheets to print…** puts all the links on one or several A4 landscape sheets, without the radio: a row of controls, what they do, the values sent, the beeps and the sounds; then each page of buttons with the text of its keys. Every link has a number, at both ends.
+
+![A sheet in colour: the controls in the middle, what they do above and below](img/editor_wire_print.jpg)
+
+Choose the pages, then **In colour** or **In shades of grey**. In grey, the links differ by their shade, their thickness, their dashes and a hollow line. **Print** opens the printing of the device; **Save the pictures** gives one PNG file per sheet.
 
 ## Link the buttons to the channels
 
@@ -897,7 +929,7 @@ The gear ⚙️, top right, opens the settings of the editor. They change nothin
 | 🔘 **Shape of the keys under the screen** | Each shape is shown by its drawing: round, square, rectangles, vertical rectangles, arrows or forks. The **Space in the middle** option leaves a small space between the two halves of the row (3 and 3 buttons, or 2 and 2 on a radio with 4 buttons), for every shape. The example shows the result. Choosing a radio sets the shape and the space as on its buttons, when they are known; you can change them afterwards. |
 | 💾 **Working place** | The structure of Companion, or the SD card of the radio: the same choice as **Open a working place…**. It is also used for the announcements and the backgrounds. |
 | 🔊 **Voice announcements** | Turns the announcements on in TEST and sets their volume. |
-| 🖼️ **Preview background** | Shows the background image of your radio, to judge how readable the texts are. The pictures of the SD card are read after the settings open, then kept: on a phone, the list may take a few seconds to fill the first time. |
+| 🖼️ **Preview background** | At first, the background of the theme chosen in the radio (`RADIO/radio.yml`), found in the set that is open and kept up to date. You can choose another picture, or none, to judge how readable the texts are. The pictures of the SD card are read after the settings open, then kept: on a phone, the list may take a few seconds to fill the first time. |
 | 📐 **Radio and screen sizes** | The radio of the preview: 20 radios, one per line, sorted by brand. When a working place is opened, it is recognised by its settings (`radio.yml`); a TX15 and a TX15 MAX are the same there, your choice is kept. **See the preview on every screen size** shows the page on the four EdgeTX screen sizes (drawn only when you open it). |
 | 📤 **Saving these settings** | Exports or imports the tool settings, for another device. |
 | 🔄 **Tool version** | **Check for an update**: only when you press this button, the editor asks its official page for the number of the latest version; nothing else is sent. If a newer version exists, **Update now** installs it and restarts the editor (your work in progress is kept). An offline copy (zip) points to the download page. |
@@ -979,6 +1011,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.19.0 | **Connect** made anew: the radio drawn with its controls in their places (20 radios), trims and LEDs of the sticks included, one page per page of buttons, a different cable per link, the positions written (`SB↓ + SF↓`), only the cables of what is chosen. Settings made by hand are changed on the spot, without touching the rest. Beeps, announcements, vibration and LEDs by position; pot turned up or down; buttons made on free keys. **Sheets to print**, in colour or in grey. The background of the preview is the one of the radio theme, with nothing to set. |
 | 0.18.0 | **Connect a button to a need**: new part of the Model page. A control of the radio is connected with a cable to what it must do (more than 60 needs for drones, planes, gliders, helicopters, cars and boats, with Betaflight, INAV, ArduPilot, Rotorflight or no controller); the editor writes the logical switches, mixes and inputs, gives the line to set in the flight controller and lets you try it at once. Safeties in words, arming checked with the firmware. Settings made by hand are recognised and never changed. The ground check recognises an arming with the switch up. |
 | 0.17.2 | Fixed: with the real radio, turning S1 or S2 could stop the test until the editor was restarted. An error no longer stops the test nor the reading of the radio. What the radio tells of each control is written on the Model page and in **Details**. |
 | 0.17.1 | **The real radio drives the test**: plugged in by USB in Joystick mode, it moves the sticks, the switches, the arming, the channels and the buttons of the Buttons and Model pages, with nothing to install. The buttons it does not report have a dotted number. On a computer and on Android. |

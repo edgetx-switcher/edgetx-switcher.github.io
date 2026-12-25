@@ -4,8 +4,10 @@
    2. compile: one link (a control, its positions, its conditions) → logical switches, mix lines, input lines, special
       functions or a timer, all ordinary EdgeTX settings, readable in the radio and in Companion.
    3. read: the links found in a model. A link is "exact" when compile gives back what the model holds, whatever the numbers
-      of the logical switches: only those are changed here. Anything else is described (hand) and never touched unasked.
+      of the logical switches; what a line has of its own (name, beeps, delays) is kept with it (lx). Anything else keeps its
+      own shape: it is described part by part (explain) and changed by touching one part only (retouch).
    4. place: channels and logical switches that nothing uses.
+   5. retouch: one part of a setting changed where it is written, all the rest left as it was, to the letter.
    No screen here: shared by the view (modelui.js) and the tests (test/wires.js, tools/oracle/wires.js). ===== */
 const WIRES = (() => {
 'use strict';
@@ -104,6 +106,11 @@ const NEEDS = [
   N('itrim', 'sf', 'radio', AIR.concat('heli'), ['Trim instantané', 'Instant trim'], {i:'level', c:'#C25E00', on:['Trims réglés', 'Trims set'], off:['—', '—'], sf:{func:'INSTANT_TRIM', p:[]}, press:true, note:['Prend la position des manches comme nouveau neutre, au moment de l’appui.', 'Takes the position of the sticks as the new neutral, when pressed.']}),
   N('vol', 'sf', 'radio', ALLV, ['Volume du son', 'Sound volume'], {i:'horn', c:'#1769C8', sf:{func:'VOLUME', p:['src']}, pot:true}),
   N('lum', 'sf', 'radio', ALLV, ['Luminosité de l’écran', 'Screen brightness'], {i:'lamp', c:'#1769C8', sf:{func:'BACKLIGHT', p:['src']}, pot:true}),
+  /* sounds and lights of the radio on a control of their own (on a link, they go with it: see acc) */
+  N('track', 'sf', 'radio', ALLV, ['Jouer une annonce', 'Play an announcement'], {i:'talk', c:'#1769C8', on:['Annonce', 'Plays'], off:['Silence', 'Silent'], sf:{func:'PLAY_TRACK', p:[''], repeat:'1x'}, src:'file', many:true}),
+  N('sound', 'sf', 'radio', ALLV, ['Jouer un son', 'Play a sound'], {i:'horn', c:'#7A3DB8', on:['Son', 'Plays'], off:['Silence', 'Silent'], sf:{func:'PLAY_SOUND', p:['Bp1'], repeat:'1x'}, src:'sound', many:true}),
+  N('haptic', 'sf', 'radio', ALLV, ['Faire vibrer la radio', 'Vibrate the radio'], {i:'two', c:'#59636E', on:['Vibre', 'Vibrates'], off:['—', '—'], sf:{func:'HAPTIC', p:['0'], repeat:'1x'}, src:'haptic', many:true}),
+  N('ledfx', 'sf', 'radio', ALLV, ['Couleur des LEDs de la radio', 'Colour of the radio LEDs'], {i:'lamp', c:'#B8327F', on:['Allumées ainsi', 'Lit this way'], off:['Autre couleur', 'Another colour'], sf:{func:'RGB_LED', p:['red'], repeat:'On'}, src:'led', many:true}),
   /* anything else */
   N('my1', 'on', 'mine', ALLV, ['Marche / arrêt, à nommer', 'On / off, your own name'], {i:'star', c:'#59636E', on:['Activé', 'On'], off:['Désactivé', 'Off'], tag:['VOIE', 'CHAN'], own:true, sec:['hold']}),
   N('my3', 'choice', 'mine', ALLV, ['Choix par position, à nommer', 'Choice by position, your own names'], {i:'star', c:'#1769C8', opts:[], tag:['CHOIX', 'CHOICE'], own:true}),
@@ -122,7 +129,7 @@ const nameOf = (n, veh, fc, g) => T2((n.title && n.title[fc]) || (n.ground && GR
 /* a control: {id, t, pos:[{tok, l}]}. t: '2' '3' switches, 'm' momentary, '6' rotary selector, 'p' pot or slider (src),
    'u' buttons of a page of EdgeTX Switcher. A position without token: none of the others */
 const ARW = ['↑', '−', '↓'], neg = (x) => x[0] === '!' ? x.slice(1) : '!' + x;
-function controls(o, units, LK, noSix){
+function controls(o, units, LK, noSix, trims){
   /* without the file of the radio: the usual switches, to show the model (nothing is linked then) */
   const ty = Object.keys(o.ctx.swType).some(k => /^S[A-Z]$/.test(k)) ? o.ctx.swType : Object.assign({SA:'3POS', SB:'3POS', SC:'3POS', SD:'3POS', SE:'3POS', SF:'3POS'}, o.ctx.swType), pn = Object.keys(o.ctx.potNames), out = [], nm = (k) => (o.ctx.swName && o.ctx.swName[k]) || k;
   for (const k of Object.keys(ty)){ const t = ty[k]; if (!t || t === 'NONE' || (/^SW\d/.test(k) && noSix) || /^FL/.test(k)) continue;
@@ -130,12 +137,16 @@ function controls(o, units, LK, noSix){
     else out.push({id:k, name:nm(k), t:t === '3POS' ? '3' : '2', pos:(t === '3POS' ? [0, 1, 2] : [0, 2]).map(p => ({tok:k + p, l:/^SW\d/.test(k) ? (p ? 'ON' : 'OFF') : ARW[p]}))}); }
   (pn.length ? pn : ['P1', 'P2']).forEach((k, i) => { const t = o.ctx.potType[k] || 'with_detent'; if (t === 'none' || /^axis|^switch$/.test(t)) return; const l = o.ctx.potLabel ? o.ctx.potLabel(k) : k;
     if (t === 'multipos_switch') out.push({id:k, name:l, t:'6', pos:[0, 1, 2, 3, 4, 5].map(p => ({tok:'6P' + i + p, l:String(p + 1)}))}); else out.push({id:k, name:l, t:'p', src:k, pos:[]}); });
-  for (const u of units || []){ if (LK.kindOf(u) !== 'l') continue; const st = u.states.map(s => ({tok:'L' + s.outs[0].n, l:s.label})), one = st.length === 1;
+  /* the two sides of a trim, each a momentary button */
+  for (const x of trims || []) x.toks.forEach((tok, i) => out.push({id:tok, name:x.tag + ' ' + x.sides[i], t:'m', trim:x.ti, side:i, pos:[{tok:'!' + tok, l:'○'}, {tok, l:x.sides[i]}]}));
+  /* buttons that set a global variable, or several outputs: t 'g' (one variable, a value per button), 'x' (shown only) */
+  for (const u of units || []){ const uk = LK.kindOf(u); if (uk !== 'l'){ out.push({id:'u:' + u.id, unit:u, name:u.states.map(s => s.label).join(' · '), t:uk === 'gv' ? 'g' : 'x', gv:uk === 'gv' ? u.states[0].outs[0].n : 0, pos:u.states.map(s => ({tok:'', l:s.label}))}); continue; } const st = u.states.map(s => ({tok:'L' + s.outs[0].n, l:s.label})), one = st.length === 1;
     out.push({id:'u:' + u.id, unit:u, name:st.map(s => s.l).join(' · '), t:u.role === 'MOMENTARY' ? 'm' : one ? '2' : 'u', pos:one ? [{tok:neg(st[0].tok), l:u.offLabel || '○'}, {tok:st[0].tok, l:st[0].l}] : LK.hasNone(u) ? [{tok:'', l:'○'}].concat(st) : st}); }
   return out;
 }
 /* which controls can serve this need */
 function can(n, c){
+  if (c.t === 'x') return false; if (c.t === 'g') return n.k === 'choice' || n.k === 'var';
   if (n.pot || n.k === 'var') return c.t === 'p'; if (n.k === 'arm' || n.k === 'cut') return (c.t === '2' || c.t === '3') && !c.unit;
   if (n.k === 'choice') return c.pos.length > 1 && c.t !== 'm'; if (n.k === 'rates' || n.k === 'limit') return (c.t === '2' || c.t === '3' || c.t === '6' || c.t === 'u') && c.pos.every(p => p.tok); return true;
 }
@@ -177,24 +188,25 @@ const SIX = [-66, -40, -15, 11, 36, 62];
 function spread(n, v){ const lv = n === 6 ? SIX : [...Array(n).keys()].map(i => n < 2 ? 0 : Math.round(-100 + 200 * i / (n - 1))); return v ? v.map((x, i) => lv[v.indexOf(x)]) : lv; }
 /* env: {ctl(id), veh, fc, g, lines(ch): the lines of a channel, inputs(n), next(), curve} → {ls, mix:{ch:lines}, inp:{n:lines}, sf, tmr, cur, out} */
 function compile(l, env){
-  const n = need(l.need), c = env.ctl(l.c), r = {ls:[], mix:{}, inp:{}, sf:null, tmr:null, out:''}; if (!n || !c || !can(n, c)) return null;
-  const nm = n.tag ? tagOf(n, l, env.g) : '';
+  const n = need(l.need), c = env.ctl(l.c), r = {ls:[], mix:{}, inp:{}, sf:null, tmr:null, out:''}; if (n && l.always && n.k === 'sf'){ r.out = 'ON'; r.sf = {swtch:'ON', func:n.sf.func, p:[l.src || n.sf.p[0]], active:true, repeat:l.rep || n.sf.repeat || null}; return r; } if (!n || !c || !can(n, c)) return null;
+  const nm = n.tag ? tagOf(n, l, env.g) : '', own = () => { if (l.lx && r.mix[l.ch]) r.mix[l.ch].forEach((x, i) => Object.assign(x, l.lx[i])); return r; };
+  if (c.t === 'g'){ r.mix[l.ch] = [LINE(l.ch, {weight:'gv(' + (c.gv - 1) + ')', name:nm})]; return own(); }
   if (n.k === 'choice'){
     const ch = l.ch, first = c.pos.findIndex(p => !p.tok), b = first < 0 ? 0 : first;
-    r.mix[ch] = [LINE(ch, {weight:String(l.w[b]), name:nm})].concat(c.pos.map((p, i) => p.tok ? LINE(ch, {mltpx:'REPL', weight:String(l.w[i]), swtch:p.tok, name:vName(n, l.v[i], env)}) : null).filter(Boolean)); return r;
+    r.mix[ch] = [LINE(ch, {weight:String(l.w[b]), name:nm})].concat(c.pos.map((p, i) => p.tok ? LINE(ch, {mltpx:'REPL', weight:String(l.w[i]), swtch:p.tok, name:vName(n, l.v[i], env)}) : null).filter(Boolean)); return own();
   }
-  if (n.k === 'var'){ r.mix[l.ch] = [LINE(l.ch, {srcRaw:(l.inv ? '!' : '') + c.src, name:nm})]; return r; }
+  if (n.k === 'var'){ r.mix[l.ch] = [LINE(l.ch, {srcRaw:(l.inv ? '!' : '') + c.src, name:nm})]; return own(); }
   if (n.k === 'rates' || n.k === 'limit'){
     for (const i of l.inp){ const b = env.inputs(i)[0]; if (!b) return null; r.inp[i] = c.pos.map((p, k) => Object.assign({}, b, {swtch:p.tok, weight:String(l.w[k]), offset:n.k === 'limit' && !l.mid ? String(l.w[k] - 100) : '0', name:vName(n, l.v[k], env)}, n.k === 'rates' ? {curve:{type:'1', value:String((l.x && l.x[k]) || 0)}} : {})); }
     return r;
   }
   if (n.pot){ r.sf = {swtch:'ON', func:n.sf.func, p:[c.src], active:true, repeat:null}; return r; }
   const s = signal(n, l, c, env.next); if (!s.out) return null; r.ls = s.ls; r.out = s.out;
-  if (n.k === 'sf'){ r.sf = {swtch:s.out, func:n.sf.func, p:n.src ? [l.src || 'Tmr1'] : n.sf.p.slice(), active:true, repeat:n.sf.repeat || null}; return r; }
+  if (n.k === 'sf'){ r.sf = {swtch:s.out, func:n.sf.func, p:n.src ? [l.src || n.sf.p[0]] : n.sf.p.slice(), active:true, repeat:l.rep || n.sf.repeat || null}; return r; }
   if (n.k === 'tmr'){ r.tmr = {mode:'ON', swtch:s.out, start:String(l.time || 0)}; return r; }
   if (n.k === 'cut'){ for (const ch of l.chs) r.mix[ch] = env.lines(ch).filter(x => !isCut(x)).concat(LINE(ch, {mltpx:'REPL', weight:String(l.low === undefined ? -100 : l.low), swtch:neg(s.out), name:nm})); return r; }
   const w = l.w || [-100, 100]; r.mix[l.ch] = [LINE(l.ch, {weight:String(w[0]), name:nm}), LINE(l.ch, {mltpx:'REPL', weight:String(w[1]), swtch:s.out, name:nm})];
-  return r;
+  return own();
 }
 const isCut = (x) => x.mltpx === 'REPL' && String(x.srcRaw) === 'MAX' && /^!L\d+$/.test(String(x.swtch)) && CUTTAGS.has(key(x.name));
 const CUTTAGS = new Set(need('cut').tag.map(key));
@@ -208,7 +220,9 @@ function expr(tok, L, stop, own, path){
   return (no ? '!' : '') + '(' + [d.func, a(String(d.a)), a(String(d.b)), d.c || '', a(String(d.andsw || 'NONE')), +d.delay || 0, +d.duration || 0, d.func === 'FUNC_STICKY' && d.persist ? 1 : 0].join(' ') + ')';
 }
 const PLAIN = {carryTrim:'1', mixWarn:'0', delayPrec:'0', speedPrec:'0', flightModes:'000000000', offset:'0', delayUp:'0', delayDown:'0', speedUp:'0', speedDown:'0'};
-const lineKey = (x, L, stop, own) => JSON.stringify([String(x.srcRaw), String(x.weight), x.mltpx, expr(x.swtch, L, stop, own), key(x.name)].concat(Object.keys(PLAIN).map(k => k === 'carryTrim' && String(x.srcRaw) === 'MAX' ? '' : String(x[k] === undefined ? PLAIN[k] : x[k])), [x.curve ? [+x.curve.type || 0, String(x.curve.value || 0)].join() === '0,0' ? '' : JSON.stringify(x.curve) : '']));
+const CORE = ['destCh', 'srcRaw', 'weight', 'mltpx', 'swtch'], lineCore = (x, L, stop) => JSON.stringify([String(x.srcRaw), String(x.weight), x.mltpx || 'ADD', expr(x.swtch, L, stop)]);
+/* what the line b has that the line a, just compiled, does not say: name, beeps, delays, curve… */
+function ownOfLine(a, b){ const r = {}; for (const k of new Set(Object.keys(a).concat(Object.keys(b)))){ if (CORE.includes(k) || b[k] === undefined) continue; if (k === 'name' ? key(a.name) !== key(b.name) : typeof b[k] === 'object' ? JSON.stringify(b[k]) !== JSON.stringify(a[k]) : String(b[k]) !== String(a[k] === undefined ? PLAIN[k] : a[k])) r[k] = b[k]; } return r; }
 /* the conditions and the control behind a switch, in the shapes compile() writes, and in those often made by hand */
 function parseSignal(tok, X, free){   /* free: made by hand, whatever the order: a momentary switch is then the condition, not the control */
   const {L, ctls, stop} = X, get = (t) => { const m = /^L(\d+)$/.exec(t || ''); return m && !(stop && stop.has(+m[1])) ? L(+m[1]) : null; };
@@ -245,6 +259,46 @@ function parseSignal(tok, X, free){   /* free: made by hand, whatever the order:
   return fin(gate(tok), []);
 }
 const num = (x) => /^-?\d+$/.test(String(x)) ? +x : null;
+/* special functions that go with a link when they hang on its own switch: announcement, sound, vibration, colour of the LEDs */
+const ACC = ['PLAY_TRACK', 'PLAY_SOUND', 'HAPTIC', 'RGB_LED'];
+/* the states of a link and the switch true in each: 'on', 'off', or the position of a choice */
+function statesOf(l, c, by){
+  const n = need(l.need), two = (t) => [{s:'on', tok:t}, {s:'off', tok:neg(t)}]; if (!c || c.t === 'g' || n.k === 'var' || n.pot) return []; if (n.k === 'choice' || n.k === 'rates' || n.k === 'limit') return c.pos.map((p, i) => ({s:i, tok:p.tok}));
+  if (l.chs){ const q = by[l.chs[0]] || []; return q.length ? two(neg(String(q[q.length - 1].swtch))) : []; } if (l.ch !== undefined) return by[l.ch] && by[l.ch][1] ? two(String(by[l.ch][1].swtch)) : []; return [];
+}
+/* the same for a channel made by hand: 'r0', 'r1'… for its lines, 'p0'… for the positions of the control it follows */
+function handStates(x, ctl){
+  const out = []; for (const r of x.rows){ if (r.two) out.push({s:'on', tok:r.two.tok}, {s:'off', tok:neg(r.two.tok)}); else if (r.follow){ const c = ctl(r.follow); c.pos.forEach((p, i) => out.push({s:'p' + i, tok:p.tok})); } if (r.ex.k !== 'always') out.push({s:'r' + r.i, tok:String(r.line.swtch)}); } return out;
+}
+/* ---------- what a switch means, part by part ----------
+   Each part says where it is written, so that it can be changed alone: at = {i, f} a mix line of the channel (f: swtch, srcRaw),
+   {n, f} a logical switch (f: a, b, andsw), n: the logical switch the part is made of.
+   k: sw (a position of a control; no: anywhere else) · pot (beyond a value) · thr mid off armed link tele (the conditions known here) ·
+      all · any · latch (on: what switches on, off: what switches off) · edge · self · always · raw (the words of the radio) */
+function explain(tok, X, at, path){
+  tok = String(tok || 'NONE'); path = path || []; const no = tok[0] === '!', b = no ? tok.slice(1) : tok, {ctls, stop} = X; if (b === 'NONE' || b === 'ON') return {k:'always', at}; if (b === 'TELEMETRY_STREAMING') return {k:'link', no, at, tok};
+  const m = /^L(\d+)$/.exec(b), n = m && !(stop && stop.has(+m[1])) ? +m[1] : 0, d = n ? X.L(n) : null;
+  if (d){
+    if (path.includes(n)) return {k:'self', no, at, tok}; const p = path.concat(n), sub = (f) => explain(d[f], X, {n, f}, p), an = d.andsw && d.andsw !== 'NONE' ? [sub('andsw')] : [], w = Object.assign({n, at, tok, no}, +d.delay ? {delay:+d.delay} : {}, +d.duration ? {dur:+d.duration} : {}), slow = w.delay || w.dur;
+    const with_ = (x) => { if (!an.length) return Object.assign(x, w); return Object.assign({k:'all', l:[Object.assign(x, {at:null, self:n, n, no:false})].concat(flat(an))}, w); };
+    const a = String(d.a), v = +d.b, lim = d.func === 'FUNC_VNEG' || d.func === 'FUNC_VPOS', below = d.func === 'FUNC_VNEG';
+    if (d.func === 'FUNC_AND') return Object.assign({k:'all', l:flat([sub('a')].concat(d.a === d.b ? [] : [sub('b')], an)), and:true}, w); if (d.func === 'FUNC_OR') return with_({k:'any', l:[sub('a'), sub('b')]});
+    if (d.func === 'FUNC_STICKY') return with_({k:'latch', on:sub('a'), off:sub('b'), hold:!!d.persist}); if (d.func === 'FUNC_EDGE') return with_({k:'edge', of:sub('a'), b:d.b, c:d.c});
+    if (below && a === 'Thr' && v <= -80) return with_({k:'thr'}); if (d.func === 'FUNC_ANEG' && a === 'Thr' && v <= 15) return with_({k:'mid'}); if (lim && a === 'ch(' + ARMCH + ')') return with_({k:below ? 'off' : 'armed'}); if (lim && /^tele\(/.test(a)) return with_({k:'tele', src:a, v, below});
+    if (lim){ const c = ctls.find(q => q.src === a); if (c) return with_({k:'pot', c:c.id, v, below}); } return with_({k:'raw', def:d}); void slow;
+  }
+  for (const c of ctls){ let i = c.pos.findIndex(p => p.tok && p.tok === tok); if (i >= 0) return {k:'sw', c:c.id, pos:i, no:false, at, tok}; i = c.pos.findIndex(p => p.tok && p.tok === b); if (i >= 0) return {k:'sw', c:c.id, pos:i, no, at, tok}; }
+  return {k:'raw', at, tok, no};
+}
+/* AND of AND: one list, each part once */
+function flat(l){ const out = [], seen = new Set(); const put = (x) => { if (x.k === 'all' && !x.no && !x.delay && !x.dur) return x.l.forEach(put); const id = JSON.stringify([x.k, x.c, x.pos, x.no, x.v, x.src, x.n && x.k !== 'sw' ? x.n : 0]); if (!seen.has(id)){ seen.add(id); out.push(x); } }; l.forEach(put); return out; }
+/* every control named by a part: {c, pos, no, v, below, off} */
+function named(x, out, off){ out = out || []; if (!x) return out; if (x.k === 'sw' || x.k === 'pot') out.push({c:x.c, pos:x.pos, no:x.no, v:x.v, below:x.below, off:!!off}); for (const y of x.l || []) named(y, out, off); if (x.on) named(x.on, out, off); if (x.off && typeof x.off === 'object') named(x.off, out, true); if (x.of) named(x.of, out, off); return out; }
+/* the lines of a channel, in these words. src: the line follows a control, or a logical switch (two values) */
+function rowsOf(ls, X){
+  return ls.map((x, i) => { const s = String(x.srcRaw), b = s.replace('!', ''), m = /^ls\((\d+)\)$/.exec(b), c = X.ctls.find(q => q.id === b || q.src === b); return {i, line:x, ex:explain(x.swtch, X, {i, f:'swtch'}), two:m ? explain('L' + m[1], X, {i, f:'srcRaw'}) : null, inv:s[0] === '!', follow:c && !c.unit ? c.id : '', max:s === 'MAX'}; });
+}
+
 /* the need a name stands for: the names written here first, then the usual ones */
 function byName(names, veh, fc, kinds){
   const ks = names.map(key).filter(Boolean), l = NEEDS.filter(n => n.tag && !n.own && kinds.includes(n.k) && n.v.includes(veh)), good = (n) => fits(n, veh, fc);
@@ -257,7 +311,9 @@ function read(X){
   for (const x of arr(obj.mixData)) (by[+x.destCh] = by[+x.destCh] || []).push(x);
   const env0 = {ctl, veh, fc, lines:(ch) => by[ch] || [], inputs};
   /* does compile() give back these lines? */
-  const same = (l, ch, now) => { for (const g of [X.g || 0, 1 - (X.g || 0)]){ let k = 1000; const tmp = new Map(), r = compile(l, Object.assign({}, env0, {g, next:() => ++k})); if (!r) continue; for (const q of r.ls) tmp.set(q.n, q.ls); const LL = (n) => n > 1000 ? tmp.get(n) : L(n), a = r.mix[ch]; if (a && a.length === now.length && a.every((q, i) => lineKey(q, LL, stop) === lineKey(now[i], L, stop))) return true; } return false; };
+  const same = (l, ch, now) => { let best = null; for (const g of [X.g || 0, 1 - (X.g || 0)]){ let k = 1000; const tmp = new Map(), r = compile(l, Object.assign({}, env0, {g, next:() => ++k})); if (!r) continue; for (const q of r.ls) tmp.set(q.n, q.ls); const LL = (n) => n > 1000 ? tmp.get(n) : L(n), a = r.mix[ch]; if (!a || a.length !== now.length || !a.every((q, i) => lineCore(q, LL, stop) === lineCore(now[i], L, stop))) continue;
+      const lx = a.map((q, i) => ownOfLine(q, now[i])), n = lx.reduce((z, q) => z + Object.keys(q).length, 0); if (!best || n < best.n) best = {n, lx}; }
+    if (best && best.n) l.lx = best.lx; return !!best; };
   const ownOf = (...t) => { const s = new Set(); t.forEach(x => expr(x, L, stop, s)); return s; };
   const mx = (x) => String(x.srcRaw) === 'MAX' && num(x.weight) !== null, names = (l) => l.map(x => x.name || '');
   /* motor cut: on the throttle channels, after their own lines */
@@ -279,7 +335,7 @@ function read(X){
     /* made by hand: which need it looks like, and what could be taken over */
     const n = (ch === ARMCH && X.armed ? need('arm') : null) || one(['arm', 'on', 'choice', 'var']); let from = null;
     { const m0 = ls.filter(x => String(x.srcRaw) === 'MAX' && num(x.weight) !== null), tk = m0.find(x => String(x.swtch) !== 'NONE'), s = tk && parseSignal(String(tk.swtch), X, true); if (s){ delete s.self; from = s; } else { const m1 = /^!?ls\((\d+)\)$/.exec(String(f.srcRaw)), s1 = m1 && parseSignal('L' + m1[1], X, true); if (s1) from = s1; else { const c = ctl(String(f.srcRaw).replace('!', '')); if (c) from = c.t === 'p' ? {c:c.id} : {c:c.id, src:true}; } } }
-    hand.push({ch, need:n ? n.id : '', name:names(ls).find(Boolean) || '', from, stick:X.stick(ch)});
+    hand.push({ch, need:n ? n.id : '', name:names(ls).find(Boolean) || '', from, stick:X.stick(ch), rows:rowsOf(ls, X)});
   }
   /* inputs: rates of the sticks, throttle limit */
   const groups = new Map();
@@ -287,9 +343,13 @@ function read(X){
     const w = q.map(x => +x.weight), x = q.map(z => z.curve && +z.curve.type === 1 ? num(z.curve.value) || 0 : 0), k = src === 'Thr' ? 'limit' : ['Ail', 'Ele', 'Rud'].includes(src) ? 'rates' : ''; if (!k) continue; const n = need(k), os = n.opts, v = q.map(z => { const o = os.find(y => optTags(y).map(key).includes(key(z.name))); return o ? o.id : '=' + (z.name || ''); }), mid = k === 'limit' && q.every(z => (num(z.offset) || 0) === 0) && w.some(y => y !== 100), id = [k, c.id, w, x, v].join('|'); (groups.get(id) || groups.set(id, Object.assign({need:k, c:c.id, w, v, mid, inp:[]}, k === 'rates' ? {x} : {})).get(id)).inp.push(i); }
   for (const l of groups.values()){ const ik = (z) => JSON.stringify([z.srcRaw, z.weight, z.offset, z.swtch, key(z.name), z.curve && [+z.curve.type, String(z.curve.value)], z.mode, z.scale, z.trimSource, z.flightModes]); if ([0, 1].some(g => { const r = compile(l, Object.assign({}, env0, {g})); return r && l.inp.every(i => { const a = r.inp[i], b = inputs(i); return a.length === b.length && a.every((z, k) => ik(z) === ik(b[k])); }); })) links.push(Object.assign(l, {own:new Set(), key:'in' + l.inp.join('-')})); }
   /* special functions and timers */
-  for (const [i, f0] of Object.entries(obj.customFn || {})){ const f = X.sf(f0); if (!f || f.active === false) continue; const n = NEEDS.find(q => q.sf && q.sf.func === f.func && (q.pot || q.src || q.sf.p.join() === f.p.join()) && (!q.sf.repeat || q.sf.repeat === f.repeat)); if (!n) continue;
+  const outs = links.map(l => [l, statesOf(l, ctl(l.c), by)]).concat(hand.map(x => [x, handStates(x, ctl)])).map(([x, st]) => [x, st.filter(q => q.tok).map(q => ({s:q.s, e:expr(q.tok, L, stop)}))]);
+  for (const [i, f0] of Object.entries(obj.customFn || {})){ const f = X.sf(f0); if (!f || f.active === false || f.swtch === 'NONE') continue;
+    if (ACC.includes(f.func)){ const e = expr(f.swtch, L, stop); let hit = null; for (const [x, st] of outs){ const q = st.find(z => z.e === e); if (q){ hit = [x, q.s]; break; } } if (hit){ (hit[0].acc = hit[0].acc || []).push({n:+i, s:hit[1], f:{func:f.func, p:f.p, repeat:f.repeat}}); continue; } }
+    const n = NEEDS.find(q => q.sf && q.sf.func === f.func && (q.pot || q.src || q.sf.p.join() === f.p.join()) && (q.many || !q.sf.repeat || q.sf.repeat === f.repeat)); if (!n) continue;
     if (n.pot){ const c = ctls.find(q => q.src === f.p[0]); if (c && f.swtch === 'ON') links.push({need:n.id, c:c.id, cond:[], sfn:+i, own:new Set(), key:'sf' + i}); continue; }
-    const s = parseSignal(f.swtch, X); if (s && !s.self && !s.sticky) put(Object.assign({need:n.id, sfn:+i}, n.src ? {src:f.p[0]} : {}, s), f.swtch, 'sf' + i); }
+    if (f.swtch === 'ON'){ if (n.src === 'led') links.push({need:n.id, c:'', always:true, sfn:+i, src:f.p[0], rep:f.repeat, cond:[], own:new Set(), key:'sf' + i}); continue; }
+    const s = parseSignal(f.swtch, X); if (s && !s.self && !s.sticky) put(Object.assign({need:n.id, sfn:+i}, n.src ? {src:f.p[0]} : {}, f.repeat && f.repeat !== n.sf.repeat ? {rep:f.repeat} : {}, s), f.swtch, 'sf' + i); }
   for (const [i, t] of Object.entries(obj.timers || {})) if (t && t.mode === 'ON' && t.swtch && t.swtch !== 'NONE'){ const s = parseSignal(String(t.swtch), X); if (s && !s.self && !s.sticky) put(Object.assign({need:'tmr', tmrn:+i, time:+t.start || 0}, s), String(t.swtch), 'tm' + i); }
   function put(l, tok, k){ let q = 1000; const tmp = new Map(), r = compile(l, Object.assign({}, env0, {g:0, next:() => ++q})); if (!r) return; for (const y of r.ls) tmp.set(y.n, y.ls); if (expr(r.out, (n) => n > 1000 ? tmp.get(n) : L(n), stop) === expr(tok, L, stop)) links.push(Object.assign(l, {own:ownOf(tok), key:k})); }
   return {links, hand};
@@ -321,12 +381,12 @@ function channelFor(n, veh, fc, C, own){
 /* a new link, set as most pilots would */
 function fresh(n, c, X){
   const l = {need:n.id, c:c.id, cond:[]}, os = optsOf(n, X.veh, X.fc), k = c.pos.length;
-  if (n.def.includes('thr')) l.cond.push({k:GROUND.includes(X.veh) && n.k === 'cut' ? 'mid' : 'thr'}); if (n.def.includes('off') && X.armed) l.cond.push({k:'off'}); if (n.def.includes('hold')){ const m = X.ctls.find(q => q.t === 'm' && !q.unit && q.id !== c.id); if (m) l.cond.push({k:'sw', tok:m.pos[1].tok}); }
+  if (n.def.includes('thr')) l.cond.push({k:GROUND.includes(X.veh) && n.k === 'cut' ? 'mid' : 'thr'}); if (n.def.includes('off') && X.armed) l.cond.push({k:'off'}); if (n.def.includes('hold')){ const m = X.ctls.find(q => q.t === 'm' && !q.unit && q.trim === undefined && q.id !== c.id); if (m) l.cond.push({k:'sw', tok:m.pos[1].tok}); }
   if (n.own) l.name = T2(n.tag, X.g);
   if (n.k === 'arm' || n.k === 'cut') l.arm = true; else if (n.k === 'choice' || n.k === 'rates' || n.k === 'limit'){
     const pick = (i) => k <= os.length ? os[k === 2 && os.length > 2 && n.id !== 'mode' ? i * (os.length - 1) : i].id : os.length ? os[Math.min(i, os.length - 1)].id : '=' + T2(['POS', 'POS'], X.g) + (i + 1);
     l.v = [...Array(k).keys()].map(pick); if (n.k === 'choice') l.w = spread(k, n.own ? null : l.v); else { const f = n.k === 'rates' ? [60, 80, 100] : [60, 80, 100]; l.w = l.v.map((v, i) => { const q = os.findIndex(o => o.id === v); return f[q < 0 ? 2 : q]; }); if (n.k === 'rates') l.x = l.v.map(() => 0); else l.mid = GROUND.includes(X.veh); }
-  } else if (c.t === 'p' && !n.pot && n.k !== 'var') Object.assign(l, {lim:50, below:false}); else if (c.t === 'm') l.act = 'hold'; else if (n.k !== 'var' && !n.pot) l.pos = [k - 1];
+  } else if (c.t === 'p' && !n.pot && n.k !== 'var') Object.assign(l, {lim:50, below:false}); else if (c.t === 'm') l.act = 'hold'; else if (n.k !== 'var' && !n.pot){ const i = c.unit ? c.pos.findIndex(p => /(^|[^A-Z])ON$/i.test(p.l)) : -1; l.pos = [i < 0 ? k - 1 : i]; }   /* the button named ON, when there is one */
   if (n.k === 'on' || n.k === 'arm') l.w = [-100, 100]; if (n.src) l.src = 'Tmr1'; if (n.k === 'tmr') l.time = 0;
   return l;
 }
@@ -341,9 +401,16 @@ function plan(l, old, X){
   if (old) undo(old, X, e, l); for (const [ch, x] of Object.entries(r.mix)) e.mix.set(+ch, x); for (const [k, x] of Object.entries(r.inp)) e.inp.set(+k, x);
   if (r.sf){ let k = l.sfn; if (k === undefined) k = [...Array(64).keys()].find(z => !(obj.customFn || {})[z]); if (k === undefined) return {why:'sf'}; l.sfn = k; e.sf.set(k, r.sf); }
   if (r.tmr){ let k = l.tmrn; if (k === undefined) k = [0, 1, 2].find(z => { const t = (obj.timers || {})[z]; return !t || !t.mode || t.mode === 'OFF'; }); if (k === undefined) return {why:'tmr'}; l.tmrn = k; e.tmr.set(k, r.tmr); }
-  e.out = r.out; return e;
+  const got = accPlan(l, old, r, X, e); if (got) return got; e.out = r.out; return e;
 }
-const homesOf = (l) => (l.ch !== undefined ? ['ch' + l.ch] : []).concat((l.chs || []).map(c => 'ch' + c), l.sfn !== undefined ? ['sf' + l.sfn] : [], l.tmrn !== undefined ? ['tm' + l.tmrn] : []);
+/* the sounds and lights of the link: same switch as its states, whatever has become of them */
+function accPlan(l, old, r, X, e){
+  const c = X.ctls.find(q => q.id === l.c), n = need(l.need), many = n.k === 'choice' || n.k === 'rates' || n.k === 'limit', keep = new Set();
+  if (l.acc) l.acc = l.acc.filter(a => a.s === 'on' || a.s === 'off' ? !many && r.out : many && c && c.pos[a.s] && c.pos[a.s].tok);
+  for (const a of l.acc || []){ if (a.n === undefined){ a.n = [...Array(64).keys()].find(z => !(X.obj.customFn || {})[z] && !e.sf.has(z)); if (a.n === undefined) return {why:'sf'}; } keep.add(a.n); e.sf.set(a.n, {swtch:a.s === 'on' ? r.out : a.s === 'off' ? neg(r.out) : c.pos[a.s].tok, func:a.f.func, p:a.f.p.slice(), active:true, repeat:a.f.repeat || (a.f.func === 'RGB_LED' ? 'On' : '1x')}); }
+  for (const a of (old && old.acc) || []) if (!keep.has(a.n)) e.sf.set(a.n, null); return null;
+}
+const homesOf = (l) => (l.ch !== undefined ? ['ch' + l.ch] : []).concat((l.chs || []).map(c => 'ch' + c), l.sfn !== undefined ? ['sf' + l.sfn] : [], l.tmrn !== undefined ? ['tm' + l.tmrn] : [], (l.acc || []).map(a => 'sf' + a.n));
 /* what the old link had written elsewhere than the new one */
 function undo(old, X, e, l){
   const {obj} = X, by = (ch) => arr(obj.mixData).filter(x => +x.destCh === ch);
@@ -352,8 +419,58 @@ function undo(old, X, e, l){
   if (old.sfn !== undefined && old.sfn !== l.sfn) e.sf.set(old.sfn, null); if (old.tmrn !== undefined && old.tmrn !== l.tmrn) e.tmr.set(old.tmrn, null);
 }
 function remove(old, X){
-  const e = {ls:new Map(), mix:new Map(), inp:new Map(), sf:new Map(), tmr:new Map(), link:null}, sl = slots(0, X.obj, X.taken, old, homesOf(old)); for (const k of sl.drop) e.ls.set(k, null); undo(old, X, e, {}); return e;
+  const e = {ls:new Map(), mix:new Map(), inp:new Map(), sf:new Map(), tmr:new Map(), link:null}, sl = slots(0, X.obj, X.taken, old, homesOf(old)); for (const k of sl.drop) e.ls.set(k, null); undo(old, X, e, {}); for (const a of old.acc || []) e.sf.set(a.n, null); return e;
 }
-return {plan, remove, VEH, FCS, FC_OF, CATS, NEEDS, MODES, GROUND, AIR, ARMCH, need, fits, optsOf, optTag, nameOf, controls, can, compile, read, parseSignal, expr, refs, freeLs, slots, channelFor, fresh, spread, isCut, ascii, key, modesOf, neg};
+/* ---------- 5. retouch: one part of a setting changed where it is written ----------
+   it: {ch, acc} a channel (its lines and the functions that hang on it). f(M) changes the copies: M.lines, M.sf (Map n → function),
+   M.ls(n) a logical switch, M.add(def) → 'L…'. Then: a logical switch that something else uses is never changed, it is copied;
+   those left without use by this channel are taken away; everything else stays as it was. → like plan(), or {why} */
+function retouch(it, f, X){
+  const {obj, L, stop} = X, lines0 = arr(obj.mixData).filter(x => +x.destCh === it.ch), sf0 = new Map((it.acc || []).map(a => [a.n, X.sf(obj.customFn[a.n])])), V = new Map(); let t = 1000;
+  const M = {lines:lines0.map(x => Object.assign({}, x)), sf:new Map([...sf0].map(([k, x]) => [k, Object.assign({}, x)])), ls:(n) => { if (!V.has(n)) V.set(n, Object.assign({}, L(n))); return V.get(n); }, add:(d) => { V.set(++t, d); return 'L' + t; }, X}; if (f(M) === false) return null;
+  const get = (n) => V.get(n) || L(n), toks = (lines, sf) => lines.flatMap(x => [x.swtch, String(x.srcRaw).replace(/^(!?)ls\((\d+)\)$/, '$1L$2')]).concat([...sf.values()].filter(Boolean).map(x => x.swtch)), num = (x) => { const m = /^!?L(\d+)$/.exec(String(x)); return m && !stop.has(+m[1]) ? +m[1] : 0; };
+  /* those a list of switches reaches, the ones needed first */
+  const reach = (list, g) => { const out = [], seen = new Set(), go = (n) => { if (!n || seen.has(n)) return; seen.add(n); const d = g(n); if (!d) return; [d.a, d.b, d.andsw].forEach(x => go(num(x))); out.push(n); }; list.forEach(x => go(num(x))); return out; };
+  const was = reach(toks(lines0, sf0), L), now = reach(toks(M.lines, M.sf), get), rf = refs(obj), mine = new Set(['ch' + it.ch].concat([...sf0.keys()].map(k => 'sf' + k), was.map(n => 'L' + n))), sh = new Set(was.filter(n => X.taken && X.taken.has(n) || [...(rf.get(n) || [])].some(p => !mine.has(p))));
+  for (let more = true; more;){ more = false; for (const n of was) if (!sh.has(n) && [...sh].some(k => [L(k).a, L(k).b, L(k).andsw].some(x => num(x) === n))){ sh.add(n); more = true; } }
+  const K = (d) => JSON.stringify([d.func, String(d.a), String(d.b), d.c || null, d.andsw || 'NONE', +d.delay || 0, +d.duration || 0, !!d.persist]), copy = new Map();
+  for (let more = true; more;){ more = false; for (const n of now){ if (n > 1000 || copy.has(n) || !sh.has(n)) continue; const d = get(n); if ((V.has(n) && K(d) !== K(L(n))) || [d.a, d.b, d.andsw].some(x => { const q = num(x); return q > 1000 || copy.has(q); })){ copy.set(n, ++t); more = true; } } }
+  const fresh_ = now.map(n => copy.get(n) || n).filter(n => n > 1000), free = freeLs(obj, X.taken).slice(0, fresh_.length); if (free.length < fresh_.length) return {why:'ls'}; free.sort((a, b) => a - b); const real = new Map(fresh_.map((n, i) => [n, free[i]]));
+  const to = (n) => { const q = copy.get(n) || n; return real.get(q) || q; }, tk = (x) => { const q = num(x); return q ? (String(x)[0] === '!' ? '!' : '') + 'L' + to(q) : x; }, src = (x) => { const m = /^(!?)ls\((\d+)\)$/.exec(String(x)); return m && !stop.has(+m[2]) ? m[1] + 'ls(' + to(+m[2]) + ')' : x; };
+  const e = {ls:new Map(), mix:new Map(), inp:new Map(), sf:new Map(), tmr:new Map(), link:null, out:''};
+  for (const n of now){ const d = Object.assign({}, get(n)); d.a = tk(d.a); d.b = tk(d.b); d.andsw = tk(d.andsw || 'NONE'); if (n > 1000 || copy.has(n) || K(d) !== K(L(n))) e.ls.set(to(n), d); }
+  const left = new Set(now.map(to)); for (const n of was) if (!sh.has(n) && !left.has(n)) e.ls.set(n, null);
+  e.mix.set(it.ch, M.lines.map(x => Object.assign(x, {swtch:tk(x.swtch), srcRaw:src(x.srcRaw)}))); for (const [k, x] of M.sf) e.sf.set(k, x && Object.assign(x, {swtch:tk(x.swtch)})); return e;
+}
+/* the switch written at a place, and another one put there. The functions that hung on the same switch follow */
+function tokAt(M, at){ if (at.i !== undefined){ const x = M.lines[at.i]; return at.f === 'srcRaw' ? String(x.srcRaw).replace(/^(!?)ls\((\d+)\)$/, '$1L$2') : String(x.swtch || 'NONE'); } return String(M.ls(at.n)[at.f] || 'NONE'); }
+function setAt(M, at, tok){ if (at.i === undefined){ M.ls(at.n)[at.f] = tok; return; } const x = M.lines[at.i], old = tokAt(M, at); if (at.f === 'srcRaw') x.srcRaw = tok.replace(/^(!?)L(\d+)$/, '$1ls($2)'); else x.swtch = tok; if (old !== 'NONE') for (const f of M.sf.values()) if (f){ if (f.swtch === old) f.swtch = tok; else if (f.swtch === neg(old)) f.swtch = neg(tok); } }
+/* one more condition at this place */
+function also(M, at, c){ const old = tokAt(M, at), k = condTok(c, M.add); setAt(M, at, old === 'NONE' ? k : M.add(LS('FUNC_AND', old, k))); }
+/* a condition less: it disappears from the AND that holds it */
+function without(M, part){
+  const at = part.at; if (at && at.i !== undefined){ setAt(M, at, 'NONE'); return true; }
+  if (!at){ const d = M.ls(part.self), x = d.andsw; if (!x || x === 'NONE') return false; swapAll(M, part.self, x); return true; }   /* the condition carried another one with it (andsw) */
+  const d = M.ls(at.n); if (at.f === 'andsw'){ d.andsw = 'NONE'; return true; } if (d.func !== 'FUNC_AND') return false; const o = at.f === 'a' ? d.b : d.a; if (d.andsw && d.andsw !== 'NONE'){ d[at.f] = d.andsw; d.andsw = 'NONE'; return true; }
+  if (+d.delay || +d.duration || num(o) !== null){ d[at.f] = o; return true; } swapAll(M, at.n, String(o)); return true;
+}
+/* everywhere in this setting: the switch tok instead of the logical switch n */
+function swapAll(M, n, tok){
+  const f = (x) => x === 'L' + n ? tok : x === '!L' + n ? neg(tok) : x; M.lines.forEach((x, i) => { if (f(x.swtch) !== x.swtch) setAt(M, {i, f:'swtch'}, f(x.swtch)); if (new RegExp('^!?ls\\(' + n + '\\)$').test(String(x.srcRaw)) && /^!?L\d+$/.test(tok)) setAt(M, {i, f:'srcRaw'}, f(tokAt(M, {i, f:'srcRaw'}))); });
+  const seen = new Set(), go = (t) => { const m = /^!?L(\d+)$/.exec(String(t)); if (!m || seen.has(+m[1]) || (M.X.stop && M.X.stop.has(+m[1]))) return; seen.add(+m[1]); const has = M.X.L(+m[1]) || +m[1] > 1000; if (!has) return; const d = M.ls(+m[1]); for (const k of ['a', 'b', 'andsw']) if (f(d[k]) !== d[k]) d[k] = f(d[k]); [d.a, d.b, d.andsw].forEach(go); };
+  M.lines.forEach(x => { go(x.swtch); go(String(x.srcRaw).replace(/^(!?)ls\((\d+)\)$/, '$1L$2')); });
+}
+/* the same setting in the shape written here, when it can keep every value, name, beep and delay: one or two lines, a control and
+   conditions that are understood. Used to give an arming made by hand the shape that never arms by itself, and names to positions */
+function recipe(x, X){
+  const f = x.from, c = f && X.ctls.find(q => q.id === f.c); if (!c) return null; const ls = arr(X.obj.mixData).filter(q => +q.destCh === x.ch), n = x.need ? need(x.need) : c.src || f.src ? need('my3') : need('my1'); if (!can(n, c)) return null;
+  const own = (q) => { const r = {}; for (const k of Object.keys(q)) if (!CORE.includes(k) && k !== 'offset' && (k === 'name' || String(q[k]) !== String(PLAIN[k] === undefined ? '' : PLAIN[k]))) r[k] = q[k]; return r; }, l = fresh(n, c, X); l.ch = x.ch; if (n.own) l.name = ascii(x.name) || 'CH' + (x.ch + 1);
+  if (f.src && c.pos.length > 1 && n.k === 'choice' && ls.length === 1 && String(ls[0].swtch) === 'NONE' && num(ls[0].weight) !== null && num(ls[0].offset || 0) !== null && !['delayUp', 'delayDown', 'speedUp', 'speedDown'].some(q => +ls[0][q])){
+    const w = +ls[0].weight, k = c.pos.length, inv = String(ls[0].srcRaw)[0] === '!' ? -1 : 1; l.w = c.pos.map((_, i) => Math.round(w * inv * (k === 2 ? (i ? 1 : -1) : k === 3 ? i - 1 : -1 + 2 * i / (k - 1))) + (+ls[0].offset || 0)); if (l.w.some(v => Math.abs(v) > 100)) return null; const o = own(ls[0]); l.lx = [o].concat(c.pos.map(() => { const z = Object.assign({}, o); delete z.name; return z; })); return l; }
+  if ((n.k !== 'on' && n.k !== 'arm') || f.src || (n.k === 'on' && (f.sticky || f.arm !== undefined))) return null; const base = ls.filter(q => String(q.srcRaw) === 'MAX' && String(q.swtch) === 'NONE'), up = ls.filter(q => String(q.srcRaw) === 'MAX' && String(q.swtch) !== 'NONE'); if (up.length !== 1 || base.length > 1 || ls.length !== base.length + 1 || (base.length && ls[0] !== base[0]) || !ls.every(q => num(q.weight) !== null && (num(q.offset || 0) === 0))) return null;
+  l.cond = f.cond || []; if (n.k === 'arm') l.arm = f.arm === undefined ? true : f.arm; else { delete l.pos; delete l.act; Object.assign(l, f.pos ? {pos:f.pos} : {}, f.lim !== undefined ? {lim:f.lim, below:f.below} : {}, f.act ? {act:f.act} : {}); if (l.pos && l.pos.length === c.pos.length) return null; }
+  const b0 = base.length ? +base[0].weight : 0; l.w = [b0, up[0].mltpx === 'ADD' ? b0 + +up[0].weight : +up[0].weight]; if (Math.abs(l.w[1]) > 100) return null; const o = own(up[0]); l.lx = [base.length ? own(base[0]) : {name:o.name || ''}, o]; return l;
+}
+return {retouch, tokAt, setAt, also, without, recipe, explain, named, rowsOf, statesOf, handStates, ACC, plan, remove, VEH, FCS, FC_OF, CATS, NEEDS, MODES, GROUND, AIR, ARMCH, need, fits, optsOf, optTag, nameOf, controls, can, compile, read, parseSignal, expr, refs, freeLs, slots, channelFor, fresh, spread, isCut, ascii, key, modesOf, neg};
 })();
 if (typeof module !== 'undefined') module.exports = WIRES;

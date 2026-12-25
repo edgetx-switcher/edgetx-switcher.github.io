@@ -133,8 +133,10 @@ async function addVersion(kind, text){
 const ls = {get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k){ try { localStorage.removeItem(k); } catch (e) {} }};
 
 /* ---------- tool settings (kept on this device; exportable) ---------- */
-const P = Object.assign({shape:'auto', sounds:true, volume:0.8, bgMode:'none', bgPath:'', structName:'', radio:ls.get('etxm.radio', 'TX15')}, ls.get('etxm.prefs', {}));
+const P = Object.assign({shape:'auto', sounds:true, volume:0.8, bgMode:'radio', bgPath:'', structName:'', radio:ls.get('etxm.radio', 'TX15')}, ls.get('etxm.prefs', {}));
 const hadPrefs = ls.get('etxm.prefs', null) !== null;
+/* the background follows the radio since 0.19.0; before, « none » was also what nobody had chosen */
+if (!P.bgV){ if (P.bgMode === 'none') P.bgMode = 'radio'; P.bgV = 1; }
 /* 0.9.2: the shape is chosen freely (no more "like the radio"); the space in the middle is a separate option, on by default */
 if (!['round', 'square', 'rect', 'vrect', 'arrow', 'fork'].includes(P.shape)) P.shape = 'round';
 if (P.gapMid === undefined) P.gapMid = true;
@@ -478,8 +480,8 @@ function histGo(from, to, msg){
     to.push(snapshot()); S.cfg = JSON.parse(e); S.lastKey = ''; dirtyNow(); fixView(); simEnsure();
     if (MV.on){ MV.close(); toast(t(msg + 'B')); } refresh('all'); saveDraftSoon(); return;
   }
-  const now = {m:Object.assign(MV.snap(), {sec:e.m.sec}), imp:W.imported, what:e.what, on:e.on};
-  if (!MV.restore(e.m)){ toast(t('histNo')); renderTop(); return; }
+  const now = {m:Object.assign(MV.snap(), {sec:e.m.sec}), imp:W.imported, what:e.what, on:e.on}, two = e.cfg !== undefined; if (two){ now.cfg = snapshot(); S.cfg = JSON.parse(e.cfg); S.lastKey = ''; fixView(); simEnsure(); tStale = true; }   /* a button made with its link */
+  if (!MV.restore(e.m)){ if (two){ S.cfg = JSON.parse(now.cfg); simEnsure(); } toast(t('histNo')); renderTop(); return; }
   to.push(now); W.imported = e.imp; chSrc.key = ''; dirtyNow(); saveDraftSoon();
   if (e.on === 'model' && !MV.on) MV.open(); else if (e.on !== 'model' && MV.on) MV.close();
   if (MV.on) MV.render(); refresh('all'); toast(t(msg, {what:e.what}));
@@ -2719,15 +2721,29 @@ const keyShape = () => SHAPES.includes(P.shape) ? P.shape : 'round';
 /* "space in the middle": between 3 + 3 keys, or 2 + 2 on a radio with 4 buttons; any shape */
 const keyGap = (n) => P.gapMid !== false && n >= 4 && n % 2 === 0 ? n / 2 : 0;
 /* ---------- background of the preview (tool setting) ---------- */
+/* the picture the radio shows behind its widgets: that of the theme chosen in radio.yml, looked for as EdgeTX does
+   (ThemeFile::applyBackground): background_<width>x<height>.png in the folder of the theme, then background.png */
+const bgNow = {sig:null};
+const bgSig = () => { const r = radioOut() || ''; if (bgNow.rt !== r){ bgNow.rt = r; bgNow.th = themeName(r); } return [bgNow.th, scr(), Struct.ok() ? Struct.kind + Struct.name + Struct.count : '', [...W.extra.keys()].filter(k => k.startsWith('/themes/')).join()].join('|'); };
+async function radioBg(){
+  const th = themeName(radioOut() || ''); if (!th || th === 'EdgeTX Default') return null;
+  const f = (await srcThemes((Struct.ok() && srcStruct()) || {list:async () => [], read:async () => null})).find(x => x.name === th); if (!f) return null;
+  for (const n of ['background_' + scr() + '.png', 'background.png']){ const p = '/THEMES/' + f.folder + '/' + n, x = W.extra.get(p.toLowerCase()); if (x) return new Blob([x.data], {type:'image/png'}); const b = await Struct.file(p); if (b) return b; }
+  return null;
+}
+/* the set, its theme or the place has changed: the background follows, without waiting for it */
+function bgSync(){ if (P.bgMode === 'radio' && bgNow.sig !== bgSig()) applyBg(); }
 async function applyBg(){
-  let img = null;
+  let img = null; const run = bgNow.run = {}; if (P.bgMode === 'radio') bgNow.sig = bgSig();
   try {
     let blob = null;
+    if (P.bgMode === 'radio') blob = await radioBg();
     if (P.bgMode === 'file') blob = await Store.kvGet('bg');
     else if (P.bgMode === 'struct' && P.bgPath) blob = await Struct.file(P.bgPath);
     if (blob){ img = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = URL.createObjectURL(blob); }); }
   } catch (e) {}
-  S.bg = img; if (S.cfg) refresh('all');
+  if (bgNow.run !== run) return;   /* another one was asked for meanwhile */
+  const was = S.bg; S.bg = img; if (S.cfg && (was || img)) refresh('all');
 }
 
 /* ---------- tool settings dialog ---------- */
@@ -2797,7 +2813,7 @@ async function openTool(){
       sect(t('toolSound'), t('soundHelp'), tog(t('soundOn'), P.sounds, (on) => { P.sounds = on; savePrefs(); if (!on) Snd.stop(); }),
         field(t('volume'), h('input', {type:'range', min:0, max:1, step:0.05, value:P.volume, style:'accent-color:var(--pri)', on:{change:(e) => { P.volume = +e.target.value; savePrefs(); }}})),
         h('div', {class:'row btns'}, h('button', {class:'btn small', svg:ICONS.svg('PLAY', 'ON'), on:{click:() => preview(S.cfg ? numPath(1) : '/SOUNDS/fr/SYSTEM/0001.wav')}}, t('soundTest')))),
-      sect(t('toolBg'), t('bgHelp'), seg([{v:'none', l:t('bgNoneL')}, {v:'file', l:t('bgFile')}, {v:'struct', l:t('bgStruct'), disabled:!Struct.ok() && P.bgMode !== 'struct'}], P.bgMode, async (v) => {
+      sect(t('toolBg'), t('bgHelp'), seg([{v:'radio', l:t('bgRadio')}, {v:'none', l:t('bgNoneL')}, {v:'file', l:t('bgFile')}, {v:'struct', l:t('bgStruct'), disabled:!Struct.ok() && P.bgMode !== 'struct'}], P.bgMode, async (v) => {
           if (v === 'file'){ imgIn.click(); return; } P.bgMode = v; savePrefs(); await applyBg(); draw(); }, null, 'bgseg'),
         P.bgMode === 'struct' ? bgSel() : null,
         P.bgMode === 'file' ? h('div', {class:'row btns'}, h('button', {class:'btn small', text:t('bgChange'), on:{click:() => imgIn.click()}})) : null),
@@ -2959,6 +2975,7 @@ function modelWhere(i){
 const issuesFor = (pred) => S.issues.filter(pred);
 function refresh(what){
   if (!S.cfg) return; fixView();   /* never a page that is no longer there */
+  bgSync();
   if (what !== 'stage') tStale = true;
   simEnsure();
   /* the Model view is shown: this page is drawn again when it comes back (MV.close) */
@@ -5060,10 +5077,34 @@ async function appSetup(){
   $('#bInstall').onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; $('#bInstall').hidden = true; };
 }
 
+/* what the « Connect » part takes from the pages of buttons: their keys, what the screen of the radio shows, new buttons */
+const WIREPG = {
+  radio:() => S.radio, four:() => !!radioDef().four,
+  pages:() => S.cfg ? S.cfg.pages.map((p, i) => kvGet(p, 'NAME') || '') : [], page:() => S.page,
+  /* a key: null when the page has nothing there; outs: what it switches; busy: a padlock, a window, a page arrow… */
+  key:(page, n) => { const sec = page < 0 ? S.cfg && S.cfg.footer : S.cfg && S.cfg.pages[page]; if (!sec) return null; const e = U.effBtn(S.cfg, sec, n, page < 0); if (!e || !e.b || e.b.kind !== 'def') return null; const gi = U.groupOf(sec, n);
+    return {role:U.btnRole(sec, n, page < 0), grp:gi >= 0 ? sec.groups[gi].sws.slice() : [n], label:plainTxt(e.b.txt) || (U.picto(e.b.txt) ? U.picto(e.b.txt).name : '') || 'SW' + n, outs:e.b.outs.length, busy:!!(e.b.opts || []).length, on:!!(maskOf(sec, page, page < 0, 6) & 1 << (n - 1)), css:U.colorHex(e.b.on, '#21C55D')}; },
+  /* the whole screen, bar at the top included, as the radio shows it */
+  screen:(cv, page, w) => { if (!S.cfg) return false; const base = thumbBase(), i = Math.max(0, Math.min(page, S.cfg.pages.length - 1)), sig = thumbSig(base, i) + w; if (cv._sig === sig) return true; const [W, H, tb] = RADIO.screen(scr()), off = document.createElement('canvas'); off.width = W; off.height = H + tb; paint(off.getContext('2d'), scr(), i, {}); cv.width = Math.min(W, Math.round(w)); cv.height = Math.round(cv.width * (H + tb) / W); const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(off, 0, 0, cv.width, cv.height); cv._sig = sig; return true; },
+  /* keys without a button: one button each, or one group where a single one is on at a time. → numbers of their logical switches */
+  make:(page, sws, labels, group) => { const outs = []; change(c => { const sec = c.pages[page]; sws.forEach((n, i) => { const b = U.newBtn(n), l = 'L' + String(freeL()).padStart(2, '0'); b.txt = labels[i]; b.ann = ''; b.outs = [l]; outs.push(+l.slice(1)); sec.btn[n] = b; }); if (group && sws.length > 1) sec.groups.push({sws:sws.slice(), type:'RADIO', pre:[], cm:''}); }); return outs; },
+  /* buttons that switch nothing yet: a logical switch each */
+  wire:(page, sws) => { const outs = []; change(c => { for (const n of sws){ const l = 'L' + String(freeL()).padStart(2, '0'); c.pages[page].btn[n].outs = [l]; outs.push(+l.slice(1)); } }); return outs; },
+  /* the value a button gives to a variable */
+  value:(page, isF, sw, i, v) => { const n = S.undo.length, m = Object.assign(MV.snap(), {sec:'wire'}); change(c => { const o = (isF ? c.footer : c.pages[page]).btn[sw].outs; o[i] = String(o[i]).replace(/=\s*-?\d+/, '=' + v); }); const c = S.undo.splice(n).find(x => typeof x === 'string'); if (c) S.undo.push({m, imp:W.imported, what:t('sWire'), on:'model', cfg:c}); renderTop(); },   /* undone from where it was made */
+  /* a change of the buttons and the change of the model that goes with it: one step of Undo; the second refused, the first is taken back */
+  pair:(f, g) => { const n = S.undo.length, k = f(), ok = g(k); if (!ok){ S.undo.length = n + 1; const e = S.undo.pop(); S.cfg = JSON.parse(e); S.lastKey = ''; dirtyNow(); simEnsure(); refresh('all'); return false; } queueMicrotask(() => { const l = S.undo.splice(n), m = l.find(x => typeof x !== 'string'); if (m) S.undo.push(Object.assign({}, m, {cfg:l.find(x => typeof x === 'string')})); else S.undo.push(...l); renderTop(); }); return true; },   /* the model writes its own step at the end of the action: after it */
+  /* what turns the pages and opens the Footer menu: [what, switch as Test.named() reads it] */
+  nav:() => { if (!S.cfg) return []; const l = (k, v, auto) => String(v || '').split(/[,\s]+/).filter(Boolean).map(x => [k, Test.named(U.up(x) === 'AUTO' ? auto : x)]).filter(x => x[1]); return l('prev', U.gval(S.cfg, 'PAGE_PREV'), 'T1-').concat(l('next', U.gval(S.cfg, 'PAGE_NEXT'), 'T1+'), S.cfg.footer ? footList().map(x => ['foot', Test.named(x)]).filter(x => x[1]) : []); },
+  sounds:async () => { const src = srcStruct(), out = new Set(); if (src) try { for (const p of await src.list('/SOUNDS/' + radioVoice())){ const m = /\/([^/]{1,8})\.wav$/i.exec(p); if (m) out.add(m[1]); } } catch (e) {} for (const x of W.extra.values()){ const m = /^\/SOUNDS\/[^/]+\/([^/]{1,8})\.wav$/i.exec(x.path); if (m) out.add(m[1]); } return [...out].sort((a, b) => a.localeCompare(b)); },
+  leds:async () => { const src = srcStruct(), out = new Set(Object.keys(LEDDATA.scripts)); if (src) try { const l = await src.list('/SCRIPTS/RGBLED'); if (l.some(f => /\.lua$/i.test(f))) out.clear(); for (const p of l){ const m = /\/([^/]{1,8})\.lua$/i.exec(p); if (m) out.add(m[1]); } } catch (e) {} return [...out].sort(); },
+  hear:(name) => preview('/SOUNDS/' + radioVoice() + '/' + name + '.wav'), ledLayout:() => LEDS.LAYOUT[(boardOf(radioOut() || '') || radioDef().board || '').toLowerCase()] || null,
+  save:(blob, name) => { const a = h('a', {href:URL.createObjectURL(blob), download:name}); window.__lastDownload = {name, blob}; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+};
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */
 const TXT_BTNS = ['#bClose'];   /* hidden in the model view; Open, Undo, Redo, Save and the check act there too */
 const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, marks:() => TELEUI.marks(), stick:STICKUI.make, stickNote:STICKUI.noteEl, bip:() => BIP.button(false), usb:() => USB.can ? [USB.button(false), USB.line()] : [null, null], usbSay:(k, i) => USB.say(k, i), usbMute:(n, isF) => USB.mutes(isF ? 'footer' : 'p' + S.page, n), telebar:() => { const b = TELEUI.bar(); if (b) setTimeout(() => { TELEUI.run(); TELEUI.paintBar(); }, 0); return b; }, sync:testToggles,
-    state:() => ({arm:!!(S.cfg && armSpec()), footer:!!(S.cfg && S.cfg.footer), mute:S.cfg ? U.gval(S.cfg, 'MUTE') || '' : '', blink:!!S.cfg && needsAnim()})}, ground:groundStore, wires:wireStore, linked:() => { if (S.cfg && !MV.on) refresh('all'); }, touch:setTouch, lcd:(b) => { const r = radioOfBoard(b); return r ? r.scr.split('x').map(Number) : null; }, closePanel:() => closeIssues(), btnPoints:btnPts, toButtons:() => { MV.close(); if (!MV.on) openIssues(); }, fmtDate,
+    state:() => ({arm:!!(S.cfg && armSpec()), footer:!!(S.cfg && S.cfg.footer), mute:S.cfg ? U.gval(S.cfg, 'MUTE') || '' : '', blink:!!S.cfg && needsAnim()})}, ground:groundStore, wires:wireStore, wirepg:WIREPG, linked:() => { if (S.cfg && !MV.on) refresh('all'); }, touch:setTouch, lcd:(b) => { const r = radioOfBoard(b); return r ? r.scr.split('x').map(Number) : null; }, closePanel:() => closeIssues(), btnPoints:btnPts, toButtons:() => { MV.close(); if (!MV.on) openIssues(); }, fmtDate,
   save:() => saveHere(), openMenu:() => openMenu(), hasSet:() => !!S.cfg, placeName:() => Struct.ok() ? Struct.name : '', isDirtyTxt:() => !!(S.cfg && S.dirty),
   ensureModel:async () => { if (S.cfg && !MV.getSet() && Struct.ok()){ try { await syncModelFor(S.file); } catch (e) {} } },
   modelChanged:() => { chSrc.key = ''; if (MV.dirty) saveDraftSoon(); if (S.cfg){ dirtyNow(); validateNow(); refresh('top'); } },

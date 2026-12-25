@@ -16,6 +16,11 @@ errors = []
 def err(m): errors.append(m)
 def read(p): return (ROOT / p).read_text(encoding='utf-8')
 
+# the folder of the archive copied inside the repository, instead of its content over it
+for d in sorted(ROOT.iterdir()):
+    if d.is_dir() and (d / 'tools/check_repo.py').is_file() and (d / 'config/VERSION').is_file():
+        print('FAIL  the folder "%s" holds a second copy of the whole repository: move its content to the top folder (replace the files), then delete it' % d.name); print('1 problem(s)'); sys.exit(1)
+
 # --- versions
 w = re.search(r'M\.VERSION\s*=\s*"([^"]+)"', read('widget/sd/SCRIPTS/SWPAGE/swlib.lua')).group(1)
 e = read('config/VERSION').strip().lstrip('v')
