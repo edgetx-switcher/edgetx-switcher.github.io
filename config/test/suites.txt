@@ -1,0 +1,93 @@
+# The suites of tests of the editor: name, seconds (measured, used only to share the work out), command.
+# run_tests.sh runs them all, or one share of them (run_tests.sh 3/10): GitHub runs the shares side by side.
+# tools/suites.py checks that every file of test/ is used, that every part of a divided suite is there, and that the shares together are the whole list.
+names            3  node test/names.js
+unit             1  node test/test.js
+roundtrip        1  node test/roundtrip.js
+fuzz             4  node test/fuzz.js
+loader           1  node test/loader.js
+regroup          1  node test/regroup.js
+global           1  node test/global_removed.js
+model            1  node test/model.js
+modelread        1  node test/modelread.js
+modelsim        26  node test/modelsim.js
+modeledit       19  node test/modeledit.js
+settings         6  node test/settings.js
+channels         8  node test/channels.js
+wires           48  node test/wires.js
+retouch        227  node test/retouch.js
+radioart         1  node test/radioart.js
+tester          24  node test/tester.js
+led              3  node test/led.js
+beep             3  node test/beep.js
+follow          40  node test/follow.js
+tele             3  node test/tele.js
+profiles         1  node test/profiles.js
+widget_lua       1  python3 test/widget_lua.py
+ui              46  python3 test/ui.py
+ui2             11  python3 test/ui2.py
+ui3             12  python3 test/ui3.py
+ui4             13  python3 test/ui4.py
+ui5              7  python3 test/ui5.py
+ui6             43  python3 test/ui6.py
+ui7             17  python3 test/ui7.py
+ui8             84  python3 test/ui8.py
+ui9             43  python3 test/ui9.py
+ui10            10  python3 test/ui10.py
+ui11            11  python3 test/ui11.py
+ui12            45  python3 test/ui12.py
+ui13            29  python3 test/ui13.py
+ui14            12  python3 test/ui14.py
+ui15            10  python3 test/ui15.py
+ui16             9  python3 test/ui16.py
+ui17            20  python3 test/ui17.py
+ui18             9  python3 test/ui18.py
+ui19            17  python3 test/ui19.py
+ui20            16  python3 test/ui20.py
+ui21            56  python3 test/ui21.py
+ui22            57  python3 test/ui22.py
+ui23            44  python3 test/ui23.py
+ui24            49  python3 test/ui24.py
+ui25            27  python3 test/ui25.py
+ui26            23  python3 test/ui26.py
+ui27            36  python3 test/ui27.py
+ui28            52  python3 test/ui28.py
+ui29            21  python3 test/ui29.py
+ui30            21  python3 test/ui30.py
+ui31            70  python3 test/ui31.py
+ui32            26  python3 test/ui32.py
+ui33            95  python3 test/ui33.py
+ui34            77  python3 test/ui34.py
+ui35           203  python3 test/ui35.py
+ui36           135  python3 test/ui36.py
+ui37           151  python3 test/ui37.py
+ui38           168  python3 test/ui38.py
+ui39           266  python3 test/ui39.py
+ui40:every     189  python3 test/ui40.py every
+ui40:other     147  python3 test/ui40.py other
+ui40:alive      28  python3 test/ui40.py alive
+ui40:link       17  python3 test/ui40.py link
+ui40:gone       27  python3 test/ui40.py gone
+ui40:luck      178  python3 test/ui40.py luck
+ui41:drone      41  python3 test/ui41.py drone
+ui41:needs     120  python3 test/ui41.py needs
+ui41:own        19  python3 test/ui41.py own
+ui41:cond       12  python3 test/ui41.py cond
+ui41:wing       15  python3 test/ui41.py wing
+ui41:pages      17  python3 test/ui41.py pages
+ui41:read       15  python3 test/ui41.py read
+ui41:phone      18  python3 test/ui41.py phone
+ui42            31  python3 test/ui42.py
+ui43:show       23  python3 test/ui43.py show
+ui43:sound      12  python3 test/ui43.py sound
+ui43:trims      10  python3 test/ui43.py trims
+ui43:more       11  python3 test/ui43.py more
+ui43:radios     45  python3 test/ui43.py radios
+ui43:print      19  python3 test/ui43.py print
+ui43:desk       43  python3 test/ui43.py desk
+ui43:rev        16  python3 test/ui43.py rev
+ui43:touch      14  python3 test/ui43.py touch
+render         124  python3 test/render.py
+uiinstall       17  python3 test/uiinstall.py
+app_pwa          6  python3 test/app_pwa.py
+app_clean        1  python3 test/app_clean.py

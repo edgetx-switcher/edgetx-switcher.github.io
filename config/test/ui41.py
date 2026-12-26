@@ -148,7 +148,7 @@ SAME = """([a, ch]) => { const o = (t) => MODELREAD && ETXYAML.obj(ETXYAML.parse
   if (other(p) !== other(q)) bad.push('mixes'); for (const k of new Set(Object.keys(p).concat(Object.keys(q)))) if (!['mixData', 'logicalSw', 'customFn', 'manuallyEdited'].includes(k) && J(p[k]) !== J(q[k])) bad.push(k); const L = (z) => z.logicalSw || {}, F = (z) => z.customFn || {}, chg = (f) => [...new Set(Object.keys(f(p)).concat(Object.keys(f(q))))].filter(k => J(f(p)[k]) !== J(f(q)[k])).map(k => +k + 1); return {bad, ls:chg(L), sf:chg(F)}; }"""
 async def own(b, url, errs):
     ctx, pg = await fresh(b, url, errs, files(OWNM, OWNR, OWNT)); check(not await links(pg), 'a real model made by hand')
-    for k, w, s in (('h4', 'Armer', 'SE↓ + SF↓ + gaz ↓'), ('h5', 'Mode de vol', 'SA ↑ − ↓'), ('h6', 'Mode tortue', 'SB↓ + SF↓'), ('h7', 'Faire sonner', 'SC↓'), ('h11', 'Couper la vidéo', 'S1 < −90 %'), ('h10', 'Airmode', 'SB− + SF↓'), ('h9', 'OSD', 'SD ↑ − ↓'), ('h8', 'PID', 'PID1 · PID2 · PID3')):
+    for k, w, s in (('h4', 'Armer', 'SE↓ + SF↓ + gaz ↓'), ('h5', 'Mode de vol', 'SA ↑ − ↓'), ('h6', 'Mode tortue', 'SB↓ + SF↓'), ('h7', 'Faire sonner', 'SC↓'), ('h11', 'Couper la vidéo', 'S1 < −90 %'), ('h10', 'Airmode', 'OFF : SB− + SF↓'), ('h9', 'OSD', 'SD ↑ − ↓'), ('h8', 'PID', 'PID1 · PID2 · PID3')):
         x = await pg.inner_text('#wr [data-n=%s]' % k); g_ = re.sub(r'\s+', ' ', await gist(pg, k)); check(w in x and g_.startswith(s), '%s: %s' % (w, g_))
     t0 = await ev(pg, '__etxTest.MV.state.text'); await write(pg)
     # the turtle and the airmode: the same two switches, told apart by their positions, on the drawing too

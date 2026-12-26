@@ -42,7 +42,7 @@ GitHub Desktop est le logiciel gratuit de GitHub qui envoie des fichiers sans ta
 
 ### 1.4 Copier les fichiers du projet
 
-1. Décompressez `edgetx-switcher.github.io_depot_v0.7.3_v0.19.1.zip` (clic droit > **Extraire tout**).
+1. Décompressez `edgetx-switcher.github.io_depot_v0.7.3_v0.19.2.zip` (clic droit > **Extraire tout**).
 2. Ouvrez le dossier extrait `edgetx-switcher.github.io` : vous voyez `.github`, `config`, `tools`, `widget`, `README.md`, `LICENSE`…
 3. Sélectionnez **tout son contenu** (Ctrl+A) et copiez-le (Ctrl+C).
 4. Collez-le (Ctrl+V) dans le dossier ouvert à l'étape 1.3.
@@ -77,12 +77,12 @@ Tous ces réglages sont dans l'onglet **Settings** du dépôt (pas ceux de votre
 
 ### Les tests automatiques
 
-Après l'envoi (1.5), l'onglet **Actions** montre la tâche **Tests** : un rond jaune pendant qu'elle tourne (15 à 20 minutes), puis ✅ vert. Si une croix rouge apparaît : cliquez dessus, puis sur la partie en rouge, copiez le texte d'erreur et donnez-le-moi.
+Après l'envoi (1.5), l'onglet **Actions** montre la tâche **Tests** : un rond jaune pendant qu'elle tourne (une dizaine de minutes), puis ✅ vert. Les tests de l'éditeur sont répartis entre 12 machines qui travaillent en même temps (**Editor, part 1 of 12**…) ; aucun n'est retiré. Si une croix rouge apparaît : cliquez dessus, puis sur la partie en rouge, copiez le texte d'erreur et donnez-le-moi.
 
 ## 3. La première publication
 
 1. Onglet **Actions**, à gauche **Prepare a release**, puis à droite **Run workflow** > **Run workflow** (bouton vert).
-   ➜ Après 20 à 30 minutes, ✅ vert : tous les tests ont réussi et les deux fichiers zip sont fabriqués.
+   ➜ Après 2 à 3 minutes, ✅ vert : les deux fichiers zip sont fabriqués. Les tests ne sont pas rejoués si la tâche **Tests** a déjà réussi sur ce même envoi ; si elle tourne encore, sa fin est attendue ; sinon, tous les tests sont lancés ici.
 2. Onglet **Code**, puis le lien **Releases** dans la colonne de droite (ou directement `https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases`). Un brouillon n'apparaît pas dans la colonne : ouvrez la page **Releases**. La version marquée **Draft** est là. Cliquez sur le crayon ✏️.
 3. Relisez le texte (il vient de `RELEASE_NOTES.md`) et vérifiez que les fichiers sont en bas (les deux zips et `index_v….html`). **Set as the latest release** doit être coché.
 4. Descendez tout en bas et cliquez sur **Publish release**. Si le bouton affiche **Update release**, la version est déjà publiée : ne cliquez pas.

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.19.1
+Version 0.19.2
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre l'ensemble d'un modèle (fichier des boutons, modèle EdgeTX, réglages de la radio) depuis votre copie de la carte ou depuis la radio, vous le modifiez d'un clic, et il sauvegarde tout ensemble. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -597,11 +597,11 @@ La partie **Relier** de la page Modèle montre la radio, ce que fait chaque comm
 
 ### Ce qui est affiché
 
-**Les pages.** La page **0** contient les commandes de la radio : interrupteurs, boutons à retour, potentiomètres, curseurs, sélecteur 6 positions, trims et LEDs des manches. Les pages suivantes sont celles de vos boutons : l'image se rapproche des touches et de l'écran, et seuls les réglages de cette page sont montrés. La radio dessinée est celle choisie dans l'éditeur ; ses commandes sont à leur place et bougent avec l'essai.
+**Les pages.** La page **0** contient les commandes de la radio : interrupteurs, boutons à retour, potentiomètres, curseurs, sélecteur 6 positions, trims et LEDs des manches. Les pages suivantes sont celles de vos boutons : l'image se rapproche des touches et de l'écran, et seuls les réglages de cette page sont montrés. La radio dessinée est celle choisie dans l'éditeur ; ses commandes sont à leur place et bougent avec l'essai. Quand la radio a des commandes au dos (TX16S MK3, GX15, GX10, T22, V12, PA01, ST16), une **vue de dos** plus petite les montre sous la radio : la gauche et la droite y sont inversées, comme lorsque la radio est retournée.
 
 **Les câbles.** Chaque réglage du modèle a une couleur. Le câble de sa commande principale est épais ; ceux des autres commandes nécessaires, des bips et des LEDs sont plus fins, avec leurs propres pointillés. Touchez un réglage, ou une commande : seuls les câbles concernés restent. **Tous les liens** les montre tous.
 
-**Les positions.** Sous chaque nom, les signes disent dans quelle position les commandes doivent être : `SB↓ + SF↓` pour le mode tortue, `SB− + SF↓` pour l'airmode, `S1 < −90 %` pour un potentiomètre. Quand un réglage est choisi, ces positions apparaissent aussi sur la radio, à côté du nom de chaque commande.
+**Les positions.** Sous chaque nom, les signes disent dans quelle position les commandes doivent être : `SB↓ + SF↓` pour le mode tortue, `S1 < −90 %` pour un potentiomètre. **OFF :** devant les positions signale une commande qui coupe au lieu d'activer : `OFF : SB− + SF↓` coupe un airmode actif le reste du temps. Quand un réglage est choisi, ces positions apparaissent aussi sur la radio, à côté du nom de chaque commande.
 
 **Lecture** montre tout sans rien pouvoir changer. **Écriture** permet de relier et de régler.
 
@@ -625,7 +625,7 @@ Une commande déposée sur un réglage qui en a déjà une n'est jamais prise sa
 
 ### Régler
 
-Sous la radio, une phrase dit ce que fait le lien. Selon la commande, vous choisissez la position qui agit, l'option de chaque position, ou la façon d'appuyer (tenir, un appui, tenir une seconde, appui long). Pour un potentiomètre, choisissez le côté qui agit, **En tournant vers le haut** ou **En tournant vers le bas**, puis la limite ; la zone active est dessinée.
+Sous la radio, une phrase dit ce que fait le lien. **Cette commande donne :** indique si elle active ou si elle coupe, et permet de l'inverser. L'éditeur le reconnaît aux textes et aux annonces du tableau d'état, au nom du bouton ou des lignes (« OFF », « COUPÉ »…), puis à la valeur envoyée. Selon la commande, vous choisissez la position qui agit, l'option de chaque position, ou la façon d'appuyer (tenir, un appui, tenir une seconde, appui long). Pour un potentiomètre, choisissez le côté qui agit, **En tournant vers le haut** ou **En tournant vers le bas**, puis la limite ; la zone active est dessinée.
 
 **Sécurités.** Un lien peut n'agir que sous conditions : gaz en bas ou au neutre, en tenant un bouton à retour, appareil armé ou désarmé, liaison établie, un autre interrupteur dans une position, ou une mesure de télémétrie au-dessus ou au-dessous d'une valeur. Les conditions les plus utiles à chaque besoin sont proposées d'avance.
 
@@ -1011,6 +1011,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.19.2 | **Relier** : une commande qui coupe au lieu d'activer est reconnue et signalée par **OFF**, sur l'écran, dans l'essai et sur les planches. Les 20 radios sont redessinées d'après les manuels des fabricants : contours, interrupteurs d'épaule, curseurs des flancs, boutons plats, molettes, et une vue de dos pour les commandes placées derrière. |
 | 0.19.1 | **Relier** : les interrupteurs d'épaule sont dessinés là où tombent les doigts, les câbles passent au-dessus de la rangée d'interrupteurs au lieu de la traverser. Les planches s'enregistrent en un seul PDF vectoriel. Une limite de gaz montre les gaz vraiment envoyés. Une radio choisie dans les réglages apparaît tout de suite, sur la page Modèle aussi, et reste choisie à la prochaine ouverture ; tous ses interrupteurs, potentiomètres et trims sont dessinés et nommés, même ceux que les fichiers ouverts n'ont pas. |
 | 0.19.0 | **Relier** refait : la radio dessinée avec ses commandes à leur place (20 radios), trims et LEDs des manches compris, une page par page de boutons, un câble différent par lien, les positions écrites (`SB↓ + SF↓`), seuls les câbles de ce qui est choisi. Les réglages faits à la main se changent sur place, sans toucher au reste. Bips, annonces, vibreur et LEDs par position ; potentiomètre vers le haut ou vers le bas ; boutons créés sur les touches libres. **Planches à imprimer**, en couleurs ou en gris. Le fond de l'aperçu est celui du thème de la radio, sans réglage. |
 | 0.18.0 | **Relier un bouton à un besoin** : nouvelle partie de la page Modèle. Une commande de la radio est reliée par un câble à ce qu'elle doit faire (plus de 60 besoins pour drone, avion, planeur, hélicoptère, voiture et bateau, avec Betaflight, INAV, ArduPilot, Rotorflight ou sans contrôleur) ; l'éditeur écrit les interrupteurs logiques, les mixages et les entrées, donne la ligne à régler dans le contrôleur de vol et laisse essayer aussitôt. Sécurités en mots, armement vérifié avec le firmware. Les réglages faits à la main sont reconnus et jamais modifiés. Le contrôle au sol reconnaît un armement interrupteur vers le haut. |

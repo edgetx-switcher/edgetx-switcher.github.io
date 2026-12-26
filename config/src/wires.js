@@ -294,6 +294,20 @@ function explain(tok, X, at, path){
 function flat(l){ const out = [], seen = new Set(); const put = (x) => { if (x.k === 'all' && !x.no && !x.delay && !x.dur) return x.l.forEach(put); const id = JSON.stringify([x.k, x.c, x.pos, x.no, x.v, x.src, x.n && x.k !== 'sw' ? x.n : 0]); if (!seen.has(id)){ seen.add(id); out.push(x); } }; l.forEach(put); return out; }
 /* every control named by a part: {c, pos, no, v, below, off} */
 function named(x, out, off){ out = out || []; if (!x) return out; if (x.k === 'sw' || x.k === 'pot') out.push({c:x.c, pos:x.pos, no:x.no, v:x.v, below:x.below, off:!!off}); for (const y of x.l || []) named(y, out, off); if (x.on) named(x.on, out, off); if (x.off && typeof x.off === 'object') named(x.off, out, true); if (x.of) named(x.of, out, off); return out; }
+/* ---------- on, or off? ----------
+   A control may cut what is on the rest of the time ("SB− + SF↓" cuts the airmode): then the thing is OFF while the control is
+   at that place. What is written about the two values decides, the most precise first: the cells of the status table, the announcements,
+   the button, the names of the lines; without a word, the value: a mode is on at the high end of its channel, as flight controllers read it.
+   n: the need · t, r: value sent with the control, and at rest · cells: [{v, w:[words]}] · said: [[words with the control], [words at rest]] pairs */
+const OFFS = /OFF(?![A-Z])|MODE?OF(?![A-Z])|(^|[^A-Z])(NO|NON|SANS|COUPEE?|CUT|DESACTIVEE?|INACTIFS?|INACTIVE|ARRETE?|STOP|ETEINTE?S?|DISARM(ED)?|DISABLED?)(?![A-Z])/, ONS = /(^|[^A-Z])(ON|ACTIFS?|ACTIVEE?|MARCHE|ENABLED?|ARMED|ARMEE?)(?![A-Z])|MODE?ON(?![A-Z])/;
+const CUTS = {pit:/VID|VTX|CAM|EMET/, osd:/OSD/, led:/LED|FEU|LAMP/, mute:/BIP|BEEP|BUZ|SON/, stop:/MOT|ENG/};   /* these needs are a cut themselves: "OSD OFF" is their ON */
+function word(s, n){ s = String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/(TAKE|LIFT)[ _-]?OFF/g, ''); if (!s) return ''; const off = OFFS.test(s), on = !off && ONS.test(s); if (!off && !on) return ''; const cut = n && CUTS[n.id] && CUTS[n.id].test(s); return off !== !!cut ? 'off' : 'on'; }
+function cuts(n, o){
+  const say = (a, b) => { const w = (l) => { const k = [...new Set(l.map(q => word(q, n)).filter(Boolean))]; return k.length === 1 ? k[0] : ''; }, t = w(a), r = w(b); return t === r ? null : t ? t === 'off' : r === 'on'; };
+  if (o.cells && o.cells.length > 1){ const at = (v) => o.cells.reduce((p, q) => Math.abs(q.v - v) < Math.abs(p.v - v) ? q : p), a = at(o.t), b = at(o.r), k = a === b ? null : say(a.w, b.w); if (k !== null) return k; }
+  for (const [a, b] of o.said || []){ const k = say(a, b); if (k !== null) return k; }
+  return o.t < o.r;
+}
 /* the lines of a channel, in these words. src: the line follows a control, or a logical switch (two values) */
 function rowsOf(ls, X){
   return ls.map((x, i) => { const s = String(x.srcRaw), b = s.replace('!', ''), m = /^ls\((\d+)\)$/.exec(b), c = X.ctls.find(q => q.id === b || q.src === b); return {i, line:x, ex:explain(x.swtch, X, {i, f:'swtch'}), two:m ? explain('L' + m[1], X, {i, f:'srcRaw'}) : null, inv:s[0] === '!', follow:c && !c.unit ? c.id : '', max:s === 'MAX'}; });
@@ -387,7 +401,7 @@ function fresh(n, c, X){
     const pick = (i) => k <= os.length ? os[k === 2 && os.length > 2 && n.id !== 'mode' ? i * (os.length - 1) : i].id : os.length ? os[Math.min(i, os.length - 1)].id : '=' + T2(['POS', 'POS'], X.g) + (i + 1);
     l.v = [...Array(k).keys()].map(pick); if (n.k === 'choice') l.w = spread(k, n.own ? null : l.v); else { const f = n.k === 'rates' ? [60, 80, 100] : [60, 80, 100]; l.w = l.v.map((v, i) => { const q = os.findIndex(o => o.id === v); return f[q < 0 ? 2 : q]; }); if (n.k === 'rates') l.x = l.v.map(() => 0); else l.mid = GROUND.includes(X.veh); }
   } else if (c.t === 'p' && !n.pot && n.k !== 'var') Object.assign(l, {lim:50, below:false}); else if (c.t === 'm') l.act = 'hold'; else if (n.k !== 'var' && !n.pot){ const i = c.unit ? c.pos.findIndex(p => /(^|[^A-Z])ON$/i.test(p.l)) : -1; l.pos = [i < 0 ? k - 1 : i]; }   /* the button named ON, when there is one */
-  if (n.k === 'on' || n.k === 'arm') l.w = [-100, 100]; if (n.src) l.src = 'Tmr1'; if (n.k === 'tmr') l.time = 0;
+  if (n.k === 'on' || n.k === 'arm') l.w = n.k === 'on' && c.unit && l.pos && word(c.pos[l.pos[0]].l, n) === 'off' ? [100, -100] : [-100, 100]; if (n.src) l.src = 'Tmr1'; if (n.k === 'tmr') l.time = 0;
   return l;
 }
 /* everything to change in the model for a link (old: the link it replaces, as read; null for a new one).
@@ -471,6 +485,6 @@ function recipe(x, X){
   l.cond = f.cond || []; if (n.k === 'arm') l.arm = f.arm === undefined ? true : f.arm; else { delete l.pos; delete l.act; Object.assign(l, f.pos ? {pos:f.pos} : {}, f.lim !== undefined ? {lim:f.lim, below:f.below} : {}, f.act ? {act:f.act} : {}); if (l.pos && l.pos.length === c.pos.length) return null; }
   const b0 = base.length ? +base[0].weight : 0; l.w = [b0, up[0].mltpx === 'ADD' ? b0 + +up[0].weight : +up[0].weight]; if (Math.abs(l.w[1]) > 100) return null; const o = own(up[0]); l.lx = [base.length ? own(base[0]) : {name:o.name || ''}, o]; return l;
 }
-return {retouch, tokAt, setAt, also, without, recipe, explain, named, rowsOf, statesOf, handStates, ACC, plan, remove, VEH, FCS, FC_OF, CATS, NEEDS, MODES, GROUND, AIR, ARMCH, need, fits, optsOf, optTag, nameOf, controls, can, compile, read, parseSignal, expr, refs, freeLs, slots, channelFor, fresh, spread, isCut, ascii, key, modesOf, neg};
+return {word, cuts, retouch, tokAt, setAt, also, without, recipe, explain, named, rowsOf, statesOf, handStates, ACC, plan, remove, VEH, FCS, FC_OF, CATS, NEEDS, MODES, GROUND, AIR, ARMCH, need, fits, optsOf, optTag, nameOf, controls, can, compile, read, parseSignal, expr, refs, freeLs, slots, channelFor, fresh, spread, isCut, ascii, key, modesOf, neg};
 })();
 if (typeof module !== 'undefined') module.exports = WIRES;

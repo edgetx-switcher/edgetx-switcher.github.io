@@ -22,6 +22,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 tools/check_repo.py
+      - name: No editor test left out
+        run: python3 config/tools/suites.py check
 
   widget:
     name: Radio script (EdgeTX Switcher)
@@ -40,9 +42,14 @@ jobs:
       - run: sh widget/run_tests.sh
 
   editor:
-    name: Editor (EdgeTX Switcher Config)
+    # the same suites as `sh config/run_tests.sh`, shared out between machines that work side by side (config/test/suites.txt, config/tools/suites.py)
+    name: Editor, part ${{ matrix.part }} of 12
     runs-on: ubuntu-24.04
-    timeout-minutes: 110
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -54,12 +61,17 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
+      - name: Browser kept from the last run
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('requirements-dev.txt') }}
       - run: python3 -m playwright install --with-deps chromium
-      - run: sh config/run_tests.sh
+      - run: sh config/run_tests.sh ${{ matrix.part }}/12
       - name: Screenshots of the interface tests
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: editor-test-screenshots
+          name: editor-test-screenshots-${{ matrix.part }}
           path: config/shots/
           retention-days: 7

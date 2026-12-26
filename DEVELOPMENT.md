@@ -24,10 +24,11 @@ sh widget/tools/get_edgetx.sh               # EdgeTX 2.12.5 fonts and translatio
 ```
 python3 tools/check_repo.py    # versions, embedded script copy, addresses, no network calls (seconds)
 sh widget/run_tests.sh         # radio script: 13 suites, ~1.4 million checks (a few minutes)
-sh config/run_tests.sh         # editor: 71 suites (about 55 minutes)
+sh config/run_tests.sh         # editor: every suite of config/test/suites.txt (about an hour)
+sh config/run_tests.sh 3/12    # the third share of twelve
 ```
 
-The same tests run on GitHub for every push and pull request (`.github/workflows/tests.yml`). A suite skipped for a missing tool counts as a failure on GitHub.
+The same tests run on GitHub for every push and pull request (`.github/workflows/tests.yml`). A suite skipped for a missing tool counts as a failure on GitHub. There the suites of the editor are shared out between twelve machines working side by side; `python3 config/tools/suites.py check` makes sure that none is left out: a new test file, or a new part of a divided one, must be added to `config/test/suites.txt`.
 
 ## Changing the radio script
 
@@ -47,7 +48,7 @@ Both tools have their own number. The last digit goes up for an ordinary change;
 
 ## Releases
 
-Done by the maintainer from the Actions tab: workflow **Prepare a release** runs every test, builds `EdgeTX-Switcher_vX.Y.Z.zip` and `EdgeTX-Switcher-Config-App_vA.B.C.zip`, and creates a draft release with the notes of `RELEASE_NOTES.md`. Publishing the draft updates the editor page https://edgetx-switcher.github.io/ (workflow **Publish the editor page**).
+Done by the maintainer from the Actions tab: workflow **Prepare a release** makes sure every test has passed on this very commit (the **Tests** run of the push counts, and is waited for; without one, they are run), builds `EdgeTX-Switcher_vX.Y.Z.zip` and `EdgeTX-Switcher-Config-App_vA.B.C.zip`, and creates a draft release with the notes of `RELEASE_NOTES.md`. Publishing the draft updates the editor page https://edgetx-switcher.github.io/ (workflow **Publish the editor page**).
 
 ## Simulation engine and firmware reference
 

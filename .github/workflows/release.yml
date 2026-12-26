@@ -1,5 +1,6 @@
 # Maintainer only: Actions > "Prepare a release" > Run workflow.
-# Runs every test, builds the two packages and creates a DRAFT release. Nothing is public until the
+# Builds the two packages and creates a DRAFT release, once every test has passed on this very commit: the run
+# started by the push counts (waited for if it is not over); without one, every test is run here. Nothing is public until the
 # maintainer opens the draft on the Releases page and presses "Publish release".
 name: Prepare a release
 on:
@@ -7,12 +8,49 @@ on:
 permissions:
   contents: read
 jobs:
+  passed:
+    name: Tests already passed on this commit?
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      done: ${{ steps.look.outputs.done }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Look for the Tests run of this commit
+        id: look
+        run: |
+          runs() { gh run list --repo "$GITHUB_REPOSITORY" --workflow tests.yml --commit "$GITHUB_SHA" --limit 20 --json databaseId,event,status,conclusion --jq '.[] | select(.event == "push" or .event == "workflow_dispatch") | [.databaseId, .status, .conclusion] | @tsv'; }
+          list=$(runs)
+          echo "$list"
+          # a run still at work: its end is waited for, rather than starting the same tests again
+          id=$(printf '%s\n' "$list" | awk -F'\t' '$2 != "" && $2 != "completed" {print $1; exit}')
+          if [ -n "$id" ] && ! printf '%s\n' "$list" | awk -F'\t' '$3 == "success" {f=1} END {exit !f}'; then
+            echo "Tests run $id is not over: waiting for it."
+            gh run watch "$id" --repo "$GITHUB_REPOSITORY" --interval 20 > /dev/null || true
+            list=$(runs)
+          fi
+          if printf '%s\n' "$list" | awk -F'\t' '$2 == "completed" && $3 == "success" {f=1} END {exit !f}'; then
+            echo "done=true" >> "$GITHUB_OUTPUT"
+            echo "Every test has already passed on commit $GITHUB_SHA: not run a second time." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "done=false" >> "$GITHUB_OUTPUT"
+            echo "No successful Tests run on commit $GITHUB_SHA: every test is run now." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   tests:
+    needs: passed
+    if: needs.passed.outputs.done != 'true'
     uses: ./.github/workflows/tests.yml
 
   draft:
     name: Build the packages and the draft release
-    needs: tests
+    needs: [passed, tests]
+    # only if the tests passed: now, or already on this commit
+    if: ${{ !cancelled() && needs.passed.result == 'success' && (needs.tests.result == 'success' || (needs.tests.result == 'skipped' && needs.passed.outputs.done == 'true')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

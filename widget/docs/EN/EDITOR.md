@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.19.1
+Version 0.19.2
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -597,11 +597,11 @@ The **Connect** part of the Model page shows the radio, what each control does, 
 
 ### What is shown
 
-**The pages.** Page **0** holds the controls of the radio: switches, momentary buttons, pots, sliders, 6-position selector, trims and LEDs of the sticks. The next pages are those of your buttons: the picture comes closer to the keys and the screen, and only the settings of that page are shown. The radio drawn is the one chosen in the editor; its controls are in their places and move with the test.
+**The pages.** Page **0** holds the controls of the radio: switches, momentary buttons, pots, sliders, 6-position selector, trims and LEDs of the sticks. The next pages are those of your buttons: the picture comes closer to the keys and the screen, and only the settings of that page are shown. The radio drawn is the one chosen in the editor; its controls are in their places and move with the test. When the radio has controls at the back (TX16S MK3, GX15, GX10, T22, V12, PA01, ST16), a smaller **back view** shows them under the radio: left and right are swapped there, as when the radio is turned over.
 
 **The cables.** Each setting of the model has a colour. The cable of its main control is thick; those of the other controls it needs, of the beeps and of the LEDs are thinner, with their own dashes. Touch a setting, or a control: only the cables concerned remain. **All the links** shows them all.
 
-**The positions.** Under each name, signs say in which position the controls must be: `SB↓ + SF↓` for the turtle mode, `SB− + SF↓` for the airmode, `S1 < −90 %` for a pot. When a setting is chosen, these positions also appear on the radio, next to the name of each control.
+**The positions.** Under each name, signs say in which position the controls must be: `SB↓ + SF↓` for the turtle mode, `S1 < −90 %` for a pot. **OFF:** before the positions marks a control that switches off instead of on: `OFF: SB− + SF↓` switches off an airmode that is on the rest of the time. When a setting is chosen, these positions also appear on the radio, next to the name of each control.
 
 **Read** shows everything and changes nothing. **Write** lets you connect and set.
 
@@ -625,7 +625,7 @@ A control dropped on a setting that already has one is never taken without a que
 
 ### Set
 
-Under the radio, a sentence says what the link does. Depending on the control, you choose the position that acts, the option of each position, or the way to press (hold, one press, hold for one second, long press). For a pot, choose the side that acts, **When turned up** or **When turned down**, then the limit; the active zone is drawn.
+Under the radio, a sentence says what the link does. **This control gives:** tells whether it switches on or off, and turns it over. The editor recognises it from the texts and announcements of the status table, from the name of the button or of the lines (“OFF”, “CUT”…), then from the value sent. Depending on the control, you choose the position that acts, the option of each position, or the way to press (hold, one press, hold for one second, long press). For a pot, choose the side that acts, **When turned up** or **When turned down**, then the limit; the active zone is drawn.
 
 **Safeties.** A link can act only under conditions: throttle low or at neutral, while holding a momentary button, craft armed or disarmed, link up, another switch in a position, or a telemetry value above or below a figure. The conditions most useful to each need are offered first.
 
@@ -1011,6 +1011,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.19.2 | **Connect**: a control that switches off instead of on is recognised and marked **OFF**, on the screen, in the test and on the sheets. The 20 radios are drawn again after the manuals of their makers: outlines, shoulder switches, side sliders, flat buttons, wheels, and a back view for the controls placed behind. |
 | 0.19.1 | **Connect**: the shoulder switches are drawn where the fingers fall, and the cables go over the row of switches instead of across it. The sheets are saved in one vector PDF. A throttle limit shows the throttle really sent. A radio chosen in the settings appears at once, on the Model page too, and stays chosen the next time; all its switches, pots and trims are drawn and named, even those that the open files do not have. |
 | 0.19.0 | **Connect** made anew: the radio drawn with its controls in their places (20 radios), trims and LEDs of the sticks included, one page per page of buttons, a different cable per link, the positions written (`SB↓ + SF↓`), only the cables of what is chosen. Settings made by hand are changed on the spot, without touching the rest. Beeps, announcements, vibration and LEDs by position; pot turned up or down; buttons made on free keys. **Sheets to print**, in colour or in grey. The background of the preview is the one of the radio theme, with nothing to set. |
 | 0.18.0 | **Connect a button to a need**: new part of the Model page. A control of the radio is connected with a cable to what it must do (more than 60 needs for drones, planes, gliders, helicopters, cars and boats, with Betaflight, INAV, ArduPilot, Rotorflight or no controller); the editor writes the logical switches, mixes and inputs, gives the line to set in the flight controller and lets you try it at once. Safeties in words, arming checked with the firmware. Settings made by hand are recognised and never changed. The ground check recognises an arming with the switch up. |

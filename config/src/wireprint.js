@@ -20,7 +20,7 @@ function layout(api, picks){
   const C = api.ctx, base = C.base, out = [], num = new Map(); base.forEach((x, i) => num.set(x.key, i + 1));
   const isU = (id) => { const c = api.ctlOf(id); return !!(c && c.unit); };
   if (picks.includes('0')){
-    const xs = new Map(), P = RADIOART.place(C.rid, C.ctls, 0, (ti) => 4 - api.trimPlace(ti), !api.own || api.own()).at; for (const c of C.ctls) if (!c.unit) xs.set(c.id, (P.get(c.id) || {x:500}).x + (c.trim !== undefined ? c.side * 4 : 0)); xs.set('THR', api.thrX(C.rid)); xs.set('LED', 500);
+    const xs = new Map(), P = RADIOART.place(C.rid, C.ctls, 0, (ti) => 4 - api.trimPlace(ti), !api.own || api.own()).at; for (const c of C.ctls) if (!c.unit) xs.set(c.id, ((q) => q.fx === undefined ? q.x : q.fx)(P.get(c.id) || {x:500}) + (c.trim !== undefined ? c.side * 4 : 0)); xs.set('THR', api.thrX(C.rid)); xs.set('LED', 500);
     const ends = (x) => x.ends.filter(e => !isU(e.c)), l = base.filter(x => x.pages.has('0') && ends(x).length).map(x => ({x, n:num.get(x.key), e:ends(x), at:ends(x).reduce((s, e) => s + xs.get(e.c), 0) / ends(x).length})).sort((a, b) => a.at - b.at), used = new Set(l.flatMap(q => q.e.map(e => e.c)));
     const width = (q) => { const m = new Map(); for (const z of q) for (const e of z.e) m.set(e.c, (m.get(e.c) || 0) + 1); let s = 0; for (const v of m.values()) s += Math.max(54, 23 * Math.ceil(v / 2) + 12); return s; };
     const max = 10, k = Math.max(1, Math.ceil(l.length / max)); let part = []; for (let i = 0; i < k; i++) part.push(l.slice(Math.round(i * l.length / k), Math.round((i + 1) * l.length / k))); part = part.flatMap(q => width(q) > W - 2 * M && q.length > 4 ? [q.slice(0, q.length >> 1), q.slice(q.length >> 1)] : [q]);
