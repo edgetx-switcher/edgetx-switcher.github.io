@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.19.0
+Version 0.19.1
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -631,7 +631,7 @@ Under the radio, a sentence says what the link does. Depending on the control, y
 
 **Sounds, vibration and LEDs.** For each state of the setting: 1, 2 or 3 repeated beeps, an announcement of the SD card, a sound of the radio, a vibration or a colour of the LEDs. They follow the setting: when its control changes, they change with it; when the link is removed, they are taken away.
 
-**Try it.** The **Try it** frame holds the controls the setting needs. It shows the result and, when nothing happens, the reason (“Refused: the throttle is not low”). It is the same test as in TEST and on the Buttons page.
+**Try it.** The **Try it** frame holds the controls the setting needs. It shows the result and, when nothing happens, the reason (“Refused: the throttle is not low”). For a throttle limit or a motor cut, it shows the throttle really sent next to the position of the stick: stick at 100 %, 80 % sent. It is the same test as in TEST and on the Buttons page.
 
 **In the flight controller.** A line gives what is left to set: the mode and the range of Betaflight, INAV or Rotorflight (“ARM on AUX 1, from 1500 to 2100”), or the parameters of ArduPilot (`RC7_OPTION`, `FLTMODE1`…).
 
@@ -662,7 +662,7 @@ The buttons that set a global variable, for example a throttle limit, show the v
 
 ![A sheet in colour: the controls in the middle, what they do above and below](img/editor_wire_print.jpg)
 
-Choose the pages, then **In colour** or **In shades of grey**. In grey, the links differ by their shade, their thickness, their dashes and a hollow line. **Print** opens the printing of the device; **Save the pictures** gives one PNG file per sheet.
+Choose the pages, then **In colour** or **In shades of grey**. In grey, the links differ by their shade, their thickness, their dashes and a hollow line. **Print** opens the printing of the device; **Save as PDF** puts all the sheets in one vector PDF file: sharp at any size, with texts that can be searched and copied.
 
 ## Link the buttons to the channels
 
@@ -930,7 +930,7 @@ The gear ⚙️, top right, opens the settings of the editor. They change nothin
 | 💾 **Working place** | The structure of Companion, or the SD card of the radio: the same choice as **Open a working place…**. It is also used for the announcements and the backgrounds. |
 | 🔊 **Voice announcements** | Turns the announcements on in TEST and sets their volume. |
 | 🖼️ **Preview background** | At first, the background of the theme chosen in the radio (`RADIO/radio.yml`), found in the set that is open and kept up to date. You can choose another picture, or none, to judge how readable the texts are. The pictures of the SD card are read after the settings open, then kept: on a phone, the list may take a few seconds to fill the first time. |
-| 📐 **Radio and screen sizes** | The radio of the preview: 20 radios, one per line, sorted by brand. When a working place is opened, it is recognised by its settings (`radio.yml`); a TX15 and a TX15 MAX are the same there, your choice is kept. **See the preview on every screen size** shows the page on the four EdgeTX screen sizes (drawn only when you open it). |
+| 📐 **Radio and screen sizes** | The radio of the preview: 20 radios, one per line, sorted by brand. When a working place is opened, it is recognised by its settings (`radio.yml`); a TX15 and a TX15 MAX are the same there, your choice is kept. You can choose another radio than the one of the open files, to see how the page looks on it: it is drawn at once, on the Model page too, it stays chosen the next time, and a line gives the way back. The switches that the open files do not have are drawn and named, in grey. **See the preview on every screen size** shows the page on the four EdgeTX screen sizes (drawn only when you open it). |
 | 📤 **Saving these settings** | Exports or imports the tool settings, for another device. |
 | 🔄 **Tool version** | **Check for an update**: only when you press this button, the editor asks its official page for the number of the latest version; nothing else is sent. If a newer version exists, **Update now** installs it and restarts the editor (your work in progress is kept). An offline copy (zip) points to the download page. |
 
@@ -1011,6 +1011,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.19.1 | **Connect**: the shoulder switches are drawn where the fingers fall, and the cables go over the row of switches instead of across it. The sheets are saved in one vector PDF. A throttle limit shows the throttle really sent. A radio chosen in the settings appears at once, on the Model page too, and stays chosen the next time; all its switches, pots and trims are drawn and named, even those that the open files do not have. |
 | 0.19.0 | **Connect** made anew: the radio drawn with its controls in their places (20 radios), trims and LEDs of the sticks included, one page per page of buttons, a different cable per link, the positions written (`SB↓ + SF↓`), only the cables of what is chosen. Settings made by hand are changed on the spot, without touching the rest. Beeps, announcements, vibration and LEDs by position; pot turned up or down; buttons made on free keys. **Sheets to print**, in colour or in grey. The background of the preview is the one of the radio theme, with nothing to set. |
 | 0.18.0 | **Connect a button to a need**: new part of the Model page. A control of the radio is connected with a cable to what it must do (more than 60 needs for drones, planes, gliders, helicopters, cars and boats, with Betaflight, INAV, ArduPilot, Rotorflight or no controller); the editor writes the logical switches, mixes and inputs, gives the line to set in the flight controller and lets you try it at once. Safeties in words, arming checked with the firmware. Settings made by hand are recognised and never changed. The ground check recognises an arming with the switch up. |
 | 0.17.2 | Fixed: with the real radio, turning S1 or S2 could stop the test until the editor was restarted. An error no longer stops the test nor the reading of the radio. What the radio tells of each control is written on the Model page and in **Details**. |

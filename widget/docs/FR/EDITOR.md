@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.19.0
+Version 0.19.1
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre l'ensemble d'un modèle (fichier des boutons, modèle EdgeTX, réglages de la radio) depuis votre copie de la carte ou depuis la radio, vous le modifiez d'un clic, et il sauvegarde tout ensemble. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -631,7 +631,7 @@ Sous la radio, une phrase dit ce que fait le lien. Selon la commande, vous chois
 
 **Sons, vibreur et LEDs.** Pour chaque état du réglage : 1, 2 ou 3 bips répétés, une annonce de la carte SD, un son de la radio, une vibration ou une couleur des LEDs. Ils suivent le réglage : si sa commande change, ils changent avec elle ; si le lien est défait, ils sont retirés.
 
-**Essayer.** Le cadre **Essayer** contient les commandes utiles au réglage. Il montre le résultat et, si rien ne se passe, la raison (« Refusé : les gaz ne sont pas en bas »). C'est le même essai que dans TEST et sur la page Boutons.
+**Essayer.** Le cadre **Essayer** contient les commandes utiles au réglage. Il montre le résultat et, si rien ne se passe, la raison (« Refusé : les gaz ne sont pas en bas »). Pour une limite de gaz ou une coupure du moteur, il montre les gaz vraiment envoyés à côté de la position du manche : manche à 100 %, 80 % envoyés. C'est le même essai que dans TEST et sur la page Boutons.
 
 **Dans le contrôleur de vol.** Une ligne donne ce qu'il reste à régler : le mode et la plage de Betaflight, d'INAV ou de Rotorflight (« ARM sur AUX 1, de 1500 à 2100 »), ou les paramètres d'ArduPilot (`RC7_OPTION`, `FLTMODE1`…).
 
@@ -654,7 +654,7 @@ Une voie réglée à la main, sur la radio ou dans Companion, se règle ici comm
 
 Pour un armement réglé à la main, l'éditeur l'essaie et signale les cas où il armerait sans le geste attendu. **Corriger ces points…** l'écrit selon les quatre règles ci-dessus, avec les mêmes valeurs, le même nom, les mêmes bips et les mêmes délais, après avoir montré l'avant et l'après. **Donner un nom à chaque position…** fait de même pour un interrupteur envoyé directement sur une voie, comme les modes de vol.
 
-Les boutons qui règlent une variable globale, par exemple une limite de gaz, montrent la valeur donnée par chacun, à changer sur place. Les mélanges d'ailes, les courbes et les phases de vol restent dans les autres parties de la page Modèle. **Voir ce que l'éditeur écrit**, ou **Voir les lignes de ce réglage**, mène à chaque réglage.
+Les boutons qui règlent une variable globale, par exemple une limite de gaz, montrent la valeur donnée par chacun, à changer sur place, et les gaz obtenus manche à fond. Les mélanges d'ailes, les courbes et les phases de vol restent dans les autres parties de la page Modèle. **Voir ce que l'éditeur écrit**, ou **Voir les lignes de ce réglage**, mène à chaque réglage.
 
 ### Les planches à imprimer
 
@@ -662,7 +662,7 @@ Les boutons qui règlent une variable globale, par exemple une limite de gaz, mo
 
 ![Une planche en couleurs : les commandes au milieu, ce qu'elles font au-dessus et au-dessous](img/editor_wire_print.jpg)
 
-Choisissez les pages, puis **En couleurs** ou **En niveaux de gris**. En gris, les liens se distinguent par leur teinte, leur épaisseur, leurs pointillés et un trait creux. **Imprimer** ouvre l'impression de l'appareil ; **Enregistrer les images** donne un fichier PNG par planche.
+Choisissez les pages, puis **En couleurs** ou **En niveaux de gris**. En gris, les liens se distinguent par leur teinte, leur épaisseur, leurs pointillés et un trait creux. **Imprimer** ouvre l'impression de l'appareil ; **Enregistrer en PDF** met toutes les planches dans un seul fichier PDF vectoriel : nettes à toutes les tailles, avec des textes que l'on peut chercher et copier.
 
 ## Relier les boutons aux voies
 
@@ -930,7 +930,7 @@ La roue dentée ⚙️, en haut à droite, ouvre les réglages de l'éditeur. Il
 | 💾 **Lieu de travail** | La structure de Companion, ou la carte SD de la radio : le même choix que **Ouvrir un lieu de travail…**. Il sert aussi aux annonces et aux fonds d'écran. |
 | 🔊 **Annonces vocales** | Active les annonces en TEST et règle leur volume. |
 | 🖼️ **Fond d'écran de l'aperçu** | Au départ, l'image de fond du thème choisi dans la radio (`RADIO/radio.yml`), trouvée dans l'ensemble ouvert et tenue à jour. Vous pouvez choisir une autre image, ou aucune, pour juger la lisibilité des textes. Les images de la carte SD sont lues après l'ouverture des réglages, puis gardées : sur un téléphone, la liste peut mettre quelques secondes à se remplir la première fois. |
-| 📐 **Radio et tailles d'écran** | La radio de l'aperçu : 20 radios, une par ligne, rangées par marque. À l'ouverture d'un lieu de travail, elle est reconnue par ses réglages (`radio.yml`) ; une TX15 et une TX15 MAX y sont identiques, votre choix est gardé. **Voir l'aperçu sur toutes les tailles d'écran** montre la page sur les quatre tailles d'écran d'EdgeTX (dessinées seulement quand vous l'ouvrez). |
+| 📐 **Radio et tailles d'écran** | La radio de l'aperçu : 20 radios, une par ligne, rangées par marque. À l'ouverture d'un lieu de travail, elle est reconnue par ses réglages (`radio.yml`) ; une TX15 et une TX15 MAX y sont identiques, votre choix est gardé. Vous pouvez choisir une autre radio que celle des fichiers ouverts, pour voir la page dessus : elle est dessinée tout de suite, sur la page Modèle aussi, elle reste choisie à la prochaine ouverture, et une ligne permet d'en revenir. Les interrupteurs que les fichiers ouverts n'ont pas sont dessinés et nommés, en gris. **Voir l'aperçu sur toutes les tailles d'écran** montre la page sur les quatre tailles d'écran d'EdgeTX (dessinées seulement quand vous l'ouvrez). |
 | 📤 **Sauvegarder ces réglages** | Exporte ou importe les réglages de l'outil, pour un autre appareil. |
 | 🔄 **Version de l'outil** | **Rechercher une mise à jour** : seulement quand vous appuyez sur ce bouton, l'éditeur demande à sa page officielle le numéro de la dernière version ; rien d'autre n'est envoyé. Si une version plus récente existe, **Mettre à jour maintenant** l'installe et redémarre l'éditeur (votre travail en cours est gardé). Une copie hors ligne (zip) renvoie à la page de téléchargement. |
 
@@ -1011,6 +1011,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.19.1 | **Relier** : les interrupteurs d'épaule sont dessinés là où tombent les doigts, les câbles passent au-dessus de la rangée d'interrupteurs au lieu de la traverser. Les planches s'enregistrent en un seul PDF vectoriel. Une limite de gaz montre les gaz vraiment envoyés. Une radio choisie dans les réglages apparaît tout de suite, sur la page Modèle aussi, et reste choisie à la prochaine ouverture ; tous ses interrupteurs, potentiomètres et trims sont dessinés et nommés, même ceux que les fichiers ouverts n'ont pas. |
 | 0.19.0 | **Relier** refait : la radio dessinée avec ses commandes à leur place (20 radios), trims et LEDs des manches compris, une page par page de boutons, un câble différent par lien, les positions écrites (`SB↓ + SF↓`), seuls les câbles de ce qui est choisi. Les réglages faits à la main se changent sur place, sans toucher au reste. Bips, annonces, vibreur et LEDs par position ; potentiomètre vers le haut ou vers le bas ; boutons créés sur les touches libres. **Planches à imprimer**, en couleurs ou en gris. Le fond de l'aperçu est celui du thème de la radio, sans réglage. |
 | 0.18.0 | **Relier un bouton à un besoin** : nouvelle partie de la page Modèle. Une commande de la radio est reliée par un câble à ce qu'elle doit faire (plus de 60 besoins pour drone, avion, planeur, hélicoptère, voiture et bateau, avec Betaflight, INAV, ArduPilot, Rotorflight ou sans contrôleur) ; l'éditeur écrit les interrupteurs logiques, les mixages et les entrées, donne la ligne à régler dans le contrôleur de vol et laisse essayer aussitôt. Sécurités en mots, armement vérifié avec le firmware. Les réglages faits à la main sont reconnus et jamais modifiés. Le contrôle au sol reconnaît un armement interrupteur vers le haut. |
 | 0.17.2 | Corrigé : avec la vraie radio, tourner S1 ou S2 pouvait arrêter le test jusqu'au redémarrage de l'éditeur. Une erreur n'arrête plus le test ni la lecture de la radio. Ce que la radio dit de chaque commande est écrit sur la page Modèle et dans **Détails**. |

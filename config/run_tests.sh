@@ -33,6 +33,7 @@ run settings node test/settings.js
 run channels node test/channels.js
 run wires node test/wires.js
 run retouch node test/retouch.js
+run radioart node test/radioart.js
 run tester node test/tester.js
 run led node test/led.js
 run beep node test/beep.js

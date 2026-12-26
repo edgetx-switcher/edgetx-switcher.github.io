@@ -1044,10 +1044,10 @@ function MODELUI(env){
   const trimTag = (ti) => ti > 3 ? 'T' + (ti + 1) : 'T' + trimPlace(ti) + ' (' + TR_NAMES[ti] + ')';
   /* the real radio drives: what it does not tell of a control is written under it */
   const saySlot = (k) => h('small', {class:'usbsay', 'data-say':k, hidden:true});
-  function slider(name, key, set, val, keep, pot){
-    const out = h('output', {text:String(val)});
-    const r = h('input', {type:'range', min:-100, max:100, step:1, value:val, 'aria-label':name, 'data-stick':name, 'data-key':key, 'data-pot':pot ? '1' : null, on:{pointerdown:() => { V.stick = r; }, change:() => { V.stick = null; }, input:() => { const v = +r.value; out.textContent = v; set(v * 10.24); keep(v); env.test.now(); }, dblclick:() => { r.value = 0; r.dispatchEvent(new Event('input')); }}});
-    return h('label', {class:'mvsl'}, h('span', {text:name}), r, out, saySlot(pot ? 'pot:' + T.sim.model.pots.indexOf(key) : 'stick:' + T.sim.stickIndex(key)));
+  function slider(name, key, set, val, keep, pot, fmt){   /* fmt: how the value is written (default: −100 to 100) */
+    const say = fmt || String, out = h('output', {text:say(val)});
+    const r = h('input', {type:'range', min:-100, max:100, step:1, value:val, 'aria-label':name, 'data-stick':name, 'data-key':key, 'data-pot':pot ? '1' : null, on:{pointerdown:() => { V.stick = r; }, change:() => { V.stick = null; }, input:() => { const v = +r.value; out.textContent = say(v); set(v * 10.24); keep(v); env.test.now(); }, dblclick:() => { r.value = 0; r.dispatchEvent(new Event('input')); }}});
+    r._say = say; return h('label', {class:'mvsl'}, h('span', {text:name}), r, out, saySlot(pot ? 'pot:' + T.sim.model.pots.indexOf(key) : 'stick:' + T.sim.stickIndex(key)));
   }
   function usedSw(o, name){
     const out = [], seen = new Set();

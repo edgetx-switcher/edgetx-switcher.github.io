@@ -913,7 +913,7 @@ return {take, light, button, lever:leverName, reset:() => { clear(); busy = 0; l
 const STICKUI = (() => {
 const E = LEDS.create(LEDDATA), calm = matchMedia('(prefers-reduced-motion: reduce)'), texts = new Map();
 let timer = 0, last = 0, clock = 0, sig = '', seq = 0, next = 0, simNow = null, noteTx = '';
-const board = () => (boardOf(radioOut() || '') || radioDef().board || '').toLowerCase(), lay = () => LEDS.LAYOUT[board()] || null;
+const board = () => (boardOf(radioOut() || '') || radioDef().board || '').toLowerCase(), shown = () => { const b = board(); return radioOfBoard(b) || !b ? radioDef().board : b; }, lay = () => LEDS.LAYOUT[shown()] || null;   /* the LEDs are those of the radio drawn, which may not be the one of the files */
 /* the Buttons page shows the rings when the radio has LEDs around its sticks and a function that lights them */
 let want = false; const wanted = () => tStale ? want : (want = tLinked && !!Test.sim && !!lay() && LEDS.functions(Test.sim).length > 0);   /* not read again yet: as before */
 /* a script: in the set, on the SD card, else in EdgeTX when the card has no folder of LED scripts at all; null: missing */
@@ -926,13 +926,13 @@ async function read(name){
 /* the scripts follow the radio under test: started again only when their functions, or the radio, are not the same */
 function follow(){
   const sim = Test.sim; if (sim === simNow && sig) return; simNow = sim; if (!sim || !lay()){ E.drop(); sig = '-'; note(); return; }
-  const list = LEDS.functions(sim), s2 = JSON.stringify([board(), semverOf(Test.text), list]); if (s2 === sig){ E.follow(sim); return; } sig = s2;
-  const my = ++seq, go = () => { E.load(sim, board(), n => texts.get(n), true, semverOf(Test.text)); last = performance.now() - 50; note(); run(); }, need = [...new Set(list.map(f => f.name))].filter(n => !texts.has(n));
+  const list = LEDS.functions(sim), s2 = JSON.stringify([shown(), semverOf(Test.text), list]); if (s2 === sig){ E.follow(sim); return; } sig = s2;
+  const my = ++seq, go = () => { E.load(sim, shown(), n => texts.get(n), true, semverOf(Test.text)); last = performance.now() - 50; note(); run(); }, need = [...new Set(list.map(f => f.name))].filter(n => !texts.has(n));
   if (!need.length){ go(); return; }
   Promise.all(need.map(async n => [n, await read(n)])).then(l => { for (const [n, x] of l) texts.set(n, x); if (my === seq && Test.sim === sim) go(); else { sig = ''; simNow = null; run(); } });
 }
 /* as when the radio is switched on: LEDs off, scripts read again and started again */
-function reset(){ seq++; sig = ''; simNow = null; texts.clear(); E.drop(); }
+function reset(){ seq++; sig = ''; simNow = null; texts.clear(); E.drop(); for (const c of Object.values(made)) c._ring = null; }
 const cvs = () => [...document.querySelectorAll('canvas[data-gim]')].filter(c => c.clientWidth && c._off !== true);
 /* where a stick is: left horizontal, left vertical, right vertical, right horizontal, in the order of the radio */
 const AX = {l:[0, 1], r:[3, 2]}, pos = (side) => AX[side].map(i => Test.sim.analog(i) / 1024);
@@ -974,7 +974,7 @@ function make(side, cls){
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) c.addEventListener(n, () => c.classList.remove('held'));
   c.addEventListener('contextmenu', (e) => e.preventDefault()); io.observe(c); return c;
 }
-return {make, run, reset, wanted, noteEl, board, engine:E};
+return {make, run, reset, wanted, noteEl, board, lay, engine:E};
 })();
 /* ---------- the real radio, plugged in "USB Joystick (HID)" mode, drives the test of the two pages (follow.js). The
    editor plays its sounds as in any test, except while it catches up with the radio just plugged in. What the radio does not send stays in the hand of the
@@ -1816,7 +1816,13 @@ function pickRadio(id){
   if (r.keys){ P.shape = r.keys.shape; if (r.keys.gap !== undefined) P.gapMid = r.keys.gap; } savePrefs(); mcache.clear();
 }
 /* the set says which radio it is for: the preview follows it (TX15 or TX15 MAX: the same for EdgeTX, the choice stays) */
-function followRadio(){ const b = boardOf(W.radio || '').toLowerCase(), r = radioOfBoard(b); if (!r || r.id === S.radio) return; pickRadio(r.id); toast(t('radioAuto', {name:r.name})); }
+function followRadio(){ const b = setBoard(), own = U.RADIOS.find(r => r.id === (P.radioPick || {})[b]), r = own || radioOfBoard(b); if (!r || r.id === S.radio) return; pickRadio(r.id); if (!own) toast(t('radioAuto', {name:r.name})); }
+const setBoard = () => boardOf(W.radio || '').toLowerCase();
+/* a radio chosen by hand: kept for the files of this radio, also after a restart, and shown at once by the page behind the settings */
+function radioChosen(id){
+  pickRadio(id); const b = setBoard(); if (b){ P.radioPick = Object.assign({}, P.radioPick, {[b]:id}); savePrefs(); } STICKUI.reset();
+  if (S.cfg) refresh('all'); else if (MV.on) renderTop(); if (MV.on) MV.render();
+}
 const boardOf = (y) => (/^board:[ \t]*"?([\w-]+)/m.exec(y || '') || [])[1] || '';
 function anyDirty(){ return !!((S.cfg && S.dirty) || MV.dirty || W.imported); }
 /* the radio settings of the set: those of the working place, with the changes made in the Model view */
@@ -2771,6 +2777,8 @@ async function openTool(){
   const sect = (title, help, ...kids) => { const [q, hb] = helpParts(Array.isArray(help) ? help.filter(Boolean).join('\n\n') : help, true);
     return h('section', {class:'card'}, h('h2', {class:'qh'}, h('span', {text:title}), q), h('div', {class:'body'}, hb, kids)); };
   /* made again when the radio changes: its buttons give the shape */
+  /* another radio than that of the open files: said, with the way back */
+  const ownBox = h('div', {class:'help', id:'radioOwn'}), radioOwn = () => { const b = setBoard(), r = b && radioDef().board !== b ? radioOfBoard(b) : null; ownBox.hidden = !r; ownBox.replaceChildren(...(r ? [t('radioOwn', {name:r.name}) + ' ', h('button', {type:'button', class:'linkbtn', id:'radioBack', on:{click:() => { const e = $('#toolRadioSel'); e.value = r.id; e.dispatchEvent(new Event('change')); }}}, t('radioBack'))] : [])); }; radioOwn();
   const keysBox = h('div', {class:'f', id:'keysBox'}), paintKeys = () => keysBox.replaceChildren(shapePick(),
     tog(t('gapMid'), P.gapMid !== false, (on) => { P.gapMid = on; savePrefs(); const d = $('#shapeDemo'); if (d) d.replaceWith(shapeDemo()); if (S.cfg) renderStrip(); }, t('gapMidHelp')), shapeDemo());
   paintKeys();
@@ -2818,7 +2826,7 @@ async function openTool(){
         P.bgMode === 'struct' ? bgSel() : null,
         P.bgMode === 'file' ? h('div', {class:'row btns'}, h('button', {class:'btn small', text:t('bgChange'), on:{click:() => imgIn.click()}})) : null),
       S.cfg ? sect(t('fileText'), t('fileTextTool'), h('button', {class:'btn small', svg:SVG.file, on:{click:() => { document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); S.view = 'text'; S.sel = null; S.footerShow = false; refresh('all'); }}}, t('fileTextOpen'))) : '',
-      sect(t('toolRadio'), S.cfg ? t('compareHelp') : null, h('select', {class:'sel', id:'toolRadioSel', 'aria-label':t('radioLabel'), on:{change:(e) => { pickRadio(e.target.value); paintKeys(); if (S.cfg) refresh('all'); draw().then(() => { if (cmpDet.open) drawCompare(cmpBox); }); }}}, [...new Set(U.RADIOS.map(r => r.brand))].map(b => h('optgroup', {label:b}, U.RADIOS.filter(r => r.brand === b).map(r => h('option', {value:r.id, selected:r.id === P.radio, text:r.model + ' · ' + r.scr.replace('x', '×')}))))), h('div', {class:'help', text:t('radioHelp')}),
+      sect(t('toolRadio'), S.cfg ? t('compareHelp') : null, h('select', {class:'sel', id:'toolRadioSel', 'aria-label':t('radioLabel'), on:{change:(e) => { radioChosen(e.target.value); paintKeys(); radioOwn(); draw().then(() => { if (cmpDet.open) drawCompare(cmpBox); }); }}}, [...new Set(U.RADIOS.map(r => r.brand))].map(b => h('optgroup', {label:b}, U.RADIOS.filter(r => r.brand === b).map(r => h('option', {value:r.id, selected:r.id === P.radio, text:r.model + ' · ' + r.scr.replace('x', '×')}))))), h('div', {class:'help', text:t('radioHelp')}), ownBox,
         S.cfg ? cmpDet : null),
       sect(t('toolBackup'), t('toolBackupHelp'),
         h('div', {class:'row btns'}, h('button', {class:'btn small', text:t('toolExport'), on:{click:exportTool}}), h('button', {class:'btn small', text:t('toolImport'), on:{click:async () => { if (window.showOpenFilePicker && window.self === window.top){ if (await pickToolFile()) draw(); } else impIn.click(); }}}))),
@@ -3024,7 +3032,7 @@ function checkBtn(tip){
 function mvCheckBtn(){
   const b = $('#bCheck'), s2 = MV.status(); mPts = MV.points(); checkBtn(t('checkTip') + '\n' + s2.where);
   const nm = $('#mvName'), o = MV.state.o; nm.hidden = !o; nm.title = s2.where;
-  if (o){ const bd = MV.board(), r = radioOfBoard(bd); const fl = MV.state.file.split('/').pop(); $('#mvName1').replaceChildren(h('span', {text:o.name || fl}), o.name ? h('span', {class:'nf', text:' · ' + fl}) : ''); $('#mvName2').textContent = (r ? r.name : bd.toUpperCase()) + ' · EdgeTX ' + (o.semver || '?'); }
+  if (o){ const bd = MV.board(), r = radioOfBoard(bd); const fl = MV.state.file.split('/').pop(); $('#mvName1').replaceChildren(h('span', {text:o.name || fl}), o.name ? h('span', {class:'nf', text:' · ' + fl}) : ''); const seen = radioDef(), other = r && seen.board !== bd.toLowerCase(); $('#mvName2').textContent = (other ? seen.name + ' · ' + t('radioFile', {name:r.model}) : r ? r.name : bd.toUpperCase()) + ' · EdgeTX ' + (o.semver || '?'); }
   b.hidden = !s2.has;
 }
 function renderTop(){
@@ -3466,7 +3474,7 @@ function onCanvasClick(e){
 function drawCompare(box){
   if (!box || !box.isConnected || !S.cfg) return;
   const keys = ['480x320', '480x272', '320x240', '800x480'];
-  if (box.children.length !== keys.length) box.replaceChildren(...keys.map(k => h('figure', {title:t('radioLabel'), on:{click:() => { if (k === scr()) return; const r = U.RADIOS.find(x => x.scr === k); if (!r) return; pickRadio(r.id); refresh('all'); const sel = box.parentElement.querySelector('select'); if (sel) sel.value = r.id; drawCompare(box); }}}, h('canvas', {'data-s':k}), h('figcaption'))));
+  if (box.children.length !== keys.length) box.replaceChildren(...keys.map(k => h('figure', {title:t('radioLabel'), on:{click:() => { if (k === scr()) return; const r = U.RADIOS.find(x => x.scr === k); if (!r) return; const sel = $('#toolRadioSel'); if (sel){ sel.value = r.id; sel.dispatchEvent(new Event('change')); } else { radioChosen(r.id); drawCompare(box); } }}}, h('canvas', {'data-s':k}), h('figcaption'))));
   for (const fig of box.children){
     const cv = fig.querySelector('canvas'), k = cv.dataset.s, [W, H, tb] = RADIO.screen(k);
     cv.width = W; cv.height = H + tb;
@@ -5079,7 +5087,7 @@ async function appSetup(){
 
 /* what the « Connect » part takes from the pages of buttons: their keys, what the screen of the radio shows, new buttons */
 const WIREPG = {
-  radio:() => S.radio, four:() => !!radioDef().four,
+  size:() => scr().split('x').map(Number), radio:() => S.radio, own:() => { const b = String(MV.board() || '').toLowerCase(); return !b || radioDef().board === b; }, fileRadio:() => { const b = String(MV.board() || '').toLowerCase(), r = radioOfBoard(b); return r ? r.name : b.toUpperCase(); }, four:() => !!radioDef().four,
   pages:() => S.cfg ? S.cfg.pages.map((p, i) => kvGet(p, 'NAME') || '') : [], page:() => S.page,
   /* a key: null when the page has nothing there; outs: what it switches; busy: a padlock, a window, a page arrow… */
   key:(page, n) => { const sec = page < 0 ? S.cfg && S.cfg.footer : S.cfg && S.cfg.pages[page]; if (!sec) return null; const e = U.effBtn(S.cfg, sec, n, page < 0); if (!e || !e.b || e.b.kind !== 'def') return null; const gi = U.groupOf(sec, n);
@@ -5098,7 +5106,7 @@ const WIREPG = {
   nav:() => { if (!S.cfg) return []; const l = (k, v, auto) => String(v || '').split(/[,\s]+/).filter(Boolean).map(x => [k, Test.named(U.up(x) === 'AUTO' ? auto : x)]).filter(x => x[1]); return l('prev', U.gval(S.cfg, 'PAGE_PREV'), 'T1-').concat(l('next', U.gval(S.cfg, 'PAGE_NEXT'), 'T1+'), S.cfg.footer ? footList().map(x => ['foot', Test.named(x)]).filter(x => x[1]) : []); },
   sounds:async () => { const src = srcStruct(), out = new Set(); if (src) try { for (const p of await src.list('/SOUNDS/' + radioVoice())){ const m = /\/([^/]{1,8})\.wav$/i.exec(p); if (m) out.add(m[1]); } } catch (e) {} for (const x of W.extra.values()){ const m = /^\/SOUNDS\/[^/]+\/([^/]{1,8})\.wav$/i.exec(x.path); if (m) out.add(m[1]); } return [...out].sort((a, b) => a.localeCompare(b)); },
   leds:async () => { const src = srcStruct(), out = new Set(Object.keys(LEDDATA.scripts)); if (src) try { const l = await src.list('/SCRIPTS/RGBLED'); if (l.some(f => /\.lua$/i.test(f))) out.clear(); for (const p of l){ const m = /\/([^/]{1,8})\.lua$/i.exec(p); if (m) out.add(m[1]); } } catch (e) {} return [...out].sort(); },
-  hear:(name) => preview('/SOUNDS/' + radioVoice() + '/' + name + '.wav'), ledLayout:() => LEDS.LAYOUT[(boardOf(radioOut() || '') || radioDef().board || '').toLowerCase()] || null,
+  hear:(name) => preview('/SOUNDS/' + radioVoice() + '/' + name + '.wav'), ledLayout:() => STICKUI.lay(),
   save:(blob, name) => { const a = h('a', {href:URL.createObjectURL(blob), download:name}); window.__lastDownload = {name, blob}; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
 };
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */

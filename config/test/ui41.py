@@ -37,7 +37,7 @@ async def add(pg, nd, touch=False):   # a need of the list, then waiting for its
     await (pg.tap if touch else pg.click)('#wrMore'); await settle(pg, 120); await (pg.tap if touch else pg.click)('.wrall [data-need="%s"]' % nd); await settle(pg, 170)
 async def tie(pg, nd, c, touch=False): await add(pg, nd, touch); await tap(pg, c, touch); await yes(pg)
 async def slide(pg, sel, v): await pg.locator(sel).evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles:true})); }", v); await settle(pg, 120)
-THR = '#wrSet input[data-stick="Gaz"], #wrSet input[data-stick="Throttle"]'
+THR = '#wrSet input[data-key="Thr"]'
 async def press(pg, tok, w=300): await pg.click('#wrSet [data-st="%s"]' % tok); await settle(pg, w)
 async def write(pg):
     if not await ev(pg, '__etxTest.MV.state.edit'): await pg.click('#bWrite'); await settle(pg)
@@ -53,7 +53,13 @@ async def fit(pg, tag):
       return {over:document.documentElement.scrollWidth - W, bad:bad.slice(0, 4), small:small.slice(0, 6), cut:[...document.querySelectorAll('#wr .wrnm b, #wr .wrgist, #wr .wrst, #wr .wrb, #wr .wrar')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map(e => e.innerText).slice(0, 4)}; }""")
     check(r['over'] <= 0 and not r['bad'] and not r['small'] and not r['cut'], '%s: nothing out of the screen, nothing cut, targets large enough %r' % (tag, {k: v for k, v in r.items() if v}))
 WIRED = "() => [...document.querySelectorAll('#wrWires g[data-w]')].map(g => [g.dataset.w, +g.getAttribute('opacity'), g.children[1].getAttribute('stroke'), g.children[1].getAttribute('stroke-dasharray') || '', +g.children[1].getAttribute('stroke-width')])"
-async def wired(pg): return await ev(pg, WIRED)
+async def wired(pg):   # the wires, once drawn and still (a busy machine draws them later)
+    w = await ev(pg, WIRED)
+    for _ in range(12):
+        await pg.wait_for_timeout(90); n = await ev(pg, WIRED)
+        if n and n == w: break
+        w = n
+    return w
 async def wire(pg, c, k, tag):
     # the wire leaves the control and reaches the card of its need
     r = await ev(pg, """([c, k]) => { const g = document.querySelector('#wrWires g[data-w="' + k + '|' + c + '"]'); if (!g) return 'none'; const [a, z] = [...g.querySelectorAll('circle')].map(e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }), near = (q, e, m) => { const b = e.getBoundingClientRect(); return q[0] > b.left - m && q[0] < b.right + m && q[1] > b.top - m && q[1] < b.bottom + m; };

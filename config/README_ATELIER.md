@@ -1,4 +1,4 @@
-# Atelier de développement — EdgeTX Switcher Config, éditeur de paramétrage (v0.19.0)
+# Atelier de développement — EdgeTX Switcher Config, éditeur de paramétrage (v0.19.1)
 
 *English summary: this folder holds the editor (`src/`), its test bench (`test/`), its tools and the reference copy of the radio script (`reference/`). Quick start: `sh install.sh` then `sh run_tests.sh`. See also [../DEVELOPMENT.md](../DEVELOPMENT.md).*
 
@@ -10,7 +10,7 @@ L'éditeur est un seul fichier `index.html`. Il est publié sous trois formes à
 
 ```
 sh config/install.sh          # depuis la racine du dépôt : vérifie Node et Python, installe ce qui manque, fabrique dist/
-sh config/run_tests.sh        # tous les essais (67 suites) ; code de sortie 0 seulement si tout réussit
+sh config/run_tests.sh        # tous les essais (71 suites) ; code de sortie 0 seulement si tout réussit
 ```
 
 `install.sh` vérifie Node (18 ou plus) et Python 3, installe au besoin les modules Python `lupa` (Lua dans Python, pour le vrai `swlib.lua`), `pillow` (icônes), `lz4` (polices) et `playwright` (essais d'interface) — versions fixées dans `requirements-dev.txt` à la racine. Il utilise le Chrome de la machine s'il existe, sinon le Chromium de Playwright, puis fabrique une première fois `dist/`. Sur un poste, un module impossible à installer ne bloque rien : les essais qui en dépendent sont signalés « ignoré ». Sur GitHub (variable `CI`), une suite ignorée compte comme un échec.
@@ -78,7 +78,8 @@ sh config/run_tests.sh        # tous les essais (67 suites) ; code de sortie 0 s
 | retouch | `test/retouch.js` | 0.19.0 : réglages faits à la main changés morceau par morceau (`WIRES.retouch`, `recipe`) : nom, valeur, bips, seuil, sens, condition ajoutée ou retirée, commande tournée ; seul le morceau voulu change, le reste du modèle est identique. |
 | ui41 | `test/ui41.py` | 0.18.0, 0.19.0 : partie Relier : commande puis besoin, besoin puis commande, câble tiré, clavier ; armement juste et refusé avec la raison ; conditions, choix, seuils dans les deux sens, façons d'appuyer ; commande déjà prise, déposée sur un réglage (les deux, à la place) ; chaque besoin pour chaque appareil ; une annulation par lien ; sauvegarde relue ; modèle fait à la main reconnu, changé morceau par morceau, corrigé ; avion à 13 commandes et sélecteur 6 positions, voiture ; pages de boutons, touches libres ; lecture seule, sans `radio.yml` ; téléphone FR / EN, clair et sombre. |
 | ui42 | `test/ui42.py` | 0.19.0 : fond de l'aperçu pris dans le thème de la radio, tenu à jour, choix de l'utilisateur respecté. |
-| ui43 | `test/ui43.py` | 0.19.0 : partie Relier, affichage : câbles tous différents, réglage ou commande choisis, tous les liens, besoins ajoutés pour la session ; bips, annonces, sons, vibreur et LEDs ; trims et LEDs des manches ; les 20 radios, chaque commande à sa place (`test/fixtures/hw_controls.json`, tiré du firmware), noms lisibles et séparés ; largeurs de 360 à 1920 ; planches en couleurs et en gris, impression, images, modèle chargé. |
+| ui43 | `test/ui43.py` | 0.19.0 : partie Relier, affichage : câbles tous différents, réglage ou commande choisis, tous les liens, besoins ajoutés pour la session ; bips, annonces, sons, vibreur et LEDs ; trims et LEDs des manches ; les 20 radios, chaque commande à sa place (`test/fixtures/hw_controls.json`, tiré du firmware), noms lisibles et séparés ; largeurs de 360 à 1920 ; planches en couleurs et en gris, impression, PDF relu page par page, modèle chargé. 0.19.1 : aucun câble en travers des interrupteurs, sur les 20 radios ; gaz vraiment envoyés ; radio choisie dans les réglages, dessinée tout de suite et gardée. |
+| radioart | `test/radioart.js` | 0.19.1 : les 20 radios comme des objets : rien l'un sur l'autre, tout sur le boîtier, chaque commande de la liste matérielle d'EdgeTX à une seule place, quel que soit le modèle ouvert. |
 | settings | `test/settings.js` | 0.11.0–0.13.0 : 2300 changements de réglages (positions des interrupteurs au démarrage, noms, image, minuteurs, réglages du modèle, écolage, alertes, modules, failsafe, capteurs, réglages et écolage de la radio) rejoués à l'octet près contre la référence du firmware (`tools/oracle/settings.js`) ; contrôles avant écriture (somme de contrôle, valeur en lecture seule refusée, structure à zéro retirée comme le firmware). |
 | ui25 | `test/ui25.py` | 0.9.0 : vue Modèle (lecture seule) sur ordinateur et téléphone, en français et en anglais : ouverture depuis l'accueil et la barre du haut, modèle et `radio.yml` choisis ensemble ou trouvés sur la carte, état du contrôle, chaîne de CH5, références cliquables, toutes les parties, raccourcis inactifs, Échap, langue changée, fichier illisible, version inconnue, retour à la configuration intacte, rien d'écrit ni de téléchargé. 0.10.0 : modèle de l'ensemble du lieu de travail, fichiers .yml seuls importés (illisible, EdgeTX 2.9). |
 | render | `test/render.py` | Aperçu de l'écran image par image (217 images : TinyWhoop, 14 exemples, fichiers d'essai ; toutes les pages en EDITION et TEST, menu Footer), comparé aux empreintes de `test/render_golden.json` (faites avec l'éditeur 0.7.6 ; en 0.8.1, les 6 images de `touch_ok.txt` en EDITION montrent « MODE EDITION » dans la barre virtuelle). Changement voulu du dessin : `python3 test/render.py --update`. |
@@ -107,6 +108,7 @@ Les copies d'écran des essais sont écrites dans `shots/`. Limite : la phase 4 
 | `src/wires.js`, `src/wireui.js` | Relier un bouton à un besoin : catalogue des besoins et des conditions, écriture d'un lien en réglages EdgeTX, relecture, lecture et retouche des réglages faits à la main, places libres (sans écran) ; puis la partie Relier de la page Modèle. |
 | `src/radioart.js` | Dessin des 20 radios vues de face : place de chaque commande (`LAY`), boîtier peint une fois, pièces mobiles en SVG. Ni nom de marque ni logo. |
 | `src/wireprint.js` | Planches à imprimer : tous les liens sur des feuilles A4, en couleurs ou en niveaux de gris. |
+| `src/pdf.js`, `src/pdffont.js` | PDF vectoriel écrit par les mêmes appels de dessin qu'un canevas ; police de l'éditeur incorporée (`python3 tools/make_pdffont.py` après un changement de police). |
 | `src/sample.js` | Données générées : exemples FR et EN du widget (bouton « Nouveau »). |
 | `src/app.js`, `src/i18n.js`, `src/style.css`, `src/shell.html`, `src/draw.js` | Interface, textes FR / EN, styles, squelette de page, icônes. |
 | `build.py` | Assemble `dist/index.html`. |
