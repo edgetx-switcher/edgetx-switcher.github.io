@@ -148,9 +148,9 @@ const SF_FUNCS = ['OVERRIDE_CHANNEL', 'TRAINER', 'INSTANT_TRIM', 'RESET', 'SET_T
   'PLAY_SCRIPT', 'BACKGND_MUSIC', 'BACKGND_MUSIC_PAUSE', 'VARIO', 'HAPTIC', 'LOGS', 'BACKLIGHT', 'SCREENSHOT', 'RACING_MODE', 'DISABLE_TOUCH', 'SET_SCREEN', 'DISABLE_AUDIO_AMP', 'RGB_LED', 'PUSH_CUST_SWITCH'];
 const unqs = (v) => String(v == null ? '' : v).replace(/^"(.*)"$/, '$1');
 function sfFromFile(x){
-  const func = x.func, p = unqs(x.def).split(','), n = (SF_PARAMS[func] || []).length;
-  const out = {swtch:unqs(x.swtch) || 'NONE', func, p:p.slice(0, n), active:p[n] === undefined ? true : p[n] === '1', repeat:null};
-  if (SF_REPEAT.includes(func)) out.repeat = p[n + 1] === undefined ? (func === 'PLAY_SCRIPT' || func === 'RGB_LED' ? 'On' : '1x') : p[n + 1];
+  const func = x.func, z = Y.cfDef(func, x.def);
+  const out = {swtch:unqs(x.swtch) || 'NONE', func, p:z.p, active:z.active, repeat:null};
+  if (SF_REPEAT.includes(func)) out.repeat = z.repeat === null ? (func === 'PLAY_SCRIPT' || func === 'RGB_LED' ? 'On' : '1x') : z.repeat;
   return out;
 }
 function sfDefOf(x){

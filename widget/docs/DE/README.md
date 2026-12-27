@@ -1,6 +1,6 @@
 # EdgeTX Switcher — Deutsch
 
-> Diese Kurzanleitung wurde mit KI-Unterstützung übersetzt und nicht von Muttersprachlern geprüft. Die vollständigen Handbücher gibt es auf Englisch und Französisch; sie sind maßgeblich.
+> Diese Kurzanleitung wurde mit KI-Unterstützung übersetzt und nicht von Muttersprachlern geprüft. Die vollständigen Handbücher gibt es auch auf Deutsch ([Benutzerhandbuch](MANUAL.md), [Editor](EDITOR.md)); im Zweifel gelten Englisch und Französisch.
 
 Mehrere Funktionsseiten für die sechs beleuchteten Tasten SW1 bis SW6 Ihrer EdgeTX-Farbfernsteuerung und ein grafischer Editor (EdgeTX Switcher Config), um sie am Computer, Smartphone oder Tablet einzurichten. Frei und quelloffen (GPL-3.0). In der Praxis erprobt an einer RadioMaster TX15 MAX (EdgeTX 2.12.5).
 
@@ -10,7 +10,7 @@ Mehrere Funktionsseiten für die sechs beleuchteten Tasten SW1 bis SW6 Ihrer Edg
 
 1. Laden Sie `EdgeTX-Switcher_v<Version>.zip` von der [Download-Seite](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest) herunter.
 2. Entpacken Sie die Datei und kopieren Sie den Inhalt in das Hauptverzeichnis der SD-Karte der Fernsteuerung (die Ordner `SCRIPTS` und `WIDGETS` werden automatisch zusammengeführt).
-3. Folgen Sie den Schritten ② bis ⑥ im Kapitel „Install on the radio“ (Englisch) bzw. „Installer sur la radio“ (Französisch) des vollständigen Handbuchs, oder lassen Sie den Editor das bei per USB verbundener Fernsteuerung erledigen. Die Meldungen der Fernsteuerung gibt es in dieser Sprache (`LANGUAGE = DE`).
+3. Folgen Sie den Schritten ② bis ⑥ im Kapitel [Installation auf der Fernsteuerung](MANUAL.md#installation-auf-der-fernsteuerung) des Benutzerhandbuchs, oder lassen Sie den Editor das bei per USB verbundener Fernsteuerung erledigen. Die Meldungen der Fernsteuerung gibt es in dieser Sprache (`LANGUAGE = DE`).
 
 ## 2. Den Editor installieren (nur einmal)
 
@@ -28,5 +28,6 @@ Mehrere Funktionsseiten für die sechs beleuchteten Tasten SW1 bis SW6 Ihrer Edg
 
 ## Hilfe
 
-- Vollständige Handbücher (maßgeblich): [English — Benutzerhandbuch](../EN/MANUAL.md) · [English — Editor-Handbuch](../EN/EDITOR.md) · [Français — Manuel d’utilisation](../FR/MANUAL.md) · [Français — Manuel de l’éditeur](../FR/EDITOR.md)
+- Vollständige Handbücher: [Benutzerhandbuch](MANUAL.md) · [Editor-Handbuch](EDITOR.md)
+- Maßgeblich: [English — User manual](../EN/MANUAL.md) · [English — Editor manual](../EN/EDITOR.md) · [Français — Manuel d’utilisation](../FR/MANUAL.md) · [Français — Manuel de l’éditeur](../FR/EDITOR.md)
 - Probleme, Ideen und Berichte zu anderen Fernsteuerungen: Seite [Issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues/new/choose) (bitte auf Englisch oder Französisch schreiben).

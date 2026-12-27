@@ -109,11 +109,11 @@ async def leds(b, url, errs):
     for side, a in (('l', 262), ('r', 82)):
         q = [max(await at(pg, side, 'small', a + d)) for d in (0, 72, 144, 216, 288)]; check(q[0] > 200 and max(q[1:]) < 120, 'one LED lit, %s stick: seen at %d degrees only %r' % (side, a, q))
     await ctx.close()
-    # scripts of the SD card first; one missing, one wrong, one endless, one that asks for something else
+    # scripts of the SD card first; one missing, one wrong, one endless, one that plays a sound (as on the radio)
     f = card(fns(('red', 'ON'), ('Green', '!ON'), ('nope', 'ON'), ('bad', 'ON'), ('loop', 'ON'), ('tone', 'ON')))
     f.update({'SCRIPTS/RGBLED/red.lua':'return {run = function() for i = 0, 19 do setRGBLedColor(i, 1, 2, 200) end applyRGBLedColors() end}', 'SCRIPTS/RGBLED/bad.lua':'local n = 0\nreturn {run = function() local a = nil + 1 end}', 'SCRIPTS/RGBLED/loop.lua':'return {run = function() while true do end end}', 'SCRIPTS/RGBLED/tone.lua':'return {run = function() playTone(1, 2, 3) end}'})
     ctx, pg = await page(b, errs); await start(pg, url, f); await test_mode(pg); check(set(await led(pg)) == {'1,2,200'}, 'the script of the SD card is the one that runs')
-    n = await pg.inner_text('#simbar [data-gimnote]'); check(all(x in n for x in ('Green.lua n’est pas dans', 'nope.lua n’est pas dans', 'bad.lua s’arrête sur une erreur, ligne 2', 'loop.lua ne se termine pas', 'tone.lua appelle playTone')), 'the others: said in clear\n%s' % n)
+    n = await pg.inner_text('#simbar [data-gimnote]'); check(all(x in n for x in ('Green.lua n’est pas dans', 'nope.lua n’est pas dans', 'bad.lua s’arrête sur une erreur, ligne 2', 'loop.lua ne se termine pas')) and 'tone.lua' not in n, 'the others: said in clear; the script that plays a sound runs as on the radio\n%s' % n)
     await model(pg, 'test'); check('nope.lua' in await pg.inner_text('#mvLive [data-gimnote]'), 'on the Model page too'); await ctx.close()
     # no LED function, or a radio without LEDs: nothing more on the Buttons page; the sticks stay on the Model page
     for what, f in (('no LED function', card(re.sub(CUT, 'customFn: \r\n', OWN))), ('a radio without LEDs', card(radio=RADIO.replace('board: tx15', 'board: t15')))):

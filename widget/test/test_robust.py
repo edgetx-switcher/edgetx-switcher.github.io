@@ -9,7 +9,7 @@ Regles verifiees partout :
 """
 import os, random, sys, time
 sys.path.insert(0, os.path.dirname(__file__))
-from harness import Sim, CHAR_DOWN, plain
+from harness import Sim, CHAR_DOWN, plain, TWIN
 import test_swpage as T
 from test_swpage import sd_with, load_widget, in_zone, check, SD_SRC, FIXTURE
 
@@ -250,12 +250,14 @@ def test_environment_errors():
     s.boot()
     s.step(4)
     s.wid_state.lua.execute('lcd.drawAnnulus = nil')
+    twin, TWIN[0] = TWIN[0], False                             # le dessin retenu n'emploie pas lcd.drawAnnulus : il n'est pas en panne
     W = s.wid_state
     m = W.load('/WIDGETS/SwPage/main.lua')
     w, c, n = load_widget(W, m, *ZONE[0])
     check(w.err is None, 'sans drawAnnulus : %r' % w.err)
     msgs = refresh(W, m, w, *ZONE[0], 'sans arcs')
     check(not msgs and not any(d[0] == 'annulus' for d in W.draw) and len(W.draw) > 30, 'sans drawAnnulus : coins carres')
+    TWIN[0] = twin
 
 
 def demo_cfg(hl):
@@ -627,7 +629,46 @@ def test_no_garbage_per_cycle():
         # la seule allocation est celle de la pile d'appels, une fois (identique pour 1 ou 3000 passages)
         check(e2 <= e1 + 64, 'moteur : %d octets alloues en 3000 cycles au repos (1 cycle : %d)' % (e2, e1))
         check(w2 <= w1 + 64, 'widget : %d octets alloues en 3000 affichages (1 affichage : %d)' % (w2, w1))
+        w0, w1, w2 = alloc_probe.widget_alloc(cfg, 3000, press, retained=True)
+        check(w2 <= w1 + 64, 'widget, dessin retenu : %d octets alloues en 3000 affichages (300 affichages : %d)' % (w2, w1))
     print('   au repos : 0 octet alloue par cycle du moteur et par affichage du widget (3000 passages, 3 parametrages)')
+
+
+
+def test_zone_that_changes():
+    """Le meme widget passe de la zone 1 x 1 a l'ecran entier (toucher prolonge) et en revient : le dessin retenu reprend la
+    nouvelle taille, rien n'est coupe."""
+    for hl in ('FILL', 'FRAME'):
+        s = Sim(sd_with(USER.decode('utf-8').replace('HIGHLIGHT = FRAME', 'HIGHLIGHT = ' + hl)))
+        s.boot()
+        s.step(4)
+        W, m, w = widget(s, *ZONE[0])
+        shown = 0
+        for zw, zh in (ZONE[0], LCD[0], ZONE[0], LCD[0], (200, 100), ZONE[0]):
+            w.zone.w, w.zone.h = zw, zh
+            for _ in range(30):
+                s.step(1)
+                s.radio.t += 7
+                refresh(W, m, w, zw, zh, hl)
+            shown += any(d[0] == 'text' for d in W.draw)
+        check(shown >= 5, 'tableau dessine dans les deux tailles : %d' % shown)
+
+
+def test_classic_file():
+    """Secours : un fichier vide nomme classic.txt dans le dossier du widget, et les deux widgets redessinent tout a chaque
+    fois avec les fonctions lcd ; sans lui, le dessin est retenu."""
+    from harness import LuaState
+    from lvfake import Screen
+    for there in (False, True):
+        root = sd_with(USER.decode('utf-8'))
+        if there:
+            open(os.path.join(root, 'WIDGETS', 'SwPage', 'classic.txt'), 'w').close()
+        s = Sim(root)
+        s.boot()
+        for name in ('SwPage', 'SwPgNum'):
+            st = LuaState(s.radio, with_lcd=True, shadow=True)
+            Screen(st).install()
+            check(bool(st.load('/WIDGETS/%s/main.lua' % name).useLvgl) is not there, '%s, classic.txt %s' % (name, there))
 
 
 if __name__ == '__main__':

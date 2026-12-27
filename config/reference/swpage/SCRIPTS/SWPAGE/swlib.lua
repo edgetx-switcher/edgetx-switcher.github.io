@@ -13,7 +13,7 @@
 
 local M = {}
 
-M.VERSION   = "0.7.3"
+M.VERSION   = "0.7.4"
 M.DIR       = "/SCRIPTS/SWPAGE/"
 M.ERRFILE   = "/SCRIPTS/SWPAGE/error.log"
 M.LANGDIR   = "/SCRIPTS/SWPAGE/LANG/"   -- un dossier par langue : LANG/<code>/messages.txt
@@ -2273,6 +2273,13 @@ function M.step(st, n, budget)
     return false
   end
   return true
+end
+
+-- Le parametrage est lu : la partie de la bibliotheque qui lit le fichier est rendue a la memoire. Il reste la mise en
+-- page, les textes des messages et ce que les widgets relisent. (M.begin absent : la bibliotheque est a recharger.)
+function M.dropReader()
+  M.begin, M.step, M.load, M.configPath, M.setLanguage, M.switch, M.picto = nil, nil, nil, nil, nil, nil, nil
+  M.pageRef, M.isTrim, M.PICNAMES = nil, nil, nil
 end
 
 -- Chargement complet en un appel (moteur). Retourne cfg, ou nil + message d'erreur.

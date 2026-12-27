@@ -1,6 +1,6 @@
 # EdgeTX Switcher — Italiano
 
-> Questa guida rapida è stata tradotta con l’aiuto dell’IA e non è stata rivista da un madrelingua. I manuali completi sono in inglese e in francese e fanno fede.
+> Questa guida rapida è stata tradotta con l’aiuto dell’IA e non è stata rivista da un madrelingua. I manuali completi esistono anche in italiano ([uso](MANUAL.md), [editor](EDITOR.md)); in caso di dubbio fanno fede l’inglese e il francese.
 
 Diverse pagine di funzioni per i sei pulsanti illuminati da SW1 a SW6 della vostra radio a colori EdgeTX, e un editor visuale (EdgeTX Switcher Config) per configurarle da computer, smartphone o tablet. Libero e open source (GPL-3.0). Provato davvero su una RadioMaster TX15 MAX (EdgeTX 2.12.5).
 
@@ -10,7 +10,7 @@ Diverse pagine di funzioni per i sei pulsanti illuminati da SW1 a SW6 della vost
 
 1. Scaricate `EdgeTX-Switcher_v<versione>.zip` dalla [pagina di download](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
 2. Decomprimetelo e copiate il contenuto nella radice della scheda SD della radio (le cartelle `SCRIPTS` e `WIDGETS` si uniscono da sole).
-3. Seguite i passi da ② a ⑥ del capitolo «Install on the radio» (inglese) o «Installer sur la radio» (francese) del manuale completo, oppure lasciate fare all’editor con la radio collegata via USB. I messaggi della radio esistono in questa lingua (`LANGUAGE = IT`).
+3. Seguite i passi da ② a ⑥ del capitolo [Installazione sulla radio](MANUAL.md#installazione-sulla-radio) del manuale d’uso, oppure lasciate fare all’editor con la radio collegata via USB. I messaggi della radio esistono in questa lingua (`LANGUAGE = IT`).
 
 ## 2. Installare l’editor (una sola volta)
 
@@ -28,5 +28,6 @@ Aprite **https://edgetx-switcher.github.io/** e seguite i passi del vostro dispo
 
 ## Aiuto
 
-- Manuali completi (riferimento): [English — Manuale d’uso](../EN/MANUAL.md) · [English — Manuale dell’editor](../EN/EDITOR.md) · [Français — Manuel d’utilisation](../FR/MANUAL.md) · [Français — Manuel de l’éditeur](../FR/EDITOR.md)
+- Manuali completi: [Manuale d’uso](MANUAL.md) · [Manuale dell’editor](EDITOR.md)
+- Riferimento: [English — User manual](../EN/MANUAL.md) · [English — Editor manual](../EN/EDITOR.md) · [Français — Manuel d’utilisation](../FR/MANUAL.md) · [Français — Manuel de l’éditeur](../FR/EDITOR.md)
 - Problemi, idee e rapporti su altre radio: pagina [Issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues/new/choose) (scrivete in inglese o in francese).

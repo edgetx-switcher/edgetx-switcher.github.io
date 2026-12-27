@@ -1,4 +1,4 @@
-# Atelier de développement EdgeTX Switcher (script de la radio, nom technique SwPage) — v0.7.3
+# Atelier de développement EdgeTX Switcher (script de la radio, nom technique SwPage) — v0.7.4
 
 *English summary: this folder holds the radio script (`sd/`), its documentation (`docs/`), its test bench (`test/`), generators (`tools/`) and packaging (`make_package.sh`). Quick start: `sh tools/get_edgetx.sh` then `sh run_tests.sh`. See also [../DEVELOPMENT.md](../DEVELOPMENT.md).*
 
@@ -47,6 +47,14 @@ Textes du capteur `FM` : Betaflight ajoute `*` (désarmé), `!` (armement refus�
 `LANG/<CODE>/telfail.wav` (DE, EN, ES, FR, NL) : 16 kHz, mono, faits avec la synthèse vocale Piper (voix et licences : `THIRD_PARTY.md`). Les autres langues utilisent l'anglais.
 
 L'éditeur a un portage de ce moteur (`config/src/tele.js`). Après un changement de `swpage.lua` : `python3 test/record_tele.py`, qui enregistre la référence rejouée par `config/test/tele.js`.
+
+## Dessin retenu (0.7.4)
+
+Les deux widgets déclarent `useLvgl = true` : la radio garde à l'écran des objets LVGL, et le widget ne crée ou ne change que ceux qui diffèrent. Le code de mise en page est le même qu'avant : seules les fonctions de dessin (`dFill`, `dRect`, `dText`, `dAnn`, `dTri`, `dCirc`) changent, et chacune compare sa demande avec l'objet déjà posé au même rang de la couche. Une page très chargée est composée en plusieurs appels (`WORK`, `PAUSE`, `HALT`). Sans `lvgl`, ou avec un fichier vide `/WIDGETS/SwPage/classic.txt`, les fonctions `lcd` d'origine servent.
+
+Ce qui est propre à EdgeTX 2.12.5 : `set` ne change ni l'épaisseur, ni le remplissage, ni les arrondis (l'objet est refait) ; un triangle modifié passe devant (il a sa propre boîte) ; un rectangle ou une boîte posés en plein écran deviennent sensibles au toucher (traits épais à la place) ; un seul appui peut être compté deux ou trois fois (`w.tapped`) ; un appel est limité à 20 000 instructions.
+
+Dans le banc, `test/lvfake.py` remplace chaque widget par deux exemplaires du même code, l'un classique, l'autre retenu : à chaque affichage de chaque suite, les deux images doivent être les mêmes, dans le même ordre, sans objet de trop, et chaque appel doit rester sous 18 000 instructions. Le firmware entier a servi d'arbitre (`config/tools/oracle/zz_screen.cpp`) : mêmes images avec l'ancien et le nouveau script, au pixel près sauf les bords obliques des triangles.
 
 ## Banc d'essai
 

@@ -524,6 +524,8 @@ def test_engine_cost_and_no_garbage_with_footer():
     w0, w1, w2 = alloc_probe.widget_alloc(USER, 3000, (), hold=(SF,))
     check(e2 <= e1 + 64, 'moteur, Footer affiche : %d octets en 3000 cycles' % e2)
     check(w2 <= w1 + 64, 'widget, Footer affiche : %d octets en 3000 affichages' % w2)
+    w0, w1, w2 = alloc_probe.widget_alloc(USER, 3000, (), hold=(SF,), retained=True)
+    check(w2 <= w1 + 64, 'widget, dessin retenu, Footer affiche : %d octets en 3000 affichages' % w2)
     t = with_footer('', pages=pic_pages(PICNAMES[:12]))
     w0, w1, w2 = alloc_probe.widget_alloc(t, 3000, (1, 3))
     check(w2 <= w1 + 64, 'widget, pictogrammes : %d octets en 3000 affichages' % w2)

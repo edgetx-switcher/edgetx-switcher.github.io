@@ -29,7 +29,6 @@ const TRIM_SW_SHOW = ['Rud←', 'Rud→', 'Ele↓', 'Ele↑', 'Thr↓', 'Thr↑'
 const RESET_P = ['Tmr1', 'Tmr2', 'Tmr3', 'All', 'Tele', 'Trims'];
 const SOUNDS = ['Bp1', 'Bp2', 'Bp3', 'Wrn1', 'Wrn2', 'Chee', 'Rata', 'Tick', 'Sirn', 'Ring', 'SciF', 'Robt', 'Chrp', 'Tada', 'Crck', 'Alrm'];
 const GV_MODES = ['Cst', 'Src', 'SrcRaw', 'GVar', 'IncDec'];
-const HAS_REPEAT = ['PLAY_SOUND', 'PLAY_TRACK', 'PLAY_VALUE', 'PLAY_SCRIPT', 'RGB_LED', 'HAPTIC', 'SET_SCREEN'];   /* HAS_REPEAT_PARAM (myeeprom.h) */
 
 /* labels of the pots and sliders as the radio shows them (P1 is shown S1 on a TX15): from the EdgeTX sources,
    radio/util/hw_defs/legacy_names.py (hardware name -> label), by board */
@@ -48,7 +47,7 @@ function context(m, radio){
     const pc = radio.potsConfig || {}; for (const k of Object.keys(pc)){ ctx.potNames[k] = pc[k].name || ''; ctx.potType[k] = pc[k].type || ''; }
   }
   /* function switches: written by name ("SW1:") in 2.12, by index in older files */
-  const cs = m.customSwitches || {}; for (const k of Object.keys(cs)){ const nm = /^\d+$/.test(k) ? 'SW' + (+k + 1) : k; if (!ctx.swType[nm] && cs[k] && cs[k].type) ctx.swType[nm] = cs[k].type; }
+  const cs = m.customSwitches || Y.oldButtons(m); for (const k of Object.keys(cs)){ const nm = /^\d+$/.test(k) ? 'SW' + (+k + 1) : k; if (!ctx.swType[nm] && cs[k] && cs[k].type) ctx.swType[nm] = cs[k].type; }
   return ctx;
 }
 const withName = (base, name) => name ? base + ' ' + name : base;
@@ -163,9 +162,7 @@ function cfDef(func, def, ctx){
     }
     default: break;
   }
-  const act = take(); d.active = act === undefined ? true : act === '1';
-  if (HAS_REPEAT.includes(func)){ const r = take(); d.repeat = r === undefined ? null : r; }
-  if (p.length) d.extra = p.join(',');
+  const z = Y.cfDef(func, def); d.active = z.active; d.repeat = z.repeat; if (z.extra.length) d.extra = z.extra.join(',');
   return d;
 }
 

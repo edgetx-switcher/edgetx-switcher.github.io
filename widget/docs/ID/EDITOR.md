@@ -1,0 +1,1035 @@
+# EdgeTX Switcher Config — Panduan editor
+
+Versi 0.20.0
+
+> Panduan ini diterjemahkan dengan bantuan AI dan belum diperiksa oleh penutur asli. Bila ragu, panduan dalam bahasa [Inggris](../EN/EDITOR.md) dan [Prancis](../FR/EDITOR.md) menjadi rujukan. Nama menu EdgeTX dan tombol editor tetap dalam bahasa Inggris. Antarmuka editor tersedia dalam bahasa Inggris dan Prancis.
+
+**Atur EdgeTX Switcher sambil melihat layar transmitter Anda.** EdgeTX Switcher Config membuka satu set model (berkas tombol, model EdgeTX, pengaturan transmitter) dari salinan kartu Anda atau dari transmitter, Anda mengubahnya dengan klik, dan semuanya disimpan bersama. Ia juga dapat memasang skrip dan melengkapi model EdgeTX. Ia berjalan di komputer dan ponsel, tanpa sambungan Internet.
+
+**Berkas dan pengaturan Anda tidak pernah meninggalkan perangkat Anda. Tidak ada yang dikirim lewat Internet.** Editor bekerja sepenuhnya tanpa sambungan, bahkan dalam mode pesawat. Sebelum menulis, ia hanya membaca nomor versi terbarunya untuk memperbarui diri bila perlu.
+
+**Daftar isi**
+
+1. [Sekilas](#sekilas)
+2. [Memasang editor](#memasang-editor)
+3. [Langkah pertama](#langkah-pertama)
+4. [Mode TEST](#mode-test)
+5. [Mode EDIT](#mode-edit)
+6. [Pengumuman suara](#pengumuman-suara)
+7. [Mode sentuh dan bilah atas](#mode-sentuh-dan-bilah-atas)
+8. [Transmitter dengan pemilih 6 posisi](#transmitter-dengan-pemilih-6-posisi)
+9. [Pemeriksaan](#pemeriksaan)
+10. [Tempat kerja dan set](#tempat-kerja-dan-set)
+11. [Membuka atau mengimpor](#membuka-atau-mengimpor)
+12. [Menyimpan atau mengekspor](#menyimpan-atau-mengekspor)
+13. [Model EdgeTX](#model-edgetx)
+14. [Menghubungkan kendali ke kebutuhan](#menghubungkan-kendali-ke-kebutuhan)
+15. [Menghubungkan tombol ke kanal](#menghubungkan-tombol-ke-kanal)
+16. [Pemeriksaan di darat](#pemeriksaan-di-darat)
+17. [Membaca model EdgeTX secara utuh](#membaca-model-edgetx-secara-utuh)
+18. [Profil siap pakai](#profil-siap-pakai)
+19. [Riwayat](#riwayat)
+20. [Log](#log)
+21. [Keluar](#keluar)
+22. [Pengaturan alat](#pengaturan-alat)
+23. [Pintasan papan ketik](#pintasan-papan-ketik)
+24. [Memperbarui, menghapus pemasangan](#memperbarui-menghapus-pemasangan)
+25. [Pertanyaan yang sering diajukan](#pertanyaan-yang-sering-diajukan)
+26. [Melaporkan masalah](#melaporkan-masalah)
+27. [Riwayat versi](#riwayat-versi)
+
+## Sekilas
+
+| | |
+| --- | --- |
+| 👀 **Hasilnya terlihat** | Pratinjau meniru layar transmitter piksel demi piksel, dengan huruf dan tata letak yang sama. |
+| 🎮 **Dicoba sebelum terbang** | Dalam mode TEST, tombol, halaman, menu Footer, kunci, dan mode sentuh bereaksi seperti di transmitter, termasuk pengumuman suara. |
+| ✅ **Disimpan tanpa kesalahan** | Berkas diperiksa persis seperti di transmitter, dengan pesan yang sama. Model EdgeTX juga diperiksa. |
+| 💾 **Semuanya bersama** | Editor bekerja pada tempat kerja (struktur Companion atau transmitter): EdgeTX Switcher, tombol, model EdgeTX, pengaturan transmitter, dan berkas yang dipakai dibaca, disimpan, dan disalin bersama, tidak pernah separuh. |
+| 🧩 **Model dilengkapi** | Tombol SW1 sampai SW6, logical switch, dan special function diatur untuk Anda, tanpa menyentuh yang Anda atur sendiri. |
+| 🔌 **Satu kendali, satu kebutuhan** | Anda menghubungkan switch ke “Arm”, “Flight mode” atau “Flaps” dengan kabel; editor menulis logical switch dan kanalnya. |
+| 🔗 **Tombol dihubungkan ke kanal** | Editor menyebutkan apa yang dikirim tiap tombol, menulis mix untuk Anda, dan memberi rentang yang harus dimasukkan di flight controller. |
+| 🛬 **Diperiksa di darat dengan lembar** | Semua yang dilakukan model, baris demi baris, dengan nilai yang diharapkan dan kotak centang. |
+| 🕒 **Tidak ada yang hilang** | Setiap pembukaan dan setiap penyimpanan menyisakan versi bertanggal; sebuah log menyimpan setiap pesan. |
+| 📝 **Berkas tetap milik Anda** | Hanya baris yang diubah yang berubah; komentar Anda dipertahankan. |
+
+Editor bersifat opsional: berkas pengaturan tetap berupa teks biasa yang dapat diubah penyunting teks mana pun. Semuanya berjalan secara lokal di perangkat Anda.
+
+## Memasang editor
+
+> 🔒 **Berkas dan pengaturan Anda tidak pernah meninggalkan perangkat Anda. Tidak ada yang dikirim lewat Internet.**
+> Editor dipasang sekali, lalu berjalan tanpa sambungan, bahkan dalam mode pesawat.
+
+Layar sambutan editor juga menampilkan langkah-langkah ini, dengan yang untuk perangkat Anda lebih dulu, sampai editor terpasang.
+
+Ada dua cara memasangnya, sesuai pilihan Anda:
+
+| | |
+| --- | --- |
+| 🌐 **Dari halaman editor** (paling mudah) | Alamat Internet dipakai **hanya sekali** untuk mengambil editor, seperti unduhan. Setelah itu ia dibuka dari ikonnya, tanpa Internet. Berkas Anda tidak pernah lewat Internet. |
+| 📦 **Dari berkas zip** (100% luring) | Agar tidak pernah memakai alamat Internet: Anda mengunduh `EdgeTX-Switcher-Config-App.zip` sekali, lalu semuanya terjadi di komputer Anda. |
+
+**Alamat editor:** [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)
+Sepenuhnya luring: `EdgeTX-Switcher-Config-App.zip` di [halaman unduhan](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
+
+**Perangkat apa yang Anda pakai?** Ikuti bagiannya di bawah ini.
+
+| Perangkat | Bagian yang diikuti |
+| --- | --- |
+| 🤖 Ponsel atau tablet **Android** | “Ponsel atau tablet Android” |
+| 📱 **iPhone** atau **iPad** | “iPhone atau iPad” |
+| 🪟 Komputer **Windows**, 🍎 **Mac** atau 🐧 **Linux** | “Komputer: dari halaman editor” atau “Komputer: 100% luring” |
+
+Peramban yang disarankan: **Google Chrome** atau **Microsoft Edge**. Hanya keduanya yang menulis langsung ke kartu SD transmitter. Peramban lain juga bisa, tetapi berkas yang disimpan masuk ke folder unduhan.
+
+Nama menu dapat sedikit berbeda menurut versi peramban.
+
+### Ponsel atau tablet Android
+
+1. Buka **Chrome** dan ketik alamat editor.
+   ➜ Editor muncul.
+2. Ketuk menu **⋮** (tiga titik, kanan atas).
+3. Ketuk **Install app** (atau **Add to Home screen**), lalu **Install**.
+   ➜ Ikon **Switcher Config** muncul di layar utama.
+
+![Memasang editor di Android](../EN/img/install_android.jpg)
+
+Selesai. Mulai sekarang, buka editor dengan mengetuk ikonnya: ia terbuka layar penuh dan berjalan tanpa Internet.
+
+Di ponsel, berkas yang disimpan masuk ke folder **Downloads**. Lalu salin ke folder `/SCRIPTS/SWPAGE/` di kartu SD transmitter.
+
+**Tanpa alamat Internet:** salin `index.html` ke ponsel, misalnya ke Downloads, lalu buka dengan Chrome dari pengelola berkas.
+
+**Lebih banyak ruang untuk layar transmitter:**
+- tombol **⛶ Full screen** di bilah atas menyembunyikan bilah alamat peramban dan bilah ponsel; tombol yang sama (atau gerakan Kembali) mengakhirinya;
+- bilah atas dan tab **Settings · Footer · Status** hanya tampil saat halaman berada di paling atas: keduanya menghilang begitu Anda menggulir turun beberapa piksel, dan kembali saat Anda menggulir ke paling atas;
+- bilah hanya menyisakan tombol tindakan yang berbagi lebarnya, bahkan dengan teks besar: nama berkas tampil di pratinjau, sedangkan bahasa dan log ada di pengaturan alat ⚙️; titik oranye pada **Save · Export** menandakan perubahan yang belum disimpan;
+- teks bantuan yang panjang diringkas menjadi beberapa kata diikuti **?**: sentuh untuk membaca seluruh bantuan.
+
+**Akses kartu SD di Android.** Chrome di Android meminta lagi akses ke folder kartu SD setiap kali editor dibuka: itu aturan keamanan peramban yang tidak dapat dihapus editor. Karena itu, saat dibuka layar sambutan menawarkan **Continue all**: satu sentuhan mengizinkan folder, lalu membuka kembali berkas terakhir Anda dengan gambar latar kartu.
+
+Jari pada tombol SW1 sampai SW6 menggulir halaman, seperti di tempat lain. Tekanan lama pada sebuah tombol tetap menyalinnya.
+
+![Editor di ponsel](../EN/img/editor_phone.jpg)
+
+### iPhone atau iPad
+
+1. Buka **Safari** dan ketik alamat editor.
+   ➜ Editor muncul.
+2. Ketuk tombol **Share** (kotak dengan panah ke atas).
+3. Ketuk **Add to Home Screen**, lalu **Add**.
+   ➜ Ikon **Switcher Config** muncul di layar utama.
+
+![Memasang editor di iPhone atau iPad](../EN/img/install_iphone.jpg)
+
+Selesai. Mulai sekarang, buka editor dengan mengetuk ikonnya.
+
+Di iPhone dan iPad, editor tidak dapat menulis langsung ke kartu SD: berkas yang disimpan masuk ke aplikasi **Files** (folder Downloads). Lalu salin ke folder `/SCRIPTS/SWPAGE/` di kartu SD transmitter, misalnya dengan komputer.
+
+Di iPhone dan iPad hanya halaman editor yang berfungsi: perangkat ini tidak membuka editor dari berkas. Hal ini belum dicoba di iPhone atau iPad sungguhan; jika ada yang tidak berfungsi, harap laporkan.
+
+### Komputer: dari halaman editor
+
+1. Buka **Chrome** atau **Edge** dan ketik alamat editor.
+   ➜ Editor muncul.
+2. Klik **Install the app** di bagian atas editor, atau ikon pemasangan kecil di kanan bilah alamat.
+3. Konfirmasikan dengan **Install**.
+   ➜ Editor terbuka di jendelanya sendiri, dan ikonnya muncul di menu Start, Dock, atau desktop.
+
+![Memasang editor di komputer](../EN/img/install_desktop.jpg)
+
+Selesai. Mulai sekarang, buka editor dari ikonnya, dengan atau tanpa Internet. Ia mengingat pengaturan, folder kartu SD, dan tujuan Anda.
+
+Di Mac, Safari juga dapat memasangnya (menu **File** > **Add to Dock**), tetapi hanya Chrome dan Edge yang menulis langsung ke kartu SD.
+
+### Komputer: 100% luring
+
+1. **Ekstrak** `EdgeTX-Switcher-Config-App.zip`:
+   - **Windows**: klik kanan berkas zip > **Extract All…**, lalu buka folder baru;
+   - **Mac**: klik ganda berkas zip: sebuah folder muncul di sampingnya.
+2. **Jalankan editor:**
+   - **Windows**: klik ganda **Start EdgeTX Switcher Config (Windows).bat**.
+     Jika Windows menampilkan “Windows protected your PC” (Windows melindungi PC Anda), klik **More info**, lalu **Run anyway**. Pesan ini muncul karena berkasnya gratis dan tidak ditandatangani perusahaan; ia hanya menjalankan editor di komputer ini.
+   - **Mac**: klik kanan **Start EdgeTX Switcher Config (Mac).command**, lalu **Open** (hanya pertama kali). Jika Mac masih menolak, buka **System Settings** > **Privacy & Security**, lalu klik **Open Anyway**. Diperlukan Python 3: jika tidak ada, jendelanya memberi tahu; gunakan halaman editor.
+   - **Linux**: jalankan `start-linux.sh` (perlu Python 3).
+   ➜ Jendela hitam kecil terbuka: biarkan terbuka. Editor lalu terbuka di Chrome atau Edge.
+3. Klik **Install the app** di bagian atas editor, lalu **Install**.
+   ➜ Editor terbuka di jendelanya sendiri, dan ikonnya muncul di menu Start, Dock, atau desktop.
+
+![Peringatan Windows saat pertama kali dijalankan](../EN/img/install_smartscreen.jpg)
+
+Selesai. Mulai sekarang, buka editor dari ikonnya: jendela hitam tidak diperlukan lagi. Server kecil peluncur hanya dapat dijangkau dari komputer ini.
+
+### Memastikan tidak ada yang lewat Internet
+
+Setelah pemasangan, matikan Wi-Fi (atau aktifkan mode pesawat), lalu buka editor dari ikonnya: ia bekerja normal. Editor tidak memakai layanan daring: tanpa statistik, tanpa iklan, tanpa akun. Satu-satunya yang dibacanya di Internet adalah nomor versi terbarunya, sebelum setiap penulisan, agar tetap mutakhir. Situs yang memuat halaman editor hanya melihat bahwa halaman dibuka, seperti halaman mana pun; ia tidak pernah melihat berkas Anda.
+
+### Tanpa memasang apa pun
+
+Di komputer, klik ganda `index.html` membuka editor di peramban. Ini praktis untuk mencoba. Dalam hal ini folder kartu SD harus dipilih setiap kali.
+
+### Jika pemasangan tidak berhasil
+
+- **Saya tidak melihat “Install the app”.** Gunakan Chrome atau Edge (Safari di iPhone dan iPad). Di Android, lihat di menu **⋮**. Mungkin editor sudah terpasang: cari ikonnya.
+- **Berkas .bat meminta zip diekstrak.** Zip belum diekstrak: klik kanan berkas zip > **Extract All…**, lalu jalankan berkas .bat dari folder baru.
+- **Saya menutup jendela hitam.** Aplikasi yang terpasang berjalan tanpanya. Sebelum pemasangan, cukup jalankan lagi peluncurnya.
+- **Peluncur mengatakan port sudah dipakai.** Program lain memakai port 8765. Tutup program itu, lalu jalankan lagi peluncurnya.
+
+## Langkah pertama
+
+Saat dibuka, editor menawarkan titik awal berikut.
+
+| Pilihan | Untuk |
+| --- | --- |
+| 📂 **Open my working place** | Memilih struktur Companion atau transmitter yang tersambung lewat USB: tombol, model, dan pengaturan dibaca bersama. Daftar menampilkan model di kartu beserta berkasnya, dan yang belum punya berkas; jika hanya ada satu, ia terbuka sendiri. |
+| 📄 **Open my file** | Model lain di tempat kerja atau, tanpa tempat kerja, berkas tombol `.txt` tersendiri. |
+| ⭐ **Start from the example** | Mulai dari contoh berkomentar: lima halaman, menu Footer, dan tabel status. |
+| 🧩 **Start from a profile** | Memilih profil siap pakai: quad, tinywhoop, pesawat, glider, helikopter, mobil… |
+| ➕ **New file** | Mulai dari satu halaman berisi enam tombol tunggal. |
+
+![Layar awal editor](../EN/img/editor_home.jpg)
+
+Setelah itu, semuanya ada di dua menu bilah atas, **Open · Import** dan **Save · Export**, sama di halaman Buttons dan halaman Model. Anda juga dapat menjatuhkan berkas `.txt` atau cadangan lengkap ke halaman. Saat pertama kali dijalankan, tur singkat memperkenalkan layar; tur dapat ditampilkan lagi dari pengaturan alat.
+
+Untuk mengakses kartu SD, sambungkan transmitter lewat USB dan pilih mode **USB Storage** di transmitter: kartu muncul seperti flashdisk USB.
+
+**Tempat kerja.** Inilah folder tempat editor membaca semuanya dan tempat **Save** menulis semuanya: struktur EdgeTX Companion di komputer, atau kartu SD transmitter itu sendiri (drive seperti `E:`). Pilih dengan **Open my working place**, menu **Open · Import**, atau pengaturan alat (⚙️). Editor memeriksa apakah folder yang dipilih adalah direktori utama kartu EdgeTX (berkas `edgetx.sdcard.version`, folder `MODELS`, `SCRIPTS`…); jika bukan, ia memberi tahu, dan **Use anyway** memakainya apa adanya. Lihat [Tempat kerja dan set](#tempat-kerja-dan-set).
+
+**Layar kerja** dibaca dari kiri ke kanan:
+
+- di kiri, **halaman** sebagai gambar mini;
+- di tengah, **tombol** transmitter dan **layar** transmitter;
+- di kanan, tab **Global**, **Footer**, **Status** (dan **Bar** dalam mode sentuh), lalu **pengaturan** elemen yang dipilih.
+
+Di ponsel atau jendela sempit, tab ini (**Global**, **Footer**, **Status**, **Bar**) berada di atas halaman.
+
+**Transmitter** dikenali sendiri saat Anda membuka transmitter atau struktur. Untuk memilih yang lain, klik namanya di bawah nama berkas (atau ⚙️ > **Transmitter and screen sizes**): setiap transmitter punya barisnya sendiri, walaupun dua transmitter berlayar sama. Pratinjau memakai ukuran layarnya, dan tombol memakai bentuk tombolnya bila diketahui ([detail](#pengaturan-alat)).
+
+Setiap pengaturan punya bantuan satu kalimat di balik **?** kecil, dengan tautan ke bagian panduan. **Large text** (teks besar) dan bantuan yang selalu tampil diatur di pengaturan alat.
+
+## Mode TEST
+
+Berkas dibuka dalam mode **TEST** (hijau). Di pratinjau, lencana hijau **T** di kiri atas bilah atas, di tempat logo EdgeTX transmitter, mengingatkan modenya; dalam EDIT, huruf **E** merah berkedip. Sisa bilah tetap terlihat. Layar bereaksi seperti layar transmitter: cobalah pengaturan Anda sebelum menyalinnya.
+
+![Mode TEST](../EN/img/editor_simulation.jpg)
+
+| Untuk… | Lakukan… |
+| --- | --- |
+| Menekan tombol | Klik tombolnya atau selnya, atau ketik 1 sampai 6 di papan ketik. |
+| Mengganti halaman | Klik panah di bawah layar, atau pakai ← dan → di papan ketik. |
+| Menampilkan menu Footer | Nyalakan switch **Footer** (nama tiap switch tertulis tepat di atasnya). |
+| Mendengar pengumuman | Nyalakan switch **Audio**. Itu pengumuman tombol, halaman, dan sel tabel status. Pengumuman fungsi Play track dan [skrip Lua model](#skrip-lua-pada-model) selalu terdengar: di transmitter pun switch `MUTE` tidak memutusnya. |
+| Mendengar dan melihat bip | Lihat pengeras suara **Beeps** di kanan **Armed**: ia menyala pada setiap bip transmitter (lihat [di bawah](#bunyi-bip)). |
+| Menjalankan uji dengan transmitter sungguhan | Sambungkan lewat USB dalam mode Joystick (lihat [di bawah](#transmitter-sungguhan)). |
+| Mencoba kunci saat terbang | Nyalakan switch **Armed**. Jika gembok tertutup, LOCKED tampil dan tombol terkunci; jika hanya trim yang mengganti halaman, panah tidak lagi menggantinya. |
+| Mengubah tabel status | Geser rentang kanal di bawah layar (atau ← dan → saat sebuah rentang dipilih). |
+| Menggerakkan stik | Geser gambarnya di bawah layar bila transmitter punya LED di sekeliling stiknya (lihat [di bawah](#stik-dan-led-nya)), atau pakai bagian **TEST** pada halaman **Model**. |
+| Menyimulasikan jawaban drone | Di bawah **Simulated telemetry** (saat [konfirmasi lewat telemetri](#konfirmasi-lewat-telemetri) aktif), sentuh sebuah kanal agar drone tidak lagi mengonfirmasinya. |
+| Kembali ke keadaan awal | Klik **Reset**. |
+
+Di bawah setiap tombol tampil teks selnya, seperti di transmitter.
+
+**Satu transmitter yang diuji.** Bila set punya model EdgeTX, mode ini dan bagian **TEST** pada halaman **Model** menampilkan transmitter yang sama: arming, kanal, menu Footer, suara, halaman saat ini, tombol yang ditekan, dan trim sama di kedua sisi. Kanal dihitung dari model seperti yang akan ada setelah disimpan.
+
+- **Armed** dan rentang kanal menggerakkan kendali model: untuk arming model yang meminta SE ke bawah, SF ditekan, dan throttle nol, editor melakukan gerakan ini, dan halaman Model menampilkan SE di bawah.
+- Bila sebuah kanal dikendalikan tombol EdgeTX Switcher, rentangnya menekan tombol itu.
+- Bila tidak ada kendali yang dapat memberi nilai yang diminta, kanal **dipaksa**: hal ini tertulis di bawah rentang dan di halaman Model, sampai model mengubahnya atau sampai **Reset**.
+
+Tanpa model EdgeTX, switch **Armed** dan rentang hanya memengaruhi layar.
+
+Klik **EDIT** (merah) untuk mengubah pengaturan.
+
+### Stik dan LED-nya
+
+Beberapa transmitter punya cincin LED di sekeliling tiap stik. EdgeTX menyalakannya dengan skrip Lua di `/SCRIPTS/RGBLED/`, yang dijalankan special function **RGB leds** pada model atau transmitter: warna tetap, pelangi, titik bergerak, cahaya yang mengikuti stik…
+
+![TEST: stik dan LED-nya, di kedua sisi Reset](../EN/img/editor_leds.jpg)
+
+- **Halaman Buttons**: bila transmitter punya LED ini dan model memakainya, sebuah stik digambar di tiap sisi **Reset**.
+- **Halaman Model**, bagian **TEST**: kedua stik selalu digambar, dengan trimnya; cincin menyala bila transmitter punya.
+- **Skrip yang sebenarnya dijalankan**, yaitu yang ada di kartu SD tempat kerja, 20 kali per detik seperti di transmitter. Saat sebuah tombol memicu special function lain, cahayanya langsung berubah. Bila tempat kerja tidak punya folder ini, editor memakai skrip bawaan EdgeTX.
+- **Menggerakkan stik**: geser gambarnya; di tepi cincin ia berada di ujung geraknya. Klik ganda atau ketuk ganda: kembali ke tengah. Penggeser halaman Model dan kanal mengikutinya.
+- Skrip yang tidak ada di kartu SD, atau yang berhenti karena kesalahan, disebutkan di bawah stik.
+
+Transmitter yang letak LED-nya diberikan EdgeTX: RadioMaster TX15, TX15 MAX, GX15, GX10, TX16S MK3, FlySky ST16. Pada Jumper T15 Pro, T18-H7 dan T22, EdgeTX mengendalikan satu warna untuk semuanya: cincinnya polos. Cincin kadang opsional: editor menampilkan apa yang diminta model, bukan apa yang terpasang di transmitter Anda. Warnanya dibandingkan dengan warna firmware EdgeTX 2.12.5 yang dikompilasi dari sumbernya, pada lebih dari 6000 siklus, dengan 21 skrip EdgeTX.
+
+### Bunyi bip
+
+Pengeras suara **Beeps** di kanan switch **Armed** pada halaman Buttons dan Model berwarna abu-abu saat diam. Ia menyala sekali per bip: dua kilatan cepat untuk bip ganda, tiga untuk bip tiga kali. Bunyinya terdengar pada saat yang sama, dengan nada dan lama seperti di transmitter.
+
+| Yang berbunyi bip | Detail |
+| --- | --- |
+| **Mix warning** (Warning 1, 2 atau 3 pada baris mix) | 1, 2 atau 3 bip setiap 4 detik selama baris bekerja |
+| Fungsi **Play sound** | 16 suara EdgeTX, dengan pengulangannya |
+| **Trim** | Pada setiap langkah, di tengah, dan di ujung; trim yang dimatikan tidak berbunyi |
+| **Stik dan potensiometer di tengah** | Bila dipilih di **Center beep**, dalam pengaturan model di transmitter |
+| **Timer** | Hitung mundur dan akhir; timer berjalan di TEST, dan zona **Timer** pada bilah atas menampilkan nilainya |
+
+- **Mengapa berbunyi?** Arahkan penunjuk ke pengeras suara, atau sentuh: bip terakhir dijelaskan, misalnya “mix warning, CH8 BUZZER (1 beep)”.
+- Bila kartu SD tempat kerja punya berkas suara untuk suatu kejadian (`SYSTEM/midtrim.wav`, `mixwarn1.wav`, `timovr1.wav`…), transmitter memutarnya sebagai ganti bip: editor juga.
+- **Pengeras suara dicoret**: pengaturan **Beeps** transmitter berada pada “none” atau “alerts only” (bagian **Transmitter settings**).
+- Suara dimatikan di pengaturan alat; pengeras suara tetap menyala.
+- Tidak disimulasikan: peringatan transmitter (baterai, telemetri hilang, pemeriksaan saat dinyalakan), bip tombol dan layar, serta getaran.
+
+Bip dan timer dibandingkan dengan firmware EdgeTX 2.12.5 yang dikompilasi dari sumbernya: lebih dari 340.000 bip identik, pada saat yang sama.
+
+### Transmitter sungguhan
+
+> ⚠️ **Eksperimental**: mode ini masih baru. Sudah dicoba dengan RadioMaster TX15 MAX.
+
+Tersambung lewat USB, transmitter Anda dapat menjalankan uji: Anda menggerakkan stik dan switch-nya, dan halaman Buttons serta Model mengikutinya. Tidak ada yang perlu dipasang.
+
+1. Buka model Anda di editor dan pilih **TEST**.
+2. Sambungkan transmitter yang menyala lewat USB. Di transmitter, pilih **USB Joystick (HID)**. Transmitter hanya punya satu mode per sambungan: setelah mode Storage, cabut lalu sambungkan lagi.
+3. Di transmitter, pilih model yang sama, lalu gerakkan sebuah stik. Switch **Transmitter** di kanan **Beeps** menyala sendiri dan baris hijau menyebutkan radionya.
+
+> ⚠️ **Transmitter tetap memancar.** Biarkan drone atau pesawat mati, atau lepas baling-balingnya.
+
+![TEST: transmitter sungguhan yang mengendalikan; tombol yang tidak dilaporkan transmitter bernomor titik-titik](../EN/img/editor_usb.jpg)
+
+Dalam mode ini, transmitter EdgeTX hanya mengirim kanalnya. Dari model, editor menemukan kendali yang menghasilkannya:
+
+| Transmitter mengirim | Editor menemukan |
+| --- | --- |
+| **CH1 sampai CH8**: nilainya, dari −100 sampai +100 % | Posisi stik dan potensiometer, switch, dan tombol yang memberi nilai ini |
+| **CH9 sampai CH32**: hanya “di atas nol” atau tidak | Switch atau tombol yang memindahkan kanal dari satu sisi ke sisi lain |
+| Tidak ada lagi: bukan halaman yang tampil, bukan tekanan pada SW1 sampai SW6, bukan trim | Tombol atau switch ditemukan dari kanal yang diubahnya; bila tidak mengubah kanal apa pun, klik di editor |
+
+- **Nomor titik-titik** di bawah tombol: transmitter tidak melaporkan tombol ini, karena tidak ada nilai yang diterima yang berubah saat ditekan. Klik di editor.
+- **Yang dikatakan transmitter tentang tiap kendali**: tertulis di bawah potensiometer dan switch pada halaman **Model**, dan diringkas di balik **Details**. Contoh: “reported only when it passes −90 % (CH12)” untuk potensiometer yang hanya dipakai sebagai ambang dan posisinya tidak dikirim transmitter; “reported only with SF” untuk kombinasi; “not reported by the transmitter” untuk kendali yang tidak dipakai kanal mana pun.
+- **Menu Footer**: ia juga terbuka di editor bila switch-nya sendiri mengubah sebuah kanal. Jika tidak, pakai switch **Footer** di editor. Tombol ◀ ▶ tidak mengubah kanal: transmitter tidak melaporkannya.
+- **Gerakan terakhir yang diterima**: baris hijau menyebutkan yang baru saja ditemukan editor, misalnya “SE↓ + SF (CH5)”. Bila beberapa kendali memberi nilai yang sama, ia memilih gerakan yang paling sederhana.
+- **Belum diterima**: pada beberapa perangkat, kanal baru tiba setelah bergerak. Gerakkan setiap stik dan setiap switch satu kali.
+- **Nilai paksa**: tidak ada kendali model yang memberi nilai yang diterima. Periksa apakah transmitter memakai model yang sama dengan pengaturan yang sama.
+- **Suara**: transmitter memutar pengumuman dan bipnya, editor memutar miliknya. Saat transmitter disambungkan, tidak ada yang diputar untuk kendali yang sudah digerakkan di transmitter. Untuk membisukan editor, matikan **Play the announcements and the beeps in the editor too** di **Details**; pengeras suara **Beeps** tetap menyala.
+- **Halaman**: trim atau tombol yang mengganti halaman di transmitter tidak menggantinya di editor, karena transmitter tidak mengirimnya. Gantilah di editor dengan panah atau trim pada halaman Model. Bila editor mengenali tombol yang ditekan di transmitter, ia menampilkan halaman tombol itu.
+- **Mengambil alih lagi**: matikan switch **Transmitter**. Selama menyala, kendali yang dipegang transmitter tidak dapat digerakkan di editor.
+
+Diperlukan Chrome atau Edge di komputer, atau Chrome 156 (atau lebih baru) di Android. Di iPhone dan iPad, peramban tidak menerima transmitter. Joystick USB pada model harus dalam mode **Classic**, pengaturan awal EdgeTX.
+
+Diperiksa dengan laporan USB yang dihitung firmware EdgeTX 2.12.5 yang dikompilasi dari sumbernya, dibaca seperti Chrome di Windows dan Chrome di Android: 216 gerakan pada quad, tiny whoop, sayap terbang, glider, dan helikopter, semuanya ditemukan.
+
+## Mode EDIT
+
+Dalam mode **EDIT** (merah), klik yang ingin Anda ubah: pengaturannya terbuka di kanan. Pratinjau mengikuti setiap perubahan. Di atas layar dan tombol, penunjuk tetikus berupa pensil di EDIT dan tangan di TEST.
+
+![Mode EDIT: pengaturan tombol SW2](../EN/img/editor_edit.jpg)
+
+### Halaman
+
+Klik halaman di kolom kiri. Di kanan, atur nama, judul, jumlah tombol per baris, penunjuk grup, dan suaranya. Tombol **Earlier**, **Later**, **Duplicate** dan **Delete** memindahkan, menyalin, atau menghapus halaman.
+
+Saat Anda menambah halaman kedua dan belum ada yang mengganti halaman, editor menambahkan dua panah ke menu Footer (tahan SF, lalu SW1 atau SW6) dan memberitahukannya. Tidak ada trim yang dipakai tanpa Anda pilih.
+
+**Dengan tetikus atau jari**, geser gambar mini (dengan jari: tekan lama, lalu geser):
+
+- ke halaman lain: kedua halaman diberi bingkai merah dan dihubungkan panah ⇄; saat dilepas, editor menawarkan untuk **menukar** keduanya, **hanya memindahkan** halaman, atau **menggandakannya** setelah halaman tujuan;
+- ke **Add a page**: muncul **+** dengan “Duplicate at the end”; saat dilepas, halaman disalin di akhir tanpa pertanyaan;
+- dengan **Ctrl** (Option di Mac), muncul **+**: saat dilepas, editor langsung menawarkan untuk **menggandakan** halaman setelah halaman tujuan.
+
+Saat jari atau tetikus mendekati ujung daftar halaman, daftar bergulir sendiri, lebih cepat di dekat tepi; ia berhenti begitu Anda menjauh. Daftar tetap di tempatnya saat Anda mengubah sesuatu atau halaman lain terbuka.
+
+Salinan halaman tidak membawa keluaran tombol (logical switch, global variable), yang akan bekerja dua kali: aturlah pada salinannya.
+
+**Take pages from…**, di bawah daftar, menyalin halaman dari konfigurasi lain (berkas di tempat kerja atau berkas lain). Centang halamannya: mereka ditempatkan setelah halaman Anda. Sebuah opsi juga membawa pengaturan umum, menu Footer, dan tabel statusnya. Keluaran memakai nomor yang bebas di sini dan di model EdgeTX; nomor yang berubah ditampilkan.
+
+### Tombol
+
+Klik tombol atau sel pada layar. Anda mengatur:
+
+- **teks yang tampil**, atau **piktogram**;
+- **pengumuman**, yang dapat didengar dengan ▶ (lihat [Pengumuman suara](#pengumuman-suara));
+- **yang dikendalikan tombol**: logical switch atau global variable. Nomor yang ditawarkan bebas di pengaturan dan di model EdgeTX. Tepat di bawahnya, baris **Channel** menyebutkan kanal model yang dikendalikannya dan nilai yang dikirim, dengan tombol untuk memilih atau mengubahnya (lihat [Menghubungkan tombol ke kanal](#menghubungkan-tombol-ke-kanal));
+- **warna** saat menyala dan saat padam;
+- **kedipan**, teks saat padam, dan keadaan saat dinyalakan;
+- **jendela informasi**: teks yang tampil di atas segalanya pada setiap tekanan, sementara tombol bekerja, dengan nomor versi EdgeTX Switcher dalam huruf kecil. Lamanya diatur di pengaturan umum (bawaan 3 detik). Di TEST, tampil seperti di transmitter. Dalam berkas bawaan, roda gigi menu Footer memilikinya: itulah cara mudah melihat versi yang terpasang di transmitter.
+
+Untuk mengendalikan fungsi yang sama dari dua tempat (dua halaman, atau halaman dan menu Footer), beri dua tombol di luar grup keluaran yang persis sama: mereka menjadi **tombol tertaut** dan berbagi satu keadaan, di TEST seperti di transmitter.
+
+### Grup
+
+Di atas layar, tombol dalam satu grup dikumpulkan dalam **gelembung**. Ada dua cara membuat grup:
+
+- **gagang**: saat penunjuk berada di atas baris, atau saat gelembung dipilih (sentuh salah satu tombolnya), gagang tipis muncul di tiap ujung, termasuk tepi baris. Tarik ke luar untuk menambah tombol di sebelahnya, ke dalam untuk mengeluarkan satu (misalnya, gagang kanan grup SW4–SW6 yang ditarik ke SW5 membuat SW6 sendirian). Di ponsel, gagang berada di bawah baris, terhubung ke tepi gelembung dengan garis titik-titik halus;
+- **tekanan lama** pada tombol: cincin terisi di sekelilingnya. Setelah tertutup, sentuh tombol di sebelahnya untuk menambahkannya ke grup atau mengeluarkannya. **Centang hijau** menandai tombol awal: sentuh, atau tekan Enter, untuk mengonfirmasi. Esc membatalkan seluruh pengelompokan yang sedang berjalan.
+
+Jenis grup, RADIO atau EXCLUSIVE, dipilih di pengaturannya.
+
+### Menu Footer, tabel status, dan pengaturan umum
+
+Tab di bagian atas kolom kanan membuka:
+
+- **Footer** (menu Footer): tombolnya, kendali yang menampilkannya, dan lama pulsa;
+- **Status** (tabel status): selnya, kanal yang diawasi, teks tiap nilai, dan konfirmasi lewat telemetri;
+- **Global** (pengaturan umum): bahasa, kendali yang mengganti halaman, pengumuman, warna, kunci saat terbang, mode sentuh, dan pemilih 6 posisi.
+
+Di pengaturan umum dan tabel status, tombol halaman saat ini tetap tampil dengan gelembungnya, seperti pada menu Footer. Sentuh salah satu untuk menyuntingnya: halamannya terbuka dengan tombol itu terpilih.
+
+Tautan **Default value** mengembalikan pengaturan ke nilai asalnya.
+
+### Konfirmasi lewat telemetri
+
+Drone dapat mengonfirmasi bahwa keadaan yang diminta memang keadaannya: centang hijau kecil muncul di sel tabel status, atau silang merah kecil dengan pengumuman bila tidak dikonfirmasi. Prinsipnya, apa yang dapat dikonfirmasi drone, dan apa yang diperlukan di sisi drone dan ELRS dijelaskan dalam panduan skrip, bagian [Konfirmasi lewat telemetri](MANUAL.md#konfirmasi-lewat-telemetri).
+
+![Tab Status: konfirmasi lewat telemetri](../EN/img/editor_telemetry.jpg)
+
+Di tab **Status**, nyalakan **Check the real state of the drone**. Editor mengenali arming dan mode terbang dari sel Anda dan dari kunci, lalu menyiapkan pemeriksaannya. Kemudian atur bila perlu:
+
+- **pengumuman kegagalan bersama**: “Telemetry failure” dalam bahasa Inggris yang disertakan, atau milik Anda;
+- **batas waktu bersama**: waktu yang diberikan kepada drone untuk menjawab, dari 0.5 sampai 20 detik (5 detik pada awalnya);
+- untuk **setiap kanal yang diperiksa**: jawaban yang diharapkan untuk tiap nilai (Armed, Disarmed, mode Angle…), pengumuman dan batas waktunya sendiri, serta sensor yang dibaca. `FM` memberi mode terbang; sensor drone lain memberi angka. Sensor **sambungan transmitter** (`RQly`, `TPWR`, `1RSS`…) terpisah dalam daftar: mereka tidak mengatakan apa pun tentang drone;
+- **Add a channel…**: kanal tanpa sel juga dapat diperiksa; pengumuman menjadi satu-satunya tanda.
+
+Pengaturan yang sama juga ada di setiap sel, di bawah nilainya. Bila nilai atau kanal sel berubah, pemeriksaan mengikutinya. Bila tidak ada yang dapat diperiksa (mode kura-kura, buzzer, daya video, atau mode PIT dengan Betaflight), editor memberitahukannya.
+
+Agar mode terbang datang lebih sering dengan Betaflight, matikan pengukuran yang tidak Anda pakai. Di CLI-nya: `set telemetry_disabled_pitch = ON`, `set telemetry_disabled_roll = ON`, `set telemetry_disabled_heading = ON`, `set telemetry_disabled_altitude = ON`, lalu `save`.
+
+Bila sensor `FM` tidak ada di model EdgeTX, ia ditambahkan saat menyimpan, seperti pengaturan lain yang diperlukan EdgeTX Switcher.
+
+**Di TEST**, sebuah drone disimulasikan di bawah layar dan di bagian TEST pada halaman Model: menyala atau mati, dan untuk tiap kanal yang diperiksa, mengonfirmasi atau tidak. Batas waktu, tanda silang, dan pengumumannya sama dengan di transmitter.
+
+### Menyalin tombol atau sel
+
+Tombol dapat disalin ke tombol lain, di halaman yang sama, di halaman lain, atau di menu Footer. Sel tabel status dapat disalin ke sel lain.
+
+1. **Tekan lama** tombolnya, atau tombol atau sel di layar: cincin merah terisi.
+2. **Geser** tanpa mengangkat jari: sumbernya diberi bingkai merah dan panah merah mengikuti gerakan. Tujuannya diberi bingkai garis putus-putus merah beserta namanya.
+3. Untuk halaman lain, berhentilah sejenak di gambar mininya: halaman itu terbuka (di dekat ujung, daftar halaman bergulir sendiri). Untuk menu Footer, berhentilah sejenak di tombolnya di bagian atas kolom.
+4. **Lepaskan** di tujuan: salinan ditampilkan dengan nilainya (teks, pengumuman, warna) yang dapat Anda ubah. Tujuan boleh kosong atau sudah terisi: nilai baru yang berlaku.
+5. **Enter** atau **Copy** mengonfirmasi; **Esc** atau **Cancel** membatalkan.
+
+Di jendela salinan, tidak ada yang diketik sebagai kode:
+- **teks** diketik, atau diganti piktogram dengan **Pictogram…**;
+- **warna** dipilih dari palet;
+- **yang dikendalikan tombol** awalnya kosong. Tambahkan keluaran dengan **+ Logical switch** atau **+ Global variable** (nomor bebas ditawarkan), atau klik **Take those of the copied button**. Tanpa keluaran, tombol tidak mengendalikan apa pun.
+
+Salinan mempertahankan jenis tombol asal sejauh mungkin:
+- di menu Footer, tombol tujuan **mengikuti jenis tombol yang disalin**: sesaat (MOMENTARY) atau tidak;
+- halaman tidak punya tombol sesaat: tombol sesaat yang disalin ke halaman menjadi tombol biasa di sana;
+- opsi yang tidak dapat berlaku di sana ditinggalkan, dan jendela memberitahukannya (misalnya TEXT_OFF pada tombol dalam grup);
+- **gembok** (opsi LOCK) pindah ke tombol tujuan bila tombol itu dapat memilikinya (tombol tunggal): ia dihapus dari tombol asal, karena gembok hanya ada satu. Jika tidak, ia tetap di tombol asal.
+
+**Copy** hanya berwarna abu-abu untuk salinan yang benar-benar tidak dapat bekerja, misalnya dua tombol dalam grup yang sama dengan keluaran yang sama. Masalahnya ditampilkan dengan warna merah.
+
+Pada tombol sebuah halaman, melepaskan tanpa menggeser setelah cincin penuh memulai pengelompokan (lihat “Grup”).
+
+### Membatalkan perubahan
+
+Tombol **Undo** dan **Redo** di bagian atas mundur atau maju, perubahan demi perubahan. Keduanya sama di halaman Buttons dan di halaman Model, menurut urutan kerja Anda: setiap langkah membuka halaman dan bagian tempat perubahan dilakukan, dan menyebutkannya. Keduanya juga berfungsi setelah menyimpan: set lalu harus disimpan lagi. Membuka atau mengimpor set lain mengosongkan daftar ini; versi sebelumnya tetap ada di **Histories**.
+
+## Pengumuman suara
+
+Di bawah kolom **Announcement** sebuah tombol, editor menampilkan keadaan berkas suara di tempat kerja:
+
+- ✓ dan formatnya, bila transmitter dapat membacanya;
+- ⚠ bila tidak ada di tempat kerja;
+- ⚠ bila transmitter tidak dapat membaca formatnya, dengan tautan **Convert…**.
+
+Transmitter membaca berkas WAV mono, PCM 16 bit pada 8, 16 atau 32 kHz, atau A-law atau µ-law pada 8 kHz.
+
+**Choose a sound…** membuka berkas dari komputer: WAV, MP3, M4A atau format apa pun yang dapat dibaca peramban.
+
+1. Bila transmitter tidak membaca format ini, suara diubah menjadi WAV mono 16 bit pada 32 kHz. Dengarkan hasilnya sebelum menyalinnya.
+2. Nama yang ditawarkan dirapikan: huruf tanpa aksen, angka, `_` dan `-`. Jalur lengkapnya paling banyak 42 karakter.
+3. **Copy into /SOUNDS/…** menulis berkas ke folder pengumuman pada struktur, lalu membacanya kembali. Berkas yang sudah ada tidak pernah diganti tanpa persetujuan Anda.
+
+Bila peramban tidak dapat menulis di tempat kerja, suara diunduh: salinlah sendiri.
+
+## Mode sentuh dan bilah atas
+
+Di **General settings > Touch mode**, nyalakan sentuhan sel (`TOUCH = ON`) dan, bila Anda mau, trim yang digambar widget (`TRIMS = ON`). Mode sentuh ditawarkan untuk transmitter dengan layar sentuh.
+
+Tab **Bar** (bilah atas) selalu ada. Switch **Touch mode (TOUCH)** di bagian atasnya menyalakan atau mematikan mode sentuh; bila mati, tab menjelaskan bahwa bilah virtual tidak dipakai. Bila menyala, Anda dapat mengatur:
+
+- sebuah pengukur menunjukkan ruang yang terpakai pada lebar bilah;
+- tiap zona punya lebar (− dan +), tempat (← dan →), dan pengaturannya;
+- **Add a zone** menempatkan zona baru: halaman, jam, keadaan transmitter, nilai, timer, teks, keadaan switch;
+- **Import from the model (.yml)** mengambil alih bilah atas asli dari model EdgeTX (`.yml`). Widget yang tidak dapat ditiru bilah menjadi zona teks yang diberi tanda.
+
+Di TEST, pratinjau menampilkan tampilan mode sentuh; klik pada zona “state of a switch” mengubah keadaannya, klik pada zona halaman mengganti halaman.
+
+## Transmitter dengan pemilih 6 posisi
+
+> ⚠️ **Eksperimental**: mode ini belum dicoba di transmitter sungguhan.
+
+Untuk TX16S MK II dan MK I, T16 dan T18, pilih transmitter Anda dalam daftar. Di **General settings > 6-position selector**, nyalakan **The 6 positions are the buttons**:
+
+- sumber pemilih biasanya `6POS`;
+- switch “terapkan posisi” bersifat opsional, misalnya `SH_`;
+- setiap halaman hanya punya satu grup RADIO, tanpa menu Footer atau gembok; editor menandai setiap perbedaan.
+
+Di TEST, tombol mewakili keenam posisi. Memilih posisi yang sudah terpasang tidak melakukan apa pun, seperti di transmitter. LED posisi menyala putih, tanda kuning menunjukkan posisi bila bukan tombol aktif, dan tombol **Apply the position** menyimulasikan switch `SIXPOS_APPLY`.
+
+Profil memperhitungkan pemilih ini: satu grup pilihan per halaman, tanpa tombol tunggal.
+
+## Pemeriksaan
+
+Di bagian atas, penunjuk ✅ memastikan bahwa transmitter akan menerima berkas. Jika tidak, ia menampilkan jumlah kesalahan: klik untuk melihatnya. Pesannya sama dengan pesan transmitter, dalam bahasa berkas. Butir “to check” tidak menghalangi penyimpanan.
+
+Jumlah itu berlaku untuk seluruh set, sama di halaman Buttons dan di halaman Model. Panel merinci halaman yang tampil; sebuah baris (“Model page: …” atau “Buttons page: …”) menuju butir halaman lainnya.
+
+Bila set berisi model EdgeTX, panel juga menampilkan keadaannya:
+
+- siap, atau jumlah pengaturan yang akan dilengkapi saat menyimpan;
+- pengaturan buatan tangan yang menghalangi, pada tombol terkait, misalnya logical switch yang diatur ke AND;
+- sumber daya model: logical switch yang terpakai dari 64, global variable yang terpakai, dengan peringatan di dekat batas.
+
+## Tempat kerja dan set
+
+Editor selalu mengerjakan **satu set**, yaitu set sebuah model:
+
+| Bagian | Berkas di kartu |
+| --- | --- |
+| EdgeTX Switcher (skrip dan widget) | `/SCRIPTS/SWPAGE/`, `/SCRIPTS/FUNCTIONS/swpage.lua`, `/WIDGETS/SwPage/`, `/WIDGETS/SwPgNum/` |
+| Berkas tombol | `/SCRIPTS/SWPAGE/<model>.txt` |
+| Model EdgeTX | `/MODELS/<file>.yml`, yang memakai nama model |
+| Pengaturan transmitter | `/RADIO/radio.yml` |
+| Berkas yang dipakai | gambar model (`/IMAGES/`), pengumuman tombol dan special function (`/SOUNDS/`), skrip special function, LED, dan mix beserta suara yang disebutnya dan berkas yang dibukanya, widget Lua pada layar |
+
+Set ini berasal dari satu tempat, yaitu **tempat kerja**: struktur Companion, atau transmitter yang tersambung lewat USB. Ia tampil di bagian atas kedua menu, dengan keadaan “everything is saved” atau “changes not saved”.
+
+Tiga aturan sederhana:
+
+- **Save** menulis seluruh set ke tempat kerja;
+- **Export a copy to…** menulis seluruh set ke tempat lain (transmitter, salinan lain): tempat kerja tidak berubah;
+- **Import** mengambil set dari tempat lain atau dari cadangan lengkap dan langsung menulisnya ke tempat kerja: setelah itu tidak ada lagi yang perlu disimpan.
+
+Jadi tidak ada yang tersalin setengah: setelah penyalinan, transmitter berisi persis yang ditampilkan editor.
+
+**Saat membaca atau menulis**, sebuah jendela tetap di depan:
+- saat membaca, ia memberitahukan bahwa tidak ada yang ditulis;
+- saat menulis, pita merah mengingatkan **“Do not unplug the transmitter and do not close this page.”** (jangan cabut transmitter dan jangan tutup halaman ini); berkas yang sedang ditulis dan nomornya ditampilkan dengan bilah kemajuan; bagian alat lainnya dikunci;
+- di akhir, hasilnya tetap tampil sampai **OK** (atau Enter): jumlah berkas yang ditulis dan dibaca kembali, folder cadangan, dan pengingat untuk mengeluarkan transmitter sebelum mencabutnya. Bila gagal, jendela yang sama menyebutkan dengan tepat keadaan berkasnya: tidak ada yang ditulis, semuanya dikembalikan seperti semula, atau, bila transmitter tercabut, mana yang masih harus dikembalikan (lihat [Bila penulisan terputus](#bila-penulisan-terputus)).
+
+![Jendela penulisan di transmitter](../EN/img/editor_busy.jpg)
+
+## Membuka atau mengimpor
+
+Tombol **Open · Import** punya tiga kotak:
+
+![Menu Open · Import](../EN/img/editor_open.jpg)
+
+| Kotak | Pilihan |
+| --- | --- |
+| 📂 **Open** (mengganti tempat kerja) | **Open a working place…**: struktur atau transmitter; seluruh set dibaca. **Open another model of …**: model lain dari tempat kerja yang sama. **New file**: berkas tombol lain (kosong, contoh, atau profil). |
+| 📥 **Import** (tempat kerja tetap) | **Import from…**: set transmitter yang tersambung lewat USB atau salinan lain. **Import a complete backup…**: berkas `.tar.gz` buatan editor, atau cadangan `.etx` dari Companion. **Import a lone buttons file (.txt)…**. **Read … again**: mengambil lagi seluruh tempat kerja dan membuang perubahan yang belum disimpan. |
+| 🕒 **Histories** (kembali) | **Buttons**: versi berkas tombol yang disimpan di perangkat ini. **EdgeTX model**: versi model. **Automatic copies**: mengembalikan berkas tempat kerja ke keadaan sebelum salah satu dari 5 penulisan terakhir. Lihat [Riwayat](#riwayat). |
+
+Untuk memilih folder, jendela menawarkan **tempat terakhir** (5) dengan sekali klik; pensil mengganti namanya (misalnya “TX15”), tanda silang menghapusnya dari daftar. **Choose a folder…** menambah satu.
+
+Sebelum mengimpor, editor menampilkan yang berubah, baris demi baris: berkas tombol, model (dengan bagian yang berubah), pengaturan transmitter (setiap pengaturan yang berubah, dengan kata-kata: nilai saat ini → nilai yang diimpor), berkas yang dipakai. Bagian yang tidak ada di sumber dipertahankan: cadangan `.etx` dari Companion, misalnya, tidak punya berkas tombol.
+
+Tombol **Import and write into …** langsung menulis set yang diimpor ke tempat kerja, seperti **Save**: salinan dari yang diganti, pembacaan kembali, dan versi sebelumnya tetap ada di riwayat. Tidak ada lagi yang perlu disimpan. Peramban yang tidak dapat menulis di folder menyimpan set yang diimpor di editor; **Export a copy to…** atau **Complete backup** menulisnya.
+
+## Menyimpan atau mengekspor
+
+Tombol **Save · Export** menawarkan empat pilihan. Titik oranye pada tombol ini berarti ada perubahan yang belum disimpan, di tombol maupun di model.
+
+![Menu Save · Export](../EN/img/editor_export.jpg)
+
+| Pilihan | Akibat |
+| --- | --- |
+| **Save** (Ctrl+S) | Menulis seluruh set ke tempat kerja. |
+| **Export a copy to…** (Ctrl+Shift+S) | Menulis seluruh set ke folder lain: transmitter yang tersambung lewat USB, atau salinan lain. Tempat kerja tidak berubah. |
+| **Complete backup (.tar.gz)** | Membuat satu berkas berisi seluruh set, disusun seperti di kartu SD, untuk disimpan atau diimpor lagi nanti. Sebuah kotak centang menambahkan seluruh kartu tempat kerja (semua model, suara, gambar). |
+| **Duplicate for another craft…** | Menyalin model dan berkas tombolnya dengan nama lain, di tempat kerja: drone kedua dengan pengaturan yang sama. Aslinya tidak berubah. Transmitter menambahkan model baru ke daftarnya saat dinyalakan berikutnya. Nomor receiver ikut disalin: dengan “Model Match” ELRS, ubah di transmitter bila tiap wahana punya nomor sendiri. |
+
+**Sebelum menulis**, editor:
+
+1. **memeriksa di Internet apakah ia versi terbaru.** Bila ada versi yang lebih baru, ia menawarkan pembaruan lebih dulu: halaman dimuat ulang dan pekerjaan Anda kembali seperti semula, termasuk perubahannya. Tanpa sambungan, ia tetap menulis dan memberitahukannya (“version not checked”);
+2. **membandingkan setiap bagian** dengan tujuan dan menampilkan satu baris per bagian: EdgeTX Switcher (sudah terbaru, dipasang, atau diperbarui dari satu versi ke versi lain), berkas tombol, model (dengan bagian yang berubah dan yang dilengkapi EdgeTX Switcher di sana), pengaturan transmitter, berkas yang dipakai (baru, diganti, sama). Bila semuanya sudah sama, tidak ada yang ditulis, dan itu diberitahukan.
+
+**Aturan penulisan:**
+
+- model di tujuan adalah yang bernama sama; bila berkasnya di sana sudah dipakai model lain, tidak ada yang ditulis;
+- pengaturan transmitter tidak pernah disalin ke transmitter jenis lain (misalnya dari TX15 ke TX16S): itu diberitahukan, dan pengaturan tujuan tetap;
+- **yang menjadi milik satu transmitter selalu tetap di sana**: kalibrasi stik, tegangan baterai, modul internal, dan model terpilih tidak pernah diganti dengan milik transmitter lain. Bila tujuan belum punya `radio.yml`, kalibrasi yang ditulis adalah kalibrasi editor: itu diberitahukan, dan harus diperiksa di transmitter;
+- **pengaturan yang menentukan penerbangan ditunjukkan** bila berubah: arming (dan semua yang mengendalikannya), throttle, stik, trim, modul transmitter, special function yang bekerja pada kanal, peringatan saat dinyalakan. Periksa di darat, tanpa baling-baling;
+- bila tujuan memakai EdgeTX yang lebih lama daripada modelnya, penulisan meminta sebuah kotak dicentang: versi itu mengabaikan pengaturan yang tidak dikenalnya;
+- berkas yang dipakai tetapi tidak ditemukan (suara, gambar, skrip, tema) disebutkan sebelum menulis;
+- pengaturan transmitter dibandingkan satu per satu. Bila sama dan hanya cara menulis berkasnya yang berbeda (misalnya oleh Companion), tidak ada yang ditulis. Bila tujuan punya pengaturan yang tidak dikenal editor (latar belakang, pengumuman awal yang diubah di transmitter), masing-masing ditampilkan dengan kata-kata, dan Anda memilih: **Replace with the settings of the editor** atau **Keep the settings of the destination**. Tidak ada yang dipilih lebih dulu: penulisan menunggu pilihan Anda. Perubahan yang dibuat di editor sendiri (bagian Transmitter settings) ditulis tanpa pertanyaan;
+- sebelum menulis, berkas yang diganti dimasukkan ke arsip `.zip` di `/SCRIPTS/SWPAGE/BACKUP/` pada tujuan (5 terakhir disimpan);
+- berkas yang berubah sejak daftar ditampilkan (oleh transmitter atau Companion) tidak pernah ditimpa: tidak ada yang ditulis, dan penyimpanan harus dimulai lagi;
+- setiap berkas dibaca kembali setelah ditulis; bila gagal, semua berkas dikembalikan seperti semula;
+- folder yang tidak dikenali sebagai kartu EdgeTX tetap dapat dipakai: ia dianggap sebagai folder akar.
+
+![Konfirmasi penyalinan ke transmitter](../EN/img/editor_copy.jpg)
+
+Lalu keluarkan kartu dan **nyalakan ulang transmitter** atau pilih lagi modelnya.
+
+### Bila penulisan terputus
+
+Kabel tercabut, baterai habis, aplikasi tertutup: bila penulisan berhenti di tengah jalan, editor melihatnya saat tempat kerja ini dibuka berikutnya. Ia menyebutkan berkas yang terkait dan menawarkan **Put back as before**, dari salinan otomatis. Jangan terbang dengan transmitter ini sebelum hal itu selesai.
+
+**Tanpa penulisan di folder** (ponsel, Firefox): tempat kerja hanya dapat dibaca; pakai **Complete backup**, lalu salin isinya ke kartu SD.
+
+> ⚠️ Setelah setiap perubahan, coba setiap tombol di transmitter, tanpa baling-baling.
+
+## Model EdgeTX
+
+Berkas model (`/MODELS/*.yml`) berisi pengaturan yang diperlukan EdgeTX Switcher. Editor melengkapinya, pada model yang memakai nama berkas tersebut:
+
+| Pengaturan | Yang ditulis |
+| --- | --- |
+| Tombol SW1 sampai SW6 | 2POS, tanpa grup, warna dikendalikan skrip (Allow Lua override). |
+| Logical switch keluaran | Dibuat bila tidak ada: Sticky, Persistent. |
+| Logical switch kunci (`LOCK_TOUCH`) | Dibuat bila tidak ada: Sticky, tidak persisten. |
+| Special function | “Run the script swpage” dan “No Touch” selama kunci aktif, bila tidak ada. |
+| Sensor `FM` (mode terbang) | Ditambahkan bila tidak ada, bila konfirmasi lewat telemetri membacanya dan modulnya ELRS atau Crossfire. |
+| Trim yang disebut dalam berkas (`PAGE_PREV`, `PAGE_NEXT`, `SWITCH` menu Footer) | Dimatikan dalam mode terbang, agar tidak lagi menggeser stik pada setiap tekanan. Konfirmasi menandainya dengan oranye beserta nama trim. Pada pesawat, glider, atau helikopter, pilihlah panah menu Footer sebagai gantinya. **Trim yang tidak disebut baris mana pun tidak pernah disentuh**: ia tetap untuk terbang. |
+
+**Aturan:**
+
+- hanya pengaturan ini yang berubah; sisa berkas tetap persis seperti adanya;
+- pengaturan buatan tangan tidak pernah diubah: logical switch yang dipakai untuk hal lain, misalnya, ditandai dan dibiarkan;
+- berkas dibaca kembali setelah perubahan; bila ada keraguan sedikit pun, ia tidak ditulis;
+- hanya model dari EdgeTX versi 2.10 sampai 2.12 yang ditulis; yang lain dibiarkan, dengan sebuah pesan.
+
+Pengaturan ini dilakukan pada setiap penyimpanan dan setiap penyalinan, di model dalam set.
+
+Berkas yang ditulis Companion (teks tanpa tanda kutip, pengaturan transmitter lain) dibaca, diubah, dan ditulis secara normal: transmitter membacanya tanpa masalah.
+
+> ⚠️ **Dengan EdgeTX Companion**: menulis salinan lama model ke transmitter menghapus pengaturan ini. Baca dulu radionya di Companion, atau impor ke editor.
+
+## Menghubungkan kendali ke kebutuhan
+
+Bagian **Connect** di halaman Model menampilkan transmitter, apa yang dilakukan tiap kendali, dan kabel di antara keduanya. Anda tidak perlu membuat logical switch sendiri: Anda memilih kendali, lalu apa yang harus dilakukannya; editor menulis logical switch, mix, input, special function, atau timer yang diperlukan. Semuanya pengaturan EdgeTX biasa, terbaca di transmitter dan di Companion.
+
+![Connect: transmitter, pengaturan model, dan kabel di antaranya](../EN/img/editor_wire.jpg)
+
+### Yang ditampilkan
+
+**Halaman.** Halaman **0** berisi kendali transmitter: switch, tombol sesaat, potensiometer, slider, pemilih 6 posisi, trim, dan LED stik. Halaman berikutnya adalah halaman tombol Anda: gambar mendekat ke tombol dan layar, dan hanya pengaturan halaman itu yang tampil. Transmitter yang digambar adalah yang dipilih di editor; kendalinya berada di tempatnya dan bergerak bersama uji. Bila transmitter punya kendali di belakang (TX16S MK3, GX15, GX10, T22, V12, PA01, ST16), **tampak belakang** yang lebih kecil menampilkannya di bawah transmitter: kiri dan kanan tertukar di sana, seperti saat transmitter dibalik.
+
+**Kabel.** Setiap pengaturan model punya warna. Kabel kendali utamanya tebal; kabel kendali lain yang diperlukannya, kabel bip, dan kabel LED lebih tipis, masing-masing dengan garis putusnya. Sentuh sebuah pengaturan atau kendali: hanya kabel terkait yang tersisa. **All the links** menampilkan semuanya.
+
+**Posisi.** Di bawah tiap nama, tanda menyebutkan di posisi mana kendali harus berada: `SB↓ + SF↓` untuk mode kura-kura, `S1 < −90 %` untuk potensiometer. **OFF:** di depan posisi menandai kendali yang mematikan, bukan menyalakan: `OFF: SB− + SF↓` mematikan airmode yang di waktu lain menyala. Bila sebuah pengaturan dipilih, posisi ini juga tampil di transmitter, di samping nama tiap kendali.
+
+**Nilai.** Bila sebuah pengaturan dipilih, **What each position gives** menampilkan nilai yang dikirim dalam µs, teks sel tabel status, dan pengumumannya, dengan tombol untuk mendengarkannya. Bila sebuah kendali dipilih, **Role of each position** menyebutkan apa yang dilakukan tiap posisinya, untuk semua pengaturan yang memakainya. Nilai dihitung oleh mixer model, dengan batas dan arah keluaran: tidak ada yang ditebak dari nama.
+
+**Membisukan pengumuman.** Switch `MUTE` dari berkas tombol punya kartunya sendiri. Kata “except SC−” setelah pengumuman atau bip menyebutkan di posisi mana ia tidak terdengar.
+
+**This channel is for.** Nama kanal dapat cocok dengan beberapa fungsi: kanal bernama `OSD` dapat memilih profil OSD atau menyembunyikan OSD. Bila mengirim tiga nilai, ia memilih profil. Bila hanya mengirim dua, editor menampilkan nilainya dan menanyakan apa yang dilakukannya; **This channel is for** mengubah jawabannya. Jawaban ini disimpan di perangkat ini, untuk model ini.
+
+**Read** menampilkan semuanya dan tidak mengubah apa pun. **Write** memungkinkan Anda menghubungkan dan mengatur.
+
+### Menghubungkan
+
+**Sebelum mulai**, sebutkan jenis wahananya (drone, pesawat, glider, helikopter, mobil, kapal) dan flight controller-nya (Betaflight, INAV, ArduPilot, Rotorflight, atau tidak ada): tombol di kanan **Sheets to print…** mengubahnya. Daftar kebutuhan dan teksnya mengikuti. Pilihan ini disimpan di perangkat ini, untuk tiap model. Berkas `RADIO/radio.yml` diperlukan: ia memberi jenis tiap switch.
+
+Tiga cara menghubungkan:
+
+- sentuh sebuah kendali, lalu **Connect … to…**, dan pilih apa yang harus dilakukannya;
+- atau **Another need…**, lalu sentuh salah satu kendali yang diberi garis tepi, yaitu yang cocok; **Choose from a list…** memberi yang sama, halaman demi halaman;
+- atau tarik kabel dari kendali ke pengaturan.
+
+Kebutuhan yang ditambahkan dengan **Another need…** tetap terlihat dalam mode Write sampai editor ditutup. Ia baru ditulis ke model bila sudah terhubung; jika tidak, ia kembali ke daftar. Yang terakhir dalam daftar, di bawah **Your own**, memakai nama yang Anda berikan.
+
+Kendali yang dilepas pada pengaturan yang sudah punya kendali tidak pernah diterima tanpa pertanyaan: **Both together** (keduanya diperlukan), atau yang satu **menggantikan** yang lain.
+
+**Tombol halaman.** Di halamannya, grup tombol dihubungkan seperti switch. Tombol kosong juga dapat dipilih: editor membuat tombolnya, atau grup tombol untuk pilihan dengan beberapa posisi, lalu menghubungkannya. Tombol yang belum mengendalikan apa pun bergaris tepi putus-putus. **Undo** mengambil kembali tombol dan hubungannya sekaligus.
+
+**Trim.** Tiap sisi trim adalah tombol sesaat. Trim yang masih mengatur titik netral stiknya memberitahukannya: **Switch off its setting of the neutral** membuatnya dapat dipakai.
+
+### Mengatur
+
+Di bawah transmitter, sebuah kalimat menyebutkan apa yang dilakukan hubungan itu. **This control gives:** menyebutkan apakah ia menyalakan atau mematikan, dan membaliknya. Editor mengenalinya dari teks dan pengumuman tabel status, dari nama tombol atau barisnya (“OFF”, “CUT”…), lalu dari nilai yang dikirim. Tergantung kendalinya, Anda memilih posisi yang bekerja, opsi tiap posisi, atau cara menekan (tahan, satu tekanan, tahan satu detik, tekanan lama). Untuk potensiometer, pilih sisi yang bekerja, **When turned up** atau **When turned down**, lalu batasnya; zona aktif digambar.
+
+**Pengaman.** Hubungan dapat bekerja hanya dengan syarat: throttle rendah atau netral, selama tombol sesaat ditahan, wahana armed atau disarmed, sambungan aktif, switch lain di suatu posisi, atau nilai telemetri di atas atau di bawah suatu angka. Syarat yang paling berguna untuk tiap kebutuhan ditawarkan lebih dulu.
+
+**Suara, getaran, dan LED.** Untuk tiap keadaan pengaturan: 1, 2 atau 3 bip berulang, pengumuman dari kartu SD, suara transmitter, getaran, atau warna LED. Semuanya mengikuti pengaturan: bila kendalinya berubah, mereka ikut berubah; bila hubungannya dihapus, mereka dihapus.
+
+**Try it.** Bingkai **Try it** berisi kendali yang diperlukan pengaturan. Ia menampilkan hasilnya dan, bila tidak terjadi apa-apa, alasannya (“Refused: the throttle is not low”). Untuk batas throttle atau pemutus motor, ia menampilkan throttle yang benar-benar dikirim di samping posisi stik: stik di 100 %, terkirim 80 %. Ujinya sama dengan di TEST dan di halaman Buttons.
+
+**Di flight controller.** Sebuah baris menyebutkan yang masih harus diatur: mode dan rentang di Betaflight, INAV, atau Rotorflight (“ARM on AUX 1, from 1500 to 2100”), atau parameter ArduPilot (`RC7_OPTION`, `FLTMODE1`…).
+
+**Change the control** mempertahankan kanal, opsi, syarat, dan suaranya. **Disconnect** menghapus yang ditulis hubungan itu. **Undo** mundur satu perubahan demi satu. Tidak ada yang ditulis ke transmitter sebelum **Save**.
+
+### Arming
+
+Hubungan **Arm** (atau **Enable the motor** untuk wahana tanpa flight controller) mengikuti empat aturan:
+
+- arming terjadi saat switch digerakkan, bila semua syarat terpenuhi pada saat itu;
+- arming tidak pernah terjadi sendiri saat throttle turun;
+- arming tidak terjadi bila transmitter dinyalakan dengan switch sudah di posisi arming;
+- mengembalikan switch selalu melakukan disarm, seketika, tanpa syarat apa pun.
+
+Aturan ini diperiksa dengan firmware EdgeTX 2.12.5. Flight controller tetap memakai pengamannya sendiri.
+
+### Pengaturan yang sudah ada di model
+
+Kanal yang diatur dengan tangan, di transmitter atau di Companion, diatur di sini seperti yang lain: kendali, posisi, batas, syarat, nilai yang dikirim, nama, bip, suara, dan LED. **Hanya yang Anda ubah yang dimodifikasi**, di tempat ia tertulis; sisa model seluruhnya tetap seperti adanya. Logical switch yang juga dipakai di tempat lain tidak disentuh: editor membuat salinannya.
+
+Untuk arming buatan tangan, editor mencobanya dan menunjukkan keadaan ketika arming akan terjadi tanpa gerakan yang diharapkan. **Correct these points…** menulisnya menurut keempat aturan di atas, dengan nilai yang sama, nama yang sama, bip yang sama, dan jeda yang sama, setelah menampilkan keadaan sebelum dan sesudah. **Name each position…** melakukan hal yang sama untuk switch yang dikirim langsung ke kanal, seperti mode terbang.
+
+Tombol yang mengatur global variable, misalnya batas throttle, menampilkan nilai yang diberikan masing-masing, dan dapat diubah di tempat. Mix sayap, kurva, dan mode terbang tetap di bagian lain halaman Model. **See what the editor writes**, atau **See the lines of this setting**, menuju ke tiap pengaturan.
+
+### Skrip Lua pada model
+
+Model dapat menjalankan skrip Lua lain selain skrip EdgeTX Switcher, buatan Anda atau orang lain: dari special function **Lua script** (`/SCRIPTS/FUNCTIONS/`), atau sebagai skrip mix (`/SCRIPTS/MIXES/`). Editor membaca berkasnya di set atau di tempat kerja, dan mencobanya di latar belakang: setiap kendali transmitter digerakkan, sendirian lalu bersama kendali lain, dan editor mencatat apa yang diucapkan atau dilakukan skrip.
+
+- **Di kartu sebuah pengaturan**, satu baris memberi pengumuman tiap posisi: `annonc: ↑ osd1 · − osd2 · ↓ osd3, except SC−`. Tabel **What each position gives** memungkinkan Anda mendengarnya.
+- **Pada sebuah kendali**, **Role of each position** menyebutkan skrip yang memakainya, apa yang diucapkannya, dan apa yang dicegah kendali ini untuk diucapkan.
+- **Lua scripts of the model**, lebih bawah, mendaftar skrip beserta special function-nya, dan apa yang salah: berkas tidak ada, kesalahan dan nomor baris, skrip yang tidak pernah selesai, atau kelebihan satu skrip (transmitter menjalankan paling banyak sembilan, termasuk skrip mix dan LED).
+- Yang dilakukan skrip dengan pengukuran telemetri, waktu, atau nilai hasil hitungan tidak dirinci: nama dari yang dibacanya diberikan.
+
+Skrip ini bagian dari set: mereka disimpan dan disalin bersama model, seperti suara yang disebutnya dan berkas yang dibukanya. Di bagian **TEST**, mereka berjalan dan pengumumannya terdengar.
+
+Widget dan alat (menu **SYS**) tidak mengendalikan apa pun di model: mereka tidak ditampilkan di sini. Skrip yang hanya diberikan dalam bentuk terkompilasi (`.luac`) tidak dapat dibaca.
+
+### Lembar untuk dicetak
+
+**Sheets to print…** menempatkan semua hubungan pada satu atau beberapa lembar A4 mendatar, tanpa transmitter: sederet kendali, apa yang dilakukannya, nilai yang dikirim, bip, dan suaranya; lalu tiap halaman tombol dengan teks tombolnya. Setiap hubungan punya nomor di kedua ujungnya.
+
+![Lembar berwarna: kendali di tengah, yang dilakukannya di atas dan di bawah](../EN/img/editor_wire_print.jpg)
+
+Pilih halamannya, lalu **In colour** atau **In shades of grey**. Dalam abu-abu, hubungan dibedakan oleh gelap terangnya, tebalnya, garis putusnya, dan garis berongga. **Print** membuka pencetakan perangkat; **Save as PDF** menempatkan semua lembar dalam satu berkas PDF vektor: tajam pada ukuran apa pun, dengan teks yang dapat dicari dan disalin.
+
+## Menghubungkan tombol ke kanal
+
+Tombol mengendalikan logical switch atau global variable; agar bekerja pada drone, keluaran ini harus keluar lewat sebuah **kanal**. Editor menampilkan hubungan ini dan menulisnya, tanpa lewat Companion.
+
+**Di tombol.** Di EDIT, di bawah “What the button drives”, baris **Channel** memberi kanal yang dikendalikan dan nilai yang dikirim (misalnya “CH9: 1500 µs”), atau “Acts on nothing in the model” berwarna oranye. **Link…** memilih kanal dan nilai tiap keadaan; **Change…** mengubah atau menghapusnya (**Unlink**).
+
+**Semua sekaligus.** **Link automatically…** menawarkan kanal kosong untuk tiap kendali yang belum bekerja pada apa pun. Anda mengubah kanal atau memilih “do not link”, lalu mengonfirmasi. Tombol ini ditawarkan setelah profil dibuat, di panel pemeriksaan halaman Buttons, dan di bagian **Buttons and channels** pada model (dalam Write).
+
+- Kanal yang ditawarkan kosong dan dikirim modul, mulai dari CH6. **CH5 (AUX1) tidak pernah ditawarkan**: itu kanal arming pada ELRS dan sebagian besar flight controller.
+- Sebuah grup pilihan memakai satu kanal, dengan satu nilai per tombol: −100, 0 dan 100 % untuk tiga tombol.
+- Trim stik tidak bekerja pada kanal ini.
+- Kanal yang diatur dengan tangan secara lain (pembatas throttle, misalnya) dijelaskan, tidak pernah diubah: **See the channel** menuju ke sana.
+- Hubungan menunggu di editor; **Save** menulisnya bersama seluruh set.
+
+Bagian **Buttons and channels** pada model mendaftar tiap kendali, halaman demi halaman, dengan kanalnya, nilainya dalam µs, dan pengaruh lainnya (special function, mode terbang). Nilai dihitung dengan mixer transmitter, saat stik di bawah, di tengah, dan di atas.
+
+**Rentang untuk flight controller.** Di bagian bawah, sebuah tabel memberi, untuk tiap kanal mulai AUX1, rentang yang harus dimasukkan untuk tiap keadaan di tab Modes Betaflight atau INAV. Tabel itu menunjukkan dua keadaan yang terlalu berdekatan, serta batas ELRS: CH5 mengirim 2 posisi; CH6 sampai CH11 mengirim 6 dalam mode Hybrid dan 64 atau lebih dalam mode Wide.
+
+![Buttons and channels: tiap kendali, kanalnya, dan rentangnya](../EN/img/editor_links.jpg)
+
+## Pemeriksaan di darat
+
+Bagian **Ground check** pada model adalah lembar untuk dicentang, dibuat dari model itu sendiri: stik dan trim, arming (cara melakukannya, apa yang melakukan disarm, apakah arming mungkin dengan throttle naik), switch dan potensiometer, tiap tombol EdgeTX Switcher, kanal lain, hilangnya sinyal. Setiap baris memberi nilai yang diharapkan dalam µs.
+
+1. Lepas baling-baling dan buka monitor kanal di transmitter, atau tab **Receiver** di Betaflight.
+2. Lakukan yang disebutkan baris itu dan bandingkan; centang bila cocok.
+3. **Print** memberi lembar itu di kertas.
+
+Centangnya disimpan untuk model ini, di perangkat ini. **Bila sebuah pengaturan berubah, hanya baris terkait yang harus diulang**: centangnya hilang dan berubah oranye. Panel pemeriksaan mengingatkan sejauh mana Anda sampai. Bila ada perubahan yang belum disimpan, lembar itu memberitahukannya: transmitter belum memiliki pengaturan tersebut.
+
+> ⚠️ Lembar ini membantu agar tidak ada yang terlupa; ia tidak menggantikan uji sungguhan di transmitter dan drone.
+
+![Lembar pemeriksaan di darat](../EN/img/editor_ground.jpg)
+
+## Membaca model EdgeTX secara utuh
+
+Tombol **Model** pada bilah atas, atau **Read an EdgeTX model** di layar awal, membuka halaman **Model**: semua pengaturan model EdgeTX dengan kata-kata sederhana, dan pengaturan transmitter. Di halaman ini, tombol yang sama bernama **Buttons**: ia mengembalikan konfigurasi tombol seperti semula (Esc juga); model yang terbuka dan perubahannya yang menunggu tetap di sana.
+
+![Halaman Model: kanal CH5 dan yang mengendalikannya](../EN/img/editor_model.jpg)
+
+**Model yang ditampilkan** adalah model dalam set: model EdgeTX yang memakai nama berkas tombol, di tempat kerja (atau yang diimpor). Nama dan berkasnya tampil di bilah atas (di komputer) dan di panel pemeriksaan. Ia ditampilkan **seperti yang akan ditulis penyimpanan**: yang ditambahkan EdgeTX Switcher untuk tombol Anda (logical switch, skrip, layar widget…) sudah ada di sana, dengan tanda “EdgeTX Switcher”. Berkas `RADIO/radio.yml` dalam set memberi jenis tiap switch (2 atau 3 posisi, sesaat) dan nama potensiometer. Untuk membuka model lain, atau mengimpor model dari transmitter, pakai **Open · Import** pada bilah atas: menunya sama dengan di halaman Buttons.
+
+**Tombol pada bilah atas**, terlihat bahkan di bagian bawah halaman:
+
+- **Write / Read**, tepat setelah nama model, sebuah tombol dengan dua sisi; tombol lainnya berurutan sama seperti di halaman Buttons. Mode yang berlaku dipendekkan menjadi huruf awalnya: **R** di atas hijau pada Read, **W** berkedip merah pada Write. Sisi lainnya memuat nama lengkap mode yang dipilih dengan klik. Di ponsel, hanya kedua huruf awal yang tampil. Dalam **Read**, tidak ada yang dapat diubah; **Write** memungkinkan Anda mengubah logical switch, mix, input, output, kurva, mode terbang, global variable, special function, layar, timer, pengaturan model, modul, sensor, dan pengaturan transmitter (lihat di bawah);
+- **Undo** dan **Redo**: sama dengan di halaman Buttons (lihat [Membatalkan perubahan](#membatalkan-perubahan));
+- **pemeriksaan**: centang hijau bila semuanya beres, jika tidak jumlah butir yang harus diperiksa. Tipnya merangkum; klik membuka rinciannya: butir yang harus diperiksa (masing-masing menuju bagiannya), berkas dan tempat kerja, perubahan yang menunggu, **pengaturan yang menentukan penerbangan** (mode stik, throttle, arming, modul, failsafe, peringatan throttle), ruang terpakai, dan hasil pemeriksaan format.
+
+**Bagian-bagian** di kiri diurutkan menurut tema, masing-masing dengan piktogramnya; bagian yang tampil berlatar oranye. Di ponsel atau di jendela sempit, mereka membentuk pita piktogram yang dapat digulir, dan hanya bagian yang tampil yang memuat namanya.
+
+| Tema | Bagian | Isi |
+| --- | --- | --- |
+| Mencoba | TEST | Model yang dihitung seperti di transmitter, secara langsung (lihat di bawah). |
+| | Ground check | Lembar untuk dicentang sebelum terbang (lihat [di atas](#pemeriksaan-di-darat)). |
+| Kendali | Connect | Kendali transmitter yang dihubungkan ke kebutuhan, tanpa mengurus logical switch (lihat [di atas](#menghubungkan-kendali-ke-kebutuhan)). |
+| | Buttons and channels | Yang dikirim tiap tombol EdgeTX Switcher, dan rentang untuk flight controller (lihat [di atas](#menghubungkan-tombol-ke-kanal)). |
+| | Physical switches | Jenis dan posisi awal tiap switch; tiap potensiometer dengan nama di transmitter (S1 dan S2 pada TX15), jenisnya dan yang memakainya; tiap trim dan pengaturannya di tiap mode terbang. |
+| | Logical switches | Masing-masing dalam satu kalimat, dengan syaratnya (AND, durasi, jeda, persisten) dan daftar yang memakainya. |
+| Pencampuran | Inputs | Dari mana tiap input berasal. |
+| | Channels | Tiap kanal dengan baris mixnya menurut urutan transmitter. Di bawah tiap baris, yang mengendalikannya: logical switch, input, global variable, sampai switch fisik. Contoh: CH5 ARM ← L9 (Sticky) ← L8 (SE↓ AND SF↓) ← L16 (Thr < −95). |
+| | Outputs | Batas, titik tengah, dan pembalikan tiap kanal. |
+| Saat terbang | Flight modes | Switch tiap mode dan pengaturan tiap trim (mati, sendiri, atau dari mode lain, nilainya). |
+| | Variables (GV) | Nilai tiap global variable di tiap mode terbang. |
+| | Functions (SF) | Yang dilakukan tiap special function dan yang memicunya. |
+| Pengaturan | Screens | Tampilan utama model: tata letak, widget, dan yang ditampilkan EdgeTX di sekelilingnya (bilah atas, mode terbang, slider S1 / S2, trim). |
+| | Model settings | Timer, kurva, modul, sensor, dan pengaturan model. |
+| | Transmitter settings | Pengaturan bersama untuk semua model, dengan tema layarnya. |
+| Berkas | Whole file | Isi lengkap berkas, seperti tertulis, dengan penyaring. |
+| | File check | Hasil pemeriksaan. |
+
+Nomornya sama dengan di transmitter dan di Companion: L1 adalah logical switch pertama, CH1 kanal pertama, GV1 global variable pertama, SF1 special function pertama, I1 input pertama, FM0 mode terbang bawaan. Rujukan berwarna biru (misalnya **L9**) menuju ke butirnya.
+
+**Satu perubahan setiap kali.** Formulir yang terbuka (mix, tema, timer…) diakhiri dengan **Confirm** atau **Cancel**. Sampai saat itu, bagian lain diredupkan dan tidak ada hal lain yang dapat dilakukan: bila Anda klik di tempat lain, pesan di bagian atas halaman menyebutkan yang sedang diubah dan menawarkan **Confirm** dan **Cancel**. Bila ada nilai yang harus diperbaiki, pesan itu memberitahukannya.
+
+![Formulir terbuka: pesan yang meminta konfirmasi atau pembatalan](../EN/img/editor_model_wait.jpg)
+
+### TEST
+
+Bagian **TEST** menghitung model seperti transmitter, setiap 10 ms: gerakkan stik (dengan slidernya atau dengan menggeser gambarnya: yang satu mengikuti yang lain) dan potensiometer S1 dan S2 (klik ganda untuk menengahkan), switch (SA sampai SF menurut jenisnya, SF sesaat), dan trim. Anda melihat secara langsung tiap kanal (dalam % dan µs), layar EdgeTX Switcher, mode terbang, logical switch yang menyala, dan global variable.
+
+**Transmitter yang sama dengan di halaman Buttons.** Switch **Footer**, **Audio**, **Armed** dan **[Transmitter](#transmitter-sungguhan)** serta pengeras suara **[Beeps](#bunyi-bip)** sama dengan di halaman Buttons, dan apa pun yang Anda lakukan di satu halaman tampil di halaman lainnya, termasuk pengumuman. Pengaturan yang diubah di satu sisi langsung berlaku di sisi lain, tanpa menghentikan uji. **All centred** mengembalikan stik ke tengah; **Reset** memulai lagi seperti saat model dinyalakan (logical switch persisten dalam keadaan tersimpan, tombol dalam keadaan awal), di kedua halaman.
+
+**Switch sesaat dan trim.** SF dan dua tombol tiap trim (− dan +) bekerja selama Anda menekannya. **Gembok** di sampingnya menahannya tetap tertekan, untuk mencoba beberapa kendali bersama; **Release all** melepaskan semuanya. Menampilkan menu Footer menutup gembok switch yang memanggilnya. Trim dinamai menurut tempatnya di transmitter (T1 kanan mendatar, T2 kanan tegak, T3 kiri tegak, T4 kiri mendatar) dan menurut stiknya. Mereka digambar di tempatnya: T3 dan T2 di antara kedua stik, T4 dan T1 di bawah. Nilainya, atau “off”, tampil di antara kedua tombol; tombol yang ditahan berulang seperti di transmitter, dan trim yang dipilih di `PAGE_PREV` / `PAGE_NEXT` mengganti halaman.
+
+**Tombol SW1 sampai SW6** bekerja lewat halaman EdgeTX Switcher, seperti di transmitter. Kotak **EdgeTX Switcher** menampilkan halaman saat ini (◀ ▶ untuk mengganti halaman) dan keenam tombolnya; satu tekanan melakukan yang dilakukan skrip: grup RADIO atau EXCLUSIVE, tombol sesaat, logical switch Sticky yang dibalik, global variable yang ditulis (nilai aktif atau tidak aktif), halaman yang diganti oleh variabel penghitung, tombol yang diblokir selama transmitter armed (kunci). Perilaku ini diperiksa terhadap firmware yang dikompilasi dari sumbernya (3360 keadaan dengan panggilan skrip). Tanpa berkas tombol model ini, SW1 sampai SW6 digerakkan langsung, dan alat memberitahukannya.
+
+**Skrip Lua** milik model dan transmitter berjalan 20 kali per detik, seperti di transmitter: skrip [LED stik](#stik-dan-led-nya), special function, dan mix. Pengumumannya terdengar, dan yang diubahnya (logical switch, global variable, keluaran mix) berpengaruh pada uji. Skrip yang tidak ada atau rusak disebutkan di bawah kendali.
+
+![TEST: model armed, kanal, layar, dan logical switch secara langsung](../EN/img/editor_model_test.jpg)
+
+Perhitungan ini adalah perhitungan firmware EdgeTX 2.12: ia dibandingkan, keadaan demi keadaan, dengan firmware yang dikompilasi dari sumbernya, pada model uji yang memakai setiap fungsi (logical switch, mode terbang dengan peralihan halus, global variable, input, kurva, baris mix, jeda dan perlambatan, output, fungsi Override dan Adjust GV, timer, bip, grup tombol, swashplate helikopter). Yang diperoleh skrip Lua dari transmitter dibandingkan dengan cara yang sama: setiap sumber, setiap posisi, deskripsi lengkap dua model, 209 panggilan dan 69 pengumuman. Telemetri dan trainer tidak disimulasikan (nilai 0, switch mati), kecuali yang Anda minta di **Simulated telemetry**; alat memberitahukannya bila model memakainya. Sebelum terbang, selalu periksa di darat, tanpa baling-baling, di radionya sendiri.
+
+### Menyunting logical switch
+
+Dalam mode **Write** (tombol pada bilah atas), Anda dapat mengubah, menambah, atau menghapus logical switch model. Tidak ada yang ditulis sampai Anda mengonfirmasi penyimpanan.
+
+![Mode Write: L16 diubah dan menunggu, L9 sedang disunting](../EN/img/editor_model_edit.jpg)
+
+- **Edit** membuka logical switch dengan kata-kata sederhana: jenisnya (nilai dibandingkan dengan ambang, dua nilai dibandingkan, dua syarat digabung, pengunci Sticky, pulsa Edge, pengedip Timer, perubahan nilai), lalu bagiannya dengan istilah transmitter (sumber, perbandingan, nilai, switch, waktu), “and only if”, jeda, durasi, dan, untuk pengunci, Persistent. Kalimat hasilnya tampil saat Anda mengetik. **Confirm** hanya mungkin bila semuanya lengkap dan dalam rentang transmitter (ambang dari −100 sampai 100 %, dari −150 sampai 150 % untuk kanal; waktu yang ditawarkan adalah yang dapat disimpan transmitter: per 0.1 s sampai 2 s, lalu per 0.5 s sampai 60 s, lalu per 1 s sampai 175 s).
+- **Delete** menghapus logical switch; bila dipakai di tempat lain (kanal, logical switch lain, special function), pemakaiannya disebutkan sebelum Anda mengonfirmasi.
+- **+ Add a logical switch** membuat satu pada nomor kosong.
+- Perubahan yang dikonfirmasi **menunggu**: logical switch ditandai “changed”, “new” atau “deleted”, dan setiap bagian (Channels, TEST…) sudah memakainya, begitu juga halaman Buttons. **Back to the original** mengembalikan logical switch seperti di berkas; **Drop them all** menghapus semua perubahan yang menunggu pada model dan transmitter (**Undo**, di atas, mengembalikannya).
+- Logical switch yang dikendalikan EdgeTX Switcher (pengunci tanpa pemicu) ditandai **Lua**: mengubahnya mengubah cara kerja tombol Anda. Logical switch yang memakai telemetri untuk saat ini diubah di Companion atau di transmitter.
+
+Perubahan menunggu di editor, dengan pengingat “not saved yet”. **View** menampilkan masing-masing sebelum dan sesudah, dalam kalimat, dengan yang memakainya. **Save** (atau Ctrl+S, atau menu **Save · Export**) menulisnya bersama seluruh set, seperti untuk tombol; **Export a copy to…** menulisnya bersama set ke transmitter atau salinan lain. Versi model, sebelum dan sesudah tiap penulisan, disimpan di perangkat ini: menu **Open · Import**, kotak **Histories**.
+
+Sebelum apa pun disimpan, berkas yang berubah diperiksa: format EdgeTX transmitter dipatuhi, berkas yang dibaca kembali identik, tiap logical switch yang diubah terbaca seperti yang diminta, tidak ada pengaturan lain yang berubah. Penulisan ini diperiksa dengan firmware EdgeTX 2.12.5 yang dikompilasi dari sumbernya: 2850 perubahan (logical switch, mix, input, output, kurva, mode terbang, global variable, special function) yang mencakup setiap pilihan yang ditawarkan, masing-masing dibaca dan ditulis kembali oleh firmware dengan identik sampai ke bita. Sebelum terbang, periksa di darat pada transmitter, tanpa baling-baling.
+
+### Menyunting mix, input, output, dan kurva
+
+Dalam mode **Write** (model EdgeTX 2.12):
+
+![Menyunting baris mix CH1](../EN/img/editor_model_mix.jpg)
+
+- **Channels**: tiap baris mix punya **Edit**, **Delete**, **↑** dan **↓** (urutan dalam kanal); tiap kanal punya **+ Add a mix**, dan **+ Add a mix** di atas menambah baris pada kanal pilihan Anda. Formulirnya mengikuti pengaturan transmitter: kanal, operasi (tambah, kali, ganti), sumber (dengan pembalikan), bobot dan offset (nilai atau global variable), kurva (diferensial, expo, fungsi atau kurva), switch, mode aktif, trim, jeda, perlambatan, peringatan, dan nama;
+- **Inputs**: tombol yang sama untuk baris tiap input, **+ New input**; formulirnya menambahkan nama input, sisi (keduanya, positif atau negatif) dan trim (tidak ada, milik stik, atau yang lain);
+- **Outputs**: **Edit** pada tiap kanal, atau **Set another channel…**: nama, minimum, maksimum, subtrim, titik tengah PPM (µs), subtrim simetris, dibalik. Batasnya mengikuti pengaturan “extended limits” model (100 % atau 150 %);
+- **Model settings**: **Edit** pada tiap kurva, atau **+ New curve** (awalnya garis lurus dengan 5 titik): nama, titik berjarak sama atau bebas, jumlah titik (2 sampai 17), halus, nilai tiap titik dan, untuk titik bebas, posisinya. Kurva digambar saat Anda mengetik. Semua kurva berbagi paling banyak 512 titik, seperti di transmitter.
+
+Hanya nilai lengkap dalam rentang transmitter yang diterima (jika tidak, “To complete: …”). Kanal, input, output, atau kurva yang diubah ditandai “changed”; **Back to the original** mengembalikannya seperti di berkas. Perubahan menunggu di samping, seperti untuk logical switch: TEST langsung memakainya, dan **View** menampilkannya sebelum dan sesudah.
+
+Mix, input, output, dan kurva pada model EdgeTX 2.10 atau 2.11 tetap hanya dapat dibaca (hal ini diberitahukan).
+
+### Menyunting mode terbang dan global variable
+
+Dalam mode **Write** (model EdgeTX 2.12):
+
+- **Flight modes**: **Edit** pada tiap mode, **Delete** (kecuali FM0), atau **+ Add a flight mode**. Formulirnya mengikuti pengaturan transmitter: nama, switch (FM0, mode bawaan, tidak punya; tanpa switch, mode lain tidak pernah aktif), fade masuk dan fade keluar (0 sampai 25 s), dan untuk tiap trim: mati, dipakai sebagai switch 3 posisi, trim milik mode itu sendiri (dengan nilainya), atau trim mode lain, dengan atau tanpa offset sendiri. Menghapus mode juga menghapus nilai global variable miliknya;
+- **Global variables**: **Edit** pada tiap variabel, atau **Set another variable…**: nama (3 karakter), satuan (tidak ada atau %), ketelitian (1 atau 0.1), minimum, maksimum, nilai ditampilkan di transmitter saat berubah, dan nilai di tiap mode terbang: nilai sendiri antara minimum dan maksimum, atau “= FMn”, nilai mode lain.
+
+Seperti bagian lain, perubahan menunggu di samping, TEST langsung memakainya, dan **View** menampilkannya sebelum dan sesudah.
+
+### Menyunting special function
+
+Dalam mode **Write** (model EdgeTX 2.12), bagian **Functions (SF)** menawarkan **Edit** dan **Delete** pada tiap fungsi, dan **+ Add a special function** (pada nomor kosong pertama). Formulirnya mengikuti pengaturan transmitter:
+
+- **pemicu** (switch, logical switch, mode terbang, ON, One; dengan pembalikan). Transmitter tidak menyimpan fungsi tanpa pemicu, jadi pemicu wajib ada;
+- **fungsi**: semua yang ditawarkan transmitter dalam sebuah model (Override, Trainer, Instant trim, Reset, Set timer, Adjust GV, Volume, Set failsafe, Play sound, Play track, Play value, Lua script, BG music, Vario, Haptic, SD logs, Backlight, Screenshot, Racing mode, No touch, Set main screen, Audio amp off, RGB leds, Push CS), dengan kalimat yang menyebutkan kerjanya;
+- **parameternya**, dengan rentang transmitter: kanal dan nilai, timer dan durasi, global variable dengan caranya (nilai tetap, nilai sumber, nilai mentah, variabel lain, tambah / kurang), sumber, suara, berkas atau skrip (1 sampai 8 karakter), modul, function switch dan durasi, layar, selang waktu;
+- **pengulangan** untuk fungsi yang memilikinya (sekali, sekali kecuali saat dinyalakan, setiap 1 sampai 60 s; terus-menerus atau sekali untuk skrip);
+- **Enabled**: tanpa centang, fungsi tetap ada di model tetapi tidak bekerja.
+
+Fungsi yang dijaga EdgeTX Switcher sendiri (skrip halamannya dan kunci sentuh) tidak diubah di sini: pengaturannya ada di halaman Buttons. Fungsi Adjust GV atau Override yang diubah langsung berlaku di TEST. Penulisan special function diperiksa terhadap firmware EdgeTX 2.12.5 yang dikompilasi dari sumbernya: 400 perubahan, setiap jenis dan setiap parameter pada batasnya, dibaca dan ditulis kembali secara identik oleh firmware.
+
+### Switch dan potensiometer: posisi awal dan nama
+
+Dalam **Write**, bagian **Physical switches** memungkinkan Anda memilih, untuk tiap switch yang bukan sesaat, **posisi yang diharapkan saat dinyalakan**: transmitter memperingatkan bila switch tidak berada di sana saat dinyalakan. Anda juga dapat memberi **nama** 3 karakter untuk tiap switch dan potensiometer; transmitter menampilkannya di mana-mana, untuk semua model. Jenis switch (2 atau 3 posisi, sesaat) diatur di transmitter, karena tergantung pada komponen yang terpasang.
+
+### Layar: ruang untuk widget EdgeTX Switcher
+
+Widget EdgeTX Switcher memerlukan seluruh layar: tata letak **1 x 1** hanya dengan bilah atas, atau **App mode** (mode sentuh). Bila mode terbang, slider S1 / S2, atau trim ditampilkan di layarnya, zonanya mengecil dan transmitter menampilkan “1x1 layout required”. Ini terjadi pada model yang disimpan di tempat lain (Companion, salinan lama) yang layarnya menampilkan slider.
+
+- Pada tiap penyimpanan atau penyalinan dari halaman Buttons, EdgeTX Switcher membetulkan layarnya: App mode bila mode sentuh diatur (`TOUCH = ON`), jika tidak 1 x 1 hanya dengan bilah atas; layar yang sudah dalam App mode dipertahankan. Firmware menulis kembali hasil ini secara identik.
+- Di bagian **Screens**, tiap layar menampilkan pengaturannya. Layar widget tampil di sana seperti yang akan ditulis penyimpanan; dalam mode **Write**, **Turn on the touch mode (App mode)** dan **Leave the touch mode (1 x 1)** mengubah layar model sekaligus pengaturan `TOUCH` pada tombol. Untuk layar lain, centang atau hapus centang bilah atas, mode terbang, slider S1 / S2, trim, dan cermin: diatur layar demi layar, seperti di Companion.
+
+### Menyunting timer, pengaturan model, modul, dan sensor
+
+Bagian **Model settings** menampilkan, dalam mode **Write**, tombol **Edit** pada tiap kartu:
+
+| Kartu | Yang diatur |
+| --- | --- |
+| **Model picture** | gambar dari `/IMAGES`, atau foto dari perangkat, dipotong menjadi 192 × 114 titik dan disimpan bersama set. Transmitter menampilkannya di daftar model. |
+| **Timers 1 to 3** | mode (berjalan, throttle di atas idle, sebanding dengan throttle, mulai pada aktivasi pertama…), switch, durasi (`m:ss`; `0:00` = stopwatch), arah yang ditampilkan, bip tiap menit, hitung mundur (senyap, bip, suara, dengan getaran) dan awalnya (5 sampai 30 s), simpan nilai, nama. **Delete** menghentikan timer. |
+| **Model settings** | batas dan trim diperluas, tampilan dan langkah trim, trim throttle hanya saat idle, throttle dibalik, peringatan throttle (dan posisinya), peringatan telemetri, peringatan potensiometer, penyaring getaran sinyal. |
+| **Trainer (model)** | mode (guru, murid, colokan trainer, Bluetooth, modul eksternal…), kanal pertama, jumlah kanal. |
+| **Low signal alerts** | tingkat peringatan rendah dan kritis (yang kritis harus lebih rendah). |
+| **Internal / external module** | kanal pertama, jumlah kanal (tidak pernah melewati CH32), arming lewat kanal 5 (CH5) atau lewat switch untuk modul CRSF / ELRS. **Failsafe**: ditawarkan hanya untuk modul yang failsafe-nya dikirim transmitter (FrSky, FlySky, modul multiprotokol), dengan satu baris per kanal untuk posisi yang dipilih. **Dengan ELRS atau Crossfire, failsafe tidak diatur di transmitter**: diatur di receiver dan di flight controller (Betaflight). Jenis modul dipilih di transmitter. |
+| **Telemetry sensors** | nama (4 karakter), desimal, dicatat di log, nilai disimpan saat dimatikan, penyaring, offset otomatis, hanya nilai positif. **Delete** menghapus sensor yang sudah tidak ada; transmitter menemukannya lagi pada pencarian berikutnya bila masih ada. |
+
+Hanya nilai yang dapat disimpan transmitter yang diterima; nilai yang mustahil disebutkan dan **Confirm** tetap abu-abu. Seperti perubahan lain, mereka menunggu di editor, TEST memakainya, **View** menampilkannya sebelum dan sesudah (hanya nilai yang berubah), dan **Save** menulisnya bersama set. Di berkas, hanya baris nilai yang diubah yang berubah.
+
+> ⚠️ Setelah mengubah arming atau failsafe, lakukan pemeriksaan di darat, tanpa baling-baling.
+
+### Pengaturan transmitter
+
+Bagian **Transmitter settings** menampilkan pengaturan transmitter itu sendiri (`RADIO/radio.yml`), yang berlaku untuk semua model, dan radionya (jenis, versi EdgeTX, mode stik, tema, model terpilih). Dalam mode **Write**:
+
+- **Screen theme**: warna dan gambar latar transmitter. Pilih tema dari tempat kerja (folder `THEMES`), atau **Make a theme from a photo…**: berkas dari perangkat atau gambar dari tempat kerja, untuk ditempatkan dan diperbesar sesuai ukuran layar, dengan nama dan warna dari tema yang ada. Tema baru ditulis bersama set;
+- **General transmitter settings**: suara (bip, volume utama, volume bip, pengumuman, vario, dan musik, panjang bip), getaran (mode, kekuatan, panjang), saat dinyalakan dan bahasa (tanpa pengumuman saat dinyalakan, tanpa getaran saat dinyalakan dan dimatikan, bahasa pengumuman), layar (lampu latar, layar mati setelah beberapa detik), peringatan dan baterai (tingkat baterai, peringatan tidak aktif, “sound off”, peringatan sinyal dan trainer saat dimatikan, baterai jam), lainnya (zona waktu, satuan imperial, ID pemilik);
+- **Trainer (transmitter)**: untuk tiap stik guru, kanal murid yang mengendalikannya, kerjanya (mati, menambah, mengganti), dan bobotnya.
+
+![Memilih atau membuat tema layar](../EN/img/editor_theme.jpg)
+
+Mode stik dan kalibrasi diatur di transmitter. Kalibrasi sebuah transmitter tidak pernah diganti. Pengaturan yang diubah ditulis bersama set ke `RADIO/radio.yml`, dengan checksum yang dihitung ulang: transmitter menerima berkas itu saat dinyalakan.
+
+**Diperiksa dengan firmware.** 2300 perubahan pengaturan ini, termasuk posisi awal, nama, dan gambar (timer, pengaturan model, trainer, peringatan, modul, failsafe, sensor, pengaturan transmitter dan trainer transmitter, setiap nilai pada batasnya), dibaca dan ditulis kembali oleh EdgeTX 2.12.5 yang dikompilasi dari sumbernya: berkasnya identik sampai ke bita.
+
+**Pemeriksaan:**
+
+- berkas dibandingkan, pengaturan demi pengaturan, dengan format EdgeTX transmitter (versi 2.10, 2.11 dan 2.12, semua transmitter); hasilnya tampil di panel tombol pemeriksaan;
+- berkas dibaca lalu ditulis kembali dengan aturan transmitter: hasilnya harus identik sampai ke bita;
+- checksum `RADIO/radio.yml` dihitung ulang;
+- catatan berguna ditampilkan: logical switch yang dipakai tetapi tidak ada, logical switch yang memakai logical switch lain yang dihitung setelahnya (pengaruhnya datang satu siklus kemudian, beberapa milidetik).
+
+Untuk versi EdgeTX lain, isinya ditampilkan tanpa pemeriksaan format, dan hal ini diberitahukan.
+
+## Profil siap pakai
+
+**Start from a profile** (layar awal, atau **New**) menawarkan 15 profil: quad Betaflight, tinywhoop, cinewhoop, jarak jauh dengan GPS, pesawat dan sayap terbang INAV, drone ArduPilot (6 mode terbang), pesawat RC biasa, glider, helikopter, mobil, kapal, crawler, drone kamera, dan profil kosong.
+
+![Profil](../EN/img/editor_profiles.jpg)
+
+Beberapa pertanyaan menyusul: nama (atau model dari kartu), kanal arming untuk kunci, dan arahnya. Halaman dan tombol kemudian dibuat:
+
+- setiap **grup pilihan** (misalnya ANGLE, HORIZON, ACRO) mengendalikan **global variable**, dengan satu nilai per tombol;
+- setiap **tombol tunggal** (misalnya BEEPER) mengendalikan **logical switch**;
+- nomornya menghindari yang sudah dipakai model di kartu.
+
+Ringkasan mendaftar keluaran yang harus dihubungkan. Bila model EdgeTX ada di tempat kerja, **Link automatically…** mengirimnya ke kanal kosong (lihat [Menghubungkan tombol ke kanal](#menghubungkan-tombol-ke-kanal)). Jika tidak, di EdgeTX: mix dengan sumber MAX dan bobot GVn untuk global variable, mix MAX yang dinyalakan Ln untuk logical switch. Lalu atur rentangnya di Betaflight, INAV, atau ArduPilot.
+
+> Sampai versi 0.12.0, halaman ini menyarankan mix dengan *sumber* GVn pada 100 %. Pengaturan itu hanya mengirim sekitar 10 % dari nilainya: bila Anda memakainya, gantilah dengan mix bersumber MAX dan berbobot GVn.
+
+Tidak ada profil yang menempatkan arming atau pemutus motor pada tombol layar: keduanya tetap pada switch fisik.
+
+## Riwayat
+
+Menu **Open · Import** punya kotak **Histories**, dengan tiga cara untuk kembali:
+
+| | |
+| --- | --- |
+| **Buttons** | Versi bertanggal dari berkas tombol pada setiap pembukaan, setiap penyimpanan, dan setiap impor. |
+| **EdgeTX model** | Model sebelum dan sesudah tiap penulisan. **Take back** menempatkannya lagi di editor (tidak ada yang ditulis sebelum **Save**); **Download** mengunduhnya sebagai berkas. |
+| **Automatic copies** | Berkas yang diganti oleh 5 penulisan terakhir ke tempat kerja, termasuk model dan pengaturan transmitter. Pilih tanggal: daftar berkas ditampilkan, lalu **Put these files back** menulisnya. Kalibrasi transmitter saat ini dipertahankan. |
+
+Untuk tombol:
+
+![Riwayat sebuah berkas](../EN/img/editor_history.jpg)
+
+- Hingga **100 versi** per berkas disimpan, dan tidak ada yang dihapus sebelum satu tahun.
+- **Load** membuka lagi sebuah versi; **Download** mengunduhnya sebagai berkas.
+- Pekerjaan yang belum disimpan dipertahankan sebagai draf, termasuk model dan pengaturan transmitter, meskipun ponsel menutup aplikasi: ia ditawarkan pada pembukaan berikutnya.
+
+Riwayat disimpan di perangkat, di peramban atau aplikasi yang dipakai.
+
+### Berganti perangkat
+
+Setiap perangkat, dan setiap cara membuka editor, punya pengaturan dan riwayatnya sendiri. Untuk memindahkannya:
+
+1. di perangkat lama: **Open · Import > Histories > Buttons > Export history**, dan **Tool settings > Export**;
+2. di perangkat baru: impor kedua berkas ini, lalu pilih lagi folder kartu SD.
+
+Berkas model Anda tidak terpengaruh: tetap berada di kartu SD.
+
+## Log
+
+Tombol kecil 📄 di kanan atas membuka **log**: setiap pesan editor, setiap pertanyaan dengan jawaban yang dipilih, dan berkas yang dibuka, bertanggal dan hanya dapat dibaca. Kegagalan ditampilkan berwarna. 1.000 baris terakhir disimpan di perangkat; **Copy** menempatkannya di papan klip, **Clear the log** menghapusnya setelah konfirmasi.
+
+![Log](../EN/img/editor_journal.jpg)
+
+## Keluar
+
+Di komputer, piktogram keluar kecil di ujung kanan bilah atas menutup editor. Di ponsel atau tablet ia tidak ada: Android dan iOS menyimpan aplikasi di memori, dan gerakan menutup miliknya sendiri lebih baik.
+
+Bila tidak ada yang perlu disimpan, editor langsung menutup. Jika ada, ia bertanya dulu **Discard the changes?**: **Stay** (pilihan yang ditawarkan) membuat Anda tetap di halaman untuk menyimpan; **Quit without saving** menutup editor, dan perubahan ini hilang. Bila peramban tidak mengizinkan halaman menutup dirinya sendiri (tab biasa), sebuah pesan memberitahukannya: tutup tabnya. Tanda ✕ di sampingnya hanya menutup berkas.
+
+## Pengaturan alat
+
+Roda gigi ⚙️ di kanan atas membuka pengaturan editor. Mereka tidak mengubah apa pun di berkas transmitter. Bantuan tiap bagian ada di balik **?** di samping judulnya. Di bagian bawah tampil versi editor dan versi EdgeTX Switcher yang dipasangnya; teks yang sama tampil saat penunjuk berada di atas nama alat di kiri atas, dan di log. Di bawahnya: alamat halaman resmi dan **Report a problem** (lihat [Melaporkan masalah](#melaporkan-masalah)).
+
+| Pengaturan | Peran |
+| --- | --- |
+| 🌐 **Language** | Bahasa editor (juga dari menu FR / EN di kanan atas). Bahasa pesan transmitter diatur di pengaturan umum berkas. |
+| 🧩 **Display** | **Full**: semua pengaturan. **Simplified**: lihat [di bawah](#tampilan-sederhana). |
+| 👓 **Comfort** | Teks besar, bantuan selalu tampil, tampilkan lagi tur panduan, daftar pintasan papan ketik. |
+| 🔘 **Shape of the keys under the screen** | Tiap bentuk ditampilkan dengan gambarnya: bulat, persegi, persegi panjang, persegi panjang tegak, panah, atau garpu. Opsi **Space in the middle** memberi jarak kecil di antara kedua paruh baris (3 dan 3 tombol, atau 2 dan 2 pada transmitter dengan 4 tombol), untuk semua bentuk. Contohnya menampilkan hasilnya. Memilih transmitter mengatur bentuk dan jarak seperti pada tombolnya, bila diketahui; Anda dapat mengubahnya setelah itu. |
+| 💾 **Working place** | Struktur Companion, atau kartu SD transmitter: pilihan yang sama dengan **Open a working place…**. Dipakai juga untuk pengumuman dan latar belakang. |
+| 🔊 **Voice announcements** | Menyalakan pengumuman di TEST dan mengatur volumenya. |
+| 🖼️ **Preview background** | Awalnya, latar tema yang dipilih di transmitter (`RADIO/radio.yml`), ditemukan di set yang terbuka dan dijaga tetap mutakhir. Anda dapat memilih gambar lain, atau tanpa gambar, untuk menilai keterbacaan teks. Gambar kartu SD dibaca setelah pengaturan terbuka, lalu disimpan: di ponsel, pengisian daftar yang pertama kali dapat memakan beberapa detik. |
+| 📐 **Transmitter and screen sizes** | Transmitter pada pratinjau: 20 transmitter, satu per baris, diurutkan menurut merek. Saat tempat kerja dibuka, transmitter dikenali dari pengaturannya (`radio.yml`); TX15 dan TX15 MAX sama di sana, dan pilihan Anda dipertahankan. Anda dapat memilih transmitter lain dari transmitter berkas yang terbuka, untuk melihat tampilan halaman di sana: langsung digambar, juga di halaman Model, tetap terpilih lain kali, dan sebuah baris memberi jalan kembali. Switch yang tidak ada di berkas yang terbuka digambar dan diberi nama dengan warna abu-abu. **See the preview on every screen size** menampilkan halaman pada empat ukuran layar EdgeTX (digambar hanya saat Anda membukanya). |
+| 📤 **Saving these settings** | Mengekspor atau mengimpor pengaturan alat, untuk perangkat lain. |
+| 🔄 **Tool version** | **Check for an update**: hanya saat Anda menekan tombol ini, editor menanyakan nomor versi terbaru ke halaman resminya; tidak ada hal lain yang dikirim. Bila ada versi yang lebih baru, **Update now** memasangnya dan memulai ulang editor (pekerjaan yang sedang berjalan dipertahankan). Salinan offline (zip) mengarahkan ke halaman unduhan. |
+
+### Tampilan sederhana
+
+Tampilan **Simplified** menampilkan pengaturan yang umum dan melipat yang lain. Ia dipilih di layar awal atau di pengaturan alat, dan tetap terpilih di perangkat ini.
+
+- **Halaman Buttons**: di tiap bingkai, pengaturan yang lebih jarang berada di bawah satu baris, **Advanced options**. Baris itu menyebutkan yang dipakai berkas Anda; klik membukanya.
+- **Halaman Model**: sembilan bagian ditampilkan. **More parts** membuka yang lain (logical switch, input, mix, output, mode terbang, variabel, special function, seluruh berkas). Bagian dengan perubahan yang menunggu tetap tampil.
+
+Tidak ada yang dihapus atau diubah di berkas Anda, dan butir yang harus diperiksa dalam pengaturan yang terlipat akan membukanya.
+
+## Pintasan papan ketik
+
+| Tombol | Tindakan |
+| --- | --- |
+| Ctrl+S | Simpan |
+| Ctrl+Shift+S | Ekspor salinan ke… |
+| Ctrl+O | Buka berkas lain |
+| Ctrl+I | Open · Import |
+| Ctrl+Z / Ctrl+Y | Batalkan / ulangi (halaman Buttons dan Model) |
+| Ctrl+, | Pengaturan alat |
+| E / T | Mode EDIT / TEST |
+| PageUp / PageDown | Halaman sebelumnya / berikutnya |
+| 1 … 6 | EDIT: pilih SW1 sampai SW6; TEST: tekan |
+| ← → | TEST: halaman sebelumnya / berikutnya; pada rentang terpilih: nilai sebelumnya / berikutnya |
+| F | TEST: tampilkan menu Footer |
+| V | Buka pemeriksaan |
+| H | Riwayat |
+| Enter | Konfirmasi pengelompokan yang sedang berjalan |
+| Esc | Tutup, batalkan pilihan, batalkan pengelompokan yang sedang berjalan |
+| ? | Daftar pintasan |
+
+Di Mac, Ctrl adalah tombol ⌘.
+
+## Memperbarui, menghapus pemasangan
+
+**Memperbarui aplikasi.** Bila dipasang dari halaman editor, ia memperbarui diri sendiri saat dibuka dengan Internet. Sebelum tiap penulisan (Save, Export, Complete backup), ia juga memeriksa apakah ia versi terbaru, dan menawarkan pembaruan bila perlu, tanpa kehilangan pekerjaan Anda. Untuk memeriksa sekarang juga, pakai **Check for an update** di pengaturan alat. Versi baru ada di [halaman unduhan](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest). Bila dipasang dari berkas zip: ganti `index.html` di folder aplikasi dengan versi baru, jalankan peluncurnya sekali, lalu buka aplikasi. Pengaturan dan riwayat Anda dipertahankan.
+
+**Menghapus pemasangan.** Di aplikasi, buka menu ⋮ lalu **Uninstall** (di ponsel: tekan lama ikonnya, lalu **Uninstall** atau **Remove**). Bila Anda memakai berkas zip, hapus juga foldernya. Berkas model Anda di transmitter tidak disentuh.
+
+## Pertanyaan yang sering diajukan
+
+**Apakah perlu sambungan Internet?** Tidak untuk bekerja: editor berjalan sepenuhnya di perangkat Anda, dan skrip EdgeTX Switcher yang dipasangnya adalah yang dibawanya. Sebelum menulis, ia hanya membaca nomor versi terbarunya di Internet, untuk memperbarui diri bila perlu; tidak ada yang dikirim. Tanpa sambungan, ia tetap menulis dan memberitahukannya.
+
+
+**Berkas saya tidak muncul di transmitter.** Periksa apakah ia ada di `/SCRIPTS/SWPAGE/` dan bernama persis sama dengan modelnya, lalu nyalakan ulang transmitter.
+
+**“Save” berwarna abu-abu.** Tidak ada tempat kerja yang terbuka, atau peramban ini tidak dapat menulis di sana: buka tempat kerja, atau pakai “Export a copy to…” atau “Complete backup”.
+
+**Model di transmitter bukan model di editor.** Impor model itu (**Open · Import** › **Import from…**, pilih transmitter): ia langsung ditulis ke tempat kerja, yang kemudian berisi set yang sama dengan transmitter.
+
+**Penyalinan ke transmitter menampilkan perbedaan pada `radio.yml`.** Editor menampilkan setiap pengaturan yang berbeda. Bila transmitter punya pengaturan yang lebih baru (latar belakang, pengumuman awal…), pilih **Keep the settings of the destination**, atau impor dulu dari transmitter. Bila hanya cara penulisan berkasnya yang berbeda, itu diberitahukan dan tidak ada yang ditulis.
+
+**Folder saya tidak dikenali.** Pilih folder akar kartu, yang berisi `MODELS` dan `SCRIPTS`. Pada transmitter yang tersambung lewat USB, itu adalah drive-nya sendiri. Folder lain tetap dapat dipakai.
+
+**Di mana versi lama yang diganti di transmitter?** Di `/SCRIPTS/SWPAGE/BACKUP/` pada kartu, sebagai arsip `.zip` (5 terakhir). Untuk mengembalikannya: **Open · Import > Automatic copies**.
+
+**Editor memberitahukan bahwa penulisan tidak selesai.** Transmitter tercabut atau aplikasi tertutup selama penulisan. Pilih **Put back as before**, lalu simpan lagi.
+
+**Trim saya untuk terbang: dapatkah editor mematikannya?** Tidak, kecuali yang disebut berkas Anda untuk mengganti halaman atau menampilkan menu Footer, dan konfirmasinya memberitahukan hal itu. Sampai versi 0.12.0, berkas tanpa baris `PAGE_PREV` / `PAGE_NEXT` juga mematikan trim aileron saat menyimpan. Untuk mengembalikannya: bagian **Flight modes** pada model, dalam Write, **Edit** modenya, lalu pilih “own” untuk trim ini.
+
+**Riwayatnya hilang.** Riwayat dimiliki tiap peramban dan tiap cara membuka editor. Buka editor seperti biasa, atau impor riwayat yang diekspor.
+
+**Apakah saya masih dapat mengubah berkas dengan tangan?** Ya. Editor mempertahankan komentar Anda dan hanya menulis ulang baris yang berubah. [Panduan pengguna](MANUAL.md) menjelaskan setiap baris berkas.
+
+## Melaporkan masalah
+
+Masalah, pertanyaan, dan gagasan ditulis di halaman proyek, di GitHub: [github.com/edgetx-switcher/edgetx-switcher.github.io/issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues). Diperlukan akun GitHub gratis. Tulislah dalam **bahasa Inggris atau Prancis**.
+
+1. Di editor, buka roda gigi ⚙️, lalu **Report a problem**.
+2. Tekan **Copy the information**: nomor versi, peramban, dan log disalin. Isinya memuat nama berkas dan model Anda, tidak ada yang lain.
+3. Tekan **Open GitHub**, pilih jenis laporannya, jelaskan apa yang Anda lakukan, apa yang Anda harapkan, dan apa yang terjadi, lalu tempelkan informasinya.
+
+Editor sendiri tidak pernah mengirim apa pun: Anda yang memilih apa yang dipublikasikan. Laporan bersifat publik, jadi jangan sertakan hal pribadi. Menambahkan berkas pengaturan Anda (`/SCRIPTS/SWPAGE/<model>.txt`) atau foto layar sering membantu.
+
+## Riwayat versi
+
+Riwayat ditulis dalam bahasa Inggris: [Version history](../EN/EDITOR.md#version-history).

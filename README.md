@@ -45,8 +45,20 @@ Requires **EdgeTX 2.12 or newer** on a colour radio with function buttons (Radio
 | --- | --- | --- |
 | English | [MANUAL.md](widget/docs/EN/MANUAL.md) | [EDITOR.md](widget/docs/EN/EDITOR.md) |
 | Français | [MANUAL.md](widget/docs/FR/MANUAL.md) | [EDITOR.md](widget/docs/FR/EDITOR.md) |
+| Español | [MANUAL.md](widget/docs/ES/MANUAL.md) | [EDITOR.md](widget/docs/ES/EDITOR.md) |
+| Deutsch | [MANUAL.md](widget/docs/DE/MANUAL.md) | [EDITOR.md](widget/docs/DE/EDITOR.md) |
+| Italiano | [MANUAL.md](widget/docs/IT/MANUAL.md) | [EDITOR.md](widget/docs/IT/EDITOR.md) |
+| Português | [MANUAL.md](widget/docs/PT/MANUAL.md) | [EDITOR.md](widget/docs/PT/EDITOR.md) |
+| Nederlands | [MANUAL.md](widget/docs/NL/MANUAL.md) | [EDITOR.md](widget/docs/NL/EDITOR.md) |
+| Polski | [MANUAL.md](widget/docs/PL/MANUAL.md) | [EDITOR.md](widget/docs/PL/EDITOR.md) |
+| Русский | [MANUAL.md](widget/docs/RU/MANUAL.md) | [EDITOR.md](widget/docs/RU/EDITOR.md) |
+| 日本語 | [MANUAL.md](widget/docs/JA/MANUAL.md) | [EDITOR.md](widget/docs/JA/EDITOR.md) |
+| 한국어 | [MANUAL.md](widget/docs/KO/MANUAL.md) | [EDITOR.md](widget/docs/KO/EDITOR.md) |
+| 中文 | [MANUAL.md](widget/docs/ZH/MANUAL.md) | [EDITOR.md](widget/docs/ZH/EDITOR.md) |
+| العربية | [MANUAL.md](widget/docs/AR/MANUAL.md) | [EDITOR.md](widget/docs/AR/EDITOR.md) |
+| Bahasa Indonesia | [MANUAL.md](widget/docs/ID/MANUAL.md) | [EDITOR.md](widget/docs/ID/EDITOR.md) |
 
-Other languages: the radio messages exist in 14 languages, and a quick guide (what it is, privacy, installation on the radio and of the editor on each device, safety) exists in all 14. The complete manuals are in English and French; translations of them are welcome ([documentation index](widget/docs/README.md)).
+The manuals, the radio messages and a quick guide exist in the 14 languages of the radio. English and French are the reference; the 12 others were translated with AI assistance and have not been checked by native speakers. Corrections are welcome ([documentation index](widget/docs/README.md)).
 
 ## Reporting a problem, asking a question
 

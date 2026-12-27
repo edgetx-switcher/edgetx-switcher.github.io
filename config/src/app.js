@@ -712,14 +712,16 @@ let tLinked = false, tStale = true, tFresh = true, tQuiet = true, tTimer = 0, tL
 function testLoad(){
   USB.changed(); tStale = false; const m = MV.getSet(); if (!m){ if (Test.sim) Test.drop(); tLinked = false; tFresh = false; return false; }
   const B = buttonsFor(m.name, m.text), fresh = tFresh || !Test.sim; tFresh = false;
-  const changed = Test.load(B ? B.model : m.text, m.radio, {fresh}), was = tLinked; if (fresh) STICKUI.reset(); tLinked = !!(B && Test.sim);
-  if (Test.sim && (changed || was !== tLinked)){ tNav = null; tGv = tSix = undefined; tQuiet = true; if (tLinked) simEnsure(); for (let k = 0; k < 4; k++){ Test.step(12); testEngine(true); } testShow(); }
+  const changed = Test.load(B ? B.model : m.text, m.radio, {fresh}), was = tLinked; if (fresh){ STICKUI.reset(); LUAUI.reset(); } tLinked = !!(B && Test.sim);
+  if (Test.sim && (changed || was !== tLinked)){ tNav = null; tGv = tSix = undefined; tQuiet = true; if (tLinked) simEnsure(); for (let k = 0; k < 4; k++) testTurn(12, true); testShow(); }
   return !!Test.sim;
 }
 const linked = () => { if (tStale) testLoad(); return tLinked; };
 const footList = () => S.cfg.footer ? String(kvGet(S.cfg.footer, 'SWITCH') || 'SF_').split(/[,\s]+/).filter(Boolean) : [];
 const footOn = () => S.footForce || footList().some(x => Test.isOn(x));
 const NAV_TRIM = /^(AUTO|T\d|RUD|ELE|THR|AIL|DIR|PRF|GAZ)/i;
+/* n × 10 ms go by: the model, EdgeTX Switcher, then the other scripts of the model */
+function testTurn(n, quiet){ Test.step(n); testEngine(quiet); LUAUI.step(n, quiet); }
 /* one cycle of the script: its outputs written again when the model holds something else, the lock, the sound cut, the
    Footer menu, the pages (switches or counter), the 6-position selector */
 function testEngine(quiet){
@@ -742,7 +744,7 @@ function testEngine(quiet){
 const sixPot = () => Test.sim ? Test.sim.model.pots.indexOf(U.up(U.gval(S.cfg, 'SIXPOS') || '')) : -1;
 function testSix(n){ if (!linked()) return; const i = sixPot(); if (i < 0) return; const p = -100 + (n - 1) * 40; Test.sim.setPot(i, p * 10.24); Test.ui.pots[Test.sim.model.pots[i]] = p; tSix = n; }
 /* a button of the radio is a switch that keeps its position: each press changes it, for a mix that would read it */
-function testKey(n){ if (!linked()) return; const nm = U.buttonsMap(S.cfg)[n - 1], i = nm ? Test.sim.model.swNames.indexOf(nm) : -1; if (i >= 0 && Test.sim.model.isFs[i]) Test.sim.setFs(i, !Test.sim.state().cfs[i]); }
+function testKey(n){ if (!linked()) return; const nm = U.buttonsMap(S.cfg)[n - 1], i = nm ? Test.sim.model.swNames.indexOf(nm) : -1; if (i >= 0 && Test.sim.model.isFs[i]) Test.sim.pressFs(i, !Test.sim.state().cfs[i]); }
 /* what the radio shows, from the channels of the model; the announcements of the status cells that change, and the
    tracks played by the special functions of the model */
 function testShow(){
@@ -778,7 +780,7 @@ function testStage(all){
 /* Footer, Audio, Armed: the same switches on the two pages */
 function testToggles(){ const st = {foot:MV.on || S.mode === 'test' ? (tLinked ? tFoot : S.footerShow) : S.footerShow, audio:!S.muted, arm:S.armed, usb:USB.on}; for (const e of document.querySelectorAll('input[data-tt]')) if (e.checked !== !!st[e.dataset.tt]) e.checked = !!st[e.dataset.tt]; }
 /* after an action: the radio reacts at once */
-function testNow(){ if (!Test.sim) return; for (let k = 0; k < 2; k++){ Test.step(4); testEngine(); } Test.step(4); USB.hand(); testShow(); tMoved = Date.now(); testRun(); }
+function testNow(){ if (!Test.sim) return; for (let k = 0; k < 2; k++) testTurn(4); Test.step(4); LUAUI.step(4); USB.hand(); testShow(); tMoved = Date.now(); testRun(); }
 /* TEST is shown, but no model goes with the buttons file: the line of the radio still tells so */
 const watching = () => USB.can && USB.on && document.visibilityState !== 'hidden' && !MV.on && !!S.cfg && !$('#app').hidden && S.mode === 'test';
 const testing = () => !!Test.sim && document.visibilityState !== 'hidden' && (MV.on ? MV.state.sec === 'test' || MV.state.sec === 'wire' : tLinked && !!S.cfg && !$('#app').hidden && S.mode === 'test');
@@ -789,7 +791,7 @@ function testRun(){
   const tick = () => {
     let on = true; safe(() => { if (tStale) testLoad(); on = testing(); }); if (!on && !watching()){ tTimer = 0; safe(USB.pause); return; }
     safe(USB.tick); if (!on){ tTimer = setTimeout(tick, 250); tLast = performance.now(); return; }
-    safe(() => { const now = performance.now(); tAcc += Math.min(500, now - tLast); tLast = now; let n = Math.floor(tAcc / 10); tAcc -= n * 10; while (n > 0){ Test.step(Math.min(5, n)); n -= 5; testEngine(); } });
+    safe(() => { const now = performance.now(); tAcc += Math.min(500, now - tLast); tLast = now; let n = Math.floor(tAcc / 10); tAcc -= n * 10; while (n > 0){ testTurn(Math.min(5, n)); n -= 5; } });
     safe(testShow); tTimer = setTimeout(tick, USB.live ? 33 : Date.now() - tMoved > 4000 ? 160 : 50);
   };
   tTimer = setTimeout(tick, 50);
@@ -847,7 +849,7 @@ function testZone(i){
 function testReset(){
   TELEUI.reset(); USB.reset();
   pend.clear(); Snd.stop(); BIP.reset(); S.footForce = S.muteForce = false; tNav = null; tGv = tSix = undefined; if (S.cfg) simReset();
-  if (tStale) testLoad(); if (Test.sim){ Test.reset(); STICKUI.reset(); tQuiet = true; for (let k = 0; k < 4; k++){ Test.step(12); testEngine(true); } testShow(); }
+  if (tStale) testLoad(); if (Test.sim){ Test.reset(); STICKUI.reset(); LUAUI.reset(); tQuiet = true; for (let k = 0; k < 4; k++) testTurn(12, true); testShow(); }
   toast(t('simReset')); if (S.cfg && !MV.on) refresh('stage'); testRun();
 }
 /* ---------- the sticks with their ring of LEDs, on the two pages: they show and move the same sticks as the sliders of
@@ -911,7 +913,7 @@ const button = (ghost) => h('div', {class:'togrow up bipw' + (ghost ? ' ghostslo
 return {take, light, button, lever:leverName, reset:() => { clear(); busy = 0; last = ''; paint(); }, clear, silent:() => radio().mode === -2, get last(){ return last; }, card:() => card};
 })();
 const STICKUI = (() => {
-const E = LEDS.create(LEDDATA), calm = matchMedia('(prefers-reduced-motion: reduce)'), texts = new Map();
+const E = LEDS.create(LEDDATA, x => LUAUI.heard(x)), calm = matchMedia('(prefers-reduced-motion: reduce)'), texts = new Map();
 let timer = 0, last = 0, clock = 0, sig = '', seq = 0, next = 0, simNow = null, noteTx = '';
 const board = () => (boardOf(radioOut() || '') || radioDef().board || '').toLowerCase(), shown = () => { const b = board(); return radioOfBoard(b) || !b ? radioDef().board : b; }, lay = () => LEDS.LAYOUT[shown()] || null;   /* the LEDs are those of the radio drawn, which may not be the one of the files */
 /* the Buttons page shows the rings when the radio has LEDs around its sticks and a function that lights them */
@@ -927,7 +929,7 @@ async function read(name){
 function follow(){
   const sim = Test.sim; if (sim === simNow && sig) return; simNow = sim; if (!sim || !lay()){ E.drop(); sig = '-'; note(); return; }
   const list = LEDS.functions(sim), s2 = JSON.stringify([shown(), semverOf(Test.text), list]); if (s2 === sig){ E.follow(sim); return; } sig = s2;
-  const my = ++seq, go = () => { E.load(sim, shown(), n => texts.get(n), true, semverOf(Test.text)); last = performance.now() - 50; note(); run(); }, need = [...new Set(list.map(f => f.name))].filter(n => !texts.has(n));
+  const my = ++seq, go = () => { E.load(sim, shown(), n => texts.get(n), true, semverOf(Test.text), Object.assign(LUAUI.opts(), {mixes:LUAUI.mixes()})); last = performance.now() - 50; note(); run(); }, need = [...new Set(list.map(f => f.name))].filter(n => !texts.has(n));
   if (!need.length){ go(); return; }
   Promise.all(need.map(async n => [n, await read(n)])).then(l => { for (const [n, x] of l) texts.set(n, x); if (my === seq && Test.sim === sim) go(); else { sig = ''; simNow = null; run(); } });
 }
@@ -975,6 +977,69 @@ function make(side, cls){
   c.addEventListener('contextmenu', (e) => e.preventDefault()); io.observe(c); return c;
 }
 return {make, run, reset, wanted, noteEl, board, lay, engine:E};
+})();
+/* ---------- the Lua scripts of the model, whoever wrote them (luafn.js): run by the TEST as on the radio, and read by the "Connect" part,
+   which shows what each position of a control makes them say. A script is read once: what was found is kept with its text ---------- */
+const LUAUI = (() => {
+const texts = new Map(), found = new Map(), E = LUAFN.live(LEDDATA, heard); let sig = '', seq = 0, simNow = null, job = null, place = '', rev = 0, first = true, noteTx = '';
+const VER = 4, hash = (s) => { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 33) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + s.length.toString(36); };
+const objOf = (tx) => { if (!/^scriptsData:/m.test(tx || '')) return null; try { return ETXYAML.obj(ETXYAML.parse(tx).root); } catch (e) { return null; } };
+const listOf = (sim, tx) => LUAFN.scripts(sim, LUAFN.mixScripts(objOf(tx)));
+/* a file of the card: in the files of the set, else in the place of work. null: absent */
+async function read(p){ const x = W.extra.get(p.toLowerCase()); if (x) return dec8(x.data); const src = srcStruct(); if (!src) return null; try { const b = await src.read(p); return b && b.length < 400000 ? dec8(b) : null; } catch (e) { return null; } }
+const need = async (l) => { for (const p of l) if (!texts.has(p)) texts.set(p, await read(p)); };
+const file = (p) => { p = String(p); if (p[0] !== '/') p = '/' + p; return texts.has(p) ? texts.get(p) : undefined; };
+const swNames = () => Test.sim ? Test.sim.model.swNames : [];
+const shm = new Array(16).fill(0);   /* the 16 shared variables: the same for all the scripts of the radio */
+const opts = () => { const o = {file, lang:radioVoice(), version:semverOf(Test.text), board:STICKUI.board(), trims:((RADIOART.LAY[S.radio] || {}).trims || {}).t5 ? 6 : 4, date:() => new Date(), shm}; return o; };
+/* what a script does, heard in the test */
+function heard(x){
+  if (BIP.silent()) return; const lang = voiceDirOf();
+  if (x.k === 'file'){ const n = x.v.replace(/^.*\//, '').replace(/\.wav$/i, ''); tPlayed.set(n, Date.now()); Snd.play({path:/\.wav$/i.test(x.v) ? x.v : x.v + '.wav'}); }
+  else if (x.k === 'num' || x.k === 'dur') Snd.play({path:Number.isInteger(x.v) && x.v >= 0 ? '/SOUNDS/' + radioVoice() + '/SYSTEM/' + String(x.v).padStart(4, '0') + '.wav' : '/-', num:x.v, lang});
+  else if (x.k === 'tone'){ const pl = BEEPS.plan([[x.v || 1000, x.n || 100, 0, 0, 0]], {}); if (pl.list.length){ if (P.sounds && Snd.ready()) Snd.play({plan:pl}); else BIP.light(pl); } }
+  else if (x.k === 'hush') Snd.stop();
+}
+const voiceDirOf = () => ({jp:'ja', cn:'zh', cz:'cs', se:'sv'}[radioVoice()] || radioVoice());
+/* the scripts follow the radio under test: started again only when they, or what runs them, are not the same */
+function follow(){
+  const sim = Test.sim; if (sim === simNow && sig) return; simNow = sim; if (!sim){ E.drop(); sig = '-'; return; }
+  const where = Struct.name + '|' + (Struct.ok() ? 1 : 0) + '|' + [...W.extra.keys()].filter(k => /^\/scripts\//.test(k)).length; if (where !== place){ place = where; texts.clear(); }
+  const l = listOf(sim, Test.text), s2 = JSON.stringify([place, semverOf(Test.text), l]); if (s2 === sig){ E.follow(sim); return; } sig = s2; const my = ++seq; if (!l.length){ E.drop(); note(); return; }
+  const start = (k) => { E.load(sim, l.map(x => Object.assign({}, x, {code:texts.get(x.path)})), opts()); const w = E.wants.filter(p => !texts.has(p)); if (w.length && k < 4){ need(w).then(() => { if (my === seq) start(k + 1); }); return; } note(); rev++; if (typeof MV !== 'undefined' && MV.on) MV.paintLive(); }, l0 = l.map(x => x.path);
+  if (l0.every(p => texts.has(p))) start(0); else need(l0).then(() => { if (my === seq && Test.sim === sim) start(0); else { sig = ''; simNow = null; } });
+}
+function step(n, quiet){ follow(); if (E.on) E.step(n, quiet); if (E.list.some(q => q.err && !q.told)){ E.list.forEach(q => { if (q.err) q.told = true; }); note(); } }
+/* started again with the radio; read again too, a script may have been changed on the card */
+function reset(){ seq++; sig = ''; simNow = null; texts.clear(); E.drop(); rev++; }
+const errText = (e, name) => /CPU limit/.test(e) ? t('luaLong', {s:name}) : /attempt to call a nil value \(global/.test(e) ? t('ledCall', {s:name, e:e.replace(/^.*?\.lua:/, ''), f:(/global '(\w+)'/.exec(e) || [])[1] || ''}) : t('luaErr', {s:name, e:e.replace(/^.*?\.lua:/, '')});
+const missing = (q) => q.over ? t('luaOver', {s:q.name + '.lua'}) : t(srcStruct() ? 'luaMissing' : 'luaNoStruct', {s:q.path});
+function note(){ const l = E.list.filter(q => q.missing || q.over || q.err).map(q => q.missing || q.over ? missing(q) : errText(q.err, q.name + '.lua')), ok = [...new Set(E.list.filter(q => q.s && !q.err).map(q => q.name))]; noteTx = (ok.length ? [t('luaOn', {l:ok.join(', ')})] : []).concat(l).join('\n'); for (const p of document.querySelectorAll('[data-luanote]')){ p.textContent = noteTx; p.hidden = !noteTx; } }
+const noteEl = () => h('p', {class:'hint luanote', 'data-luanote':'1', hidden:!noteTx, text:noteTx});
+/* what the scripts do, for the "Connect" part. ctls: the controls of the radio; then: called when something more is known.
+   → [{name, path, kind, sfs:[n], state:'wait' | 'ok' | 'absent' | 'fault', why, res}] */
+function view(ctls, then){
+  follow(); const l = Test.sim ? listOf(Test.sim, Test.text) : [], by = new Map(); for (const x of l){ const k = x.kind === 'mix' ? 'm' + x.i : x.path; const q = by.get(k); if (q){ q.sfs.push([x.kind, x.i]); continue; } by.set(k, {name:x.name, path:x.path, kind:x.kind === 'mix' ? 'mix' : 'sf', inputs:x.inputs, sfs:[[x.kind, x.i]], label:x.label, over:x.over, state:'wait', why:'', res:null}); }
+  const out = [...by.values()], cs = LUAFN.controls(ctls, STICKUI.board()), cSig = JSON.stringify(cs.map(c => c.pos.map(p => p[0]))); let more = false;
+  for (const q of out){ if (q.over){ q.state = 'fault'; q.why = missing(q); continue; } const tx = texts.get(q.path); if (tx === undefined){ more = true; continue; } if (tx === null){ q.state = 'absent'; q.why = missing(q); continue; }
+    const key = VER + hash(tx + cSig + JSON.stringify(q.inputs || 0) + radioVoice()); let r = found.get(key); if (!r){ const m = ls.get('etxm.lua', []).find(z => z[0] === key); if (m){ r = m[1]; found.set(key, r); } } if (r && r.mdl && r.of !== of()) r = null; if (!r){ more = true; q.job = {key, tx, cs, q}; continue; }
+    q.res = r; q.state = r.err ? 'fault' : 'ok'; if (r.err) q.why = errText(r.err, q.name + '.lua'); }
+  if (more) work(out, then); return out;
+}
+/* the model and the settings an analysis was made with */
+let ofT = null, ofR = null, ofH = ''; const of = () => { const a = Test.text, b = Test.radioText; if (a !== ofT || b !== ofR){ ofT = a; ofR = b; ofH = hash((a || '') + '|' + (b || '')); } return ofH; };
+/* the model as the script sees it, with the outputs of the mix scripts */
+const seen = () => { const m = LUAFN.mdlOf(Test.sim, opts(), true); E.list.forEach(q => { if (q.kind === 'mix' && q.s && !q.err) m.outs(q.i, q.outs); }); return m; };
+/* a script not known yet is run in the gaps, a few milliseconds at a time */
+function work(out, then){
+  if (job){ job.then = then; return; } const me = job = {then}; const next = async () => {
+    try { const l0 = out.map(q => q.path).filter(p => !texts.has(p)); if (l0.length){ await need(l0); if (job === me) job = null; me.then(); return; }
+      for (const q of out) if (q.job){ const {key, tx, cs} = q.job, mh = of(); let r = null; for (let k = 0; k < 5; k++){ const g = LUAFN.scan(LEDDATA, tx, q.name, cs, Object.assign(opts(), {mdl:seen(), date:null, shm:null, mix:q.kind === 'mix' ? q.inputs : null, now:() => performance.now(), budget:60000})); let x; do { const t0 = performance.now(); do x = g.next(); while (!x.done && performance.now() - t0 < 10); await new Promise(z => setTimeout(z, 4)); } while (!x.done); r = x.value; r.of = mh; const w = r.wants.filter(p => !texts.has(p)); if (!w.length) break; await need(w); }
+          found.set(key, r); if (!r.part) ls.set('etxm.lua', ls.get('etxm.lua', []).filter(z => z[0] !== key).slice(-19).concat([[key, r]])); }
+    } catch (e) { logError('Lua : ' + ((e && e.message) || e)); out.forEach(q => { if (q.job && !found.has(q.job.key)) found.set(q.job.key, {err:String((e && e.message) || e), ev:[], reads:[], other:[], files:[], idle:[], start:[], outs:[], wants:[]}); }); }
+    if (job === me) job = null; rev++; me.then(); }; setTimeout(next, 30);
+}
+return {heard, opts, mixes:() => LUAFN.mixScripts(objOf(Test.text)), step, reset, view, noteEl, read, note, get rev(){ return rev; }, get engine(){ return E; }, get busy(){ return !!job; }, texts, found};
 })();
 /* ---------- the real radio, plugged in "USB Joystick (HID)" mode, drives the test of the two pages (follow.js). The
    editor plays its sounds as in any test, except while it catches up with the radio just plugged in. What the radio does not send stays in the hand of the
@@ -1906,15 +1971,17 @@ async function pickInSource(src, title, want, autoOne){
 function usedPaths(cfg, ytxt, rtxt){
   const files = new Set(), widgets = new Set(), lang = (/^ttsLanguage:[ \t]*"?([A-Za-z]{2,3})/m.exec(rtxt || '') || [])[1] || 'en';
   if (cfg){ try { for (const p of soundsUsed(cfg)) files.add(p); } catch (e) {} }
+  const fns = (l) => { for (const f of Object.values(l || {})){
+    if (!f || f.def === undefined) continue; const a = String(f.def).split(',')[0].trim(); if (!a) continue;
+    if (f.func === 'PLAY_SCRIPT'){ if (a.toLowerCase() !== 'swpage') files.add('/SCRIPTS/FUNCTIONS/' + a + '.lua'); }
+    else if (f.func === 'RGB_LED') files.add('/SCRIPTS/RGBLED/' + a + '.lua');
+    else if (f.func === 'PLAY_TRACK' || f.func === 'BACKGND_MUSIC') files.add('/SOUNDS/' + lang + '/' + a + '.wav');
+  } };
   let o = null; try { o = ytxt ? ETXYAML.obj(ETXYAML.parse(ytxt).root) : null; } catch (e) {}
+  if (/^customFn:/m.test(rtxt || '')) try { fns((ETXYAML.obj(ETXYAML.parse(rtxt).root) || {}).customFn); } catch (e) {}   /* the global functions of the radio */
   if (o){
     const bm = o.header && String(o.header.bitmap || '').trim(); if (bm) files.add('/IMAGES/' + bm);
-    for (const f of Object.values(o.customFn || {})){
-      if (!f || f.def === undefined) continue; const a = String(f.def).split(',')[0].trim(); if (!a) continue;
-      if (f.func === 'PLAY_SCRIPT'){ if (a.toLowerCase() !== 'swpage') files.add('/SCRIPTS/FUNCTIONS/' + a + '.lua'); }
-      else if (f.func === 'RGB_LED') files.add('/SCRIPTS/RGBLED/' + a + '.lua');
-      else if (f.func === 'PLAY_TRACK' || f.func === 'BACKGND_MUSIC') files.add('/SOUNDS/' + lang + '/' + a + '.wav');
-    }
+    fns(o.customFn);
     for (const s of Object.values(o.scriptsData || {})) if (s && s.file) files.add('/SCRIPTS/MIXES/' + String(s.file).trim() + '.lua');
     const zones = (l) => { for (const z of Object.values((l && l.zones) || {})) if (z && z.widgetName) widgets.add(String(z.widgetName)); };
     for (const sc of Object.values(o.screenData || {})) zones(sc && sc.layoutData);
@@ -1940,11 +2007,22 @@ async function srcThemes(src){
   for (const x of W.extra.values()){ const m = /^\/THEMES\/([^/]+)\/theme\.yml$/i.exec(x.path); if (!m) continue; const y = Object.assign(themeRead(dec8(x.data)), {folder:m[1], fresh:true}), i = out.findIndex(o => o.folder.toLowerCase() === m[1].toLowerCase()); if (i >= 0) out[i] = y; else out.push(y); }
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
+/* what the Lua scripts of the set may ask for: the files of the place they name, by their path or, for a sound, by its name */
+async function scriptFiles(src, m, rtxt, add){
+  const lang = (/^ttsLanguage:[ \t]*"?([A-Za-z]{2,3})/m.exec(rtxt || '') || [])[1] || 'en', done = new Set();
+  for (let more = true, k = 0; more && k < 4; k++){ more = false;
+    for (const [q, x] of [...m]) if (/^\/scripts\/.+\.lua$/.test(q) && !/^\/scripts\/rgbled\//.test(q) && !done.has(q)){
+      done.add(q); const words = new Set(), dirs = new Set(['/SOUNDS/' + lang]); for (const z of dec8(x.data).matchAll(/"([^"\n]{1,80})"|'([^'\n]{1,80})'/g)){ const w = z[1] || z[2]; words.add(w.toLowerCase()); const d = /^\/?(SOUNDS\/[^/]+)(\/.*)?$/i.exec(w); if (d) dirs.add('/' + d[1]); }
+      for (const w of words) if (/^\/?[\w-]+\/.*[^/]$/.test(w)){ for (const p of [w, w + '.lua']){ const z = p[0] === '/' ? p : '/' + p; if (!m.has(z) && /\.\w{2,4}$/.test(z) && !/^\/sounds\/[^/]+\/system\//.test(z) && await add(z)) more = true; } }
+      for (const d of dirs) for (const p of await src.list(d)){ const n = p.split('/').pop().toLowerCase(); if (/\.wav$/.test(n) && !m.has(p.toLowerCase()) && (words.has(n) || words.has(n.slice(0, -4)) || words.has('/' + n) || words.has('/' + n.slice(0, -4)))) await add(p); }
+    } }
+}
 async function readUsed(src, cfg, ytxt, rtxt){
   const u = usedPaths(cfg, ytxt, rtxt), m = new Map();
   m.missing = [];   /* used by the set, not found in the place */
   const add = async (p) => { Busy.step(p); const b = await src.read(p); if (b && b.length < 8000000) m.set(p.toLowerCase(), {path:p, data:b}); return !!b; };
   for (const p of u.files) if (!(await add(p))) m.missing.push(p);
+  try { await scriptFiles(src, m, rtxt, add); } catch (e) {}
   /* the theme of the radio: its folder */
   const th = themeName(rtxt);
   if (th && th !== 'EdgeTX Default'){ const f = (await srcThemes(src)).find(x => x.name === th && !x.fresh); if (!f) m.missing.push('/THEMES (' + th + ')'); else { for (const p of await src.list('/THEMES/' + f.folder)) await add(p); } }
@@ -3965,7 +4043,7 @@ function renderSim(){
   };
   const bar = h('div', {class:'simtop'}, arrow(-1), h('button', {class:'btn small', text:t('reset'), on:{click:() => testReset()}}),
     isSix() ? h('button', {class:'btn small', id:'sixApply', title:t('sixApplyTip'), text:t('sixApplyBtn', {sw:U.gval(S.cfg, 'SIXPOS_APPLY') || '—'}), on:{click:sixApply}}) : null, arrow(1));
-  if (STICKUI.wanted()) box.append(h('div', {class:'simgim'}, STICKUI.make('l', 'small'), bar, STICKUI.make('r', 'small')), STICKUI.noteEl()); else box.append(bar);
+  if (STICKUI.wanted()) box.append(h('div', {class:'simgim'}, STICKUI.make('l', 'small'), bar, STICKUI.make('r', 'small')), STICKUI.noteEl(), LUAUI.noteEl()); else box.append(bar);
   setTimeout(STICKUI.run, 0); const teleBox = () => { const b = TELEUI.bar(); if (b){ box.append(b); TELEUI.run(); TELEUI.paintBar(); } };
   if (!c.status){ teleBox(); return; }
   loadChSrc();
@@ -5086,12 +5164,13 @@ async function appSetup(){
 }
 
 /* what the « Connect » part takes from the pages of buttons: their keys, what the screen of the radio shows, new buttons */
+const annOf = (b, p) => p ? {t:p.replace(/^.*\//, '').replace(/\.wav$/i, ''), p} : null;
 const WIREPG = {
   size:() => scr().split('x').map(Number), radio:() => S.radio, own:() => { const b = String(MV.board() || '').toLowerCase(); return !b || radioDef().board === b; }, fileRadio:() => { const b = String(MV.board() || '').toLowerCase(), r = radioOfBoard(b); return r ? r.name : b.toUpperCase(); }, four:() => !!radioDef().four,
   pages:() => S.cfg ? S.cfg.pages.map((p, i) => kvGet(p, 'NAME') || '') : [], page:() => S.page,
   /* a key: null when the page has nothing there; outs: what it switches; busy: a padlock, a window, a page arrow… */
   key:(page, n) => { const sec = page < 0 ? S.cfg && S.cfg.footer : S.cfg && S.cfg.pages[page]; if (!sec) return null; const e = U.effBtn(S.cfg, sec, n, page < 0); if (!e || !e.b || e.b.kind !== 'def') return null; const gi = U.groupOf(sec, n);
-    return {role:U.btnRole(sec, n, page < 0), grp:gi >= 0 ? sec.groups[gi].sws.slice() : [n], label:plainTxt(e.b.txt) || (U.picto(e.b.txt) ? U.picto(e.b.txt).name : '') || 'SW' + n, outs:e.b.outs.length, busy:!!(e.b.opts || []).length, on:!!(maskOf(sec, page, page < 0, 6) & 1 << (n - 1)), css:U.colorHex(e.b.on, '#21C55D')}; },
+    return {role:U.btnRole(sec, n, page < 0), grp:gi >= 0 ? sec.groups[gi].sws.slice() : [n], label:plainTxt(e.b.txt) || (U.picto(e.b.txt) ? U.picto(e.b.txt).name : '') || 'SW' + n, outs:e.b.outs.length, ann:annOf(e.b, spOf(e.b)), annOff:annOf(e.b, spOffOf(e.b)), busy:!!(e.b.opts || []).length, on:!!(maskOf(sec, page, page < 0, 6) & 1 << (n - 1)), css:U.colorHex(e.b.on, '#21C55D')}; },
   /* the whole screen, bar at the top included, as the radio shows it */
   screen:(cv, page, w) => { if (!S.cfg) return false; const base = thumbBase(), i = Math.max(0, Math.min(page, S.cfg.pages.length - 1)), sig = thumbSig(base, i) + w; if (cv._sig === sig) return true; const [W, H, tb] = RADIO.screen(scr()), off = document.createElement('canvas'); off.width = W; off.height = H + tb; paint(off.getContext('2d'), scr(), i, {}); cv.width = Math.min(W, Math.round(w)); cv.height = Math.round(cv.width * (H + tb) / W); const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(off, 0, 0, cv.width, cv.height); cv._sig = sig; return true; },
   /* what the status table says of a channel: [{v, w:[text, announcement]}] */
@@ -5105,15 +5184,15 @@ const WIREPG = {
   /* a change of the buttons and the change of the model that goes with it: one step of Undo; the second refused, the first is taken back */
   pair:(f, g) => { const n = S.undo.length, k = f(), ok = g(k); if (!ok){ S.undo.length = n + 1; const e = S.undo.pop(); S.cfg = JSON.parse(e); S.lastKey = ''; dirtyNow(); simEnsure(); refresh('all'); return false; } queueMicrotask(() => { const l = S.undo.splice(n), m = l.find(x => typeof x !== 'string'); if (m) S.undo.push(Object.assign({}, m, {cfg:l.find(x => typeof x === 'string')})); else S.undo.push(...l); renderTop(); }); return true; },   /* the model writes its own step at the end of the action: after it */
   /* what turns the pages and opens the Footer menu: [what, switch as Test.named() reads it] */
-  nav:() => { if (!S.cfg) return []; const l = (k, v, auto) => String(v || '').split(/[,\s]+/).filter(Boolean).map(x => [k, Test.named(U.up(x) === 'AUTO' ? auto : x)]).filter(x => x[1]); return l('prev', U.gval(S.cfg, 'PAGE_PREV'), 'T1-').concat(l('next', U.gval(S.cfg, 'PAGE_NEXT'), 'T1+'), S.cfg.footer ? footList().map(x => ['foot', Test.named(x)]).filter(x => x[1]) : []); },
+  nav:() => { if (!S.cfg) return []; const l = (k, v, auto) => String(v || '').split(/[,\s]+/).filter(Boolean).map(x => [k, Test.named(U.up(x) === 'AUTO' ? auto : x)]).filter(x => x[1]); return l('prev', U.gval(S.cfg, 'PAGE_PREV'), 'T1-').concat(l('next', U.gval(S.cfg, 'PAGE_NEXT'), 'T1+'), S.cfg.footer ? footList().map(x => ['foot', Test.named(x)]).filter(x => x[1]) : [], U.gval(S.cfg, 'MUTE') ? [['mute', Test.named(U.gval(S.cfg, 'MUTE'))]].filter(x => x[1]) : []); },
   sounds:async () => { const src = srcStruct(), out = new Set(); if (src) try { for (const p of await src.list('/SOUNDS/' + radioVoice())){ const m = /\/([^/]{1,8})\.wav$/i.exec(p); if (m) out.add(m[1]); } } catch (e) {} for (const x of W.extra.values()){ const m = /^\/SOUNDS\/[^/]+\/([^/]{1,8})\.wav$/i.exec(x.path); if (m) out.add(m[1]); } return [...out].sort((a, b) => a.localeCompare(b)); },
   leds:async () => { const src = srcStruct(), out = new Set(Object.keys(LEDDATA.scripts)); if (src) try { const l = await src.list('/SCRIPTS/RGBLED'); if (l.some(f => /\.lua$/i.test(f))) out.clear(); for (const p of l){ const m = /\/([^/]{1,8})\.lua$/i.exec(p); if (m) out.add(m[1]); } } catch (e) {} return [...out].sort(); },
-  hear:(name) => preview('/SOUNDS/' + radioVoice() + '/' + name + '.wav'), ledLayout:() => STICKUI.lay(),
+  hear:(name) => preview('/SOUNDS/' + radioVoice() + '/' + name + '.wav'), hearFile:(p) => preview(p), soundPath:(name) => '/SOUNDS/' + radioVoice() + '/' + name + '.wav', annPath:(name) => S.cfg ? sndPath(name) : '', scripts:(ctls, then) => LUAUI.view(ctls, then), scriptsBusy:() => LUAUI.busy, board:() => STICKUI.board(), ledLayout:() => STICKUI.lay(),
   save:(blob, name) => { const a = h('a', {href:URL.createObjectURL(blob), download:name}); window.__lastDownload = {name, blob}; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
 };
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */
 const TXT_BTNS = ['#bClose'];   /* hidden in the model view; Open, Undo, Redo, Save and the check act there too */
-const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, marks:() => TELEUI.marks(), stick:STICKUI.make, stickNote:STICKUI.noteEl, bip:() => BIP.button(false), usb:() => USB.can ? [USB.button(false), USB.line()] : [null, null], usbSay:(k, i) => USB.say(k, i), usbMute:(n, isF) => USB.mutes(isF ? 'footer' : 'p' + S.page, n), telebar:() => { const b = TELEUI.bar(); if (b) setTimeout(() => { TELEUI.run(); TELEUI.paintBar(); }, 0); return b; }, sync:testToggles,
+const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, marks:() => TELEUI.marks(), stick:STICKUI.make, stickNote:STICKUI.noteEl, luaNote:() => LUAUI.noteEl(), bip:() => BIP.button(false), usb:() => USB.can ? [USB.button(false), USB.line()] : [null, null], usbSay:(k, i) => USB.say(k, i), usbMute:(n, isF) => USB.mutes(isF ? 'footer' : 'p' + S.page, n), telebar:() => { const b = TELEUI.bar(); if (b) setTimeout(() => { TELEUI.run(); TELEUI.paintBar(); }, 0); return b; }, sync:testToggles,
     state:() => ({arm:!!(S.cfg && armSpec()), footer:!!(S.cfg && S.cfg.footer), mute:S.cfg ? U.gval(S.cfg, 'MUTE') || '' : '', blink:!!S.cfg && needsAnim()})}, ground:groundStore, wires:wireStore, wirepg:WIREPG, linked:() => { if (S.cfg && !MV.on) refresh('all'); }, touch:setTouch, lcd:(b) => { const r = radioOfBoard(b); return r ? r.scr.split('x').map(Number) : null; }, closePanel:() => closeIssues(), btnPoints:btnPts, toButtons:() => { MV.close(); if (!MV.on) openIssues(); }, fmtDate,
   save:() => saveHere(), openMenu:() => openMenu(), hasSet:() => !!S.cfg, placeName:() => Struct.ok() ? Struct.name : '', isDirtyTxt:() => !!(S.cfg && S.dirty),
   ensureModel:async () => { if (S.cfg && !MV.getSet() && Struct.ok()){ try { await syncModelFor(S.file); } catch (e) {} } },
@@ -5128,7 +5207,7 @@ const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, log
   onRender:() => { modeBtn(); renderTop(); if ($('#drawer').classList.contains('open')) renderIssues(); fitTop(); },
   crit:critBox, themes:{list:async () => { const src = srcStruct(); return src ? srcThemes(src) : []; }, file:async (p) => { const x = W.extra.get(p.toLowerCase()); if (x) return x.data; const src = srcStruct(); return src ? src.read(p) : null; }, add:(files) => { for (const f of files) W.extra.set(f.path.toLowerCase(), f); }, drop:(folder) => { for (const k of [...W.extra.keys()]) if (k.startsWith('/themes/' + folder.toLowerCase() + '/')) W.extra.delete(k); }, photos:() => Struct.ok() ? Struct.list('/', /\.(png|jpe?g|bmp|webp)$/i) : [], photo:(p) => Struct.file(p)},
   onLeave:() => { closeIssues(); $('#bMode').hidden = true; $('#mvName').hidden = true; modelBtn(); document.body.classList.toggle('isdirty', anyDirty()); if (S.cfg){ showApp(); refresh('all'); } else showWelcome(); }});
-if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S, T:Test, Tele:TELEUI, Sticks:STICKUI, Bip:BIP, Usb:USB, run:testRun, Snd, change, refresh, zone:testZone, drawn:0, redraw:() => { thumbMem = new Map(); refresh('all'); }});   /* the browser tests look inside; never set otherwise */
+if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S, T:Test, Tele:TELEUI, Sticks:STICKUI, Bip:BIP, Usb:USB, run:testRun, Snd, Lua:LUAUI, used:() => readUsed(srcStruct(), S.cfg, (MV.getSet() || {}).text, W.radio), change, refresh, zone:testZone, drawn:0, redraw:() => { thumbMem = new Map(); refresh('all'); }});   /* the browser tests look inside; never set otherwise */
 /* ---------- start ---------- */
 (async () => {
   buildChrome(); wire(); appSetup(); applyComfort();

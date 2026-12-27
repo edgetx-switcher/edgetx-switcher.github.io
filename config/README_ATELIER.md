@@ -1,4 +1,4 @@
-# Atelier de développement — EdgeTX Switcher Config, éditeur de paramétrage (v0.19.2)
+# Atelier de développement — EdgeTX Switcher Config, éditeur de paramétrage (v0.20.0)
 
 *English summary: this folder holds the editor (`src/`), its test bench (`test/`), its tools and the reference copy of the radio script (`reference/`). Quick start: `sh install.sh` then `sh run_tests.sh`. See also [../DEVELOPMENT.md](../DEVELOPMENT.md).*
 
@@ -10,7 +10,7 @@ L'éditeur est un seul fichier `index.html`. Il est publié sous trois formes à
 
 ```
 sh config/install.sh          # depuis la racine du dépôt : vérifie Node et Python, installe ce qui manque, fabrique dist/
-sh config/run_tests.sh        # tous les essais, ceux de test/suites.txt (90) ; run_tests.sh 3/12 : la troisième part de douze ; code de sortie 0 seulement si tout réussit
+sh config/run_tests.sh        # tous les essais, ceux de test/suites.txt (98) ; run_tests.sh 3/12 : la troisième part de douze ; code de sortie 0 seulement si tout réussit
 ```
 
 `install.sh` vérifie Node (18 ou plus) et Python 3, installe au besoin les modules Python `lupa` (Lua dans Python, pour le vrai `swlib.lua`), `pillow` (icônes), `lz4` (polices) et `playwright` (essais d'interface) — versions fixées dans `requirements-dev.txt` à la racine. Il utilise le Chrome de la machine s'il existe, sinon le Chromium de Playwright, puis fabrique une première fois `dist/`. Sur un poste, un module impossible à installer ne bloque rien : les essais qui en dépendent sont signalés « ignoré ». Sur GitHub (variable `CI`), une suite ignorée compte comme un échec.
@@ -85,6 +85,9 @@ sh config/run_tests.sh        # tous les essais, ceux de test/suites.txt (90) ; 
 | render | `test/render.py` | Aperçu de l'écran image par image (217 images : TinyWhoop, 14 exemples, fichiers d'essai ; toutes les pages en EDITION et TEST, menu Footer), comparé aux empreintes de `test/render_golden.json` (faites avec l'éditeur 0.7.6 ; en 0.8.1, les 6 images de `touch_ok.txt` en EDITION montrent « MODE EDITION » dans la barre virtuelle). Changement voulu du dessin : `python3 test/render.py --update`. |
 | app_pwa | `test/app_pwa.py` | Application locale : `server.py` ne sert que les fichiers de l'outil, Chrome propose l'installation, l'outil s'ouvre serveur arrêté. |
 | app_clean | `test/app_clean.py` | Machine vierge simulée : zip extrait dans un dossier vide, seulement Python ; messages des lanceurs en anglais (français sur un système français), lanceurs sans Python 3 qui expliquent quoi faire, `.bat` en ASCII avec fins de ligne Windows et refus de démarrer depuis le zip, BOM de `server.ps1`, README anglais puis français. |
+| luafn | `test/luafn.js` | 0.20.0 : les scripts Lua d'un modèle, quel qu'en soit l'auteur (`src/luafn.js`) : ce que dit un script pour chaque position de chaque commande, avec une seconde commande, et ce qui le fait taire ; le même script sur chaque interrupteur des 20 radios ; scripts sans fin, faux, trop gourmands ; joués par l'essai au bon moment ; scripts de mixage ; neuf scripts au plus, fonctions éteintes ou sans déclencheur. |
+| luaapi | `test/luaapi.js` | 0.20.0 : ce que l'éditeur répond à un script Lua contre ce que répond EdgeTX 2.12.5 (enregistré par `tools/oracle/lua_api/record.py`) : toutes les sources et positions par numéro et par nom, le modèle entier sur deux modèles, 209 appels bons ou mauvais, 69 annonces sur 155 gestes, groupes de boutons, sorties d'un script de mixage. |
+| ui44 | `test/ui44.py` | 0.20.0 : la partie Relier dit exactement ce que fait le modèle : valeurs du mixeur, textes, annonces, rôle de chaque position, carte Couper les annonces ; scripts Lua lus, essayés, gardés, relus quand ils ou leur modèle changent, absents ou faux ; essai ; nom qui convient à plusieurs fonctions ; copie des scripts et de leurs sons ; téléphone, français et anglais. |
 
 Les copies d'écran des essais sont écrites dans `shots/`. Limite : la phase 4 du chargement (inters et voies de la radio) ne peut pas être exécutée hors de la radio.
 
@@ -106,13 +109,14 @@ Les copies d'écran des essais sont écrites dans `shots/`. Limite : la phase 4 
 | `src/leddata.js` | Moteur Lua (Fengari) et scripts LED d'EdgeTX, écrit par `tools/make_leds.py` à partir de `third_party/`. Ne pas modifier à la main. |
 | `src/links.js` | Liaisons entre les boutons d'EdgeTX Switcher et les voies du modèle : commandes, ce qui les utilise, effet calculé, écriture d'une liaison, armement, plages. Sans écran : utilisé par `modelui.js`, `app.js` et les essais. |
 | `src/wires.js`, `src/wireui.js` | Relier un bouton à un besoin : catalogue des besoins et des conditions, écriture d'un lien en réglages EdgeTX, relecture, lecture et retouche des réglages faits à la main, places libres (sans écran) ; puis la partie Relier de la page Modèle. |
+| `src/luafn.js`, `src/luamdl.js` | Scripts Lua du modèle (fonctions spéciales et mixages) : moteur avec les fonctions de la radio, exécution dans l'essai, analyse commande par commande ; puis le modèle et la radio tels que ces scripts les voient (numéros et noms des sources et des positions, `model.get…`). Sans écran : `app.js` (`LUAUI`) les relie à l'essai et à Relier. |
 | `src/radioart.js` | Dessin des 20 radios vues de face : place de chaque commande (`LAY`), boîtier peint une fois, pièces mobiles en SVG. Ni nom de marque ni logo. |
 | `src/wireprint.js` | Planches à imprimer : tous les liens sur des feuilles A4, en couleurs ou en niveaux de gris. |
 | `src/pdf.js`, `src/pdffont.js` | PDF vectoriel écrit par les mêmes appels de dessin qu'un canevas ; police de l'éditeur incorporée (`python3 tools/make_pdffont.py` après un changement de police). |
 | `src/sample.js` | Données générées : exemples FR et EN du widget (bouton « Nouveau »). |
 | `src/app.js`, `src/i18n.js`, `src/style.css`, `src/shell.html`, `src/draw.js` | Interface, textes FR / EN, styles, squelette de page, icônes. |
 | `build.py` | Assemble `dist/index.html`. |
-| `reference/swpage/` | Widget de référence (EdgeTX Switcher 0.7.3) : `SCRIPTS/` et `WIDGETS/` du paquet de la carte SD. |
+| `reference/swpage/` | Widget de référence (EdgeTX Switcher 0.7.4) : `SCRIPTS/` et `WIDGETS/` du paquet de la carte SD. |
 | `tools/data.py` | Régénère `src/etxdata.js` à partir de `reference/swpage/` et de `tools/fonts.json`. |
 | `tools/make_samples.py` | Régénère `src/sample.js`. |
 | `tools/make_pkg.py` | Régénère `src/pkg.js` à partir de `reference/swpage/` (appelé par `tools/sync_widget.sh`). |
@@ -143,7 +147,7 @@ Les copies d'écran des essais sont écrites dans `shots/`. Limite : la phase 4 
 - **Fichier de l'utilisateur** : un fichier non modifié est réécrit octet pour octet ; une modification ne touche que sa ligne ; une section inconnue reste à sa place. Avant chaque écriture, le texte produit est relu et comparé ; sinon rien n'est écrit.
 - **Démarrage** : toujours en mode SIMULATION. Seuls « Nouveau » et un clic sur une erreur à corriger passent en édition.
 - **Textes** : en français et en anglais dans `src/i18n.js`, ton factuel et neutre, pour tout public (aucune référence à une installation personnelle). Une clé de texte ne doit pas en écraser une autre (vérifier qu'elle n'existe pas déjà).
-- **Versions** : numéro de l'éditeur dans `VERSION` (v0.7.3) et dans la fiche du projet ; numérotation : le dernier chiffre pour une évolution moyenne, celui du milieu pour une très grosse évolution ou quand le dernier est à 9 ; nom de l'outil livré : toujours `index.html`.
+- **Versions** : numéro de l'éditeur dans `VERSION` (v0.20.0) et dans la fiche du projet ; numérotation : le dernier chiffre pour une évolution moyenne, celui du milieu pour une très grosse évolution ou quand le dernier est à 9 ; nom de l'outil livré : toujours `index.html`.
 
 ## Essais d'interface et visite guidée
 

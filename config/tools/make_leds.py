@@ -11,14 +11,19 @@ fen = '\n'.join(l for l in fen.split('\n') if not l.startswith('//# sourceMappin
 for a in ('{key:"setfltvalue",value:function(t){this.type=M,this.value=t}}', '{key:"chgfltvalue",value:function(t){pt(this.type==M),this.value=t}}'):
     assert fen.count(a) == 1, a
     fen = fen.replace(a, a.replace('this.value=t', 'this.value=Math.fround(t)'))
+# and written with 7 digits, as in EdgeTX (LUAI_NUMFFORMAT for LUA_32BITS)
+# a decimal given where a whole number is wanted is rounded down, as in EdgeTX (LUA_FLOORN2I 1)
+old = 'Yt=function(t){return t.ttisinteger()?t.value:zt(t,0)}'; assert fen.count(old) == 1; fen = fen.replace(old, old.replace('zt(t,0)', 'zt(t,1)'))
+old = 't.exports.lua_number2str=function(t){return String(Number(t.toPrecision(14)))}'; assert fen.count(old) == 1
+fen = fen.replace(old, r"""t.exports.lua_number2str=function(t){if(t!==t)return"nan";if(!isFinite(t))return t>0?"inf":"-inf";if(0===t)return 1/t<0?"-0":"0";var a=t.toExponential(6).split("e"),x=+a[1];if(x< -4||x>=7)return a[0].replace(/\.?0+$/,"")+"e"+(x<0?"-":"+")+(Math.abs(x)<10?"0":"")+Math.abs(x);var r=t.toFixed(Math.max(0,6-x));return r.indexOf(".")<0?r:r.replace(/\.?0+$/,"")}""")
 # plain ASCII: the special characters of its strings written as escapes (some hosts refuse them as they are)
 fen = re.sub(r'[^\t\n\x20-\x7e]', lambda m: '\\u%04x' % ord(m.group(0)), fen)
 out = """/* written by tools/make_leds.py, do not edit.
    LEDDATA.scripts: the scripts of /SCRIPTS/RGBLED on the EdgeTX SD card (EdgeTX/edgetx-sdcard on GitHub): the code
    unchanged, without its lines of comments. GNU GPL version 2, Copyright (C) EdgeTX.
    LEDDATA.lua(): the Lua engine Fengari (fengari-web 0.1.4, MIT licence, Copyright (c) Benoit Giannangeli, Daurnimator),
-   read only when a script has to run. It is given neither the page nor the network. Changed in two places: decimals are
-   kept on 32 bits, as in EdgeTX. */
+   read only when a script has to run. It is given neither the page nor the network. Changed in four places, as in EdgeTX:
+   decimals are kept on 32 bits, written with 7 digits, and rounded down where a whole number is wanted. */
 const LEDDATA = (() => {
 'use strict';
 let F = null;

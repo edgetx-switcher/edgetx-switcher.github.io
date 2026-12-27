@@ -189,6 +189,20 @@ function obj(n){
    (the firmware's reader takes plain text and skips unknown keys); they never stop a reading, a change or a writing */
 const MILD = ['quote', 'key'];
 const serious = (l) => (l || []).filter(i => !MILD.includes(i.id));
-return {parse, serialize, check, checksum, declaredChecksum, read, schemaFor, versions, fields, field, kid, at, unq, obj, minor, serious};
+/* a special function: « def » holds its own parameters, then « in use » (0 or 1), then how often it repeats. As the radio reads it (r_customFn, yaml_datastructs_funcs.cpp):
+   a function that can repeat and has one value left has its repetition there, the files of the first versions had no « in use » */
+const CF_N = {OVERRIDE_CHANNEL:2, TRAINER:1, RESET:1, SET_TIMER:2, ADJUST_GVAR:3, VOLUME:1, BACKLIGHT:1, PLAY_VALUE:1, PLAY_SOUND:1, PLAY_TRACK:1, BACKGND_MUSIC:1, PLAY_SCRIPT:1, RGB_LED:1, SET_FAILSAFE:1, PUSH_CUST_SWITCH:2, SET_SCREEN:1, HAPTIC:1, LOGS:1};
+const CF_REP = ['PLAY_SOUND', 'PLAY_TRACK', 'PLAY_VALUE', 'PLAY_SCRIPT', 'RGB_LED', 'HAPTIC', 'SET_SCREEN'];   /* HAS_REPEAT_PARAM (myeeprom.h) */
+function cfDef(func, def){
+  const p = String(unq(def) || '').split(','), n = CF_N[func] || 0, r = p.slice(n), rep = CF_REP.includes(func), one = rep && r.length === 1 && r[0] !== '', on = one || r[0] === undefined || r[0] === '' ? true : r[0][0] === '1', q = one ? r[0] : r[1];
+  return {p:p.slice(0, n), active:on, repeat:!rep ? null : q === undefined || q === '' ? null : q, extra:p.slice(n + (one ? 1 : rep ? 2 : 1))};
+}
+/* EdgeTX 2.10 and 2.11: two bits a button for its type, its start and its group, one for its state */
+function oldButtons(m){
+  if (m.functionSwitchConfig === undefined) return {}; const v = (k) => +unq(m['functionSwitch' + k]) || 0, two = (k, i) => (v(k) >> (2 * i)) & 3, out = {};
+  for (let i = 0; i < 6; i++) out['SW' + (i + 1)] = {type:['NONE', 'TOGGLE', '2POS', '3POS'][two('Config', i)], start:['START_ON', 'START_OFF', 'START_PREVIOUS', 'START_PREVIOUS'][two('StartConfig', i)], group:String(two('Group', i)), state:String((v('LogicalState') >> i) & 1)};
+  return out;
+}
+return {cfDef, CF_REP, oldButtons, parse, serialize, check, checksum, declaredChecksum, read, schemaFor, versions, fields, field, kid, at, unq, obj, minor, serious};
 })();
 if (typeof module !== 'undefined') module.exports = ETXYAML;

@@ -1,6 +1,6 @@
 # EdgeTX Switcher — Manuel d'utilisation
 
-Version 0.7.3
+Version 0.7.4
 
 ![Les six boutons de la radio et leur page à l'écran](../img/radio.png)
 
@@ -669,6 +669,7 @@ EdgeTX Switcher ne reste jamais silencieux : chaque anomalie produit un message.
 | Une modification reste sans effet. | Redémarrez la radio. |
 | Une croix rouge alors que le drone est armé. | La télémétrie est coupée ou trop lente (réglage Telem Ratio d'ELRS, jamais **Race**), ou le délai est trop court. |
 | Ni coche ni croix. | Le capteur `FM` manque dans le modèle, la télémétrie est coupée sur le drone, ou cet état n'a pas de contrôle dans `[TELEMETRY]`. |
+| Un texte ou un trait manque à l'écran, ou reste affiché à tort. | Créez un fichier vide `/WIDGETS/SwPage/classic.txt` sur la carte SD et redémarrez la radio : l'écran est alors redessiné en entier à chaque fois, comme avant la version 0.7.4. Signalez-le aussi, avec une photo. |
 | Le toucher ne fait rien. | Faites un appui long sur l'écran. Vérifiez `TOUCH = ON` et la disposition App mode. Pendant le verrouillage en vol, le toucher est coupé. |
 | Sélecteur 6 positions : une position ne fait rien. | C'est la position déjà en place : passez par une autre position, ou utilisez l'inter `SIXPOS_APPLY`. |
 
@@ -698,7 +699,8 @@ EdgeTX Switcher est conçu pour ne jamais laisser une sortie dans un état incon
 EdgeTX Switcher est prévu pour rester léger, même sur les radios les moins puissantes :
 
 - EdgeTX calcule et envoie les voies dans une tâche prioritaire ; les scripts Lua passent toujours après. EdgeTX Switcher ne peut donc pas retarder les ordres de pilotage.
-- Vingt fois par seconde, le script utilise environ 550 instructions Lua et l'affichage environ 2 900, pour une limite de 20 000 fixée par EdgeTX. Le menu Footer ouvert, l'affichage monte à 7 600. Avec douze voies contrôlées par la télémétrie, le maximum, le script monte à 3 000. Ces mesures sont faites sur le banc d'essai, avec le vrai code du script.
+- L'écran n'est redessiné que là où quelque chose change. Vingt fois par seconde, le script utilise environ 580 instructions Lua et l'affichage environ 300, pour une limite de 20 000 fixée par EdgeTX. L'appui sur un bouton en demande environ 5 000, et un changement de page 14 000 au plus. Avec douze voies contrôlées par la télémétrie, le maximum, le script monte à 3 000. Ces mesures sont faites sur le banc d'essai, avec le vrai code du script.
+- Avec le firmware EdgeTX 2.12.5 compilé pour ordinateur, l'affichage de la radio demande environ deux fois moins de travail qu'avec la version 0.7.3, pour la même image.
 - Le fichier de paramétrage est lu par petits morceaux au démarrage, puis les parties qui ne servent qu'à le lire sont libérées de la mémoire.
 
 Pour voir la charge réelle sur votre radio, ouvrez l'écran **Statistiques** du menu principal, page **DEBUG** : **Tmix max** est le calcul des voies le plus long, et **Lua scripts** donne la durée la plus longue des scripts. Remettez les valeurs à zéro sur cette page, utilisez la radio au sol quelques minutes en changeant de page, puis relisez-les.
@@ -775,6 +777,7 @@ Les signalements sont publics : n'y mettez rien de personnel.
 
 | Version | Apports |
 | --- | --- |
+| 0.7.4 | **Affichage plus léger**, sans changement d'aspect : la radio garde à l'écran ce qui ne change pas, au lieu de tout redessiner vingt fois par seconde. Le paramétrage et les fichiers restent les mêmes. |
 | 0.7.3 | **Confirmation par la télémétrie** (section facultative `[TELEMETRY]`) : une petite coche verte dans la case du tableau d'état quand le drone confirme l'état demandé, une petite croix rouge et une annonce quand il ne le confirme pas. Délai et annonce communs ou propres à chaque voie. Sans cette section, rien ne change. |
 | 0.7.2 | Verrouillage en vol plus sûr : si la voie d’armement est un instant illisible, la radio reste verrouillée ; en cas d’erreur du script, désarmer rend toujours l’écran tactile. |
 | 0.7.1 | Première version publiée : EdgeTX Switcher (le script de la radio) et son éditeur EdgeTX Switcher Config. |

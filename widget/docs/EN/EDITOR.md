@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.19.2
+Version 0.20.0
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -216,7 +216,7 @@ The file opens in **TEST** mode (in green). On the preview, a green **T** badge 
 | Press a button | Click its key or its cell, or type 1 to 6 on the keyboard. |
 | Change page | Click the arrows under the screen, or use ← and → on the keyboard. |
 | Show the Footer menu | Turn on the **Footer** switch (the name of each switch is written just above it). |
-| Hear the announcements | Turn on the **Audio** switch. The announcements are those of the buttons, of the pages and of the cells of the status table. Those of the Play track functions of the model are always heard: on the radio too, the `MUTE` switch does not cut them. |
+| Hear the announcements | Turn on the **Audio** switch. The announcements are those of the buttons, of the pages and of the cells of the status table. Those of the Play track functions and of the [Lua scripts of the model](#the-lua-scripts-of-the-model) are always heard: on the radio too, the `MUTE` switch does not cut them. |
 | Hear and see the beeps | Look at the **Beeps** loudspeaker, to the right of **Armed**: it lights up at each beep of the radio (see [below](#the-beeps)). |
 | Drive the test with the real radio | Plug it in by USB, in Joystick mode (see [below](#the-real-radio)). |
 | Try the in-flight lock | Turn on the **Armed** switch. If the padlock is closed, LOCKED is shown and the buttons are locked; if only trims turn the pages, the arrows no longer turn them. |
@@ -482,7 +482,7 @@ The editor always works on **one set**, that of a model:
 | The buttons file | `/SCRIPTS/SWPAGE/<model>.txt` |
 | The EdgeTX model | `/MODELS/<file>.yml`, the one that has the name of the model |
 | The radio settings | `/RADIO/radio.yml` |
-| The files used | the picture of the model (`/IMAGES/`), the announcements of the buttons and of the special functions (`/SOUNDS/`), the scripts of the special functions, LEDs and mixes, the Lua widgets of the screens |
+| The files used | the picture of the model (`/IMAGES/`), the announcements of the buttons and of the special functions (`/SOUNDS/`), the scripts of the special functions, LEDs and mixes with the sounds they name and the files they open, the Lua widgets of the screens |
 
 This set comes from one place, the **working place**: the structure of Companion, or the radio plugged in by USB. It is shown at the top of both menus, with the state “everything is saved” or “changes not saved”.
 
@@ -603,6 +603,12 @@ The **Connect** part of the Model page shows the radio, what each control does, 
 
 **The positions.** Under each name, signs say in which position the controls must be: `SB↓ + SF↓` for the turtle mode, `S1 < −90 %` for a pot. **OFF:** before the positions marks a control that switches off instead of on: `OFF: SB− + SF↓` switches off an airmode that is on the rest of the time. When a setting is chosen, these positions also appear on the radio, next to the name of each control.
 
+**The values.** When a setting is chosen, **What each position gives** shows the value sent in µs, the text of the cell of the status table and the announcements, with a button to hear them. When a control is chosen, **Role of each position** says what each of its positions does, for all the settings that use it. The values are computed by the mixer of the model, with the limits and the direction of the output: none is guessed from a name.
+
+**Mute the announcements.** The `MUTE` switch of the buttons file has a card of its own. The words “except SC−”, after an announcement or a beep, say in which position it is not heard.
+
+**This channel is for.** The name of a channel can suit several functions: a channel named `OSD` can choose an OSD profile or hide the OSD. If it sends three values, it chooses a profile. If it only sends two, the editor shows the values and asks you what it does; **This channel is for** changes the answer. This answer is kept on this device, for this model.
+
 **Read** shows everything and changes nothing. **Write** lets you connect and set.
 
 ### Connect
@@ -655,6 +661,19 @@ A channel set by hand, on the radio or in Companion, is set here like the others
 For an arming made by hand, the editor tries it and points out the cases where it would arm without the expected gesture. **Correct these points…** writes it according to the four rules above, with the same values, the same name, the same beeps and the same delays, after showing the before and the after. **Name each position…** does the same for a switch sent directly to a channel, such as the flight modes.
 
 The buttons that set a global variable, for example a throttle limit, show the value each one gives, to change on the spot. Wing mixes, curves and flight modes stay in the other parts of the Model page. **See what the editor writes**, or **See the lines of this setting**, leads to each setting.
+
+### The Lua scripts of the model
+
+A model can run other Lua scripts than the one of EdgeTX Switcher, written by you or by someone else: from a **Lua script** special function (`/SCRIPTS/FUNCTIONS/`), or as a mix script (`/SCRIPTS/MIXES/`). The editor reads their files in the set or in the place of work, and tries them in the background: each control of the radio is moved, alone then with another one, and the editor notes what the script says or does.
+
+- **On the card of a setting**, a line gives the announcements of each position: `annonc: ↑ osd1 · − osd2 · ↓ osd3, except SC−`. The table **What each position gives** lets you hear them.
+- **On a control**, **Role of each position** names the scripts that use it, what they say and what it stops them from saying.
+- **Lua scripts of the model**, lower down, lists the scripts with their special function, and what is wrong: missing file, error and line number, script that never ends, or one script too many (the radio runs nine at most, mix and LED scripts included).
+- What a script does with a telemetry measure, the time or a computed value is not detailed: the names of what it reads are given.
+
+These scripts are part of the set: they are saved and copied with the model, like the sounds they name and the files they open. In the **TEST** part, they run and their announcements are heard.
+
+Widgets and tools (**SYS** menu) control nothing in the model: they are not shown here. A script supplied only in its compiled form (`.luac`) cannot be read.
 
 ### The sheets to print
 
@@ -748,11 +767,13 @@ The **TEST** part computes the model as the radio does, every 10 ms: move the st
 
 **Momentary switches and trims.** SF and the two buttons of each trim (− and +) act while you press. The **padlock** next to them keeps them pressed, to try several controls together; **Release all** frees them all. Showing the Footer menu closes the padlock of the switch that calls it. The trims are named by their place on the radio (T1 right horizontal, T2 right vertical, T3 left vertical, T4 left horizontal) and by their stick. They are drawn at their place: T3 and T2 between the two sticks, T4 and T1 below. Their value, or “off”, shows between the two buttons; a button held repeats as on the radio, and a trim chosen in `PAGE_PREV` / `PAGE_NEXT` turns the page.
 
-**The buttons SW1 to SW6** act through the EdgeTX Switcher pages, as on the radio. The **EdgeTX Switcher** box shows the current page (◀ ▶ to turn the pages) and its six buttons; a press does what the script does: RADIO or EXCLUSIVE groups, momentary buttons, Sticky logical switches toggled, global variables written (active or inactive value), page turned by the counter variable, buttons blocked while the radio is armed (lock). This behaviour was checked against the firmware compiled from its sources (3360 states with the script's calls). Without the buttons file of this model, SW1 to SW6 are moved directly, and the tool says so. The scripts of the [LEDs of the sticks](#the-sticks-and-their-leds) run; the other Lua scripts of the model are named as not simulated.
+**The buttons SW1 to SW6** act through the EdgeTX Switcher pages, as on the radio. The **EdgeTX Switcher** box shows the current page (◀ ▶ to turn the pages) and its six buttons; a press does what the script does: RADIO or EXCLUSIVE groups, momentary buttons, Sticky logical switches toggled, global variables written (active or inactive value), page turned by the counter variable, buttons blocked while the radio is armed (lock). This behaviour was checked against the firmware compiled from its sources (3360 states with the script's calls). Without the buttons file of this model, SW1 to SW6 are moved directly, and the tool says so. 
+
+**The Lua scripts** of the model and of the radio run 20 times a second, as on the radio: those of the [LEDs of the sticks](#the-sticks-and-their-leds), of the special functions and of the mixes. Their announcements are heard, and what they change (logical switches, global variables, mix outputs) acts on the test. A missing or faulty script is named under the controls.
 
 ![TEST: model armed, channels, screen and logical switches live](img/editor_model_test.jpg)
 
-This computation is the EdgeTX 2.12 firmware's: it was compared, state by state, with the firmware compiled from its sources, on test models that use every function (logical switches, flight modes with fades, global variables, inputs, curves, mixer lines, delays and slow, outputs, Override and Adjust GV functions, timers, beeps). Telemetry, Lua scripts other than EdgeTX Switcher and those of the LEDs, and trainer are not simulated (value 0, switch off); the tool says so when the model uses them. Before flying, always check on the ground, propellers off, on the radio itself.
+This computation is the EdgeTX 2.12 firmware's: it was compared, state by state, with the firmware compiled from its sources, on test models that use every function (logical switches, flight modes with fades, global variables, inputs, curves, mixer lines, delays and slow, outputs, Override and Adjust GV functions, timers, beeps, groups of buttons, helicopter swashplate). What a Lua script gets from the radio was compared in the same way: every source, every position, the whole description of two models, 209 calls and 69 announcements. Telemetry and trainer are not simulated (value 0, switch off), except what you ask for in **Simulated telemetry**; the tool says so when the model uses them. Before flying, always check on the ground, propellers off, on the radio itself.
 
 ### Editing the logical switches
 
@@ -1011,6 +1032,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.20.0 | **Connect** says exactly what the model does: value, text and announcements of each position, computed by the mixer; role of each position of a control; card **Mute the announcements**. **Lua scripts of the model**, whoever wrote them: read, tried, their announcements placed on the controls, run in **TEST**, copied with their sounds. A channel whose name suits several functions (`OSD`, `LED`) is recognised by its values, or asked about. LED profiles of Betaflight and OSD screens of INAV added to the needs. Groups of buttons of the radio, buttons of EdgeTX 2.10 and 2.11 models, helicopter swashplate and sensors used as switches simulated as on the radio. A special function written by an old version of EdgeTX is no longer shown as switched off. Manuals translated into the 14 languages of the radio. |
 | 0.19.2 | **Connect**: a control that switches off instead of on is recognised and marked **OFF**, on the screen, in the test and on the sheets. The 20 radios are drawn again after the manuals of their makers: outlines, shoulder switches, side sliders, flat buttons, wheels, and a back view for the controls placed behind. |
 | 0.19.1 | **Connect**: the shoulder switches are drawn where the fingers fall, and the cables go over the row of switches instead of across it. The sheets are saved in one vector PDF. A throttle limit shows the throttle really sent. A radio chosen in the settings appears at once, on the Model page too, and stays chosen the next time; all its switches, pots and trims are drawn and named, even those that the open files do not have. |
 | 0.19.0 | **Connect** made anew: the radio drawn with its controls in their places (20 radios), trims and LEDs of the sticks included, one page per page of buttons, a different cable per link, the positions written (`SB↓ + SF↓`), only the cables of what is chosen. Settings made by hand are changed on the spot, without touching the rest. Beeps, announcements, vibration and LEDs by position; pot turned up or down; buttons made on free keys. **Sheets to print**, in colour or in grey. The background of the preview is the one of the radio theme, with nothing to set. |

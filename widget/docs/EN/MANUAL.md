@@ -1,6 +1,6 @@
 # EdgeTX Switcher — User manual
 
-Version 0.7.3
+Version 0.7.4
 
 ![The six buttons of the radio and their page on the screen](../img/radio.png)
 
@@ -669,6 +669,7 @@ EdgeTX Switcher never stays silent: every problem produces a message.
 | A change has no effect. | Restart the radio. |
 | A red cross although the drone is armed. | Telemetry is off or too slow (ELRS Telem Ratio setting, never **Race**), or the delay is too short. |
 | Neither tick nor cross. | The `FM` sensor is missing from the model, telemetry is off on the drone, or this state has no check in `[TELEMETRY]`. |
+| A text or a line is missing on the screen, or stays there when it should not. | Create an empty file `/WIDGETS/SwPage/classic.txt` on the SD card and restart the radio: the whole screen is then drawn again each time, as before version 0.7.4. Please report it too, with a photo. |
 | Touching does nothing. | Make a long press on the screen. Check `TOUCH = ON` and the App mode layout. During the in-flight lock, touch is off. |
 | 6-position selector: a position does nothing. | It is the position already in place: go through another position, or use the `SIXPOS_APPLY` switch. |
 
@@ -698,7 +699,8 @@ EdgeTX Switcher is designed never to leave an output in an unknown state.
 EdgeTX Switcher is made to stay light, even on the least powerful radios:
 
 - EdgeTX computes and sends the channels in a priority task; Lua scripts always come after. EdgeTX Switcher therefore cannot delay the flying controls.
-- Twenty times a second, the script uses about 550 Lua instructions and the display about 2,900, for a limit of 20,000 set by EdgeTX. With the Footer menu open, the display goes up to 7,600. With twelve channels checked by telemetry, the maximum, the script goes up to 3,000. These figures are measured on the test bench, with the real code of the script.
+- The screen is drawn again only where something changes. Twenty times a second, the script uses about 580 Lua instructions and the display about 300, for a limit of 20,000 set by EdgeTX. Pressing a button takes about 5,000 of them, and changing page 14,000 at most. With twelve channels checked by telemetry, the maximum, the script goes up to 3,000. These figures are measured on the test bench, with the real code of the script.
+- With the EdgeTX 2.12.5 firmware compiled for a computer, the display of the radio takes about half the work it took with version 0.7.3, for the same picture.
 - The settings file is read in small pieces at start-up, then the parts only used to read it are freed from memory.
 
 To see the real load on your radio, open the **Statistics** screen of the main menu, **DEBUG** page: **Tmix max** is the longest computation of the channels, and **Lua scripts** gives the longest duration of the scripts. Reset the values on this page, use the radio on the ground for a few minutes while changing pages, then read them again.
@@ -775,6 +777,7 @@ Reports are public: leave out anything personal.
 
 | Version | Changes |
 | --- | --- |
+| 0.7.4 | **Lighter display**, with the same look: the radio keeps on the screen what does not change, instead of drawing everything again twenty times a second. The settings and the files stay the same. |
 | 0.7.3 | **Confirmation by telemetry** (optional `[TELEMETRY]` section): a small green tick in the cell of the status table when the drone confirms the requested state, a small red cross and an announcement when it does not. Delay and announcement common or own to each channel. Without this section, nothing changes. |
 | 0.7.2 | Safer lock in flight: if the arming channel cannot be read for a moment, the radio stays locked; if the script meets an error, disarming always gives the touch screen back. |
 | 0.7.1 | First published version: EdgeTX Switcher (the radio script) and its editor EdgeTX Switcher Config. |

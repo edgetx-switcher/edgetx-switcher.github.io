@@ -45,8 +45,20 @@ Nécessite **EdgeTX 2.12 ou plus récent** sur une radio couleur à boutons de f
 | --- | --- | --- |
 | English | [MANUAL.md](widget/docs/EN/MANUAL.md) | [EDITOR.md](widget/docs/EN/EDITOR.md) |
 | Français | [MANUAL.md](widget/docs/FR/MANUAL.md) | [EDITOR.md](widget/docs/FR/EDITOR.md) |
+| Español | [MANUAL.md](widget/docs/ES/MANUAL.md) | [EDITOR.md](widget/docs/ES/EDITOR.md) |
+| Deutsch | [MANUAL.md](widget/docs/DE/MANUAL.md) | [EDITOR.md](widget/docs/DE/EDITOR.md) |
+| Italiano | [MANUAL.md](widget/docs/IT/MANUAL.md) | [EDITOR.md](widget/docs/IT/EDITOR.md) |
+| Português | [MANUAL.md](widget/docs/PT/MANUAL.md) | [EDITOR.md](widget/docs/PT/EDITOR.md) |
+| Nederlands | [MANUAL.md](widget/docs/NL/MANUAL.md) | [EDITOR.md](widget/docs/NL/EDITOR.md) |
+| Polski | [MANUAL.md](widget/docs/PL/MANUAL.md) | [EDITOR.md](widget/docs/PL/EDITOR.md) |
+| Русский | [MANUAL.md](widget/docs/RU/MANUAL.md) | [EDITOR.md](widget/docs/RU/EDITOR.md) |
+| 日本語 | [MANUAL.md](widget/docs/JA/MANUAL.md) | [EDITOR.md](widget/docs/JA/EDITOR.md) |
+| 한국어 | [MANUAL.md](widget/docs/KO/MANUAL.md) | [EDITOR.md](widget/docs/KO/EDITOR.md) |
+| 中文 | [MANUAL.md](widget/docs/ZH/MANUAL.md) | [EDITOR.md](widget/docs/ZH/EDITOR.md) |
+| العربية | [MANUAL.md](widget/docs/AR/MANUAL.md) | [EDITOR.md](widget/docs/AR/EDITOR.md) |
+| Bahasa Indonesia | [MANUAL.md](widget/docs/ID/MANUAL.md) | [EDITOR.md](widget/docs/ID/EDITOR.md) |
 
-Autres langues : les messages de la radio existent en 14 langues, et un guide rapide (de quoi il s’agit, confidentialité, installation sur la radio et de l’éditeur sur chaque appareil, sécurité) existe dans les 14. Les manuels complets sont en français et en anglais ; leurs traductions sont les bienvenues ([index de la documentation](widget/docs/README.md)).
+Les manuels, les messages de la radio et un guide rapide existent dans les 14 langues de la radio. Le français et l'anglais font référence ; les 12 autres ont été traduits avec l'aide de l'IA et n'ont pas été relus par des personnes dont c'est la langue maternelle. Les corrections sont les bienvenues ([index de la documentation](widget/docs/README.md)).
 
 ## Signaler un problème, poser une question
 

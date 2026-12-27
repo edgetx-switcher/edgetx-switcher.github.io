@@ -5,12 +5,19 @@
 -- ce widget ne lit aucun fichier et fonctionne sur n'importe quel ecran.
 --   "-/-" : le moteur ne tourne pas          "ERR" : le moteur signale une erreur
 --
--- Le texte et sa position ne sont recalcules que lorsque l'affichage change : en regime etabli,
--- un rafraichissement ne cree aucune chaine et ne fait qu'un seul appel de dessin.
+-- Le texte et sa position ne sont recalcules que lorsque l'affichage change. Dessin retenu : la radio garde le texte a
+-- l'ecran (objet LVGL d'EdgeTX), il n'est redessine que s'il change. Avec un fichier /WIDGETS/SwPage/classic.txt, il l'est
+-- a chaque fois, avec lcd.drawText.
 
 local SHM_STATE, SHM_BEAT = 15, 16      -- memes numeros que dans /SCRIPTS/SWPAGE/swlib.lua
 
 local floor = math.floor
+
+local LV = false                        -- vrai : dessin retenu
+if lvgl and lvgl.label then
+  local f = io.open("/WIDGETS/SwPage/classic.txt", "r")
+  if f then io.close(f) else LV = true end
+end
 
 local FONTS = {}
 local function addFont(f)
@@ -55,7 +62,11 @@ local function draw(w)
     key = -3
   else
     key = v % 256
-    if key % 16 < 1 then return end          -- demarrage : rien a afficher pour l'instant
+    if key % 16 < 1 then                     -- demarrage : rien a afficher pour l'instant
+      if w.o and w.key ~= 0 then w.o:hide() end
+      w.key = 0
+      return
+    end
   end
 
   if key ~= w.key or z.w ~= w.zw or z.h ~= w.zh then
@@ -77,9 +88,18 @@ local function draw(w)
     w.flags = FONTS[fi] + w.col
     w.x = floor((z.w - tw) / 2)
     w.y = floor(z.h / 2 - th * 0.47 + 0.5)
+    if LV then
+      local p = { x = w.x, y = w.y, text = w.txt, font = FONTS[fi], color = w.col }
+      if w.o then
+        w.o:set(p)
+        w.o:show()
+      else
+        w.o = lvgl.label(p)
+      end
+    end
   end
 
-  lcd.drawText(w.x, w.y, w.txt, w.flags)
+  if not LV then lcd.drawText(w.x, w.y, w.txt, w.flags) end
 end
 
 local function refresh(w, event, touchState)
@@ -90,4 +110,4 @@ end
 local function background(w)
 end
 
-return { name = "SwPgNum", options = {}, create = create, update = update, refresh = refresh, background = background }
+return { name = "SwPgNum", options = {}, create = create, update = update, refresh = refresh, background = background, useLvgl = LV }

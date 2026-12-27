@@ -1,4 +1,4 @@
-/* ===== RADIO: faithful JavaScript port of SwPage 0.7.3 (swlib.lua + widget SwPage/main.lua)
+/* ===== RADIO: faithful JavaScript port of SwPage 0.7.4 (swlib.lua + widget SwPage/main.lua)
    Same reading, same checks, same layout, same drawing, with the EdgeTX 2.12.5 fonts. ===== */
 const RADIO = (() => {
 'use strict';

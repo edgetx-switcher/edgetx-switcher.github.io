@@ -52,7 +52,7 @@ function create(SIM, LK){
   /* can this name be put on and off by hand? (a logical switch follows other controls) */
   const canSet = (x) => { if (!sim) return false; const s = named(x); return !!s && (s.k === 'trim' || (s.k === 'sw' && canPos(s))); };
   /* a momentary control put on stays on: its padlock is closed, on both pages */
-  function putSw(i, p){ if (M().isFs[i]) sim.setFs(i, p === 2); else sim.setSwitch(i, p); if (M().swType[i] === 'TOGGLE' && !M().isFs[i]) ui.lock['sw:' + i] = p === 2; }
+  function putSw(i, p){ if (M().isFs[i]) sim.pressFs(i, p === 2); else sim.setSwitch(i, p); if (M().swType[i] === 'TOGGLE' && !M().isFs[i]) ui.lock['sw:' + i] = p === 2; }
   function setOn(x, on){
     const s = sim && named(x); if (!s || !canSet(x)) return false; if (isOn(x) === !!on) return true;
     const want = s.neg ? !on : !!on;
@@ -138,7 +138,7 @@ function create(SIM, LK){
   /* the tracks (PLAY_TRACK) to play now: when their switch comes on ("!1x": not at the start), then every n seconds */
   function tracks(now){
     if (!sim) return []; const on = sim.sfOn(), first = !sfWas, was = sfWas || [], out = []; sfWas = on.map((v, i) => v ? (was[i] || 0) : 0);
-    M().sfs.forEach((f, i) => { if (f.func !== 'PLAY_TRACK' || !on[i] || !f.p || f.p[1] === '0') return; const rep = String(f.p[2] || '1x');
+    M().sfs.forEach((f, i) => { if (f.func !== 'PLAY_TRACK' || !on[i] || !f.p || !f.active) return; const rep = String(f.p[2] || '1x');
       if (!was[i]){ sfWas[i] = now || 1; if (!(first && rep === '!1x')) out.push(f.p[0]); }
       else if (/^\d+$/.test(rep) && +rep > 0 && now - was[i] >= +rep * 1000){ sfWas[i] = now; out.push(f.p[0]); } });
     return out;

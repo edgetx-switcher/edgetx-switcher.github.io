@@ -1,6 +1,6 @@
 # EdgeTX Switcher — 한국어
 
-> 이 빠른 안내서는 AI의 도움으로 번역되었으며 원어민의 검수를 받지 않았습니다. 전체 설명서는 영어와 프랑스어로 제공되며 기준 문서입니다.
+> 이 빠른 안내서는 AI의 도움으로 번역되었으며 원어민의 검수를 받지 않았습니다. 전체 설명서는 한국어로도 제공됩니다([사용 설명서](MANUAL.md), [편집기](EDITOR.md)). 의문이 있으면 영어판과 프랑스어판이 기준입니다.
 
 EdgeTX 컬러 송신기의 조명 버튼 6개(SW1~SW6)에 여러 페이지의 기능을 지정하는 기능과, 컴퓨터·스마트폰·태블릿에서 설정할 수 있는 비주얼 편집기(EdgeTX Switcher Config)입니다. 무료 오픈 소스(GPL-3.0)이며, RadioMaster TX15 MAX(EdgeTX 2.12.5)에서 실제로 시험했습니다.
 
@@ -10,7 +10,7 @@ EdgeTX 컬러 송신기의 조명 버튼 6개(SW1~SW6)에 여러 페이지의 �
 
 1. [다운로드 페이지](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest)에서 `EdgeTX-Switcher_v<버전>.zip`을 내려받습니다.
 2. 압축을 풀고 내용을 송신기 SD 카드의 최상위 폴더에 복사합니다(`SCRIPTS`와 `WIDGETS` 폴더는 자동으로 합쳐집니다).
-3. 전체 설명서의 “Install on the radio”(영어) 또는 “Installer sur la radio”(프랑스어) 장의 ②~⑥ 단계를 따르거나, 송신기를 USB로 연결하고 편집기에 맡기세요. 송신기 메시지는 이 언어로 제공됩니다(`LANGUAGE = KO`).
+3. 사용 설명서의 [송신기에 설치](MANUAL.md#송신기에-설치) 장의 ②~⑥ 단계를 따르거나, 송신기를 USB로 연결하고 편집기에 맡기세요. 송신기 메시지는 이 언어로 제공됩니다(`LANGUAGE = KO`).
 
 ## 2. 편집기 설치(한 번만)
 
@@ -28,5 +28,6 @@ EdgeTX 컬러 송신기의 조명 버튼 6개(SW1~SW6)에 여러 페이지의 �
 
 ## 도움말
 
-- 전체 설명서(기준 문서): [English — 사용 설명서](../EN/MANUAL.md) · [English — 편집기 설명서](../EN/EDITOR.md) · [Français — Manuel d’utilisation](../FR/MANUAL.md) · [Français — Manuel de l’éditeur](../FR/EDITOR.md)
+- 전체 설명서: [사용 설명서](MANUAL.md) · [편집기 설명서](EDITOR.md)
+- 기준 문서: [English — User manual](../EN/MANUAL.md) · [English — Editor manual](../EN/EDITOR.md) · [Français — Manuel d’utilisation](../FR/MANUAL.md) · [Français — Manuel de l’éditeur](../FR/EDITOR.md)
 - 문제, 아이디어, 다른 송신기 보고: [Issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues/new/choose) 페이지(영어 또는 프랑스어로 작성해 주세요).

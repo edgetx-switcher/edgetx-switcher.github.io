@@ -1,6 +1,6 @@
 # EdgeTX Switcher — 日本語
 
-> このクイックガイドはAIの支援で翻訳したもので、ネイティブの確認は受けていません。完全なマニュアルは英語とフランス語で、そちらが正式な参照先です。
+> このクイックガイドはAIの支援で翻訳したもので、ネイティブの確認は受けていません。完全版マニュアルは日本語でも用意しています（[ユーザーマニュアル](MANUAL.md)、[エディター](EDITOR.md)）。疑問がある場合は、英語版とフランス語版が正式な参照先です。
 
 EdgeTXカラープロポの6つの発光ボタン SW1〜SW6 に複数ページの機能を割り当てる機能と、パソコン・スマートフォン・タブレットから設定できるビジュアルエディター（EdgeTX Switcher Config）です。無料のオープンソース（GPL-3.0）。RadioMaster TX15 MAX（EdgeTX 2.12.5）で実機確認済みです。
 
@@ -10,7 +10,7 @@ EdgeTXカラープロポの6つの発光ボタン SW1〜SW6 に複数ページ�
 
 1. [ダウンロードページ](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest)から `EdgeTX-Switcher_v<バージョン>.zip` をダウンロードします。
 2. 解凍し、中身をプロポのSDカードのルートにコピーします（`SCRIPTS` と `WIDGETS` フォルダーは自動的に統合されます）。
-3. 完全版マニュアルの「Install on the radio」（英語）または「Installer sur la radio」（フランス語）の章の手順 ② 〜 ⑥ に従うか、プロポをUSBで接続してエディターに任せてください。プロポのメッセージはこの言語に対応しています（`LANGUAGE = JA`）。
+3. ユーザーマニュアルの [プロポへのインストール](MANUAL.md#プロポへのインストール) の章の手順 ② 〜 ⑥ に従うか、プロポをUSBで接続してエディターに任せてください。プロポのメッセージはこの言語に対応しています（`LANGUAGE = JA`）。
 
 ## 2. エディターのインストール（1回だけ）
 
@@ -28,5 +28,6 @@ EdgeTXカラープロポの6つの発光ボタン SW1〜SW6 に複数ページ�
 
 ## ヘルプ
 
-- 完全版マニュアル（正式な参照先）: [English — ユーザーマニュアル](../EN/MANUAL.md) · [English — エディターのマニュアル](../EN/EDITOR.md) · [Français — Manuel d’utilisation](../FR/MANUAL.md) · [Français — Manuel de l’éditeur](../FR/EDITOR.md)
+- 完全版マニュアル：[ユーザーマニュアル](MANUAL.md) · [エディターのマニュアル](EDITOR.md)
+- 正式な参照先：[English — User manual](../EN/MANUAL.md) · [English — Editor manual](../EN/EDITOR.md) · [Français — Manuel d’utilisation](../FR/MANUAL.md) · [Français — Manuel de l’éditeur](../FR/EDITOR.md)
 - 問題・ご提案・他機種での動作報告：[Issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues/new/choose)ページ（英語またはフランス語でお書きください）。

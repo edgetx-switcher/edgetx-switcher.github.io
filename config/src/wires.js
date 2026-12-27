@@ -11,6 +11,7 @@
    No screen here: shared by the view (modelui.js) and the tests (test/wires.js, tools/oracle/wires.js). ===== */
 const WIRES = (() => {
 'use strict';
+const Y = (typeof ETXYAML !== 'undefined') ? ETXYAML : require('./etxyaml.js');
 const arr = (x) => Array.isArray(x) ? x : Object.values(x || {});
 const T2 = (x, g) => Array.isArray(x) ? x[g] : x;
 const ascii = (s) => String(s || '').normalize('NFD').replace(/[^A-Za-z0-9 _\-.]/g, '').trim().slice(0, 6);
@@ -35,7 +36,7 @@ const MODES = {
   none:[M('off', 'GYROFF', 'Gyro coupé', 'Gyro off', null), M('rate', 'GYRO', 'Gyro normal', 'Gyro normal', null), M('lock', 'LOCK', 'Verrouillage de cap', 'Heading lock', null), M('level', 'STABIL', 'Stabilisé (retour à plat)', 'Self-level', null), M('panic', 'PANIC', 'Rattrapage d’urgence', 'Panic recovery', null)]
 };
 const modesOf = (veh, fc) => fc === 'ap' ? MODES[AIR.includes(veh) ? 'app' : GROUND.includes(veh) ? 'apr' : 'apc'] : fc === 'inav' && AIR.includes(veh) ? MODES.inavp : MODES[fc] || MODES.none;
-const O = (id, tag, fr, en) => ({id, tag, n:[fr, en]});
+const O = (id, tag, fr, en, tok) => Object.assign({id, tag, n:[fr, en]}, tok === undefined ? {} : {tok});
 /* k: arm (a switch that arms under conditions, held by itself) · cut (the same, on the throttle channel) · on (on / off) ·
    choice (one option per position) · var (a pot, all its travel) · rates / limit (input lines) · sf (special function) · tmr (timer)
    v: vehicles; u: those that see it at first; fc: what it is called in the flight controller (absent: not one of its functions)
@@ -65,14 +66,14 @@ const NEEDS = [
   N('stop', 'on', 'safe', ['quad', 'heli', 'plane', 'car', 'boat'], ['Arrêt d’urgence des moteurs', 'Motor emergency stop'], {i:'power', c:'#D32F2F', on:['Moteurs arrêtés', 'Motors stopped'], off:['Moteurs permis', 'Motors allowed'], tag:['URGENC', 'ESTOP'], syn:/^(ESTOP|URGEN)/, fc:{ap:31}, needFc:true, sec:['hold']}),
   N('rescue', 'on', 'safe', ['heli'], ['Rattrapage (rescue)', 'Rescue'], {i:'home', c:'#7A3DB8', u:['heli'], on:['Rattrapage', 'Rescue'], off:['Vol normal', 'Normal flight'], tag:['RESCUE', 'RESCUE'], syn:/^RESC/, fc:{rf:'RESCUE'}, needFc:true}),
   N('gov', 'choice', 'fly', ['heli'], ['Régime du rotor', 'Head speed'], {i:'gauge', c:'#C25E00', u:['heli'], opts:[O('g1', 'REG1|BANK1', 'Régime 1', 'Bank 1'), O('g2', 'REG2|BANK2', 'Régime 2', 'Bank 2'), O('g3', 'REG3|BANK3', 'Régime 3', 'Bank 3')], tag:['REGIME', 'BANK'], syn:/^(REGIM|BANK|GOV|IDLE)/, adj:{rf:['profil PID', 'PID profile']}}),
-  N('osd', 'on', 'cam', ['quad', 'plane', 'glider'], ['Masquer l’OSD', 'Hide the OSD'], {i:'eye', c:'#59636E', on:['OSD masqué', 'OSD hidden'], off:['OSD affiché', 'OSD shown'], tag:['OSD', 'OSD'], syn:/^OSD/, fc:{bf:'OSD DISABLE', inav:'OSD OFF'}, needFc:true}),
+  N('osd', 'on', 'cam', ['quad', 'plane', 'glider'], ['Masquer l’OSD', 'Hide the OSD'], {i:'eye', c:'#59636E', on:['OSD masqué', 'OSD hidden'], off:['OSD affiché', 'OSD shown'], tag:['OSDOFF', 'OSDOFF'], syn:/^OSD/, fc:{bf:'OSD DISABLE', inav:'OSD OFF'}, needFc:true}),
   N('vtx', 'choice', 'cam', ['quad', 'plane', 'glider'], ['Puissance vidéo', 'Video power'], {i:'ant', c:'#C25E00', opts:[O('lo', 'VTXMIN|VTXLOW', 'Faible', 'Low'), O('mi', 'VTXMOY|VTXMID', 'Moyenne', 'Medium'), O('hi', 'VTXMAX|VTXMAX', 'Forte', 'High')], tag:['VTX', 'VTX'], syn:/^(VTX|PWR)/, fc:{ap:94, bf:'', inav:'', none:''}, adj:{inav:['puissance VTX', 'VTX power level']}, cli:{bf:'vtx'}}),
   N('rec', 'on', 'cam', ALLV, ['Enregistrer la vidéo', 'Record video'], {i:'rec', c:'#D32F2F', on:['Enregistre', 'Recording'], off:['Arrêt', 'Stopped'], tag:['VIDEO', 'RECORD'], syn:/^(REC|VIDEO|CAMERA)/, fc:{bf:'CAMERA CONTROL 1', inav:'CAMERA CONTROL 1', rf:'CAMERA CONTROL 1', ap:166, none:''}}),
   N('photo', 'on', 'cam', ALLV, ['Prendre une photo', 'Take a picture'], {i:'cam', c:'#59636E', on:['Photo', 'Picture'], off:['Attente', 'Waiting'], tag:['PHOTO', 'PHOTO'], syn:/^(PHOTO|SHUT|TRIGG)/, fc:{ap:9, none:'', bf:'', inav:'', rf:''}}),
   N('camsel', 'choice', 'cam', ALLV, ['Choix de la caméra', 'Camera choice'], {i:'cam', c:'#00776B', opts:[O('c1', 'CAM1', 'Caméra 1', 'Camera 1'), O('c2', 'CAM2', 'Caméra 2', 'Camera 2'), O('c3', 'CAM3', 'Caméra 3', 'Camera 3')], tag:['CAMERA', 'CAMERA']}),
   N('tilt', 'var', 'cam', ALLV, ['Inclinaison de la caméra', 'Camera tilt'], {i:'tilt', c:'#00776B', tag:['INCLIN', 'TILT'], syn:/^(TILT|INCLI|GIMBAL)/, fc:{ap:213, none:'', bf:'', inav:'', rf:''}}),
   N('pan', 'var', 'cam', ALLV, ['Rotation de la caméra', 'Camera pan'], {i:'tilt', c:'#1769C8', tag:['ROTAT', 'PAN'], syn:/^PAN/, fc:{ap:214, none:'', bf:'', inav:'', rf:''}}),
-  N('led', 'on', 'snd', ALLV, ['Éteindre les LEDs', 'LEDs off'], {i:'lamp', c:'#B8327F', u:Q, on:['LEDs éteintes', 'LEDs off'], off:['LEDs allumées', 'LEDs on'], tag:['LEDS', 'LEDS'], syn:/^LED/, fc:{bf:'LEDLOW', inav:'LEDS OFF', rf:'LEDLOW'}, needFc:true}),
+  N('led', 'on', 'snd', ALLV, ['Éteindre les LEDs', 'LEDs off'], {i:'lamp', c:'#B8327F', u:Q, on:['LEDs éteintes', 'LEDs off'], off:['LEDs allumées', 'LEDs on'], tag:['LEDOFF', 'LEDOFF'], syn:/^LED/, fc:{bf:'LEDLOW', inav:'LEDS OFF', rf:'LEDLOW'}, needFc:true}),
   N('light', 'on', 'snd', ALLV, ['Feux', 'Lights'], {i:'lamp', c:'#8A6D00', u:['plane', 'car', 'boat'], on:['Feux allumés', 'Lights on'], off:['Feux éteints', 'Lights off'], tag:['FEUX', 'LIGHTS'], syn:/^(FEU|LIGHT|PHARE|LUM)/, fc:{ap:28, none:'', bf:'', inav:'LIGHTS', rf:''}}),
   N('horn', 'on', 'snd', GROUND, ['Klaxon', 'Horn'], {i:'horn', c:'#C25E00', u:GROUND, on:['Klaxon', 'Horn'], off:['Silence', 'Silent'], tag:['KLAXON', 'HORN'], syn:/^(KLAX|HORN|CORNE)/}),
   N('siren', 'on', 'snd', GROUND, ['Bruiteur moteur', 'Engine sound'], {i:'horn', c:'#59636E', on:['Son en marche', 'Sound on'], off:['Son coupé', 'Sound off'], tag:['BRUIT', 'SOUND'], syn:/^(BRUIT|SOUND)/}),
@@ -91,7 +92,9 @@ const NEEDS = [
   N('bbox', 'on', 'set', ['quad', 'plane', 'heli'], ['Enregistrer la blackbox', 'Record the blackbox'], {i:'rec', c:'#59636E', on:['Enregistre', 'Recording'], off:['Arrêt', 'Stopped'], tag:['BBOX', 'BBOX'], syn:/^(BBOX|BLACK|LOG)/, fc:{bf:'BLACKBOX', inav:'BLACKBOX', rf:'BLACKBOX'}, needFc:true}),
   N('pid', 'choice', 'set', ALLV.slice(0, 4), ['Profil de réglages (PID)', 'Tuning profile (PID)'], {i:'gauge', c:'#5B4FC7', opts:[O('p1', 'PID1', 'Profil 1', 'Profile 1'), O('p2', 'PID2', 'Profil 2', 'Profile 2'), O('p3', 'PID3', 'Profil 3', 'Profile 3')], tag:['PID', 'PID'], syn:/^PID/, adj:{rf:['profil PID', 'PID profile']}, needFc:true, fc:{rf:''}}),
   N('ratep', 'choice', 'set', ALLV.slice(0, 4), ['Profil de taux (rates)', 'Rate profile'], {i:'gauge', c:'#1769C8', opts:[O('p1', 'RATE1', 'Profil 1', 'Profile 1'), O('p2', 'RATE2', 'Profil 2', 'Profile 2'), O('p3', 'RATE3', 'Profil 3', 'Profile 3')], tag:['RATES', 'RATES'], syn:/^RATE/, adj:{bf:['profil de taux', 'rate profile'], inav:['profil de taux', 'rate profile'], rf:['profil de taux', 'rate profile']}, needFc:true, fc:{bf:'', rf:'', inav:''}}),
-  N('osdp', 'choice', 'cam', ['quad', 'heli'], ['Profil d’OSD', 'OSD profile'], {i:'eye', c:'#1769C8', opts:[O('p1', 'OSD1', 'Profil 1', 'Profile 1'), O('p2', 'OSD2', 'Profil 2', 'Profile 2'), O('p3', 'OSD3', 'Profil 3', 'Profile 3')], tag:['OSDPRO', 'OSDPRO'], adj:{bf:['profil d’OSD', 'OSD profile'], rf:['profil d’OSD', 'OSD profile']}, needFc:true, fc:{bf:'', rf:''}}),
+  N('osdp', 'choice', 'cam', ['quad', 'heli'], ['Profil d’OSD', 'OSD profile'], {i:'eye', c:'#1769C8', opts:[O('p1', 'OSD1', 'Profil 1', 'Profile 1'), O('p2', 'OSD2', 'Profil 2', 'Profile 2'), O('p3', 'OSD3', 'Profil 3', 'Profile 3')], tag:['OSDPRO', 'OSDPRO'], syn:/^OSD/, adj:{bf:['profil d’OSD', 'OSD profile'], rf:['profil d’OSD', 'OSD profile']}, needFc:true, fc:{bf:'', rf:''}}),
+  N('osda', 'choice', 'cam', ['quad', 'plane', 'glider'], ['Écran d’OSD', 'OSD layout'], {i:'eye', c:'#1769C8', opts:[O('l0', 'OSD0', 'Écran principal', 'Main layout', ''), O('l1', 'OSDAL1', 'Écran 1 (ALT 1)', 'Layout 1 (ALT 1)', 'OSD ALT 1'), O('l2', 'OSDAL2', 'Écran 2 (ALT 2)', 'Layout 2 (ALT 2)', 'OSD ALT 2'), O('l3', 'OSDAL3', 'Écran 3 (ALT 3)', 'Layout 3 (ALT 3)', 'OSD ALT 3')], tag:['OSDALT', 'OSDALT'], syn:/^OSD/, needFc:true, fc:{inav:''}}),
+  N('ledp', 'choice', 'snd', ['quad'], ['Profil des LEDs', 'LED profile'], {i:'lamp', c:'#1769C8', opts:[O('p1', 'LEDRAC', 'Course (RACE)', 'Race (RACE)'), O('p2', 'LEDBCN', 'Balise (BEACON)', 'Beacon (BEACON)'), O('p3', 'LEDSTA', 'État (STATUS)', 'Status (STATUS)')], tag:['LEDPRO', 'LEDPRO'], syn:/^LED/, adj:{bf:['profil des LEDs', 'LED profile']}, needFc:true, fc:{bf:''}}),
   N('atune', 'on', 'set', ALLV.slice(0, 4), ['Réglage automatique', 'Automatic tuning'], {i:'gauge', c:'#00776B', on:['Réglage en cours', 'Tuning'], off:['Arrêt', 'Off'], tag:['AUTOTU', 'AUTOTU'], syn:/^(AUTOT|ATUNE)/, fc:{inav:'AUTO TUNE', ap:17}, needFc:true}),
   N('mute', 'on', 'snd', ['quad', 'plane', 'heli'], ['Couper les bips du contrôleur', 'Mute the controller beeps'], {i:'horn', c:'#59636E', on:['Bips coupés', 'Beeps muted'], off:['Bips permis', 'Beeps allowed'], tag:['MUET', 'MUTE'], syn:/^(MUET|MUTE)/, fc:{bf:'BEEPER MUTE', inav:'BEEPER MUTE', rf:'BEEPER MUTE'}, needFc:true}),
   N('headf', 'on', 'fly', ['quad'], ['Sans tête (headfree)', 'Headfree'], {i:'mode', c:'#59636E', on:['Sans tête', 'Headfree'], off:['Normal', 'Normal'], tag:['HEADFR', 'HEADFR'], syn:/^HEADF/, fc:{bf:'HEADFREE', inav:'HEADFREE', ap:3}, needFc:true}),
@@ -129,6 +132,13 @@ const nameOf = (n, veh, fc, g) => T2((n.title && n.title[fc]) || (n.ground && GR
 /* a control: {id, t, pos:[{tok, l}]}. t: '2' '3' switches, 'm' momentary, '6' rotary selector, 'p' pot or slider (src),
    'u' buttons of a page of EdgeTX Switcher. A position without token: none of the others */
 const ARW = ['↑', '−', '↓'], neg = (x) => x[0] === '!' ? x.slice(1) : '!' + x;
+/* the groups of buttons a channel, an input or a logical switch follows (sources GR1 to GR3), each like one control with a position per button. They are not in the list of controls: nothing is linked to them, they are read only */
+function groupsOf(obj, use, ctls){
+  const cs = (obj && (obj.customSwitches || Y.oldButtons(obj))) || {}, l = [], old = obj && !obj.customSwitches && obj.functionSwitchGroup !== undefined ? +obj.functionSwitchGroup || 0 : null;
+  for (let n = 1; n <= 3; n++) if (use.has('GR' + n)){ const ids = Object.keys(cs).filter(k => +cs[k].group === n).map(k => /^\d+$/.test(k) ? 'SW' + (+k + 1) : k), v = (obj.cfsGroupOn || {})[n]; if (ids.length) l.push({n, ids, on:old !== null ? !!((old >> (12 + n)) & 1) : v === undefined ? n === 1 : String(v.v !== undefined ? v.v : v) === '1'}); }
+  const nm = (k) => { const c = (ctls || []).find(q => q.id === k); return c ? c.name : k; };
+  return l.map(g => { const st = g.ids.map(k => ({tok:k + '2', l:nm(k)})); return {id:'GR' + g.n, grp:g.ids, on:g.on, name:st.map(s => s.l).join(' · '), t:'u', pos:g.on ? st : [{tok:'', l:'○'}].concat(st)}; });
+}
 function controls(o, units, LK, noSix, trims){
   /* without the file of the radio: the usual switches, to show the model (nothing is linked then) */
   const ty = Object.keys(o.ctx.swType).some(k => /^S[A-Z]$/.test(k)) ? o.ctx.swType : Object.assign({SA:'3POS', SB:'3POS', SC:'3POS', SD:'3POS', SE:'3POS', SF:'3POS'}, o.ctx.swType), pn = Object.keys(o.ctx.potNames), out = [], nm = (k) => (o.ctx.swName && o.ctx.swName[k]) || k;
@@ -310,18 +320,27 @@ function cuts(n, o){
 }
 /* the lines of a channel, in these words. src: the line follows a control, or a logical switch (two values) */
 function rowsOf(ls, X){
-  return ls.map((x, i) => { const s = String(x.srcRaw), b = s.replace('!', ''), m = /^ls\((\d+)\)$/.exec(b), c = X.ctls.find(q => q.id === b || q.src === b); return {i, line:x, ex:explain(x.swtch, X, {i, f:'swtch'}), two:m ? explain('L' + m[1], X, {i, f:'srcRaw'}) : null, inv:s[0] === '!', follow:c && !c.unit ? c.id : '', max:s === 'MAX'}; });
+  return ls.map((x, i) => { const s = String(x.srcRaw), b = s.replace('!', ''), m = /^ls\((\d+)\)$/.exec(b), c = X.ctls.concat(X.grps || []).find(q => q.id === b || q.src === b); return {i, line:x, ex:explain(x.swtch, X, {i, f:'swtch'}), two:m ? explain('L' + m[1], X, {i, f:'srcRaw'}) : null, inv:s[0] === '!', follow:c && !c.unit ? c.id : '', max:s === 'MAX'}; });
 }
 
+/* how many values a single control gives to a channel (99: a pot, all its travel); 0: several controls, or something else */
+function levelsOf(rows, ctl){
+  const cs = new Set(), sw = (r) => r.ex.k === 'always' || r.ex.k === 'sw'; if (!rows.length || !rows.every(r => (r.follow || r.max) && sw(r) && /^-?\d+$/.test(String(r.line.weight)) && r.line.mltpx !== 'MUL')) return rows.filter(r => r.two || r.ex.k !== 'always').length === 1 && rows.every(r => r.two || r.max) ? 2 : 0;
+  for (const r of rows){ if (r.follow) cs.add(r.follow); if (r.ex.k === 'sw') cs.add(r.ex.c); } if (cs.size !== 1) return cs.size ? 0 : 1; const c = ctl([...cs][0]); if (!c) return 0; if (c.t === 'p') return 99;
+  const n = c.pos.length, out = new Set(); for (let i = 0; i < n; i++){ let v = 0; for (const r of rows){ if (r.ex.k === 'sw' && (r.ex.pos === i) === !!r.ex.no) continue; const w = +r.line.weight, o = +r.line.offset || 0, x = r.follow ? (r.inv ? -1 : 1) * (n === 2 ? (i ? 1 : -1) : -1 + 2 * i / (n - 1)) * w + o : w + o; v = r.line.mltpx === 'REPL' ? x : v + x; } out.add(Math.round(v * 10)); } return out.size;
+}
+/* one name, several functions: the name alone does not say which one. Three values: a choice; two: the user says it (X.as) */
+const FAMILY = [[/^OSD(?!.*(OFF|HIDE|MASQ|CACH|PRO|ALT|DIS))/, ['osdp', 'osda', 'osd'], ['OSD', 'OSD']], [/^LED(?!.*(OFF|LOW|PRO|DIS|RGB))/, ['ledp', 'led'], ['LEDs', 'LEDs']]];
+const familyOf = (names) => FAMILY.find(f => names.map(key).some(x => f[0].test(x)));
 /* the need a name stands for: the names written here first, then the usual ones */
 function byName(names, veh, fc, kinds){
   const ks = names.map(key).filter(Boolean), l = NEEDS.filter(n => n.tag && !n.own && kinds.includes(n.k) && n.v.includes(veh)), good = (n) => fits(n, veh, fc);
   for (const pass of [(n, x) => good(n) && n.tag.some(q => key(q) === x), (n, x) => good(n) && n.syn && n.syn.test(x), (n, x) => n.syn && n.syn.test(x)]) for (const x of ks){ const n = l.find(q => pass(q, x)); if (n) return n; }
   return null;
 }
-/* X: {obj, L(n), ctls, stop:Set (outputs of EdgeTX Switcher), veh, fc, g, deps, usersOf} → {links:[{…link, own:Set}], hand:[{ch, …}]} */
+/* X: {obj, L(n), ctls, stop:Set (outputs of EdgeTX Switcher), veh, fc, g, deps, usersOf, as:{channel: need chosen by the user}} → {links:[{…link, own:Set}], hand:[{ch, …}]} */
 function read(X){
-  const {obj, L, ctls, stop, veh, fc} = X, links = [], hand = [], by = {}, ctl = (id) => ctls.find(c => c.id === id), inputs = (n) => arr(obj.expoData).filter(x => +x.chn === n);
+  const {obj, L, ctls, stop, veh, fc} = X, links = [], hand = [], by = {}, ctl = (id) => ctls.concat(X.grps || []).find(c => c.id === id), inputs = (n) => arr(obj.expoData).filter(x => +x.chn === n);
   for (const x of arr(obj.mixData)) (by[+x.destCh] = by[+x.destCh] || []).push(x);
   const env0 = {ctl, veh, fc, lines:(ch) => by[ch] || [], inputs};
   /* does compile() give back these lines? */
@@ -337,19 +356,19 @@ function read(X){
   for (const ch of Object.keys(by).map(Number).sort((a, b) => a - b)){
     const ls = by[ch], f = ls[0], rest = ls.slice(1); let l = null;
     if (ch < 4 && X.stick(ch)) continue;   /* the sticks */
-    const one = (k) => byName(names(ls), veh, fc, k), P = (x) => X.pots.find(c => c.src === String(x.srcRaw).replace('!', ''));
+    const said = need((X.as || {})[ch]), fam = !said && familyOf(names(ls)), one = (k) => said && k.includes(said.k) ? said : byName(names(ls), veh, fc, k), among = (k) => fam ? fam[1].map(need).filter(n => fits(n, veh, fc) && (!k || k.includes(n.k))) : [], P = (x) => X.pots.find(c => c.src === String(x.srcRaw).replace('!', ''));
     if (ls.length === 1 && P(f) && String(f.swtch) === 'NONE'){ const n = one(['var']) || need('myv'); l = {need:n.id, c:P(f).id, ch, inv:String(f.srcRaw)[0] === '!', name:f.name}; }
     else if (mx(f) && String(f.swtch) === 'NONE' && rest.length && rest.every(x => mx(x) && x.mltpx === 'REPL')){
       const c = ctls.find(q => q.pos.length > 1 && q.t !== 'm' && q.pos.filter(p => p.tok).length === rest.length && q.pos.filter(p => p.tok).every((p, i) => p.tok === String(rest[i].swtch)));
       if (c && rest.length > 1){ const n = one(['choice']) || need('my3'), os = optsOf(n, veh, fc); let i = 0; const w = [], v = []; c.pos.forEach((p) => { const x = p.tok ? rest[i++] : f, o = p.tok ? os.find(q => optTags(q).map(key).includes(key(x.name))) : null; w.push(+x.weight); v.push(o ? o.id : '=' + (p.tok ? x.name || '' : '')); }); l = {need:n.id, c:c.id, ch, v, w, name:f.name}; }
       else if (rest.length === 1){ const s = parseSignal(String(rest[0].swtch), X); if (s){ const n = s.self ? need('arm') : one(['on']) || need('my1'); if (!s.sticky && (s.self ? true : n.k === 'on')) l = Object.assign({need:n.id, ch, w:[+f.weight, +rest[0].weight], name:f.name}, s); if (l) delete l.self; } }
     }
-    if (l && same(l, ch, ls)){ links.push(Object.assign(l, {own:ownOf(...ls.map(x => x.swtch)), key:'ch' + ch})); continue; }
+    if (l && same(l, ch, ls)){ const am = need(l.need).k === 'on' ? among() : []; links.push(Object.assign(l, {own:ownOf(...ls.map(x => x.swtch)), key:'ch' + ch}, am.length > 1 ? {amb:am.map(n => n.id)} : {})); continue; }
     if (cutAt.includes(ch)) continue;
     /* made by hand: which need it looks like, and what could be taken over */
-    const n = (ch === ARMCH && X.armed ? need('arm') : null) || one(['arm', 'on', 'choice', 'var']); let from = null;
+    const rows = rowsOf(ls, X), lv = levelsOf(rows, ctl), many = among(lv > 2 ? ['choice'] : null), n = (ch === ARMCH && X.armed && !said ? need('arm') : null) || (fam ? (lv > 2 || many.length === 1 ? many[0] || null : null) : one(['arm', 'on', 'choice', 'var'])); let from = null;
     { const m0 = ls.filter(x => String(x.srcRaw) === 'MAX' && num(x.weight) !== null), tk = m0.find(x => String(x.swtch) !== 'NONE'), s = tk && parseSignal(String(tk.swtch), X, true); if (s){ delete s.self; from = s; } else { const m1 = /^!?ls\((\d+)\)$/.exec(String(f.srcRaw)), s1 = m1 && parseSignal('L' + m1[1], X, true); if (s1) from = s1; else { const c = ctl(String(f.srcRaw).replace('!', '')); if (c) from = c.t === 'p' ? {c:c.id} : {c:c.id, src:true}; } } }
-    hand.push({ch, need:n ? n.id : '', name:names(ls).find(Boolean) || '', from, stick:X.stick(ch), rows:rowsOf(ls, X)});
+    hand.push(Object.assign({ch, need:n ? n.id : '', name:names(ls).find(Boolean) || '', from, stick:X.stick(ch), rows, lv}, !n && many.length > 1 ? {amb:many.map(q => q.id)} : {}));
   }
   /* inputs: rates of the sticks, throttle limit */
   const groups = new Map();
@@ -485,6 +504,6 @@ function recipe(x, X){
   l.cond = f.cond || []; if (n.k === 'arm') l.arm = f.arm === undefined ? true : f.arm; else { delete l.pos; delete l.act; Object.assign(l, f.pos ? {pos:f.pos} : {}, f.lim !== undefined ? {lim:f.lim, below:f.below} : {}, f.act ? {act:f.act} : {}); if (l.pos && l.pos.length === c.pos.length) return null; }
   const b0 = base.length ? +base[0].weight : 0; l.w = [b0, up[0].mltpx === 'ADD' ? b0 + +up[0].weight : +up[0].weight]; if (Math.abs(l.w[1]) > 100) return null; const o = own(up[0]); l.lx = [base.length ? own(base[0]) : {name:o.name || ''}, o]; return l;
 }
-return {word, cuts, retouch, tokAt, setAt, also, without, recipe, explain, named, rowsOf, statesOf, handStates, ACC, plan, remove, VEH, FCS, FC_OF, CATS, NEEDS, MODES, GROUND, AIR, ARMCH, need, fits, optsOf, optTag, nameOf, controls, can, compile, read, parseSignal, expr, refs, freeLs, slots, channelFor, fresh, spread, isCut, ascii, key, modesOf, neg};
+return {FAMILY, levelsOf, word, cuts, retouch, tokAt, setAt, also, without, recipe, explain, named, rowsOf, statesOf, handStates, ACC, plan, remove, VEH, FCS, FC_OF, CATS, NEEDS, MODES, GROUND, AIR, ARMCH, need, fits, optsOf, optTag, nameOf, controls, groupsOf, can, compile, read, parseSignal, expr, refs, freeLs, slots, channelFor, fresh, spread, isCut, ascii, key, modesOf, neg};
 })();
 if (typeof module !== 'undefined') module.exports = WIRES;

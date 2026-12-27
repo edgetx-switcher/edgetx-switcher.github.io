@@ -50,7 +50,9 @@ function load(modelText, radioText){
   const swNames = Object.keys(r.switchConfig || {});
   if (!swNames.length) ['SA', 'SB', 'SC', 'SD', 'SE', 'SF', 'SG', 'SH'].forEach(n => swNames.push(n));
   const swType = swNames.map(n => (r.switchConfig && r.switchConfig[n] && r.switchConfig[n].type) || '3POS');
-  const cs = m.customSwitches || {};
+  /* the buttons of the radio (function switches): since EdgeTX 2.12 one by one; before, numbers that hold the six of them (r_functionSwitchConfig and the next ones, yaml_datastructs_funcs.cpp) */
+  const cs = m.customSwitches || Y.oldButtons(m), oldOn = !m.customSwitches && m.functionSwitchGroup !== undefined ? +unq(m.functionSwitchGroup) || 0 : null;
+  for (const n of Object.keys(cs)) if (/^SW\d$/.test(n) && !swNames.includes(n) && !m.customSwitches) swNames.push(n);
   const isFs = swNames.map(n => /^SW\d+$/.test(n) && !!(cs[n] || cs[String(+n.slice(2) - 1)]));
   swNames.forEach((n, i) => { const c = cs[n] || cs[String(+n.slice(2) - 1)]; if (isFs[i] && c && c.type) swType[i] = c.type; });
   const potNames = Object.keys(r.potsConfig || {});
@@ -73,6 +75,10 @@ function load(modelText, radioText){
     else if (s === 'MAX') k = {k:'max'};
     else if (s === 'MIN') k = {k:'min'};
     else if ((x = /^Tmr([1-3])$/.exec(s))) k = {k:'tmr', n:+x[1] - 1};
+    else if ((x = /^lua\((\d+),(\d+)\)$/.exec(s))) k = {k:'lua', n:+x[1] * 6 + +x[2]};   /* an output of a mix script: what luafn.js computed */
+    else if ((x = /^GR([1-3])$/.exec(s))) k = {k:'group', n:+x[1]};
+    else if ((x = /^CYC([1-3])$/.exec(s))) k = {k:'cyc', n:+x[1] - 1};
+    else if ((x = /^tele\(([-+]?)(\d+)\)$/.exec(s))){ k = {k:'tele', n:+x[2], name:'tele(' + x[2] + ')'}; unsupported.add(s); }   /* the value given to the sensor by the test, else 0 */
     else { k = {k:'zero', name:s}; unsupported.add(s); }
     k.inv = inv; return k;
   };
@@ -86,7 +92,10 @@ function load(modelText, radioText){
     else if ((x = /^FM(\d)$/.exec(s))) k = {k:'fm', n:+x[1]};
     else if (TRIM_KEYS.includes(s)) k = {k:'trimkey', n:TRIM_KEYS.indexOf(s)};
     else if ((x = /^6P(\d)(\d)$/.exec(s)) && +x[1] < pots.length) k = {k:'multi', n:+x[1], pos:+x[2]};
+    else if ((x = /^TR([1-8])([-+])$/.exec(s))) k = {k:'trimkey', n:2 * (+x[1] - 1) + (x[2] === '+' ? 1 : 0)};
+    else if ((x = /^T(\d+)$/.exec(s))) k = {k:'sensor', n:+x[1] - 1};
     else if (s === 'TELEMETRY_STREAMING') k = {k:'stream'};
+    else if (s === 'RADIO_ACTIVITY') k = {k:'act'};
     else if (s === 'ON') k = {k:'on'};
     else if (s === 'ONE') k = {k:'one'};
     else { k = {k:'off', name:s}; unsupported.add(s); }
@@ -112,7 +121,7 @@ function load(modelText, radioText){
     else if (['FUNC_EQUAL', 'FUNC_GREATER', 'FUNC_LESS'].includes(f)){ d.v1 = src(p[0]); d.v2 = src(p[1]); }
     else if (f === 'FUNC_TIMER'){ d.v1 = timerValue2lsw(+p[0] || 0); d.v2 = timerValue2lsw(+p[1] || 0); }
     else if (f !== 'FUNC_NONE'){ d.v1 = src(p[0]); d.v2 = +p[1] || 0; }
-    if (d.v1 && d.v1.k === 'zero' && /^tele/.test(d.v1.name)) d.tele = d.v1.name;
+    if (d.v1 && d.v1.k === 'tele') d.tele = d.v1.name;
     ls[+k] = d;
   }
   const fms = []; for (let f = 0; f < MAX_FM; f++){
@@ -133,9 +142,9 @@ function load(modelText, radioText){
     const h = (m.curves || {})[i] || {}, type = +h.type || 0, n = 5 + (+h.points || 0), size = type ? 2 * n - 2 : n;
     curves.push({type, smooth:h.smooth === '1', n, pts:Array.from({length:size}, (_, k) => pointsArr[off + k] || 0)   /* points at 0 are not written in the file: holes */}); off += size;
   }
-  const cf = (list) => Object.keys(list || {}).map(k => { const x = list[k], p = unq(x.def).split(','), f = x.func, d = {func:f, sw:swtch(x.swtch), i:+k};
-    if (f === 'OVERRIDE_CHANNEL'){ d.ch = +p[0]; d.param = +p[1]; d.active = p[2] === undefined ? 1 : +p[2]; }
-    else if (f === 'ADJUST_GVAR'){ d.gv = +p[0]; d.mode = p[1]; d.active = p[3] === undefined ? 1 : +p[3];
+  const cf = (list) => Object.keys(list || {}).map(k => { const x = list[k], f = x.func, z = Y.cfDef(f, x.def), p = z.p.concat(z.active ? '1' : '0', z.repeat === null ? [] : z.repeat), d = {func:f, sw:swtch(x.swtch), i:+k, active:z.active ? 1 : 0};
+    if (f === 'OVERRIDE_CHANNEL'){ d.ch = +p[0]; d.param = +p[1]; }
+    else if (f === 'ADJUST_GVAR'){ d.gv = +p[0]; d.mode = p[1];
       if (d.mode === 'Cst' || d.mode === 'IncDec') d.param = +p[2];
       else if (d.mode === 'GVar'){ const s = src(p[2]); d.param = s && s.k === 'gv' ? s.n : 0; }
       else { const s = src(p[2]); d.srcv = s; if (s && s.k === 'trim') d.trimGv = true; } }
@@ -144,12 +153,14 @@ function load(modelText, radioText){
   const timers = [0, 1, 2].map(i => { const x = (m.timers || {})[i] || {}; return {start:+x.start || 0, sw:swtch(x.swtch), value:+x.value || 0, mode:Math.max(0, TIMER_MODES.indexOf(x.mode)), countdown:+x.countdownBeep || 0, minute:x.minuteBeep === '1',
     keep:+x.persistent || 0, from:{0:20, 1:30, '-1':10}[+x.countdownStart || 0] || 5, elapsed:x.showElapsed === '1', name:unq(x.name)}; });
   const fsStart = swNames.map((n, i) => { if (!isFs[i]) return null; const c = cs[n] || cs[String(+n.slice(2) - 1)] || {}; return {start:c.start || 'START_OFF', state:c.state === '1', type:c.type, group:+c.group || 0}; });
+  const sr = m.swashR || {}, SW_T = {TYPE_120:1, TYPE_120X:2, TYPE_140:3, TYPE_90:4}, swash = {type:SW_T[unq(sr.type)] || 0, value:+sr.value || 0, col:src(sr.collectiveSource), ail:src(sr.aileronSource), ele:src(sr.elevatorSource), wc:+sr.collectiveWeight || 0, wa:+sr.aileronWeight || 0, we:+sr.elevatorWeight || 0};
+  const groupOn = [0, 1, 2, 3].map(g => { if (oldOn !== null) return g > 0 && !!((oldOn >> (12 + g)) & 1); const v = (m.cfsGroupOn || {})[g]; return g > 0 && (v === undefined ? g === 1 : unq(v.v !== undefined ? v.v : v) === '1'); });   /* « always on »: one button of the group stays on; the first group is so unless the file says otherwise (setModelDefaults) */
   const ovr = (f) => ({model:{GLOBAL:0, OFF:1, ON:2}[m[f]] || 0, radio:+r[f] || 0});
   return {expos, mixes, ls, fms, gvars, limits, curves, sfs:cf(m.customFn), gfs:cf(r.customFn), swNames, swType, isFs, fsStart, pots, stickMode,
     thrReversed:m.throttleReversed === '1', thrTrim:m.thrTrim === '1', extendedTrims:m.extendedTrims === '1', thrTrimSw:+m.thrTrimSw || 0, trimInc:+m.trimInc || 0,
     timers, thrTrace:src(m.thrTraceSrc) || {k:'stick', n:2}, centreBeep:+m.beepANACenter || 0,
     beep:{mode:BEEP_MODES[r.beepMode] === undefined ? 0 : BEEP_MODES[r.beepMode], len:r.beepLength === undefined ? 0 : +r.beepLength - 2, pitch:15 * tr((+r.speakerPitch || 0) / 15)},
-    sfFlag:ovr('modelSFDisabled'), gfFlag:ovr('radioGFDisabled'), switchesDelay:+r.switchesDelay || 0, unsupported:[...unsupported]};
+    swash, groupOn, heliFlag:ovr('modelHeliDisabled'), sfFlag:ovr('modelSFDisabled'), gfFlag:ovr('radioGFDisabled'), switchesDelay:+r.switchesDelay || 0, unsupported:[...unsupported], srcOf:src, swOf:swtch, raw:m, rawRadio:r, channelOrder:+r.templateSetup || 0, name:String((m.header || {}).name || '').trim()};
 }
 
 /* ---------- the engine ---------- */
@@ -175,8 +186,8 @@ function create(modelText, radioText, opts){
     S.fpAct = new Array(MAX_FM).fill(0); S.delta = 0; S.fade = 0; S.lastFm = 255;
     S.safety = new Array(NUM_CH).fill(OVERRIDE_UNDEF); S.sfActive = {model:0n, radio:0n};
     S.tkeys = TRIM_KEYS.map(() => ({on:false, vals:0, cnt:0, state:0, killed:false})); S.trimEvt = null; S.trimGvar = new Array(8).fill(-1);
-    startTimers(); S.sec = 0; S.warn = 0; S.warnBy = []; S.fmT = -1; S.fmHeard = 255; S.centre = 0; S.quiet = 0;
-    S.luaBuf = new Array(8).fill(0); S.luaR = 0; S.luaW = 0;   /* luaSetStickySwitchBuffer: CircularBuffer<uint8_t, 8> */
+    startTimers(); S.idle = 0; S.moved = 0; S.sec = 0; S.warn = 0; S.warnBy = []; S.fmT = -1; S.fmHeard = 255; S.centre = 0; S.quiet = 0;
+    S.luaBuf = new Array(8).fill(0); S.luaR = 0; S.luaW = 0; S.luaMix = new Array(54).fill(0); S.cyc = [0, 0, 0];   /* luaSetStickySwitchBuffer: CircularBuffer<uint8_t, 8> */
     /* logicalSwitchesInit(false) at model load: a persistent Sticky starts in its saved state */
     M.ls.forEach((l, i) => { if (l.func === 'FUNC_STICKY' && l.persist) S.lsw[S.curFm][i].lastValue = l.lsState ? 1 : 0; });
     /* function switches at start (setFSStartupPosition) */
@@ -213,6 +224,8 @@ function create(modelText, radioText, opts){
       case 'ls': r = S.lsw[S.curFm][s.n].state; break;
       case 'multi': r = Math.round((S.cal[4 + s.n] + 1024) / 2048 * 5) === s.pos; break;   /* six-position selector: the step the pot is on */
       case 'stream': r = !!S.stream; break;   /* no telemetry here unless the test says so (setTele) */
+      case 'act': r = S.idle < 2; break;   /* a control moved less than about 2 s ago */
+      case 'sensor': r = !S.lost || S.lost < 2000; break;   /* a sensor counts as on until 20 s after its last value (isOld) */
       case 'fm': r = s.n === (midDelay ? S.fmHeard : S.curFm); break;
       case 'trimkey': r = S.tkeys[s.n].on; break;   /* trimDown(): the button read now */
       default: r = false;
@@ -262,6 +275,12 @@ function create(modelText, radioText, opts){
       case 'ch': v = S.exChans[s.n]; break;
       case 'gv': v = gvValue(s.n, S.curFm); break;
       case 'tmr': v = S.tst[s.n].val; break;
+      case 'cyc': v = S.cyc[s.n]; break;
+      case 'tele': v = S.stream && S.teleV ? tr(S.teleV[s.name]) || 0 : 0; break;
+      case 'group': {   /* a group of buttons: one step for each */
+        const l = M.fsStart.map((g, i) => g && g.group === s.n ? i : -1).filter(i => i >= 0), on = M.groupOn[s.n], k = l.length - (on ? 1 : 0); if (!l.length){ v = 0; break; }
+        const st = tr(2 * RESX / k), at = l.findIndex(i => S.cfs[i]); v = at < 0 || !Number.isFinite(st) ? -RESX : -RESX + st * (at + (on ? 0 : 1)); break; }
+      case 'lua': v = S.luaMix[s.n] || 0; break;
       default: v = 0;
     }
     return s.inv ? -v : v;
@@ -365,6 +384,14 @@ function create(modelText, radioText, opts){
         S.anas[cur] = v;
       } else S.anas[e.chn] = 0;
     }
+  }
+  /* the three servos of a helicopter head (evalMixes, HELI) */
+  function evalHeli(){
+    const w = M.swash; if (!feature(M.heliFlag)){ S.cyc = [0, 0, 0]; return; } let e = value(w.ele), a = value(w.ail);
+    if (w.value){ const v = e * e + a * a, t = c100toRESX(w.value); if (v > t * t){ const d = Math.floor(Math.sqrt(v)); e = tr(e * t / d); a = tr(a * t / d); } }
+    if (!w.type) return; const tv = (s) => { const o = trimOrigin(s); return o < 0 ? 0 : (s.inv ? -1 : 1) * stickTrim(o, 0); }, X = (x) => x - tr(x / 8) - tr(x / 128) - tr(x / 512);
+    let p = tr((e + tv(w.ele)) * w.we / 100), r = tr((a + tv(w.ail)) * w.wa / 100); const c = tr((w.col ? value(w.col) : 0) * w.wc / 100);
+    if (w.type === 1){ r = X(r); S.cyc = [c - p, c + tr(p / 2) + r, c + tr(p / 2) - r]; } else if (w.type === 2){ p = X(p); S.cyc = [c - r, c + tr(r / 2) + p, c + tr(r / 2) - p]; } else if (w.type === 3) S.cyc = [c - p, c + p + r, c + p - r]; else S.cyc = [c - p, c + r, c - r];
   }
   const snvRaw = (f) => f.src ? 1 : f.num;   /* "curve.value != 0" */
   /* ----- trims in the mixer ----- */
@@ -502,7 +529,7 @@ function create(modelText, radioText, opts){
   }
   /* ----- mixer of one flight mode ----- */
   function evalFlightModeMixes(normal, tick){
-    let warn = 0; const warnBy = [];
+    let warn = 0; const warnBy = []; evalHeli();
     evalInputs(normal);
     if (tick) evalLogicalSwitches();
     S.chans.fill(0);
@@ -600,7 +627,7 @@ function create(modelText, radioText, opts){
       const f = list[i]; if (!f.sw) continue;
       const mask = 1n << BigInt(f.i);
       const heard = f.func === 'PLAY_SOUND';
-      let act = getSwitch(f.sw, heard); if (f.active === 0 || (f.other && f.p[f.func === 'SET_TIMER' ? 2 : 1] === '0')) act = false;
+      let act = getSwitch(f.sw, heard); if (f.active === 0) act = false;
       if (!act) S.lastT[key][f.i] = 0;
       else {
         if (f.func === 'OVERRIDE_CHANNEL') S.safety[f.ch] = f.param;
@@ -805,10 +832,11 @@ function create(modelText, radioText, opts){
   /* ----- public ----- */
   function step(n){
     for (let k = 0; k < (n || 1); k++){
-      S.tmr = u16(S.tmr + 1); S.clock++; pollTrims(); readSwitches(!S.firstRun); evalMixes(1);
+      S.tmr = u16(S.tmr + 1); S.clock++; if (S.stream) S.lost = 1; else if (S.lost) S.lost++; pollTrims(); readSwitches(!S.firstRun); evalMixes(1);
       evalTimers(throttleTrace());   /* doMixerPeriodicUpdates() */
       if (++S.ticks % 10 === 0) timerTick();
-      if (S.ticks % 100 === 0){ S.sec++; for (let w = 0; w < 3; w++) if ((S.warn & (1 << w)) && (S.sec & 3) === w) sound('mixWarn', [[BF + 1440 + 120 * w, 48, 32, w, 0]], {n:w + 1, file:'mixwarn' + (w + 1), by:S.warnBy.filter(i => M.mixes[i].mixWarn === w + 1).map(i => [M.mixes[i].dest + 1, M.mixes[i].name])}); }
+      { let q = 0; for (const v of S.ana) q += (v + 1024) >> 7; S.hw.forEach((v, i) => { q += M.isFs[i] ? (S.cfs[i] ? 4 : -4) : 4 * v; }); for (const t of S.tkeys) q += t.on ? 8 : 0; if (Math.abs(q - S.moved) > 1){ S.moved = q; S.idle = 0; } }
+      if (S.ticks % 100 === 0){ S.idle++; S.sec++; for (let w = 0; w < 3; w++) if ((S.warn & (1 << w)) && (S.sec & 3) === w) sound('mixWarn', [[BF + 1440 + 120 * w, 48, 32, w, 0]], {n:w + 1, file:'mixwarn' + (w + 1), by:S.warnBy.filter(i => M.mixes[i].mixWarn === w + 1).map(i => [M.mixes[i].dest + 1, M.mixes[i].name])}); }
       checkTrims(); S.firstRun = true; if (S.flightReset) flightReset();
     }
   }
@@ -835,7 +863,7 @@ function create(modelText, radioText, opts){
     M.pots.forEach((n, i) => { const j = P.pots.indexOf(n); if (j >= 0) S.ana[4 + i] = s.ana[4 + j]; });
     M.swNames.forEach((n, i) => { const j = P.swNames.indexOf(n); if (j < 0) return;
       if (M.isFs[i]){ if (P.isFs[j]) S.cfs[i] = s.cfs[j]; } else if (M.swType[i] === P.swType[j]){ S.hw[i] = s.hw[j]; S.swPos[i] = s.swPos[j]; } });
-    S.stream = s.stream; S.teleV = copy(s.teleV || {}); S.tkeys = copy(s.tkeys); S.tmr = s.tmr; S.ticks = s.ticks; S.clock = s.clock; S.sec = s.sec; S.centre = s.centre; S.quiet = s.quiet; S.fmT = s.fmT; S.fmHeard = s.fmHeard; S.beeps = copy(s.beeps);
+    S.stream = s.stream; S.lost = s.lost; S.teleV = copy(s.teleV || {}); S.tkeys = copy(s.tkeys); S.tmr = s.tmr; S.ticks = s.ticks; S.clock = s.clock; S.sec = s.sec; S.idle = s.idle; S.moved = s.moved; S.centre = s.centre; S.quiet = s.quiet; S.fmT = s.fmT; S.fmHeard = s.fmHeard; S.beeps = copy(s.beeps);
     M.timers.forEach((t, i) => { if (same(t, P.timers[i])) S.tst[i] = copy(s.tst[i]); });
     for (const [L, k, Q] of [[M.sfs, 'model', P.sfs], [M.gfs, 'radio', P.gfs]]) L.forEach(f => { const q = Q.find(x => x.i === f.i); if (q && same(f, q) && s.lastT[k][f.i]) S.lastT[k][f.i] = s.lastT[k][f.i]; });
     M.fms.forEach((f, i) => { f.trims.forEach((t, k) => { if (same(t, P.fms[i].trims[k])) S.trimVal[i][k] = s.trimVal[i][k]; }); f.gv.forEach((v, g) => { if (v === P.fms[i].gv[g]) S.gvVal[i][g] = s.gvVal[i][g]; }); });
@@ -865,6 +893,8 @@ function create(modelText, radioText, opts){
     getGlobalVariable(g, fm){ return S.gvVal[gvFm(fm, g)][g]; },
     setGlobalVariable(g, fm, v){ if (fm >= 0 && fm < MAX_FM && g >= 0 && g < NUM_GV && v >= -GVAR_MAX && v <= GVAR_MAX) S.gvVal[gvFm(fm, g)][g] = v; },   /* setGVarValue: follows the link to another mode */
     analog(i){ return S.ana[i]; },
+    /* what a mix script gives (script and output, from 0), kept from one cycle to the next as on the radio; what an input is worth; a source as a script reads it */
+    setLua(i, j, v){ S.luaMix[i * 6 + j] = v; }, input(i){ return S.anas[i] || 0; }, source(x){ return value(M.srcOf(x)); }, on(x){ return getSwitch(M.swOf(x)); }, ownTrim(fm, i){ return S.trimVal[fm][i]; },
     setAnalog(i, v){ S.ana[i] = lim(-1024, Math.round(v), 1024); },
     setStick(name, v){ const k = STICKS.indexOf(name); if (k >= 0) S.ana[MODE_LUT[Math.min(M.stickMode, 3)][k]] = lim(-1024, Math.round(v), 1024); },
     stickIndex(name){ const k = STICKS.indexOf(name); return k < 0 ? -1 : MODE_LUT[Math.min(M.stickMode, 3)][k]; },
@@ -873,6 +903,8 @@ function create(modelText, radioText, opts){
     setPot(i, v){ S.ana[4 + i] = lim(-1024, Math.round(v), 1024); },
     setSwitch(i, pos){ S.hw[i] = pos; },           /* pos 0 up, 1 middle, 2 down */
     setFs(i, on){ S.cfs[i] = !!on; },
+    /* a finger on a button of the radio: its group follows (evalFunctionSwitches): the others go off, and in a group « always on » the button cannot go off */
+    pressFs(i, on){ const g = (M.fsStart[i] || {}).group || 0; if (!on && M.groupOn[g]) return; S.cfs[i] = !!on; if (g && on) M.fsStart.forEach((x, j) => { if (j !== i && x && x.group === g) S.cfs[j] = false; }); },
     setTrim:setTrimValue,
     /* a trim button: idx 0..7 (Rud, Ele, Thr, Ail, T5…), up: plus; held until set to false */
     setTrimKey(idx, up, on){ S.tkeys[idx * 2 + (up ? 1 : 0)].on = !!on; },

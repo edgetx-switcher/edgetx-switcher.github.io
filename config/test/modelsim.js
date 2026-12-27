@@ -69,5 +69,17 @@ ok(st().out[0] === 512, 'Ail at 50 %: CH1 at 512 (AETR)');
 ok(MS.timerValue2lsw(MS.lswTimerValue(-120)) === -120 && MS.lswTimerValue(timerValue(25)) === 25, 'logical switch times: firmware encoding both ways');
 function timerValue(t){ return MS.timerValue2lsw(t); }
 
+/* the special functions as the radio reads them, with the files of the first versions; the buttons of EdgeTX 2.10 and 2.11; positions that are not switches */
+{ const Y = require('../src/etxyaml.js'), cd = (f, d) => { const z = Y.cfDef(f, d); return [z.p.join('+'), z.active ? 1 : 0, z.repeat].join(); };
+  ok([['PLAY_TRACK', 'armed,1,1x', 'armed,1,1x'], ['PLAY_TRACK', 'armed,0,5', 'armed,0,5'], ['PLAY_TRACK', 'armed,1x', 'armed,1,1x'], ['PLAY_TRACK', 'armed', 'armed,1,'], ['PLAY_SOUND', 'Bp1,4', 'Bp1,1,4'], ['PLAY_SCRIPT', 'x,0,On', 'x,0,On'], ['SET_TIMER', 'Tmr1,30,0', 'Tmr1+30,0,'], ['ADJUST_GVAR', '2,Cst,-33,1', '2+Cst+-33,1,'], ['VARIO', '0', ',0,'], ['LOGS', '10,1', '10,1,']].every(([f, d, w]) => cd(f, d) === w), 'special functions: parameters, in use, repetition');
+  const old = Y.oldButtons({functionSwitchConfig:String(2 | 1 << 2 | 2 << 4 | 2 << 6), functionSwitchStartConfig:String(1 | 0 << 2 | 2 << 4), functionSwitchGroup:String(1 | 1 << 2 | 1 << 13), functionSwitchLogicalState:'5'});
+  ok(old.SW1.type === '2POS' && old.SW2.type === 'TOGGLE' && old.SW5.type === 'NONE' && old.SW1.start === 'START_OFF' && old.SW2.start === 'START_ON' && old.SW3.start === 'START_PREVIOUS' && old.SW1.group === '1' && old.SW3.group === '0' && old.SW1.state === '1' && old.SW2.state === '0' && old.SW3.state === '1', 'buttons of EdgeTX 2.10 and 2.11: ' + JSON.stringify(old));
+  const cut = rd('tinywhoop_20261213.yml').replace(/\r\n/g, '\n').replace(/^customSwitches:[^\n]*\n(?:[ \t]+[^\n]*\n)*/m, '').replace(/^cfsGroupOn:[^\n]*\n(?:[ \t]+[^\n]*\n)*/m, '') + 'functionSwitchConfig: 2730\nfunctionSwitchStartConfig: 1365\nfunctionSwitchGroup: ' + (1 | 1 << 2 | 1 << 4 | 1 << 13) + '\nfunctionSwitchLogicalState: 0\n', q = MS.create(cut, rd('radio_20261213.yml')), at = (n) => q.model.swNames.indexOf('SW' + n), on = () => [1, 2, 3, 4, 5, 6].map(n => q.state().cfs[at(n)] ? 1 : 0).join('');
+  ok(q.model.isFs[at(1)] && q.model.groupOn[1] && !q.model.groupOn[2], 'they are buttons in the simulation'); q.pressFs(at(2), true); q.pressFs(at(5), true); const a1 = on(); q.pressFs(at(3), true); q.pressFs(at(3), false); q.pressFs(at(5), false); ok(a1 === '010010' && on() === '001000', 'a group always on, a button on its own: ' + a1 + ' ' + on());
+  ok(q.source('GR1') === 1024 && (q.pressFs(at(1), true), q.source('GR1')) === -1024, 'the group as a source');
+  q.setTrimKey(2, true, true); ok(q.on('TR3+') && q.on('TrimThrUp') && !q.on('TR3-') && !q.on('!TR3+'), 'a trim pressed, by its two names'); q.setTrimKey(2, true, false);
+  ok(q.on('T1') && !q.on('TELEMETRY_STREAMING') && q.on('FM0') && q.on('ON') && !q.on('!ON'), 'a sensor never received counts as on'); q.setTele(true); q.step(10); q.setTele(false); q.step(1000); const s1 = q.on('T1'); q.step(1100); ok(s1 && !q.on('T1'), 'and goes off 20 s after the link is lost');
+  q.step(300); const still = q.on('RADIO_ACTIVITY'); q.setSwitch(at(1) >= 0 ? 0 : 0, 2); q.step(2); ok(!still && q.on('RADIO_ACTIVITY'), 'radio activity: on as soon as something moves'); }
+
 console.log(bad ? bad + ' FAIL' : 'all simulation tests OK');
 process.exit(bad ? 1 : 0);

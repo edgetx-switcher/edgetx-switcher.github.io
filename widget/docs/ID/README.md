@@ -1,6 +1,6 @@
 # EdgeTX Switcher — Bahasa Indonesia
 
-> Panduan singkat ini diterjemahkan dengan bantuan AI dan belum diperiksa oleh penutur asli. Panduan lengkap tersedia dalam bahasa Inggris dan Prancis, dan itulah rujukannya.
+> Panduan singkat ini diterjemahkan dengan bantuan AI dan belum diperiksa oleh penutur asli. Panduan lengkap juga tersedia dalam bahasa Indonesia ([pengguna](MANUAL.md), [editor](EDITOR.md)); bila ragu, versi Inggris dan Prancis adalah rujukannya.
 
 Beberapa halaman fungsi untuk enam tombol berlampu SW1 sampai SW6 pada transmitter warna EdgeTX Anda, dan editor visual (EdgeTX Switcher Config) untuk mengaturnya dari komputer, ponsel, atau tablet. Bebas dan sumber terbuka (GPL-3.0). Sudah diuji sungguhan pada RadioMaster TX15 MAX (EdgeTX 2.12.5).
 
@@ -10,7 +10,7 @@ Beberapa halaman fungsi untuk enam tombol berlampu SW1 sampai SW6 pada transmitt
 
 1. Unduh `EdgeTX-Switcher_v<versi>.zip` dari [halaman unduhan](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
 2. Ekstrak dan salin isinya ke direktori utama kartu SD transmitter (folder `SCRIPTS` dan `WIDGETS` akan bergabung sendiri).
-3. Ikuti langkah ② sampai ⑥ pada bab «Install on the radio» (Inggris) atau «Installer sur la radio» (Prancis) di panduan lengkap, atau biarkan editor melakukannya saat transmitter terhubung lewat USB. Pesan transmitter tersedia dalam bahasa ini (`LANGUAGE = ID`).
+3. Ikuti langkah ② sampai ⑥ pada bab [Pemasangan di transmitter](MANUAL.md#pemasangan-di-transmitter) di panduan pengguna, atau biarkan editor melakukannya saat transmitter terhubung lewat USB. Pesan transmitter tersedia dalam bahasa ini (`LANGUAGE = ID`).
 
 ## 2. Memasang editor (sekali saja)
 
@@ -28,5 +28,6 @@ Buka **https://edgetx-switcher.github.io/** dan ikuti langkah untuk perangkat An
 
 ## Bantuan
 
-- Panduan lengkap (rujukan): [English — Panduan pengguna](../EN/MANUAL.md) · [English — Panduan editor](../EN/EDITOR.md) · [Français — Manuel d’utilisation](../FR/MANUAL.md) · [Français — Manuel de l’éditeur](../FR/EDITOR.md)
+- Panduan lengkap: [Panduan pengguna](MANUAL.md) · [Panduan editor](EDITOR.md)
+- Rujukan: [English — User manual](../EN/MANUAL.md) · [English — Editor manual](../EN/EDITOR.md) · [Français — Manuel d’utilisation](../FR/MANUAL.md) · [Français — Manuel de l’éditeur](../FR/EDITOR.md)
 - Masalah, ide, dan laporan untuk transmitter lain: halaman [Issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues/new/choose) (tulis dalam bahasa Inggris atau Prancis).

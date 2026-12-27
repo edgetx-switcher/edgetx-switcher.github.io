@@ -1,6 +1,6 @@
 # EdgeTX Switcher — العربية
 
-> تُرجم هذا الدليل السريع بمساعدة الذكاء الاصطناعي ولم يراجعه ناطق أصلي بالعربية. الأدلة الكاملة متوفرة بالإنجليزية والفرنسية وهي المرجع.
+> تُرجم هذا الدليل السريع بمساعدة الذكاء الاصطناعي ولم يراجعه ناطق أصلي بالعربية. الأدلة الكاملة متوفرة بالعربية أيضًا ([دليل الاستخدام](MANUAL.md)، [دليل المحرّر](EDITOR.md))؛ وعند الشك تكون النسختان الإنجليزية والفرنسية هما المرجع.
 
 عدة صفحات من الوظائف للأزرار المضيئة الستة SW1 إلى SW6 في جهاز التحكم الملوّن EdgeTX، ومحرّر مرئي (EdgeTX Switcher Config) لإعدادها من حاسوب أو هاتف أو لوحي. برنامج حر ومفتوح المصدر (GPL-3.0). جُرّب فعليًا على RadioMaster TX15 MAX (EdgeTX 2.12.5).
 
@@ -10,7 +10,7 @@
 
 1. نزّل `EdgeTX-Switcher_v<الإصدار>.zip` من [صفحة التنزيل](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
 2. فُكّ الضغط وانسخ المحتوى إلى الجذر في بطاقة SD الخاصة بجهاز التحكم (يندمج المجلدان `SCRIPTS` و`WIDGETS` تلقائيًا).
-3. اتبع الخطوات من ② إلى ⑥ في فصل «Install on the radio» (بالإنجليزية) أو «Installer sur la radio» (بالفرنسية) من الدليل الكامل، أو دع المحرّر يقوم بذلك عند توصيل الجهاز عبر USB. رسائل الجهاز متوفرة بهذه اللغة (`LANGUAGE = AR`).
+3. اتبع الخطوات من ② إلى ⑥ في فصل [التثبيت على جهاز التحكم](MANUAL.md#التثبيت-على-جهاز-التحكم) من دليل الاستخدام، أو دع المحرّر يقوم بذلك عند توصيل الجهاز عبر USB. رسائل الجهاز متوفرة بهذه اللغة (`LANGUAGE = AR`).
 
 ## 2. تثبيت المحرّر (مرة واحدة)
 
@@ -28,5 +28,6 @@
 
 ## المساعدة
 
-- الأدلة الكاملة (المرجع): [English — دليل الاستخدام](../EN/MANUAL.md) · [English — دليل المحرّر](../EN/EDITOR.md) · [Français — Manuel d’utilisation](../FR/MANUAL.md) · [Français — Manuel de l’éditeur](../FR/EDITOR.md)
+- الأدلة الكاملة: [دليل الاستخدام](MANUAL.md) · [دليل المحرّر](EDITOR.md)
+- المرجع: [English — User manual](../EN/MANUAL.md) · [English — Editor manual](../EN/EDITOR.md) · [Français — Manuel d’utilisation](../FR/MANUAL.md) · [Français — Manuel de l’éditeur](../FR/EDITOR.md)
 - المشكلات والأفكار والتقارير عن أجهزة تحكم أخرى: صفحة [Issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues/new/choose) (اكتب بالإنجليزية أو بالفرنسية).

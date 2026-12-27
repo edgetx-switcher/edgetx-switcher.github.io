@@ -30,6 +30,9 @@ FONTS = dict(FONTSETS['std'])          # jeu courant (modifie sur place par use_
 FSET = ['std']
 
 
+TWIN = [_os.environ.get('TWIN', '1') != '0']      # chaque affichage du widget est aussi verifie en dessin retenu
+
+
 def use_fontset(name):
     """Choisit le jeu de polices des prochains etats Lua crees (FONTS est mis a jour sur place)."""
     FONTS.clear()
@@ -187,8 +190,8 @@ class Radio:
 
 
 class LuaState:
-    def __init__(self, radio, with_lcd=False):
-        self.radio = radio
+    def __init__(self, radio, with_lcd=False, shadow=False):
+        self.radio, self.shadow = radio, shadow     # shadow : etat du widget en dessin retenu (voir lvfake.py)
         self.lua = lua53.LuaRuntime(encoding=L1, unpack_returned_tuples=True)
         self.draw = []                    # appels lcd enregistres
         self.img = None                   # cible PIL facultative
@@ -449,6 +452,7 @@ class LuaState:
         from lvfont import LvFont
         self._ttf = {i: ImageFont.truetype(ROBOTO + f[0], f[1]) for i, f in FONTS.items()}
         # largeurs exactes : calculees avec les donnees de polices du firmware (et non estimees)
+        self.fset = FSET[0]
         self._lv = {i: LvFont(n, FSET[0]) for i, n in ((FONT_STD, 'en_STD'), (FONT_BOLD, 'en_bold_STD'), (FONT_XXS, 'en_XXS'),
                                                        (FONT_XS, 'en_XS'), (FONT_L, 'en_L'), (FONT_XL, 'en_bold_XL'),
                                                        (FONT_XXL, 'en_bold_XXL'), (FONT_LXL, 'en_bold_LXL'))}
@@ -487,7 +491,7 @@ class LuaState:
 
         def drawTextLines(x, y, w, h, txt, flags=0):
             chk(x, y, w, h, flags)
-            self.draw.append(('lines', x, y, w, h, plain(txt), flags))
+            self.draw.append(('lines', x, y, w, h, plain(txt), flags, txt))
             if self.img is not None:
                 i = (flags >> 8) & 15
                 yy = y
@@ -557,7 +561,11 @@ class LuaState:
     # ------------------------------------------------------------- execution
     def load(self, path):
         src = open(self._path(path), 'rb').read().decode(L1)
-        return self.lua.eval('function(s, n) return assert(load(s, n))() end')(src, '@' + os.path.basename(path))
+        m = self.lua.eval('function(s, n) return assert(load(s, n))() end')(src, '@' + os.path.basename(path))
+        if path.startswith('/WIDGETS/') and not self.shadow and TWIN[0]:
+            from lvfake import Twin
+            return Twin(self, m, path)
+        return m
 
     def count(self, fn, *args):
         """Execute fn(*args) et retourne (resultat, nombre d'instructions VM)."""

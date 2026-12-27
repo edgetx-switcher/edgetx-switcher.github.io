@@ -11,6 +11,8 @@
 - `links.js`: checks the links between buttons and channels (`config/src/links.js`): seeded buttons files and models, every control linked, each state applied as the script does; the channel sent by the firmware must be the value asked in the editor.
 - `wires.js`: checks “Connect a button to a need” (`config/src/wires.js`): seeded links flown at random, also with very short moves; the 32 channels of the firmware must be those of the engine; then the arming, at every phase of the 0.1 s clock: never by itself when the throttle comes down, when the switch is flicked, nor at start-up.
 - `leds.js`: records the colour of each LED around the sticks, cycle by cycle, computed by the firmware's own Lua engine for the 21 LED scripts of the EdgeTX SD card and three scripts written for the test (commands `sd`, `leds` and `led` of `zz_oracle.cpp`), into `led_reference.json.gz`, replayed by the `led` suite.
+- `zz_screen.cpp`: the whole firmware as in the simulator (tasks, LVGL screens, Lua) on an SD card folder, driven by a scenario (switches, sticks, pots, keys, touch, waits), with pictures of the screen, the processor time of the screens task and the pixels drawn. It needs `reference_build.patch` (sticks of the test program, sounds asked for, pixels drawn; reference build only).
+- `lua_api/record.py`: what the firmware gives to a function script, recorded in `luaapi_reference.json.gz`: every source and every position of switch by number and by name, the whole model as `model.get…` gives it (on the TinyWhoop and on a model that uses almost everything), the answers to 209 good and bad calls, and the announcements of a script over 155 gestures, and the outputs of mix scripts with the custom scripts menu on and off. `test/luaapi.js` asks the same of the editor (`src/luafn.js`, `src/luamdl.js`).
 - `beeps.js`: compares, then records in `beep_reference.json.gz`, every tone the firmware asks for (`AudioQueue::playTone`) and the value of the three timers, over random models (timers of every mode, Play Sound, Reset, Set Timer, mix warnings, centre beeps, trims) and random controls; commands `syncb`, `resetb`, `stepb` and `dumpb` of `zz_oracle.cpp`. Add `check` as 6th argument to compare only.
 - `usb.js`: flies the models of `config/test/usbcases.js` with the firmware and records what the radio sends in “USB Joystick (HID)” mode, byte by byte (`usbReport()` of `usb_joystick.cpp`; commands `chans` and `usb` of `zz_oracle.cpp`), after checking that the engine gives the same reports; into `usb_reference.json.gz`, replayed by the `follow` suite.
 - `record.js`: records firmware results into `config/test/fixtures/sim_reference.json.gz`; with `lua` as 4th argument, scenarios that also call what the EdgeTX Switcher script calls (`setStickySwitch`, `model.setGlobalVariable`, commands `sticky` and `gvset` of `zz_oracle.cpp`) into `lua_reference.json.gz`. The `modelsim` test suite replays them on every run (GitHub included), without the firmware build.
@@ -20,9 +22,8 @@
 ```sh
 git clone --depth 1 --branch v2.12.5 --recurse-submodules --shallow-submodules https://github.com/EdgeTX/edgetx.git
 pip install clang==18.1.8          # Python bindings matching the system libclang (libclang.so must exist, e.g. libclang-dev)
-cp config/tools/oracle/zz_oracle.cpp edgetx/radio/src/tests/
-# the tones are read at the start of playTone() (two lines added to audio.cpp, for this reference build only)
-sed -i 's/^void AudioQueue::playTone(uint16_t freq.*$/void (*oracleTone)(uint16_t, uint16_t, uint16_t, uint8_t, int8_t) = nullptr;\n&/; /AudioQueue::playTone(uint16_t freq/{n;s/^{$/{ if (oracleTone) oracleTone(freq, len, pause, flags, freqIncr);/}' edgetx/radio/src/audio.cpp
+cp config/tools/oracle/zz_oracle.cpp config/tools/oracle/zz_screen.cpp edgetx/radio/src/tests/
+patch -d edgetx -p1 < config/tools/oracle/reference_build.patch
 mkdir edgetx/build && cd edgetx/build
 cmake -G Ninja -DPCB=TX15 -DCMAKE_BUILD_TYPE=Debug -DDISABLE_COMPANION=YES ..
 ninja native-configure && ninja -C native gtests-radio
@@ -33,6 +34,7 @@ cd ../..
 
 ```sh
 node config/tools/oracle/models.js
+python3 config/tools/oracle/lua_api/record.py edgetx/build/native/gtests-radio /tmp/lua_api
 node config/tools/oracle/compare.js edgetx/build/native/gtests-radio config/test/fixtures/sim_logic.yml config/test/fixtures/radio_20261213.yml 100 1 100
 node config/tools/oracle/record.js edgetx/build/native/gtests-radio
 node config/tools/oracle/record.js edgetx/build/native/gtests-radio 4 70 lua

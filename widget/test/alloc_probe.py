@@ -1,7 +1,7 @@
 """Mesure des allocations memoire du moteur et du widget au repos, fonctions du firmware remplacees
 par des equivalents Lua purs (pour ne compter que le code de SwPage)."""
 import os
-from harness import Sim
+from harness import Sim, TWIN
 import test_swpage as T
 
 STUBS = '''
@@ -55,9 +55,9 @@ def engine_alloc(cfg_text, cycles=2000, hold=()):
     return [lua.eval('MEASURE(ENGINE_RUN, %d)' % n) for n in (0, 1, cycles)]
 
 
-def widget_alloc(cfg_text, frames=2000, press=(), hold=()):
-    """Octets alloues par le widget pour 0 / 1 / frames affichages en regime etabli (hold : inters
-    maintenus actifs, ex. l'inter du menu Footer)."""
+def widget_alloc(cfg_text, frames=2000, press=(), hold=(), retained=False):
+    """Octets alloues par le widget pour 0 / 1 (300 en dessin retenu) / frames affichages en regime etabli (hold : inters
+    maintenus actifs, ex. l'inter du menu Footer). retained : en dessin retenu (voir lvfake.py)."""
     s = Sim(T.sd_with(cfg_text)); s.boot(); s.step(10)
     for p in press:
         s.press(p)
@@ -70,11 +70,15 @@ def widget_alloc(cfg_text, frames=2000, press=(), hold=()):
     lua.execute('lcd.drawFilledRectangle = function() end lcd.drawRectangle = function() end '
                 'lcd.drawText = function() end lcd.drawAnnulus = function() end lcd.drawTextLines = function() end '
                 'lcd.drawFilledTriangle = function() end lcd.drawFilledCircle = function() end')
+    twin, TWIN[0] = TWIN[0], retained
     m = W.load('/WIDGETS/SwPage/main.lua')
+    TWIN[0] = twin
     w, _, _ = T.load_widget(W, m, 480, 275)
     assert w.err is None, w.err
-    m.refresh(w, None, None)
-    m.refresh(w, None, None)
+    for _ in range(12 if retained else 2):
+        m.refresh(w, None, None)
+    if retained:                             # la suite sur l'etat Lua du widget en dessin retenu, seul
+        lua, w, m = m.st.lua, m.sw, m.m
     g = lua.globals()
     g.REFRESH, g.WOBJ = m.refresh, w
     R = s.radio
@@ -84,7 +88,8 @@ def widget_alloc(cfg_text, frames=2000, press=(), hold=()):
     lua.execute('local st, beat = %d, 0 getShmVar = function(i) if i == 16 then beat = beat + 1 return beat end return st end '
                 'getValue = function(i) return 0 end FRAME = function() REFRESH(WOBJ, nil, nil) end' % R.shm[14])
     lua.eval('MEASURE(FRAME, 50)')
-    return [lua.eval('MEASURE(FRAME, %d)' % n) for n in (0, 1, frames)]
+    # en dessin retenu, la pile d'appels peut encore grandir une fois apres les premiers affichages : 300 contre frames
+    return [lua.eval('MEASURE(FRAME, %d)' % n) for n in (0, 300 if retained else 1, frames)]
 
 
 if __name__ == '__main__':

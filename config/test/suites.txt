@@ -19,6 +19,8 @@ retouch        227  node test/retouch.js
 radioart         1  node test/radioart.js
 tester          24  node test/tester.js
 led              3  node test/led.js
+luafn            7  node test/luafn.js
+luaapi           2  node test/luaapi.js
 beep             3  node test/beep.js
 follow          40  node test/follow.js
 tele             3  node test/tele.js
@@ -87,6 +89,12 @@ ui43:print      19  python3 test/ui43.py print
 ui43:desk       43  python3 test/ui43.py desk
 ui43:rev        16  python3 test/ui43.py rev
 ui43:touch      14  python3 test/ui43.py touch
+ui44:facts      18  python3 test/ui44.py facts
+ui44:lua        32  python3 test/ui44.py lua
+ui44:test       16  python3 test/ui44.py test
+ui44:as         18  python3 test/ui44.py as
+ui44:copy        5  python3 test/ui44.py copy
+ui44:phone      20  python3 test/ui44.py phone
 render         124  python3 test/render.py
 uiinstall       17  python3 test/uiinstall.py
 app_pwa          6  python3 test/app_pwa.py

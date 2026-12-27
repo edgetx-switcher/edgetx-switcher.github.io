@@ -1,4 +1,4 @@
-# EdgeTX Switcher 0.7.3
+# EdgeTX Switcher 0.7.4
 
 Pages of buttons for the six customizable switches SW1–SW6 of EdgeTX colour radios.
 
@@ -7,7 +7,7 @@ Pages of buttons for the six customizable switches SW1–SW6 of EdgeTX colour ra
 
 - English: [DOCS/EN/MANUAL.md](DOCS/EN/MANUAL.md) · editor [DOCS/EN/EDITOR.md](DOCS/EN/EDITOR.md)
 - Français : [DOCS/FR/MANUAL.md](DOCS/FR/MANUAL.md) · éditeur [DOCS/FR/EDITOR.md](DOCS/FR/EDITOR.md)
-- Other languages / autres langues: [DOCS/README.md](DOCS/README.md)
+- 14 languages / 14 langues: [DOCS/README.md](DOCS/README.md)
 
 Editor / éditeur EdgeTX Switcher Config: https://edgetx-switcher.github.io/
 Project, downloads, reports (English or French) / projet, téléchargements, signalements (français ou anglais): https://github.com/edgetx-switcher/edgetx-switcher.github.io

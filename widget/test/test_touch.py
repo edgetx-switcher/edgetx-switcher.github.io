@@ -156,6 +156,16 @@ def test_widget():
     frame(W, main, w, W.lua.globals().EVT_TOUCH_TAP, W.lua.table(x=x, y=y, tapCount=1))
     check(shm_cmd(s) != c0 and shm_cmd(s) % 16 == 2, 'appui sur SW2 envoye : %d' % shm_cmd(s))
     check(R.haptics, 'vibration a l\'appui')
+    # dessin retenu : EdgeTX compte deux ou trois fois le meme appui sur un objet cree en plein ecran ; un seul est envoye
+    two, ev, sent = main.st.lua.globals(), W.lua.globals(), []
+    keep, two.setShmVar = two.setShmVar, lambda i, v: sent.append((i, v))
+    at = lambda n: main.st.lua.table(x=x, y=y, tapCount=n)
+    for turn in (1, 2):
+        main.m.refresh(main.sw, ev.EVT_TOUCH_FIRST, at(0))
+        for n in (1, 2, 3):
+            main.m.refresh(main.sw, ev.EVT_TOUCH_TAP, at(n))
+        check(len([q for q in sent if q[0] == 13]) == turn, 'un doigt pose %d fois : %r' % (turn, sent))
+    two.setShmVar = keep
     s.step(3)
     st1 = s.state()
     check(st1['mask'] != st0['mask'], 'le moteur a traite l\'appui : %r -> %r' % (st0, st1))

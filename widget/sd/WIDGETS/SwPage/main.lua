@@ -32,11 +32,17 @@
 -- haut ([TOPBAR]) et les trims (TRIMS = ON) ; un appui long sur l'ecran donne le plein ecran, ou le
 -- toucher des cases et les touches de la radio sont envoyes au moteur (variable partagee SHM_CMD).
 --
+-- Dessin retenu : la radio garde a l'ecran les rectangles, arcs et textes deja poses (objets LVGL d'EdgeTX), et le
+-- widget ne touche que ceux qui changent. Au repos rien n'est redessine, au lieu de tout l'ecran 20 fois par seconde.
+-- Le meme code de dessin sert dans les deux cas (voir "Dessin retenu"). Secours : avec un fichier vide nomme
+-- /WIDGETS/SwPage/classic.txt, tout est redessine a chaque fois, avec les fonctions lcd.
+--
 -- Robustesse : tout le dessin est protege (pcall) et reste tres en dessous de la limite de
 -- 20 000 instructions Lua par appel imposee aux widgets ; aucune taille negative ou nulle n'est
 -- passee aux fonctions lcd.
 
 local LIBFILE = "/SCRIPTS/SWPAGE/swlib.lua"
+local CLASSIC = "/WIDGETS/SwPage/classic.txt"      -- ce fichier existe : tout redessiner (secours)
 local PADY    = 3      -- marge verticale mini du chiffre du temoin
 local DARKEN  = 0.7    -- assombrissement de la couleur LED pour le fond d'une case active
 local DASH    = 4      -- separations interieures d'un groupe : traits de 4 px...
@@ -60,9 +66,11 @@ local fillTri, fillCircle = dTri, dCirc
 -- les fonctions de dessin sont alors remplacees par des versions decalees. A l'origine (0, 0), ce
 -- sont les fonctions du firmware elles-memes (aucun cout supplementaire).
 local OX, OY = 0, 0
+local LV = false                            -- vrai : dessin retenu
 local function origin(x, y)
   if x == OX and y == OY then return end
   OX, OY = x, y
+  if LV then return end                     -- dessin retenu : ses fonctions ajoutent elles-memes le decalage
   if x == 0 and y == 0 then
     fillRect, drawRect, drawText, annulus, fillTri, fillCircle = dFill, dRect, dText, dAnn, dTri, dCirc
     return
@@ -74,7 +82,318 @@ local function origin(x, y)
   fillTri = function(a, b, c, d, e, g, f) return dTri(a + OX, b + OY, c + OX, d + OY, e + OX, g + OY, f) end
   fillCircle = function(a, b, r, f) return dCirc(a + OX, b + OY, r, f) end
 end
+
+---------------------------------------------------------------------------------------------------
+-- Dessin retenu. L'ecran est fait de couches empilees (une case du tableau d'etat, un bouton, le titre...). Une
+-- couche garde ses objets dans l'ordre ou ils sont dessines. Quand son contenu change, elle est recomposee par le meme
+-- code de dessin : chaque dessin reprend l'objet suivant du meme genre et n'envoie a la radio que ce qui differe ; les
+-- objets sautes sont caches. Aucun objet n'est detruit en marche (EdgeTX 2.12 ne rend pas toute leur memoire).
+--
+-- Une couche L : L[1..L.n] ses objets, L.i le dernier repris, L.box sa boite, L.on visible.
+-- Un objet s   : s[1] genre, s[2] visible, s[3] objet de la radio, s[4..8] ce qui a ete dessine, s[9] boite d'un triangle.
+-- Genres : 1 rectangle plein, 2 rectangle plein debout fait d'un trait, 3 disque, 4 triangle, 5 texte, 6 trait aux bouts
+-- ronds, 10 + e cadre d'epaisseur e, au-dela : arc (epaisseur et angles).
+--
+-- Le travail d'un appel est borne (EdgeTX arrete un widget a 20 000 instructions) : une page tres chargee, a son premier
+-- affichage, est composee en deux ou trois appels. WORK : instructions deja depensees, a peu pres.
+---------------------------------------------------------------------------------------------------
+local MAXOBJ = 2500                         -- objets d'un ecran : au-dela, il est refait a neuf
+local PAUSE, HALT = 10500, 13500            -- plus de nouvelle couche ; plus aucun dessin dans cet appel
+local CUR                                   -- couche en cours
+local NOBJ, FOBJ = 0, 0                     -- objets crees, dont en plein ecran
+local WORK, STOP, HOLD = 0, false, false    -- STOP : composition a poursuivre au prochain appel ; HOLD : HALT est atteint
+local GHOST = false                         -- vrai : couches composees d'avance, sans les montrer
+local FULL = false                          -- vrai : widget en plein ecran. Un rectangle cree alors prendrait le toucher a
+                                            -- la place du widget (avec ses propres coordonnees) : il est fait d'un trait
+                                            -- epais, qui ne le prend pas. (Boites des triangles : voir touch)
+local pR = { x = 0, y = 0, w = 0, h = 0, color = 0 }             -- changements envoyes a la radio (tables reemployees)
+local pA = { x = 0, y = 0, radius = 0, color = 0 }
+local pL = { x = 0, y = 0, text = "", font = 0, color = 0 }
+local pT = { pts = { { 0, 0 }, { 0, 0 }, { 0, 0 } }, color = 0 }
+
+local function skip(C, a, b)
+  if a > b then return end
+  WORK = WORK + (b - a) * 12
+  for j = a, b do
+    local s = C[j]
+    if s[2] then
+      s[2] = false
+      local o = s[9] or s[3]
+      o:hide()
+    end
+  end
+end
+
+-- La couche L recoit les dessins qui suivent ; la precedente est refermee : ses objets en trop sont caches
+local function use(L)
+  local C = CUR
+  if C then
+    if not HOLD then skip(C, C.i + 1, C.n) end
+    WORK = WORK + 100
+  end
+  CUR = L
+  if L then
+    L.i = 0
+    if not (L.on or GHOST) then
+      L.on = true
+      L.box:show()
+    end
+  end
+end
+
+local function hide(L)
+  if L.on then
+    L.on = false
+    L.box:hide()
+  end
+end
+
+-- La couche L est-elle a composer dans cet appel ? Non s'il a assez travaille : la composition reprendra au prochain.
+-- Sans dessin retenu (L absente) : toujours.
+local function due(L)
+  if not L then return true end
+  local k = WORK
+  if STOP or k > PAUSE or (k > PAUSE - 3500 and k + L.n * 70 > HALT) then      -- une couche chargee n'est pas commencee trop tard
+    STOP = true
+    return false
+  end
+  use(L)
+  return true
+end
+
+-- Objet suivant du genre k dans la couche, cree (sans objet de la radio) s'il n'y en a plus ; nil si l'appel a assez
+-- travaille
+local function slot(k)
+  local C = CUR
+  local i, n = C.i, C.n
+  WORK = WORK + 70
+  for j = i + 1, n do
+    local s = C[j]
+    local g = s[1]
+    if g == k or (k == 2 and g == 1 and not s[10]) then
+      if j > i + 1 then
+        WORK = WORK + (j - i) * 9
+        skip(C, i + 1, j - 1)
+      end
+      C.i = j
+      if not s[2] then
+        s[2] = true
+        local o = s[9] or s[3]
+        o:show()
+      end
+      return s
+    end
+  end
+  if HOLD or WORK > HALT then
+    HOLD, STOP = true, true
+    return nil
+  end
+  if i < n then
+    WORK = WORK + (n - i) * 9
+    skip(C, i + 1, n)
+  end
+  local s = { k, true, false, 0, 0, 0, 0, 0, false }
+  n = n + 1
+  C.n, C.i = n, n
+  C[n] = s
+  WORK = WORK + 60
+  NOBJ = NOBJ + 1
+  if FULL then FOBJ = FOBJ + 1 end
+  return s
+end
+
+-- Un trait epais couvre exactement les pixels d'un rectangle (son milieu : celui de LVGL)
+local function asLine(p, x, y, w, h)
+  if w >= h then y = y + h // 2 else x = x + w // 2 end
+  p.x, p.y, p.w, p.h = x, y, w, h
+  return p
+end
+
+local function rRectangle(k, x, y, w, h, col, th)
+  if HOLD or w < 1 or h < 1 then return end
+  x, y = x + OX, y + OY
+  local C = CUR
+  local j = C.i + 1
+  local s = C[j]
+  if s and s[1] == k and s[2] and (w >= h or not s[10]) then
+    C.i = j                                            -- cas courant : l'objet suivant est le bon
+    WORK = WORK + 70
+  else
+    if FULL and k == 1 and h > w then k = 2 end
+    s = slot(k)
+    if not s then return end
+  end
+  local o = s[3]
+  if o then
+    if s[4] == x and s[5] == y and s[6] == w and s[7] == h and s[8] == col then return end
+    if s[10] then
+      asLine(pR, x, y, w, h)                          -- s[10] : fait d'un trait
+    else
+      pR.x, pR.y, pR.w, pR.h = x, y, w, h
+    end
+    pR.color = col
+    o:set(pR)
+    WORK = WORK + 40
+  elseif FULL and k <= 2 then
+    local p = asLine({ color = col }, x, y, w, h)
+    s[3] = (w >= h) and lvgl.hline(C.box, p) or lvgl.vline(C.box, p)
+    s[10] = true
+  elseif k == 6 then
+    s[3] = lvgl.hline(C.box, { x = x, y = y, w = w, h = h, color = col, rounded = true })
+  elseif k > 10 then
+    s[3] = lvgl.rectangle(C.box, { x = x, y = y, w = w, h = h, color = col, thickness = th })
+  elseif k == 3 then
+    s[3] = lvgl.rectangle(C.box, { x = x, y = y, w = w, h = h, color = col, filled = true, rounded = 999 })
+  else
+    s[3] = lvgl.rectangle(C.box, { x = x, y = y, w = w, h = h, color = col, filled = true })
+  end
+  s[4], s[5], s[6], s[7], s[8] = x, y, w, h, col
+end
+
+-- La couche a-t-elle encore un objet du genre k a reprendre ?
+local function left(k)
+  local C = CUR
+  for j = C.i + 1, C.n do
+    if C[j][1] == k then return true end
+  end
+  return false
+end
+
+local function rFill(x, y, w, h, col) return rRectangle(1, x, y, w, h, col) end
+local function rRect(x, y, w, h, col, th)
+  th = th or 1
+  if FULL and not left(10 + th) then
+    rFill(x, y, th, h, col)
+    rFill(x + w - th, y, th, h, col)
+    rFill(x, y, w, th, col)
+    rFill(x, y + h - th, w, th, col)
+    return
+  end
+  rRectangle(10 + th, x, y, w, h, col, th)
+end
+local function rCircle(x, y, r, col)
+  if FULL and not left(3) then
+    -- un trait de 1 pixel aux bouts ronds, pose deux fois : le disque, sans prendre le toucher
+    rRectangle(6, x, y, 1, 2 * r, col)
+    rRectangle(6, x, y + 1, 1, 2 * r, col)
+    return
+  end
+  rRectangle(3, x - r, y - r, 2 * r + 1, 2 * r + 1, col)
+end
+
+local function rAnnulus(x, y, r1, r2, a0, a1, col)
+  if HOLD then return end
+  x, y = x + OX, y + OY
+  if a0 == a1 then a1 = a1 + 1 end
+  local s = slot(1000000 * (r2 - r1) + a0 * 1000 + a1)
+  if not s then return end
+  if s[3] then
+    if s[4] == x and s[5] == y and s[6] == r2 and s[8] == col then return end
+    pA.x, pA.y, pA.radius, pA.color = x, y, r2, col
+    s[3]:set(pA)
+    WORK = WORK + 40
+  else
+    -- angles : 0 = haut pour lcd, 0 = droite pour LVGL
+    s[3] = lvgl.arc(CUR.box, { x = x, y = y, radius = r2, thickness = r2 - r1, startAngle = (a0 + 270) % 360,
+                               endAngle = (a1 + 270) % 360, color = col, opacity = 255, bgOpacity = 0 })
+  end
+  s[4], s[5], s[6], s[8] = x, y, r2, col
+end
+
+-- Un triangle modifie repasse au premier plan de ce qui le contient : chacun a donc sa propre boite
+local function rTriangle(x1, y1, x2, y2, x3, y3, col)
+  if HOLD then return end
+  x1, y1, x2, y2, x3, y3 = x1 + OX, y1 + OY, x2 + OX, y2 + OY, x3 + OX, y3 + OY
+  local a, b, c = x1 * 4096 + y1, x2 * 4096 + y2, x3 * 4096 + y3
+  WORK = WORK + 40
+  local s = slot(4)
+  if not s then return end
+  if s[3] then
+    if s[4] == a and s[5] == b and s[6] == c and s[8] == col then return end
+    local p = pT.pts
+    p[1][1], p[1][2], p[2][1], p[2][2], p[3][1], p[3][2] = x1, y1, x2, y2, x3, y3
+    pT.color = col
+    s[3]:set(pT)
+    WORK = WORK + 60
+  else
+    local C = CUR
+    s[9] = lvgl.box(C.box, { x = 0, y = 0, w = C.w, h = C.h })
+    s[3] = lvgl.triangle(s[9], { pts = { { x1, y1 }, { x2, y2 }, { x3, y3 } }, color = col })
+    WORK = WORK + 40
+  end
+  s[4], s[5], s[6], s[8] = a, b, c, col
+end
+
+local function rText(x, y, txt, f)
+  if HOLD or txt == "" then return end
+  x, y = x + OX, y + OY
+  local s = slot(5)
+  if not s then return end
+  local font = f & 0x0F00
+  if s[3] then
+    if s[4] == x and s[5] == y and s[6] == txt and s[8] == f then return end
+    pL.x, pL.y, pL.text, pL.font, pL.color = x, y, txt, font, f - font
+    s[3]:set(pL)
+    WORK = WORK + 40
+  else
+    s[3] = lvgl.label(CUR.box, { x = x, y = y, text = txt, font = font, color = f - font })
+  end
+  s[4], s[5], s[6], s[8] = x, y, txt, f
+end
+
+-- Lignes d'un message (petite police), coupees comme lcd.drawTextLines
+local function rTextLines(x, y, w, h, txt, f)
+  local x0, y1 = x, y + h
+  local _, line = sizeText("A", f)
+  line = line - 2                                       -- EdgeTX resserre d'autant les lignes de cette police
+  local space = sizeText(" ", f)
+  local p, n = 1, #txt
+  while true do
+    local e = string.find(txt, "[%-/:%({%[ \n]", p) or n + 1
+    local c = (e <= n) and byte(txt, e) or 0
+    local sign = c ~= 32 and c ~= 10 and c ~= 0         -- signe garde a la fin du mot
+    local word = sub(txt, p, sign and e or e - 1)
+    local ww = (word ~= "") and sizeText(word, f) or 0
+    if x + ww > x0 + w and x > x0 then
+      x = x0
+      y = y + line
+    end
+    if y + line > y1 then return end
+    rText(x, y, word, f)
+    x = x + ww
+    if sign then
+      c = (e < n) and byte(txt, e + 1) or 0
+      if c == 32 or c == 10 then e = e + 1 end
+    end
+    if c == 0 then return end
+    if c == 10 then
+      x = x0
+      y = y + line
+    elseif c == 32 then
+      x = x + space
+    end
+    p = e + 1
+  end
+end
+
+local textLines = lcd.drawTextLines
+do
+  local ok = lvgl and lvgl.box and lvgl.rectangle and lvgl.arc and lvgl.triangle and lvgl.label and lvgl.hline
+             and lvgl.vline and lvgl.clear
+  if ok then
+    local f = io.open(CLASSIC, "r")
+    if f then io.close(f) else LV = true end
+  end
+  if LV then
+    dFill, dRect, dText, dAnn, dTri, dCirc = rFill, rRect, rText, rAnnulus, rTriangle, rCircle
+    fillRect, drawRect, drawText, annulus, fillTri, fillCircle = dFill, dRect, dText, dAnn, dTri, dCirc
+    textLines = rTextLines
+  end
+end
+
 local lib
+local loading = 0                        -- widgets dont le parametrage est en cours de lecture
+local SHM_STATE, SHM_BEAT, SHM_FOOT, SHM_POP = 15, 16, 14, 12    -- variables partagees (numeros de la bibliotheque)
 local FONTS, THIN, NFONTS                -- polices de la bibliotheque (de la plus grande a la plus petite)
 
 local POW = { 1, 2, 4, 8, 16, 32 }
@@ -141,6 +460,7 @@ local BEARS = {}          -- par index de police : tables candidates
 local BEARL, BEARR = {}, {}   -- par index de police : table reconnue (false : aucune), remplie au premier usage
 
 local function initFonts()
+  SHM_STATE, SHM_BEAT, SHM_FOOT, SHM_POP = lib.SHM_STATE, lib.SHM_BEAT, lib.SHM_FOOT, lib.SHM_POP
   FONTS, THIN, NFONTS = lib.FONTS, lib.THIN, lib.NFONTS
   for i = 1, NFONTS do
     local f = FONTS[i]
@@ -405,13 +725,105 @@ local function put(txt, fi, tx, ty, col, shadow)
   if thin then drawText(tx + 1, ty, txt, f + col) end
 end
 
+-- Couches du widget, de la plus basse a la plus haute. Elles sont creees ensemble : leur ordre ne change plus.
+local function layers(w)
+  local z, S, cfg = w.zone, w.S, w.cfg
+  local all = {}
+  local function new()
+    local L = { n = 0, i = 0, on = false, w = z.w, h = z.h, box = lvgl.box({ x = 0, y = 0, w = z.w, h = z.h }) }
+    L.box:hide()
+    all[#all + 1] = L
+    return L
+  end
+  -- all : toutes les couches ; n0, f0 : compteurs d'objets a la creation ; n, touch : ce pour quoi elles sont faites
+  local Y = { all = all, zw = z.w, zh = z.h, n0 = NOBJ, f0 = FOBJ, n = S and S.n, touch = w.G ~= nil }
+  if S then
+    if w.G then Y.bar, Y.trims = new(), new() end
+    Y.st, Y.sk, Y.ak = {}, {}, {}                       -- cases du tableau d'etat, et ce que chacune montre
+    for i = 1, S.n do Y.st[i], Y.sk[i], Y.ak[i] = new(), -1, -1 end
+    if cfg.tele then Y.mkd, Y.mkp, Y.mk = new(), new(), 0 end
+    Y.title = new()
+    local function board()
+      local b = { fill = new() }
+      for i = 1, 6 do b[i] = new() end
+      b.frame = new()
+      return b
+    end
+    Y.page = board()
+    if cfg.six then Y.six = new() end
+    Y.digits = new()
+    if cfg.ftr then Y.ftr, Y.alarm = board(), new() end
+    if cfg.lockArm then Y.lock = new() end
+    Y.pop = new()
+  end
+  Y.msg = new()
+  if w.G then Y.over = new() end
+  w.lay = Y
+  if w.G then
+    -- mode tactile : les disques sont crees d'avance, hors du plein ecran (voir FULL)
+    if Y.mkd then
+      use(Y.mkd)
+      for _ = 1, 2 * S.n do fillCircle(0, 0, 1, BLACK) end
+    end
+    if Y.six then
+      use(Y.six)
+      for _ = 1, 2 do fillCircle(0, 0, 1, BLACK) end
+    end
+    use(nil)
+    if Y.mkd then hide(Y.mkd) end
+    if Y.six then hide(Y.six) end
+  end
+  return Y
+end
+
+-- Oublie tout ce qui est a l'ecran : il est recompose au prochain affichage (les objets, eux, restent)
+local function forget(w)
+  w.calm, w.shownPop, w.msgOn, w.tBar, w.trK = nil, nil, nil, nil, nil
+  local Y = w.lay
+  if Y and Y.pop then hide(Y.pop) end
+  if Y and Y.sk then
+    for i = 1, #Y.sk do Y.sk[i], Y.ak[i] = -1, -1 end
+    Y.mk = 0
+    if Y.mkd then
+      hide(Y.mkd)
+      hide(Y.mkp)
+    end
+  end
+end
+
+local function hideAll(w)
+  local Y = w.lay
+  if Y then
+    for i = 1, #Y.all do hide(Y.all[i]) end
+  end
+  forget(w)
+end
+
+-- Boites des couches a la taille de la zone
+local function resize(Y, zw, zh)
+  if Y.zw == zw and Y.zh == zh then return end
+  Y.zw, Y.zh = zw, zh
+  for i = 1, #Y.all do Y.all[i].box:set({ x = 0, y = 0, w = zw, h = zh }) end
+end
+
 local function message(w, txt)
   origin(0, 0)
   local z = w.zone
   local zw, zh = z.w, z.h
   if zw < 1 or zh < 1 then return end
+  if LV then
+    local Y = w.lay or layers(w)
+    if w.msgOn == txt and Y.zw == zw and Y.zh == zh then return end
+    hideAll(w)
+    resize(Y, zw, zh)
+    use(Y.msg)
+  end
   fillRect(0, 0, zw, zh, BLACK)
-  if zw > 16 and zh > 8 then lcd.drawTextLines(4, 2, zw - 8, zh - 4, txt, SMLSIZE + WHITE) end
+  if zw > 16 and zh > 8 then textLines(4, 2, zw - 8, zh - 4, txt, SMLSIZE + WHITE) end
+  if LV then
+    use(nil)
+    if not HOLD then w.msgOn = txt end                  -- (sinon : la suite au prochain appel)
+  end
 end
 
 -- Cotes d'une case : 0 = trait plein, 1 = pointilles (interieur d'un groupe), 2 = rien (trace par la voisine)
@@ -667,89 +1079,149 @@ end
 -- dessinees, et seulement pendant leur phase allumee, sur un fond noir qui masque le Footer a cet endroit
 local TMARK = { "#CHECK_ON", "#CROSS_ON" }
 local TCOL = { lcd.RGB(40, 230, 70), lcd.RGB(255, 60, 60) }
-local function statusDraw(w, t, alarm)
-  local cfg = w.cfg
-  -- telemetrie : 2 bits par voie suivie (0 rien, 1 etat confirme, 2 non confirme)
-  local tm = cfg.tele and getShmVar and getShmVar(lib.SHM_TELE) or 0
-  if type(tm) ~= "number" or tm < 0 then tm = 0 end
-  local S = w.S
+
+-- Valeur montree par une case : la valeur parametree la plus proche de la valeur actuelle de la voie. Calculee
+-- seulement quand la voie change. Retourne la valeur, et un numero : 0 rien, sinon son rang, + 1000 en phase eteinte
+local function cellNow(cell, t)
+  local v = getValue(cell.src)
+  if v ~= cell.lv then
+    cell.lv = v
+    if type(v) ~= "number" then v = 0 end
+    local pct = v * 100 / 1024
+    local vals = cell.vals
+    local dmin
+    for k = 1, #vals do
+      local d = vals[k].v - pct
+      if d < 0 then d = -d end
+      if not dmin or d < dmin then
+        dmin = d
+        cell.best, cell.bi = vals[k], k
+      end
+    end
+  end
+  local best = cell.best
+  if best and best.bOn and (t % (best.bOn + best.bOff)) >= best.bOn then return best, cell.bi + 1000 end
+  return best, cell.bi or 0
+end
+
+local function cellDraw(w, i, cell, best, off, alarm)
+  local S, cfg = w.S, w.cfg
+  local x0, y0, bw, bh = S.x0[i], S.y0[i], S.bw[i], S.bh[i]
   local rs, fi = S.rs, S.fi
-  local shadow = cfg.shadow
-  local status = cfg.status
-  local pl = S.pl
+  local txt = cell and (best and best.txt or cfg.statusDef)
+  -- clignotement : pendant la phase eteinte, la case est dessinee sans fond ni cadre colore
+  local mode = best and not off and best.mode or "NONE"
+  if alarm then fillRect(x0, y0, bw, bh, BLACK) end
+  local dark = false
+  if mode ~= "NONE" and not best.edge then
+    local c = best.col
+    local r, g, bl = floor(c[1] * DARKEN), floor(c[2] * DARKEN), floor(c[3] * DARKEN)
+    best.fill = lcd.RGB(r, g, bl)
+    best.edge = lcd.RGB(c[1], c[2], c[3])
+    best.dark = (0.299 * r + 0.587 * g + 0.114 * bl) > 150
+  end
+  if mode == "FILL" then
+    fillRect(x0, y0, bw, bh, best.fill)
+    dark = best.dark
+  end
+  drawRect(x0, y0, bw, bh, BLACK, BORDER)
+  if mode == "FRAME" then drawRect(x0, y0, bw, bh, best.edge, FRAME) end
+  if txt then
+    local c = S.pl[i]
+    local p = c[txt]
+    if not p then
+      local tw, th = sizeText(txt, FONTS[fi])
+      p = { fi, S.x[i] + floor((S.w[i] - tw) / 2), S.y[i] + floor(rs / 2 - th * 0.47 + 0.5) }
+      c[txt] = p
+    end
+    if dark then
+      put(txt, fi, p[2], p[3], BLACK, false)
+    else
+      put(txt, fi, p[2], p[3], WHITE, cfg.shadow)
+    end
+  end
+end
+
+local function statusDraw(w, t)
+  local S, status = w.S, w.cfg.status
+  local Y = LV and w.lay
   for i = 1, S.n do
-    local x0, y0, bw, bh = S.x0[i], S.y0[i], S.bw[i], S.bh[i]
     local cell = status[i]
-    local best
-    if cell then
-      -- valeur parametree la plus proche de la valeur actuelle de la voie
-      local v = getValue(MIXSRC_CH1 + cell.ch - 1)
-      if type(v) ~= "number" then v = 0 end
-      local pct = v * 100 / 1024
-      local vals = cell.vals
-      local dmin
-      for k = 1, #vals do
-        local d = vals[k].v - pct
-        if d < 0 then d = -d end
-        if not dmin or d < dmin then
-          dmin = d
-          best = vals[k]
+    local best, code
+    if cell then best, code = cellNow(cell, t) else code = 0 end
+    if not Y then
+      cellDraw(w, i, cell, best, code > 999)
+    elseif Y.sk[i] ~= code then
+      use(Y.st[i])
+      if WORK > PAUSE then
+        STOP = true
+        return
+      end
+      cellDraw(w, i, cell, best, code > 999)
+      Y.sk[i] = HOLD and -1 or code
+    end
+  end
+  -- telemetrie : 2 bits par voie suivie (0 rien, 1 etat confirme, 2 non confirme). Signes par-dessus les cases : petite
+  -- coche verte ou petite croix rouge sur un disque noir, dans le coin
+  local tele = w.cfg.tele
+  if not tele then return end
+  local tm = getShmVar(lib.SHM_TELE)
+  if type(tm) ~= "number" or tm < 0 then tm = 0 end
+  if Y then
+    if tm == Y.mk or STOP then return end
+    Y.mk = tm
+  end
+  for pass = 1, 2 do
+    if Y then use(pass == 1 and Y.mkd or Y.mkp) end
+    for i = 1, S.n do
+      local cell = status[i]
+      local m = cell and cell.tw and (tm >> (2 * cell.tw - 2)) & 3 or 0
+      if m == 1 or m == 2 then
+        local bw = S.bw[i]
+        local r = floor((S.rs < bw / 3 and S.rs or bw / 3) * 0.14)
+        if r < 5 then r = 5 end
+        local cx, cy = S.x0[i] + bw - r - 2, S.y0[i] + r + 2
+        if pass == 1 then
+          fillCircle(cx, cy, r + 1, WHITE)
+          fillCircle(cx, cy, r, BLACK)
+        else
+          picture(TMARK[m], 2 * r - 2, cx - r + 1, cy - r + 1, TCOL[m], false)
         end
       end
     end
-    local txt = cell and (best and best.txt or cfg.statusDef)
-    local mode = best and best.mode or "NONE"
-    -- clignotement : pendant la phase eteinte, la case est dessinee sans fond ni cadre colore
-    if best and best.bOn and (t % (best.bOn + best.bOff)) >= best.bOn then mode = "NONE" end
-    if not alarm or (mode ~= "NONE" and best.bOn) then
-    if alarm then fillRect(x0, y0, bw, bh, BLACK) end
-    local dark = false
-    if mode ~= "NONE" and not best.edge then
-      local c = best.col
-      local r, g, bl = floor(c[1] * DARKEN), floor(c[2] * DARKEN), floor(c[3] * DARKEN)
-      best.fill = lcd.RGB(r, g, bl)
-      best.edge = lcd.RGB(c[1], c[2], c[3])
-      best.dark = (0.299 * r + 0.587 * g + 0.114 * bl) > 150
-    end
-    if mode == "FILL" then
-      fillRect(x0, y0, bw, bh, best.fill)
-      dark = best.dark
-    end
-    drawRect(x0, y0, bw, bh, BLACK, BORDER)
-    if mode == "FRAME" then drawRect(x0, y0, bw, bh, best.edge, FRAME) end
-    if txt then
-      local c = pl[i]
-      local p = c[txt]
-      if not p then
-        local tw, th = sizeText(txt, FONTS[fi])
-        p = { fi, S.x[i] + floor((S.w[i] - tw) / 2), S.y[i] + floor(rs / 2 - th * 0.47 + 0.5) }
-        c[txt] = p
-      end
-      if dark then
-        put(txt, fi, p[2], p[3], BLACK, false)
-      else
-        put(txt, fi, p[2], p[3], WHITE, shadow)
-      end
-    end
-    end
   end
-  -- signes de la telemetrie, par-dessus les cases : petite coche verte ou petite croix rouge sur un disque noir,
-  -- dans le coin (pas sur les alarmes montrees par-dessus le menu Footer)
-  if tm > 0 and not alarm then
+  if HOLD then Y.mk = -1 end
+end
+
+-- Alarmes du tableau d'etat (cases qui clignotent) : par-dessus le menu Footer, pendant leur phase allumee
+local function alarmDraw(w, t)
+  local S, status = w.S, w.cfg.status
+  local Y = LV and w.lay
+  if Y then
+    local same = true
     for i = 1, S.n do
       local cell = status[i]
-      local m = cell and cell.tw and floor(tm / 4 ^ (cell.tw - 1)) % 4 or 0
-      if m == 1 or m == 2 then
-        local bw = S.bw[i]
-        local r = floor((rs < bw / 3 and rs or bw / 3) * 0.14)
-        if r < 5 then r = 5 end
-        local cx, cy = S.x0[i] + bw - r - 2, S.y0[i] + r + 2
-        fillCircle(cx, cy, r + 1, WHITE)
-        fillCircle(cx, cy, r, BLACK)
-        picture(TMARK[m], 2 * r - 2, cx - r + 1, cy - r + 1, TCOL[m], false)
+      local best, code
+      if cell then best, code = cellNow(cell, t) end
+      if not best or not best.bOn or best.mode == "NONE" or code > 999 then code = 0 end
+      if Y.ak[i] ~= code then
+        Y.ak[i] = code
+        same = false
       end
     end
+    if same or STOP then
+      if STOP then Y.ak[1] = -1 end
+      return
+    end
+    use(Y.alarm)
   end
+  for i = 1, S.n do
+    local cell = status[i]
+    local best, code
+    if cell then best, code = cellNow(cell, t) end
+    if best and best.bOn and best.mode ~= "NONE" and code < 1000 then cellDraw(w, i, cell, best, false, true) end
+  end
+  if HOLD then Y.ak[1] = -1 end
 end
 
 -- Temoin de groupe d'une ligne : numero du bouton actif du groupe qui commence sur cette ligne
@@ -766,7 +1238,7 @@ local function digitCell(w, L, row, mask)
   else
     for j = 1, #mem do
       local i = mem[j]
-      if floor(mask / POW[i]) % 2 == 1 then
+      if mask & POW[i] ~= 0 then
         code = code + POW[i]
         act = (act == 0) and i or -1
       end
@@ -784,7 +1256,7 @@ local function digitCell(w, L, row, mask)
     if code ~= 64 then
       txt = ""
       for j = 1, #mem do
-        if floor(code / POW[mem[j]]) % 2 == 1 then txt = txt .. DIGIT[mem[j]] end
+        if code & POW[mem[j]] ~= 0 then txt = txt .. DIGIT[mem[j]] end
       end
     end
     d = {}
@@ -802,8 +1274,9 @@ local function digitCell(w, L, row, mask)
 end
 
 -- Cases des boutons d'une mise en page L (page ou menu Footer) : fonds, contours, textes ou
--- pictogrammes, cadres colores
-local function cells(w, L, btn, mask, fault, t)
+-- pictogrammes, cadres colores. ph : boutons en phase eteinte de leur clignotement (voir phases). B : couches du dessin
+-- retenu (fonds, une par bouton, cadres), ou nil
+local function cells(w, L, btn, mask, fault, ph, B)
   local cfg = w.cfg
   local hl = cfg.hl
   local shadow = cfg.shadow
@@ -817,7 +1290,7 @@ local function cells(w, L, btn, mask, fault, t)
   for i = 1, nb do
     local b = btn[i]
     local c, hi = nil, false
-    local on = floor(mask / POW[i]) % 2 == 1
+    local on = mask & POW[i] ~= 0
     ON[i] = on
     DK[i] = false
     INK[i] = WHITE
@@ -825,7 +1298,7 @@ local function cells(w, L, btn, mask, fault, t)
       -- couleur montree : ON si actif, sinon OFF si elle est donnee sur la ligne du bouton.
       -- Clignotement (phase eteinte) : BLINK=ACTIVE, actif -> aspect inactif ; BLINK=INACTIVE, inactif -> sans couleur
       -- MOMENTARY au repos : case en pointilles, sans couleur (le pictogramme prend la couleur OFF)
-      local off = b.bOn and (on ~= b.bLow) and (t % (b.bOn + b.bOff)) >= b.bOn
+      local off = ph & POW[i] ~= 0
       if on and not off then
         hi = true
         INK[i] = L.edge[i]
@@ -842,8 +1315,12 @@ local function cells(w, L, btn, mask, fault, t)
     HI[i] = hi
   end
 
+  if B then
+    for i = nb + 1, 6 do hide(B[i]) end
+  end
+
   -- fonds : couleurs OFF d'abord, couleur ON ensuite (elle l'emporte la ou deux cases se touchent)
-  if fondo then
+  if fondo and due(B and B.fill) then
     for pass = 1, 2 do
       for i = 1, nb do
         if FL[i] and HI[i] == (pass == 2) then
@@ -856,6 +1333,18 @@ local function cells(w, L, btn, mask, fault, t)
   -- contours noirs, pointilles, textes
   local col = L.col
   for i = 1, nb do
+    -- ce qui decide du dessin d'une case (dessin retenu : une case inchangee n'est pas recomposee)
+    local c, key = B and B[i], 0
+    if c then
+      key = (ON[i] and 1 or 0) + (HI[i] and 2 or 0) + (FL[i] and 4 or 0) + (i > 1 and FL[i - 1] and 8 or 0)
+            + (DK[i] and 16 or 0) + (INK[i] ~= WHITE and 32 or 0) + (fault & POW[i] ~= 0 and 64 or 0)
+    end
+    if c and c.key == key and c.lay == L then
+      if not (c.on or GHOST) then
+        c.on = true
+        c.box:show()
+      end
+    elseif due(c) then
     local b = btn[i]
     local x, y, w0, h0 = bx[i], by[i], bw[i], bh[i]
     -- pas de pointilles sur un fond : ni celui de la case, ni celui de sa voisine de gauche
@@ -887,7 +1376,7 @@ local function cells(w, L, btn, mask, fault, t)
       else
         put(txt, p[1], p[2], p[3], WHITE, shadow)
       end
-      if floor(fault / POW[i]) % 2 == 1 then
+      if fault & POW[i] ~= 0 then
         -- la sortie de ce bouton n'obeit pas (inter logique non bistable, GV modifiee ailleurs...)
         local ix = rl[i] and rad[i] or 6
         local iw = w0 - ix - (rr[i] and rad[i] or 6)
@@ -897,11 +1386,13 @@ local function cells(w, L, btn, mask, fault, t)
         end
       end
     end
+    if c then c.key, c.lay = HOLD and -1 or key, L end
+    end
   end
 
   -- cadres colores : traces en dernier, rien ne les recouvre (ni pointilles, ni trait d'une case
   -- voisine) ; couleurs OFF d'abord, couleur ON ensuite
-  if cadre then
+  if cadre and due(B and B.frame) then
     for pass = 1, 2 do
       for i = 1, nb do
         if ED[i] and HI[i] == (pass == 2) then
@@ -910,6 +1401,25 @@ local function cells(w, L, btn, mask, fault, t)
       end
     end
   end
+end
+
+-- Boutons dont le clignotement est en phase eteinte (un bit par bouton). blk : boutons qui ont l'option BLINK
+local function phases(btn, blk, mask, t)
+  local ph = 0
+  for j = 1, #blk do
+    local i = blk[j]
+    local b = btn[i]
+    if (mask & POW[i] ~= 0) ~= (b.bLow or false) and (t % (b.bOn + b.bOff)) >= b.bOn then ph = ph + POW[i] end
+  end
+  return ph
+end
+
+local function blinkers(btn)
+  local l = {}
+  for i = 1, 6 do
+    if btn[i] and btn[i].bOn then l[#l + 1] = i end
+  end
+  return l
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -1150,7 +1660,13 @@ local function touch(w, event, ts)
     if event == EVT_TOUCH_FIRST then
       local i = hit(w, x, y, ftrBit)
       w.tp = i and { i = i, f = ftrBit, t = getTime() } or nil
+      w.tapped = false
     elseif event == EVT_TOUCH_TAP then
+      -- dessin retenu : un objet pose en plein ecran fait compter deux ou trois fois le meme appui a EdgeTX. Un seul
+      -- compte : le premier depuis que le doigt s'est pose
+      local t = getTime()
+      if LV and w.tapped and t - w.tapT < 30 then return end
+      w.tapped, w.tapT = true, t
       local i = hit(w, x, y, ftrBit)
       if i then
         send(w, i)
@@ -1179,6 +1695,15 @@ end
 
 -- par-dessus tout : surlignage de la case touchee, puis message bref
 local function overlays(w, t)
+  local Y = LV and w.lay
+  if LV then
+    if not Y or not Y.over then return end
+    if not w.tp and not w.toast then
+      hide(Y.over)
+      return
+    end
+    use(Y.over)
+  end
   local tp = w.tp
   if tp then
     local L = (tp.f == 1) and w.FTL or w.L
@@ -1202,6 +1727,7 @@ local function overlays(w, t)
       dText(bx + 14, by + 6, w.toast, MIDSIZE + WHITE)
     end
   end
+  if Y then use(nil) end
 end
 
 -- Fenetre d'information d'un bouton (option POPUP=) : demandee par le moteur a chaque appui (variable
@@ -1223,7 +1749,7 @@ local function popWrap(txt, f, maxw)
   return lines
 end
 local function popup(w, z, page, t)
-  local v = getShmVar(lib.SHM_POP)
+  local v = getShmVar(SHM_POP)
   if type(v) ~= "number" or v < 0 then v = 0 end
   if w.popV == nil then w.popV = v end           -- demarrage du widget : une demande ancienne ne s'affiche pas
   if v ~= w.popV then
@@ -1237,11 +1763,21 @@ local function popup(w, z, page, t)
     end
   end
   local p = w.pop
-  if not p then return end
-  if t >= p.tEnd then
+  if p and t >= p.tEnd then
     w.pop = nil
-    return
+    p = nil
   end
+  local Y = LV and w.lay
+  if Y then
+    if p == w.shownPop or STOP then return end
+    w.shownPop = p
+    if not p then
+      hide(Y.pop)
+      return
+    end
+    use(Y.pop)
+  end
+  if not p then return end
   if not p.box or p.zw ~= z.w or p.zh ~= z.h then
     -- police : la plus grande (24, puis 16 gras, puis 13) ou le texte tient en 3 lignes
     local bw = floor(z.w * 0.86)
@@ -1277,12 +1813,192 @@ local function popup(w, z, page, t)
   drawText(x + bw - vw - 8, y + bh - 17, ver, SMLSIZE + POP_DIM)
 end
 
+-- Barre du haut et trims (mode tactile). Dessin retenu : la barre est relue 5 fois par seconde, les trims a chaque fois
+local function bars(w, t)
+  local Y = LV and w.lay
+  if not Y then
+    topBar(w, w.page, w.n)
+    if w.cfg.trims then trims(w) end
+    return
+  end
+  origin(0, 0)
+  local zs = w.cfg.zones or lib.DEFZONES
+  for i = 1, #zs do
+    local z = zs[i]
+    if z.t == "SWITCH" then
+      -- l'etat d'un inter se voit tout de suite
+      local on = getSwitchValue(z.idx)
+      if on ~= z.was then z.was, w.tBar = on, nil end
+    end
+  end
+  if not w.tBar or t - w.tBar >= 20 or w.barV ~= w.v or w.barFull ~= w.full then
+    w.tBar, w.barV, w.barFull = t, w.v, w.full
+    use(Y.bar)
+    topBar(w, w.page, w.n)
+  end
+  if w.cfg.trims then
+    local tr = Y.tr
+    for i = 1, 4 do
+      local v = getValue(TRIMSRC[i])
+      if v ~= tr[i] then tr[i], w.trK = v, nil end
+    end
+    if not w.trK then
+      w.trK = true
+      use(Y.trims)
+      trims(w)
+    end
+  end
+  use(nil)
+  if HOLD then w.tBar, w.trK = nil, nil end
+end
+
+-- Dessin retenu, au repos : l'ecran est deja compose pour cet etat du moteur. Seuls le tableau d'etat, les alarmes, la
+-- barre du haut et les trims peuvent encore changer. Retourne faux si l'affichage doit etre recompose.
+local function rest(w, t)
+  if getShmVar(SHM_POP) ~= w.popV or (w.pop and t >= w.pop.tEnd) or w.pop ~= w.shownPop then return false end
+  local cfg = w.cfg
+  if #w.blk > 0 and phases(cfg.pages[w.page].btn, w.blk, w.mask, t) ~= w.ph then return false end
+  if w.six and lib.sixNow(cfg.six) ~= w.sixP then return false end
+  if w.ftrBit == 1 and cfg.ftr then
+    local v = getShmVar(SHM_FOOT)
+    if v ~= w.foot or (#w.blkF > 0 and phases(cfg.ftr.btn, w.blkF, v & 63, t) ~= w.phF) then return false end
+    if w.alarms then alarmDraw(w, t) end
+  elseif w.S.n > 0 then
+    statusDraw(w, t)
+  end
+  return not STOP
+end
+
+-- Tout l'affichage, pour l'etat publie par le moteur
+local function compose(w, L, F, t)
+  local cfg, page, mask, fault, lockBit = w.cfg, w.page, w.mask, w.fault, w.lockBit
+  local z, S = w.Z, w.S
+  local Y = LV and w.lay
+  if w.G then
+    -- mode tactile : barre du haut et trims, puis le contenu dans la zone des widgets
+    bars(w, t)
+    origin(w.G.cx, w.G.cy)
+  end
+  local btn = cfg.pages[page].btn
+  local ph = phases(btn, w.blk, mask, t)
+  local foot, phF, sixP = 0, 0, nil
+  if F then
+    foot = getShmVar(SHM_FOOT)
+    if type(foot) ~= "number" or foot < 0 then foot = 0 end
+    phF = phases(cfg.ftr.btn, w.blkF, foot & 63, t)
+  end
+  w.six = cfg.six and not F and lockBit == 0
+  if w.six then sixP = lib.sixNow(cfg.six) end
+  w.ph, w.foot, w.phF, w.sixP = ph, foot, phF, sixP
+  -- en bas : le menu Footer s'il est affiche, sinon le tableau d'etat
+  if Y and F then
+    for i = 1, S.n do
+      hide(Y.st[i])
+      Y.sk[i] = -1
+    end
+    if Y.mkd then
+      hide(Y.mkd)
+      hide(Y.mkp)
+      Y.mk = 0
+    end
+  end
+  if not F and S.n > 0 then statusDraw(w, t) end
+  -- titre : seulement s'il reste entierement au-dessus du menu Footer
+  if due(Y and Y.title) and L.title and lockBit == 0 then
+    if not L.tbot then
+      local _, th = sizeText(L.title, FONTS[L.tfi])
+      L.tbot = L.ty + th
+    end
+    if not F or L.tbot <= F.y0 then put(L.title, L.tfi, L.tx, L.ty, WHITE, cfg.shadow) end
+  end
+  cells(w, L, btn, mask, fault, ph, Y and Y.page)
+  -- selecteur 6 positions : repere jaune sur la case de la position physique quand ce n'est pas le bouton
+  -- actif (apres un changement de page, il faut passer par une autre position, ou l'inter SIXPOS_APPLY)
+  if w.six then
+    local p = sixP
+    if due(Y and Y.six) and p and btn[p] and L.bx[p] and mask & POW[p] == 0 then
+      local r = math.max(3, floor(math.min(L.bw[p], L.bh[p]) * 0.09))
+      local x, y = L.bx[p] + L.bw[p] - r - 4, L.by[p] + r + 4
+      fillCircle(x, y, r + 1, BLACK)
+      fillCircle(x, y, r, SIX_MARK)
+    end
+  elseif Y and Y.six then
+    hide(Y.six)
+  end
+  if due(Y and Y.digits) and L.ind then
+    for row = 1, L.rows do digitCell(w, L, row, mask) end
+  end
+  if F then
+    cells(w, F, cfg.ftr.btn, foot & 63, (foot >> 6) & 63, phF, Y and Y.ftr)
+    if w.alarms then alarmDraw(w, t) end
+  elseif Y and Y.ftr then
+    hide(Y.ftr.fill)
+    for i = 1, 6 do hide(Y.ftr[i]) end
+    hide(Y.ftr.frame)
+    hide(Y.alarm)
+    for i = 1, S.n do Y.ak[i] = -1 end
+  end
+  if lockBit == 1 then
+    -- radio verrouillee : texte au milieu, entre les boutons de la page et le tableau d'etat, dans la
+    -- plus grande police ou il tient en largeur ; il deborde sur les cases s'il le faut. Sa place ne
+    -- depend pas du menu Footer : le texte ne bouge pas quand le menu s'affiche ou disparait
+    local lk = w.lk
+    if not lk then
+      local txt = cfg.lockText
+      local tiers = lib.TIERS
+      local fi, tw, th
+      -- la tres grande police du firmware n'a que les caracteres ASCII : un texte accentue (ou dans une
+      -- autre ecriture) commence au palier suivant
+      local k0 = string.find(txt, "[\128-\255]") and 2 or 1
+      for k = k0, #tiers do
+        fi = tiers[k]
+        tw, th = sizeText(txt, FONTS[fi])
+        if tw <= z.w - 8 then break end
+      end
+      lk = { txt, fi, floor((z.w - tw) / 2), th }
+      if lk[3] < 0 then lk[3] = 0 end
+      w.lk = lk
+    end
+    local ytop = L.rows * L.rh
+    local ybot = z.h - S.h
+    local y = floor((ytop + ybot) / 2 - lk[4] * 0.47 + 0.5)
+    if y + lk[4] > z.h then y = z.h - lk[4] end
+    if y < 0 then y = 0 end
+    if due(Y and Y.lock) then put(lk[1], lk[2], lk[3], y, RED, true) end
+  elseif Y and Y.lock then
+    hide(Y.lock)
+  end
+  if cfg.noNav and not w.navWarned then
+    -- plusieurs pages et rien pour les tourner : dit une fois, dans la fenetre d'information
+    w.navWarned = true
+    w.pop = { txt = lib.T("W_NO_NAV"), tEnd = t + 600 }
+  end
+  popup(w, z, page, t)
+  if Y then use(nil) end
+end
+
+-- Menu Footer compose d'avance, sans le montrer, pendant que rien ne bouge : il s'affiche ensuite d'un coup
+local function warm(w)
+  if not w.FTL then
+    footerLayout(w)
+    return
+  end
+  local cfg, F = w.cfg, w.FTL
+  if not F.err then
+    GHOST = true
+    cells(w, F, cfg.ftr.btn, 0, 0, 0, w.lay.ftr)
+    use(nil)
+    GHOST = false
+  end
+  w.lay.warm = not STOP
+end
+
 local function draw(w)
   local cfg = w.cfg
 
   -- le moteur est-il vivant ?
   local t = getTime()
-  local bt = getShmVar(lib.SHM_BEAT)
+  local bt = getShmVar(SHM_BEAT)
   if bt ~= w.beat then
     w.beat = bt
     w.tBeat = t
@@ -1293,8 +2009,28 @@ local function draw(w)
     return
   end
 
-  local page, n, mask, fault, status, ftrBit, lockBit = lib.unpack(getShmVar(lib.SHM_STATE))
-  if status ~= 0 then
+  local v = getShmVar(SHM_STATE)
+  local z = w.zone
+  if w.calm == v and w.zw == z.w and w.zh == z.h then
+    -- dessin retenu : l'ecran montre deja cet etat
+    if w.G then
+      bars(w, t)
+      origin(w.G.cx, w.G.cy)
+    end
+    local ok = rest(w, t)
+    use(nil)
+    if ok then
+      if cfg.ftr and w.ftrBit == 0 and not w.lay.warm then warm(w) end
+      return
+    end
+  end
+  w.calm = nil
+  if v ~= w.v then
+    w.v = v
+    w.page, w.n, w.mask, w.fault, w.status, w.ftrBit, w.lockBit = lib.unpack(v)
+  end
+  local page = w.page
+  if w.status ~= 0 then
     -- le message est lu sur la carte SD et compose au plus une fois toutes les 2 s, pas a chaque affichage
     if not w.emsg or (t - w.emsgT) > 200 then
       w.emsg = "SwPage - " .. lib.T("W_ENGINE_ERROR") .. "\n" .. string.sub(lib.readFile(lib.ERRFILE) or "", 1, 300)
@@ -1303,7 +2039,10 @@ local function draw(w)
     message(w, w.emsg)
     return
   end
-  if page < 1 then return end          -- demarrage : rien a afficher pour l'instant
+  if page < 1 then                     -- demarrage : rien a afficher pour l'instant
+    hideAll(w)
+    return
+  end
   if page > #cfg.pages then
     w.mChanged = w.mChanged or ("SwPage - " .. lib.T("W_CONFIG_CHANGED"))
     message(w, w.mChanged)
@@ -1311,7 +2050,6 @@ local function draw(w)
   end
 
   -- zone : ecran 1 x 1 avec barre de titre, ou plein ecran
-  local z = w.zone
   if w.zw ~= z.w or w.zh ~= z.h then
     w.zw, w.zh = z.w, z.h
     w.L, w.S, w.FTL, w.lk, w.zerr, w.G, w.Z = nil, nil, nil, nil, nil, nil, z
@@ -1343,10 +2081,19 @@ local function draw(w)
       w.S = { err = e }
     else
       S.pl = {}
-      for i = 1, S.n do S.pl[i] = {} end
+      w.alarms = false
+      for i = 1, S.n do
+        S.pl[i] = {}
+        local cell = cfg.status[i]
+        if cell then
+          cell.src, cell.lv = MIXSRC_CH1 + cell.ch - 1, false
+          for k = 1, #cell.vals do w.alarms = w.alarms or cell.vals[k].bOn ~= nil end
+        end
+      end
       w.S = S
     end
     w.info, w.pre = {}, 1
+    w.blkF = cfg.ftr and blinkers(cfg.ftr.btn) or {}
     return
   end
   if w.S.err then
@@ -1398,14 +2145,38 @@ local function draw(w)
     if w.pqi > #w.pq then w.pq = nil end
     return
   end
-  local ftr = ftrBit == 1 and cfg.ftr
+  local Y = w.lay
+  if LV then
+    -- couches faites pour un message seul ou une autre disposition, objets faits pour le plein ecran, ou trop d'objets :
+    -- l'ecran est refait a neuf (rare : EdgeTX 2.12 ne rend pas toute la memoire des objets detruits)
+    if Y and (Y.n ~= w.S.n or Y.touch ~= (w.G ~= nil) or (not FULL and (FOBJ ~= Y.f0 or NOBJ - Y.n0 > MAXOBJ))) then
+      use(nil)
+      lvgl.clear()
+      w.lay, Y = nil, nil
+    end
+    if not Y then
+      forget(w)
+      Y = layers(w)
+      Y.tr = {}
+      return
+    end
+    if Y.zw ~= w.zone.w or Y.zh ~= w.zone.h then
+      -- plein ecran d'EdgeTX, ou retour : tout change de place, le tableau d'etat aussi
+      resize(Y, w.zone.w, w.zone.h)
+      hideAll(w)
+    end
+  end
+  local ftr = w.ftrBit == 1 and cfg.ftr
   if ftr and not w.FTL then
     -- menu Footer : sa mise en page est faite seule dans son appel (comme le premier affichage d'une page)
     footerLayout(w)
     return
   end
   local L = w.L
-  if not L or L.page ~= page then L = layout(w, page) end
+  if not L or L.page ~= page then
+    L = layout(w, page)
+    w.blk = blinkers(cfg.pages[page].btn)
+  end
   if L.err then
     message(w, "SwPage - " .. L.err)
     return
@@ -1415,79 +2186,12 @@ local function draw(w)
     message(w, "SwPage - " .. F.err)
     return
   end
-  if w.G then
-    -- mode tactile : barre du haut et trims, puis le contenu dans la zone des widgets
-    topBar(w, page, n)
-    if cfg.trims then trims(w) end
-    origin(w.G.cx, w.G.cy)
+  if w.msgOn then
+    -- un message etait affiche : tout est recompose
+    hideAll(w)
   end
-  -- en bas : le menu Footer s'il est affiche, sinon le tableau d'etat
-  if not F and w.S.n > 0 then statusDraw(w, t) end
-  -- titre : seulement s'il reste entierement au-dessus du menu Footer
-  if L.title and lockBit == 0 then
-    if not L.tbot then
-      local _, th = sizeText(L.title, FONTS[L.tfi])
-      L.tbot = L.ty + th
-    end
-    if not F or L.tbot <= F.y0 then put(L.title, L.tfi, L.tx, L.ty, WHITE, cfg.shadow) end
-  end
-  cells(w, L, cfg.pages[page].btn, mask, fault, t)
-  -- selecteur 6 positions : repere jaune sur la case de la position physique quand ce n'est pas le bouton
-  -- actif (apres un changement de page, il faut passer par une autre position, ou l'inter SIXPOS_APPLY)
-  local six = cfg.six
-  if six and not F and lockBit == 0 then
-    local p = lib.sixNow(six)
-    if p and cfg.pages[page].btn[p] and L.bx[p] and floor(mask / POW[p]) % 2 == 0 then
-      local r = math.max(3, floor(math.min(L.bw[p], L.bh[p]) * 0.09))
-      local x, y = L.bx[p] + L.bw[p] - r - 4, L.by[p] + r + 4
-      fillCircle(x, y, r + 1, BLACK)
-      fillCircle(x, y, r, SIX_MARK)
-    end
-  end
-  if L.ind then
-    for row = 1, L.rows do digitCell(w, L, row, mask) end
-  end
-  if F then
-    local v = getShmVar(lib.SHM_FOOT)
-    if type(v) ~= "number" or v < 0 then v = 0 end
-    cells(w, F, cfg.ftr.btn, v % 64, floor(v / 64) % 64, t)
-    -- alarmes du tableau d'etat (cases qui clignotent) : par-dessus le Footer, pendant leur phase allumee
-    if w.S.n > 0 then statusDraw(w, t, true) end
-  end
-  if lockBit == 1 then
-    -- radio verrouillee : texte au milieu, entre les boutons de la page et le tableau d'etat, dans la
-    -- plus grande police ou il tient en largeur ; il deborde sur les cases s'il le faut. Sa place ne
-    -- depend pas du menu Footer : le texte ne bouge pas quand le menu s'affiche ou disparait
-    local lk = w.lk
-    if not lk then
-      local txt = cfg.lockText
-      local tiers = lib.TIERS
-      local fi, tw, th
-      -- la tres grande police du firmware n'a que les caracteres ASCII : un texte accentue (ou dans une
-      -- autre ecriture) commence au palier suivant
-      local k0 = string.find(txt, "[\128-\255]") and 2 or 1
-      for k = k0, #tiers do
-        fi = tiers[k]
-        tw, th = sizeText(txt, FONTS[fi])
-        if tw <= z.w - 8 then break end
-      end
-      lk = { txt, fi, floor((z.w - tw) / 2), th }
-      if lk[3] < 0 then lk[3] = 0 end
-      w.lk = lk
-    end
-    local ytop = L.rows * L.rh
-    local ybot = z.h - w.S.h
-    local y = floor((ytop + ybot) / 2 - lk[4] * 0.47 + 0.5)
-    if y + lk[4] > z.h then y = z.h - lk[4] end
-    if y < 0 then y = 0 end
-    put(lk[1], lk[2], lk[3], y, RED, true)
-  end
-  if cfg.noNav and not w.navWarned then
-    -- plusieurs pages et rien pour les tourner : dit une fois, dans la fenetre d'information
-    w.navWarned = true
-    w.pop = { txt = lib.T("W_NO_NAV"), tEnd = t + 600 }
-  end
-  popup(w, z, page, t)
+  compose(w, L, F, t)
+  if LV and not STOP then w.calm = v end
 end
 
 local function create(zone, options)
@@ -1497,7 +2201,7 @@ local function create(zone, options)
             and fillTri and fillCircle) then
       error("EdgeTX 2.12 or newer is required", 0)       -- avant la bibliotheque : pas encore de langue
     end
-    if not lib then
+    if not lib or not lib.begin then
       local chunk, lerr = loadScript(LIBFILE)
       if not chunk then error("library missing or unreadable: " .. LIBFILE .. " " .. tostring(lerr or ""), 0) end
       lib = chunk()
@@ -1507,14 +2211,16 @@ local function create(zone, options)
     appColors()
     local c0 = getShmVar(lib.SHM_CMD)
     w.seq = (type(c0) == "number" and c0 > 0) and floor(c0 / 16) or 0
+    loading = loading + 1
   end)
-  if not ok then w.err = "SwPage - " .. tostring(e) end
+  if not ok then w.err, w.st = "SwPage - " .. tostring(e), nil end
   return w
 end
 
 local function update(w, options)
   w.options = options
   w.L, w.S, w.FTL, w.zw = nil, nil, nil, nil
+  if w.lay then forget(w) end
 end
 
 local function refresh(w, event, touchState)
@@ -1531,12 +2237,26 @@ local function refresh(w, event, touchState)
       if st.err then w.err = "SwPage - " .. st.err end
       lib.freeTexts()                -- textes relus seulement si un message est a afficher
     end
+    if not w.st then
+      loading = loading - 1
+      -- la lecture du fichier ne sert plus : sa place en memoire est rendue
+      if loading == 0 then lib.dropReader() end
+    end
     w.tBeat = getTime()
     return
   end
+  FULL, WORK, STOP, HOLD = false, 0, false, false
   if not w.cfg then
     message(w, w.err or "SwPage - error")
     return
+  end
+  if w.retry then
+    -- apres une erreur inattendue : nouvel essai toutes les 2 s
+    if getTime() < w.retry then
+      message(w, w.eTxt)
+      return
+    end
+    w.retry = nil
   end
   if w.G or (w.cfg.touch and w.zone.h == LCD_H) then
     -- mode tactile : le widget recoit des evenements seulement en plein ecran (appui long sur la vue)
@@ -1552,6 +2272,7 @@ local function refresh(w, event, touchState)
       toast(w, lib.T("W_TOUCH_HINT"), 300)
     end
     if full and event ~= 0 and w.G then pcall(touch, w, event, touchState) end
+    FULL = full
   end
   local ok, e = pcall(draw, w)
   origin(0, 0)
@@ -1559,11 +2280,17 @@ local function refresh(w, event, touchState)
   if not ok then
     -- erreur inattendue : affichee, sans jamais remonter au firmware (qui desactiverait le widget)
     w.L, w.S, w.FTL, w.zw = nil, nil, nil, nil
-    pcall(message, w, "SwPage - " .. tostring(e))
+    w.eTxt, w.retry = "SwPage - " .. tostring(e), getTime() + 200
+    if LV then
+      CUR, w.lay = nil, nil
+      forget(w)
+      pcall(lvgl.clear)
+    end
+    pcall(message, w, w.eTxt)
   end
 end
 
 local function background(w)
 end
 
-return { name = "SwPage", options = {}, create = create, update = update, refresh = refresh, background = background }
+return { name = "SwPage", options = {}, create = create, update = update, refresh = refresh, background = background, useLvgl = LV }

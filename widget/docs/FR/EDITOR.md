@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.19.2
+Version 0.20.0
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre l'ensemble d'un modèle (fichier des boutons, modèle EdgeTX, réglages de la radio) depuis votre copie de la carte ou depuis la radio, vous le modifiez d'un clic, et il sauvegarde tout ensemble. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -216,7 +216,7 @@ Le fichier s'ouvre en mode **TEST** (en vert). Sur l'aperçu, une pastille verte
 | Appuyer sur un bouton | Cliquez sur sa touche ou sur sa case, ou tapez 1 à 6 au clavier. |
 | Changer de page | Cliquez sur les flèches sous l'écran, ou utilisez ← et → au clavier. |
 | Afficher le menu Footer | Activez l'interrupteur **Footer** (le nom de chaque interrupteur est écrit juste au-dessus). |
-| Entendre les annonces | Activez l'interrupteur **Audio**. Les annonces sont celles des boutons, des pages et des cases du tableau d'état. Celles des fonctions Play track du modèle s'entendent toujours : sur la radio non plus, l'interrupteur `MUTE` ne les coupe pas. |
+| Entendre les annonces | Activez l'interrupteur **Audio**. Les annonces sont celles des boutons, des pages et des cases du tableau d'état. Celles des fonctions Play track et des [scripts Lua du modèle](#les-scripts-lua-du-modèle) s'entendent toujours : sur la radio non plus, l'interrupteur `MUTE` ne les coupe pas. |
 | Entendre et voir les bips | Regardez le haut-parleur **Bips**, à droite d'**Armé** : il s'allume à chaque bip de la radio (voir [ci-dessous](#les-bips)). |
 | Commander le test avec la vraie radio | Branchez-la en USB, en mode Joystick (voir [ci-dessous](#la-vraie-radio)). |
 | Essayer le verrouillage en vol | Activez l'interrupteur **Armé**. Si le cadenas est fermé, VERROUILLE s'affiche et les boutons sont bloqués ; si seuls des trims tournent les pages, les flèches ne les tournent plus. |
@@ -482,7 +482,7 @@ L'éditeur travaille toujours sur **un ensemble**, celui d'un modèle :
 | Le fichier des boutons | `/SCRIPTS/SWPAGE/<modèle>.txt` |
 | Le modèle EdgeTX | `/MODELS/<fichier>.yml`, celui qui porte le nom du modèle |
 | Les réglages de la radio | `/RADIO/radio.yml` |
-| Les fichiers utilisés | l'image du modèle (`/IMAGES/`), les annonces des boutons et des fonctions spéciales (`/SOUNDS/`), les scripts des fonctions spéciales, des LED et des mixages, les widgets Lua des écrans |
+| Les fichiers utilisés | l'image du modèle (`/IMAGES/`), les annonces des boutons et des fonctions spéciales (`/SOUNDS/`), les scripts des fonctions spéciales, des LED et des mixages avec les sons qu'ils nomment et les fichiers qu'ils ouvrent, les widgets Lua des écrans |
 
 Cet ensemble vient d'un seul endroit, le **lieu de travail** : la structure de Companion, ou la radio branchée en USB. Il est rappelé en haut des deux menus, avec l'état « tout est sauvegardé » ou « modifications non sauvegardées ».
 
@@ -603,6 +603,12 @@ La partie **Relier** de la page Modèle montre la radio, ce que fait chaque comm
 
 **Les positions.** Sous chaque nom, les signes disent dans quelle position les commandes doivent être : `SB↓ + SF↓` pour le mode tortue, `S1 < −90 %` pour un potentiomètre. **OFF :** devant les positions signale une commande qui coupe au lieu d'activer : `OFF : SB− + SF↓` coupe un airmode actif le reste du temps. Quand un réglage est choisi, ces positions apparaissent aussi sur la radio, à côté du nom de chaque commande.
 
+**Les valeurs.** Quand un réglage est choisi, **Ce que donne chaque position** montre la valeur envoyée en µs, le texte de la case du tableau d'état et les annonces, avec un bouton pour les entendre. Quand une commande est choisie, **Rôle de chaque position** dit ce que fait chacune de ses positions, pour tous les réglages qui l'utilisent. Les valeurs sont calculées par le mixeur du modèle, avec les limites et le sens de la sortie : aucune n'est déduite d'un nom.
+
+**Couper les annonces.** L'interrupteur `MUTE` du fichier des boutons a sa propre carte. Les mots « sauf SC− », derrière une annonce ou un bip, disent dans quelle position il ne s'entend pas.
+
+**Cette voie sert à.** Le nom d'une voie peut convenir à plusieurs fonctions : une voie nommée `OSD` peut choisir un profil d'OSD ou masquer l'OSD. Si elle envoie trois valeurs, c'est un choix de profil. Si elle n'en envoie que deux, l'éditeur montre les valeurs et vous demande ce qu'elle fait ; **Cette voie sert à** permet d'en changer. Cette réponse est gardée sur cet appareil, pour ce modèle.
+
 **Lecture** montre tout sans rien pouvoir changer. **Écriture** permet de relier et de régler.
 
 ### Relier
@@ -655,6 +661,19 @@ Une voie réglée à la main, sur la radio ou dans Companion, se règle ici comm
 Pour un armement réglé à la main, l'éditeur l'essaie et signale les cas où il armerait sans le geste attendu. **Corriger ces points…** l'écrit selon les quatre règles ci-dessus, avec les mêmes valeurs, le même nom, les mêmes bips et les mêmes délais, après avoir montré l'avant et l'après. **Donner un nom à chaque position…** fait de même pour un interrupteur envoyé directement sur une voie, comme les modes de vol.
 
 Les boutons qui règlent une variable globale, par exemple une limite de gaz, montrent la valeur donnée par chacun, à changer sur place, et les gaz obtenus manche à fond. Les mélanges d'ailes, les courbes et les phases de vol restent dans les autres parties de la page Modèle. **Voir ce que l'éditeur écrit**, ou **Voir les lignes de ce réglage**, mène à chaque réglage.
+
+### Les scripts Lua du modèle
+
+Un modèle peut lancer d'autres scripts Lua que celui d'EdgeTX Switcher, écrits par vous ou par quelqu'un d'autre : par une fonction spéciale **Lua script** (`/SCRIPTS/FUNCTIONS/`), ou comme script de mixage (`/SCRIPTS/MIXES/`). L'éditeur lit leurs fichiers dans l'ensemble ou dans le lieu de travail, et les essaie en arrière-plan : chaque commande de la radio est bougée, seule puis avec une autre, et l'éditeur note ce que le script dit ou fait.
+
+- **Sur la carte d'un réglage**, une ligne donne les annonces de chaque position : `annonc : ↑ osd1 · − osd2 · ↓ osd3, sauf SC−`. Le tableau **Ce que donne chaque position** permet de les entendre.
+- **Sur une commande**, **Rôle de chaque position** nomme les scripts qui l'utilisent, ce qu'ils disent et ce qu'elle les empêche de dire.
+- **Scripts Lua du modèle**, plus bas, donne la liste des scripts avec leur fonction spéciale, et ce qui ne va pas : fichier absent, erreur et numéro de ligne, script qui ne se termine jamais, ou script en trop (la radio en exécute neuf au plus, scripts de mixage et de LED compris).
+- Ce qu'un script fait d'une mesure de télémétrie, de l'heure ou d'une valeur calculée n'est pas détaillé : les noms de ce qu'il lit sont donnés.
+
+Ces scripts font partie de l'ensemble : ils sont sauvegardés et copiés avec le modèle, comme les sons qu'ils nomment et les fichiers qu'ils ouvrent. Dans la partie **TEST**, ils sont exécutés et leurs annonces s'entendent.
+
+Les widgets et les outils (menu **SYS**) ne commandent rien dans le modèle : ils ne sont pas montrés ici. Un script fourni seulement sous sa forme compilée (`.luac`) ne peut pas être lu.
 
 ### Les planches à imprimer
 
@@ -748,11 +767,13 @@ La partie **TEST** calcule le modèle comme la radio, toutes les 10 ms : bougez 
 
 **Interrupteurs momentanés et trims.** SF et les deux boutons de chaque trim (− et +) agissent tant que vous appuyez. Le **cadenas** à côté garde l'appui, pour essayer plusieurs commandes ensemble ; **Tout relâcher** les libère tous. Afficher le menu Footer ferme le cadenas de l'interrupteur qui l'appelle. Les trims portent le nom de leur place sur la radio (T1 horizontal droit, T2 vertical droit, T3 vertical gauche, T4 horizontal gauche) et celui de leur manche. Ils sont dessinés à leur place : T3 et T2 entre les deux manches, T4 et T1 dessous. Leur valeur, ou « désactivé », s'affiche entre les deux boutons ; un appui maintenu se répète comme sur la radio, et un trim choisi dans `PAGE_PREV` / `PAGE_NEXT` tourne la page.
 
-**Les boutons SW1 à SW6** agissent par les pages d'EdgeTX Switcher, comme sur la radio. Le cadre **EdgeTX Switcher** montre la page en cours (◀ ▶ pour tourner les pages) et ses six boutons ; un appui fait ce que fait le script : groupes RADIO ou EXCLU, boutons momentanés, inters logiques Sticky basculés, variables globales écrites (valeur active ou inactive), page tournée par la variable de compteur, boutons bloqués quand la radio est armée (verrouillage). Ce comportement a été vérifié avec le firmware compilé depuis ses sources (3360 états avec les appels du script). Sans le fichier des boutons de ce modèle, SW1 à SW6 se manipulent directement, et c'est indiqué. Les scripts des [LEDs des manches](#les-manches-et-leurs-leds) sont exécutés ; les autres scripts Lua du modèle sont nommés comme non simulés.
+**Les boutons SW1 à SW6** agissent par les pages d'EdgeTX Switcher, comme sur la radio. Le cadre **EdgeTX Switcher** montre la page en cours (◀ ▶ pour tourner les pages) et ses six boutons ; un appui fait ce que fait le script : groupes RADIO ou EXCLU, boutons momentanés, inters logiques Sticky basculés, variables globales écrites (valeur active ou inactive), page tournée par la variable de compteur, boutons bloqués quand la radio est armée (verrouillage). Ce comportement a été vérifié avec le firmware compilé depuis ses sources (3360 états avec les appels du script). Sans le fichier des boutons de ce modèle, SW1 à SW6 se manipulent directement, et c'est indiqué. 
+
+**Les scripts Lua** du modèle et de la radio sont exécutés 20 fois par seconde, comme sur la radio : ceux des [LEDs des manches](#les-manches-et-leurs-leds), des fonctions spéciales et des mixages. Leurs annonces s'entendent, et ce qu'ils changent (inters logiques, variables globales, sorties de mixage) agit sur l'essai. Un script absent ou en erreur est nommé sous les commandes.
 
 ![TEST : modèle armé, voies, écran et inters logiques en direct](img/editor_model_test.jpg)
 
-Ce calcul est celui du firmware EdgeTX 2.12 : il a été comparé, état par état, au firmware compilé depuis ses sources, sur des modèles d'essai qui utilisent toutes les fonctions (inters logiques, phases de vol avec fondus, variables globales, entrées, courbes, mixages, délais et ralentis, sorties, fonctions Override et Adjust GV, minuteurs, bips). La télémétrie, les scripts Lua autres qu'EdgeTX Switcher et que ceux des LEDs, et l'écolage ne sont pas simulés (valeur 0, inter éteint) ; l'outil l'indique quand le modèle les utilise. Avant de voler, vérifiez toujours au sol, hélices retirées, sur la radio elle-même.
+Ce calcul est celui du firmware EdgeTX 2.12 : il a été comparé, état par état, au firmware compilé depuis ses sources, sur des modèles d'essai qui utilisent toutes les fonctions (inters logiques, phases de vol avec fondus, variables globales, entrées, courbes, mixages, délais et ralentis, sorties, fonctions Override et Adjust GV, minuteurs, bips, groupes de boutons, plateau d'hélicoptère). Ce qu'un script Lua reçoit de la radio a été comparé de la même façon : toutes les sources, toutes les positions, la description complète de deux modèles, 209 appels et 69 annonces. La télémétrie et l'écolage ne sont pas simulés (valeur 0, inter éteint), sauf ce que vous demandez dans **Télémétrie simulée** ; l'outil l'indique quand le modèle les utilise. Avant de voler, vérifiez toujours au sol, hélices retirées, sur la radio elle-même.
 
 ### Modifier les inters logiques
 
@@ -1011,6 +1032,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.20.0 | **Relier** dit exactement ce que fait le modèle : valeur, texte et annonces de chaque position, calculés par le mixeur ; rôle de chaque position d'une commande ; carte **Couper les annonces**. **Scripts Lua du modèle**, quel qu'en soit l'auteur : lus, essayés, leurs annonces placées sur les commandes, exécutés dans **TEST**, copiés avec leurs sons. Une voie dont le nom convient à plusieurs fonctions (`OSD`, `LED`) est reconnue à ses valeurs, ou demandée. Profils de LEDs de Betaflight et écrans d'OSD d'INAV ajoutés aux besoins. Groupes de boutons de la radio, boutons des modèles EdgeTX 2.10 et 2.11, plateau d'hélicoptère et capteurs utilisés comme interrupteurs simulés comme sur la radio. Une fonction spéciale écrite par une ancienne version d'EdgeTX n'est plus montrée comme désactivée. Manuels traduits dans les 14 langues de la radio. |
 | 0.19.2 | **Relier** : une commande qui coupe au lieu d'activer est reconnue et signalée par **OFF**, sur l'écran, dans l'essai et sur les planches. Les 20 radios sont redessinées d'après les manuels des fabricants : contours, interrupteurs d'épaule, curseurs des flancs, boutons plats, molettes, et une vue de dos pour les commandes placées derrière. |
 | 0.19.1 | **Relier** : les interrupteurs d'épaule sont dessinés là où tombent les doigts, les câbles passent au-dessus de la rangée d'interrupteurs au lieu de la traverser. Les planches s'enregistrent en un seul PDF vectoriel. Une limite de gaz montre les gaz vraiment envoyés. Une radio choisie dans les réglages apparaît tout de suite, sur la page Modèle aussi, et reste choisie à la prochaine ouverture ; tous ses interrupteurs, potentiomètres et trims sont dessinés et nommés, même ceux que les fichiers ouverts n'ont pas. |
 | 0.19.0 | **Relier** refait : la radio dessinée avec ses commandes à leur place (20 radios), trims et LEDs des manches compris, une page par page de boutons, un câble différent par lien, les positions écrites (`SB↓ + SF↓`), seuls les câbles de ce qui est choisi. Les réglages faits à la main se changent sur place, sans toucher au reste. Bips, annonces, vibreur et LEDs par position ; potentiomètre vers le haut ou vers le bas ; boutons créés sur les touches libres. **Planches à imprimer**, en couleurs ou en gris. Le fond de l'aperçu est celui du thème de la radio, sans réglage. |
