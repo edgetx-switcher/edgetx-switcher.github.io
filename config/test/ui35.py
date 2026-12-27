@@ -117,7 +117,10 @@ async def main():
         ctx, pg = await page(b, errs); await start(pg, url, card(MISS)); await pg.wait_for_timeout(500); k = await badge(); check(k[0] == 'check warn' and k[1] == '1' and not k[2], 'something to check in the model counts on the Buttons page: %r' % k); await pg.click('#bCheck'); await pg.click('#ptsModel'); await pg.wait_for_timeout(300); check(await pg.evaluate("__etxTest.MV.on") and await panel() and 'L45' in await pg.inner_text('#drawer') and await badge() == k, 'its line opens the Model page and its panel, the same count'); await ctx.close()
 
         # ================= one test for the two pages =================
-        ctx, pg = await page(b, errs); await start(pg, url); check(not await said(pg), 'opening says nothing')
+        # the announcements of the model (Play track); the names written in the status table are texts, which the radio never says (0.21.0)
+        SAYS = OWN.replace('customFn: \r\n', 'customFn: \r\n' + ''.join('   %d:\r\n      swtch: "%s"\r\n      func: PLAY_TRACK\r\n      def: "%s,1,!1x"\r\n' % (20 + i, w, f) for i, (w, f) in enumerate((('L60', 'armed'), ('!L60', 'disarm'), ('SA1', 'mdv_horz'), ('SA2', 'mdv_acro')))), 1); assert SAYS != OWN
+        ctx, pg = await page(b, errs); await start(pg, url); await model(pg); await flip(pg, 'arm', '#mvTestBar'); check(await tog(pg, 'arm', '#mvTestBar') and not await said(pg), 'armed: the model has no announcement for it, and nothing is said, as on the radio'); await ctx.close()
+        ctx, pg = await page(b, errs); await start(pg, url, card(SAYS)); check(not await said(pg), 'opening says nothing')
         check(await sld(pg, 1) == [0, 'DISARMED'] and await sld(pg, 4) == [-100, 'ANGLE'], 'Buttons page: the ranges show the channels of the model')
         await model(pg); await sw(pg, 'SE', 2); await pg.wait_for_timeout(100); check(not await tog(pg, 'arm', '#mvTestBar') and await ch(pg, 5) == 0, 'Model page: SE alone does not arm')
         await pg.evaluate("(() => { const e = document.querySelector('input[data-stick=Thr]'); e.value = -100; e.dispatchEvent(new Event('input')); })()"); await pg.wait_for_timeout(200)
@@ -208,15 +211,10 @@ async def main():
         # the model plays the same announcement by a special function: heard once; another file is played by the model alone
         PLAY = OWN.replace('customFn: \r\n', 'customFn: \r\n   20:\r\n      swtch: "L60"\r\n      func: PLAY_TRACK\r\n      def: "armed,1,1x"\r\n   21:\r\n      swtch: "SD2"\r\n      func: PLAY_TRACK\r\n      def: "hello,1,1x"\r\n', 1); assert PLAY != OWN
         ctx, pg = await page(b, errs); await start(pg, url, card(PLAY))
-        # the model reads a bistable switch written by the script at its next 100 ms: the cell speaks first or the special function does, by the moment of the press. Every moment is tried,
-        # far enough apart (1.6 s) for one not to hide the next
-        FROM0 = "k => { document.querySelector('#simbar .simtop .btn.small').click(); if (__etxTest.S.armed) return null; __etxTest.T.step(k); document.querySelector('#stagebar [data-tt=arm]').click(); return [__etxTest.S.armed, window.__said.length]; }"; first = set()
-        for k in range(0, 10):
-            r = await pg.evaluate(FROM0, k); check(r and r[0], 'started again, %d ms, armed' % (10 * k)); first.add(r[1]); x = await said(pg, 1600); check(x == ['armed'], 'armed, %d ms: the special function and the status cell say the same file, heard once %r' % (10 * k, x))
-        check(first == {0, 1}, 'both orders were met: the cell first, the special function first')
-        await flip(pg, 'arm'); check(await said(pg, 900) == ['disarm'], 'disarmed: said by the status cell')
-        for k in (0, 5):
-            await pg.wait_for_timeout(1000); r = await pg.evaluate(FROM0, k); await pg.wait_for_timeout(350); await flip(pg, 'arm', w=350); await flip(pg, 'arm', w=0); x = await said(pg, 700); check(r[1] == (k == 0) and x == ['armed', 'disarm', 'armed'], 'armed, disarmed, armed again at once, the %s first: each one heard, once %r' % ('cell' if k else 'special function', x))
+        # the same name is written in the status table: at every moment of the press it is heard once, said by the special function
+        FROM0 = "k => { document.querySelector('#simbar .simtop .btn.small').click(); if (__etxTest.S.armed) return null; __etxTest.T.step(k); document.querySelector('#stagebar [data-tt=arm]').click(); return __etxTest.S.armed; }"
+        for k in range(0, 10, 3): r = await pg.evaluate(FROM0, k); check(r, 'started again, %d ms, armed' % (10 * k)); x = await said(pg, 1600); check(x == ['armed'], 'armed, %d ms: heard once %r' % (10 * k, x))
+        await flip(pg, 'arm'); check(not await said(pg, 900), 'disarmed: only written in the status table, not said'); await flip(pg, 'arm', w=350); await flip(pg, 'arm', w=350); await flip(pg, 'arm', w=0); x = await said(pg, 700); check(x == ['armed', 'armed'], 'armed, disarmed, armed again at once: each one heard, once %r' % x)
         await model(pg, 'test'); await sw(pg, 'SD', 2); check(await said(pg) == ['hello'], 'SD down on the Model page: the track of the special function'); await ctx.close()
 
         # ================= touch mode: top bar and trims drawn by the widget follow the model =================
@@ -233,7 +231,7 @@ async def main():
         await pg.click('#bUndo'); await pg.wait_for_timeout(250); await model(pg, 'scr'); check('App mode' in await pg.inner_text('[data-key="scr:0"] .mvct'), 'undone: touch mode again'); await ctx.close()
 
         # ================= without a model, the buttons keep their own test =================
-        ctx, pg = await page(b, errs); f = card(); del f['MODELS/model1.yml']; await start(pg, url, f); await flip(pg, 'arm'); check(await tog(pg, 'arm') and await sld(pg, 1) == [100, 'ARMED'] and await said(pg) == ['armed'] and await pg.evaluate("!__etxTest.T.sim"), 'no model: Armed and the ranges still answer'); await slide(pg, 1, 0); check(not await tog(pg, 'arm'), 'and agree'); await ctx.close()
+        ctx, pg = await page(b, errs); f = card(); del f['MODELS/model1.yml']; await start(pg, url, f); await flip(pg, 'arm'); check(await tog(pg, 'arm') and await sld(pg, 1) == [100, 'ARMED'] and not await said(pg) and await pg.evaluate("!__etxTest.T.sim"), 'no model: Armed and the ranges still answer'); await slide(pg, 1, 0); check(not await tog(pg, 'arm'), 'and agree'); await ctx.close()
         check(not errs, 'no page error: %r' % errs[:3]); await b.close()
     srv.shutdown(); print('one tool, two pages OK')
 asyncio.run(main())

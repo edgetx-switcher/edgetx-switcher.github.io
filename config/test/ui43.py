@@ -149,7 +149,7 @@ async def desk(b, url, errs):   # 0.19.1: wires over the row of switches; the sh
     await ctx.close()
     # another radio in the settings, from the Model page: drawn at once, named at the top, kept after a restart; the way back
     ctx, pg = await fresh(b, url, errs, OWNF()); seen = "() => ({r:__etxTest.S.radio, art:document.querySelector('#wrArt') ? document.querySelector('#wrArt').style.aspectRatio.replace(/ /g, '') : '', top:document.querySelector('#mvName2').textContent, ow:(document.querySelector('#radioOwn') || {}).hidden})"; ratio = "(id) => { const v = RADIOART.view(RADIOART.LAY[id], false); return v.w + '/' + v.h; }"
-    async def choose(i): await pg.click('#bTool'); await pg.wait_for_selector('#toolRadioSel'); await pg.select_option('#toolRadioSel', i); await settle(pg, 700)
+    async def choose(i): await pg.click('#bTool'); await pg.wait_for_selector('#toolRadioSel', state='attached'); (await pg.is_visible('#toolRadioSel')) or await pg.click('details.tset:has(#toolRadioSel) > summary'); await pg.wait_for_selector('#toolRadioSel'); await pg.select_option('#toolRadioSel', i); await settle(pg, 700)
     for i, nm in (('GX15', 'GX15'), ('T15', 'T15'), ('TX15M', 'TX15 MAX')):
         await choose(i); z = await ev(pg, seen); check(z['r'] == i and z['art'] == await ev(pg, ratio, i) and nm in z['top'] and ('fichier : TX15' in z['top']) == (i != 'TX15M') and z['ow'] == (i == 'TX15M'), '%s chosen: drawn behind the settings, named at the top %r' % (i, z)); await pg.keyboard.press('Escape'); await settle(pg, 300)
     for i, n, had in (('TX16S3', 'SG', 'SF'), ('GX10', 'SH', 'SF')):

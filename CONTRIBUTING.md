@@ -34,7 +34,7 @@ Open an [issue](https://github.com/edgetx-switcher/edgetx-switcher.github.io/iss
 
 ## Translations
 
-The manuals of the 12 languages other than English and French were translated with AI assistance: corrections by native speakers are welcome as pull requests, in `widget/docs/<LANG>/` (see [widget/docs/README.md](widget/docs/README.md)). English and French are the reference. Questions are handled in English or French.
+The manuals of the 12 languages other than English and French and the texts of the editor in these languages were translated with AI assistance: corrections by native speakers are welcome as pull requests, in `widget/docs/<LANG>/` and `config/src/lang/<code>.json` (see [widget/docs/README.md](widget/docs/README.md)). English and French are the reference. Questions are handled in English or French.
 
 ## Licence of contributions
 

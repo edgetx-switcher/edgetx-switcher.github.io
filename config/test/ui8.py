@@ -5,6 +5,7 @@
 import asyncio, base64, io, re, zipfile
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import paths
 from paths import URL, TINY, FIXT, SHOTS, REF, launch_args, NO_TOUR
 VER = re.search(r'M\.VERSION\s*=\s*"([^"]+)"', open(REF / 'SCRIPTS' / 'SWPAGE' / 'swlib.lua', encoding='utf-8').read()).group(1)
 
@@ -136,7 +137,7 @@ async def main():
 
         # ---- 8. structure as working place: chosen in the tool settings, Save writes the set there ----
         await pg.evaluate('([t, y]) => { window.__struct = __tree("SD-PC", {"/edgetx.sdcard.version": "2.12", "/MODELS/model1.yml": y, "/RADIO/radio.yml": "x", "/SCRIPTS/SWPAGE/TinyWhoop.txt": t}); __pick = __get(__struct, "/MODELS"); }', [tiny, yml])
-        await pg.click('#bTool'); await pg.wait_for_timeout(300)
+        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
         await pg.click('#modal >> text=Choisir le lieu de travail…'); await pg.wait_for_timeout(500)
         if await pg.locator('#modal footer button', has_text='Continuer').count(): await pg.click('#modal footer button >> text=Continuer'); await pg.wait_for_timeout(300)
         await pg.click('#wsPickDir'); await pg.wait_for_timeout(500)
@@ -331,7 +332,7 @@ async def main():
               'check panel: model completed; 0.9.9: its screens do not show the SwPage widget, said (no screen is changed for it)')
 
         # ---- 13. journal: dated, read only, opened from a discreet button ----
-        await pg.click('#bLog'); await pg.wait_for_timeout(400)
+        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD); await pg.click('#bLog2'); await pg.wait_for_timeout(500)
         lg = await pg.locator('#modal .logbox').inner_text()
         check(re.search(r'\d{4}-\d\d-\d\d \d\d:\d\d:\d\d  ', lg), 'journal: dated lines')
         check('Copie enregistrée dans' in lg and 'Exporter une copie dans' in lg and '→ Écrire dans' in lg, 'journal: messages, questions and answers kept')

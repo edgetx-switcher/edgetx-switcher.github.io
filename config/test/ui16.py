@@ -26,7 +26,7 @@ async def run(b, phone):
     async with pg.expect_file_chooser() as fc:
         await pg.click('text=Ouvrir mon fichier')
     await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
-    for sel in ('#bTool', '#bLog'):
+    for sel in ('#bTool',):
         if await pg.locator(sel).is_visible():
             await pg.click(sel); await pg.wait_for_timeout(250); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
     await pg.wait_for_timeout(500)

@@ -2,6 +2,7 @@
 import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import paths
 from paths import URL, SHOTS, FIXT, TINY, launch_args, NO_TOUR
 
 def check(cond, what):
@@ -117,7 +118,7 @@ async def main():
         check(await pg.locator('#modal .cpcol >> nth=0 >> button.on').count() == 1, 'colour picked in the palette')
         await pg.screenshot(path=f'{SHOTS}/99_copy_lock.png')
         await pg.keyboard.press('Enter'); await pg.wait_for_timeout(400)
-        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.click('text=Afficher le texte du fichier'); await pg.wait_for_timeout(300)
+        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD); await pg.click('text=Afficher le texte du fichier'); await pg.wait_for_timeout(300)
         txt = await pg.input_value('#textview textarea'); ftr = txt.split('\n[FOOTER_MENU]')[-1]
         l3 = [l for l in ftr.splitlines() if l.startswith('SW3')]; l5 = [l for l in ftr.splitlines() if l.startswith('SW5')]
         check(l3 and l3[0].rstrip().endswith('LOCK') and l5 and 'LOCK,' not in l5[0] and not l5[0].rstrip().endswith('LOCK'), 'padlock now on SW3 only: %r %r' % (l3, l5))
@@ -134,7 +135,7 @@ async def main():
         m = await pg.locator('#modal').inner_text()
         check('devient temporaire (MOMENTARY)' in m and not await pg.locator('#modal footer .btn.pri').is_disabled(), 'a temporary button copied onto a normal key: the key becomes temporary')
         await pg.keyboard.press('Enter'); await pg.wait_for_timeout(400)
-        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.click('text=Afficher le texte du fichier'); await pg.wait_for_timeout(300)
+        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD); await pg.click('text=Afficher le texte du fichier'); await pg.wait_for_timeout(300)
         txt = await pg.input_value('#textview textarea'); ftr = txt.split('\n[FOOTER_MENU]')[-1]
         g = [l.replace(' ', '') for l in ftr.splitlines() if l.startswith('GROUP')]
         check('GROUP=SW2:MOMENTARY' in g and 'GROUP=SW4:MOMENTARY' not in g and 'GROUP=SW1:MOMENTARY' in g, 'Footer types written: %r' % g)

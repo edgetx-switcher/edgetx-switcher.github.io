@@ -28,3 +28,6 @@ def serve_dist():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT / 'dist')))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return f'http://127.0.0.1:{srv.server_address[1]}/index.html', srv
+
+# the settings page is folded by themes: open them all, now and each time the page is drawn again
+UNFOLD = '''() => { const f = () => document.querySelectorAll('#modal details.tset').forEach(d => { if (!d.open) d.open = true; }); f(); if (!window.__unfold){ window.__unfold = 1; new MutationObserver(f).observe(document.body, {childList:true, subtree:true}); } }'''

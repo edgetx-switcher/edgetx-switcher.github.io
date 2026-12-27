@@ -1,4 +1,4 @@
-# Atelier de développement — EdgeTX Switcher Config, éditeur de paramétrage (v0.20.0)
+# Atelier de développement — EdgeTX Switcher Config, éditeur de paramétrage (v0.21.1)
 
 *English summary: this folder holds the editor (`src/`), its test bench (`test/`), its tools and the reference copy of the radio script (`reference/`). Quick start: `sh install.sh` then `sh run_tests.sh`. See also [../DEVELOPMENT.md](../DEVELOPMENT.md).*
 
@@ -88,6 +88,8 @@ sh config/run_tests.sh        # tous les essais, ceux de test/suites.txt (98) ; 
 | luafn | `test/luafn.js` | 0.20.0 : les scripts Lua d'un modèle, quel qu'en soit l'auteur (`src/luafn.js`) : ce que dit un script pour chaque position de chaque commande, avec une seconde commande, et ce qui le fait taire ; le même script sur chaque interrupteur des 20 radios ; scripts sans fin, faux, trop gourmands ; joués par l'essai au bon moment ; scripts de mixage ; neuf scripts au plus, fonctions éteintes ou sans déclencheur. |
 | luaapi | `test/luaapi.js` | 0.20.0 : ce que l'éditeur répond à un script Lua contre ce que répond EdgeTX 2.12.5 (enregistré par `tools/oracle/lua_api/record.py`) : toutes les sources et positions par numéro et par nom, le modèle entier sur deux modèles, 209 appels bons ou mauvais, 69 annonces sur 155 gestes, groupes de boutons, sorties d'un script de mixage. |
 | ui44 | `test/ui44.py` | 0.20.0 : la partie Relier dit exactement ce que fait le modèle : valeurs du mixeur, textes, annonces, rôle de chaque position, carte Couper les annonces ; scripts Lua lus, essayés, gardés, relus quand ils ou leur modèle changent, absents ou faux ; essai ; nom qui convient à plusieurs fonctions ; copie des scripts et de leurs sons ; téléphone, français et anglais. |
+| ui45 | `test/ui45.py` | 0.21.0 : ce qui coupe un réglage est relié et essayé avec lui, une annonce ne s'entend qu'une fois ; la croix ferme l'ensemble sur les deux pages, fermer et quitter demandent toujours ; réglages de l'outil repliés par thème, ordinateur et téléphone ; liens vers les manuels en ligne dans chaque langue, titres visés présents ; les 14 langues parcourues sur ordinateur et téléphone (aucune marque oubliée, rien hors de la page, aucune erreur) ; arabe de droite à gauche, radio, touches et manches de gauche à droite. |
+| lang | `test/lang.js` | 0.21.0 : les textes des 12 langues autres que le français et l'anglais (`src/lang/`) : liste à jour, aucun texte manquant, mêmes marques, espaces et clés, alphabet de la langue ; relus dans la page construite. |
 
 Les copies d'écran des essais sont écrites dans `shots/`. Limite : la phase 4 du chargement (inters et voies de la radio) ne peut pas être exécutée hors de la radio.
 
@@ -146,8 +148,8 @@ Les copies d'écran des essais sont écrites dans `shots/`. Limite : la phase 4 
 - **Cohérence avec le widget** : toute modification du format, des contrôles, des messages ou de la mise en page se fait dans `swlib.lua` / le widget et dans l'éditeur. Les messages viennent des fichiers `LANG/*/messages.txt` du widget, jamais recopiés à la main.
 - **Fichier de l'utilisateur** : un fichier non modifié est réécrit octet pour octet ; une modification ne touche que sa ligne ; une section inconnue reste à sa place. Avant chaque écriture, le texte produit est relu et comparé ; sinon rien n'est écrit.
 - **Démarrage** : toujours en mode SIMULATION. Seuls « Nouveau » et un clic sur une erreur à corriger passent en édition.
-- **Textes** : en français et en anglais dans `src/i18n.js`, ton factuel et neutre, pour tout public (aucune référence à une installation personnelle). Une clé de texte ne doit pas en écraser une autre (vérifier qu'elle n'existe pas déjà).
-- **Versions** : numéro de l'éditeur dans `VERSION` (v0.20.0) et dans la fiche du projet ; numérotation : le dernier chiffre pour une évolution moyenne, celui du milieu pour une très grosse évolution ou quand le dernier est à 9 ; nom de l'outil livré : toujours `index.html`.
+- **Textes** : en français et en anglais dans `src/i18n.js`, ton factuel et neutre, pour tout public (aucune référence à une installation personnelle). Une clé de texte ne doit pas en écraser une autre (vérifier qu'elle n'existe pas déjà). Après tout changement de texte : `node tools/lang_keys.js` met à jour `src/lang/keys.json`, et `node tools/lang_keys.js <code>` donne les textes à traduire dans `src/lang/<code>.json` ; `build.py` refuse une langue incomplète. Les pages des manuels en ligne sont faites par `tools/make_docs.py`.
+- **Versions** : numéro de l'éditeur dans `VERSION` (v0.21.1) et dans la fiche du projet ; numérotation : le dernier chiffre pour une évolution moyenne, celui du milieu pour une très grosse évolution ou quand le dernier est à 9 ; nom de l'outil livré : toujours `index.html`.
 
 ## Essais d'interface et visite guidée
 

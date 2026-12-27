@@ -1,8 +1,8 @@
 # EdgeTX Switcher Config — Manual do editor
 
-Versão 0.20.0
+Versão 0.21.1
 
-> Este manual foi traduzido com ajuda de IA e não foi revisto por um falante nativo. Em caso de dúvida, os manuais em [inglês](../EN/EDITOR.md) e em [francês](../FR/EDITOR.md) são a referência. Os nomes dos menus do EdgeTX e dos botões do editor ficam em inglês. A interface do editor existe em inglês e em francês.
+> Este manual foi traduzido com ajuda de IA e não foi revisto por um falante nativo. Em caso de dúvida, os manuais em [inglês](../EN/EDITOR.md) e em [francês](../FR/EDITOR.md) são a referência. Os nomes dos menus do EdgeTX ficam em inglês. As imagens mostram o editor em inglês.
 
 **Configure o EdgeTX Switcher vendo o ecrã do seu rádio.** O EdgeTX Switcher Config abre o conjunto de um modelo (ficheiro de botões, modelo EdgeTX, definições do rádio) a partir da sua cópia do cartão ou do rádio, você altera-o com um clique e ele guarda tudo ao mesmo tempo. Também pode instalar o script e completar o modelo EdgeTX. Funciona num computador e num telemóvel, sem ligação à Internet.
 
@@ -47,7 +47,7 @@ Versão 0.20.0
 | ✅ **Guarda-se sem erros** | O ficheiro é verificado exatamente como no rádio, com as mesmas mensagens. O modelo EdgeTX também é verificado. |
 | 💾 **Tudo vai junto** | O editor trabalha num local de trabalho (a estrutura do Companion ou o rádio): EdgeTX Switcher, botões, modelo EdgeTX, definições do rádio e ficheiros usados são lidos, guardados e copiados juntos, nunca a metade. |
 | 🧩 **O modelo é completado** | Os botões SW1 a SW6, os interruptores lógicos e as funções especiais são definidos por si, sem tocar no que definiu à mão. |
-| 🔌 **Um comando, uma necessidade** | Liga um interruptor a «Arm», «Flight mode» ou «Flaps» com um cabo; o editor escreve os interruptores lógicos e os canais. |
+| 🔌 **Um comando, uma necessidade** | Liga um interruptor a «Arm», «Modo de voo» ou «Flaps» com um cabo; o editor escreve os interruptores lógicos e os canais. |
 | 🔗 **Os botões ligam-se aos canais** | O editor diz o que cada botão envia, escreve as misturas por si e dá os intervalos a introduzir no controlador de voo. |
 | 🛬 **Verifica-se no chão com uma folha** | Tudo o que o modelo faz, linha a linha, com os valores esperados e casas para assinalar. |
 | 🕒 **Não se perde nada** | Cada abertura e cada gravação guarda uma versão datada; um registo guarda todas as mensagens. |
@@ -102,11 +102,11 @@ Num telemóvel, os ficheiros guardados vão para a pasta **Downloads**. Copie-os
 
 **Mais espaço para o ecrã do rádio:**
 - o botão **⛶ Full screen**, na barra superior, esconde a barra de endereços do navegador e a barra do telemóvel; o mesmo botão (ou o gesto Voltar) sai desse modo;
-- a barra superior e os separadores **Settings · Footer · Status** só aparecem com a página mesmo no topo: desaparecem assim que desce alguns píxeis e voltam quando sobe até ao topo;
-- a barra só mantém os botões de ação, que partilham a largura, mesmo com texto grande: o nome do ficheiro aparece na pré-visualização, e a língua e o registo estão nas definições da ferramenta ⚙️; um ponto laranja em **Save · Export** indica alterações não guardadas;
+- a barra superior e os separadores **Global · Footer · Estado** só aparecem com a página mesmo no topo: desaparecem assim que desce alguns píxeis e voltam quando sobe até ao topo;
+- a barra só mantém os botões de ação, que partilham a largura, mesmo com texto grande: o nome do ficheiro aparece na pré-visualização, e a língua e o registo estão nas definições da ferramenta ⚙️; um ponto laranja em **Guardar · Exportar** indica alterações não guardadas;
 - as ajudas longas são resumidas em poucas palavras seguidas de um **?**: toque nele para ler a ajuda completa.
 
-**Acesso ao cartão SD no Android.** O Chrome no Android volta a pedir acesso à pasta do cartão SD sempre que o editor é aberto: é uma regra de segurança do navegador que o editor não pode retirar. Por isso, ao abrir, o ecrã de boas-vindas propõe **Continue all**: um toque autoriza a pasta e reabre o seu último ficheiro com a imagem de fundo do cartão.
+**Acesso ao cartão SD no Android.** O Chrome no Android volta a pedir acesso à pasta do cartão SD sempre que o editor é aberto: é uma regra de segurança do navegador que o editor não pode retirar. Por isso, ao abrir, o ecrã de boas-vindas propõe **Retomar tudo**: um toque autoriza a pasta e reabre o seu último ficheiro com a imagem de fundo do cartão.
 
 Um dedo sobre as teclas SW1 a SW6 faz deslizar a página, como em qualquer outro sítio. Um toque longo numa tecla continua a copiá-la.
 
@@ -117,7 +117,7 @@ Um dedo sobre as teclas SW1 a SW6 faz deslizar a página, como em qualquer outro
 1. Abra o **Safari** e escreva o endereço do editor.
    ➜ Aparece o editor.
 2. Toque no botão **Share** (um quadrado com uma seta para cima).
-3. Toque em **Add to Home Screen** e depois em **Add**.
+3. Toque em **Add to Home Screen** e depois em **Adicionar**.
    ➜ O ícone **Switcher Config** aparece no ecrã principal.
 
 ![Instalar o editor no iPhone ou iPad](../EN/img/install_iphone.jpg)
@@ -132,7 +132,7 @@ No iPhone e no iPad só funciona a página do editor: estes dispositivos não ab
 
 1. Abra o **Chrome** ou o **Edge** e escreva o endereço do editor.
    ➜ Aparece o editor.
-2. Clique em **Install the app**, no topo do editor, ou no pequeno ícone de instalação à direita da barra de endereços.
+2. Clique em **Instalar a aplicação**, no topo do editor, ou no pequeno ícone de instalação à direita da barra de endereços.
 3. Confirme com **Install**.
    ➜ O editor abre na sua própria janela, e o ícone aparece no menu Iniciar, na Dock ou no ambiente de trabalho.
 
@@ -140,7 +140,7 @@ No iPhone e no iPad só funciona a página do editor: estes dispositivos não ab
 
 É tudo. A partir de agora, abra o editor pelo ícone, com ou sem Internet. Ele lembra-se das suas definições, da pasta do cartão SD e dos seus destinos.
 
-Num Mac, o Safari também o pode instalar (menu **File** > **Add to Dock**), mas só o Chrome e o Edge escrevem diretamente no cartão SD.
+Num Mac, o Safari também o pode instalar (menu **Ficheiro** > **Add to Dock**), mas só o Chrome e o Edge escrevem diretamente no cartão SD.
 
 ### Computador: 100% sem ligação
 
@@ -150,10 +150,10 @@ Num Mac, o Safari também o pode instalar (menu **File** > **Add to Dock**), mas
 2. **Inicie o editor:**
    - **Windows**: clique duas vezes em **Start EdgeTX Switcher Config (Windows).bat**.
      Se o Windows mostrar «Windows protected your PC» (O Windows protegeu o seu PC), clique em **More info** e depois em **Run anyway**. Esta mensagem aparece porque o ficheiro é gratuito e não está assinado por uma empresa; apenas inicia o editor neste computador.
-   - **Mac**: clique com o botão direito em **Start EdgeTX Switcher Config (Mac).command** e depois em **Open** (só da primeira vez). Se o Mac continuar a recusar, abra **System Settings** > **Privacy & Security** e clique em **Open Anyway**. É preciso o Python 3: se faltar, a janela diz-o; use então a página do editor.
+   - **Mac**: clique com o botão direito em **Start EdgeTX Switcher Config (Mac).command** e depois em **Abrir** (só da primeira vez). Se o Mac continuar a recusar, abra **System Settings** > **Privacy & Security** e clique em **Open Anyway**. É preciso o Python 3: se faltar, a janela diz-o; use então a página do editor.
    - **Linux**: execute `start-linux.sh` (é preciso o Python 3).
    ➜ Abre-se uma pequena janela preta: deixe-a aberta. O editor abre então no Chrome ou no Edge.
-3. Clique em **Install the app**, no topo do editor, e depois em **Install**.
+3. Clique em **Instalar a aplicação**, no topo do editor, e depois em **Install**.
    ➜ O editor abre na sua própria janela, e o ícone aparece no menu Iniciar, na Dock ou no ambiente de trabalho.
 
 ![O aviso do Windows no primeiro arranque](../EN/img/install_smartscreen.jpg)
@@ -170,7 +170,7 @@ Num computador, um clique duplo em `index.html` abre o editor no navegador. É p
 
 ### Se a instalação não funcionar
 
-- **Não vejo «Install the app».** Use o Chrome ou o Edge (Safari no iPhone e iPad). No Android, veja no menu **⋮**. O editor pode já estar instalado: procure o ícone.
+- **Não vejo «Instalar a aplicação».** Use o Chrome ou o Edge (Safari no iPhone e iPad). No Android, veja no menu **⋮**. O editor pode já estar instalado: procure o ícone.
 - **O ficheiro .bat diz para extrair o zip.** O zip não foi extraído: clique com o botão direito no ficheiro zip > **Extract All…** e inicie o ficheiro .bat a partir da nova pasta.
 - **Fechei a janela preta.** A aplicação instalada funciona sem ela. Antes de instalar, basta voltar a iniciar o lançador.
 - **O lançador diz que a porta já está ocupada.** Outro programa usa a porta 8765. Feche-o e volte a iniciar o lançador.
@@ -181,31 +181,31 @@ Ao abrir, o editor propõe estes pontos de partida.
 
 | Escolha | Para |
 | --- | --- |
-| 📂 **Open my working place** | Escolher a estrutura do Companion ou o rádio ligado por USB: botões, modelo e definições são lidos juntos. A lista mostra os modelos do cartão com o seu ficheiro, e os que ainda não têm nenhum; se só houver um, abre-se sozinho. |
-| 📄 **Open my file** | Outro modelo do local de trabalho ou, sem local de trabalho, um ficheiro de botões `.txt` isolado. |
-| ⭐ **Start from the example** | Começar com o exemplo comentado: cinco páginas, um menu Footer e uma tabela de estado. |
-| 🧩 **Start from a profile** | Escolher um perfil pronto: quad, tinywhoop, avião, planador, helicóptero, carro… |
-| ➕ **New file** | Partir de uma página com seis botões isolados. |
+| 📂 **Abrir o meu local de trabalho** | Escolher a estrutura do Companion ou o rádio ligado por USB: botões, modelo e definições são lidos juntos. A lista mostra os modelos do cartão com o seu ficheiro, e os que ainda não têm nenhum; se só houver um, abre-se sozinho. |
+| 📄 **Abrir o meu ficheiro** | Outro modelo do local de trabalho ou, sem local de trabalho, um ficheiro de botões `.txt` isolado. |
+| ⭐ **Começar pelo exemplo** | Começar com o exemplo comentado: cinco páginas, um menu Footer e uma tabela de estado. |
+| 🧩 **Começar por um perfil** | Escolher um perfil pronto: quad, tinywhoop, avião, planador, helicóptero, carro… |
+| ➕ **Novo ficheiro** | Partir de uma página com seis botões isolados. |
 
 ![O ecrã inicial do editor](../EN/img/editor_home.jpg)
 
-Depois, tudo está nos dois menus da barra superior, **Open · Import** e **Save · Export**, iguais na página Buttons e na página Model. Também pode largar na página um ficheiro `.txt` ou uma cópia de segurança completa. No primeiro arranque, uma breve visita guiada apresenta o ecrã; pode ser mostrada de novo a partir das definições da ferramenta.
+Depois, tudo está nos dois menus da barra superior, **Abrir · Importar** e **Guardar · Exportar**, iguais na página Botões e na página Modelo. Também pode largar na página um ficheiro `.txt` ou uma cópia de segurança completa. No primeiro arranque, uma breve visita guiada apresenta o ecrã; pode ser mostrada de novo a partir das definições da ferramenta.
 
 Para chegar ao cartão SD, ligue o rádio por USB e escolha no rádio o modo **USB Storage**: o cartão aparece como uma pen USB.
 
-**O local de trabalho.** É a pasta de onde o editor lê tudo e onde **Save** escreve tudo: a estrutura do EdgeTX Companion no computador, ou o próprio cartão SD do rádio (uma unidade como `E:`). Escolha-o com **Open my working place**, no menu **Open · Import** ou nas definições da ferramenta (⚙️). O editor verifica se a pasta escolhida é a raiz de um cartão EdgeTX (ficheiro `edgetx.sdcard.version`, pastas `MODELS`, `SCRIPTS`…); se não for, di-lo, e **Use anyway** aceita-a tal como está. Ver [O local de trabalho e o conjunto](#o-local-de-trabalho-e-o-conjunto).
+**O local de trabalho.** É a pasta de onde o editor lê tudo e onde **Guardar** escreve tudo: a estrutura do EdgeTX Companion no computador, ou o próprio cartão SD do rádio (uma unidade como `E:`). Escolha-o com **Abrir o meu local de trabalho**, no menu **Abrir · Importar** ou nas definições da ferramenta (⚙️). O editor verifica se a pasta escolhida é a raiz de um cartão EdgeTX (ficheiro `edgetx.sdcard.version`, pastas `MODELS`, `SCRIPTS`…); se não for, di-lo, e **Usar mesmo assim** aceita-a tal como está. Ver [O local de trabalho e o conjunto](#o-local-de-trabalho-e-o-conjunto).
 
 **O ecrã de trabalho** lê-se da esquerda para a direita:
 
 - à esquerda, as **páginas** em miniatura;
 - ao centro, as **teclas** do rádio e o **ecrã** do rádio;
-- à direita, os separadores **Global**, **Footer**, **Status** (e **Bar** em modo tátil), depois as **definições** do elemento escolhido.
+- à direita, os separadores **Global**, **Footer**, **Estado** (e **Barra** em modo tátil), depois as **definições** do elemento escolhido.
 
-Num telemóvel ou numa janela estreita, estes separadores (**Global**, **Footer**, **Status**, **Bar**) ficam por cima das páginas.
+Num telemóvel ou numa janela estreita, estes separadores (**Global**, **Footer**, **Estado**, **Barra**) ficam por cima das páginas.
 
-O **rádio** é reconhecido sozinho quando abre um rádio ou uma estrutura. Para escolher outro, clique no seu nome, por baixo do nome do ficheiro (ou ⚙️ > **Radio and screen sizes**): cada rádio tem a sua linha, mesmo quando dois rádios têm o mesmo ecrã. A pré-visualização toma o tamanho do seu ecrã, e as teclas tomam a forma dos seus botões quando é conhecida ([pormenores](#definições-da-ferramenta)).
+O **rádio** é reconhecido sozinho quando abre um rádio ou uma estrutura. Para escolher outro, clique no seu nome, por baixo do nome do ficheiro (ou ⚙️ > **Rádio e tamanhos de ecrã**): cada rádio tem a sua linha, mesmo quando dois rádios têm o mesmo ecrã. A pré-visualização toma o tamanho do seu ecrã, e as teclas tomam a forma dos seus botões quando é conhecida ([pormenores](#definições-da-ferramenta)).
 
-Cada definição tem uma ajuda de uma frase atrás de um pequeno **?**, com uma ligação à parte do manual. **Large text** (texto grande) e a ajuda sempre visível ativam-se nas definições da ferramenta.
+Cada definição tem uma ajuda de uma frase atrás de um pequeno **?**, com uma ligação à parte do manual. **Texto grande** (texto grande) e a ajuda sempre visível ativam-se nas definições da ferramenta.
 
 ## Modo TEST
 
@@ -218,24 +218,24 @@ O ficheiro abre em modo **TEST** (a verde). Na pré-visualização, um emblema v
 | Premir um botão | Clique na sua tecla ou na sua casa, ou prima 1 a 6 no teclado. |
 | Mudar de página | Clique nas setas por baixo do ecrã, ou use ← e → no teclado. |
 | Mostrar o menu Footer | Ligue o interruptor **Footer** (o nome de cada interruptor está escrito mesmo por cima). |
-| Ouvir os anúncios | Ligue o interruptor **Audio**. Os anúncios são os dos botões, das páginas e das casas da tabela de estado. Os das funções Play track e dos [scripts Lua do modelo](#os-scripts-lua-do-modelo) ouvem-se sempre: no rádio também, o interruptor `MUTE` não os corta. |
-| Ouvir e ver os bipes | Olhe para o altifalante **Beeps**, à direita de **Armed**: acende a cada bipe do rádio (ver [abaixo](#os-bipes)). |
+| Ouvir os anúncios | Ligue o interruptor **Audio**. Os anúncios são os dos botões e das páginas; os nomes da tabela de estado são textos, tanto no rádio como aqui, e não são ditos. Os das funções Play track e dos [scripts Lua do modelo](#os-scripts-lua-do-modelo) ouvem-se sempre: no rádio também, o interruptor `MUTE` não os corta. |
+| Ouvir e ver os bipes | Olhe para o altifalante **Bipes**, à direita de **Armado**: acende a cada bipe do rádio (ver [abaixo](#os-bipes)). |
 | Conduzir o teste com o rádio real | Ligue-o por USB, em modo Joystick (ver [abaixo](#o-rádio-real)). |
-| Experimentar o bloqueio em voo | Ligue o interruptor **Armed**. Se o cadeado estiver fechado, aparece LOCKED e os botões ficam bloqueados; se só os trims mudarem de página, as setas deixam de o fazer. |
+| Experimentar o bloqueio em voo | Ligue o interruptor **Armado**. Se o cadeado estiver fechado, aparece LOCKED e os botões ficam bloqueados; se só os trims mudarem de página, as setas deixam de o fazer. |
 | Alterar a tabela de estado | Arraste os intervalos dos canais por baixo do ecrã (ou ← e → quando um intervalo está selecionado). |
-| Mover um stick | Arraste o seu desenho por baixo do ecrã, quando o rádio tem LED à volta dos sticks (ver [abaixo](#os-sticks-e-os-seus-led)), ou use a parte **TEST** da página **Model**. |
-| Simular a resposta do drone | Em **Simulated telemetry** (com a [confirmação por telemetria](#confirmação-por-telemetria) ativada), toque num canal para que o drone deixe de o confirmar. |
-| Voltar ao estado inicial | Clique em **Reset**. |
+| Mover um stick | Arraste o seu desenho por baixo do ecrã, quando o rádio tem LED à volta dos sticks (ver [abaixo](#os-sticks-e-os-seus-led)), ou use a parte **TEST** da página **Modelo**. |
+| Simular a resposta do drone | Em **Telemetria simulada** (com a [confirmação por telemetria](#confirmação-por-telemetria) ativada), toque num canal para que o drone deixe de o confirmar. |
+| Voltar ao estado inicial | Clique em **Repor**. |
 
 Por baixo de cada tecla é mostrado o texto da sua casa, como no rádio.
 
-**Testa-se um só rádio.** Quando o conjunto tem um modelo EdgeTX, este modo e a parte **TEST** da página **Model** mostram o mesmo rádio: armamento, canais, menu Footer, som, página atual, botões premidos e trims são iguais dos dois lados. Os canais são calculados a partir do modelo tal como ficará depois de guardado.
+**Testa-se um só rádio.** Quando o conjunto tem um modelo EdgeTX, este modo e a parte **TEST** da página **Modelo** mostram o mesmo rádio: armamento, canais, menu Footer, som, página atual, botões premidos e trims são iguais dos dois lados. Os canais são calculados a partir do modelo tal como ficará depois de guardado.
 
-- **Armed** e os intervalos dos canais movem os comandos do modelo: para armar um modelo cujo armamento pede SE em baixo, SF premido e o acelerador a zero, o editor faz esses movimentos, e a página Model mostra SE em baixo.
+- **Armado** e os intervalos dos canais movem os comandos do modelo: para armar um modelo cujo armamento pede SE em baixo, SF premido e o acelerador a zero, o editor faz esses movimentos, e a página Modelo mostra SE em baixo.
 - Quando um canal é comandado por um botão do EdgeTX Switcher, o seu intervalo prime esse botão.
-- Quando nenhum comando pode dar o valor pedido, o canal é **forçado**: isso fica escrito por baixo do intervalo e na página Model, até que o modelo o altere ou até **Reset**.
+- Quando nenhum comando pode dar o valor pedido, o canal é **forçado**: isso fica escrito por baixo do intervalo e na página Modelo, até que o modelo o altere ou até **Repor**.
 
-Sem modelo EdgeTX, o interruptor **Armed** e os intervalos só agem sobre o ecrã.
+Sem modelo EdgeTX, o interruptor **Armado** e os intervalos só agem sobre o ecrã.
 
 Clique em **EDIT** (a vermelho) para alterar as definições.
 
@@ -245,17 +245,17 @@ Alguns rádios têm um anel de LED à volta de cada stick. O EdgeTX acende-os co
 
 ![TEST: os sticks e os seus LED, de cada lado de Reset](../EN/img/editor_leds.jpg)
 
-- **Página Buttons**: quando o rádio tem estes LED e o modelo os usa, um stick é desenhado de cada lado de **Reset**.
-- **Página Model**, parte **TEST**: os dois sticks são sempre desenhados, com os seus trims; o anel acende se o rádio tiver um.
+- **Página Botões**: quando o rádio tem estes LED e o modelo os usa, um stick é desenhado de cada lado de **Repor**.
+- **Página Modelo**, parte **TEST**: os dois sticks são sempre desenhados, com os seus trims; o anel acende se o rádio tiver um.
 - **São executados os scripts reais**, os do cartão SD do local de trabalho, 20 vezes por segundo como no rádio. Quando um botão aciona outra função especial, a luz muda de imediato. Se o local de trabalho não tiver essa pasta, o editor usa os scripts fornecidos com o EdgeTX.
-- **Mover um stick**: arraste o seu desenho; na borda do anel, está no fim do curso. Clique duplo ou toque duplo: volta ao centro. Os cursores da página Model e os canais acompanham.
+- **Mover um stick**: arraste o seu desenho; na borda do anel, está no fim do curso. Clique duplo ou toque duplo: volta ao centro. Os cursores da página Modelo e os canais acompanham.
 - Um script que não está no cartão SD, ou que para com um erro, é indicado por baixo dos sticks.
 
 Rádios para os quais o EdgeTX dá a posição dos LED: RadioMaster TX15, TX15 MAX, GX15, GX10, TX16S MK3, FlySky ST16. Nos Jumper T15 Pro, T18-H7 e T22, o EdgeTX comanda uma só cor para o todo: o anel é uniforme. Os anéis são por vezes opcionais: o editor mostra o que o modelo pede, não o que está montado no seu rádio. As cores foram comparadas com as do firmware EdgeTX 2.12.5 compilado a partir das suas fontes, em mais de 6000 ciclos, com os 21 scripts do EdgeTX.
 
 ### Os bipes
 
-O altifalante **Beeps**, à direita do interruptor **Armed** nas páginas Buttons e Model, está cinzento em repouso. Acende uma vez por bipe: dois clarões rápidos para um bipe duplo, três para um triplo. O bipe ouve-se ao mesmo tempo, com o tom e a duração do rádio.
+O altifalante **Bipes**, à direita do interruptor **Armado** nas páginas Botões e Modelo, está cinzento em repouso. Acende uma vez por bipe: dois clarões rápidos para um bipe duplo, três para um triplo. O bipe ouve-se ao mesmo tempo, com o tom e a duração do rádio.
 
 | O que dá bipes | Pormenores |
 | --- | --- |
@@ -263,11 +263,11 @@ O altifalante **Beeps**, à direita do interruptor **Armed** nas páginas Button
 | Funções **Play sound** | Os 16 sons do EdgeTX, com a sua repetição |
 | **Trims** | A cada passo, no centro e no fim; um trim desativado não dá bipes |
 | **Sticks e potenciómetros no centro** | Se estiverem escolhidos em **Center beep**, nas definições do modelo no rádio |
-| **Temporizadores** | Contagem decrescente e fim; os temporizadores correm em TEST, e uma zona **Timer** da barra superior mostra o seu valor |
+| **Temporizadores** | Contagem decrescente e fim; os temporizadores correm em TEST, e uma zona **Temporizador** da barra superior mostra o seu valor |
 
 - **Porquê este bipe?** Passe o rato sobre o altifalante ou toque-lhe: o último bipe é explicado, por exemplo «mix warning, CH8 BUZZER (1 beep)».
 - Quando o cartão SD do local de trabalho tem um ficheiro de voz para um evento (`SYSTEM/midtrim.wav`, `mixwarn1.wav`, `timovr1.wav`…), o rádio toca-o em vez do bipe: o editor também.
-- **Altifalante riscado**: a definição **Beeps** do rádio está em «none» ou em «alerts only» (parte **Radio settings**).
+- **Altifalante riscado**: a definição **Bipes** do rádio está em «nenhum» ou em «só alertas» (parte **Definições do rádio**).
 - O som desliga-se nas definições da ferramenta; o altifalante continua a acender.
 - Não são simulados: os alertas do rádio (bateria, perda de telemetria, verificações ao ligar), o bipe das teclas e do ecrã, nem as vibrações.
 
@@ -277,11 +277,11 @@ Os bipes e os temporizadores foram comparados com o firmware EdgeTX 2.12.5 compi
 
 > ⚠️ **Experimental**: este modo é recente. Foi experimentado com um RadioMaster TX15 MAX.
 
-Ligado por USB, o seu rádio pode conduzir o teste: move os seus sticks e interruptores, e as páginas Buttons e Model acompanham. Não há nada a instalar.
+Ligado por USB, o seu rádio pode conduzir o teste: move os seus sticks e interruptores, e as páginas Botões e Modelo acompanham. Não há nada a instalar.
 
 1. Abra o seu modelo no editor e escolha **TEST**.
 2. Ligue o rádio, aceso, por USB. No rádio, escolha **USB Joystick (HID)**. Um rádio só tem um modo por ligação: depois do modo Storage, desligue o cabo e volte a ligá-lo.
-3. No rádio, escolha o mesmo modelo e mova um stick. O interruptor **Radio**, à direita de **Beeps**, liga-se sozinho e uma linha verde indica o rádio.
+3. No rádio, escolha o mesmo modelo e mova um stick. O interruptor **Radio**, à direita de **Bipes**, liga-se sozinho e uma linha verde indica o rádio.
 
 > ⚠️ **O rádio continua a emitir.** Deixe o drone ou o avião desligado, ou retire as hélices.
 
@@ -296,13 +296,13 @@ Neste modo, um rádio EdgeTX só envia os seus canais. A partir do modelo, o edi
 | Mais nada: nem a página mostrada, nem o toque em SW1 a SW6, nem os trims | Um botão ou um interruptor é encontrado pelo canal que altera; quando não altera nenhum, clica-se nele no editor |
 
 - **Número pontilhado** por baixo de uma tecla: o rádio não comunica este botão, porque nenhum valor recebido muda quando é premido. Clique nele no editor.
-- **O que o rádio diz de cada comando**: está escrito por baixo dos potenciómetros e interruptores da página **Model**, e resumido atrás de **Details**. Exemplos: «reported only when it passes −90 % (CH12)» para um potenciómetro usado só como limiar, cuja posição o rádio não envia; «reported only with SF» para uma combinação; «not reported by the radio» para um comando de que nenhum canal depende.
+- **O que o rádio diz de cada comando**: está escrito por baixo dos potenciómetros e interruptores da página **Modelo**, e resumido atrás de **Detalhes**. Exemplos: «reported only when it passes −90 % (CH12)» para um potenciómetro usado só como limiar, cuja posição o rádio não envia; «reported only with SF» para uma combinação; «não comunicado pelo rádio» para um comando de que nenhum canal depende.
 - **Menu Footer**: também se abre no editor se o seu interruptor alterar um canal sozinho. Caso contrário, use o interruptor **Footer** do editor. Os seus botões ◀ ▶ não alteram nenhum canal: o rádio não os comunica.
 - **Último gesto recebido**: a linha verde diz o que o editor acabou de encontrar, por exemplo «SE↓ + SF (CH5)». Quando vários comandos dão o mesmo valor, escolhe o gesto mais simples.
 - **Ainda não recebido**: em alguns dispositivos, um canal só chega depois de se ter movido. Mova uma vez cada stick e cada interruptor.
 - **Valor forçado**: nenhum comando do modelo dá o valor recebido. Verifique se o rádio está no mesmo modelo, com as mesmas definições.
-- **Sons**: o rádio toca os seus anúncios e bipes, e o editor os seus. Com o rádio ligado, nada é tocado para os comandos já movidos nele. Para silenciar o editor, desative **Play the announcements and the beeps in the editor too** em **Details**; o altifalante **Beeps** continua a acender.
-- **Páginas**: um trim ou uma tecla que muda de página no rádio não muda as do editor, porque o rádio não o envia. Mude-as no editor, com as setas ou os trims da página Model. Quando o editor reconhece um botão premido no rádio, mostra a página desse botão.
+- **Sons**: o rádio toca os seus anúncios e bipes, e o editor os seus. Com o rádio ligado, nada é tocado para os comandos já movidos nele. Para silenciar o editor, desative **Reproduzir também os anúncios e os bipes no editor** em **Detalhes**; o altifalante **Bipes** continua a acender.
+- **Páginas**: um trim ou uma tecla que muda de página no rádio não muda as do editor, porque o rádio não o envia. Mude-as no editor, com as setas ou os trims da página Modelo. Quando o editor reconhece um botão premido no rádio, mostra a página desse botão.
 - **Retomar o comando**: desligue o interruptor **Radio**. Enquanto está ligado, um comando que o rádio segura não pode ser movido no editor.
 
 É preciso o Chrome ou o Edge num computador, ou o Chrome 156 (ou mais recente) no Android. No iPhone e no iPad, um navegador não recebe o rádio. O joystick USB do modelo tem de estar em modo **Classic**, a definição inicial do EdgeTX.
@@ -317,21 +317,21 @@ Em modo **EDIT** (a vermelho), clique no que quer alterar: as suas definições 
 
 ### Páginas
 
-Clique numa página na coluna da esquerda. À direita definem-se o nome, o título, o número de botões por fila, os indicadores de grupo e o som. Os botões **Earlier**, **Later**, **Duplicate** e **Delete** movem, copiam ou eliminam a página.
+Clique numa página na coluna da esquerda. À direita definem-se o nome, o título, o número de botões por fila, os indicadores de grupo e o som. Os botões **Antes**, **Depois**, **Duplicar** e **Eliminar** movem, copiam ou eliminam a página.
 
 Quando acrescenta uma segunda página e ainda nada muda de página, o editor acrescenta as duas setas ao menu Footer (segurar SF e depois SW1 ou SW6) e di-lo. Nenhum trim é usado sem que o escolha.
 
 **Com o rato ou um dedo**, arraste uma miniatura (com o dedo: toque longo e depois arrastar):
 
 - para outra página: as duas páginas ficam com moldura vermelha, unidas por uma seta ⇄; ao soltar, o editor propõe **trocá-las**, **só mover** a página ou **duplicá-la** a seguir à página de destino;
-- para **Add a page**: aparece um **+** com «Duplicate at the end»; ao soltar, a página é copiada para o fim, sem perguntas;
+- para **Adicionar uma página**: aparece um **+** com «Duplicar no fim»; ao soltar, a página é copiada para o fim, sem perguntas;
 - com **Ctrl** (Option num Mac), aparece um **+**: ao soltar, o editor propõe logo **duplicar** a página a seguir à página de destino.
 
 Quando o dedo ou o rato se aproxima de uma ponta da lista de páginas, a lista desliza sozinha, mais depressa perto da borda; para assim que se afasta. A lista fica onde está quando altera algo ou outra página se abre.
 
 Uma cópia de página não leva as saídas dos botões (interruptores lógicos, variáveis globais), que agiriam duas vezes: defina-as na cópia.
 
-**Take pages from…**, por baixo da lista, copia páginas de outra configuração (um ficheiro do local de trabalho ou outro ficheiro). Assinale as páginas: ficam a seguir às suas. Uma opção leva também as definições gerais, o menu Footer e a tabela de estado. As saídas tomam números livres aqui e no modelo EdgeTX; os números alterados são mostrados.
+**Usar páginas de…**, por baixo da lista, copia páginas de outra configuração (um ficheiro do local de trabalho ou outro ficheiro). Assinale as páginas: ficam a seguir às suas. Uma opção leva também as definições gerais, o menu Footer e a tabela de estado. As saídas tomam números livres aqui e no modelo EdgeTX; os números alterados são mostrados.
 
 ### Botões
 
@@ -339,7 +339,7 @@ Clique numa tecla ou numa casa do ecrã. Definem-se:
 
 - o **texto mostrado** ou um **pictograma**;
 - o **anúncio**, a ouvir com ▶ (ver [Anúncios](#anúncios));
-- **o que o botão comanda**: um interruptor lógico ou uma variável global. O número proposto está livre nas definições e no modelo EdgeTX. Mesmo por baixo, a linha **Channel** diz que canal do modelo comanda e o valor enviado, com um botão para o escolher ou alterar (ver [Ligar os botões aos canais](#ligar-os-botões-aos-canais));
+- **o que o botão comanda**: um interruptor lógico ou uma variável global. O número proposto está livre nas definições e no modelo EdgeTX. Mesmo por baixo, a linha **Canal** diz que canal do modelo comanda e o valor enviado, com um botão para o escolher ou alterar (ver [Ligar os botões aos canais](#ligar-os-botões-aos-canais));
 - as **cores** quando está aceso e quando está apagado;
 - a **intermitência**, o texto quando está apagado e o estado ao ligar;
 - uma **janela de informação**: um texto mostrado por cima de tudo a cada toque, enquanto o botão age, com o número da versão do EdgeTX Switcher em pequeno. A sua duração está nas definições gerais (3 s por predefinição). Em TEST aparece como no rádio. No ficheiro fornecido, a roda dentada do menu Footer tem uma: é a forma simples de ver no rádio a versão instalada.
@@ -360,12 +360,12 @@ O tipo do grupo, RADIO ou EXCLUSIVE, escolhe-se nas suas definições.
 Os separadores no topo da coluna da direita abrem:
 
 - **Footer** (menu Footer): os seus botões, os comandos que o mostram e a duração dos impulsos;
-- **Status** (tabela de estado): as suas casas, os canais vigiados, o texto de cada valor e a confirmação por telemetria;
+- **Estado** (tabela de estado): as suas casas, os canais vigiados, o texto de cada valor e a confirmação por telemetria;
 - **Global** (definições gerais): a língua, os comandos que mudam de página, os anúncios, as cores, o bloqueio em voo, o modo tátil e o seletor de 6 posições.
 
 Nas definições gerais e na tabela de estado, as teclas da página atual continuam visíveis com as suas bolhas, como no menu Footer. Toque numa para a editar: abre-se a sua página, com essa tecla escolhida.
 
-Uma ligação **Default value** repõe uma definição no seu valor original.
+Uma ligação **Valor predefinido** repõe uma definição no seu valor original.
 
 ### Confirmação por telemetria
 
@@ -373,12 +373,12 @@ O drone pode confirmar que o estado pedido é mesmo o seu: aparece um pequeno vi
 
 ![Separador Status: confirmação por telemetria](../EN/img/editor_telemetry.jpg)
 
-No separador **Status**, ative **Check the real state of the drone**. O editor reconhece o armamento e o modo de voo pelas suas casas e pelo bloqueio, e prepara a sua verificação. Depois define, se for preciso:
+No separador **Estado**, ative **Verificar o estado real do drone**. O editor reconhece o armamento e o modo de voo pelas suas casas e pelo bloqueio, e prepara a sua verificação. Depois define, se for preciso:
 
 - o **anúncio de falha comum**: «Telemetry failure» em inglês, fornecido, ou um seu;
 - o **prazo comum**: o tempo dado ao drone para responder, de 0.5 a 20 segundos (5 segundos no início);
 - para **cada canal verificado**: a resposta esperada para cada valor (Armed, Disarmed, modo Angle…), um anúncio e um prazo próprios, e o sensor a ler. `FM` dá o modo de voo; outro sensor do drone dá um número. Os sensores da **ligação de rádio** (`RQly`, `TPWR`, `1RSS`…) estão à parte na lista: nada dizem do drone;
-- **Add a channel…**: também se pode verificar um canal sem casa; o anúncio é então o único sinal.
+- **Adicionar um canal…**: também se pode verificar um canal sem casa; o anúncio é então o único sinal.
 
 As mesmas definições estão também em cada casa, por baixo dos seus valores. Quando muda um valor ou o canal da casa, a verificação acompanha. Se nada puder ser verificado (modo tartaruga, buzzer, potência de vídeo ou modo PIT com Betaflight), o editor di-lo.
 
@@ -386,7 +386,7 @@ Para que o modo de voo chegue mais vezes com o Betaflight, desligue as medidas q
 
 Quando falta o sensor `FM` no modelo EdgeTX, é acrescentado ao guardar, como as outras definições de que o EdgeTX Switcher precisa.
 
-**Em TEST**, um drone é simulado por baixo do ecrã e na parte TEST da página Model: ligado ou desligado e, para cada canal verificado, confirma ou não confirma. O prazo, a cruz e o anúncio são os do rádio.
+**Em TEST**, um drone é simulado por baixo do ecrã e na parte TEST da página Modelo: ligado ou desligado e, para cada canal verificado, confirma ou não confirma. O prazo, a cruz e o anúncio são os do rádio.
 
 ### Copiar um botão ou uma casa
 
@@ -396,12 +396,12 @@ Um botão pode ser copiado para outra tecla, na mesma página, noutra página ou
 2. **Arraste** sem levantar o dedo: a origem fica com moldura vermelha e uma seta vermelha segue o gesto. O destino fica com moldura de traços vermelhos, com o seu nome.
 3. Para outra página, fique um momento sobre a sua miniatura: ela abre-se (perto de uma ponta, a lista de páginas desliza sozinha). Para o menu Footer, fique um momento sobre o seu botão no topo da coluna.
 4. **Solte** sobre o destino: a cópia é mostrada com os seus valores (texto, anúncio, cores), que pode alterar. O destino pode estar vazio ou já preenchido: aplicam-se os novos valores.
-5. **Enter** ou **Copy** confirma; **Esc** ou **Cancel** desiste.
+5. **Enter** ou **Copiar** confirma; **Esc** ou **Cancelar** desiste.
 
 Na janela de cópia, nada se escreve em código:
-- **o texto** escreve-se, ou substitui-se por um pictograma com **Pictogram…**;
+- **o texto** escreve-se, ou substitui-se por um pictograma com **Pictograma…**;
 - **as cores** escolhem-se na paleta;
-- **o que o botão comanda** começa vazio. Acrescente saídas com **+ Logical switch** ou **+ Global variable** (é proposto um número livre), ou clique em **Take those of the copied button**. Sem saída, o botão não comanda nada.
+- **o que o botão comanda** começa vazio. Acrescente saídas com **+ Interruptor lógico** ou **+ Variável global** (é proposto um número livre), ou clique em **Usar as do botão copiado**. Sem saída, o botão não comanda nada.
 
 A cópia mantém o tipo do botão copiado tanto quanto possível:
 - no menu Footer, a tecla de destino **toma o tipo do botão copiado**: momentâneo (MOMENTARY) ou não;
@@ -409,42 +409,42 @@ A cópia mantém o tipo do botão copiado tanto quanto possível:
 - uma opção que aí não se possa aplicar é deixada de fora, e a janela di-lo (por exemplo TEXT_OFF numa tecla de um grupo);
 - o **cadeado** (opção LOCK) passa para a tecla de destino quando ela o pode ter (botão isolado): é retirado do botão original, porque só há um cadeado. Caso contrário, fica no botão original.
 
-**Copy** só fica a cinzento para uma cópia que realmente não pode funcionar, por exemplo dois botões do mesmo grupo com as mesmas saídas. O problema é mostrado a vermelho.
+**Copiar** só fica a cinzento para uma cópia que realmente não pode funcionar, por exemplo dois botões do mesmo grupo com as mesmas saídas. O problema é mostrado a vermelho.
 
 Numa tecla de uma página, soltar sem arrastar depois do anel inicia o agrupamento (ver «Grupos»).
 
 ### Anular uma alteração
 
-Os botões **Undo** e **Redo**, no topo, recuam ou avançam, alteração a alteração. São os mesmos na página Buttons e na página Model, pela ordem em que trabalhou: cada passo abre a página e a parte onde a alteração foi feita, e indica-a. Também funcionam depois de guardar: o conjunto fica então por guardar de novo. Abrir ou importar outro conjunto esvazia esta lista; as versões anteriores ficam em **Histories**.
+Os botões **Anular** e **Refazer**, no topo, recuam ou avançam, alteração a alteração. São os mesmos na página Botões e na página Modelo, pela ordem em que trabalhou: cada passo abre a página e a parte onde a alteração foi feita, e indica-a. Também funcionam depois de guardar: o conjunto fica então por guardar de novo. Abrir ou importar outro conjunto esvazia esta lista; as versões anteriores ficam em **Históricos**.
 
 ## Anúncios
 
-Por baixo do campo **Announcement** de um botão, o editor mostra o estado do ficheiro de som no local de trabalho:
+Por baixo do campo **Anúncio** de um botão, o editor mostra o estado do ficheiro de som no local de trabalho:
 
 - ✓ e o seu formato, quando o rádio o lê;
 - ⚠ quando falta no local de trabalho;
-- ⚠ quando o rádio não lê o seu formato, com uma ligação **Convert…**.
+- ⚠ quando o rádio não lê o seu formato, com uma ligação **Converter…**.
 
 O rádio lê ficheiros WAV em mono, PCM 16 bits a 8, 16 ou 32 kHz, ou A-law ou µ-law a 8 kHz.
 
-**Choose a sound…** abre um ficheiro do computador: WAV, MP3, M4A ou qualquer formato que o navegador saiba ler.
+**Escolher um som…** abre um ficheiro do computador: WAV, MP3, M4A ou qualquer formato que o navegador saiba ler.
 
 1. Se o rádio não ler este formato, o som é convertido para WAV mono 16 bits a 32 kHz. Ouça o resultado antes de o copiar.
 2. O nome proposto é limpo: letras sem acentos, algarismos, `_` e `-`. O caminho completo tem no máximo 42 caracteres.
-3. **Copy into /SOUNDS/…** escreve o ficheiro na pasta de anúncios da estrutura e volta a lê-lo. Um ficheiro existente nunca é substituído sem o seu acordo.
+3. **Copiar para /SOUNDS/…** escreve o ficheiro na pasta de anúncios da estrutura e volta a lê-lo. Um ficheiro existente nunca é substituído sem o seu acordo.
 
 Se o navegador não puder escrever no local de trabalho, o som é transferido: copie-o você mesmo.
 
 ## O modo tátil e a barra superior
 
-Em **General settings > Touch mode**, ative o toque nas casas (`TOUCH = ON`) e, se quiser, os trims desenhados pelo widget (`TRIMS = ON`). O modo tátil é proposto para os rádios com ecrã tátil.
+Em **Definições gerais > Modo tátil**, ative o toque nas casas (`TOUCH = ON`) e, se quiser, os trims desenhados pelo widget (`TRIMS = ON`). O modo tátil é proposto para os rádios com ecrã tátil.
 
-O separador **Bar** (barra superior) está sempre presente. O seu interruptor **Touch mode (TOUCH)**, no topo, liga ou desliga o modo tátil; com ele desligado, o separador explica que a barra virtual não é usada. Com o modo tátil ligado, permite definir:
+O separador **Barra** (barra superior) está sempre presente. O seu interruptor **Modo tátil (TOUCH)**, no topo, liga ou desliga o modo tátil; com ele desligado, o separador explica que a barra virtual não é usada. Com o modo tátil ligado, permite definir:
 
 - um indicador mostra o espaço usado na largura da barra;
 - cada zona tem a sua largura (− e +), o seu lugar (← e →) e as suas definições;
-- **Add a zone** coloca uma nova: página, hora, estado do rádio, valor, temporizador, texto, estado de um interruptor;
-- **Import from the model (.yml)** retoma a barra superior real de um modelo EdgeTX (`.yml`). Os widgets que a barra não pode reproduzir passam a zonas de texto, assinaladas.
+- **Adicionar uma zona** coloca uma nova: página, hora, estado do rádio, valor, temporizador, texto, estado de um interruptor;
+- **Importar do modelo (.yml)** retoma a barra superior real de um modelo EdgeTX (`.yml`). Os widgets que a barra não pode reproduzir passam a zonas de texto, assinaladas.
 
 Em TEST, a pré-visualização mostra a vista do modo tátil; um clique numa zona «state of a switch» muda o seu estado, um clique na zona da página muda de página.
 
@@ -452,13 +452,13 @@ Em TEST, a pré-visualização mostra a vista do modo tátil; um clique numa zon
 
 > ⚠️ **Experimental**: este modo ainda não foi experimentado num rádio real.
 
-Para os TX16S MK II e MK I, T16 e T18, escolha o seu rádio na lista. Em **General settings > 6-position selector**, ative **The 6 positions are the buttons**:
+Para os TX16S MK II e MK I, T16 e T18, escolha o seu rádio na lista. Em **Definições gerais > Seletor de 6 posições**, ative **As 6 posições são os botões**:
 
 - a fonte do seletor é geralmente `6POS`;
 - o interruptor «aplicar a posição» é opcional, por exemplo `SH_`;
 - cada página tem um só grupo RADIO, sem menu Footer nem cadeado; o editor assinala qualquer diferença.
 
-Em TEST, as teclas representam as seis posições. Escolher a posição que já está não faz nada, como no rádio. O LED da posição acende a branco, uma marca amarela mostra a posição quando não é o botão ativo, e o botão **Apply the position** simula o interruptor `SIXPOS_APPLY`.
+Em TEST, as teclas representam as seis posições. Escolher a posição que já está não faz nada, como no rádio. O LED da posição acende a branco, uma marca amarela mostra a posição quando não é o botão ativo, e o botão **Aplicar a posição** simula o interruptor `SIXPOS_APPLY`.
 
 Os perfis têm em conta este seletor: um grupo de escolhas por página, nenhum botão isolado.
 
@@ -466,7 +466,7 @@ Os perfis têm em conta este seletor: um grupo de escolhas por página, nenhum b
 
 Em cima, o indicador ✅ confirma que o rádio vai aceitar o ficheiro. Caso contrário, mostra o número de erros: clique nele para os ver. As mensagens são as do rádio, no idioma do ficheiro. Os pontos «to check» não impedem guardar.
 
-O número é o de todo o conjunto, o mesmo na página Buttons e na página Model. O painel detalha a página mostrada; uma linha («Model page: …» ou «Buttons page: …») leva aos pontos da outra.
+O número é o de todo o conjunto, o mesmo na página Botões e na página Modelo. O painel detalha a página mostrada; uma linha («Página Modelo: …» ou «Página Botões: …») leva aos pontos da outra.
 
 Quando o conjunto tem um modelo EdgeTX, o painel mostra também o seu estado:
 
@@ -486,53 +486,53 @@ O editor trabalha sempre sobre **um só conjunto**, o de um modelo:
 | As definições do rádio | `/RADIO/radio.yml` |
 | Os ficheiros usados | a imagem do modelo (`/IMAGES/`), os anúncios dos botões e das funções especiais (`/SOUNDS/`), os scripts das funções especiais, dos LED e das misturas com os sons que nomeiam e os ficheiros que abrem, os widgets Lua dos ecrãs |
 
-Este conjunto vem de um só sítio, o **local de trabalho**: a estrutura do Companion ou o rádio ligado por USB. É mostrado no topo dos dois menus, com o estado «everything is saved» ou «changes not saved».
+Este conjunto vem de um só sítio, o **local de trabalho**: a estrutura do Companion ou o rádio ligado por USB. É mostrado no topo dos dois menus, com o estado «está tudo guardado» ou «alterações não guardadas».
 
 Três regras simples:
 
-- **Save** escreve todo o conjunto no local de trabalho;
-- **Export a copy to…** escreve todo o conjunto noutro sítio (o rádio, outra cópia): o local de trabalho não muda;
-- **Import** vai buscar o conjunto de outro sítio ou de uma cópia de segurança completa e escreve-o logo no local de trabalho: depois não fica nada por guardar.
+- **Guardar** escreve todo o conjunto no local de trabalho;
+- **Exportar uma cópia para…** escreve todo o conjunto noutro sítio (o rádio, outra cópia): o local de trabalho não muda;
+- **Importar** vai buscar o conjunto de outro sítio ou de uma cópia de segurança completa e escreve-o logo no local de trabalho: depois não fica nada por guardar.
 
 Assim, nunca nada é copiado a meio: depois de uma cópia, o rádio contém exatamente o que o editor mostra.
 
 **Durante a leitura ou a escrita**, uma janela fica à frente:
 - na leitura, diz que nada é escrito;
-- na escrita, uma faixa vermelha lembra **«Do not unplug the radio and do not close this page.»** (não desligue o rádio nem feche esta página); são mostrados o ficheiro em curso e o seu número, com uma barra de progresso; o resto da ferramenta fica bloqueado;
+- na escrita, uma faixa vermelha lembra **«Não desligue o rádio nem feche esta página.»** (não desligue o rádio nem feche esta página); são mostrados o ficheiro em curso e o seu número, com uma barra de progresso; o resto da ferramenta fica bloqueado;
 - no fim, o resultado fica até **OK** (ou Enter): número de ficheiros escritos e relidos, pasta das cópias de segurança e o lembrete para ejetar o rádio antes de o desligar. Em caso de falha, a mesma janela diz exatamente em que ponto estão os ficheiros: nada foi escrito, tudo foi reposto como estava ou, se o rádio foi desligado, quais faltam repor (ver [Se uma escrita for interrompida](#se-uma-escrita-for-interrompida)).
 
 ![A janela de escrita no rádio](../EN/img/editor_busy.jpg)
 
 ## Abrir ou importar
 
-O botão **Open · Import** tem três quadros:
+O botão **Abrir · Importar** tem três quadros:
 
 ![O menu Open · Import](../EN/img/editor_open.jpg)
 
 | Quadro | Escolhas |
 | --- | --- |
-| 📂 **Open** (muda o local de trabalho) | **Open a working place…**: a estrutura ou o rádio; todo o conjunto é lido. **Open another model of …**: outro modelo do mesmo local de trabalho. **New file**: outro ficheiro dos botões (vazio, exemplo ou perfil). |
-| 📥 **Import** (mantém o local de trabalho) | **Import from…**: o conjunto do rádio ligado por USB ou de outra cópia. **Import a complete backup…**: um ficheiro `.tar.gz` feito pelo editor, ou uma cópia `.etx` do Companion. **Import a lone buttons file (.txt)…**. **Read … again**: volta a ler todo o local de trabalho e abandona as alterações não guardadas. |
-| 🕒 **Histories** (voltar atrás) | **Buttons**: as versões do ficheiro dos botões guardadas neste dispositivo. **EdgeTX model**: as do modelo. **Automatic copies**: repor os ficheiros do local de trabalho como estavam antes de uma das 5 últimas escritas. Ver [Históricos](#históricos). |
+| 📂 **Abrir** (muda o local de trabalho) | **Abrir um local de trabalho…**: a estrutura ou o rádio; todo o conjunto é lido. **Abrir outro modelo de …**: outro modelo do mesmo local de trabalho. **Novo ficheiro**: outro ficheiro dos botões (vazio, exemplo ou perfil). |
+| 📥 **Importar** (mantém o local de trabalho) | **Importar de…**: o conjunto do rádio ligado por USB ou de outra cópia. **Importar uma cópia de segurança completa…**: um ficheiro `.tar.gz` feito pelo editor, ou uma cópia `.etx` do Companion. **Importar um ficheiro de botões isolado (.txt)…**. **Reler …**: volta a ler todo o local de trabalho e abandona as alterações não guardadas. |
+| 🕒 **Históricos** (voltar atrás) | **Botões**: as versões do ficheiro dos botões guardadas neste dispositivo. **Modelo EdgeTX**: as do modelo. **Cópias automáticas**: repor os ficheiros do local de trabalho como estavam antes de uma das 5 últimas escritas. Ver [Históricos](#históricos). |
 
-Para escolher uma pasta, a janela propõe os **sítios recentes** (5) num clique; o lápis muda-lhes o nome (por exemplo «TX15»), a cruz esquece-os. **Choose a folder…** acrescenta um.
+Para escolher uma pasta, a janela propõe os **sítios recentes** (5) num clique; o lápis muda-lhes o nome (por exemplo «TX15»), a cruz esquece-os. **Escolher uma pasta…** acrescenta um.
 
 Antes de importar, o editor mostra o que muda, linha a linha: ficheiro dos botões, modelo (com as partes que mudam), definições do rádio (cada definição que muda, por palavras: valor atual → valor importado), ficheiros usados. Uma parte que falta na origem é mantida: uma cópia `.etx` do Companion, por exemplo, não tem ficheiro dos botões.
 
-O botão **Import and write into …** escreve logo o conjunto importado no local de trabalho, como o **Save**: cópia do que é substituído, releitura, e a versão anterior fica no histórico. Não fica nada por guardar. Um navegador que não consegue escrever numa pasta mantém o conjunto importado no editor; **Export a copy to…** ou **Complete backup** escrevem-no.
+O botão **Importar e escrever em …** escreve logo o conjunto importado no local de trabalho, como o **Guardar**: cópia do que é substituído, releitura, e a versão anterior fica no histórico. Não fica nada por guardar. Um navegador que não consegue escrever numa pasta mantém o conjunto importado no editor; **Exportar uma cópia para…** ou **Cópia de segurança completa** escrevem-no.
 
 ## Guardar ou exportar
 
-O botão **Save · Export** oferece quatro escolhas. Um ponto laranja neste botão indica alterações ainda não guardadas, nos botões ou no modelo.
+O botão **Guardar · Exportar** oferece quatro escolhas. Um ponto laranja neste botão indica alterações ainda não guardadas, nos botões ou no modelo.
 
-![O menu Save · Export](../EN/img/editor_export.jpg)
+![O menu Guardar · Exportar](../EN/img/editor_export.jpg)
 
 | Escolha | Efeito |
 | --- | --- |
-| **Save** (Ctrl+S) | Escreve todo o conjunto no local de trabalho. |
-| **Export a copy to…** (Ctrl+Shift+S) | Escreve todo o conjunto noutra pasta: o rádio ligado por USB ou outra cópia. O local de trabalho não muda. |
-| **Complete backup (.tar.gz)** | Faz um só ficheiro com todo o conjunto, organizado como no cartão SD, para guardar ou voltar a importar mais tarde. Uma caixa acrescenta todo o cartão do local de trabalho (todos os modelos, sons, imagens). |
-| **Duplicate for another craft…** | Copia o modelo e o seu ficheiro dos botões com outro nome, no local de trabalho: um segundo drone com as mesmas definições. O original não muda. O rádio acrescenta o novo modelo à sua lista no arranque seguinte. O número do recetor é copiado: com o «Model Match» do ELRS, mude-o no rádio se cada aparelho tiver o seu. |
+| **Guardar** (Ctrl+S) | Escreve todo o conjunto no local de trabalho. |
+| **Exportar uma cópia para…** (Ctrl+Shift+S) | Escreve todo o conjunto noutra pasta: o rádio ligado por USB ou outra cópia. O local de trabalho não muda. |
+| **Cópia de segurança completa (.tar.gz)** | Faz um só ficheiro com todo o conjunto, organizado como no cartão SD, para guardar ou voltar a importar mais tarde. Uma caixa acrescenta todo o cartão do local de trabalho (todos os modelos, sons, imagens). |
+| **Duplicar para outro aparelho…** | Copia o modelo e o seu ficheiro dos botões com outro nome, no local de trabalho: um segundo drone com as mesmas definições. O original não muda. O rádio acrescenta o novo modelo à sua lista no arranque seguinte. O número do recetor é copiado: com o «Model Match» do ELRS, mude-o no rádio se cada aparelho tiver o seu. |
 
 **Antes de escrever**, o editor:
 
@@ -547,7 +547,7 @@ O botão **Save · Export** oferece quatro escolhas. Um ponto laranja neste bot�
 - **as definições de que o voo depende são assinaladas** quando mudam: armar (e tudo o que o comanda), acelerador, sticks, trims, módulo de rádio, funções especiais que atuam nos canais, avisos de arranque. Verifique-as no chão, sem hélices;
 - se o destino tiver um EdgeTX mais antigo do que o modelo, a escrita pede que assinale uma caixa: essa versão ignora as definições que não conhece;
 - um ficheiro usado mas não encontrado (som, imagem, script, tema) é nomeado antes de escrever;
-- as definições do rádio são comparadas uma a uma. Quando são iguais e só o ficheiro está escrito de outra forma (por exemplo pelo Companion), nada é escrito. Quando o destino tem definições que o editor não conhece (um fundo, um anúncio de arranque mudado no rádio), cada uma é mostrada por palavras, e o utilizador escolhe: **Replace with the settings of the editor** ou **Keep the settings of the destination**. Nada é escolhido de antemão: a escrita espera pela sua escolha. As alterações feitas no próprio editor (parte Radio settings) são escritas sem pergunta;
+- as definições do rádio são comparadas uma a uma. Quando são iguais e só o ficheiro está escrito de outra forma (por exemplo pelo Companion), nada é escrito. Quando o destino tem definições que o editor não conhece (um fundo, um anúncio de arranque mudado no rádio), cada uma é mostrada por palavras, e o utilizador escolhe: **Substituir pelas definições do editor** ou **Manter as definições de “…”**. Nada é escolhido de antemão: a escrita espera pela sua escolha. As alterações feitas no próprio editor (parte Definições do rádio) são escritas sem pergunta;
 - antes de escrever, os ficheiros substituídos são postos num arquivo `.zip` de `/SCRIPTS/SWPAGE/BACKUP/` no destino (os últimos 5 são conservados);
 - um ficheiro que mudou desde que a lista foi mostrada (pelo rádio ou pelo Companion) nunca é substituído: nada é escrito, e é preciso recomeçar a gravação;
 - cada ficheiro é relido depois de escrito; em caso de falha, todos os ficheiros são repostos como estavam;
@@ -559,9 +559,9 @@ Depois ejete o cartão e **reinicie o rádio** ou volte a selecionar o modelo.
 
 ### Se uma escrita for interrompida
 
-Cabo desligado, bateria vazia, aplicação fechada: se uma escrita parar a meio, o editor vê-o da próxima vez que este local de trabalho for aberto. Nomeia os ficheiros em causa e propõe **Put back as before**, a partir da cópia automática. Não voe com este rádio até isso estar feito.
+Cabo desligado, bateria vazia, aplicação fechada: se uma escrita parar a meio, o editor vê-o da próxima vez que este local de trabalho for aberto. Nomeia os ficheiros em causa e propõe **Repor como antes**, a partir da cópia automática. Não voe com este rádio até isso estar feito.
 
-**Sem escrita numa pasta** (telemóvel, Firefox): o local de trabalho é só de leitura; use **Complete backup** e copie o conteúdo para o cartão SD.
+**Sem escrita numa pasta** (telemóvel, Firefox): o local de trabalho é só de leitura; use **Cópia de segurança completa** e copie o conteúdo para o cartão SD.
 
 > ⚠️ Depois de cada alteração, experimente todos os botões no rádio, sem hélices.
 
@@ -593,61 +593,61 @@ Os ficheiros escritos pelo Companion (textos sem aspas, definições de outro r�
 
 ## Ligar um comando a uma necessidade
 
-A parte **Connect** da página Model mostra o rádio, o que faz cada comando e os cabos entre os dois. Evita-lhe fazer os interruptores lógicos: escolhe um comando e depois o que ele deve fazer; o editor escreve os interruptores lógicos, misturas, entradas, funções especiais ou temporizador necessários. São definições normais do EdgeTX, legíveis no rádio e no Companion.
+A parte **Ligar** da página Modelo mostra o rádio, o que faz cada comando e os cabos entre os dois. Evita-lhe fazer os interruptores lógicos: escolhe um comando e depois o que ele deve fazer; o editor escreve os interruptores lógicos, misturas, entradas, funções especiais ou temporizador necessários. São definições normais do EdgeTX, legíveis no rádio e no Companion.
 
-![Connect: o rádio, as definições do modelo e os cabos entre eles](../EN/img/editor_wire.jpg)
+![Ligar: o rádio, as definições do modelo e os cabos entre eles](../EN/img/editor_wire.jpg)
 
 ### O que é mostrado
 
 **As páginas.** A página **0** contém os comandos do rádio: interruptores, botões momentâneos, potenciómetros, cursores, seletor de 6 posições, trims e LED dos sticks. As páginas seguintes são as dos seus botões: a imagem aproxima-se das teclas e do ecrã, e só se veem as definições dessa página. O rádio desenhado é o escolhido no editor; os comandos estão no seu lugar e mexem-se com o teste. Quando o rádio tem comandos atrás (TX16S MK3, GX15, GX10, T22, V12, PA01, ST16), uma **vista traseira** mais pequena mostra-os por baixo do rádio: aí a esquerda e a direita estão trocadas, como quando se vira o rádio.
 
-**Os cabos.** Cada definição do modelo tem uma cor. O cabo do seu comando principal é grosso; os dos outros comandos de que precisa, dos bipes e dos LED são mais finos, cada um com o seu tracejado. Toque numa definição ou num comando: só ficam os cabos em causa. **All the links** mostra-os todos.
+**Os cabos.** Cada definição do modelo tem uma cor. O cabo do seu comando principal é grosso; os dos outros comandos de que precisa, dos bipes e dos LED são mais finos, cada um com o seu tracejado. Toque numa definição ou num comando: só ficam os cabos em causa. **Todas as ligações** mostra-os todos.
 
 **As posições.** Por baixo de cada nome, sinais dizem em que posição devem estar os comandos: `SB↓ + SF↓` para o modo tartaruga, `S1 < −90 %` para um potenciómetro. **OFF:** antes das posições marca um comando que desliga em vez de ligar: `OFF: SB− + SF↓` desliga um airmode que está ligado no resto do tempo. Quando uma definição é escolhida, estas posições aparecem também no rádio, ao lado do nome de cada comando.
 
-**Os valores.** Quando uma definição é escolhida, **What each position gives** mostra o valor enviado em µs, o texto da célula da tabela de estado e os anúncios, com um botão para os ouvir. Quando um comando é escolhido, **Role of each position** diz o que faz cada uma das suas posições, para todas as definições que o usam. Os valores são calculados pelo misturador do modelo, com os limites e o sentido da saída: nenhum é adivinhado a partir de um nome.
+**Os valores.** Quando uma definição é escolhida, **O que dá cada posição** mostra o valor enviado em µs, o texto da célula da tabela de estado e os anúncios, com um botão para os ouvir. Quando um comando é escolhido, **Papel de cada posição** diz o que faz cada uma das suas posições, para todas as definições que o usam. Os valores são calculados pelo misturador do modelo, com os limites e o sentido da saída: nenhum é adivinhado a partir de um nome.
 
-**Silenciar os anúncios.** O interruptor `MUTE` do ficheiro dos botões tem uma ficha própria. As palavras «except SC−», depois de um anúncio ou de um bipe, dizem em que posição não se ouve.
+**Silenciar os anúncios.** O interruptor `MUTE` do ficheiro dos botões tem uma ficha própria. As palavras «exceto SC−», depois de um anúncio ou de um bipe, dizem em que posição não se ouve. Um cabo fino liga-o a cada definição que silencia, e **Experimentar** propõe-no com os outros comandos: o resultado diz se os anúncios estão permitidos ou silenciados.
 
-**This channel is for.** O nome de um canal pode servir a várias funções: um canal chamado `OSD` pode escolher um perfil de OSD ou esconder o OSD. Se enviar três valores, escolhe um perfil. Se só enviar dois, o editor mostra os valores e pergunta-lhe o que faz; **This channel is for** muda a resposta. Esta resposta fica guardada neste dispositivo, para este modelo.
+**Este canal serve para.** O nome de um canal pode servir a várias funções: um canal chamado `OSD` pode escolher um perfil de OSD ou esconder o OSD. Se enviar três valores, escolhe um perfil. Se só enviar dois, o editor mostra os valores e pergunta-lhe o que faz; **Este canal serve para** muda a resposta. Esta resposta fica guardada neste dispositivo, para este modelo.
 
-**Read** mostra tudo e não muda nada. **Write** permite ligar e definir.
+**Leitura** mostra tudo e não muda nada. **Escrita** permite ligar e definir.
 
 ### Ligar
 
-**Antes de começar**, indique qual é o aparelho (drone, avião, planador, helicóptero, carro, barco) e o controlador de voo (Betaflight, INAV, ArduPilot, Rotorflight ou nenhum): o botão à direita de **Sheets to print…** muda-o. A lista de necessidades e os textos acompanham. Esta escolha fica guardada neste dispositivo, para cada modelo. O ficheiro `RADIO/radio.yml` é necessário: dá o tipo de cada interruptor.
+**Antes de começar**, indique qual é o aparelho (drone, avião, planador, helicóptero, carro, barco) e o controlador de voo (Betaflight, INAV, ArduPilot, Rotorflight ou nenhum): o botão à direita de **Folhas para imprimir…** muda-o. A lista de necessidades e os textos acompanham. Esta escolha fica guardada neste dispositivo, para cada modelo. O ficheiro `RADIO/radio.yml` é necessário: dá o tipo de cada interruptor.
 
 Três formas de ligar:
 
-- toque num comando, depois em **Connect … to…**, e escolha o que ele deve fazer;
-- ou **Another need…**, depois toque num dos comandos destacados, os que servem; **Choose from a list…** dá os mesmos, página a página;
+- toque num comando, depois em **Ligar … a…**, e escolha o que ele deve fazer;
+- ou **Outra necessidade…**, depois toque num dos comandos destacados, os que servem; **Escolher numa lista…** dá os mesmos, página a página;
 - ou arraste o cabo de um comando até uma definição.
 
-Uma necessidade acrescentada com **Another need…** fica à vista no modo Write até o editor ser fechado. Só é escrita no modelo quando está ligada; caso contrário volta à lista. As últimas da lista, em **Your own**, têm o nome que lhes der.
+Uma necessidade acrescentada com **Outra necessidade…** fica à vista no modo Escrita até o editor ser fechado. Só é escrita no modelo quando está ligada; caso contrário volta à lista. As últimas da lista, em **Próprias**, têm o nome que lhes der.
 
-Um comando largado sobre uma definição que já tem um nunca é aceite sem pergunta: **Both together** (são precisos os dois), ou um **em vez** do outro.
+Um comando largado sobre uma definição que já tem um nunca é aceite sem pergunta: **Os dois juntos** (são precisos os dois), ou um **em vez** do outro.
 
-**Botões das páginas.** Na sua página, um grupo de botões liga-se como um interruptor. Também se pode escolher uma tecla livre: o editor cria o botão, ou o grupo de botões para uma escolha com várias posições, e liga-o. Os botões que ainda não comandam nada têm o contorno tracejado. **Undo** retira de uma vez o botão e a sua ligação.
+**Botões das páginas.** Na sua página, um grupo de botões liga-se como um interruptor. Também se pode escolher uma tecla livre: o editor cria o botão, ou o grupo de botões para uma escolha com várias posições, e liga-o. Os botões que ainda não comandam nada têm o contorno tracejado. **Anular** retira de uma vez o botão e a sua ligação.
 
-**Trims.** Cada lado de um trim é um botão momentâneo. Um trim que ainda regula o neutro do seu stick di-lo: **Switch off its setting of the neutral** torna-o disponível.
+**Trims.** Cada lado de um trim é um botão momentâneo. Um trim que ainda regula o neutro do seu stick di-lo: **Desligar a sua regulação do neutro** torna-o disponível.
 
 ### Definir
 
-Por baixo do rádio, uma frase diz o que faz a ligação. **This control gives:** diz se liga ou desliga, e inverte-o. O editor reconhece-o pelos textos e anúncios da tabela de estado, pelo nome do botão ou das linhas («OFF», «CUT»…), depois pelo valor enviado. Conforme o comando, escolhe-se a posição que atua, a opção de cada posição ou a forma de premir (manter, uma pressão, manter um segundo, pressão longa). Para um potenciómetro, escolha o lado que atua, **When turned up** ou **When turned down**, depois o limite; a zona ativa é desenhada.
+Por baixo do rádio, uma frase diz o que faz a ligação. **Este comando dá:** diz se liga ou desliga, e inverte-o. O editor reconhece-o pelos textos e anúncios da tabela de estado, pelo nome do botão ou das linhas («OFF», «CUT»…), depois pelo valor enviado. Conforme o comando, escolhe-se a posição que atua, a opção de cada posição ou a forma de premir (manter, uma pressão, manter um segundo, pressão longa). Para um potenciómetro, escolha o lado que atua, **Ao rodar para cima** ou **Ao rodar para baixo**, depois o limite; a zona ativa é desenhada.
 
 **Seguranças.** Uma ligação pode atuar só com condições: acelerador em baixo ou no neutro, enquanto se mantém um botão momentâneo, aparelho armado ou desarmado, ligação estabelecida, outro interruptor numa posição, ou um valor de telemetria acima ou abaixo de um número. As condições mais úteis para cada necessidade são propostas primeiro.
 
 **Sons, vibração e LED.** Para cada estado da definição: 1, 2 ou 3 bipes repetidos, um anúncio do cartão SD, um som do rádio, uma vibração ou uma cor dos LED. Acompanham a definição: quando o comando muda, mudam com ele; quando a ligação é retirada, são retirados.
 
-**Try it.** O quadro **Try it** contém os comandos de que a definição precisa. Mostra o resultado e, quando nada acontece, o motivo («Refused: the throttle is not low»). Para um limite do acelerador ou um corte do motor, mostra o acelerador realmente enviado ao lado da posição do stick: stick a 100 %, 80 % enviado. É o mesmo teste que em TEST e na página Buttons.
+**Experimentar.** O quadro **Experimentar** contém os comandos de que a definição precisa. Mostra o resultado e, quando nada acontece, o motivo («Recusado: o acelerador não está em baixo»). Para um limite do acelerador ou um corte do motor, mostra o acelerador realmente enviado ao lado da posição do stick: stick a 100 %, 80 % enviado. É o mesmo teste que em TEST e na página Botões.
 
 **No controlador de voo.** Uma linha dá o que falta definir: o modo e o intervalo do Betaflight, INAV ou Rotorflight («ARM on AUX 1, from 1500 to 2100»), ou os parâmetros do ArduPilot (`RC7_OPTION`, `FLTMODE1`…).
 
-**Change the control** mantém o canal, as opções, as condições e os sons. **Disconnect** retira o que a ligação tinha escrito. **Undo** recua uma alteração de cada vez. Nada é escrito no rádio antes de **Save**.
+**Mudar o comando** mantém o canal, as opções, as condições e os sons. **Desligar** retira o que a ligação tinha escrito. **Anular** recua uma alteração de cada vez. Nada é escrito no rádio antes de **Guardar**.
 
 ### Armar
 
-A ligação **Arm** (ou **Enable the motor** para um aparelho sem controlador de voo) segue quatro regras:
+A ligação **Armar** (ou **Permitir o motor** para um aparelho sem controlador de voo) segue quatro regras:
 
 - arma quando o interruptor é movido, se todas as condições estiverem cumpridas nesse momento;
 - nunca arma sozinha quando o acelerador desce;
@@ -660,17 +660,17 @@ Estas regras foram verificadas com o firmware EdgeTX 2.12.5. O controlador de vo
 
 Um canal definido à mão, no rádio ou no Companion, define-se aqui como os outros: comando, posição, limite, condições, valor enviado, nome, bipes, sons e LED. **Só é modificado o que mudar**, no sítio onde está escrito; todo o resto do modelo fica como está. Um interruptor lógico usado também noutro lado não é tocado: o editor faz uma cópia dele.
 
-Para um armar feito à mão, o editor experimenta-o e assinala os casos em que armaria sem o gesto esperado. **Correct these points…** escreve-o segundo as quatro regras acima, com os mesmos valores, o mesmo nome, os mesmos bipes e os mesmos atrasos, depois de mostrar o antes e o depois. **Name each position…** faz o mesmo para um interruptor enviado diretamente para um canal, como os modos de voo.
+Para um armar feito à mão, o editor experimenta-o e assinala os casos em que armaria sem o gesto esperado. **Corrigir estes pontos…** escreve-o segundo as quatro regras acima, com os mesmos valores, o mesmo nome, os mesmos bipes e os mesmos atrasos, depois de mostrar o antes e o depois. **Dar nome a cada posição…** faz o mesmo para um interruptor enviado diretamente para um canal, como os modos de voo.
 
-Os botões que definem uma variável global, por exemplo um limite do acelerador, mostram o valor que cada um dá, a mudar ali mesmo. Misturas de asa, curvas e modos de voo ficam nas outras partes da página Model. **See what the editor writes**, ou **See the lines of this setting**, leva a cada definição.
+Os botões que definem uma variável global, por exemplo um limite do acelerador, mostram o valor que cada um dá, a mudar ali mesmo. Misturas de asa, curvas e modos de voo ficam nas outras partes da página Modelo. **Ver o que o editor escreve**, ou **Ver as linhas desta definição**, leva a cada definição.
 
 ### Os scripts Lua do modelo
 
 Um modelo pode executar outros scripts Lua além do EdgeTX Switcher, escritos por si ou por outra pessoa: a partir de uma função especial **Lua script** (`/SCRIPTS/FUNCTIONS/`), ou como script de mistura (`/SCRIPTS/MIXES/`). O editor lê os ficheiros deles no conjunto ou no local de trabalho e experimenta-os em segundo plano: cada comando do rádio é movido, sozinho e depois com outro, e o editor anota o que o script diz ou faz.
 
-- **Na ficha de uma definição**, uma linha dá os anúncios de cada posição: `annonc: ↑ osd1 · − osd2 · ↓ osd3, except SC−`. A tabela **What each position gives** permite ouvi-los.
-- **Num comando**, **Role of each position** nomeia os scripts que o usam, o que dizem e o que este comando os impede de dizer.
-- **Lua scripts of the model**, mais abaixo, enumera os scripts com a sua função especial e o que está mal: ficheiro em falta, erro e número da linha, script que nunca acaba, ou um script a mais (o rádio executa nove no máximo, incluindo os de mistura e de LED).
+- **Na ficha de uma definição**, uma linha dá os anúncios de cada posição: `annonc: ↑ osd1 · − osd2 · ↓ osd3, except SC−`. A tabela **O que dá cada posição** permite ouvi-los.
+- **Num comando**, **Papel de cada posição** nomeia os scripts que o usam, o que dizem e o que este comando os impede de dizer.
+- **Scripts Lua do modelo**, mais abaixo, enumera os scripts com a sua função especial e o que está mal: ficheiro em falta, erro e número da linha, script que nunca acaba, ou um script a mais (o rádio executa nove no máximo, incluindo os de mistura e de LED).
 - O que um script faz com uma medida de telemetria, a hora ou um valor calculado não é detalhado: são dados os nomes do que ele lê.
 
 Estes scripts fazem parte do conjunto: são guardados e copiados com o modelo, tal como os sons que nomeiam e os ficheiros que abrem. Na parte **TEST**, são executados e os seus anúncios ouvem-se.
@@ -679,39 +679,39 @@ Os widgets e as ferramentas (menu **SYS**) não comandam nada no modelo: não s�
 
 ### As folhas para imprimir
 
-**Sheets to print…** põe todas as ligações numa ou em várias folhas A4 na horizontal, sem o rádio: uma fila de comandos, o que fazem, os valores enviados, os bipes e os sons; depois cada página de botões com o texto das suas teclas. Cada ligação tem um número, nas duas pontas.
+**Folhas para imprimir…** põe todas as ligações numa ou em várias folhas A4 na horizontal, sem o rádio: uma fila de comandos, o que fazem, os valores enviados, os bipes e os sons; depois cada página de botões com o texto das suas teclas. Cada ligação tem um número, nas duas pontas.
 
 ![Uma folha a cores: os comandos ao centro, o que fazem em cima e em baixo](../EN/img/editor_wire_print.jpg)
 
-Escolha as páginas e depois **In colour** ou **In shades of grey**. Em cinzento, as ligações distinguem-se pelo tom, pela espessura, pelo tracejado e por uma linha oca. **Print** abre a impressão do dispositivo; **Save as PDF** põe todas as folhas num só PDF vetorial: nítido em qualquer tamanho, com textos que se podem procurar e copiar.
+Escolha as páginas e depois **A cores** ou **Em tons de cinzento**. Em cinzento, as ligações distinguem-se pelo tom, pela espessura, pelo tracejado e por uma linha oca. **Imprimir** abre a impressão do dispositivo; **Guardar em PDF** põe todas as folhas num só PDF vetorial: nítido em qualquer tamanho, com textos que se podem procurar e copiar.
 
 ## Ligar os botões aos canais
 
 Um botão comanda um interruptor lógico ou uma variável global; para atuar no drone, esta saída tem de ir para um **canal**. O editor mostra estas ligações e escreve-as, sem passar pelo Companion.
 
-**No botão.** Em EDIT, por baixo de «What the button drives», a linha **Channel** dá o canal comandado e o valor enviado (por exemplo «CH9: 1500 µs»), ou «Acts on nothing in the model» a laranja. **Link…** escolhe o canal e o valor de cada estado; **Change…** muda-os ou retira-os (**Unlink**).
+**No botão.** Em EDIT, por baixo de «O que o botão comanda», a linha **Canal** dá o canal comandado e o valor enviado (por exemplo «CH9: 1500 µs»), ou «Não atua em nada no modelo» a laranja. **Ligar…** escolhe o canal e o valor de cada estado; **Mudar…** muda-os ou retira-os (**Desfazer a ligação**).
 
-**Tudo de uma vez.** **Link automatically…** propõe um canal livre para cada comando que ainda não atua em nada. Muda-se um canal ou escolhe-se «do not link», e depois confirma-se. Este botão é proposto depois de criar um perfil, no painel de verificação da página Buttons e na parte **Buttons and channels** do modelo (em Write).
+**Tudo de uma vez.** **Ligar automaticamente…** propõe um canal livre para cada comando que ainda não atua em nada. Muda-se um canal ou escolhe-se «não ligar», e depois confirma-se. Este botão é proposto depois de criar um perfil, no painel de verificação da página Botões e na parte **Botões e canais** do modelo (em Escrita).
 
 - Os canais propostos estão livres e são enviados pelo módulo, a partir do CH6. **O CH5 (AUX1) nunca é proposto**: é o canal de armar com ELRS e a maioria dos controladores de voo.
 - Um grupo de escolhas ocupa um só canal, com um valor por botão: −100, 0 e 100 % para três botões.
 - O trim do stick não atua nestes canais.
-- Um canal definido à mão de outra forma (um limitador do acelerador, por exemplo) é descrito, nunca mudado: **See the channel** leva até ele.
-- A ligação espera no editor; **Save** escreve-a com todo o conjunto.
+- Um canal definido à mão de outra forma (um limitador do acelerador, por exemplo) é descrito, nunca mudado: **Ver o canal** leva até ele.
+- A ligação espera no editor; **Guardar** escreve-a com todo o conjunto.
 
-A parte **Buttons and channels** do modelo enumera cada comando, página a página, com os seus canais, os seus valores em µs e os seus outros efeitos (funções especiais, modos de voo). Os valores são calculados com o misturador do rádio, com os sticks em baixo, ao centro e em cima.
+A parte **Botões e canais** do modelo enumera cada comando, página a página, com os seus canais, os seus valores em µs e os seus outros efeitos (funções especiais, modos de voo). Os valores são calculados com o misturador do rádio, com os sticks em baixo, ao centro e em cima.
 
 **Intervalos para o controlador de voo.** No fim desta parte, uma tabela dá, para cada canal a partir do AUX1, o intervalo a introduzir para cada estado no separador Modes do Betaflight ou INAV. Assinala dois estados demasiado próximos e os limites do ELRS: o CH5 envia 2 posições; do CH6 ao CH11 enviam 6 no modo Hybrid e 64 ou mais no modo Wide.
 
-![Buttons and channels: cada comando, o seu canal e os intervalos](../EN/img/editor_links.jpg)
+![Botões e canais: cada comando, o seu canal e os intervalos](../EN/img/editor_links.jpg)
 
 ## A verificação no chão
 
-A parte **Ground check** do modelo é uma folha para assinalar, feita a partir do próprio modelo: sticks e trims, armar (como armar, o que desarma, se é possível armar com o acelerador em cima), interruptores e potenciómetros, cada botão do EdgeTX Switcher, outros canais, perda de sinal. Cada linha dá o valor esperado em µs.
+A parte **Verificação no chão** do modelo é uma folha para assinalar, feita a partir do próprio modelo: sticks e trims, armar (como armar, o que desarma, se é possível armar com o acelerador em cima), interruptores e potenciómetros, cada botão do EdgeTX Switcher, outros canais, perda de sinal. Cada linha dá o valor esperado em µs.
 
 1. Retire as hélices e abra o monitor de canais do rádio, ou o separador **Receiver** do Betaflight.
 2. Faça o que a linha diz e compare; assinale-a se coincidir.
-3. **Print** dá a folha em papel.
+3. **Imprimir** dá a folha em papel.
 
 As marcas são guardadas para este modelo, neste dispositivo. **Quando uma definição muda, só é preciso refazer as linhas em causa**: perdem a marca e ficam laranja. O painel de verificação lembra em que ponto está. Se algumas alterações ainda não estiverem guardadas, a folha di-lo: o rádio ainda não tem essas definições.
 
@@ -721,16 +721,16 @@ As marcas são guardadas para este modelo, neste dispositivo. **Quando uma defin
 
 ## Ler um modelo EdgeTX inteiro
 
-O botão **Model** da barra superior, ou **Read an EdgeTX model** no ecrã inicial, abre a página **Model**: todas as definições de um modelo EdgeTX, em palavras simples, e as definições do rádio. Nesta página, o mesmo botão chama-se **Buttons**: traz de volta a configuração dos botões, como estava (Esc também); o modelo aberto e as suas alterações em espera ficam lá.
+O botão **Modelo** da barra superior, ou **Ler um modelo EdgeTX** no ecrã inicial, abre a página **Modelo**: todas as definições de um modelo EdgeTX, em palavras simples, e as definições do rádio. Nesta página, o mesmo botão chama-se **Botões**: traz de volta a configuração dos botões, como estava (Esc também); o modelo aberto e as suas alterações em espera ficam lá.
 
-![Página Model: o canal CH5 e o que o comanda](../EN/img/editor_model.jpg)
+![Página Modelo: o canal CH5 e o que o comanda](../EN/img/editor_model.jpg)
 
-**O modelo mostrado** é o do conjunto: o modelo EdgeTX com o nome do ficheiro dos botões, no local de trabalho (ou o importado). O nome e o ficheiro estão na barra superior (num computador) e no painel de verificação. É mostrado **como a gravação o vai escrever**: o que o EdgeTX Switcher acrescenta para os seus botões (interruptores lógicos, script, ecrã do widget…) já lá está, com a marca «EdgeTX Switcher». O ficheiro `RADIO/radio.yml` do conjunto dá o tipo de cada interruptor (2 ou 3 posições, momentâneo) e o nome dos potenciómetros. Para abrir outro modelo, ou importar o do rádio, use **Open · Import** da barra superior: é o mesmo menu da página Buttons.
+**O modelo mostrado** é o do conjunto: o modelo EdgeTX com o nome do ficheiro dos botões, no local de trabalho (ou o importado). O nome e o ficheiro estão na barra superior (num computador) e no painel de verificação. É mostrado **como a gravação o vai escrever**: o que o EdgeTX Switcher acrescenta para os seus botões (interruptores lógicos, script, ecrã do widget…) já lá está, com a marca «EdgeTX Switcher». O ficheiro `RADIO/radio.yml` do conjunto dá o tipo de cada interruptor (2 ou 3 posições, momentâneo) e o nome dos potenciómetros. Para abrir outro modelo, ou importar o do rádio, use **Abrir · Importar** da barra superior: é o mesmo menu da página Botões.
 
 **Os botões da barra superior**, visíveis mesmo no fim da página:
 
-- **Write / Read**, logo a seguir ao nome do modelo, um botão com dois lados; os outros botões estão na mesma ordem que na página Buttons. O modo em vigor fica reduzido à inicial: **R** sobre verde em Read, **W** a piscar a vermelho em Write. O outro lado tem o nome completo do modo que um clique escolhe. Num telemóvel, só se veem as duas iniciais. Em **Read**, nada pode ser mudado; **Write** permite mudar os interruptores lógicos, misturas, entradas, saídas, curvas, modos de voo, variáveis globais, funções especiais, ecrãs, temporizadores, definições do modelo, módulos, sensores e as definições do rádio (ver abaixo);
-- **Undo** e **Redo**: os mesmos da página Buttons (ver [Anular uma alteração](#anular-uma-alteração));
+- **Escrita / Leitura**, logo a seguir ao nome do modelo, um botão com dois lados; os outros botões estão na mesma ordem que na página Botões. O modo em vigor fica reduzido à inicial: **R** sobre verde em Leitura, **W** a piscar a vermelho em Escrita. O outro lado tem o nome completo do modo que um clique escolhe. Num telemóvel, só se veem as duas iniciais. Em **Leitura**, nada pode ser mudado; **Escrita** permite mudar os interruptores lógicos, misturas, entradas, saídas, curvas, modos de voo, variáveis globais, funções especiais, ecrãs, temporizadores, definições do modelo, módulos, sensores e as definições do rádio (ver abaixo);
+- **Anular** e **Refazer**: os mesmos da página Botões (ver [Anular uma alteração](#anular-uma-alteração));
 - **a verificação**: um visto verde quando está tudo em ordem, caso contrário o número de pontos a verificar. A dica resume; um clique abre os detalhes: pontos a verificar (cada um leva à sua parte), ficheiro e local de trabalho, alterações em espera, **definições de que o voo depende** (modo dos sticks, acelerador, armar, módulo, failsafe, aviso do acelerador), espaço usado e resultado do controlo do formato.
 
 **As partes**, à esquerda, estão ordenadas por tema, cada uma com o seu pictograma; a parte mostrada está sobre fundo laranja. Num telemóvel ou numa janela estreita, formam uma faixa de pictogramas para deslizar, em que só a parte mostrada tem o nome.
@@ -739,10 +739,10 @@ O botão **Model** da barra superior, ou **Read an EdgeTX model** no ecrã inici
 | --- | --- | --- |
 | Experimentar | TEST | O modelo calculado como o rádio faz, em direto (ver abaixo). |
 | | Ground check | A folha para assinalar antes de voar (ver [acima](#a-verificação-no-chão)). |
-| Comandos | Connect | Um comando do rádio ligado a uma necessidade, sem interruptores lógicos para gerir (ver [acima](#ligar-um-comando-a-uma-necessidade)). |
-| | Buttons and channels | O que envia cada botão do EdgeTX Switcher e os intervalos para o controlador de voo (ver [acima](#ligar-os-botões-aos-canais)). |
+| Comandos | Ligar | Um comando do rádio ligado a uma necessidade, sem interruptores lógicos para gerir (ver [acima](#ligar-um-comando-a-uma-necessidade)). |
+| | Botões e canais | O que envia cada botão do EdgeTX Switcher e os intervalos para o controlador de voo (ver [acima](#ligar-os-botões-aos-canais)). |
 | | Physical switches | Tipo e posição de arranque de cada interruptor; cada potenciómetro com o nome do rádio (S1 e S2 no TX15), o seu tipo e o que o usa; cada trim e a sua definição em cada modo de voo. |
-| | Logical switches | Cada um numa frase, com as suas condições (AND, duração, atraso, persistente) e a lista do que o usa. |
+| | Interruptores lógicos | Cada um numa frase, com as suas condições (AND, duração, atraso, persistente) e a lista do que o usa. |
 | Mistura | Inputs | De onde vem cada entrada. |
 | | Channels | Cada canal com as suas linhas de mistura pela ordem do rádio. Por baixo de cada linha, o que a comanda: interruptores lógicos, entradas, variáveis globais, até aos interruptores físicos. Exemplo: CH5 ARM ← L9 (Sticky) ← L8 (SE↓ AND SF↓) ← L16 (Thr < −95). |
 | | Outputs | Limites, centro e inversão de cada canal. |
@@ -750,14 +750,14 @@ O botão **Model** da barra superior, ou **Read an EdgeTX model** no ecrã inici
 | | Variables (GV) | Valor de cada variável global em cada modo de voo. |
 | | Functions (SF) | O que faz cada função especial e o que a aciona. |
 | Definições | Screens | As vistas principais do modelo: disposição, widgets e o que o EdgeTX mostra à volta (barra superior, modo de voo, cursores S1 / S2, trims). |
-| | Model settings | Temporizadores, curvas, módulos, sensores e definições do modelo. |
-| | Radio settings | As definições comuns a todos os modelos, com o tema do ecrã. |
+| | Definições do modelo | Temporizadores, curvas, módulos, sensores e definições do modelo. |
+| | Definições do rádio | As definições comuns a todos os modelos, com o tema do ecrã. |
 | Ficheiro | Whole file | O conteúdo completo do ficheiro, tal como está escrito, com um filtro. |
 | | File check | O resultado das verificações. |
 
 Os números são os do rádio e do Companion: L1 é o primeiro interruptor lógico, CH1 o primeiro canal, GV1 a primeira variável global, SF1 a primeira função especial, I1 a primeira entrada, FM0 o modo de voo predefinido. Uma referência a azul (por exemplo **L9**) leva ao elemento.
 
-**Uma alteração de cada vez.** Um formulário aberto (uma mistura, um tema, um temporizador…) termina com **Confirm** ou **Cancel**. Até lá, as outras partes ficam esbatidas e nada mais se pode fazer: se clicar noutro sítio, uma mensagem no topo da página nomeia o que está a ser mudado e propõe **Confirm** e **Cancel**. Quando há um valor a corrigir, di-lo.
+**Uma alteração de cada vez.** Um formulário aberto (uma mistura, um tema, um temporizador…) termina com **Confirmar** ou **Cancelar**. Até lá, as outras partes ficam esbatidas e nada mais se pode fazer: se clicar noutro sítio, uma mensagem no topo da página nomeia o que está a ser mudado e propõe **Confirmar** e **Cancelar**. Quando há um valor a corrigir, di-lo.
 
 ![Um formulário aberto: a mensagem que pede para confirmar ou cancelar](../EN/img/editor_model_wait.jpg)
 
@@ -765,9 +765,9 @@ Os números são os do rádio e do Companion: L1 é o primeiro interruptor lógi
 
 A parte **TEST** calcula o modelo como o rádio faz, a cada 10 ms: mova os sticks (pelo cursor ou arrastando o desenho: um segue o outro) e os potenciómetros S1 e S2 (duplo clique para centrar), os interruptores (SA a SF conforme o tipo, SF momentâneo) e os trims. Vê em direto cada canal (em % e µs), o ecrã do EdgeTX Switcher, o modo de voo, os interruptores lógicos ligados e as variáveis globais.
 
-**O mesmo rádio que na página Buttons.** Os interruptores **Footer**, **Audio**, **Armed** e **[Radio](#o-rádio-real)** e o altifalante **[Beeps](#os-bipes)** são os mesmos da página Buttons, e tudo o que fizer numa página aparece na outra, anúncios incluídos. Uma definição mudada de um lado atua logo no outro, sem interromper o teste. **All centred** põe os sticks ao centro; **Reset** recomeça como quando o modelo é ligado (interruptores lógicos persistentes no estado guardado, botões no estado de arranque), nas duas páginas.
+**O mesmo rádio que na página Botões.** Os interruptores **Footer**, **Audio**, **Armado** e **[Radio](#o-rádio-real)** e o altifalante **[Bipes](#os-bipes)** são os mesmos da página Botões, e tudo o que fizer numa página aparece na outra, anúncios incluídos. Uma definição mudada de um lado atua logo no outro, sem interromper o teste. **Tudo ao centro** põe os sticks ao centro; **Repor** recomeça como quando o modelo é ligado (interruptores lógicos persistentes no estado guardado, botões no estado de arranque), nas duas páginas.
 
-**Interruptores momentâneos e trims.** SF e os dois botões de cada trim (− e +) atuam enquanto os prime. O **cadeado** ao lado mantém-nos premidos, para experimentar vários comandos juntos; **Release all** solta-os todos. Mostrar o menu Footer fecha o cadeado do interruptor que o chama. Os trims têm o nome do seu lugar no rádio (T1 horizontal direito, T2 vertical direito, T3 vertical esquerdo, T4 horizontal esquerdo) e do seu stick. Estão desenhados no seu lugar: T3 e T2 entre os dois sticks, T4 e T1 por baixo. O seu valor, ou «off», aparece entre os dois botões; um botão mantido repete-se como no rádio, e um trim escolhido em `PAGE_PREV` / `PAGE_NEXT` muda de página.
+**Interruptores momentâneos e trims.** SF e os dois botões de cada trim (− e +) atuam enquanto os prime. O **cadeado** ao lado mantém-nos premidos, para experimentar vários comandos juntos; **Soltar tudo** solta-os todos. Mostrar o menu Footer fecha o cadeado do interruptor que o chama. Os trims têm o nome do seu lugar no rádio (T1 horizontal direito, T2 vertical direito, T3 vertical esquerdo, T4 horizontal esquerdo) e do seu stick. Estão desenhados no seu lugar: T3 e T2 entre os dois sticks, T4 e T1 por baixo. O seu valor, ou «off», aparece entre os dois botões; um botão mantido repete-se como no rádio, e um trim escolhido em `PAGE_PREV` / `PAGE_NEXT` muda de página.
 
 **Os botões SW1 a SW6** atuam através das páginas do EdgeTX Switcher, como no rádio. O quadro **EdgeTX Switcher** mostra a página atual (◀ ▶ para mudar de página) e os seus seis botões; uma pressão faz o que o script faz: grupos RADIO ou EXCLUSIVE, botões momentâneos, interruptores lógicos Sticky comutados, variáveis globais escritas (valor ativo ou inativo), página mudada pela variável contador, botões bloqueados enquanto o rádio está armado (bloqueio). Este comportamento foi verificado com o firmware compilado a partir das suas fontes (3360 estados com as chamadas do script). Sem o ficheiro dos botões deste modelo, SW1 a SW6 são movidos diretamente, e a ferramenta di-lo.
 
@@ -775,51 +775,51 @@ A parte **TEST** calcula o modelo como o rádio faz, a cada 10 ms: mova os stick
 
 ![TEST: modelo armado, canais, ecrã e interruptores lógicos em direto](../EN/img/editor_model_test.jpg)
 
-Este cálculo é o do firmware EdgeTX 2.12: foi comparado, estado a estado, com o firmware compilado a partir das suas fontes, em modelos de teste que usam todas as funções (interruptores lógicos, modos de voo com transições, variáveis globais, entradas, curvas, linhas de mistura, atrasos e abrandamentos, saídas, funções Override e Adjust GV, temporizadores, bipes, grupos de botões, prato cíclico de helicóptero). O que um script Lua recebe do rádio foi comparado da mesma forma: todas as fontes, todas as posições, a descrição completa de dois modelos, 209 chamadas e 69 anúncios. A telemetria e o trainer não são simulados (valor 0, interruptor desligado), exceto o que pedir em **Simulated telemetry**; a ferramenta di-lo quando o modelo os usa. Antes de voar, verifique sempre no chão, sem hélices, no próprio rádio.
+Este cálculo é o do firmware EdgeTX 2.12: foi comparado, estado a estado, com o firmware compilado a partir das suas fontes, em modelos de teste que usam todas as funções (interruptores lógicos, modos de voo com transições, variáveis globais, entradas, curvas, linhas de mistura, atrasos e abrandamentos, saídas, funções Override e Adjust GV, temporizadores, bipes, grupos de botões, prato cíclico de helicóptero). O que um script Lua recebe do rádio foi comparado da mesma forma: todas as fontes, todas as posições, a descrição completa de dois modelos, 209 chamadas e 69 anúncios. A telemetria e o trainer não são simulados (valor 0, interruptor desligado), exceto o que pedir em **Telemetria simulada**; a ferramenta di-lo quando o modelo os usa. Antes de voar, verifique sempre no chão, sem hélices, no próprio rádio.
 
 ### Editar os interruptores lógicos
 
-No modo **Write** (botão da barra superior), pode mudar, acrescentar ou eliminar os interruptores lógicos do modelo. Nada é escrito até confirmar a gravação.
+No modo **Escrita** (botão da barra superior), pode mudar, acrescentar ou eliminar os interruptores lógicos do modelo. Nada é escrito até confirmar a gravação.
 
-![Modo Write: L16 mudado e em espera, L9 em edição](../EN/img/editor_model_edit.jpg)
+![Modo Escrita: L16 mudado e em espera, L9 em edição](../EN/img/editor_model_edit.jpg)
 
-- **Edit** abre o interruptor lógico em palavras simples: o tipo (valor comparado com um limiar, dois valores comparados, duas condições combinadas, retenção Sticky, impulso Edge, intermitente Timer, mudança de um valor), depois as suas partes com as palavras do rádio (fonte, comparação, valor, interruptor, tempos), «and only if», o atraso, a duração e, para uma retenção, Persistent. A frase resultante aparece à medida que escreve. **Confirm** só é possível quando está tudo completo e dentro dos intervalos do rádio (um limiar vai de −100 a 100 %, de −150 a 150 % para um canal; os tempos propostos são os que o rádio pode guardar: 0.1 s até 2 s, depois 0.5 s até 60 s, depois 1 s até 175 s).
-- **Delete** retira o interruptor lógico; se for usado noutro lado (canal, outro interruptor lógico, função especial), esses usos são nomeados antes de confirmar.
-- **+ Add a logical switch** cria um num número livre.
-- Uma alteração confirmada fica **em espera**: o interruptor lógico é marcado «changed», «new» ou «deleted», e todas as partes (Channels, TEST…) já o usam, tal como a página Buttons. **Back to the original** repõe um interruptor lógico como está no ficheiro; **Drop them all** retira todas as alterações em espera do modelo e do rádio (**Undo**, em cima, trá-las de volta).
+- **Alterar** abre o interruptor lógico em palavras simples: o tipo (valor comparado com um limiar, dois valores comparados, duas condições combinadas, retenção Sticky, impulso Edge, intermitente Timer, mudança de um valor), depois as suas partes com as palavras do rádio (fonte, comparação, valor, interruptor, tempos), «e só se», o atraso, a duração e, para uma retenção, Persistent. A frase resultante aparece à medida que escreve. **Confirmar** só é possível quando está tudo completo e dentro dos intervalos do rádio (um limiar vai de −100 a 100 %, de −150 a 150 % para um canal; os tempos propostos são os que o rádio pode guardar: 0.1 s até 2 s, depois 0.5 s até 60 s, depois 1 s até 175 s).
+- **Eliminar** retira o interruptor lógico; se for usado noutro lado (canal, outro interruptor lógico, função especial), esses usos são nomeados antes de confirmar.
+- **+ Adicionar um interruptor lógico** cria um num número livre.
+- Uma alteração confirmada fica **em espera**: o interruptor lógico é marcado «alterado», «new» ou «eliminado», e todas as partes (Channels, TEST…) já o usam, tal como a página Botões. **Voltar ao original** repõe um interruptor lógico como está no ficheiro; **Abandonar todas** retira todas as alterações em espera do modelo e do rádio (**Anular**, em cima, trá-las de volta).
 - Os interruptores lógicos comandados pelo EdgeTX Switcher (retenção sem acionador) têm a marca **Lua**: mudá-los muda o funcionamento dos seus botões. Os que usam telemetria mudam-se por agora no Companion ou no rádio.
 
-As alterações esperam no editor, com o lembrete «not saved yet». **View** mostra cada uma antes e depois, em frases, com o que a usa. **Save** (ou Ctrl+S, ou o menu **Save · Export**) escreve-as com todo o conjunto, como para os botões; **Export a copy to…** escreve-as com o conjunto no rádio ou noutra cópia. As versões do modelo, antes e depois de cada escrita, são guardadas neste dispositivo: menu **Open · Import**, quadro **Histories**.
+As alterações esperam no editor, com o lembrete «ainda não guardada(s». **Ver** mostra cada uma antes e depois, em frases, com o que a usa. **Guardar** (ou Ctrl+S, ou o menu **Guardar · Exportar**) escreve-as com todo o conjunto, como para os botões; **Exportar uma cópia para…** escreve-as com o conjunto no rádio ou noutra cópia. As versões do modelo, antes e depois de cada escrita, são guardadas neste dispositivo: menu **Abrir · Importar**, quadro **Históricos**.
 
 Antes de guardar seja o que for, o ficheiro alterado é verificado: formato EdgeTX do rádio respeitado, ficheiro relido idêntico, cada interruptor lógico mudado relido como pedido, nenhuma outra definição mudada. Esta escrita foi verificada com o firmware EdgeTX 2.12.5 compilado a partir das suas fontes: 2850 alterações (interruptores lógicos, misturas, entradas, saídas, curvas, modos de voo, variáveis globais, funções especiais) que cobrem todas as escolhas propostas, cada uma lida e reescrita pelo firmware idêntica byte a byte. Antes de voar, verifique no chão, no rádio, sem hélices.
 
 ### Editar as misturas, entradas, saídas e curvas
 
-No modo **Write** (modelos EdgeTX 2.12):
+No modo **Escrita** (modelos EdgeTX 2.12):
 
 ![Edição de uma linha de mistura do CH1](../EN/img/editor_model_mix.jpg)
 
-- **Channels**: cada linha de mistura tem **Edit**, **Delete**, **↑** e **↓** (ordem no canal); cada canal tem **+ Add a mix**, e **+ Add a mix** em cima acrescenta uma linha no canal que escolher. O formulário retoma as definições do rádio: canal, operação (somar, multiplicar, substituir), fonte (com inversão), peso e desvio (valor ou variável global), curva (diferencial, expo, função ou curva), interruptor, modos ativos, trim, atrasos, abrandamento, aviso e nome;
-- **Inputs**: os mesmos botões para as linhas de cada entrada, **+ New input**; o formulário acrescenta o nome da entrada, o lado (ambos, positivo ou negativo) e o trim (nenhum, o do stick ou outro);
-- **Outputs**: **Edit** em cada canal, ou **Set another channel…**: nome, mínimo, máximo, subtrim, centro PPM (µs), subtrim simétrico, invertido. Os limites seguem a definição «extended limits» do modelo (100 % ou 150 %);
-- **Model settings**: **Edit** em cada curva, ou **+ New curve** (uma reta de 5 pontos para começar): nome, pontos equidistantes ou livres, número de pontos (2 a 17), suavizada, valor de cada ponto e, para os pontos livres, a sua posição. A curva é desenhada à medida que escreve. Todas as curvas partilham 512 pontos no máximo, como no rádio.
+- **Canais**: cada linha de mistura tem **Alterar**, **Eliminar**, **↑** e **↓** (ordem no canal); cada canal tem **+ Adicionar uma mistura**, e **+ Adicionar uma mistura** em cima acrescenta uma linha no canal que escolher. O formulário retoma as definições do rádio: canal, operação (somar, multiplicar, substituir), fonte (com inversão), peso e desvio (valor ou variável global), curva (diferencial, expo, função ou curva), interruptor, modos ativos, trim, atrasos, abrandamento, aviso e nome;
+- **Entradas**: os mesmos botões para as linhas de cada entrada, **+ Nova entrada**; o formulário acrescenta o nome da entrada, o lado (ambos, positivo ou negativo) e o trim (nenhum, o do stick ou outro);
+- **Saídas**: **Alterar** em cada canal, ou **Definir outro canal…**: nome, mínimo, máximo, subtrim, centro PPM (µs), subtrim simétrico, invertido. Os limites seguem a definição «Limites alargados» do modelo (100 % ou 150 %);
+- **Definições do modelo**: **Alterar** em cada curva, ou **+ Nova curva** (uma reta de 5 pontos para começar): nome, pontos equidistantes ou livres, número de pontos (2 a 17), suavizada, valor de cada ponto e, para os pontos livres, a sua posição. A curva é desenhada à medida que escreve. Todas as curvas partilham 512 pontos no máximo, como no rádio.
 
-Só são aceites valores completos e dentro dos intervalos do rádio (caso contrário «To complete: …»). Um canal, uma entrada, uma saída ou uma curva mudados são marcados «changed»; **Back to the original** repõe-nos como no ficheiro. As alterações esperam à parte, como para os interruptores lógicos: o TEST usa-as logo, e **View** mostra-as antes e depois.
+Só são aceites valores completos e dentro dos intervalos do rádio (caso contrário «A completar: …»). Um canal, uma entrada, uma saída ou uma curva mudados são marcados «alterado»; **Voltar ao original** repõe-nos como no ficheiro. As alterações esperam à parte, como para os interruptores lógicos: o TEST usa-as logo, e **Ver** mostra-as antes e depois.
 
 As misturas, entradas, saídas e curvas de um modelo EdgeTX 2.10 ou 2.11 ficam só de leitura (isso é dito).
 
 ### Editar os modos de voo e as variáveis globais
 
-No modo **Write** (modelos EdgeTX 2.12):
+No modo **Escrita** (modelos EdgeTX 2.12):
 
-- **Flight modes**: **Edit** em cada modo, **Delete** (exceto FM0), ou **+ Add a flight mode**. O formulário segue as definições do rádio: nome, interruptor (o FM0, modo predefinido, não tem; sem interruptor, outro modo nunca está ativo), transição de entrada e de saída (0 a 25 s), e para cada trim: desligado, usado como interruptor de 3 posições, trim próprio do modo (com o seu valor), ou o trim de outro modo, com ou sem um desvio próprio. Eliminar um modo apaga também os seus valores das variáveis globais;
-- **Global variables**: **Edit** em cada variável, ou **Set another variable…**: nome (3 caracteres), unidade (nenhuma ou %), precisão (1 ou 0.1), mínimo, máximo, valor mostrado no rádio quando muda, e o valor em cada modo de voo: um valor próprio, entre o mínimo e o máximo, ou «= FMn», o valor de outro modo.
+- **Modos de voo**: **Alterar** em cada modo, **Eliminar** (exceto FM0), ou **+ Adicionar um modo de voo**. O formulário segue as definições do rádio: nome, interruptor (o FM0, modo predefinido, não tem; sem interruptor, outro modo nunca está ativo), transição de entrada e de saída (0 a 25 s), e para cada trim: desligado, usado como interruptor de 3 posições, trim próprio do modo (com o seu valor), ou o trim de outro modo, com ou sem um desvio próprio. Eliminar um modo apaga também os seus valores das variáveis globais;
+- **Variáveis globais**: **Alterar** em cada variável, ou **Definir outra variável…**: nome (3 caracteres), unidade (nenhuma ou %), precisão (1 ou 0.1), mínimo, máximo, valor mostrado no rádio quando muda, e o valor em cada modo de voo: um valor próprio, entre o mínimo e o máximo, ou «= FMn», o valor de outro modo.
 
-Como nas outras partes, uma alteração espera à parte, o TEST usa-a logo, e **View** mostra-a antes e depois.
+Como nas outras partes, uma alteração espera à parte, o TEST usa-a logo, e **Ver** mostra-a antes e depois.
 
 ### Editar as funções especiais
 
-No modo **Write** (modelos EdgeTX 2.12), a parte **Functions (SF)** oferece **Edit** e **Delete** em cada função, e **+ Add a special function** (no primeiro número livre). O formulário segue as definições do rádio:
+No modo **Escrita** (modelos EdgeTX 2.12), a parte **Funções (SF)** oferece **Alterar** e **Eliminar** em cada função, e **+ Adicionar uma função especial** (no primeiro número livre). O formulário segue as definições do rádio:
 
 - o **acionador** (interruptor, interruptor lógico, modo de voo, ON, One; com inversão). O rádio não conserva uma função sem acionador, por isso é obrigatório;
 - a **função**: todas as que o rádio oferece num modelo (Override, Trainer, Instant trim, Reset, Set timer, Adjust GV, Volume, Set failsafe, Play sound, Play track, Play value, Lua script, BG music, Vario, Haptic, SD logs, Backlight, Screenshot, Racing mode, No touch, Set main screen, Audio amp off, RGB leds, Push CS), com uma frase que diz o que faz;
@@ -827,44 +827,44 @@ No modo **Write** (modelos EdgeTX 2.12), a parte **Functions (SF)** oferece **Ed
 - a **repetição** para as funções que a têm (uma vez, uma vez exceto no arranque, a cada 1 a 60 s; continuamente ou uma vez para um script);
 - **Enabled**: sem a marca, a função fica no modelo sem atuar.
 
-As funções que o EdgeTX Switcher mantém sozinho (o seu script de páginas e o bloqueio do toque) não se mudam aqui: definem-se na página Buttons. Uma função Adjust GV ou Override mudada atua logo no TEST. A escrita das funções especiais foi verificada com o firmware EdgeTX 2.12.5 compilado a partir das suas fontes: 400 alterações, todos os tipos e todos os parâmetros nos seus limites, lidas e reescritas idênticas pelo firmware.
+As funções que o EdgeTX Switcher mantém sozinho (o seu script de páginas e o bloqueio do toque) não se mudam aqui: definem-se na página Botões. Uma função Adjust GV ou Override mudada atua logo no TEST. A escrita das funções especiais foi verificada com o firmware EdgeTX 2.12.5 compilado a partir das suas fontes: 400 alterações, todos os tipos e todos os parâmetros nos seus limites, lidas e reescritas idênticas pelo firmware.
 
 ### Interruptores e potenciómetros: arranque e nomes
 
-Em **Write**, a parte **Physical switches** permite escolher, para cada interruptor que não seja momentâneo, a **posição esperada no arranque**: o rádio avisa quando o interruptor não está lá ao ligar. Permite também dar um **nome** de 3 caracteres a cada interruptor e potenciómetro; o rádio mostra-o em todo o lado, para todos os modelos. O tipo de um interruptor (2 ou 3 posições, momentâneo) define-se no rádio, porque depende da peça montada.
+Em **Escrita**, a parte **Interruptores físicos** permite escolher, para cada interruptor que não seja momentâneo, a **posição esperada no arranque**: o rádio avisa quando o interruptor não está lá ao ligar. Permite também dar um **nome** de 3 caracteres a cada interruptor e potenciómetro; o rádio mostra-o em todo o lado, para todos os modelos. O tipo de um interruptor (2 ou 3 posições, momentâneo) define-se no rádio, porque depende da peça montada.
 
 ### Ecrãs: o espaço do widget EdgeTX Switcher
 
 O widget EdgeTX Switcher precisa do ecrã inteiro: a disposição **1 x 1** só com a barra superior, ou **App mode** (modo tátil). Se o modo de voo, os cursores S1 / S2 ou os trims forem mostrados no seu ecrã, a zona fica mais pequena e o rádio mostra «1x1 layout required». Isto acontecia com um modelo guardado noutro lado (Companion, uma cópia antiga) cujo ecrã mostrava os cursores.
 
-- Em cada gravação ou cópia a partir da página Buttons, o EdgeTX Switcher corrige o seu ecrã: App mode se o modo tátil estiver definido (`TOUCH = ON`), caso contrário 1 x 1 só com a barra superior; um ecrã já em App mode é mantido. O firmware reescreve este resultado idêntico.
-- Na parte **Screens**, cada ecrã mostra as suas definições. O ecrã do widget aparece lá como a gravação o vai escrever; no modo **Write**, **Turn on the touch mode (App mode)** e **Leave the touch mode (1 x 1)** mudam ao mesmo tempo o ecrã do modelo e a definição `TOUCH` dos botões. Para os outros ecrãs, assinale ou retire a barra superior, o modo de voo, os cursores S1 / S2, os trims e o espelho: definem-se ecrã a ecrã, como no Companion.
+- Em cada gravação ou cópia a partir da página Botões, o EdgeTX Switcher corrige o seu ecrã: App mode se o modo tátil estiver definido (`TOUCH = ON`), caso contrário 1 x 1 só com a barra superior; um ecrã já em App mode é mantido. O firmware reescreve este resultado idêntico.
+- Na parte **Ecrãs**, cada ecrã mostra as suas definições. O ecrã do widget aparece lá como a gravação o vai escrever; no modo **Escrita**, **Ligar o modo tátil (App mode)** e **Sair do modo tátil (1 x 1)** mudam ao mesmo tempo o ecrã do modelo e a definição `TOUCH` dos botões. Para os outros ecrãs, assinale ou retire a barra superior, o modo de voo, os cursores S1 / S2, os trims e o espelho: definem-se ecrã a ecrã, como no Companion.
 
 ### Editar os temporizadores, as definições do modelo, os módulos e os sensores
 
-A parte **Model settings** mostra, no modo **Write**, um botão **Edit** em cada ficha:
+A parte **Definições do modelo** mostra, no modo **Escrita**, um botão **Alterar** em cada ficha:
 
 | Ficha | O que se define |
 | --- | --- |
-| **Model picture** | uma imagem de `/IMAGES`, ou uma fotografia do dispositivo, recortada a 192 × 114 pontos e guardada com o conjunto. O rádio mostra-a na lista de modelos. |
-| **Timers 1 to 3** | modo (a contar, acelerador acima do ralenti, proporcional ao acelerador, arranca na primeira ativação…), interruptor, duração (`m:ss`; `0:00` = cronómetro), sentido mostrado, bipe a cada minuto, contagem decrescente (silenciosa, bipes, voz, com vibração) e o seu início (5 a 30 s), conservar, nome. **Delete** para um temporizador. |
-| **Model settings** | limites e trims alargados, indicação e passo dos trims, trim do acelerador só ao ralenti, acelerador invertido, aviso do acelerador (e a sua posição), aviso de telemetria, aviso dos potenciómetros, filtro de tremores. |
-| **Trainer (model)** | modo (mestre, aluno, tomada trainer, Bluetooth, módulo externo…), primeiro canal, número de canais. |
-| **Low signal alerts** | níveis de alerta baixo e crítico (o crítico tem de ser mais baixo). |
-| **Internal / external module** | primeiro canal, número de canais (nunca além do CH32), armar pelo canal 5 (CH5) ou por um interruptor num módulo CRSF / ELRS. **Failsafe**: proposto só para os módulos cujo failsafe é enviado pelo rádio (FrSky, FlySky, módulo multiprotocolo), com uma linha por canal para as posições escolhidas. **Com ELRS ou Crossfire, o failsafe não se define no rádio**: define-se no recetor e no controlador de voo (Betaflight). O tipo de módulo escolhe-se no rádio. |
-| **Telemetry sensors** | nome (4 caracteres), decimais, gravado nos registos, valor mantido ao desligar, filtro, desvio automático, só valores positivos. **Delete** retira um sensor que já não existe; o rádio volta a encontrá-lo na próxima procura se ainda existir. |
+| **Imagem do modelo** | uma imagem de `/IMAGES`, ou uma fotografia do dispositivo, recortada a 192 × 114 pontos e guardada com o conjunto. O rádio mostra-a na lista de modelos. |
+| **Temporizadores 1–3** | modo (a contar, acelerador acima do ralenti, proporcional ao acelerador, arranca na primeira ativação…), interruptor, duração (`m:ss`; `0:00` = cronómetro), sentido mostrado, bipe a cada minuto, contagem decrescente (silenciosa, bipes, voz, com vibração) e o seu início (5 a 30 s), conservar, nome. **Eliminar** para um temporizador. |
+| **Definições do modelo** | limites e trims alargados, indicação e passo dos trims, trim do acelerador só ao ralenti, acelerador invertido, aviso do acelerador (e a sua posição), aviso de telemetria, aviso dos potenciómetros, filtro de tremores. |
+| **Treino (modelo)** | modo (mestre, aluno, tomada trainer, Bluetooth, módulo externo…), primeiro canal, número de canais. |
+| **Alertas de sinal fraco** | níveis de alerta baixo e crítico (o crítico tem de ser mais baixo). |
+| **Módulo interno / Módulo externo** | primeiro canal, número de canais (nunca além do CH32), armar pelo canal 5 (CH5) ou por um interruptor num módulo CRSF / ELRS. **Failsafe**: proposto só para os módulos cujo failsafe é enviado pelo rádio (FrSky, FlySky, módulo multiprotocolo), com uma linha por canal para as posições escolhidas. **Com ELRS ou Crossfire, o failsafe não se define no rádio**: define-se no recetor e no controlador de voo (Betaflight). O tipo de módulo escolhe-se no rádio. |
+| **Sensores de telemetria** | nome (4 caracteres), decimais, gravado nos registos, valor mantido ao desligar, filtro, desvio automático, só valores positivos. **Eliminar** retira um sensor que já não existe; o rádio volta a encontrá-lo na próxima procura se ainda existir. |
 
-Só são aceites os valores que o rádio pode guardar; um valor impossível é nomeado e **Confirm** fica a cinzento. Como as outras alterações, esperam no editor, o TEST usa-as, **View** mostra-as antes e depois (só os valores que mudam) e **Save** escreve-as com o conjunto. No ficheiro só mudam as linhas dos valores alterados.
+Só são aceites os valores que o rádio pode guardar; um valor impossível é nomeado e **Confirmar** fica a cinzento. Como as outras alterações, esperam no editor, o TEST usa-as, **Ver** mostra-as antes e depois (só os valores que mudam) e **Guardar** escreve-as com o conjunto. No ficheiro só mudam as linhas dos valores alterados.
 
 > ⚠️ Depois de mudar o armar ou o failsafe, faça uma verificação no chão, sem hélices.
 
 ### As definições do rádio
 
-A parte **Radio settings** mostra as definições do próprio rádio (`RADIO/radio.yml`), comuns a todos os modelos, e o rádio (tipo, versão do EdgeTX, modo dos sticks, tema, modelo selecionado). No modo **Write**:
+A parte **Definições do rádio** mostra as definições do próprio rádio (`RADIO/radio.yml`), comuns a todos os modelos, e o rádio (tipo, versão do EdgeTX, modo dos sticks, tema, modelo selecionado). No modo **Escrita**:
 
-- **Screen theme**: as cores e a imagem de fundo do rádio. Escolha um tema do local de trabalho (pasta `THEMES`), ou **Make a theme from a photo…**: um ficheiro do dispositivo ou uma imagem do local de trabalho, para posicionar e ampliar à dimensão do ecrã, com um nome e as cores de um tema existente. O novo tema é escrito com o conjunto;
-- **General radio settings**: som (bipes, volume principal, volumes dos bipes, dos anúncios, do variómetro e da música, duração dos bipes), vibração (modo, força, duração), arranque e idioma (sem anúncio no arranque, sem vibração ao ligar e desligar, idioma dos anúncios), ecrã (retroiluminação, ecrã desligado após alguns segundos), alertas e bateria (nível da bateria, alerta de inatividade, «sound off», alertas de sinal e de trainer ao desligar, pilha do relógio), outros (fuso horário, unidades imperiais, identificação do proprietário);
-- **Trainer (radio)**: para cada stick do mestre, o canal do aluno que o comanda, a sua ação (desligado, soma, substitui) e o seu peso.
+- **Tema do ecrã**: as cores e a imagem de fundo do rádio. Escolha um tema do local de trabalho (pasta `THEMES`), ou **Criar um tema a partir de uma foto…**: um ficheiro do dispositivo ou uma imagem do local de trabalho, para posicionar e ampliar à dimensão do ecrã, com um nome e as cores de um tema existente. O novo tema é escrito com o conjunto;
+- **Definições gerais do rádio**: som (bipes, volume principal, volumes dos bipes, dos anúncios, do variómetro e da música, duração dos bipes), vibração (modo, força, duração), arranque e idioma (sem anúncio no arranque, sem vibração ao ligar e desligar, idioma dos anúncios), ecrã (retroiluminação, ecrã desligado após alguns segundos), alertas e bateria (nível da bateria, alerta de inatividade, «som desligado», alertas de sinal e de trainer ao desligar, pilha do relógio), outros (fuso horário, unidades imperiais, identificação do proprietário);
+- **Treino (rádio)**: para cada stick do mestre, o canal do aluno que o comanda, a sua ação (desligado, soma, substitui) e o seu peso.
 
 ![Escolher ou criar o tema do ecrã](../EN/img/editor_theme.jpg)
 
@@ -883,7 +883,7 @@ Para outra versão do EdgeTX, o conteúdo é mostrado sem controlo do formato, e
 
 ## Perfis prontos
 
-**Start from a profile** (ecrã inicial, ou **New**) oferece 15 perfis: quad Betaflight, tinywhoop, cinewhoop, longo alcance com GPS, avião e asa voadora INAV, drone ArduPilot (6 modos de voo), avião RC clássico, planador, helicóptero, carro, barco, crawler, drone com câmara e um perfil vazio.
+**Começar por um perfil** (ecrã inicial, ou **Novo**) oferece 15 perfis: quad Betaflight, tinywhoop, cinewhoop, longo alcance com GPS, avião e asa voadora INAV, drone ArduPilot (6 modos de voo), avião RC clássico, planador, helicóptero, carro, barco, crawler, drone com câmara e um perfil vazio.
 
 ![Os perfis](../EN/img/editor_profiles.jpg)
 
@@ -893,7 +893,7 @@ Seguem-se algumas perguntas: o nome (ou um modelo do cartão), o canal de armar 
 - cada **botão isolado** (por exemplo BEEPER) comanda um **interruptor lógico**;
 - os números evitam os que o modelo do cartão já usa.
 
-Um resumo enumera as saídas a ligar. Se o modelo EdgeTX estiver no local de trabalho, **Link automatically…** envia-as para os canais livres (ver [Ligar os botões aos canais](#ligar-os-botões-aos-canais)). Caso contrário, no EdgeTX: uma mistura com fonte MAX e peso GVn para uma variável global, uma mistura MAX acionada por Ln para um interruptor lógico. Depois defina os intervalos no Betaflight, INAV ou ArduPilot.
+Um resumo enumera as saídas a ligar. Se o modelo EdgeTX estiver no local de trabalho, **Ligar automaticamente…** envia-as para os canais livres (ver [Ligar os botões aos canais](#ligar-os-botões-aos-canais)). Caso contrário, no EdgeTX: uma mistura com fonte MAX e peso GVn para uma variável global, uma mistura MAX acionada por Ln para um interruptor lógico. Depois defina os intervalos no Betaflight, INAV ou ArduPilot.
 
 > Até à versão 0.12.0, esta página aconselhava uma mistura com *fonte* GVn a 100 %. Essa definição só envia cerca de 10 % do valor: se a usou, substitua-a por uma mistura com fonte MAX e peso GVn.
 
@@ -901,20 +901,20 @@ Nenhum perfil põe o armar ou o corte do motor num botão do ecrã: ficam em int
 
 ## Históricos
 
-O menu **Open · Import** tem um quadro **Histories**, com três formas de voltar atrás:
+O menu **Abrir · Importar** tem um quadro **Históricos**, com três formas de voltar atrás:
 
 | | |
 | --- | --- |
-| **Buttons** | Uma versão datada do ficheiro dos botões em cada abertura, cada gravação e cada importação. |
-| **EdgeTX model** | O modelo antes e depois de cada escrita. **Take back** volta a pô-lo no editor (nada é escrito antes de **Save**); **Download** obtém-no como ficheiro. |
-| **Automatic copies** | Os ficheiros substituídos pelas últimas 5 escritas no local de trabalho, incluindo o modelo e as definições do rádio. Escolha uma data: é mostrada a lista de ficheiros, e depois **Put these files back** escreve-os. A calibração atual do rádio é mantida. |
+| **Botões** | Uma versão datada do ficheiro dos botões em cada abertura, cada gravação e cada importação. |
+| **Modelo EdgeTX** | O modelo antes e depois de cada escrita. **Recuperar** volta a pô-lo no editor (nada é escrito antes de **Guardar**); **Transferir** obtém-no como ficheiro. |
+| **Cópias automáticas** | Os ficheiros substituídos pelas últimas 5 escritas no local de trabalho, incluindo o modelo e as definições do rádio. Escolha uma data: é mostrada a lista de ficheiros, e depois **Repor estes ficheiros** escreve-os. A calibração atual do rádio é mantida. |
 
 Para os botões:
 
 ![O histórico de um ficheiro](../EN/img/editor_history.jpg)
 
 - São guardadas até **100 versões** por ficheiro, e nenhuma é eliminada antes de um ano.
-- **Load** reabre uma versão; **Download** obtém-na como ficheiro.
+- **Carregar** reabre uma versão; **Transferir** obtém-na como ficheiro.
 - O trabalho não guardado fica como rascunho, incluindo o modelo e as definições do rádio, mesmo que o telemóvel feche a aplicação: é proposto na abertura seguinte.
 
 O histórico fica no dispositivo, no navegador ou na aplicação que usa.
@@ -923,46 +923,57 @@ O histórico fica no dispositivo, no navegador ou na aplicação que usa.
 
 Cada dispositivo, e cada forma de abrir o editor, guarda as suas próprias definições e o seu histórico. Para os mudar:
 
-1. no dispositivo antigo: **Open · Import > Histories > Buttons > Export history**, e **Tool settings > Export**;
+1. no dispositivo antigo: **Abrir · Importar > Históricos > Botões > Exportar o histórico**, e **Definições da ferramenta > Exportar**;
 2. no novo: importe estes dois ficheiros e volte a escolher a pasta do cartão SD.
 
 Os seus ficheiros de modelo não são afetados: ficam no cartão SD.
 
 ## O registo
 
-O pequeno botão 📄, em cima à direita, abre o **registo**: todas as mensagens do editor, todas as perguntas com a resposta escolhida, e os ficheiros abertos, com data e só de leitura. As falhas estão a cores. As últimas 1.000 linhas ficam no dispositivo; **Copy** põe-nas na área de transferência, **Clear the log** apaga-as após confirmação.
+O pequeno botão 📄, em cima à direita, abre o **registo**: todas as mensagens do editor, todas as perguntas com a resposta escolhida, e os ficheiros abertos, com data e só de leitura. As falhas estão a cores. As últimas 1.000 linhas ficam no dispositivo; **Copiar** põe-nas na área de transferência, **Limpar o diário** apaga-as após confirmação.
 
 ![O registo](../EN/img/editor_journal.jpg)
 
 ## Sair
 
+A **✕** da barra superior, na página Botões e na página Modelo, fecha o conjunto aberto e volta ao ecrã inicial.
+
 Num computador, o pequeno pictograma de saída, na extremidade direita da barra superior, fecha o editor. Não existe num telemóvel ou tablet: o Android e o iOS mantêm a aplicação em memória, e o gesto próprio deles para fechar é melhor.
 
-Se não houver nada para guardar, o editor fecha logo. Caso contrário, pergunta primeiro **Discard the changes?**: **Stay** (a escolha proposta) mantém-no na página para guardar; **Quit without saving** fecha o editor, e estas alterações perdem-se. Se o navegador não deixar a página fechar-se sozinha (um separador normal), uma mensagem di-lo: feche o separador. O ✕ ao lado só fecha o ficheiro.
+O editor pergunta sempre antes de fechar um conjunto ou de sair, mesmo quando está tudo guardado. A tecla Voltar de um telemóvel e a cruz da janela também perguntam. Se algo não estiver guardado, a pergunta é **Abandonar as alterações?**: **Ficar** (a escolha proposta) mantém-no na página para guardar; **Sair sem guardar** fecha o editor, e estas alterações perdem-se. Se o navegador não deixar a página fechar-se sozinha (um separador normal), uma mensagem di-lo: feche o separador.
 
 ## Definições da ferramenta
 
-A roda dentada ⚙️, em cima à direita, abre as definições do editor. Não mudam nada no ficheiro do rádio. A ajuda de cada parte está atrás do **?** ao lado do título. Em baixo, mostram a versão do editor e a versão do EdgeTX Switcher que ele instala; o mesmo texto aparece ao passar sobre o nome da ferramenta, em cima à esquerda, e no registo. Por baixo: o endereço da página oficial e **Report a problem** (ver [Comunicar um problema](#comunicar-um-problema)).
+A roda dentada ⚙️, em cima à direita, abre as definições do editor. Não mudam nada no ficheiro do rádio. A ajuda de cada parte está atrás do **?** ao lado do título. Em baixo, mostram a versão do editor e a versão do EdgeTX Switcher que ele instala; o mesmo texto aparece ao passar sobre o nome da ferramenta, em cima à esquerda, e no registo. Por baixo: o endereço da página oficial e **Comunicar um problema** (ver [Comunicar um problema](#comunicar-um-problema)).
+
+As definições estão recolhidas por tema. Toque numa linha para a abrir; o que está escolhido vem escrito no fim. O livro 📖 da barra superior abre os manuais em linha, no idioma do editor.
+
+- **Visualização**: idioma, definições mostradas, texto grande, ajuda, fundo da pré-visualização;
+- **Rádio e tamanhos de ecrã**: o rádio da pré-visualização, a forma das suas teclas, a pré-visualização em todos os tamanhos de ecrã;
+- **Anúncios de voz**;
+- **Local de trabalho e ficheiros**: local de trabalho, texto do ficheiro, cópia destas definições;
+- **Ajuda e documentação**: manuais, visita guiada, atalhos de teclado, registo, comunicar um problema;
+- **Versão da ferramenta**.
 
 | Definição | Função |
 | --- | --- |
-| 🌐 **Language** | Idioma do editor (também no menu FR / EN, em cima à direita). O idioma das mensagens do rádio define-se nas definições gerais do ficheiro. |
-| 🧩 **Display** | **Full**: todas as definições. **Simplified**: ver [abaixo](#vista-simplificada). |
-| 👓 **Comfort** | Texto grande, ajuda sempre visível, mostrar de novo a visita guiada, lista de atalhos de teclado. |
-| 🔘 **Shape of the keys under the screen** | Cada forma é mostrada pelo seu desenho: redonda, quadrada, retângulos, retângulos verticais, setas ou forquilhas. A opção **Space in the middle** deixa um pequeno espaço entre as duas metades da fila (3 e 3 botões, ou 2 e 2 num rádio com 4 botões), para todas as formas. O exemplo mostra o resultado. Escolher um rádio define a forma e o espaço como nos seus botões, quando são conhecidos; pode mudá-los depois. |
-| 💾 **Working place** | A estrutura do Companion, ou o cartão SD do rádio: a mesma escolha que **Open a working place…**. Serve também para os anúncios e os fundos. |
-| 🔊 **Voice announcements** | Liga os anúncios em TEST e regula o seu volume. |
-| 🖼️ **Preview background** | No início, o fundo do tema escolhido no rádio (`RADIO/radio.yml`), encontrado no conjunto aberto e mantido atualizado. Pode escolher outra imagem, ou nenhuma, para avaliar a legibilidade dos textos. As imagens do cartão SD são lidas depois de as definições abrirem, e depois conservadas: num telemóvel, a lista pode levar alguns segundos a encher da primeira vez. |
-| 📐 **Radio and screen sizes** | O rádio da pré-visualização: 20 rádios, um por linha, ordenados por marca. Quando um local de trabalho é aberto, é reconhecido pelas suas definições (`radio.yml`); um TX15 e um TX15 MAX são iguais aí, e a sua escolha é mantida. Pode escolher um rádio diferente do dos ficheiros abertos, para ver como fica a página nele: é desenhado logo, também na página Model, continua escolhido da próxima vez, e uma linha dá o caminho de volta. Os interruptores que os ficheiros abertos não têm são desenhados e nomeados a cinzento. **See the preview on every screen size** mostra a página nos quatro tamanhos de ecrã do EdgeTX (só desenhados quando a abre). |
-| 📤 **Saving these settings** | Exporta ou importa as definições da ferramenta, para outro dispositivo. |
-| 🔄 **Tool version** | **Check for an update**: só quando prime este botão, o editor pede à sua página oficial o número da última versão; nada mais é enviado. Se existir uma versão mais recente, **Update now** instala-a e reinicia o editor (o trabalho em curso é mantido). Uma cópia offline (zip) remete para a página de transferência. |
+| 🌐 **Idioma da ferramenta** | Idioma do editor: 14 idiomas, os mesmos do script do rádio e dos manuais (também na lista em cima à direita). No primeiro arranque é o do dispositivo. O árabe escreve-se da direita para a esquerda. O idioma das mensagens do rádio define-se nas definições gerais do ficheiro. |
+| 🧩 **Definições mostradas** | **Completo**: todas as definições. **Simplificado**: ver [abaixo](#vista-simplificada). |
+| 👓 **Texto grande**, **Ajuda sempre visível** | Dois interruptores, para todo o editor. A visita guiada e a lista de atalhos de teclado estão em **Ajuda e documentação**. |
+| 🔘 **Forma das teclas por baixo do ecrã** | Cada forma é mostrada pelo seu desenho: redonda, quadrada, retângulos, retângulos verticais, setas ou forquilhas. A opção **Espaço ao centro** deixa um pequeno espaço entre as duas metades da fila (3 e 3 botões, ou 2 e 2 num rádio com 4 botões), para todas as formas. O exemplo mostra o resultado. Escolher um rádio define a forma e o espaço como nos seus botões, quando são conhecidos; pode mudá-los depois. |
+| 💾 **Local de trabalho** | A estrutura do Companion, ou o cartão SD do rádio: a mesma escolha que **Abrir um local de trabalho…**. Serve também para os anúncios e os fundos. |
+| 🔊 **Anúncios de voz** | Liga os anúncios em TEST e regula o seu volume. |
+| 🖼️ **Fundo da pré-visualização** | No início, o fundo do tema escolhido no rádio (`RADIO/radio.yml`), encontrado no conjunto aberto e mantido atualizado. Pode escolher outra imagem, ou nenhuma, para avaliar a legibilidade dos textos. As imagens do cartão SD são lidas depois de as definições abrirem, e depois conservadas: num telemóvel, a lista pode levar alguns segundos a encher da primeira vez. |
+| 📐 **Rádio e tamanhos de ecrã** | O rádio da pré-visualização: 20 rádios, um por linha, ordenados por marca. Quando um local de trabalho é aberto, é reconhecido pelas suas definições (`radio.yml`); um TX15 e um TX15 MAX são iguais aí, e a sua escolha é mantida. Pode escolher um rádio diferente do dos ficheiros abertos, para ver como fica a página nele: é desenhado logo, também na página Modelo, continua escolhido da próxima vez, e uma linha dá o caminho de volta. Os interruptores que os ficheiros abertos não têm são desenhados e nomeados a cinzento. **Ver a pré-visualização em todos os tamanhos de ecrã** mostra a página nos quatro tamanhos de ecrã do EdgeTX (só desenhados quando a abre). |
+| 📤 **Cópia destas definições** | Exporta ou importa as definições da ferramenta, para outro dispositivo. |
+| 🔄 **Versão da ferramenta** | **Procurar uma atualização**: só quando prime este botão, o editor pede à sua página oficial o número da última versão; nada mais é enviado. Se existir uma versão mais recente, **Atualizar agora** instala-a e reinicia o editor (o trabalho em curso é mantido). Uma cópia offline (zip) remete para a página de transferência. |
 
 ### Vista simplificada
 
-A vista **Simplified** mostra as definições habituais e recolhe as outras. Escolhe-se no ecrã inicial ou nas definições da ferramenta, e fica escolhida neste dispositivo.
+A vista **Simplificado** mostra as definições habituais e recolhe as outras. Escolhe-se no ecrã inicial ou nas definições da ferramenta, e fica escolhida neste dispositivo.
 
-- **Página Buttons**: em cada quadro, as definições menos habituais estão sob uma só linha, **Advanced options**. A linha nomeia as que o seu ficheiro usa; um clique abre-as.
-- **Página Model**: são mostradas nove partes. **More parts** abre as outras (interruptores lógicos, entradas, misturas, saídas, modos de voo, variáveis, funções especiais, ficheiro completo). Uma parte com uma alteração em espera continua visível.
+- **Página Botões**: em cada quadro, as definições menos habituais estão sob uma só linha, **Opções avançadas**. A linha nomeia as que o seu ficheiro usa; um clique abre-as.
+- **Página Modelo**: são mostradas nove partes. **Mais partes** abre as outras (interruptores lógicos, entradas, misturas, saídas, modos de voo, variáveis, funções especiais, ficheiro completo). Uma parte com uma alteração em espera continua visível.
 
 Nada é retirado ou mudado nos seus ficheiros, e um ponto a verificar numa definição recolhida abre-a.
 
@@ -974,7 +985,7 @@ Nada é retirado ou mudado nos seus ficheiros, e um ponto a verificar numa defin
 | Ctrl+Shift+S | Exportar uma cópia para… |
 | Ctrl+O | Abrir outro ficheiro |
 | Ctrl+I | Open · Import |
-| Ctrl+Z / Ctrl+Y | Anular / refazer (páginas Buttons e Model) |
+| Ctrl+Z / Ctrl+Y | Anular / refazer (páginas Botões e Modelo) |
 | Ctrl+, | Definições da ferramenta |
 | E / T | Modo EDIT / TEST |
 | PageUp / PageDown | Página anterior / seguinte |
@@ -991,9 +1002,9 @@ Num Mac, Ctrl é a tecla ⌘.
 
 ## Atualizar, desinstalar
 
-**Atualizar a aplicação.** Instalada a partir da página do editor, atualiza-se sozinha quando é aberta com Internet. Antes de cada escrita (Save, Export, Complete backup), verifica também se é a última versão, e propõe a atualização se for preciso, sem perder o seu trabalho. Para verificar logo, use **Check for an update** nas definições da ferramenta. As novas versões estão na [página de transferência](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest). Instalada a partir do ficheiro zip: substitua `index.html` na pasta da aplicação pela nova versão, inicie o lançador uma vez e depois abra a aplicação. As suas definições e o seu histórico são mantidos.
+**Atualizar a aplicação.** Instalada a partir da página do editor, atualiza-se sozinha quando é aberta com Internet. Antes de cada escrita (Guardar, Exportar, Cópia de segurança completa), verifica também se é a última versão, e propõe a atualização se for preciso, sem perder o seu trabalho. Para verificar logo, use **Procurar uma atualização** nas definições da ferramenta. As novas versões estão na [página de transferência](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest). Instalada a partir do ficheiro zip: substitua `index.html` na pasta da aplicação pela nova versão, inicie o lançador uma vez e depois abra a aplicação. As suas definições e o seu histórico são mantidos.
 
-**Desinstalar.** Na aplicação, abra o menu ⋮ e depois **Uninstall** (num telemóvel: pressão longa no ícone, depois **Uninstall** ou **Remove**). Se usou o ficheiro zip, elimine também a sua pasta. Os seus ficheiros de modelo no rádio não são tocados.
+**Desinstalar.** Na aplicação, abra o menu ⋮ e depois **Uninstall** (num telemóvel: pressão longa no ícone, depois **Uninstall** ou **Retirar**). Se usou o ficheiro zip, elimine também a sua pasta. Os seus ficheiros de modelo no rádio não são tocados.
 
 ## Perguntas frequentes
 
@@ -1002,19 +1013,19 @@ Num Mac, Ctrl é a tecla ⌘.
 
 **O meu ficheiro não aparece no rádio.** Verifique que está em `/SCRIPTS/SWPAGE/`, que tem exatamente o nome do modelo, e depois reinicie o rádio.
 
-**«Save» está a cinzento.** Nenhum local de trabalho está aberto, ou este navegador não consegue escrever lá: abra um local de trabalho, ou use «Export a copy to…» ou «Complete backup».
+**«Guardar» está a cinzento.** Nenhum local de trabalho está aberto, ou este navegador não consegue escrever lá: abra um local de trabalho, ou use «Exportar uma cópia para…» ou «Cópia de segurança completa».
 
-**O modelo do rádio não é o do editor.** Importe-o (**Open · Import** › **Import from…**, escolha o rádio): é escrito logo no local de trabalho, que passa a conter o mesmo conjunto que o rádio.
+**O modelo do rádio não é o do editor.** Importe-o (**Abrir · Importar** › **Importar de…**, escolha o rádio): é escrito logo no local de trabalho, que passa a conter o mesmo conjunto que o rádio.
 
 **A cópia para o rádio mostra uma diferença em `radio.yml`.** O editor mostra cada definição diferente. Quando o rádio tem definições mais recentes (fundo, anúncio de arranque…), escolha **Keep the settings of the destination**, ou importe primeiro do rádio. Quando só muda a forma como o ficheiro está escrito, isso é dito e nada é escrito.
 
 **A minha pasta não é reconhecida.** Escolha a raiz do cartão, a que contém `MODELS` e `SCRIPTS`. No rádio ligado por USB, é a própria unidade. Outra pasta pode ser usada na mesma.
 
-**Onde estão as versões antigas substituídas no rádio?** Em `/SCRIPTS/SWPAGE/BACKUP/` no cartão, como arquivos `.zip` (os últimos 5). Para as repor: **Open · Import > Automatic copies**.
+**Onde estão as versões antigas substituídas no rádio?** Em `/SCRIPTS/SWPAGE/BACKUP/` no cartão, como arquivos `.zip` (os últimos 5). Para as repor: **Abrir · Importar > Cópias automáticas**.
 
-**O editor diz que uma escrita não terminou.** O rádio foi desligado ou a aplicação fechada durante uma escrita. Escolha **Put back as before** e guarde de novo.
+**O editor diz que uma escrita não terminou.** O rádio foi desligado ou a aplicação fechada durante uma escrita. Escolha **Repor como antes** e guarde de novo.
 
-**Os meus trims são para voar: o editor pode desativá-los?** Não, exceto os que o seu ficheiro nomeia para mudar de página ou mostrar o menu Footer, e a confirmação di-lo. Até à versão 0.12.0, um ficheiro sem linha `PAGE_PREV` / `PAGE_NEXT` desativava também o trim dos ailerons ao guardar. Para o repor: parte **Flight modes** do modelo, em Write, **Edit** no modo, e escolha «own» para este trim.
+**Os meus trims são para voar: o editor pode desativá-los?** Não, exceto os que o seu ficheiro nomeia para mudar de página ou mostrar o menu Footer, e a confirmação di-lo. Até à versão 0.12.0, um ficheiro sem linha `PAGE_PREV` / `PAGE_NEXT` desativava também o trim dos ailerons ao guardar. Para o repor: parte **Modos de voo** do modelo, em Escrita, **Alterar** no modo, e escolha «own» para este trim.
 
 **O histórico desapareceu.** Pertence a cada navegador e a cada forma de abrir o editor. Abra o editor como de costume, ou importe um histórico exportado.
 
@@ -1024,9 +1035,9 @@ Num Mac, Ctrl é a tecla ⌘.
 
 Os problemas, perguntas e ideias escrevem-se na página do projeto, no GitHub: [github.com/edgetx-switcher/edgetx-switcher.github.io/issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues). É precisa uma conta gratuita do GitHub. Escreva em **inglês ou francês**.
 
-1. No editor, abra a roda dentada ⚙️ e depois **Report a problem**.
-2. Prima **Copy the information**: são copiados os números de versão, o navegador e o registo. Contêm os nomes dos seus ficheiros e modelos, nada mais.
-3. Prima **Open GitHub**, escolha o tipo de relatório, descreva o que fez, o que esperava e o que aconteceu, e cole a informação.
+1. No editor, abra a roda dentada ⚙️ e depois **Comunicar um problema**.
+2. Prima **Copiar as informações**: são copiados os números de versão, o navegador e o registo. Contêm os nomes dos seus ficheiros e modelos, nada mais.
+3. Prima **Abrir o GitHub**, escolha o tipo de relatório, descreva o que fez, o que esperava e o que aconteceu, e cole a informação.
 
 O próprio editor nunca envia nada: é o utilizador que escolhe o que publica. Os relatórios são públicos, por isso não inclua nada pessoal. Acrescentar o seu ficheiro de definições (`/SCRIPTS/SWPAGE/<model>.txt`) ou uma fotografia do ecrã ajuda muitas vezes.
 

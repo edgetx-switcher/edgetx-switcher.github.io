@@ -35,7 +35,7 @@ Step-by-step installation for each device: [editor manual, “Installing the edi
 | 🔌 **One button, one need** | In the editor, a cable connects a switch to “Arm”, “Flight mode” or “Flaps”; the logical switches and channels are written for you. |
 | 🔒 **In-flight lock** | Once armed, the buttons and the touch screen can be locked. |
 | 👆 **Touch mode** | As an option, the buttons can also be touched on the screen. |
-| 🌍 **14 languages** | Radio messages in English, French, Spanish, German, Italian, Portuguese, Dutch, Polish, Russian, Japanese, Korean, Chinese, Arabic and Indonesian. |
+| 🌍 **14 languages** | Radio messages, editor and manuals in English, French, Spanish, German, Italian, Portuguese, Dutch, Polish, Russian, Japanese, Korean, Chinese, Arabic and Indonesian. |
 
 Requires **EdgeTX 2.12 or newer** on a colour radio with function buttons (RadioMaster TX15, TX16S MK3, GX10, Jumper T15, T18H7, HelloRadioSky V12 / V15, FlySky ST16, PA01…) or a 6-position selector (experimental). Tried for real on the RadioMaster TX15 MAX; see [Compatible radios](widget/docs/EN/MANUAL.md#compatible-radios) for the status of each radio. **Always test on the ground, propellers removed, before flying.**
 
@@ -58,7 +58,7 @@ Requires **EdgeTX 2.12 or newer** on a colour radio with function buttons (Radio
 | العربية | [MANUAL.md](widget/docs/AR/MANUAL.md) | [EDITOR.md](widget/docs/AR/EDITOR.md) |
 | Bahasa Indonesia | [MANUAL.md](widget/docs/ID/MANUAL.md) | [EDITOR.md](widget/docs/ID/EDITOR.md) |
 
-The manuals, the radio messages and a quick guide exist in the 14 languages of the radio. English and French are the reference; the 12 others were translated with AI assistance and have not been checked by native speakers. Corrections are welcome ([documentation index](widget/docs/README.md)).
+The editor, the manuals, the radio messages and a quick guide exist in the 14 languages of the radio. The manuals can also be read on line: [edgetx-switcher.github.io/docs](https://edgetx-switcher.github.io/docs/). English and French are the reference; the 12 others were translated with AI assistance and have not been checked by native speakers. Corrections are welcome ([documentation index](widget/docs/README.md)).
 
 ## Reporting a problem, asking a question
 

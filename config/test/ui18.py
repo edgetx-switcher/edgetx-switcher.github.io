@@ -3,6 +3,7 @@
 import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import paths
 from paths import URL, TINY, launch_args, NO_TOUR
 
 SITE = 'https://edgetx-switcher.github.io/'
@@ -30,12 +31,12 @@ async def run(b, lang):
     if not fr and await pg.locator('text=Ouvrir mon fichier').count():
         await pg.evaluate("() => { const s = [...document.querySelectorAll('select')].find(x => [...x.options].some(o => o.value === 'EN')); if (s){ s.value = 'EN'; s.dispatchEvent(new Event('change', {bubbles:true})); } }")
         await pg.wait_for_timeout(500)
-    await pg.click('#bTool'); await pg.wait_for_timeout(400)
+    await pg.click('#bTool'); await pg.wait_for_timeout(400); await pg.evaluate(paths.UNFOLD)
     a = pg.locator('#projLinks a')
     check(await a.get_attribute('href') == SITE, '%s: official page link %s' % (lang, SITE))
     check((await a.inner_text()) == 'edgetx-switcher.github.io', '%s: address written short' % lang)
-    order = await pg.evaluate("() => { const p = document.getElementById('privacyNote'), l = document.getElementById('projLinks'); return !!(p && l && (p.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING)); }")
-    check(order, '%s: privacy promise shown before the address' % lang)
+    await pg.evaluate("document.querySelectorAll('#modal details.tset').forEach(d => d.open = false)")
+    check(await pg.locator('#privacyNote').is_visible(), '%s: privacy promise shown whatever is folded' % lang); await pg.evaluate(paths.UNFOLD)
     await pg.click('#bReport'); await pg.wait_for_timeout(400)
     body = await pg.locator('.dlg').last.inner_text()
     check(('français ou en anglais' if fr else 'English or French') in body, '%s: report dialog asks for English or French' % lang)

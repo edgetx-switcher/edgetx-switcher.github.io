@@ -2,6 +2,7 @@
 import asyncio, re
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import paths
 from paths import URL, SHOTS, launch_args, NO_TOUR
 
 def check(cond, what):
@@ -46,7 +47,7 @@ async def main():
         ins = await pg.locator('#insp').inner_text()
         check('Sélecteur 6 positions' in ins and 'Les 6 positions sont les boutons' in ins, 'general settings: 6-position card')
         # a footer menu or a second group: refused
-        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.click('text=Afficher le texte du fichier'); await pg.wait_for_timeout(300)
+        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD); await pg.click('text=Afficher le texte du fichier'); await pg.wait_for_timeout(300)
         t = await pg.input_value('#textview textarea')
         await pg.fill('#textview textarea', t + '\n[FOOTER_MENU]\nSWITCH = SF_\nGROUP = SW1 : MOMENTARY\nSW1 = p, PREV, PAGE_PREV, YELLOW, -\n')
         await pg.click('text=Appliquer ce texte'); await pg.wait_for_timeout(400)

@@ -2,7 +2,7 @@
 
 Version 0.7.4
 
-> Dieses Handbuch wurde mit KI-Unterstützung übersetzt und nicht von Muttersprachlern geprüft. Im Zweifel gelten die Handbücher auf [Englisch](../EN/MANUAL.md) und [Französisch](../FR/MANUAL.md). Die Namen der EdgeTX-Menüs und der Schaltflächen des Editors bleiben englisch.
+> Dieses Handbuch wurde mit KI-Unterstützung übersetzt und nicht von Muttersprachlern geprüft. Im Zweifel gelten die Handbücher auf [Englisch](../EN/MANUAL.md) und [Französisch](../FR/MANUAL.md). Die Namen der EdgeTX-Menüs bleiben englisch.
 
 ![Die sechs Tasten der Fernsteuerung und ihre Seite auf dem Bildschirm](../img/radio.png)
 
@@ -206,7 +206,7 @@ Die Antwort kommt von einem **Telemetriesensor** des Modells. Der Sensor `FM` (F
 ### Was gebraucht wird
 
 1. **An der Drohne**: eingeschaltete Telemetrie. In Betaflight ist es die Funktion **Telemetry** im Reiter Configuration.
-2. **An der Fernsteuerung**: der Sensor `FM` unter **Model > Telemetry**. Der Editor fügt ihn dem Modell hinzu; ohne Editor starten Sie die Sensorsuche bei eingeschalteter Drohne.
+2. **An der Fernsteuerung**: der Sensor `FM` unter **Modell > Telemetry**. Der Editor fügt ihn dem Modell hinzu; ohne Editor starten Sie die Sensorsuche bei eingeschalteter Drohne.
 3. **Mit ELRS**: ein ausreichendes **Telem Ratio**, zum Beispiel 1:8 oder 1:16. Je niedriger es ist, desto später kommt die Antwort: Verlängern Sie die Frist entsprechend. Die Einstellung **Race** stoppt die Telemetrie nach dem Schärfen: Das Schärfen könnte dann nie bestätigt werden.
 4. **In der Datei**: der Abschnitt [`[TELEMETRY]`](#telemetry-bestätigung-per-telemetrie), vom Editor oder von Hand geschrieben.
 
@@ -265,7 +265,7 @@ Mit `TRIMS = ON` werden die vier Trimmungen an ihrem gewohnten Platz gezeichnet,
 
 Anstelle von Schritt ⑤ der Installation:
 
-1. Öffnen Sie das Schnellmenü, dann **Screens**, und wählen Sie einen Bildschirm.
+1. Öffnen Sie das Schnellmenü, dann **Bildschirme**, und wählen Sie einen Bildschirm.
 2. Wählen Sie das Layout **App mode**.
 3. Setzen Sie das Widget **SwPage** in die einzige Zone. Das Widget SwPgNum wird nicht gebraucht: Die Zone `PAGE` ersetzt es.
 4. Setzen Sie in der Datei `TOUCH = ON` und, um die Trimmungen zu sehen, `TRIMS = ON`; starten Sie dann die Fernsteuerung neu.
@@ -295,7 +295,7 @@ Die Installation erfolgt einmal je Modell. Die folgenden Einstellungen gibt es i
 
 > ⚠️ **Bevor Sie anfangen**: Sichern Sie Ihr Modell, nehmen Sie für jeden Test die Propeller ab und prüfen Sie, dass auf der Fernsteuerung EdgeTX 2.12 oder neuer läuft.
 
-> 💡 **Mit dem Editor EdgeTX Switcher Config** und per USB angeschlossener Fernsteuerung: „Save · Export > Export a copy to…“ installiert nach Bestätigung das Skript und ergänzt das Modell (Schritte ①, ②, ③, ④ und ⑥). Es bleibt: die Widgets setzen (Schritt ⑤) und SW1 bis SW6 in den Schalterwarnungen abwählen.
+> 💡 **Mit dem Editor EdgeTX Switcher Config** und per USB angeschlossener Fernsteuerung: „Speichern · Exportieren > Eine Kopie exportieren nach…“ installiert nach Bestätigung das Skript und ergänzt das Modell (Schritte ①, ②, ③, ④ und ⑥). Es bleibt: die Widgets setzen (Schritt ⑤) und SW1 bis SW6 in den Schalterwarnungen abwählen.
 
 ### ① Dateien auf die SD-Karte kopieren
 
@@ -343,12 +343,12 @@ Füllen Sie unter **Special Functions** eine freie Zeile aus:
 
 | Schalter | Aktion | Parameter | Wiederholung | Eingeschaltet |
 | --- | --- | --- | --- | --- |
-| **ON** | **Lua Script** | **swpage** | **On** | **angehakt** |
+| **ON** | **Lua Script** | **swpage** | **Ein** | **angehakt** |
 
 ### ⑤ Die zwei Widgets setzen
 
-1. Öffnen Sie das Schnellmenü, dann **Screens**, und wählen Sie einen Bildschirm.
-2. Stellen Sie das **Layout auf 1 x 1**, lassen Sie die **obere Leiste** eingeblendet und schalten Sie **Sliders** und **Trims** aus.
+1. Öffnen Sie das Schnellmenü, dann **Bildschirme**, und wählen Sie einen Bildschirm.
+2. Stellen Sie das **Layout auf 1 x 1**, lassen Sie die **obere Leiste** eingeblendet und schalten Sie **Sliders** und **Trimmungen** aus.
 3. Setzen Sie das Widget **SwPage** in die einzige Zone.
 4. Setzen Sie in den Einstellungen der oberen Leiste das Widget **SwPgNum** in eine freie Zone.
 
@@ -757,7 +757,7 @@ Der Touch-Modus braucht eine Fernsteuerung mit Touchscreen (TX15, TX16S, T18 …
 | MOMENTARY-Taste | Taste des Footer-Menüs, die bei jedem Druck einen kurzen Impuls gibt. |
 | Ausgang | Was eine Taste steuert: ein logischer Schalter oder eine globale Variable. |
 | Seite | Ein Satz von Funktionen für die sechs Tasten. |
-| Sensor | Per Telemetrie von der Drohne empfangener Wert, aufgeführt unter **Model > Telemetry**. `FM` ist der Flugmodus. |
+| Sensor | Per Telemetrie von der Drohne empfangener Wert, aufgeführt unter **Modell > Telemetry**. `FM` ist der Flugmodus. |
 | Einzeltaste | Taste in keiner Gruppe: Jeder Druck schaltet sie ein oder aus. |
 | Spezialfunktion | Zeile des Modells, die eine Aktion auslöst. Eine davon startet den Motor. |
 | Statustabelle | Die Felder unten auf dem Bildschirm, die den Zustand der Kanäle zeigen. |
@@ -771,7 +771,7 @@ Der Touch-Modus braucht eine Fernsteuerung mit Touchscreen (TX15, TX16S, T18 …
 
 Probleme, Fragen und Ideen schreiben Sie auf der Projektseite bei GitHub: [github.com/edgetx-switcher/edgetx-switcher.github.io/issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues). Dazu ist ein kostenloses GitHub-Konto nötig. Bitte schreiben Sie auf **Englisch oder Französisch**.
 
-Nennen Sie die Fernsteuerung, ihre EdgeTX-Version, die Version von EdgeTX Switcher (in der mitgelieferten Datei zeigt sie das Zahnrad des Footer-Menüs), was Sie getan haben, was Sie erwartet haben und was passiert ist. Die Meldung der Fernsteuerung, Ihre Einstellungsdatei (`/SCRIPTS/SWPAGE/<model>.txt`) und ein Foto des Bildschirms helfen sehr. Im Editor kopiert ⚙️ > **Report a problem** die nützlichen Angaben für Sie.
+Nennen Sie die Fernsteuerung, ihre EdgeTX-Version, die Version von EdgeTX Switcher (in der mitgelieferten Datei zeigt sie das Zahnrad des Footer-Menüs), was Sie getan haben, was Sie erwartet haben und was passiert ist. Die Meldung der Fernsteuerung, Ihre Einstellungsdatei (`/SCRIPTS/SWPAGE/<model>.txt`) und ein Foto des Bildschirms helfen sehr. Im Editor kopiert ⚙️ > **Ein Problem melden** die nützlichen Angaben für Sie.
 
 Meldungen sind öffentlich: Lassen Sie alles Persönliche weg.
 

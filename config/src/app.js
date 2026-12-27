@@ -21,11 +21,15 @@ function h(tag, a, ...kids){
 }
 /* ---------- language ---------- */
 let L = 'fr';
-try { let p = localStorage.getItem('etxm.lang'); try { p = JSON.parse(p); } catch (e) {} if (p !== 'fr' && p !== 'en') p = ''; L = p || ((navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en'); } catch (e) {}
+try { let p = localStorage.getItem('etxm.lang'); try { p = JSON.parse(p); } catch (e) {} L = I18N.set(I18N.own(p) ? p : I18N.device()); } catch (e) { L = I18N.set('en'); }
 const t = (k, v) => { let s = UI_TEXT[L] && typeof UI_TEXT[L][k] === 'string' ? UI_TEXT[L][k] : typeof UI_TEXT.en[k] === 'string' ? UI_TEXT.en[k] : k; if (v) for (const x in v) s = s.split('{' + x + '}').join(String(v[x])); return s; };
 U.setLang(L);
 const icon = (n, v) => ICONS.svg(n, v);
 const SVG = {
+  eye:'<svg class="ic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></svg>',
+  help:'<svg class="ic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.200"/><path d="M9.300 9.300a2.700 2.700 0 1 1 3.900 2.700c-.900.400-1.200.900-1.200 1.800M12 17h.010"/></g></svg>',
+  book:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 6c-2-1.500-4.500-2-8-2v14c3.500 0 6 .500 8 2 2-1.500 4.500-2 8-2V4c-3.500 0-6 .500-8 2zM12 6v14"/></svg>',
+  play:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M7 4l12 8-12 8z"/></svg>',
   bip:'<svg class="ic" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5.5-4.5v15L7 15H3z"/><path class="wv" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.5a7.8 7.8 0 0 1 0 11"/><path class="no" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>',
   keys:'<svg class="ic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="8" r="2.2"/><circle cx="12" cy="8" r="2.2"/><circle cx="19" cy="8" r="2.2"/><circle cx="5" cy="16" r="2.2"/><circle cx="12" cy="16" r="2.2"/><circle cx="19" cy="16" r="2.2"/></g></svg>',
   model:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
@@ -287,7 +291,7 @@ const wavOk = w => !!w && w.ch === 1 && ((w.tag === 1 && w.bits === 16 && SND_RA
 function wavDesc(w){
   if (!w) return t('sndNotWav');
   const f = w.tag === 1 ? 'PCM ' + w.bits + ' bits' : w.tag === 3 ? t('sndFloat') : w.tag === 6 ? 'A-law' : w.tag === 7 ? 'µ-law' : t('sndCodec', {n:w.tag});
-  return 'WAV ' + (w.ch === 1 ? 'mono' : w.ch === 2 ? t('sndStereo') : w.ch + ' ' + t('sndCh')) + ', ' + f + ', ' + (w.rate / 1000).toLocaleString(L === 'fr' ? 'fr-FR' : 'en') + ' kHz' + (w.secs ? ', ' + w.secs.toFixed(1).replace('.', L === 'fr' ? ',' : '.') + ' s' : '');
+  return 'WAV ' + (w.ch === 1 ? 'mono' : w.ch === 2 ? t('sndStereo') : w.ch + ' ' + t('sndCh')) + ', ' + f + ', ' + (w.rate / 1000).toLocaleString(I18N.locale()) + ' kHz' + (w.secs ? ', ' + I18N.dec(w.secs.toFixed(1)) + ' s' : '');
 }
 function encodeWav(samples, rate){
   const n = samples.length, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
@@ -521,7 +525,6 @@ function simReset(){
   if (c.status) for (const [k, cell] of Object.entries(c.status.cells)) if (cell.vals[0] && U.isNum(cell.vals[0].v)) S.sim.st[k] = +cell.vals[0].v;
   const a = armSpec(), ks = armCells(a);
   if (ks.length && S.sim.st[ks[0]] !== undefined) S.armed = armedAt(a, S.sim.st[ks[0]]);
-  if (c.status) for (const k of Object.keys(c.status.cells)) cellSay(+k, true);
 }
 function simEnsure(){
   if (!S.sim) return simReset();
@@ -564,16 +567,11 @@ function armValue(cell, a, on){
   if (on) return a.gt ? (a.thr < 100 ? 100 : 150) : (a.thr > -100 ? -100 : -150);
   return a.gt ? (a.thr >= -100 ? -100 : -150) : (a.thr <= 100 ? 100 : 150);
 }
-/* what a status cell shows changed: announced, as its line says (quiet: only noted). A special function of the model may
-   play the same file, a little before or a little after (a bistable switch written by the script is read by the model at
-   its next 100 ms): heard once, whichever comes first */
-const tPlayed = new Map(), tCell = new Map(), justNow = (m, x) => Date.now() - (m.get(x) || 0) < 1500;
-function cellSay(k, quiet){
+/* the line of a status cell for the value shown. The name written in that line is a text: the radio never says it (swpage.lua plays the
+   buttons, the pages and the failures of telemetry), so nothing is said here either */
+function cellLine(k){
   const cell = S.cfg.status && S.cfg.status.cells[k]; if (!cell || !cell.vals.length || !S.sim) return null;
-  const v = S.sim.st[k] !== undefined ? S.sim.st[k] : +cell.vals[0].v, sv = U.nearestVal(cell, v), id = sv ? sv.v + '|' + sv.ann : '', was = S.sim.said[k];
-  S.sim.said[k] = id;
-  if (!quiet && was !== undefined && was !== id && sv && sv.ann && sv.ann !== '-' && !justNow(tPlayed, sv.ann)){ tCell.set(sv.ann, Date.now()); say('st' + k, sndPath(sv.ann), undefined, 0.25); }
-  return sv;
+  return U.nearestVal(cell, S.sim.st[k] !== undefined ? S.sim.st[k] : +cell.vals[0].v);
 }
 /* "Armed" switch: with the model of the set, the controls that arm (or disarm) it are moved, so both pages show the same
    radio (testGo); without a model, the status cells of the arming channel move */
@@ -585,7 +583,7 @@ function setArmed(on){
   for (const k of ks){
     const cell = c.status.cells[k], old = S.sim.st[k] !== undefined ? S.sim.st[k] : +cell.vals[0].v;
     if (armedAt(a, old) === on) continue;
-    S.sim.st[k] = armValue(cell, a, on); cellSay(k);
+    S.sim.st[k] = armValue(cell, a, on);
   }
   refresh('stage');
 }
@@ -749,12 +747,12 @@ function testKey(n){ if (!linked()) return; const nm = U.buttonsMap(S.cfg)[n - 1
    tracks played by the special functions of the model */
 function testShow(){
   if (!Test.sim) return; const quiet = tQuiet; tQuiet = false;
-  const now = Date.now(), tr = Test.tracks(now); if (!quiet && !BIP.silent()) for (const x of tr){ if (justNow(tCell, x)) continue; tPlayed.set(x, now); Snd.play({path:'/SOUNDS/' + radioVoice() + '/' + x + '.wav'}); }
+  const now = Date.now(), tr = Test.tracks(now); if (!quiet && !BIP.silent()) for (const x of tr) Snd.play({path:'/SOUNDS/' + radioVoice() + '/' + x + '.wav'});
   BIP.take(Test.beeps(), quiet);
   const all = Test.outs(), sum = all.join() + Test.sim.state().fm; if (sum !== testShow.sum){ testShow.sum = sum; tMoved = now; }
   if (tLinked && S.sim){
     const out = all, c = S.cfg, s2 = S.sim, a = armSpec(); if (a) S.armed = armedAt(a, out[a.ch - 1] / 10.24);
-    if (c.status) for (const k of Object.keys(c.status.cells)){ const cell = c.status.cells[k]; if (cell.ch === undefined || !cell.vals.length) continue; s2.st[k] = Math.round(out[cell.ch - 1] / 1.024) / 10; cellSay(+k, quiet); }
+    if (c.status) for (const k of Object.keys(c.status.cells)){ const cell = c.status.cells[k]; if (cell.ch === undefined || !cell.vals.length) continue; s2.st[k] = Math.round(out[cell.ch - 1] / 1.024) / 10; }
     if (c.topbar){ s2.zoneOff = {}; s2.vals = {}; const g = Test.sim.state().gv; c.topbar.zones.forEach((z, i) => { const ty = U.up(z.f[0]); let m; if (ty === 'SWITCH' && Test.named(z.f[2])) s2.zoneOff[i] = !Test.isOn(z.f[2]); else if (ty === 'VALUE' && (m = /^(ch|gv)(\d+)$/i.exec(z.f[2] || ''))) s2.vals[z.f[2].toLowerCase()] = m[1].toLowerCase() === 'ch' ? Math.floor(out[+m[2] - 1] / 10.24 + 0.5) + '%' : String(g[+m[2] - 1]); }); s2.trims = Test.trims(); s2.tmr = c.topbar.zones.some(z => U.up(z.f[0]) === 'TIMER') ? [0, 1, 2].map(i => ({v:Test.sim.timer(i), name:Test.sim.model.timers[i].name})) : null; }
     const sig = JSON.stringify([s2.st, S.armed, isLocked(), tFoot, S.muted, S.page, s2.zoneOff, s2.vals, s2.trims, s2.tmr, [...Test.forced.keys()].filter(Test.imposed), s2.secs]);
     if (sig !== tSig){ tSig = sig; tMoved = now; testStage(); }
@@ -995,7 +993,7 @@ const opts = () => { const o = {file, lang:radioVoice(), version:semverOf(Test.t
 /* what a script does, heard in the test */
 function heard(x){
   if (BIP.silent()) return; const lang = voiceDirOf();
-  if (x.k === 'file'){ const n = x.v.replace(/^.*\//, '').replace(/\.wav$/i, ''); tPlayed.set(n, Date.now()); Snd.play({path:/\.wav$/i.test(x.v) ? x.v : x.v + '.wav'}); }
+  if (x.k === 'file') Snd.play({path:/\.wav$/i.test(x.v) ? x.v : x.v + '.wav'});
   else if (x.k === 'num' || x.k === 'dur') Snd.play({path:Number.isInteger(x.v) && x.v >= 0 ? '/SOUNDS/' + radioVoice() + '/SYSTEM/' + String(x.v).padStart(4, '0') + '.wav' : '/-', num:x.v, lang});
   else if (x.k === 'tone'){ const pl = BEEPS.plan([[x.v || 1000, x.n || 100, 0, 0, 0]], {}); if (pl.list.length){ if (P.sounds && Snd.ready()) Snd.play({plan:pl}); else BIP.light(pl); } }
   else if (x.k === 'hush') Snd.stop();
@@ -1373,7 +1371,7 @@ async function loadText(text, file, handle, kind, keepModel){
   if (kind) await addVersion(kind, U.serialize(S.cfg));
   if (kind === 'opened' || kind === 'imported') syncSet(file, text);
   /* date of the file when it is known (opened from a folder or a file): two different copies are easy to tell apart */
-  const fdate = S.fileDate ? new Date(S.fileDate).toLocaleString(L === 'en' ? 'en-GB' : 'fr-FR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+  const fdate = S.fileDate ? new Date(S.fileDate).toLocaleString(I18N.locale(), {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
   S.fileDate = 0;
   logAdd('info', t('logOpen', {file:(S.originPath && Struct.ok() ? Struct.name + S.originPath : file)}) + (fdate ? ' · ' + t('fileDate', {date:fdate}) : ''));
   if (fdate && kind === 'opened') setTimeout(() => toast(t('openedDate', {file, date:fdate})), 300);
@@ -1406,20 +1404,34 @@ function isMobile(){
   return /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
     || (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
 }
-/* quit: nothing to save → closes at once; changes not saved → one question, Stay (default) or quit and lose them */
-async function quitApp(){
-  const dirty = anyDirty();
-  if (dirty && !(await dialog(t('quitQ'), h('p', {text:t('quitText')}), [{l:t('quitStay'), v:false, pri:true}, {l:t('quitDirty'), v:true, danger:true}], {nolog:true}))) return;
+/* something is open: leaving is always confirmed, saved or not */
+const somethingOpen = () => !!S.cfg || !!MV.getSet();
+let leaving = false;   /* the user has confirmed, or the page starts again by itself: the browser does not ask once more */
+/* quit: always one question. Changes not saved: Stay (default), or quit and lose them; all saved: said, and confirmed. back: the Back key of a phone */
+let quitting = false;
+async function quitApp(back){
+  if (quitting) return false; const dirty = anyDirty(); quitting = true;
+  const ok = await (dirty ? dialog(t('quitQ'), h('p', {text:t('quitText')}), [{l:t('quitStay'), v:false, pri:true}, {l:t('quitDirty'), v:true, danger:true}], {nolog:true})
+    : dialog(t('quitQ2'), h('p', {text:t(somethingOpen() ? 'allSaved' : 'quitNone')}), [{l:t('quitStay'), v:false}, {l:t('quit'), v:true, pri:true}], {nolog:true})); quitting = false; if (!ok) return false;
   clearTimeout(draftT); try { Snd.stop(); } catch (e) {}
   /* the changes are given up: no draft kept, and the browser's own "leave the page?" is not asked again */
-  S.dirty = false; ls.del('etxm.draft');
+  S.dirty = false; ls.del('etxm.draft'); leaving = true;
   logAdd('info', t('quit'));
+  if (back) history.back();
   window.close();
-  setTimeout(() => { if (!window.closed){ if (dirty){ S.dirty = true; refresh('top'); } toast(t('quitFail')); } }, 500);
+  setTimeout(() => { if (!window.closed){ leaving = false; if (dirty){ S.dirty = true; refresh('top'); } toast(t(back ? 'quitBack' : 'quitFail')); } }, 500);
+  return true;
 }
+/* the Back key (or gesture) of a phone leaves the page at once: one step is kept in front of it, so that it closes the window shown, or asks */
+const BackKey = (() => {
+  let on = false; const arm = () => { if (on || window.self !== window.top || !isMobile()) return; try { history.pushState({etx:1}, ''); on = true; } catch (e) {} };
+  const start = () => { document.addEventListener('pointerup', arm, true); document.addEventListener('keyup', arm, true);
+    window.addEventListener('popstate', async () => { if (!on || leaving) return; on = false; if (Busy.on || $('#modal').classList.contains('open')){ if (!Busy.on) document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); arm(); return; } if (MV.on && MV.guard()){ arm(); return; } if (!(await quitApp(true))) arm(); }); };
+  return {start};
+})();
 async function closeFile(){
   if (MV.on && MV.guard()) return;
-  if (!(await confirmLoseChanges())) return;
+  if (anyDirty() ? !(await confirmLoseChanges()) : !(await dialog(t('closeQ', {file:S.cfg ? S.file : (MV.getSet() || {}).name || t('mvBtn')}), h('p', {text:t('allSaved')}), [{l:t('cancel'), v:false}, {l:t('closeFile'), v:true, pri:true}], {nolog:true}))) return;
   const L = ls.get('etxm.last', null); if (L){ L.closed = true; ls.set('etxm.last', L); }
   ls.del('etxm.draft'); try { Snd.stop(); } catch (e) {}
   S.cfg = null; S.file = ''; S.handle = null; S.dirty = false; S.undo = []; S.redo = []; resetSet(); MV.clearSet();
@@ -1452,7 +1464,7 @@ async function newFile(){
   if (r === null || r === undefined) return;
   if (r === 'profile') return openProfiles(true);
   const name = U.modelFile(r.replace(/\.txt$/i, ''));
-  const c = U.newCfg(); c.general.kv.LANGUAGE = {v:L === 'fr' ? 'FR' : 'EN', pre:[], cm:''};
+  const c = U.newCfg(); c.general.kv.LANGUAGE = {v:I18N.code(), pre:[], cm:''};
   await loadText(U.serialize(c), name, null, null); S.mode = 'edit'; S.dirty = true; S.cleanText = null; refresh('all');
 }
 /* ---------- ready-made profiles ---------- */
@@ -1461,18 +1473,18 @@ async function openProfiles(asked){
   if (!asked && !(await confirmLoseChanges())) return;
   const pf = await dialog(t('pfTitle'), (close) => { setTimeout(() => { const d = $('#modal .dlg'); if (d) d.classList.add('wide'); }, 0); return [h('p', {class:'help', text:t('pfLead')}),
     h('div', {class:'pfgrid'}, PROFILES.LIST.map(p => h('button', {class:'pfcard', 'data-pf':p.id, on:{click:() => close(p.id)}},
-      h('b', {text:p[L === 'fr' ? 'fr' : 'en']}), h('small', {text:p.pages.map(x => x[0]).join(' · ')})))),
+      h('b', {text:I18N.pair([p.fr, p.en])}), h('small', {text:p.pages.map(x => x[0]).join(' · ')})))),
     h('p', {class:'hint', text:t('pfSafety')})]; }, [{l:t('cancel'), v:null}], {nolog:true});
   if (!pf) return;
   const P0 = PROFILES.LIST.find(p => p.id === pf);
   /* questions: name, model of the card, arming channel */
   const models = Struct.ok() ? await structModels() : [];
-  const short = P0[L === 'fr' ? 'fr' : 'en'].split(/[ (:]/)[0];
+  const short = I18N.pair([P0.fr, P0.en]).split(/[ (:]/)[0];
   const name = h('input', {class:'in', value:short, 'aria-label':t('nameQ')});
   const msel = models.length ? h('select', {class:'sel', 'aria-label':t('pfModel'), on:{change:(e) => { if (e.target.value) name.value = e.target.value; }}}, h('option', {value:'', text:'—'}), models.map(m => h('option', {value:m.name, text:m.name + ' (' + m.file + ')'}))) : null;
   const arm = h('select', {class:'sel', id:'pfArm', 'aria-label':t('pfArm')}, h('option', {value:'', text:t('pfArmNone')}), Array.from({length:12}, (_, i) => 'CH' + (i + 5)).map(c => h('option', {value:c, text:c, selected:FPV_PROFILES.includes(pf) && c === 'CH5'})));
   const dir = h('select', {class:'sel', 'aria-label':t('pfDir')}, h('option', {value:'>', text:'> 50 %'}), h('option', {value:'<', text:'< -50 %'}));
-  const r = await dialog(P0[L === 'fr' ? 'fr' : 'en'], [
+  const r = await dialog(I18N.pair([P0.fr, P0.en]), [
     h('div', {class:'f'}, h('label', {text:t('nameQ')}), name, h('div', {class:'help', text:t('nameHelp')})),
     msel ? h('div', {class:'f'}, h('label', {text:t('pfModel')}), msel) : null,
     radioDef().six ? h('p', {class:'hint', text:t('pfSix')}) : h('div', {class:'f'}, h('label', {text:t('pfArm')}), h('div', {class:'row'}, arm, dir), h('div', {class:'help', text:t('pfArmHelp')}))],
@@ -1484,7 +1496,7 @@ async function openProfiles(asked){
   const m = models.find(x => U.modelFile(x.name).toLowerCase() === file.toLowerCase());
   if (m && typeof MODEL !== 'undefined'){ try { const f = await Struct.file(m.path); if (f){ const txt = await f.text(); for (const k of Object.keys(MODEL.read(txt).ls)) avoidLs.add(+k + 1); for (const x of txt.matchAll(/gv\((\d+)\)/gi)) avoidGv.add(+x[1] + 1); } } catch (e) {} }
   const rd = radioDef();
-  const out = PROFILES.build(pf, {lang:L === 'fr' ? 'FR' : 'EN', uiLang:L, name:r.name, arm:r.arm, armDir:r.dir, avoidLs, avoidGv, gvMax:rd.gv, nb:rd.four ? 4 : 6, six:!!rd.six}, U, SAMPLES[L] || SAMPLES.en);
+  const out = PROFILES.build(pf, {lang:I18N.code(), uiLang:L, name:r.name, arm:r.arm, armDir:r.dir, avoidLs, avoidGv, gvMax:rd.gv, nb:rd.four ? 4 : 6, six:!!rd.six}, U, SAMPLES[L] || SAMPLES.en);
   /* placed in the structure folder when there is one (Save creates it there) */
   let hd = null;
   if (Struct.kind === 'handle'){ S.srcPath = '/SCRIPTS/SWPAGE/' + file; try { hd = await Struct.handleOf(S.srcPath); } catch (e) {} }
@@ -1499,7 +1511,9 @@ async function openProfiles(asked){
     Struct.kind === 'handle' && m ? h('p', {class:'hint', text:t('pfSumModel', {name:m.name})}) : null], can ? [{l:t('lkNotNow'), v:false}, {l:t('lkAutoB'), v:'link', pri:true}] : undefined);
   if (go === 'link') await MV.autoLink();
 }
-async function openSample(){ if (!(await confirmLoseChanges())) return; await loadText(SAMPLES[L] || SAMPLES.en, L === 'fr' ? 'Exemple.txt' : 'Example.txt', null, null); }
+/* the example file in the language of the tool: French and English at hand, the others in the package of the radio */
+async function sampleText(){ if (SAMPLES[L]) return SAMPLES[L]; try { const f = (await swPackage())['/SCRIPTS/SWPAGE/LANG/' + I18N.code() + '/MODEL_EXAMPLE.txt']; if (typeof f === 'string') return f; } catch (e) {} return SAMPLES.en; }
+async function openSample(){ if (!(await confirmLoseChanges())) return; await loadText(await sampleText(), I18N.pair(['Exemple.txt', 'Example.txt']), null, null); }
 
 let dl = null; /* claude downloads capability, when this page runs as a published artifact */
 async function writeOut(text, name, asNew, aside){
@@ -2061,7 +2075,7 @@ async function openSet(src, sel, handleOf){
   if (set.model) MV.loadSet(set.model.text, set.radio, set.model.path); else MV.clearSet();
   if (set.txt !== null){ S.srcPath = sel.txt; await loadText(set.txt, sel.file, handleOf ? await handleOf(sel.txt) : null, 'opened', true); }
   else {
-    const c = U.newCfg(); c.general.kv.LANGUAGE = {v:L === 'fr' ? 'FR' : 'EN', pre:[], cm:''};
+    const c = U.newCfg(); c.general.kv.LANGUAGE = {v:I18N.code(), pre:[], cm:''};
     S.srcPath = SWDIR + sel.file; await loadText(U.serialize(c), sel.file, null, null, true); S.mode = 'edit'; S.dirty = true; S.cleanText = null; refresh('all');
     toast(t('newForModel', {name:sel.model ? sel.model.name || sel.model.file : sel.file, file:sel.file}));
   }
@@ -2179,7 +2193,7 @@ async function importSet(src){
       await addVersion('imported', set.txt);
     } else await loadText(set.txt, sel.file, null, 'imported', true);
   } else if (!S.cfg){
-    const c = U.newCfg(); c.general.kv.LANGUAGE = {v:L === 'fr' ? 'FR' : 'EN', pre:[], cm:''};
+    const c = U.newCfg(); c.general.kv.LANGUAGE = {v:I18N.code(), pre:[], cm:''};
     await loadText(U.serialize(c), sel.file, null, null, true);
   }
   if (set.radio !== null && stRad !== 'same'){ W.radio = set.radio; followRadio(); }
@@ -2689,7 +2703,7 @@ async function exportMenu(){
   await needSD();
   const fsa = Struct.canPick(), pl = Struct.ok() ? Struct.name : '';
   const dlOnly = !fsa && !placeOk() && !S.handle, canSave = placeOk() || !!S.handle || dlOnly;
-  const shift = L === 'fr' ? 'Maj' : 'Shift';
+  const shift = I18N.pair(['Maj', 'Shift']);
   const r = await dialog(t('exMenu'), (close) => h('div', {class:'xmenu', id:'wsSaveMenu'}, placeBar(),
     xopt(close, 'xSave', SVG.save, t('exSave'), placeOk() ? t('wsSaveSub', {name:pl}) : S.handle ? t('wsSaveTxtSub', {file:S.handle.name}) : dlOnly ? t('wsSaveDl') : pl ? t('wsSaveRo', {name:pl}) : t('wsSaveNo'), 'save', !canSave, 'Ctrl+S'),
     xopt(close, 'xCopy', SVG.open, t('exCopy'), fsa ? t('wsCopySub', {name:pl || '—'}) : t('wsNoFsa'), 'copy', !fsa, 'Ctrl+' + shift + '+S'),
@@ -2843,17 +2857,21 @@ function bgImages(){
     if (bgImgs.key === key){ bgImgs.list = l; bgImgs.p = null; } return l; })();
   return bgImgs.p;
 }
-const simplePick = (then) => field(t('advTitle'), h('div', {class:'f', id:'advPick'}, seg([{v:1, l:t('advSimple')}, {v:0, l:t('advFull')}], P.simple ? 1 : 0, (v) => { setSimple(!!v); if (then) then(); }, t('advTitle')), h('div', {class:'help', text:t(P.simple ? 'advSimpleHelp' : 'advFullHelp')})));
+const simplePick = (then) => field(t('advShown'), h('div', {class:'f', id:'advPick'}, seg([{v:1, l:t('advSimple')}, {v:0, l:t('advFull')}], P.simple ? 1 : 0, (v) => { setSimple(!!v); if (then) then(); }, t('advShown')), h('div', {class:'help', text:t(P.simple ? 'advSimpleHelp' : 'advFullHelp')})));
 function setSimple(on){ P.simple = on; savePrefs(); advSeen.clear(); if (MV.on) MV.render(); if (S.cfg && !$('#app').hidden) refresh('all'); }
+/* ---------- the documentation on line: the pages of the site, in the language of the tool. part: the heading to show */
+const docUrl = (page, part) => PROJECT_SITE + 'docs/' + L + '/' + page + '.html' + (part ? '#' + part : '');
+const docLink = (page, label, part) => h('a', {class:'btn doclink', 'data-doc':page, href:docUrl(page, part), target:'_blank', rel:'noopener', svg:SVG.book}, label);
+let toolOpen = 'view';
 async function openTool(){
-  HREF = 'tool';
-  const box = h('div', {class:'dbody', style:'padding:0'});
+  HREF = '';
+  const box = h('div', {class:'dbody tsets', style:'padding:0'});
   const dirIn = h('input', {type:'file', hidden:true, webkitdirectory:true, multiple:true, on:{change:async (e) => { if (e.target.files.length){ Struct.useFiles(e.target.files); Snd.cache.clear(); await applyBg(); draw(); toast(t('structOk', {name:Struct.name, n:Struct.count})); } }}});
   const imgIn = h('input', {type:'file', accept:'image/*', hidden:true, on:{change:async (e) => { const f = e.target.files[0]; if (!f) return; await Store.kvSet('bg', f); P.bgMode = 'file'; savePrefs(); await applyBg(); draw(); }}});
   const impIn = h('input', {type:'file', accept:'.json', hidden:true, on:{change:async (e) => { const f = e.target.files[0]; if (!f) return; try { await importTool(JSON.parse(await f.text())); toast(t('toolImported')); draw(); } catch (err) { toast(String(err.message || err)); } }}});
-  /* a section: its title, and its long help behind a "?" next to the title */
-  const sect = (title, help, ...kids) => { const [q, hb] = helpParts(Array.isArray(help) ? help.filter(Boolean).join('\n\n') : help, true);
-    return h('section', {class:'card'}, h('h2', {class:'qh'}, h('span', {text:title}), q), h('div', {class:'body'}, hb, kids)); };
+  /* what is settled together is in one folded line, with its present value; opening one folds the others: the whole page stays in sight */
+  const grp = (id, ic, title, now, ...kids) => { const d = h('details', {class:'tset', 'data-g':id, open:toolOpen === id}, h('summary', {on:{click:() => { toolOpen = d.open ? '' : id; for (const o of box.querySelectorAll('details.tset')) if (o !== d) o.open = false; }}}, h('span', {class:'tsic', svg:ic}), h('b', {text:title}), h('small', {text:now})), h('div', {class:'body'}, kids)); return d; };
+  const sect = (title, help, ...kids) => { const [q, hb] = helpParts(help, true); return h('div', {class:'f'}, h('div', {class:'lab'}, h('span', {text:title}), q), hb, kids); };
   /* made again when the radio changes: its buttons give the shape */
   /* another radio than that of the open files: said, with the way back */
   const ownBox = h('div', {class:'help', id:'radioOwn'}), radioOwn = () => { const b = setBoard(), r = b && radioDef().board !== b ? radioOfBoard(b) : null; ownBox.hidden = !r; ownBox.replaceChildren(...(r ? [t('radioOwn', {name:r.name}) + ' ', h('button', {type:'button', class:'linkbtn', id:'radioBack', on:{click:() => { const e = $('#toolRadioSel'); e.value = r.id; e.dispatchEvent(new Event('change')); }}}, t('radioBack'))] : [])); }; radioOwn();
@@ -2879,39 +2897,40 @@ async function openTool(){
   const draw = async () => {
     const structLine = Struct.ok() ? t('structOn', {name:Struct.name}) + (Struct.kind === 'handle' ? ' ' + t('structRemembered') : ' ' + t('structSession'))
       : Struct.pending ? t('structPending', {name:Struct.pending.name}) : t('structOff');
+    const radioSel = h('select', {class:'sel', id:'toolRadioSel', 'aria-label':t('radioLabel'), on:{change:(e) => { radioChosen(e.target.value); paintKeys(); radioOwn(); draw().then(() => { if (cmpDet.open) drawCompare(cmpBox); }); }}}, [...new Set(U.RADIOS.map(r => r.brand))].map(b => h('optgroup', {label:b}, U.RADIOS.filter(r => r.brand === b).map(r => h('option', {value:r.id, selected:r.id === P.radio, text:r.model + ' · ' + r.scr.replace('x', '×')})))));
+    const away = (f, ms) => () => { document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); setTimeout(f, ms || 60); }, rd = radioDef(), langN = (UI_LANGS.find(x => x[0] === L) || ['', ''])[1];
     box.replaceChildren(
-      sect(t('toolLang'), null, seg([{v:'fr', l:'Français'}, {v:'en', l:'English'}], L, (v) => { setUiLang(v); openTool(); })),
-      sect(t('advTitle'), null, simplePick(() => draw())),
-      sect(t('toolComfort'), null,
-        tog(t('bigText'), P.big, (on) => { P.big = on; savePrefs(); applyComfort(); }, t('bigTextHelp')),
-        tog(t('helpAll'), P.helpAll, (on) => { P.helpAll = on; savePrefs(); if (S.cfg) refresh('all'); draw(); }, t('helpAllHelp')),
-        h('div', {class:'row btns'}, h('button', {class:'btn small', text:t('tourAgain'), on:{click:() => { $('#modal').classList.remove('open'); setTimeout(() => startTour(true), 120); }}}),
-          h('button', {class:'btn small', text:t('keysTitle'), on:{click:() => { $('#modal').classList.remove('open'); setTimeout(showKeys, 120); }}}))),
-      sect(t('toolShape'), null, keysBox),
-      sect(t('toolStruct'), [t('toolStructHelp'), Struct.canPick() ? t('structNoteFsa') : t('structNoteInput'), fsaInfo()], h('p', {class:'structline'}, h('b', {text:structLine})),
-        h('div', {class:'row btns'},
-          h('button', {class:'btn small pri', text:t('structPick'), on:{click:async () => {
-            /* the working place: chosen as with Open, and its set read at once */
-            if (Struct.canPick()){ document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); setTimeout(() => openPlace(false), 60); }
-            else dirIn.click(); }}}),
-          Struct.pending && !Struct.ok() ? h('button', {class:'btn small', text:t('structReconnect', {name:Struct.pending.name}), on:{click:async () => { if (await Struct.reconnect()){ Snd.cache.clear(); await applyBg(); draw(); } }}}) : null,
-          Struct.ok() || Struct.pending ? h('button', {class:'btn small danger', text:t('structForget'), on:{click:async () => { await Struct.forget(); Snd.cache.clear(); await applyBg(); draw(); }}}) : null)),
-      sect(t('toolSound'), t('soundHelp'), tog(t('soundOn'), P.sounds, (on) => { P.sounds = on; savePrefs(); if (!on) Snd.stop(); }),
-        field(t('volume'), h('input', {type:'range', min:0, max:1, step:0.05, value:P.volume, style:'accent-color:var(--pri)', on:{change:(e) => { P.volume = +e.target.value; savePrefs(); }}})),
-        h('div', {class:'row btns'}, h('button', {class:'btn small', svg:ICONS.svg('PLAY', 'ON'), on:{click:() => preview(S.cfg ? numPath(1) : '/SOUNDS/fr/SYSTEM/0001.wav')}}, t('soundTest')))),
-      sect(t('toolBg'), t('bgHelp'), seg([{v:'radio', l:t('bgRadio')}, {v:'none', l:t('bgNoneL')}, {v:'file', l:t('bgFile')}, {v:'struct', l:t('bgStruct'), disabled:!Struct.ok() && P.bgMode !== 'struct'}], P.bgMode, async (v) => {
-          if (v === 'file'){ imgIn.click(); return; } P.bgMode = v; savePrefs(); await applyBg(); draw(); }, null, 'bgseg'),
+      grp('view', SVG.eye, t('advTitle'), langN + ' · ' + t(P.simple ? 'advSimple' : 'advFull'),
+        h('div', {class:'tsrow'}, field(t('toolLang'), h('select', {class:'sel', id:'toolLangSel', on:{change:(e) => { setUiLang(e.target.value); openTool(); }}}, UI_LANGS.map(([k, n]) => h('option', {value:k, lang:k, selected:k === L, text:n})))),
+          simplePick(() => draw())),
+        h('div', {class:'tsrow'}, tog(t('bigText'), P.big, (on) => { P.big = on; savePrefs(); applyComfort(); }, t('bigTextHelp')),
+          tog(t('helpAll'), P.helpAll, (on) => { P.helpAll = on; savePrefs(); if (S.cfg) refresh('all'); draw(); }, t('helpAllHelp'))),
+        field(t('toolBg'), seg([{v:'radio', l:t('bgRadio')}, {v:'none', l:t('bgNoneL')}, {v:'file', l:t('bgFile')}, {v:'struct', l:t('bgStruct'), disabled:!Struct.ok() && P.bgMode !== 'struct'}], P.bgMode, async (v) => {
+          if (v === 'file'){ imgIn.click(); return; } P.bgMode = v; savePrefs(); await applyBg(); draw(); }, null, 'bgseg'), t('bgHelp')),
         P.bgMode === 'struct' ? bgSel() : null,
         P.bgMode === 'file' ? h('div', {class:'row btns'}, h('button', {class:'btn small', text:t('bgChange'), on:{click:() => imgIn.click()}})) : null),
-      S.cfg ? sect(t('fileText'), t('fileTextTool'), h('button', {class:'btn small', svg:SVG.file, on:{click:() => { document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); S.view = 'text'; S.sel = null; S.footerShow = false; refresh('all'); }}}, t('fileTextOpen'))) : '',
-      sect(t('toolRadio'), S.cfg ? t('compareHelp') : null, h('select', {class:'sel', id:'toolRadioSel', 'aria-label':t('radioLabel'), on:{change:(e) => { radioChosen(e.target.value); paintKeys(); radioOwn(); draw().then(() => { if (cmpDet.open) drawCompare(cmpBox); }); }}}, [...new Set(U.RADIOS.map(r => r.brand))].map(b => h('optgroup', {label:b}, U.RADIOS.filter(r => r.brand === b).map(r => h('option', {value:r.id, selected:r.id === P.radio, text:r.model + ' · ' + r.scr.replace('x', '×')}))))), h('div', {class:'help', text:t('radioHelp')}), ownBox,
-        S.cfg ? cmpDet : null),
-      sect(t('toolBackup'), t('toolBackupHelp'),
-        h('div', {class:'row btns'}, h('button', {class:'btn small', text:t('toolExport'), on:{click:exportTool}}), h('button', {class:'btn small', text:t('toolImport'), on:{click:async () => { if (window.showOpenFilePicker && window.self === window.top){ if (await pickToolFile()) draw(); } else impIn.click(); }}}))),
-      updateSect(sect),
+      grp('radio', SVG.keys, t('toolRadio'), rd.name + ' · ' + rd.scr.replace('x', '×'),
+        field(t('radioLabel'), radioSel, [t('radioHelp'), S.cfg ? t('compareHelp') : ''].filter(Boolean).join('\n\n')), ownBox, field(t('toolShape'), keysBox), S.cfg ? cmpDet : null),
+      grp('sound', SVG.bip, t('toolSound'), P.sounds ? Math.round(P.volume * 100) + ' %' : t('bgNoneL'),
+        h('div', {class:'tsrow'}, tog(t('soundOn'), P.sounds, (on) => { P.sounds = on; savePrefs(); if (!on) Snd.stop(); draw(); }, t('soundHelp')),
+          field(t('volume'), h('input', {type:'range', min:0, max:1, step:0.05, value:P.volume, style:'accent-color:var(--pri)', on:{change:(e) => { P.volume = +e.target.value; savePrefs(); draw(); }}}))),
+        h('div', {class:'row btns'}, h('button', {class:'btn small', svg:ICONS.svg('PLAY', 'ON'), on:{click:() => preview(S.cfg ? numPath(1) : '/SOUNDS/fr/SYSTEM/0001.wav')}}, t('soundTest')))),
+      grp('files', SVG.open, t('toolFiles'), Struct.ok() ? Struct.name : t('toolNoPlace'),
+        field(t('toolStruct'), h('div', {class:'f'}, h('p', {class:'structline'}, h('b', {text:structLine})),
+          h('div', {class:'row btns'},
+            h('button', {class:'btn small pri', text:t('structPick'), on:{click:async () => {
+              /* the working place: chosen as with Open, and its set read at once */
+              if (Struct.canPick()) away(() => openPlace(false))(); else dirIn.click(); }}}),
+            Struct.pending && !Struct.ok() ? h('button', {class:'btn small', text:t('structReconnect', {name:Struct.pending.name}), on:{click:async () => { if (await Struct.reconnect()){ Snd.cache.clear(); await applyBg(); draw(); } }}}) : null,
+            Struct.ok() || Struct.pending ? h('button', {class:'btn small danger', text:t('structForget'), on:{click:async () => { await Struct.forget(); Snd.cache.clear(); await applyBg(); draw(); }}}) : null)), [t('toolStructHelp'), Struct.canPick() ? t('structNoteFsa') : t('structNoteInput'), fsaInfo()].filter(Boolean).join('\n\n')),
+        S.cfg ? field(t('fileText'), h('div', {class:'row btns'}, h('button', {class:'btn small', svg:SVG.file, on:{click:away(() => { S.view = 'text'; S.sel = null; S.footerShow = false; refresh('all'); }, 1)}}, t('fileTextOpen'))), t('fileTextTool')) : null,
+        field(t('toolBackup'), h('div', {class:'row btns'}, h('button', {class:'btn small', text:t('toolExport'), on:{click:exportTool}}), h('button', {class:'btn small', text:t('toolImport'), on:{click:async () => { if (window.showOpenFilePicker && window.self === window.top){ if (await pickToolFile()) draw(); } else impIn.click(); }}})), t('toolBackupHelp'))),
+      grp('help', SVG.help, t('toolHelp'), t('toolHelpNow'),
+        h('div', {class:'tslinks'}, docLink('editor', t('docEditor')), docLink('manual', t('docManual')),
+          h('button', {class:'btn', svg:SVG.play, on:{click:away(() => startTour(true), 120)}}, t('tourAgain')), h('button', {class:'btn', svg:SVG.edit, on:{click:away(showKeys, 120)}}, t('keysTitle')),
+          h('button', {class:'btn', id:'bReport', svg:SVG.warn, on:{click:away(reportProblem)}}, t('reportBtn')), h('button', {class:'btn', id:'bLog2', svg:SVG.log, on:{click:away(openLog)}}, t('logTitle')))),
+      grp('version', SVG.mport, t('toolUpdate'), APP_VERSION, updateSect(sect), h('p', {class:'aboutver', id:'aboutVer', text:t('aboutVer', {v:APP_VERSION, w:SWPKG.version})}), h('p', {class:'aboutver', id:'projLinks'}, t('officialPage') + ' ', h('a', {href:PROJECT_SITE, target:'_blank', rel:'noopener noreferrer', text:PROJECT_SITE.replace(/^https:\/\//, '').replace(/\/$/, '')}))),
       h('p', {class:'help privacy', id:'privacyNote', text:t('privacy')}),
-      h('p', {class:'aboutver', id:'aboutVer'}, t('aboutVer', {v:APP_VERSION, w:SWPKG.version}), ' · ', h('button', {class:'linkbtn', text:t('logTitle'), on:{click:() => { document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); setTimeout(openLog, 50); }}})),
-      h('p', {class:'aboutver', id:'projLinks'}, t('officialPage') + ' ', h('a', {href:PROJECT_SITE, target:'_blank', rel:'noopener noreferrer', text:PROJECT_SITE.replace(/^https:\/\//, '').replace(/\/$/, '')}), ' · ', h('button', {class:'linkbtn', id:'bReport', text:t('reportBtn'), on:{click:() => { document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); setTimeout(reportProblem, 50); }}})),
       dirIn, imgIn, impIn);
   };
   await draw();
@@ -2941,7 +2960,7 @@ async function updateNow(){
   clearTimeout(draftT); saveDraftNow(); await stashWork(); toast(t('updReload'));
   try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
   try { if (window.caches) for (const k of await caches.keys()) if (/edgetx-switcher/.test(k)) await caches.delete(k); } catch (e) {}
-  setTimeout(() => location.reload(), 300);
+  leaving = true; setTimeout(() => location.reload(), 300);
 }
 async function exportTool(){
   const data = {app:'edgetx-switcher-config', kind:'settings', v:1, lang:L, prefs:Object.assign({}, P)};
@@ -2981,13 +3000,13 @@ async function importTool(d){
   for (const k of allowed) if (d.prefs && d.prefs[k] !== undefined) P[k] = d.prefs[k];
   if (d.bg && /^data:image\//.test(d.bg)){ const blob = await (await fetch(d.bg)).blob().catch(() => null); if (blob) await Store.kvSet('bg', blob); }
   if (!U.RADIOS.some(r => r.id === P.radio)) P.radio = U.RADIOS[0].id; S.radio = P.radio; savePrefs();
-  if (d.lang === 'fr' || d.lang === 'en') setUiLang(d.lang);
+  if (I18N.own(d.lang)) setUiLang(d.lang);
   await applyBg(); if (S.cfg) refresh('all');
 }
-function setUiLang(v){ L = v; ls.set('etxm.lang', L); U.setLang(L); buildChrome(); if (MV.on){ MV.render(); return; } if (S.cfg) refresh('all'); else showWelcome(); }
+function setUiLang(v){ L = I18N.set(v); ls.set('etxm.lang', L); U.setLang(L); buildChrome(); if (MV.on){ MV.render(); return; } if (S.cfg) refresh('all'); else showWelcome(); }
 
 /* ---------- history ---------- */
-const fmtDate = ts => new Date(ts).toLocaleString(L === 'fr' ? 'fr-FR' : undefined, {dateStyle:'medium', timeStyle:'short'});
+const fmtDate = ts => new Date(ts).toLocaleString(I18N.locale(), {dateStyle:'medium', timeStyle:'short'});
 async function openHistory(file){
   file = file || S.file;
   const list = await Store.list(file);
@@ -3081,21 +3100,23 @@ function refresh(what){
 
 /* ---------- top bar ---------- */
 /* computer: the top bar always fits; it gives up, in this order, the labels of Undo / Redo, of the other page, the long labels of
-   Open and Save, the name of the tool, every label (icons and tips stay), the words of the Read / Write switch, the second line, then the name of the model file. What is being worked on (the file or the model, and the
+   Open and Save, the name of the tool, every label (icons and tips stay), the words of the Read / Write switch, the second line, the name of the model file, the space between the buttons, then the first line. What is being worked on (the file or the model, and the
    radio) stays in sight, on the two pages */
 function fitTop(){
   const top = document.querySelector('.top'); if (!top) return;
-  const steps = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10']; top.classList.remove(...steps);
+  const steps = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f10', 'f9']; top.classList.remove(...steps);
   if (matchMedia('(max-width: 700px)').matches) return;
-  const R = (e) => e.getBoundingClientRect(), a = top.querySelector('.acts'), b = top.querySelector('.brand'), f = [...top.querySelectorAll('.fname')].find(e => !e.hidden);
+  const R = (e) => { const r = e.getBoundingClientRect(); return I18N.rtl() ? {left:-r.right, right:-r.left} : r; }, a = top.querySelector('.acts'), b = top.querySelector('.brand'), f = [...top.querySelectorAll('.fname')].find(e => !e.hidden);
   const over = () => {
-    if (top.scrollWidth > top.clientWidth || R(a).right > R(top).right + 1 || [...a.children].some(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1)) return true;
+    if (top.scrollWidth > top.clientWidth || R(a).right > R(top).right - (parseFloat(getComputedStyle(top).paddingInlineEnd) || 0) + 1 || ((top.querySelector('#brandName') || {}).offsetParent && b.scrollWidth > b.clientWidth + 1) || [...a.children].some(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1)) return true;
     if (!f) return R(b).right > R(a).left + 1;
     return R(b).right > R(f).left + 1 || R(f).right > R(a).left + 1 || [f, ...f.children].some(e => e.scrollWidth > e.clientWidth + 1);
   };
   for (const st of steps){ if (!over()) return; top.classList.add(st); }
 }
 addEventListener('resize', () => { clearTimeout(fitTop.t); fitTop.t = setTimeout(fitTop, 80); });
+/* a label that grows later (the letters arrive, a count appears): the bar is fitted again */
+if (typeof ResizeObserver === 'function'){ const eye = new ResizeObserver(() => { const top = document.querySelector('.top'); if (top && top.scrollWidth > top.clientWidth) fitTop(); }); document.querySelectorAll('.top .acts, .top .acts > *, .top .fname').forEach(e => eye.observe(e)); }
 /* points to check of the whole set: the same button and the same count on the two pages (the file of the buttons, the
    model and the radio settings); on the Buttons page the model is read again a moment after the last change */
 let mPts = {e:0, w:0}, tPts = 0;
@@ -3117,7 +3138,7 @@ function renderTop(){
   const el = $('#fname'); if (document.activeElement !== el) el.value = S.file;
   try { const cs = getComputedStyle(el), m = (renderTop.cv = renderTop.cv || document.createElement('canvas')).getContext('2d'); m.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
     el.style.width = Math.ceil(Math.min(420, Math.max(60, m.measureText(el.value || '').width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 6))) + 'px'; } catch (e) {}
-  const rn = $('#radioName'); if (rn){ rn.textContent = radioDef().name + ' · ' + scr().replace('x', '×'); rn.title = t('radioPick'); rn.onclick = () => { if (S.gp) return; openTool().then(() => setTimeout(() => { const e = $('#toolRadioSel'); if (e){ e.scrollIntoView({block:'center'}); e.focus(); } }, 80)); }; }
+  const rn = $('#radioName'); if (rn){ rn.textContent = radioDef().name + ' · ' + scr().replace('x', '×'); rn.title = t('radioPick'); rn.onclick = () => { if (S.gp) return; toolOpen = 'radio'; openTool().then(() => setTimeout(() => { const e = $('#toolRadioSel'); if (e){ e.scrollIntoView({block:'center'}); e.focus(); } }, 80)); }; }
   $('#dirty').hidden = !anyDirty(); document.body.classList.toggle('isdirty', anyDirty());
   const hs = (id, l, k) => { const b2 = $(id), e = l[l.length - 1]; b2.disabled = !l.length; b2.title = t(k) + (e && typeof e !== 'string' ? ' : ' + e.what + ' (' + t('mvBtn') + ')' : ''); };
   hs('#bUndo', S.undo, 'undo'); hs('#bRedo', S.redo, 'redo');
@@ -3187,7 +3208,7 @@ function pdOver(it, copy){
   pdShow(i >= 0 && (copy || i !== pd.from) ? i : -1, copy);
 }
 function pdEnd(){ edgeStop(); pd.from = -1; pd.to = -1; pd.copy = false; const o = $('#pdov'); if (o) o.replaceChildren(); document.querySelectorAll('#navlist .navitem').forEach(x => x.classList.remove('dragsrc', 'droptgt', 'dropcopy')); }
-const pageLabel = i => { const n = kvGet(S.cfg.pages[i], 'NAME') || '—'; return t('page').toLowerCase() + ' ' + (i + 1) + (L === 'fr' ? ' « ' + n + ' »' : ' “' + n + '”'); };
+const pageLabel = i => { const n = kvGet(S.cfg.pages[i], 'NAME') || '—'; return t('page').toLowerCase() + ' ' + (i + 1) + ' ' + t('quoted', {s:n}); };
 async function pageDrop(from, to, copy){
   if (to === 'add'){
     if (S.cfg.pages.length >= 15){ toast(t('pgFull')); return; }
@@ -4065,7 +4086,7 @@ function renderSim(){
       change:() => { S.slide = 0; testStage(true); },
       input:(e) => { let x = +e.target.value; const near = cell.vals.map(q => +q.v).find(q => Math.abs(q - x) <= 6); if (near !== undefined) x = near;
         if (linked()){ testSlide(k, x); return; }
-        S.sim.st[k] = x; armFromChannel(k, x); lab.textContent = txtOf(cellSay(k)); drawMain(); }}});
+        S.sim.st[k] = x; armFromChannel(k, x); lab.textContent = txtOf(cellLine(k)); drawMain(); }}});
     grid.append(h('div', {class:'stcell', style:'grid-column:' + ((k - 1) % cols + 1) + ';grid-row:' + (Math.floor((k - 1) / cols) + 1)},
       h('label', {class:'simcell' + (forced ? ' forced' : ''), title:forced ? t('tForcedTip') : src ? '' : stWhy()}, lab, rg, h('span', {class:'stsrc', text:name + (forced ? ' · ' + t('tForcedTag') : '')})),
       h('span', {class:'stn', text:'ST' + k})));
@@ -4079,10 +4100,13 @@ const card = (title, sub, ...body) => h('section', {class:'card'}, h('h2', null,
 /* help of a setting: one sentence behind a small "?", with the part of the manual to read (HREF: context of the card being built) */
 let HREF = '';
 let helpSeq = 0;
+/* the part of the manual that explains a setting: a link to the documentation on line, in the language of the tool (the anchors are those of the English manual) */
+const MAN_PART = {general:['manual', 'general'], page:['manual', 'page'], button:['manual', 'the-button-line'], group:['manual', 'three-ways-to-react'], footer:['manual', 'footer_menu'], status:['manual', 'status-the-status-table'], tele:['manual', 'telemetry-confirmation-by-telemetry'], topbar:['manual', 'touch-mode']};
+function manRef(k){ const [a, b] = t('manRef', {part:'\u0001'}).split('\u0001'), m = MAN_PART[k]; return m ? h('span', {class:'mref'}, ' ' + a, h('a', {href:docUrl(...m), target:'_blank', rel:'noopener', text:t('man_' + k)}), b) : null; }
 function helpParts(help, noRef){
   if (!help) return [null, null];
   const id = 'hlp' + (++helpSeq), open = !!P.helpAll;
-  const box = h('div', {class:'help hbox', id, hidden:!open}, h('span', {text:help}), HREF && !noRef ? h('span', {class:'mref', text:' ' + t('manRef', {part:t('man_' + HREF)})}) : null);
+  const box = h('div', {class:'help hbox', id, hidden:!open}, h('span', {text:help}), HREF && !noRef ? manRef(HREF) : null);
   const q = h('button', {class:'qbtn', type:'button', text:'?', title:t('helpQ'), 'aria-label':t('helpQ'), 'aria-expanded':String(open), 'aria-controls':id,
     on:{click:(e) => { e.preventDefault(); e.stopPropagation(); box.hidden = !box.hidden; q.setAttribute('aria-expanded', String(!box.hidden)); }}});
   return [q, box];
@@ -4709,14 +4733,14 @@ function cellCard(n){
       const ch = (fn, key) => change(synced(() => fn(V())), key ? {key:'st' + n + key + i, keepInsp:true} : undefined);
       const val = h('input', {class:'in tiny', type:'number', min:-150, max:150, value:U.isNum(v.v) ? +v.v : 0, 'aria-label':t('value'), on:{change:(e) => ch(x => { x.v = String(Math.round(Math.min(150, Math.max(-150, +e.target.value || 0)))); })}});
       const tx = txt(v.txt, {upper:true, max:8, aria:t('text'), ph:U.up(v.ann).slice(0, 8), onInput:(x) => ch(q => { q.txt = x.trim(); }, 't')});
-      const an = txt(v.ann, {mono:true, aria:t('ann'), ph:'-', onInput:(x) => ch(q => { q.ann = x.trim(); }, 'a')});
+      const an = txt(v.ann, {mono:true, aria:t('cellName'), ph:'-', onInput:(x) => ch(q => { q.ann = x.trim(); }, 'a')});
       const bl = v.blink || 'NO';
       const blinkSel = h('select', {class:'sel', 'aria-label':t('blink'), on:{change:(e) => ch(q => { q.blink = e.target.value === 'NO' ? '' : e.target.value; })}},
         [['NO', t('blinkNo')], ['YES', t('blinkYes') + ' (0.5/0.5)'], ['0.7/0.3', '0.7/0.3'], ['0.3/0.3', '0.3/0.3'], ['1/1', '1/1']].concat(/^\d/.test(bl) && !['0.7/0.3', '0.3/0.3', '1/1'].includes(bl) ? [[bl, bl]] : []).map(([k, l]) => h('option', {value:k, selected:k === bl, text:l})));
       return h('div', {class:'valrow'},
         h('div', {class:'vhead'}, h('label', null, h('span', {text:t('value')}), val), h('button', {class:'btn small', text:t('showValue'), on:{click:() => { simEnsure(); S.sim.st[n] = +v.v; drawMain(); renderSim(); }}}), h('span', {class:'grow'}),
           h('button', {class:'btn small ghost', svg:SVG.trash, 'aria-label':t('remove'), on:{click:() => change(synced(() => { C().vals.splice(i, 1); }))}})),
-        field(t('text'), tx), field(t('ann'), an),
+        field(t('text'), tx), field(t('cellName'), an, t('cellNameHelp')),
         field(t('disp'), seg([{v:'NONE', l:t('dNone')}, {v:'FRAME', l:t('dFrame')}, {v:'FILL', l:t('dFill')}], v.disp || 'NONE', (d) => ch(q => { q.disp = d; if (d !== 'NONE' && !q.color) q.color = 'RED'; if (d === 'NONE'){ q.blink = ''; } }))),
         (v.disp === 'FILL' || v.disp === 'FRAME') ? field(t('colorOn'), colorPick(v.color, false, (col) => ch(q => { q.color = col; }))) : null,
         (v.disp === 'FILL' || v.disp === 'FRAME') ? field(t('blink'), blinkSel) : null);
@@ -4849,7 +4873,7 @@ function form0(ch){
   out.push(issuesSlot(x => x.where.view === 'status' && x.where.tele === ch));
   return h('div', {class:'teform', 'data-tech':ch}, fold('te' + ch, out));
 }
-const num1 = (v) => U.isNum(v) ? String(+v).replace('.', L === 'fr' ? ',' : '.') : '?';
+const num1 = (v) => U.isNum(v) ? I18N.dec(+v) : '?';
 /* the settings common to every channel, and the list of the channels watched, shown on the screen or not */
 function cards(){ const was = HREF; HREF = 'tele'; try { return cards0(); } finally { HREF = was; } }
 function cards0(){
@@ -4892,7 +4916,7 @@ function renderTextView(){
 
 /* issues drawer */
 function whereLabel(w){
-  if (w.view === 'page') return t('page') + ' ' + (w.page + 1) + (S.cfg.pages[w.page] ? ' « ' + kvGet(S.cfg.pages[w.page], 'NAME') + ' »' : '') + (w.sw ? ' › SW' + w.sw : '');
+  if (w.view === 'page') return t('page') + ' ' + (w.page + 1) + (S.cfg.pages[w.page] ? ' ' + t('quoted', {s:kvGet(S.cfg.pages[w.page], 'NAME')}) : '') + (w.sw ? ' › SW' + w.sw : '');
   if (w.view === 'status') return t('where_status') + (w.cell ? ' › S' + w.cell : '') + (w.tele ? ' › ' + t('teCard') + (w.tele === true ? '' : ', CH' + w.tele) : '');
   return t('where_' + w.view) + (w.sw ? ' › SW' + w.sw : '') + (w.key ? ' › ' + w.key : '');
 }
@@ -5002,6 +5026,7 @@ async function showWelcome(){ $('#bMode').hidden = $('#mvName').hidden = true; i
     h('button', {class:'choice', svg:SVG.plus, on:{click:newFile}}, h('b', {text:t('wNew')}), h('span', {text:t('wNewSub')})),
     h('button', {class:'choice', id:'wModel', svg:SVG.model, on:{click:() => MV.open()}}, h('b', {text:t('mvWelcome')}), h('span', {text:t('mvWelcomeSub')}))));
   kids.push(h('div', {class:'wsimple'}, simplePick(() => showWelcome())));
+  kids.push(h('div', {class:'tslinks'}, docLink('editor', t('docEditor')), docLink('manual', t('docManual'))));
   kids.push(h('div', {class:'drop', text:t('drop')}));
   kids.push(h('div', {class:'steps'}, [t('step1'), t('step2'), t('step3'), t('step4')].map(s => h('div', {text:s}))));
   const inst = installHelp(); if (inst) kids.push(inst);
@@ -5016,16 +5041,16 @@ async function showWelcome(){ $('#bMode').hidden = $('#mvName').hidden = true; i
 
 /* ---------- static UI wiring ---------- */
 function buildChrome(){
-  document.documentElement.lang = L;
+  document.documentElement.lang = L; document.documentElement.dir = I18N.rtl() ? 'rtl' : 'ltr'; I18N.watch();
   $('#brandName').textContent = t('appName'); $('#brandSub').textContent = t('appSub'); $('.brand').title = t('aboutVer', {v:APP_VERSION, w:SWPKG.version}); if (!window.__verLogged){ window.__verLogged = 1; logAdd('info', t('aboutVer', {v:APP_VERSION, w:SWPKG.version})); }
   const set = (id, svg, label) => { const b = $(id); b.innerHTML = svg + '<span class="lbl">' + esc(label) + '</span>'; b.title = label; b.setAttribute('aria-label', label); };
   set('#bOpen', SVG.open, t('openImp')); $('#bOpen').title = t('openImpTip') + ' (Ctrl+O / Ctrl+I)'; set('#bSave', SVG.xport, t('exportBtn'));
   /* short labels, used when the window is too narrow for the full ones (fitTop) */
   $('#bOpen').insertAdjacentHTML('beforeend', '<span class="lbs">' + esc(t('openShort')) + '</span>'); $('#bSave').insertAdjacentHTML('beforeend', '<span class="lbs">' + esc(t('saveShort')) + '</span>');
-  set('#bUndo', SVG.undo, t('undo')); set('#bRedo', SVG.redo, t('redo')); set('#bTool', SVG.gear, t('toolTitle')); set('#bLog', SVG.log, t('logTitle')); modelBtn(); set('#bClose', SVG.close, t('closeFile')); set('#bInstall', SVG.plus, t('appInstall')); set('#bQuit', SVG.exit, t('quit'));
+  set('#bUndo', SVG.undo, t('undo')); set('#bRedo', SVG.redo, t('redo')); set('#bTool', SVG.gear, t('toolTitle')); set('#bDocs', SVG.book, t('docs')); modelBtn(); set('#bClose', SVG.close, t('closeFile')); set('#bInstall', SVG.plus, t('appInstall')); set('#bQuit', SVG.exit, t('quit'));
   $('#fname').setAttribute('aria-label', t('fileName'));
   $('#drawerTitle').textContent = t('issuesTitle');
-  $('#uiLang').value = L;
+  { const e = $('#uiLang'); if (!e.options.length) e.append(...UI_LANGS.map(([k, n]) => h('option', {value:k, lang:k, title:n, text:k.toUpperCase()}))); e.value = L; }
 }
 function wire(){
   const free = (fn) => () => { if (MV.on && MV.guard()) return; fn(); };   /* a change being typed in the Model view: confirmed or cancelled first */
@@ -5036,7 +5061,7 @@ function wire(){
   $('#fileIn').onchange = (e) => openFromInput(e.target.files[0]);
   $('#fname').onchange = (e) => { let v = e.target.value.trim().replace(/[\\/:*?"<>|]/g, ''); if (!v) v = 'MonModele'; if (!/\.txt$/i.test(v)) v += '.txt'; if (v !== S.file){ S.file = v; S.handle = null; S.dirty = true; S.cleanText = null; } refresh('all'); };
   $('#uiLang').onchange = (e) => setUiLang(e.target.value);
-  $('#bTool').onclick = openTool; $('#bLog').onclick = openLog; $('#bClose').onclick = closeFile; $('#bQuit').onclick = () => { if (!(MV.on && MV.guard())) quitApp(); };
+  $('#bTool').onclick = openTool; $('#bDocs').onclick = () => { window.open(docUrl('index'), '_blank', 'noopener'); }; $('#bClose').onclick = closeFile; $('#bQuit').onclick = () => { if (!(MV.on && MV.guard())) quitApp(); };
   /* Android and iOS keep an app in memory after it closes itself: there, Quit is no use, and the system's own
      gesture does it better. It stays on a computer, where an installed app does close */
   document.documentElement.classList.toggle('noquit', isMobile());
@@ -5101,7 +5126,8 @@ function wire(){
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveDraftNow(); else testRun(); });
   window.addEventListener('pointerdown', () => { tMoved = Date.now(); }, {capture:true, passive:true});
   window.addEventListener('pagehide', saveDraftNow);
-  window.addEventListener('beforeunload', (e) => { if (Busy.on && Busy.state === 'run'){ e.preventDefault(); e.returnValue = ''; return; } if (anyDirty()){ saveDraftNow(); e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { if (Busy.on && Busy.state === 'run'){ e.preventDefault(); e.returnValue = ''; return; } if (anyDirty()) saveDraftNow(); if (!leaving && somethingOpen()){ e.preventDefault(); e.returnValue = ''; } });
+  BackKey.start();
   /* switch names for suggestion lists */
   const dlst = $('#swnames');
   const names = ['AUTO', 'T1-', 'T1+', 'T2-', 'T2+', 'T3-', 'T3+', 'T4-', 'T4+', 'Ail-', 'Ail+', 'Ele-', 'Ele+', 'Thr-', 'Thr+', 'Rud-', 'Rud+', 'Prf-', 'Prf+', 'Dir-', 'Dir+', 'Gaz-', 'Gaz+'];
@@ -5191,7 +5217,6 @@ const WIREPG = {
   save:(blob, name) => { const a = h('a', {href:URL.createObjectURL(blob), download:name}); window.__lastDownload = {name, blob}; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
 };
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */
-const TXT_BTNS = ['#bClose'];   /* hidden in the model view; Open, Undo, Redo, Save and the check act there too */
 const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, marks:() => TELEUI.marks(), stick:STICKUI.make, stickNote:STICKUI.noteEl, luaNote:() => LUAUI.noteEl(), bip:() => BIP.button(false), usb:() => USB.can ? [USB.button(false), USB.line()] : [null, null], usbSay:(k, i) => USB.say(k, i), usbMute:(n, isF) => USB.mutes(isF ? 'footer' : 'p' + S.page, n), telebar:() => { const b = TELEUI.bar(); if (b) setTimeout(() => { TELEUI.run(); TELEUI.paintBar(); }, 0); return b; }, sync:testToggles,
     state:() => ({arm:!!(S.cfg && armSpec()), footer:!!(S.cfg && S.cfg.footer), mute:S.cfg ? U.gval(S.cfg, 'MUTE') || '' : '', blink:!!S.cfg && needsAnim()})}, ground:groundStore, wires:wireStore, wirepg:WIREPG, linked:() => { if (S.cfg && !MV.on) refresh('all'); }, touch:setTouch, lcd:(b) => { const r = radioOfBoard(b); return r ? r.scr.split('x').map(Number) : null; }, closePanel:() => closeIssues(), btnPoints:btnPts, toButtons:() => { MV.close(); if (!MV.on) openIssues(); }, fmtDate,
   save:() => saveHere(), openMenu:() => openMenu(), hasSet:() => !!S.cfg, placeName:() => Struct.ok() ? Struct.name : '', isDirtyTxt:() => !!(S.cfg && S.dirty),
@@ -5200,14 +5225,14 @@ const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, log
   addModelVersion,
   modelVersions:async (file) => { try { return await Store.list('model:' + file); } catch (e) { return []; } },
   ownLs:(path) => { if (!path) return []; const o = ls.get('etxm.own', {})['struct:' + Struct.name + '|' + path.toLowerCase()]; return o ? o.ls : []; },
-  onEnter:() => { MV.prev = !$('#app').hidden ? 'app' : 'welcome'; $('#app').hidden = true; $('#welcome').hidden = true; for (const id of TXT_BTNS) $(id).hidden = true; $('#fname').closest('.fname').hidden = true; for (const id of ['#bSave', '#bCheck', '#bUndo', '#bRedo']){ $(id).hidden = false; if (id === '#bSave' || id === '#bCheck') $(id).disabled = false; $(id).classList.remove('blocked'); } closeIssues(); MV.dirtyMark();
+  onEnter:() => { MV.prev = !$('#app').hidden ? 'app' : 'welcome'; $('#app').hidden = true; $('#welcome').hidden = true; $('#bClose').hidden = !somethingOpen(); $('#fname').closest('.fname').hidden = true; for (const id of ['#bSave', '#bCheck', '#bUndo', '#bRedo']){ $(id).hidden = false; if (id === '#bSave' || id === '#bCheck') $(id).disabled = false; $(id).classList.remove('blocked'); } closeIssues(); MV.dirtyMark();
     modelBtn(); modeBtn(); setTimeout(fitTop, 0); },
   did:(s2, what) => { S.undo.push({m:s2, imp:s2.imp, what:what || t('mvBtn'), on:MV.on ? 'model' : 'buttons'}); if (S.undo.length > 200) S.undo.shift(); S.redo = []; S.lastKey = ''; renderTop(); }, forget:histForget, imported:() => W.imported, changeText:(c) => modelChangeText(c),
   taken:() => { W.imported = true; saveDraftSoon(); renderTop(); },
-  onRender:() => { modeBtn(); renderTop(); if ($('#drawer').classList.contains('open')) renderIssues(); fitTop(); },
+  onRender:() => { modeBtn(); renderTop(); if (MV.on) $('#bClose').hidden = !somethingOpen(); if ($('#drawer').classList.contains('open')) renderIssues(); fitTop(); },
   crit:critBox, themes:{list:async () => { const src = srcStruct(); return src ? srcThemes(src) : []; }, file:async (p) => { const x = W.extra.get(p.toLowerCase()); if (x) return x.data; const src = srcStruct(); return src ? src.read(p) : null; }, add:(files) => { for (const f of files) W.extra.set(f.path.toLowerCase(), f); }, drop:(folder) => { for (const k of [...W.extra.keys()]) if (k.startsWith('/themes/' + folder.toLowerCase() + '/')) W.extra.delete(k); }, photos:() => Struct.ok() ? Struct.list('/', /\.(png|jpe?g|bmp|webp)$/i) : [], photo:(p) => Struct.file(p)},
   onLeave:() => { closeIssues(); $('#bMode').hidden = true; $('#mvName').hidden = true; modelBtn(); document.body.classList.toggle('isdirty', anyDirty()); if (S.cfg){ showApp(); refresh('all'); } else showWelcome(); }});
-if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S, T:Test, Tele:TELEUI, Sticks:STICKUI, Bip:BIP, Usb:USB, run:testRun, Snd, Lua:LUAUI, used:() => readUsed(srcStruct(), S.cfg, (MV.getSet() || {}).text, W.radio), change, refresh, zone:testZone, drawn:0, redraw:() => { thumbMem = new Map(); refresh('all'); }});   /* the browser tests look inside; never set otherwise */
+if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S, I18N, setUiLang, MAN_PART, T:Test, Tele:TELEUI, Sticks:STICKUI, Bip:BIP, Usb:USB, run:testRun, Snd, Lua:LUAUI, used:() => readUsed(srcStruct(), S.cfg, (MV.getSet() || {}).text, W.radio), change, refresh, zone:testZone, drawn:0, redraw:() => { thumbMem = new Map(); refresh('all'); }});   /* the browser tests look inside; never set otherwise */
 /* ---------- start ---------- */
 (async () => {
   buildChrome(); wire(); appSetup(); applyComfort();

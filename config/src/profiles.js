@@ -117,7 +117,7 @@ function build(id, o, U, sample){
     delete kv.LOCK_ARMED; delete kv.LOCK_TOUCH; delete kv.LOCK_TEXT; c.status = null;
     if (c.footer) for (const n of Object.keys(c.footer.btn)){ const b = c.footer.btn[n]; if (b && b.kind === 'def' && (b.opts || []).some(x => x.k === 'LOCK')) delete c.footer.btn[n]; }
   }
-  return {text:U.serialize(c), outs, dropped, name:pf[o.uiLang === 'fr' ? 'fr' : 'en']};
+  return {text:U.serialize(c), outs, dropped, name:typeof I18N !== 'undefined' ? I18N.pair([pf.fr, pf.en]) : pf[o.uiLang === 'fr' ? 'fr' : 'en']};
 }
 const api = {LIST, build};
 if (typeof module !== 'undefined') module.exports = api;

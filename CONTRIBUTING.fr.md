@@ -34,7 +34,7 @@ Ouvrez un [ticket](https://github.com/edgetx-switcher/edgetx-switcher.github.io/
 
 ## Traductions
 
-Les traductions des manuels sont les bienvenues sous forme de pull request : `widget/docs/<LANG>/MANUAL.md`, `EDITOR.md` et `img/` (voir [widget/docs/README.md](widget/docs/README.md)). Les échanges à leur sujet se font quand même en français ou en anglais.
+Les corrections des traductions sont les bienvenues sous forme de pull request : les manuels dans `widget/docs/<LANG>/`, les textes de l'éditeur dans `config/src/lang/<code>.json` (voir [widget/docs/README.md](widget/docs/README.md)). Les échanges à leur sujet se font quand même en français ou en anglais.
 
 ## Licence des contributions
 

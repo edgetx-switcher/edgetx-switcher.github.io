@@ -4,6 +4,7 @@
 import asyncio, re
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import paths
 from paths import URL, TINY, FIXT, SHOTS, launch_args, NO_TOUR
 from fakefs import FAKE_TREES
 
@@ -31,7 +32,7 @@ async def main():
         covered = lambda: pg.evaluate('() => { const e = document.elementFromPoint(innerWidth / 2, 20); return !!(e && e.closest("#busy")); }')
 
         # structure folder
-        await pg.click('#bTool'); await pg.wait_for_timeout(300)
+        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
         await pg.click('#modal >> text=Choisir le lieu de travail…'); await pg.wait_for_timeout(400)
         await pg.click('#wsPickDir'); await pg.wait_for_timeout(1200)
 

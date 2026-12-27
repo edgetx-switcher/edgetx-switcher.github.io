@@ -1,6 +1,7 @@
 import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import paths
 from paths import URL, TINY, FAKESD, SHOTS, launch_args, NO_TOUR
 async def main():
   async with async_playwright() as p:
@@ -11,7 +12,7 @@ async def main():
       window.__played=[]; const st=AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start=function(...a){ window.__played.push(this.buffer && this.buffer.duration); return st.apply(this,a); };''')
     pg=await ctx.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     await pg.goto(URL); await pg.wait_for_timeout(300)
-    await pg.click('#bTool'); await pg.wait_for_timeout(300)
+    await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
     await pg.screenshot(path=f'{SHOTS}/30_tool.png')
     await pg.set_input_files('.dlg input[webkitdirectory]', FAKESD); await pg.wait_for_timeout(500)
     await pg.click('.dlg >> text=Depuis la structure'); await pg.wait_for_timeout(400)
@@ -30,7 +31,7 @@ async def main():
     n0 = len(await pg.evaluate('window.__played'))
     await pg.locator('.stcell input >> nth=0').fill('100'); await pg.wait_for_timeout(900)
     snd = (await pg.evaluate('window.__played'))[n0:]; print('status sound', snd)
-    assert snd, 'status announcement not played'
+    assert not snd, 'a cell of the status table was heard: the radio does not say them'
     await pg.screenshot(path=f'{SHOTS}/33b_status.png', full_page=True)
     # CH5 back to 0 (disarmed) before pressing the keys
     await pg.locator('.stcell input >> nth=0').fill('0'); await pg.wait_for_timeout(900)

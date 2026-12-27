@@ -22,6 +22,9 @@ async def every_control(d, errs, tag, own=True):
     names = await ev(d.A, "() => __etxTest.T.sim.model.swNames.map((n, i) => [n, i, __etxTest.T.sim.model.swType[i], !!__etxTest.T.sim.model.isFs[i]])"); pots = await ev(d.A, "() => __etxTest.T.sim.model.pots"); done = 0
     async def one(js, what, name=None, p=None, wait=650):
         nonlocal done; done += 1; await d.set(js); a, c = await d.both(wait); s = await ev(d.B, SEEN); a2 = await ev(d.A, SEEN)
+        for _ in range(20):   # a busy machine: the controls are known a little later
+            if not name or name in s['ctl']: break
+            a, c = await d.both(300); s = await ev(d.B, SEEN); a2 = await ev(d.A, SEEN)
         for _ in range(0 if own else 10):   # a slow flap: both go on moving
             if not far(a, c, s) and not c['forced']: break
             a, c = await d.both(300); s = await ev(d.B, SEEN); a2 = await ev(d.A, SEEN)

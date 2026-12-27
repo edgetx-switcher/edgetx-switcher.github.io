@@ -4,10 +4,10 @@
 const fs = require('fs'), path = require('path'), acorn = require('../third_party/acorn/acorn.js');
 /* given by the browser and by JavaScript; a name to add here is a name to check by hand */
 const KNOWN = new Set(('AbortController CSS Array ArrayBuffer BigInt Blob Boolean DataView Date Error Event FileReader Float32Array Function Image Infinity JSON Map Math NaN Number Object Path2D Promise Proxy RangeError Reflect ' +
-  'RegExp ResizeObserver Response Set SpeechSynthesisUtterance String Symbol SyntaxError TextDecoder TextEncoder TypeError URL Uint16Array Uint32Array Uint8Array WeakMap addEventListener arguments atob ' +
+  'RegExp ResizeObserver MutationObserver Response Set SpeechSynthesisUtterance String Symbol SyntaxError TextDecoder TextEncoder TypeError URL Uint16Array Uint32Array Uint8Array WeakMap addEventListener arguments atob ' +
   'caches cancelAnimationFrame clearInterval clearTimeout createImageBitmap document fetch getComputedStyle indexedDB innerHeight innerWidth isFinite isNaN localStorage location matchMedia navigator ' +
   'parseFloat parseInt performance queueMicrotask requestAnimationFrame screen self setInterval setTimeout speechSynthesis undefined window CompressionStream DecompressionStream IntersectionObserver ' +
-  'KeyboardEvent ErrorEvent HTMLDocument eval prompt').split(' '));
+  'KeyboardEvent ErrorEvent HTMLDocument eval history prompt').split(' '));
 function check(src){
   const bad = [], tree = acorn.parse(src, {ecmaVersion:'latest', sourceType:'script', locations:true});
   const has = (s, n) => { for (; s; s = s.up) if (s.names.has(n)) return true; return KNOWN.has(n); }, scope = (up, fn) => ({up, fn, names:new Set()}), fnOf = (s) => { while (!s.fn) s = s.up; return s; };

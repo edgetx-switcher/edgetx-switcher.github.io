@@ -2,6 +2,7 @@
 # run_tests.sh runs them all, or one share of them (run_tests.sh 3/10): GitHub runs the shares side by side.
 # tools/suites.py checks that every file of test/ is used, that every part of a divided suite is there, and that the shares together are the whole list.
 names            3  node test/names.js
+lang             1  node test/lang.js
 unit             1  node test/test.js
 roundtrip        1  node test/roundtrip.js
 fuzz             4  node test/fuzz.js
@@ -95,6 +96,12 @@ ui44:test       16  python3 test/ui44.py test
 ui44:as         18  python3 test/ui44.py as
 ui44:copy        5  python3 test/ui44.py copy
 ui44:phone      20  python3 test/ui44.py phone
+ui45:mute       24  python3 test/ui45.py mute
+ui45:close      12  python3 test/ui45.py close
+ui45:set        10  python3 test/ui45.py set
+ui45:docs       24  python3 test/ui45.py docs
+ui45:langs     220  python3 test/ui45.py langs
+ui45:rtl         9  python3 test/ui45.py rtl
 render         124  python3 test/render.py
 uiinstall       17  python3 test/uiinstall.py
 app_pwa          6  python3 test/app_pwa.py

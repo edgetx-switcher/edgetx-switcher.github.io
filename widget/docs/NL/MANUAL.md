@@ -2,7 +2,7 @@
 
 Versie 0.7.4
 
-> Deze handleiding is met hulp van AI vertaald en niet door een moedertaalspreker nagelezen. Bij twijfel gelden de handleidingen in het [Engels](../EN/MANUAL.md) en het [Frans](../FR/MANUAL.md). De namen van de EdgeTX-menu’s en van de knoppen van de editor blijven in het Engels.
+> Deze handleiding is met hulp van AI vertaald en niet door een moedertaalspreker nagelezen. Bij twijfel gelden de handleidingen in het [Engels](../EN/MANUAL.md) en het [Frans](../FR/MANUAL.md). De namen van de EdgeTX-menu’s blijven in het Engels.
 
 ![De zes knoppen van de zender en hun pagina op het scherm](../img/radio.png)
 
@@ -265,7 +265,7 @@ Met `TRIMS = ON` worden de vier trims op hun gewone plaats getekend, naar de waa
 
 In plaats van stap ⑤ van de installatie:
 
-1. Open het snelmenu, dan **Screens**, en kies een scherm.
+1. Open het snelmenu, dan **Schermen**, en kies een scherm.
 2. Kies de indeling **App mode**.
 3. Plaats het widget **SwPage** in de enige zone. Het widget SwPgNum is niet nodig: de zone `PAGE` vervangt het.
 4. Zet in het bestand `TOUCH = ON`, en `TRIMS = ON` om de trims te zien, en start de zender opnieuw.
@@ -295,7 +295,7 @@ De installatie gebeurt één keer per model. De instellingen hieronder staan zow
 
 > ⚠️ **Voordat u begint**: maak een reservekopie van uw model, haal bij elke test de propellers eraf en controleer of de zender EdgeTX 2.12 of nieuwer heeft.
 
-> 💡 **Met de editor EdgeTX Switcher Config** en de zender via USB aangesloten: "Save · Export > Export a copy to…" installeert na bevestiging het script en vult het model aan (stappen ①, ②, ③, ④ en ⑥). Wat overblijft: de widgets plaatsen (stap ⑤) en SW1 tot SW6 uitvinken in de schakelaarwaarschuwingen.
+> 💡 **Met de editor EdgeTX Switcher Config** en de zender via USB aangesloten: "Opslaan · Exporteren > Export a copy to…" installeert na bevestiging het script en vult het model aan (stappen ①, ②, ③, ④ en ⑥). Wat overblijft: de widgets plaatsen (stap ⑤) en SW1 tot SW6 uitvinken in de schakelaarwaarschuwingen.
 
 ### ① De bestanden naar de SD-kaart kopiëren
 
@@ -343,11 +343,11 @@ Vul onder **Special Functions** een vrije regel in:
 
 | Schakelaar | Actie | Parameter | Herhaling | Ingeschakeld |
 | --- | --- | --- | --- | --- |
-| **ON** | **Lua Script** | **swpage** | **On** | **aangevinkt** |
+| **ON** | **Lua Script** | **swpage** | **Aan** | **aangevinkt** |
 
 ### ⑤ De twee widgets plaatsen
 
-1. Open het snelmenu, dan **Screens**, en kies een scherm.
+1. Open het snelmenu, dan **Schermen**, en kies een scherm.
 2. Zet de **indeling op 1 x 1**, laat de **bovenbalk** zichtbaar en zet **Sliders** en **Trims** uit.
 3. Plaats het widget **SwPage** in de enige zone.
 4. Plaats in de instellingen van de bovenbalk het widget **SwPgNum** in een vrije zone.
@@ -771,7 +771,7 @@ De aanraakmodus vereist een zender met aanraakscherm (TX15, TX16S, T18…). Kies
 
 Problemen, vragen en ideeën schrijft u op de projectpagina op GitHub: [github.com/edgetx-switcher/edgetx-switcher.github.io/issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues). U hebt er een gratis GitHub-account voor nodig. Schrijf in het **Engels of Frans**.
 
-Vermeld de zender, zijn EdgeTX-versie, de versie van EdgeTX Switcher (te zien bij het tandwiel van het Footer-menu in het meegeleverde bestand), wat u deed, wat u verwachtte en wat er gebeurde. De melding van de zender, uw instellingenbestand (`/SCRIPTS/SWPAGE/<model>.txt`) en een foto van het scherm helpen veel. In de editor kopieert ⚙️ > **Report a problem** de nuttige gegevens voor u.
+Vermeld de zender, zijn EdgeTX-versie, de versie van EdgeTX Switcher (te zien bij het tandwiel van het Footer-menu in het meegeleverde bestand), wat u deed, wat u verwachtte en wat er gebeurde. De melding van de zender, uw instellingenbestand (`/SCRIPTS/SWPAGE/<model>.txt`) en een foto van het scherm helpen veel. In de editor kopieert ⚙️ > **Een probleem melden** de nuttige gegevens voor u.
 
 Meldingen zijn openbaar: laat alles wat persoonlijk is weg.
 

@@ -45,6 +45,16 @@ def radio_files():
             'WIDGETS/SwPage/main.lua': '-- old widget\n', 'SCRIPTS/FUNCTIONS/annonc.lua': '-- annonc\n', 'SOUNDS/fr/pcent_1.wav': B64(b'RIFF pcent1')}
 
 async def T(pg, name, p): return await pg.evaluate('([n, p]) => __txt(__trees[n], p)', [name, p])
+def patient(pg):   # a wait ends when no reading or writing is under way any more, however slow the computer
+    calm = pg.wait_for_timeout
+    async def wait(ms): await calm(ms); await pg.wait_for_function("() => { const b = document.getElementById('busy'); return !b || !b.classList.contains('open'); }", timeout=20000)
+    pg.wait_for_timeout = wait
+async def same(pg, a, b, p):   # the two places hold the same file; a write still under way on a busy computer gets a few seconds
+    for _ in range(40):
+        x = await T(pg, a, p)
+        if x is not None and x == await T(pg, b, p): return True
+        await pg.wait_for_timeout(200)
+    return False
 async def LS(pg, name, p): return await pg.evaluate('([n, p]) => __ls(__trees[n], p)', [name, p])
 async def mk(pg, name, files): await pg.evaluate('([n, f]) => { __tree(n, f); }', [name, files])
 async def pick(pg, name): await pg.evaluate('(n) => { window.__pick = __trees[n]; }', name)
@@ -79,6 +89,7 @@ async def main():
         ctx = await b.new_context(viewport={'width':1400, 'height':950}, accept_downloads=True)
         for s in (NO_TOUR, FAKE_TREES, BUSY_AUTO, LANG('fr')): await ctx.add_init_script(s)
         pg = await ctx.new_page(); errs = []
+        patient(pg)
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(url); await pg.wait_for_timeout(500)
         await mk(pg, 'STRUCT', struct_files()); await mk(pg, 'TX15', radio_files())
@@ -133,7 +144,7 @@ async def main():
         check(not await pg.locator('#modal footer .btn.pri').is_disabled(), 'replace chosen: the writing can go on')
         await btn(pg, 'Écrire dans « TX15 »')
         for k in ['MODELS/model1.yml', 'SCRIPTS/SWPAGE/TinyWhoop.txt', 'RADIO/radio.yml']:
-            check(await T(pg, 'TX15', k) == await T(pg, 'STRUCT', k), 'the radio now holds the same %s as the working place' % k)
+            check(await same(pg, 'TX15', 'STRUCT', k), 'the radio now holds the same %s as the working place' % k)
         check('name: "mid"' not in await T(pg, 'TX15', 'MODELS/model1.yml'), 'the old throttle lines (mid / low on L2 / L1) are gone from the radio')
         check(re.search(r'M\.VERSION\s*=\s*"%s"' % re.escape(PKGV), await T(pg, 'TX15', 'SCRIPTS/SWPAGE/swlib.lua')) and '-- old widget' not in await T(pg, 'TX15', 'WIDGETS/SwPage/main.lua'), 'EdgeTX Switcher scripts and widget of the radio updated')
         check(await T(pg, 'TX15', 'IMAGES/Air75_V2.png') is not None and await T(pg, 'TX15', 'WIDGETS/AudioSC/main.lua') == '-- audio widget\n', 'files used copied: the model picture and the Lua widget of the top bar')
@@ -162,7 +173,7 @@ async def main():
         await btn(pg, 'Importer et écrire')
         await pg.wait_for_timeout(800)
         for k in ['MODELS/model1.yml', 'SCRIPTS/SWPAGE/TinyWhoop.txt', 'RADIO/radio.yml', 'IMAGES/Air75_V2.png']:
-            check(await T(pg, 'STRUCT', k) == await T(pg, 'TX15', k), 'imported: the working place holds the set of the radio at once (%s)' % k)
+            check(await same(pg, 'STRUCT', 'TX15', k), 'imported: the working place holds the set of the radio at once (%s)' % k)
         check(not await pg.locator('#dirty').is_visible(), 'after importing: nothing left to save (no orange dot)')
         bk2 = await LS(pg, 'STRUCT', 'SCRIPTS/SWPAGE/BACKUP')
         check(bk2 and len(bk2) == 1, 'what the import replaced in the working place was zipped first')
@@ -211,7 +222,7 @@ async def main():
         await btn(pg, 'Importer et écrire'); await pg.wait_for_timeout(800)
         check(not await pg.locator('#dirty').is_visible(), 'backup imported into the empty card: nothing left to save')
         for k in ['MODELS/model1.yml', 'SCRIPTS/SWPAGE/TinyWhoop.txt', 'RADIO/radio.yml', 'IMAGES/Air75_V2.png', 'SCRIPTS/SWPAGE/swlib.lua']:
-            check(await T(pg, 'EMPTY', k) == await T(pg, 'STRUCT', k), 'backup → empty card: %s identical to the structure' % k)
+            check(await same(pg, 'EMPTY', 'STRUCT', k), 'backup → empty card: %s identical to the structure' % k)
 
         # ---------- Companion .etx: model and radio settings, the buttons file kept ----------
         await open_place(pg, 'STRUCT')

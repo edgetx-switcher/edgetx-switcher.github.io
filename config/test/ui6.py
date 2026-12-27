@@ -6,6 +6,7 @@ from fakefs import BUSY_AUTO, msg
 import asyncio, re
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import paths
 from paths import URL, TINY, SHOTS, launch_args, NO_TOUR
 
 # an in-memory file handle (File System Access), so that Import / Export can be checked without a real disk
@@ -70,7 +71,7 @@ async def main():
         await pg.click('#bSave'); await pg.wait_for_timeout(300)
         check('TinyWhoop.txt là où il a été ouvert' in await pg.locator('#modal').inner_text(), 'Save: the lone file, where it was opened')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.click('text=Afficher le texte du fichier'); await pg.wait_for_timeout(300)
+        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD); await pg.click('text=Afficher le texte du fichier'); await pg.wait_for_timeout(300)
         t0 = await pg.input_value('#textview textarea')
         await pg.fill('#textview textarea', t0.replace('[GENERAL]', '[GENERAL]\n# changed here', 1)); await pg.click('text=Appliquer ce texte'); await pg.wait_for_timeout(300)
         w0 = await pg.evaluate('__fs.writes')
@@ -124,7 +125,7 @@ async def main():
         check(await pg.locator('.navitem.page.on').get_attribute('aria-label') == 'Page 1', 'PageUp: page 1')
 
         # ---- 6. tour again from the tool settings ----
-        await pg.click('#bTool'); await pg.wait_for_timeout(300)
+        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
         await pg.click('.dlg >> text=Revoir la visite guidée'); await pg.wait_for_timeout(500)
         check(await pg.locator('.tour').count() == 1, 'tour again')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)

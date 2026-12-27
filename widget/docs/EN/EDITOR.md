@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.20.0
+Version 0.21.1
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -216,7 +216,7 @@ The file opens in **TEST** mode (in green). On the preview, a green **T** badge 
 | Press a button | Click its key or its cell, or type 1 to 6 on the keyboard. |
 | Change page | Click the arrows under the screen, or use ← and → on the keyboard. |
 | Show the Footer menu | Turn on the **Footer** switch (the name of each switch is written just above it). |
-| Hear the announcements | Turn on the **Audio** switch. The announcements are those of the buttons, of the pages and of the cells of the status table. Those of the Play track functions and of the [Lua scripts of the model](#the-lua-scripts-of-the-model) are always heard: on the radio too, the `MUTE` switch does not cut them. |
+| Hear the announcements | Turn on the **Audio** switch. The announcements are those of the buttons and of the pages; the names of the status table are texts, on the radio as here, and are not spoken. Those of the Play track functions and of the [Lua scripts of the model](#the-lua-scripts-of-the-model) are always heard: on the radio too, the `MUTE` switch does not cut them. |
 | Hear and see the beeps | Look at the **Beeps** loudspeaker, to the right of **Armed**: it lights up at each beep of the radio (see [below](#the-beeps)). |
 | Drive the test with the real radio | Plug it in by USB, in Joystick mode (see [below](#the-real-radio)). |
 | Try the in-flight lock | Turn on the **Armed** switch. If the padlock is closed, LOCKED is shown and the buttons are locked; if only trims turn the pages, the arrows no longer turn them. |
@@ -605,7 +605,7 @@ The **Connect** part of the Model page shows the radio, what each control does, 
 
 **The values.** When a setting is chosen, **What each position gives** shows the value sent in µs, the text of the cell of the status table and the announcements, with a button to hear them. When a control is chosen, **Role of each position** says what each of its positions does, for all the settings that use it. The values are computed by the mixer of the model, with the limits and the direction of the output: none is guessed from a name.
 
-**Mute the announcements.** The `MUTE` switch of the buttons file has a card of its own. The words “except SC−”, after an announcement or a beep, say in which position it is not heard.
+**Mute the announcements.** The `MUTE` switch of the buttons file has a card of its own. The words “except SC−”, after an announcement or a beep, say in which position it is not heard. A fine cable goes from it to each setting it silences, and **Try it** offers it with the other controls: the result says whether the announcements are allowed or muted.
 
 **This channel is for.** The name of a channel can suit several functions: a channel named `OSD` can choose an OSD profile or hide the OSD. If it sends three values, it chooses a profile. If it only sends two, the editor shows the values and asks you what it does; **This channel is for** changes the answer. This answer is kept on this device, for this model.
 
@@ -934,19 +934,30 @@ The small 📄 button, top right, opens the **log**: every message of the editor
 
 ## Quitting
 
+The **✕** of the top bar, on the Buttons page and on the Model page, closes the set that is open and goes back to the welcome screen.
+
 On a computer, the small exit pictogram, at the far right of the top bar, closes the editor. It is not there on a phone or a tablet: Android and iOS keep the app in memory, and their own closing gesture does better.
 
-If nothing is to be saved, the editor closes at once. Otherwise it first asks **Discard the changes?**: **Stay** (the choice offered) keeps you on the page to save; **Quit without saving** closes the editor, and these changes are lost. If the browser does not let the page close itself (an ordinary tab), a message says so: close the tab. The ✕ next to it only closes the file.
+The editor always asks before closing a set or leaving, even when everything is saved. The Back key of a phone and the cross of the window ask as well. When something is not saved, the question is **Discard the changes?**: **Stay** (the choice offered) keeps you on the page to save; **Quit without saving** closes the editor, and these changes are lost. If the browser does not let the page close itself (an ordinary tab), a message says so: close the tab.
 
 ## Tool settings
 
 The gear ⚙️, top right, opens the settings of the editor. They change nothing in the radio file. The help of each part is behind the **?** next to its title. At the bottom, they show the version of the editor and the version of EdgeTX Switcher it installs; the same text shows when hovering the name of the tool, top left, and in the journal. Below them: the address of the official page and **Report a problem** (see [Reporting a problem](#reporting-a-problem)).
 
+The settings are folded by theme. Touch a line to open it; what is chosen is written at its end. The book 📖 of the top bar opens the manuals on line, in the language of the editor.
+
+- **Display**: language, settings shown, large text, help, preview background;
+- **Radio and screen sizes**: the radio of the preview, the shape of its keys, the preview on every screen size;
+- **Voice announcements**;
+- **Working place and files**: working place, text of the file, saving these settings;
+- **Help and documentation**: manuals, guided tour, keyboard shortcuts, log, report of a problem;
+- **Tool version**.
+
 | Setting | Role |
 | --- | --- |
-| 🌐 **Language** | Language of the editor (also from the FR / EN menu, top right). The language of the radio messages is set in the general settings of the file. |
-| 🧩 **Display** | **Full**: every setting. **Simplified**: see [below](#simplified-display). |
-| 👓 **Comfort** | Large text, help always shown, show the guided tour again, list of keyboard shortcuts. |
+| 🌐 **Tool language** | Language of the editor: 14 languages, the same as those of the radio script and of the manuals (also from the list at the top right). At the first start, it is the language of the device. Arabic is written from right to left. The language of the radio messages is set in the general settings of the file. |
+| 🧩 **Settings shown** | **Full**: every setting. **Simplified**: see [below](#simplified-display). |
+| 👓 **Large text**, **Help always visible** | Two switches, for the whole editor. The guided tour and the list of keyboard shortcuts are in **Help and documentation**. |
 | 🔘 **Shape of the keys under the screen** | Each shape is shown by its drawing: round, square, rectangles, vertical rectangles, arrows or forks. The **Space in the middle** option leaves a small space between the two halves of the row (3 and 3 buttons, or 2 and 2 on a radio with 4 buttons), for every shape. The example shows the result. Choosing a radio sets the shape and the space as on its buttons, when they are known; you can change them afterwards. |
 | 💾 **Working place** | The structure of Companion, or the SD card of the radio: the same choice as **Open a working place…**. It is also used for the announcements and the backgrounds. |
 | 🔊 **Voice announcements** | Turns the announcements on in TEST and sets their volume. |
@@ -1032,6 +1043,8 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.21.1 | **Connect**: a cable dropped on the arrow at the end of a card is linked like one dropped on its name. |
+| 0.21.0 | The editor speaks the **14 languages** of the radio and of the manuals; Arabic is written from right to left. **Manuals on line**, in the language of the editor, opened from the top bar, the settings and the help of each setting. **Connect**: the control that mutes the announcements is linked to each setting it silences and tried with it; the words of the needs say what really happens (**Beeper**: beeping or off; **Video power (PIT mode)**: lowest or normal power). In TEST, the names of the status table are no longer played, so an announcement is not heard twice. **Tool settings** folded by theme. **✕** closes the set on the Model page too; closing and leaving always ask. |
 | 0.20.0 | **Connect** says exactly what the model does: value, text and announcements of each position, computed by the mixer; role of each position of a control; card **Mute the announcements**. **Lua scripts of the model**, whoever wrote them: read, tried, their announcements placed on the controls, run in **TEST**, copied with their sounds. A channel whose name suits several functions (`OSD`, `LED`) is recognised by its values, or asked about. LED profiles of Betaflight and OSD screens of INAV added to the needs. Groups of buttons of the radio, buttons of EdgeTX 2.10 and 2.11 models, helicopter swashplate and sensors used as switches simulated as on the radio. A special function written by an old version of EdgeTX is no longer shown as switched off. Manuals translated into the 14 languages of the radio. |
 | 0.19.2 | **Connect**: a control that switches off instead of on is recognised and marked **OFF**, on the screen, in the test and on the sheets. The 20 radios are drawn again after the manuals of their makers: outlines, shoulder switches, side sliders, flat buttons, wheels, and a back view for the controls placed behind. |
 | 0.19.1 | **Connect**: the shoulder switches are drawn where the fingers fall, and the cables go over the row of switches instead of across it. The sheets are saved in one vector PDF. A throttle limit shows the throttle really sent. A radio chosen in the settings appears at once, on the Model page too, and stays chosen the next time; all its switches, pots and trims are drawn and named, even those that the open files do not have. |

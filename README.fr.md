@@ -35,7 +35,7 @@ Installation pas à pas pour chaque appareil : [manuel de l'éditeur, « Install
 | 🔌 **Un bouton, un besoin** | Dans l'éditeur, un câble relie un interrupteur à « Armer », « Mode de vol » ou « Volets » ; les interrupteurs logiques et les voies sont écrits pour vous. |
 | 🔒 **Verrouillage en vol** | Une fois armé, les boutons et l'écran tactile peuvent être verrouillés. |
 | 👆 **Mode tactile** | En option, les boutons se touchent aussi à l'écran. |
-| 🌍 **14 langues** | Messages de la radio en anglais, français, espagnol, allemand, italien, portugais, néerlandais, polonais, russe, japonais, coréen, chinois, arabe et indonésien. |
+| 🌍 **14 langues** | Messages de la radio, éditeur et manuels en anglais, français, espagnol, allemand, italien, portugais, néerlandais, polonais, russe, japonais, coréen, chinois, arabe et indonésien. |
 
 Nécessite **EdgeTX 2.12 ou plus récent** sur une radio couleur à boutons de fonction (RadioMaster TX15, TX16S MK3, GX10, Jumper T15, T18H7, HelloRadioSky V12 / V15, FlySky ST16, PA01…) ou à sélecteur 6 positions (expérimental). Essayé en vrai sur la RadioMaster TX15 MAX ; l'état de chaque radio est dans [Radios compatibles](widget/docs/FR/MANUAL.md#radios-compatibles). **Essayez toujours au sol, hélices retirées, avant de voler.**
 
@@ -58,7 +58,7 @@ Nécessite **EdgeTX 2.12 ou plus récent** sur une radio couleur à boutons de f
 | العربية | [MANUAL.md](widget/docs/AR/MANUAL.md) | [EDITOR.md](widget/docs/AR/EDITOR.md) |
 | Bahasa Indonesia | [MANUAL.md](widget/docs/ID/MANUAL.md) | [EDITOR.md](widget/docs/ID/EDITOR.md) |
 
-Les manuels, les messages de la radio et un guide rapide existent dans les 14 langues de la radio. Le français et l'anglais font référence ; les 12 autres ont été traduits avec l'aide de l'IA et n'ont pas été relus par des personnes dont c'est la langue maternelle. Les corrections sont les bienvenues ([index de la documentation](widget/docs/README.md)).
+L'éditeur, les manuels, les messages de la radio et un guide rapide existent dans les 14 langues de la radio. Les manuels se lisent aussi en ligne : [edgetx-switcher.github.io/docs](https://edgetx-switcher.github.io/docs/). Le français et l'anglais font référence ; les 12 autres ont été traduits avec l'aide de l'IA et n'ont pas été relus par des personnes dont c'est la langue maternelle. Les corrections sont les bienvenues ([index de la documentation](widget/docs/README.md)).
 
 ## Signaler un problème, poser une question
 

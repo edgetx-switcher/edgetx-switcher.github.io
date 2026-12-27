@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.20.0
+Version 0.21.1
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre l'ensemble d'un modèle (fichier des boutons, modèle EdgeTX, réglages de la radio) depuis votre copie de la carte ou depuis la radio, vous le modifiez d'un clic, et il sauvegarde tout ensemble. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -216,7 +216,7 @@ Le fichier s'ouvre en mode **TEST** (en vert). Sur l'aperçu, une pastille verte
 | Appuyer sur un bouton | Cliquez sur sa touche ou sur sa case, ou tapez 1 à 6 au clavier. |
 | Changer de page | Cliquez sur les flèches sous l'écran, ou utilisez ← et → au clavier. |
 | Afficher le menu Footer | Activez l'interrupteur **Footer** (le nom de chaque interrupteur est écrit juste au-dessus). |
-| Entendre les annonces | Activez l'interrupteur **Audio**. Les annonces sont celles des boutons, des pages et des cases du tableau d'état. Celles des fonctions Play track et des [scripts Lua du modèle](#les-scripts-lua-du-modèle) s'entendent toujours : sur la radio non plus, l'interrupteur `MUTE` ne les coupe pas. |
+| Entendre les annonces | Activez l'interrupteur **Audio**. Les annonces sont celles des boutons et des pages ; les noms du tableau d'état sont des textes, sur la radio comme ici, et ne sont pas dits. Celles des fonctions Play track et des [scripts Lua du modèle](#les-scripts-lua-du-modèle) s'entendent toujours : sur la radio non plus, l'interrupteur `MUTE` ne les coupe pas. |
 | Entendre et voir les bips | Regardez le haut-parleur **Bips**, à droite d'**Armé** : il s'allume à chaque bip de la radio (voir [ci-dessous](#les-bips)). |
 | Commander le test avec la vraie radio | Branchez-la en USB, en mode Joystick (voir [ci-dessous](#la-vraie-radio)). |
 | Essayer le verrouillage en vol | Activez l'interrupteur **Armé**. Si le cadenas est fermé, VERROUILLE s'affiche et les boutons sont bloqués ; si seuls des trims tournent les pages, les flèches ne les tournent plus. |
@@ -605,7 +605,7 @@ La partie **Relier** de la page Modèle montre la radio, ce que fait chaque comm
 
 **Les valeurs.** Quand un réglage est choisi, **Ce que donne chaque position** montre la valeur envoyée en µs, le texte de la case du tableau d'état et les annonces, avec un bouton pour les entendre. Quand une commande est choisie, **Rôle de chaque position** dit ce que fait chacune de ses positions, pour tous les réglages qui l'utilisent. Les valeurs sont calculées par le mixeur du modèle, avec les limites et le sens de la sortie : aucune n'est déduite d'un nom.
 
-**Couper les annonces.** L'interrupteur `MUTE` du fichier des boutons a sa propre carte. Les mots « sauf SC− », derrière une annonce ou un bip, disent dans quelle position il ne s'entend pas.
+**Couper les annonces.** L'interrupteur `MUTE` du fichier des boutons a sa propre carte. Les mots « sauf SC− », derrière une annonce ou un bip, disent dans quelle position il ne s'entend pas. Un câble fin le relie à chaque réglage qu'il fait taire, et **Essayer** le propose avec les autres commandes : le résultat dit si les annonces sont permises ou coupées.
 
 **Cette voie sert à.** Le nom d'une voie peut convenir à plusieurs fonctions : une voie nommée `OSD` peut choisir un profil d'OSD ou masquer l'OSD. Si elle envoie trois valeurs, c'est un choix de profil. Si elle n'en envoie que deux, l'éditeur montre les valeurs et vous demande ce qu'elle fait ; **Cette voie sert à** permet d'en changer. Cette réponse est gardée sur cet appareil, pour ce modèle.
 
@@ -934,19 +934,30 @@ Le petit bouton 📄, en haut à droite, ouvre le **journal** : chaque message d
 
 ## Quitter
 
+La croix **✕** de la barre du haut, sur la page Boutons et sur la page Modèle, ferme l'ensemble ouvert et revient à l'écran d'accueil.
+
 Sur un ordinateur, le petit pictogramme de sortie, tout à droite de la barre du haut, ferme l'éditeur. Il n'existe pas sur téléphone ni sur tablette : Android et iOS gardent l'application en mémoire, et leur propre geste de fermeture fait mieux.
 
-Si rien n'est à sauvegarder, l'éditeur se ferme aussitôt. Sinon, il demande d'abord **Abandonner les modifications ?** : **Rester** (le choix proposé) vous laisse sur la page pour sauvegarder ; **Quitter sans sauvegarder** ferme l'éditeur, et ces modifications sont perdues. Si le navigateur ne laisse pas la page se fermer elle-même (un onglet ordinaire), un message le dit : fermez l'onglet. La croix ✕, à côté, ferme seulement le fichier.
+L'éditeur demande toujours confirmation avant de fermer un ensemble ou de quitter, même quand tout est sauvegardé. La touche Retour d'un téléphone et la croix de la fenêtre la demandent aussi. Si quelque chose n'est pas sauvegardé, la question est **Abandonner les modifications ?** : **Rester** (le choix proposé) vous laisse sur la page pour sauvegarder ; **Quitter sans sauvegarder** ferme l'éditeur, et ces modifications sont perdues. Si le navigateur ne laisse pas la page se fermer elle-même (un onglet ordinaire), un message le dit : fermez l'onglet.
 
 ## Les réglages de l'outil
 
 La roue dentée ⚙️, en haut à droite, ouvre les réglages de l'éditeur. Ils ne changent rien au fichier de la radio. L'aide de chaque partie est derrière le **?** placé à côté de son titre. En bas, ils indiquent la version de l'éditeur et celle d'EdgeTX Switcher qu'il installe ; le même texte s'affiche en survolant le nom de l'outil, en haut à gauche, et dans le journal. Dessous : l'adresse de la page officielle et **Signaler un problème** (voir [Signaler un problème](#signaler-un-problème)).
 
+Les réglages sont repliés par thème. Touchez une ligne pour l'ouvrir ; ce qui est choisi est écrit au bout. Le livre 📖 de la barre du haut ouvre les manuels en ligne, dans la langue de l'éditeur.
+
+- **Affichage** : langue, réglages affichés, grands caractères, aides, fond d'écran de l'aperçu ;
+- **Radio et tailles d'écran** : la radio de l'aperçu, la forme de ses boutons, l'aperçu sur toutes les tailles d'écran ;
+- **Annonces vocales** ;
+- **Lieu de travail et fichiers** : lieu de travail, texte du fichier, sauvegarde de ces réglages ;
+- **Aide et documentation** : manuels, visite guidée, raccourcis clavier, journal, signalement d'un problème ;
+- **Version de l'outil**.
+
 | Réglage | Rôle |
 | --- | --- |
-| 🌐 **Langue** | Langue de l'éditeur (aussi par le menu FR / EN en haut à droite). La langue des messages de la radio se règle dans les réglages généraux du fichier. |
-| 🧩 **Affichage** | **Complet** : tous les réglages. **Simplifié** : voir [ci-dessous](#laffichage-simplifié). |
-| 👓 **Confort** | Grands caractères, aides toujours visibles, revoir la visite guidée, liste des raccourcis clavier. |
+| 🌐 **Langue de l'outil** | Langue de l'éditeur : 14 langues, les mêmes que celles du script de la radio et des manuels (aussi dans la liste en haut à droite). Au premier démarrage, c'est celle de l'appareil. L'arabe s'écrit de droite à gauche. La langue des messages de la radio se règle dans les réglages généraux du fichier. |
+| 🧩 **Réglages affichés** | **Complet** : tous les réglages. **Simplifié** : voir [ci-dessous](#laffichage-simplifié). |
+| 👓 **Grands caractères**, **Aides toujours visibles** | Deux interrupteurs, pour tout l'éditeur. La visite guidée et la liste des raccourcis clavier sont dans **Aide et documentation**. |
 | 🔘 **Forme des boutons sous l'écran** | Chaque forme est montrée par son dessin : ronds, carrés, rectangles, rectangles verticaux, flèches ou fourches. L'option **Espace au centre** laisse un petit espace entre les deux moitiés de la rangée (3 et 3 boutons, ou 2 et 2 sur une radio à 4 boutons), pour toutes les formes. L'exemple montre le résultat. Choisir une radio règle la forme et l'espace comme sur ses boutons, quand ils sont connus ; vous pouvez les changer ensuite. |
 | 💾 **Lieu de travail** | La structure de Companion, ou la carte SD de la radio : le même choix que **Ouvrir un lieu de travail…**. Il sert aussi aux annonces et aux fonds d'écran. |
 | 🔊 **Annonces vocales** | Active les annonces en TEST et règle leur volume. |
@@ -1032,6 +1043,8 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.21.1 | **Relier** : un câble lâché sur la flèche au bout d'une carte est relié comme sur son nom. |
+| 0.21.0 | L'éditeur parle les **14 langues** de la radio et des manuels ; l'arabe s'écrit de droite à gauche. **Manuels en ligne**, dans la langue de l'éditeur, ouverts depuis la barre du haut, les réglages et l'aide de chaque réglage. **Relier** : la commande qui coupe les annonces est reliée à chaque réglage qu'elle fait taire et s'essaie avec lui ; les mots des besoins disent ce qui se passe vraiment (**Buzzer** : sonne ou arrêté ; **Puissance vidéo (mode PIT)** : puissance minimale ou normale). En TEST, les noms du tableau d'état ne sont plus joués : une annonce ne s'entend plus deux fois. **Réglages de l'outil** repliés par thème. **✕** ferme l'ensemble sur la page Modèle aussi ; fermer et quitter demandent toujours confirmation. |
 | 0.20.0 | **Relier** dit exactement ce que fait le modèle : valeur, texte et annonces de chaque position, calculés par le mixeur ; rôle de chaque position d'une commande ; carte **Couper les annonces**. **Scripts Lua du modèle**, quel qu'en soit l'auteur : lus, essayés, leurs annonces placées sur les commandes, exécutés dans **TEST**, copiés avec leurs sons. Une voie dont le nom convient à plusieurs fonctions (`OSD`, `LED`) est reconnue à ses valeurs, ou demandée. Profils de LEDs de Betaflight et écrans d'OSD d'INAV ajoutés aux besoins. Groupes de boutons de la radio, boutons des modèles EdgeTX 2.10 et 2.11, plateau d'hélicoptère et capteurs utilisés comme interrupteurs simulés comme sur la radio. Une fonction spéciale écrite par une ancienne version d'EdgeTX n'est plus montrée comme désactivée. Manuels traduits dans les 14 langues de la radio. |
 | 0.19.2 | **Relier** : une commande qui coupe au lieu d'activer est reconnue et signalée par **OFF**, sur l'écran, dans l'essai et sur les planches. Les 20 radios sont redessinées d'après les manuels des fabricants : contours, interrupteurs d'épaule, curseurs des flancs, boutons plats, molettes, et une vue de dos pour les commandes placées derrière. |
 | 0.19.1 | **Relier** : les interrupteurs d'épaule sont dessinés là où tombent les doigts, les câbles passent au-dessus de la rangée d'interrupteurs au lieu de la traverser. Les planches s'enregistrent en un seul PDF vectoriel. Une limite de gaz montre les gaz vraiment envoyés. Une radio choisie dans les réglages apparaît tout de suite, sur la page Modèle aussi, et reste choisie à la prochaine ouverture ; tous ses interrupteurs, potentiomètres et trims sont dessinés et nommés, même ceux que les fichiers ouverts n'ont pas. |

@@ -9,6 +9,7 @@
 import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import paths
 from paths import SHOTS, TINY, launch_args, NO_TOUR, serve_dist
 
 def check(cond, what):
@@ -27,6 +28,7 @@ TOP_OK = '''() => { const top = document.querySelector('.top'), R = e => e.getBo
   const vis = [...document.querySelectorAll('.top .brand, .top .fname, .top>#bMode, .top .acts>*')].filter(e => e.offsetParent && R(e).width > 0);
   for (const e of vis){ const r = R(e); if (r.left < -1 || r.right > innerWidth + 1) out.push((e.id || e.className) + ' outside');
     if (e.scrollWidth > e.clientWidth + 1 && e.tagName === 'BUTTON') out.push(e.id + ' text cut'); }
+  const br = document.querySelector('.top .brand'); if (br.offsetParent && br.scrollWidth > br.clientWidth + 1) out.push('name of the tool cut'); if (innerWidth > 700 && Math.max(...vis.map(e => R(e).right)) > innerWidth - 3) out.push('against the edge');
   for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++){ const a = R(vis[i]), b = R(vis[j]);
     if (vis[i].contains(vis[j]) || vis[j].contains(vis[i])) continue;
     if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.push((vis[i].id || vis[i].className) + ' over ' + (vis[j].id || vis[j].className)); }
@@ -92,10 +94,12 @@ async def main():
         await dl.value; await pg.wait_for_timeout(500)
         check(not await pg.evaluate(dot), 'saved: the dot goes')
 
-        # ---- 4. quit without changes: no question ----
+        # ---- 4. quit without changes: confirmed all the same (0.21.0) ----
         await pg.evaluate("() => { window.__closed = 0; window.close = () => { window.__closed++; }; }")
         await pg.click('#bQuit'); await pg.wait_for_timeout(300)
-        check(await pg.evaluate('window.__closed') == 1 and not await pg.locator('#modal.open').count(), 'nothing to save: Quit closes at once')
+        check(await pg.evaluate('window.__closed') == 0 and 'Tout est sauvegardé' in await pg.locator('#modal').inner_text(), 'nothing to save: Quit asks all the same, and says so')
+        await pg.click('#modal footer >> text="Quitter"'); await pg.wait_for_timeout(300)
+        check(await pg.evaluate('window.__closed') == 1, 'confirmed: the page closes')
         await pg.wait_for_timeout(600)
 
         # ---- 5. top bar fits ----
@@ -121,7 +125,7 @@ async def main():
                 if await pg.locator('.card.resume button.pri').count():
                     await pg.click('.card.resume button.pri'); await pg.wait_for_timeout(800)
                 for shape in ('round', 'square'):
-                    await pg.evaluate("document.querySelector('#bTool').click()"); await pg.wait_for_timeout(300)
+                    await pg.evaluate("document.querySelector('#bTool').click()"); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
                     await pg.locator('.shapepick [data-shape=%s]' % shape).click(); await pg.wait_for_timeout(150)
                     demo = await pg.evaluate(KEYS_SHAPE, '#shapeDemo')
                     await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
@@ -138,7 +142,7 @@ async def main():
             await open_tiny(pg, URL)
             check(await pg.evaluate("() => !!document.querySelector('#nav > .menus') && !document.querySelector('#insp > .menus')"), 'phone%s: menus above the pages, as before' % (', large text' if big else ''))
             for shape in ('round', 'square'):
-                await pg.evaluate("document.querySelector('#bTool').click()"); await pg.wait_for_timeout(300)
+                await pg.evaluate("document.querySelector('#bTool').click()"); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
                 await pg.locator('.shapepick [data-shape=%s]' % shape).click(); await pg.wait_for_timeout(150)
                 demo = await pg.evaluate(KEYS_SHAPE, '#shapeDemo')
                 await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)

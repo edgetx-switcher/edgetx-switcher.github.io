@@ -2,7 +2,7 @@
 
 Versione 0.7.4
 
-> Questo manuale è stato tradotto con l’aiuto dell’IA e non è stato rivisto da un madrelingua. In caso di dubbio fanno fede i manuali in [inglese](../EN/MANUAL.md) e in [francese](../FR/MANUAL.md). I nomi dei menu di EdgeTX e dei pulsanti dell’editor restano in inglese.
+> Questo manuale è stato tradotto con l’aiuto dell’IA e non è stato rivisto da un madrelingua. In caso di dubbio fanno fede i manuali in [inglese](../EN/MANUAL.md) e in [francese](../FR/MANUAL.md). I nomi dei menu di EdgeTX restano in inglese.
 
 ![I sei pulsanti della radio e la loro pagina sullo schermo](../img/radio.png)
 
@@ -206,7 +206,7 @@ La risposta arriva da un **sensore di telemetria** del modello. Il sensore `FM` 
 ### Che cosa serve
 
 1. **Sul drone**: la telemetria attivata. In Betaflight è la funzione **Telemetry** della scheda Configuration.
-2. **Sulla radio**: il sensore `FM` in **Model > Telemetry**. L'editor lo aggiunge al modello; senza l'editor, avviate la ricerca dei sensori con il drone acceso.
+2. **Sulla radio**: il sensore `FM` in **Modello > Telemetry**. L'editor lo aggiunge al modello; senza l'editor, avviate la ricerca dei sensori con il drone acceso.
 3. **Con ELRS**: un valore di **Telem Ratio** sufficiente, per esempio 1:8 o 1:16. Più è basso, più la risposta tarda: allungate il tempo di conseguenza. Il valore **Race** ferma la telemetria una volta armato: l'armamento non potrebbe mai essere confermato.
 4. **Nel file**: la sezione [`[TELEMETRY]`](#telemetry-conferma-tramite-telemetria), scritta dall'editor o a mano.
 
@@ -265,7 +265,7 @@ Con `TRIMS = ON`, i quattro trim vengono disegnati al loro posto abituale, secon
 
 Al posto del passo ⑤ dell'installazione:
 
-1. Aprite il menu rapido, poi **Screens**, e scegliete una schermata.
+1. Aprite il menu rapido, poi **Schermi**, e scegliete una schermata.
 2. Scegliete la disposizione **App mode**.
 3. Mettete il widget **SwPage** nell'unica zona. Il widget SwPgNum non serve: lo sostituisce la zona `PAGE`.
 4. Nel file impostate `TOUCH = ON`, e `TRIMS = ON` per vedere i trim, poi riavviate la radio.
@@ -295,7 +295,7 @@ L'installazione si fa una volta per modello. Le impostazioni seguenti esistono s
 
 > ⚠️ **Prima di iniziare**: fate una copia di sicurezza del modello, togliete le eliche per ogni prova e verificate che la radio abbia EdgeTX 2.12 o successivo.
 
-> 💡 **Con l'editor EdgeTX Switcher Config** e la radio collegata via USB: «Save · Export > Export a copy to…» installa lo script e completa il modello (passi ①, ②, ③, ④ e ⑥), dopo conferma. Resta da fare: mettere i widget (passo ⑤) e deselezionare SW1–SW6 negli avvisi degli interruttori.
+> 💡 **Con l'editor EdgeTX Switcher Config** e la radio collegata via USB: «Salva · Esporta > Esporta una copia in…» installa lo script e completa il modello (passi ①, ②, ③, ④ e ⑥), dopo conferma. Resta da fare: mettere i widget (passo ⑤) e deselezionare SW1–SW6 negli avvisi degli interruttori.
 
 ### ① Copiare i file sulla scheda SD
 
@@ -343,12 +343,12 @@ In **Special Functions**, compilate una riga libera:
 
 | Interruttore | Azione | Parametro | Ripetizione | Attivata |
 | --- | --- | --- | --- | --- |
-| **ON** | **Lua Script** | **swpage** | **On** | **selezionato** |
+| **ON** | **Lua Script** | **swpage** | **Acceso** | **selezionato** |
 
 ### ⑤ Mettere i due widget
 
-1. Aprite il menu rapido, poi **Screens**, e scegliete una schermata.
-2. Impostate la **disposizione su 1 x 1**, lasciate visibile la **barra superiore** e disattivate **Sliders** e **Trims**.
+1. Aprite il menu rapido, poi **Schermi**, e scegliete una schermata.
+2. Impostate la **disposizione su 1 x 1**, lasciate visibile la **barra superiore** e disattivate **Sliders** e **Trim**.
 3. Mettete il widget **SwPage** nell'unica zona.
 4. Nelle impostazioni della barra superiore, mettete il widget **SwPgNum** in una zona libera.
 
@@ -757,7 +757,7 @@ Il modo tattile richiede una radio con schermo tattile (TX15, TX16S, T18…). Su
 | Pulsante MOMENTARY | Pulsante del menu Footer che dà un breve impulso a ogni pressione. |
 | Uscita | Ciò che un pulsante comanda: un interruttore logico o una variabile globale. |
 | Pagina | Una serie di funzioni per i sei pulsanti. |
-| Sensore | Valore ricevuto dal drone tramite telemetria, elencato in **Model > Telemetry**. `FM` è il modo di volo. |
+| Sensore | Valore ricevuto dal drone tramite telemetria, elencato in **Modello > Telemetry**. `FM` è il modo di volo. |
 | Pulsante singolo | Pulsante fuori da ogni gruppo: ogni pressione lo accende o lo spegne. |
 | Funzione speciale | Riga del modello che attiva un'azione. Una di esse avvia il motore. |
 | Tabella di stato | Le caselle in fondo allo schermo, che mostrano lo stato dei canali. |
@@ -771,7 +771,7 @@ Il modo tattile richiede una radio con schermo tattile (TX15, TX16S, T18…). Su
 
 Problemi, domande e idee si scrivono sulla pagina del progetto, su GitHub: [github.com/edgetx-switcher/edgetx-switcher.github.io/issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues). Serve un account GitHub gratuito. Scrivete in **inglese o francese**.
 
-Indicate la radio, la sua versione di EdgeTX, la versione di EdgeTX Switcher (la mostra l'ingranaggio del menu Footer nel file fornito), che cosa avete fatto, che cosa vi aspettavate e che cosa è successo. Il messaggio mostrato dalla radio, il vostro file di impostazioni (`/SCRIPTS/SWPAGE/<model>.txt`) e una foto dello schermo aiutano molto. Nell'editor, ⚙️ > **Report a problem** copia per voi le informazioni utili.
+Indicate la radio, la sua versione di EdgeTX, la versione di EdgeTX Switcher (la mostra l'ingranaggio del menu Footer nel file fornito), che cosa avete fatto, che cosa vi aspettavate e che cosa è successo. Il messaggio mostrato dalla radio, il vostro file di impostazioni (`/SCRIPTS/SWPAGE/<model>.txt`) e una foto dello schermo aiutano molto. Nell'editor, ⚙️ > **Segnala un problema** copia per voi le informazioni utili.
 
 Le segnalazioni sono pubbliche: non inserite nulla di personale.
 

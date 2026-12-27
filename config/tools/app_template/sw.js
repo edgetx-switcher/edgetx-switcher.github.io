@@ -11,5 +11,5 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(fetch(req, {cache: 'no-store'}).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
     return res;
-  }).catch(() => caches.match(req, {ignoreSearch: true}).then((r) => r || caches.match('index.html'))));
+  }).catch(() => caches.match(req, {ignoreSearch: true}).then((r) => r || (/\/docs\//.test(new URL(req.url).pathname) ? Response.error() : caches.match('index.html')))));   /* a page of the manuals never read before is not the editor */
 });

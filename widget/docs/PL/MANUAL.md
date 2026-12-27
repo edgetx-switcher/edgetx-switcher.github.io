@@ -2,7 +2,7 @@
 
 Wersja 0.7.4
 
-> Ta instrukcja została przetłumaczona z pomocą AI i nie była sprawdzona przez native speakera. W razie wątpliwości wiążące są instrukcje po [angielsku](../EN/MANUAL.md) i [francusku](../FR/MANUAL.md). Nazwy menu EdgeTX i przycisków edytora pozostają po angielsku.
+> Ta instrukcja została przetłumaczona z pomocą AI i nie była sprawdzona przez native speakera. W razie wątpliwości wiążące są instrukcje po [angielsku](../EN/MANUAL.md) i [francusku](../FR/MANUAL.md). Nazwy menu EdgeTX pozostają po angielsku.
 
 ![Sześć przycisków aparatury i ich strona na ekranie](../img/radio.png)
 
@@ -265,7 +265,7 @@ Z `TRIMS = ON` cztery trymy są rysowane na swoich zwykłych miejscach, według 
 
 Zamiast kroku ⑤ instalacji:
 
-1. Otwórz szybkie menu, potem **Screens**, i wybierz ekran.
+1. Otwórz szybkie menu, potem **Ekrany**, i wybierz ekran.
 2. Wybierz układ **App mode**.
 3. Umieść widżet **SwPage** w jedynej strefie. Widżet SwPgNum nie jest potrzebny: zastępuje go strefa `PAGE`.
 4. W pliku ustaw `TOUCH = ON`, oraz `TRIMS = ON`, aby widzieć trymy, a potem uruchom aparaturę ponownie.
@@ -295,7 +295,7 @@ Instalację wykonuje się raz dla każdego modelu. Poniższe ustawienia są zar�
 
 > ⚠️ **Zanim zaczniesz**: zrób kopię zapasową modelu, zdejmuj śmigła przy każdym teście i sprawdź, czy aparatura ma EdgeTX 2.12 lub nowszy.
 
-> 💡 **Z edytorem EdgeTX Switcher Config** i aparaturą podłączoną przez USB: „Save · Export > Export a copy to…” po potwierdzeniu instaluje skrypt i uzupełnia model (kroki ①, ②, ③, ④ i ⑥). Pozostaje umieścić widżety (krok ⑤) i odznaczyć SW1–SW6 w ostrzeżeniach o przełącznikach.
+> 💡 **Z edytorem EdgeTX Switcher Config** i aparaturą podłączoną przez USB: „Zapisz · Eksportuj > Eksportuj kopię do…” po potwierdzeniu instaluje skrypt i uzupełnia model (kroki ①, ②, ③, ④ i ⑥). Pozostaje umieścić widżety (krok ⑤) i odznaczyć SW1–SW6 w ostrzeżeniach o przełącznikach.
 
 ### ① Skopiuj pliki na kartę SD
 
@@ -343,12 +343,12 @@ W **Special Functions** wypełnij wolny wiersz:
 
 | Przełącznik | Akcja | Parametr | Powtarzanie | Włączona |
 | --- | --- | --- | --- | --- |
-| **ON** | **Lua Script** | **swpage** | **On** | **zaznaczone** |
+| **ON** | **Lua Script** | **swpage** | **Włączone** | **zaznaczone** |
 
 ### ⑤ Umieść dwa widżety
 
-1. Otwórz szybkie menu, potem **Screens**, i wybierz ekran.
-2. Ustaw **układ 1 x 1**, zostaw widoczny **górny pasek** i wyłącz **Sliders** oraz **Trims**.
+1. Otwórz szybkie menu, potem **Ekrany**, i wybierz ekran.
+2. Ustaw **układ 1 x 1**, zostaw widoczny **górny pasek** i wyłącz **Sliders** oraz **Trymy**.
 3. Umieść widżet **SwPage** w jedynej strefie.
 4. W ustawieniach górnego paska umieść widżet **SwPgNum** w wolnej strefie.
 
@@ -771,7 +771,7 @@ Tryb dotykowy wymaga aparatury z ekranem dotykowym (TX15, TX16S, T18…). Na ekr
 
 Problemy, pytania i pomysły zapisuje się na stronie projektu w serwisie GitHub: [github.com/edgetx-switcher/edgetx-switcher.github.io/issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues). Potrzebne jest darmowe konto GitHub. Pisz po **angielsku lub francusku**.
 
-Podaj aparaturę, jej wersję EdgeTX, wersję EdgeTX Switcher (w dostarczonym pliku pokazuje ją koło zębate menu Footer), co zrobiłeś, czego oczekiwałeś i co się stało. Komunikat aparatury, twój plik ustawień (`/SCRIPTS/SWPAGE/<model>.txt`) i zdjęcie ekranu bardzo pomagają. W edytorze ⚙️ > **Report a problem** kopiuje przydatne informacje za ciebie.
+Podaj aparaturę, jej wersję EdgeTX, wersję EdgeTX Switcher (w dostarczonym pliku pokazuje ją koło zębate menu Footer), co zrobiłeś, czego oczekiwałeś i co się stało. Komunikat aparatury, twój plik ustawień (`/SCRIPTS/SWPAGE/<model>.txt`) i zdjęcie ekranu bardzo pomagają. W edytorze ⚙️ > **Zgłoś problem** kopiuje przydatne informacje za ciebie.
 
 Zgłoszenia są publiczne: pomiń wszystko, co prywatne.
 

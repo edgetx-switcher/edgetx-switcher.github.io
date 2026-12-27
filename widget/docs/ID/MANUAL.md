@@ -2,7 +2,7 @@
 
 Versi 0.7.4
 
-> Panduan ini diterjemahkan dengan bantuan AI dan belum diperiksa oleh penutur asli. Bila ragu, panduan dalam bahasa [Inggris](../EN/MANUAL.md) dan [Prancis](../FR/MANUAL.md) menjadi rujukan. Nama menu EdgeTX dan tombol editor tetap dalam bahasa Inggris.
+> Panduan ini diterjemahkan dengan bantuan AI dan belum diperiksa oleh penutur asli. Bila ragu, panduan dalam bahasa [Inggris](../EN/MANUAL.md) dan [Prancis](../FR/MANUAL.md) menjadi rujukan. Nama menu EdgeTX tetap dalam bahasa Inggris.
 
 ![Enam tombol transmitter dan halamannya di layar](../img/radio.png)
 
@@ -265,7 +265,7 @@ Dengan `TRIMS = ON`, keempat trim digambar di tempat biasanya, sesuai nilai mode
 
 Sebagai pengganti langkah ⑤ pemasangan:
 
-1. Buka menu cepat, lalu **Screens**, dan pilih layar.
+1. Buka menu cepat, lalu **Layar**, dan pilih layar.
 2. Pilih tata letak **App mode**.
 3. Pasang widget **SwPage** di satu-satunya zona. Widget SwPgNum tidak diperlukan: zona `PAGE` menggantikannya.
 4. Di berkas, atur `TOUCH = ON`, dan `TRIMS = ON` untuk melihat trim, lalu nyalakan ulang transmitter.
@@ -295,7 +295,7 @@ Pemasangan dilakukan sekali per model. Pengaturan di bawah ini ada di menu trans
 
 > ⚠️ **Sebelum mulai**: cadangkan model Anda, lepas baling-baling pada setiap uji, dan pastikan transmitter menjalankan EdgeTX 2.12 atau lebih baru.
 
-> 💡 **Dengan editor EdgeTX Switcher Config** dan transmitter tersambung lewat USB: “Save · Export > Export a copy to…” memasang skrip dan melengkapi model (langkah ①, ②, ③, ④ dan ⑥), setelah konfirmasi. Yang tersisa: memasang widget (langkah ⑤) dan menghapus centang SW1 sampai SW6 di peringatan switch.
+> 💡 **Dengan editor EdgeTX Switcher Config** dan transmitter tersambung lewat USB: “Simpan · Ekspor > Ekspor salinan ke…” memasang skrip dan melengkapi model (langkah ①, ②, ③, ④ dan ⑥), setelah konfirmasi. Yang tersisa: memasang widget (langkah ⑤) dan menghapus centang SW1 sampai SW6 di peringatan switch.
 
 ### ① Menyalin berkas ke kartu SD
 
@@ -343,12 +343,12 @@ Di **Special Functions**, isi baris kosong:
 
 | Switch | Tindakan | Parameter | Ulangi | Aktif |
 | --- | --- | --- | --- | --- |
-| **ON** | **Lua Script** | **swpage** | **On** | **dicentang** |
+| **ON** | **Lua Script** | **swpage** | **Hidup** | **dicentang** |
 
 ### ⑤ Memasang kedua widget
 
-1. Buka menu cepat, lalu **Screens**, dan pilih layar.
-2. Atur **tata letak ke 1 x 1**, biarkan **bilah atas** tampil dan matikan **Sliders** serta **Trims**.
+1. Buka menu cepat, lalu **Layar**, dan pilih layar.
+2. Atur **tata letak ke 1 x 1**, biarkan **bilah atas** tampil dan matikan **Sliders** serta **Trim**.
 3. Pasang widget **SwPage** di satu-satunya zona.
 4. Di pengaturan bilah atas, pasang widget **SwPgNum** di zona kosong.
 
@@ -771,7 +771,7 @@ Mode sentuh memerlukan transmitter dengan layar sentuh (TX15, TX16S, T18…). Pa
 
 Masalah, pertanyaan, dan gagasan ditulis di halaman proyek di GitHub: [github.com/edgetx-switcher/edgetx-switcher.github.io/issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues). Diperlukan akun GitHub gratis. Harap menulis dalam **bahasa Inggris atau Prancis**.
 
-Sebutkan transmitter, versi EdgeTX-nya, versi EdgeTX Switcher (ditunjukkan roda gigi menu Footer pada berkas bawaan), apa yang Anda lakukan, apa yang Anda harapkan, dan apa yang terjadi. Pesan yang ditampilkan transmitter, berkas pengaturan Anda (`/SCRIPTS/SWPAGE/<model>.txt`), dan foto layar sangat membantu. Di editor, ⚙️ > **Report a problem** menyalinkan informasi yang berguna untuk Anda.
+Sebutkan transmitter, versi EdgeTX-nya, versi EdgeTX Switcher (ditunjukkan roda gigi menu Footer pada berkas bawaan), apa yang Anda lakukan, apa yang Anda harapkan, dan apa yang terjadi. Pesan yang ditampilkan transmitter, berkas pengaturan Anda (`/SCRIPTS/SWPAGE/<model>.txt`), dan foto layar sangat membantu. Di editor, ⚙️ > **Laporkan masalah** menyalinkan informasi yang berguna untuk Anda.
 
 Laporan bersifat publik: jangan sertakan hal pribadi.
 

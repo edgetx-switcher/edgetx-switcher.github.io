@@ -3,6 +3,7 @@
 import asyncio, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'test'))
 from playwright.async_api import async_playwright
+import paths
 from paths import URL, TINY, FIXT, launch_args, NO_TOUR
 from fakefs import FAKE_TREES
 from PIL import Image
@@ -12,7 +13,7 @@ BG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fond_whoop.png')
 
 async def set_bg(pg):
     """Preview background: tool settings > background > Image... (tools/fond_whoop.png, the TinyWhoop photo)."""
-    await pg.click('#bTool'); await pg.wait_for_timeout(400)
+    await pg.click('#bTool'); await pg.wait_for_timeout(400); await pg.evaluate(paths.UNFOLD)
     async with pg.expect_file_chooser() as fc:
         await pg.click('#modal .seg button >> text=Image…')
     await (await fc.value).set_files(BG); await pg.wait_for_timeout(700)
@@ -79,7 +80,7 @@ async def run(docs, lang):
         await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#hTxt'); await pg.wait_for_timeout(500)
         await shoot(pg, os.path.join(out, 'editor_history.jpg'))
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        await pg.click('#bLog'); await pg.wait_for_timeout(500)
+        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD); await pg.click('#bLog2'); await pg.wait_for_timeout(500)
         await shoot(pg, os.path.join(out, 'editor_journal.jpg'))
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#oNew'); await pg.wait_for_timeout(300)

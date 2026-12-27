@@ -6,6 +6,7 @@
 #  - confirmation by telemetry: settings, file written, sensor added to the model, preview, simulated drone, announcements;
 #  - simplified display: the less common settings folded, named when they are used, nothing lost.
 import asyncio, re, sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import paths
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ui35.py'), encoding='utf-8').read().split('async def main():')[0]
 exec(compile(src, 'ui35.py', 'exec'))
 
@@ -132,7 +133,7 @@ async def simple(b, url, errs):
         return await ev(pg, "() => { const vis = (e) => e.offsetParent && !e.closest('details:not([open]) > :not(summary)'); return [[...document.querySelectorAll('#insp .lab label, #insp .togrow span')].filter(e => vis(e) && e.textContent.trim()).map(e => e.textContent), [...document.querySelectorAll('#insp .advopt > summary')].filter(e => e.innerText.trim()).map(e => e.innerText.replace(/\\s+/g, ' ').trim()), [...document.querySelectorAll('#insp .lab label, #insp .togrow span')].map(e => e.textContent).filter(Boolean).sort().join('|')]; }")
     V = [('general', None), ('page', None), ('page', {'kind':'btn', 'n':1}), ('page', {'kind':'btn', 'n':4}), ('footer', None), ('footer', {'kind':'btn', 'n':1}), ('status', {'kind':'st', 'n':1})]
     full = [await labels(*v) for v in V]; check(all(not f[1] for f in full), 'full display: nothing folded')
-    await pg.click('#bTool'); await pg.wait_for_timeout(200); await pg.click('#modal #advPick .seg button:nth-child(1)'); await pg.wait_for_timeout(200); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
+    await pg.click('#bTool'); await pg.wait_for_timeout(200); await pg.evaluate(paths.UNFOLD); await pg.click('#modal #advPick .seg button:nth-child(1)'); await pg.wait_for_timeout(200); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
     simp = [await labels(*v) for v in V]
     for v, f, s in zip(V, full, simp):
         n = v[0] + (' ' + str(v[1]['n']) if v[1] else ''); check(f[2] == s[2], '%s: the same settings, none lost' % n); check(len(s[0]) < len(f[0]) or v[0] == 'footer' and not v[1], '%s: %d settings in sight instead of %d' % (n, len(s[0]), len(f[0]))); check(len(s[1]) >= 1 and all(x.startswith('Options avancées') for x in s[1]), '%s: the others under one line %r' % (n, s[1]))

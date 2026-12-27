@@ -3,6 +3,7 @@
 import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import paths
 from paths import URL, SHOTS, FIXT, TINY, launch_args, NO_TOUR
 
 def check(cond, what):
@@ -29,14 +30,14 @@ async def main():
         ver = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'VERSION')).read().strip().lstrip('v')
         tip = await pg.locator('.brand').get_attribute('title')
         check(('EdgeTX Switcher Config ' + ver) in tip and 'installe EdgeTX Switcher ' in tip, 'versions on the name of the tool: %r' % tip)
-        await pg.click('#bTool'); await pg.wait_for_timeout(300)
+        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
         check(('EdgeTX Switcher Config ' + ver) in await pg.locator('#aboutVer').inner_text(), 'versions in the tool settings')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         # EDITION: the field of a page button
         await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
         await pg.click('#strip .key >> nth=1'); await pg.wait_for_timeout(300)
         await pg.fill('#inPopup', 'Moteur, coupe'); await pg.wait_for_timeout(300)
-        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.click('text=Afficher le texte du fichier'); await pg.wait_for_timeout(300)
+        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD); await pg.click('text=Afficher le texte du fichier'); await pg.wait_for_timeout(300)
         txt = await pg.input_value('#textview textarea')
         check('POPUP=Moteur  coupe' in txt or 'POPUP=Moteur coupe' in txt, 'written in the file, comma left out')
         check(sum(1 for l in txt.splitlines() if l.startswith('SW') and 'POPUP=' in l) == 2, 'gear of the Footer keeps its window')
