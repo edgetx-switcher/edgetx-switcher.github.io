@@ -26,11 +26,11 @@ async def main():
         # pointers: pencil in EDIT, hand in SIMULATION
         cur = await pg.locator('#scr').evaluate('e => getComputedStyle(e).cursor')
         check(cur == 'pointer', 'SIMULATION: hand pointer (%s)' % cur)
-        await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         cur = await pg.locator('#scr').evaluate('e => getComputedStyle(e).cursor')
         kc = await pg.locator('#strip .key >> nth=0').evaluate('e => getComputedStyle(e).cursor')
         check('url(' in cur and 'url(' in kc, 'EDIT: pencil pointer on the screen and the keys')
-        await pg.click('#stagebar .seg >> text="TEST"'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .m-sim:visible, #bTest:visible'); await pg.wait_for_timeout(200)
         # linked buttons: pressing the page button lights the Footer button too
         await pg.keyboard.press('PageUp'); await pg.wait_for_timeout(300)      # page 5
         await pg.click('#strip .key >> nth=0'); await pg.wait_for_timeout(300)

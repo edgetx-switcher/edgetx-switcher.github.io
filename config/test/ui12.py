@@ -22,7 +22,7 @@ async def main():
         async with pg.expect_file_chooser() as fc:
             await pg.click('text=Ouvrir mon fichier')
         await (await fc.value).set_files(str(FIXT / 'link_sim.txt')); await pg.wait_for_timeout(900)
-        await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         texts = lambda: pg.locator('#strip .key .kt').all_inner_texts()
         async def center(loc):
             bb = await loc.bounding_box(); return bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2
@@ -101,7 +101,7 @@ async def main():
         async with pg.expect_file_chooser() as fc:
             await pg.click('text=Ouvrir mon fichier')
         await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
-        await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         await pg.click('.mchip[data-view=footer]'); await pg.wait_for_timeout(300)
         await drag(pg.locator('#strip .key').nth(4), pg.locator('#strip .key').nth(2)); await pg.mouse.up(); await pg.wait_for_timeout(400)
         m = await pg.locator('#modal').inner_text()

@@ -23,7 +23,7 @@ async def main():
         async with pg.expect_file_chooser() as fc:
             await pg.click('text=Ouvrir mon fichier')
         await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
-        await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         nav = pg.locator('#navlist')
         sl = lambda: nav.evaluate('(e) => e.scrollLeft')
         wide = await nav.evaluate('(e) => e.scrollWidth - e.clientWidth')

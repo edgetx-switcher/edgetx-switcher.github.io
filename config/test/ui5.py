@@ -21,16 +21,16 @@ async def main():
     await (await fc.value).set_files(TINY); await pg.wait_for_timeout(800)
 
     # mode switch: names and colours
-    btns = pg.locator('#stagebar .modeseg button')
-    assert await btns.all_inner_texts() == ['EDITION', 'TEST'], await btns.all_inner_texts()
-    on = pg.locator('#stagebar .modeseg button.on')
-    assert await on.inner_text() == 'TEST'
+    words = "[...document.querySelectorAll('#bMode button')].map(b => b.innerText.trim())"
+    assert await pg.evaluate(words) == ['EDITION', 'T'], await pg.evaluate(words)   # as Write / Read: the mode you are in is its capital, the other a word
+    on = pg.locator('#bMode button.on span:visible')
     bg = await on.evaluate('e => getComputedStyle(e).backgroundColor')
     assert bg == 'rgb(0, 255, 0)', bg
-    await pg.click('#stagebar .modeseg >> text=EDITION'); await pg.wait_for_timeout(200)
-    bg = await pg.locator('#stagebar .modeseg button.on').evaluate('e => getComputedStyle(e).backgroundColor')
-    assert bg == 'rgb(255, 0, 0)', bg
-    await pg.click('#stagebar .modeseg >> text="TEST"'); await pg.wait_for_timeout(300)
+    await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
+    assert await pg.evaluate(words) == ['E', 'TEST'], await pg.evaluate(words)
+    bg = await on.evaluate('e => getComputedStyle(e).borderTopColor')   # the red blinks: its frame stays
+    assert bg == 'rgb(225, 20, 20)', bg
+    await pg.click('#stagebar .m-sim:visible, #bTest:visible'); await pg.wait_for_timeout(300)
 
     st1 = 'input[aria-label^="ST1 "]'
     lab1 = '.stcell:has(input[aria-label^="ST1 "]) b'

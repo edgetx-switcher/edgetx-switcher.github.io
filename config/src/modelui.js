@@ -926,7 +926,7 @@ function MODELUI(env){
     box.replaceChildren(...switcherKids(api).flat(Infinity).filter(Boolean));
   }
   function switcherKids(api){
-    const key = (b) => h('button', {class:'btn mvswk' + (b.on ? ' on' : '') + (env.test.usbMute && env.test.usbMute(b.n, b.isF) ? ' nousb' : ''), 'data-swk':(b.isF ? 'f' : '') + b.n, title:b.role, on:{click:() => swPress(b.n, b.isF)}}, h('small', {text:'SW' + b.n}), h('span', {text:b.txt}));
+    const key = (b) => h('button', {class:'btn mvswk' + (b.on ? ' on' : '') + (env.test.usbMute && env.test.usbMute(b.n, b.isF) ? ' nousb' : ''), 'data-swk':(b.isF ? 'f' : '') + b.n, title:b.role, on:{click:() => swPress(b.n, b.isF)}}, h('small', {text:'SW' + b.n}), h('span', {}, String(b.txt).split(/(?<=_)/).flatMap((p, i) => i ? [h('wbr'), p] : [p])));
     return [h('div', {class:'mvct'}, h('b', {text:'EdgeTX Switcher'}), ' ', h('small', {text:api.file})),
       h('div', {class:'mvswnav'}, h('button', {class:'btn', id:'mvSwPrev', disabled:api.pages < 2, 'aria-label':t('mvSwPrev'), on:{click:() => { api.turn(-1); paintSwitcher(); }}}, '◀'),
         h('span', {id:'mvSwPage', text:t('mvSwPage', {n:api.page + 1, of:api.pages}) + (api.name ? ' · ' + api.name : '')}),

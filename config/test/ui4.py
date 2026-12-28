@@ -16,7 +16,7 @@ async def main():
     await (await fc.value).set_files(TINY); await pg.wait_for_timeout(800)
     await pg.screenshot(path=f'{SHOTS}/50_wide.png')
     # 4 buttons
-    await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
+    await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
     await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(300)
     await pg.click('button:has-text("4 boutons")'); await pg.wait_for_timeout(300)
     print('dialog:', await pg.locator('#modal').inner_text())
@@ -45,15 +45,15 @@ async def main():
             if attempt == 2: raise
             await pg.reload(); await pg.wait_for_timeout(1000); await pg.select_option('#uiLang','fr'); await pg.wait_for_timeout(800)
     await pg.wait_for_timeout(600)
-    print('resumed file:', await pg.locator('#fname').input_value(), 'mode', await pg.locator('#stagebar .seg button.on').inner_text())
-    await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
+    print('resumed file:', await pg.locator('#fname').input_value(), 'mode', await pg.locator('#bMode button.on').get_attribute('aria-label'))
+    await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
     await pg.click('.mchip[data-view=status]'); await pg.wait_for_timeout(300)
     await pg.click('.cellgrid button >> nth=3') if await pg.locator('.cellgrid button').count() else None
     await pg.wait_for_timeout(300)
     if await pg.locator('.in.swname').count():
         await pg.fill('.in.swname','sa'); await pg.wait_for_timeout(200)
     await pg.screenshot(path=f'{SHOTS}/54_status_edit.png')
-    await pg.click('#stagebar .seg >> text="TEST"'); await pg.wait_for_timeout(300)
+    await pg.click('#stagebar .m-sim:visible, #bTest:visible'); await pg.wait_for_timeout(300)
     labs = await pg.locator('.stsrc').all_inner_texts(); print('sim labels', labs)
     assert 'SA - CH6' in labs, labs
     await pg.screenshot(path=f'{SHOTS}/55_try.png')

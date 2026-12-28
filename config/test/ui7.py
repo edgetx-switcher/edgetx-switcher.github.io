@@ -30,7 +30,7 @@ async def main():
         await pg.evaluate('(t) => { __fs.text = t; }', tiny)
         await pg.click('text=Ouvrir mon fichier'); await pg.wait_for_timeout(900)
         check(await pg.locator('.mchip[data-view=topbar]').count() == 1, 'top bar chip there before touch mode too (since 0.8.2)')
-        await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(300)
         check('Mode tactile' in await pg.locator('#insp').inner_text(), 'touch card in the general settings')
         await pg.click('#insp >> text=Mode tactile (TOUCH)'); await pg.wait_for_timeout(500)
@@ -79,8 +79,8 @@ async def main():
         await pg.mouse.click(cv['x'] + 260 * k, cv['y'] + 20 * k); await pg.wait_for_timeout(300)
         check('Zone 3' in await pg.locator('#insp').inner_text(), 'click on a zone of the screen selects it')
         # SIMULATION: the SWITCH zone toggles when clicked
-        await pg.click('#stagebar .seg >> text="TEST"'); await pg.wait_for_timeout(300)
-        check(await pg.locator('#stagebar .seg button.on').inner_text() == 'TEST', 'SIMULATION mode')
+        await pg.click('#stagebar .m-sim:visible, #bTest:visible'); await pg.wait_for_timeout(300)
+        check(await pg.locator('#bMode button.on').get_attribute('aria-label') == 'TEST', 'SIMULATION mode')
         cv = await pg.locator('#scr').bounding_box(); k = cv['width'] / 480
         before = await pg.locator('#scr').screenshot()
         await pg.mouse.click(cv['x'] + 260 * k, cv['y'] + 20 * k); await pg.wait_for_timeout(300)
@@ -88,7 +88,7 @@ async def main():
         check(before != after, 'SIMULATION: the switch zone changes when clicked %s' % errs)
         await pg.screenshot(path=f'{SHOTS}/73_touch_sim.png')
         # TOUCH off: the bar section stays, the classic view comes back
-        await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(300)
         await pg.click('#insp >> text=Mode tactile (TOUCH)'); await pg.wait_for_timeout(400)
         check(await pg.locator('.mchip[data-view=topbar]').count() == 1, 'bar kept when touch mode is off (chip stays)')

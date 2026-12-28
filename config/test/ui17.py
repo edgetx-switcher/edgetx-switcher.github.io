@@ -33,7 +33,7 @@ async def iphone(b, lang):
     await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
     check(await pg.locator('#bFull').is_hidden(), '%s iPhone: no full-screen button where Safari has none' % lang)
     check(await pg.locator('#bInstall').is_hidden(), '%s iPhone: no install button (Safari: Share > Add to Home Screen)' % lang)
-    await pg.click('#stagebar .seg >> text=' + ('EDITION' if fr else 'EDIT')); await pg.wait_for_timeout(200)
+    await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
     await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(200)
     sel = pg.locator('#insp select').first; v0 = await sel.input_value()
     await sel.select_option('DE' if v0 != 'DE' else 'EN'); await pg.wait_for_timeout(400)

@@ -1044,7 +1044,7 @@ return {heard, opts, mixes:() => LUAFN.mixScripts(objOf(Test.text)), step, reset
    user here: the page shown, the Footer menu, the sound cut, the trims, the buttons that change no channel received ---------- */
 const USB = (() => {
 const can = typeof navigator.getGamepads === 'function', reader = FOLLOW.pad();
-const F = FOLLOW.create(Test, {moves:() => tLinked && S.sim ? buttonMoves(true).sort((a, b) => a.other - b.other) : null, press:pressFor, locked:() => tLinked && asModel(isLocked), armCh:() => { const a = tLinked && armSpec(); return a ? a.ch - 1 : -1; }});
+const F = FOLLOW.create(Test, {moves:() => tLinked && S.cfg && S.sim ? buttonMoves(true).sort((a, b) => a.other - b.other) : null, press:pressFor, locked:() => tLinked && asModel(isLocked), armCh:() => { const a = tLinked && armSpec(); return a ? a.ch - 1 : -1; }});
 let on = false, off = false, state = 'off', live = false, busy = false, name = '', kind = '', got = [], back = null, sig = '', told = 0, denied = false, raw = '', mute = new Set(), muteKey = '', muteT = 0, late = 0, calm = 0;
 const pads = () => { denied = false; try { return can ? [...navigator.getGamepads()] : []; } catch (e) { denied = true; return []; } };   /* a page shown inside another one may not be allowed to read a gamepad */
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -1080,7 +1080,7 @@ function tick(){
 /* the buttons that the radio cannot tell from the others: computed again when a button, the page or the model changes */
 function muted(){
   if (!tLinked || !S.sim) return; const k = JSON.stringify([S.page, Object.values(S.sim.secs).map(x => x.act), F.want.map(w => w !== null)]); if ((k === muteKey && mute.sim === Test.sim) || muteT) return;
-  muteT = setTimeout(() => safe(() => { muteT = 0; if (!live || !Test.sim) return; muteKey = k; whole(() => {
+  muteT = setTimeout(() => safe(() => { muteT = 0; if (!live || !Test.sim || !S.cfg || !S.sim) return; muteKey = k; whole(() => {
     const c = S.cfg, l = buttonMoves(true), m = F.mute(l, got), next = new Set(), key = (b) => (b.isF ? 'footer' : 'p' + b.page) + ':' + b.n, grp = new Map();
     for (const [b, x] of m.list){ if (b.role !== 'RADIO'){ if (x === m.now) next.add(key(b)); continue; } const id = (b.isF ? 'f' : b.page) + '|' + b.gi; if (!grp.has(id)) grp.set(id, [[null, m.now, b]]); grp.get(id).push([b, x, b]); }
     for (const a of grp.values()) for (const [b, x, o] of a) if (a.filter(q => q[1] === x).length > 1){ if (b) next.add(key(b)); else { const sec = o.isF ? c.footer : c.pages[o.page], st = S.sim.secs[o.isF ? 'footer' : 'p' + o.page]; for (const n of sec.groups[o.gi].sws) if (st.act[n]) next.add(key(Object.assign({}, o, {n}))); } }
@@ -3446,10 +3446,6 @@ function drawThumb(cv, i, w){
 let hits = [], mainF = null;
 function renderStageBar(){
   const bar = $('#stagebar'); bar.replaceChildren();
-  const seg = h('div', {class:'seg modeseg', role:'group'},
-    h('button', {class:'m-edit' + (S.mode === 'edit' ? ' on' : ''), text:t('edit'), 'aria-pressed':String(S.mode === 'edit'), on:{click:() => setMode('edit')}}),
-    h('button', {class:'m-sim' + (S.mode === 'test' ? ' on' : ''), text:t('test'), 'aria-pressed':String(S.mode === 'test'), on:{click:() => setMode('test')}}));
-  bar.append(seg);
   if (S.cfg.footer){ bar.append(h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', 'data-tt':'foot', checked:S.footerShow, on:{change:(e) => { if (S.mode === 'test'){ testFooter(e.target.checked); return; } S.footerShow = e.target.checked; if (S.mode === 'edit'){ if (!S.footerShow && S.view === 'footer'){ S.view = 'page'; S.sel = null; } else if (S.footerShow && S.view === 'page'){ S.view = 'footer'; S.sel = null; } } refresh('all'); }}}), h('span', {text:t('footerShort')}))); }
   /* Audio only acts in TEST; in EDITION its place stays empty, so Footer and Armé never move when the mode changes */
   if (U.gval(S.cfg, 'MUTE')) bar.append(h('label', {class:'togrow up' + (S.mode === 'test' ? '' : ' ghostslot'), 'aria-hidden':S.mode === 'test' ? null : 'true', inert:S.mode === 'test' ? null : ''}, h('input', {type:'checkbox', class:'tog', 'data-tt':'audio', checked:!S.muted, title:t('simMute', {sw:U.gval(S.cfg, 'MUTE')}), on:{change:(e) => testAudio(e.target.checked)}}), h('span', {text:t('audio')})));
@@ -3459,6 +3455,7 @@ function renderStageBar(){
   $('#radio').classList.toggle('test', S.mode === 'test');
   $('#stage').classList.toggle('test', S.mode === 'test');
   $('#caption').replaceChildren(S.mode === 'test' ? qline(t('hScreenTest'), t('captionTest')) : qline(t('hScreenEdit'), t('captionEdit')));
+  modeBtn();
 }
 function selForDraw(){
   const s = S.sel; if (!s || S.mode === 'test') return null;
@@ -3644,7 +3641,7 @@ function renderStrip(){
       h('span', {class:'cap'}, h('span', {class:'led', style:led ? '--led:' + led + ';--glow:' + led + '88' : ''}),
         /* grouping by long press: the green check sits inside the starting key, never between two keys */
         isAnchor ? h('span', {class:'gpok', svg:SVG.ok, 'aria-hidden':'true'}) : null),
-      h('span', {class:'kt', svg:p && p.ok ? icon(p.name, p.variant) : null, text:p && p.ok ? null : (U.up(label) || '·')}));
+      h('span', {class:'kt', svg:p && p.ok ? icon(p.name, p.variant) : null}, p && p.ok ? null : breakable(U.up(label) || '·')));
     grid.append(k, h('span', {class:'kn c' + i + (!editing && USB.mutes(isF ? 'footer' : 'p' + S.page, i) ? ' nousb' : ''), 'data-kn':(isF ? 'footer' : 'p' + S.page) + ':' + i, style:'grid-column:' + i, text:'SW' + i + (map[i - 1] !== 'SW' + i ? ' → ' + map[i - 1] : '')}));
   }
   /* narrow columns (phone, vertical keys): the handles go under the row of keys */
@@ -4956,30 +4953,41 @@ function showViewPanes(){
   const text = S.view === 'text';
   $('#stageMain').hidden = text; $('#textview').hidden = !text;
   if (text) renderTextView();
+  modeBtn();
 }
 /* the top bar button says where it goes: "Model" from the buttons, "Buttons" from the model */
 function modelBtn(){ const b = $('#bModel'); if (!b) return; const on = typeof MV !== 'undefined' && MV.on, label = on ? t('mvBack') : t('mvBtn');
   b.innerHTML = (on ? SVG.keys : SVG.model) + '<span class="lbl">' + esc(label) + '</span>'; b.title = on ? t('mvBackTip') : t('mvBtnTip'); b.setAttribute('aria-label', label); b.classList.remove('on'); b.removeAttribute('aria-pressed'); }
-/* Read / Write: a two-way switch. The mode you are in is its capital alone, in colour (green in Read; framed, red and
-   blinking in Write); the other half is a word that says what a click does. On a phone, the two capitals */
+/* Write / Read (Model page) and Edition / Test (page of the buttons): one two-way switch, at the same place of the top bar, on
+   every screen. The mode you are in is its capital alone, in colour (green in Read and in Test; framed, red and blinking in
+   Write and in Edition); the other half is a word that says what a click does. On a phone, the two capitals */
+/* a name of several words may go to a second line after an underscore; the text itself is unchanged */
+const breakable = (s) => String(s).split(/(?<=_)/).flatMap((p, i) => i ? [h('wbr'), p] : [p]);
 function modeBtn(){
-  const g = $('#bMode'); if (!g) return; const has = !!(MV.on && MV.state.o), ed = has && MV.state.edit;
-  g.hidden = !has; if (!has) return;
-  g.className = 'seg modesw' + (ed ? ' ed' : ''); g.dataset.mode = ed ? 'write' : 'read'; g.setAttribute('aria-label', t(ed ? 'mvModeEditTip' : 'mvModeReadTip'));
-  const half = (w, k) => { const on = ed === w, word = t(k).toLocaleUpperCase(L), one = word.normalize('NFD')[0]; return h('button', {id:w ? 'bWrite' : 'bRead', class:(w ? 'w' : 'r') + (on ? ' on' : ''), 'aria-pressed':String(on), 'aria-label':t(k), title:on ? t(w ? 'mvModeEditTip' : 'mvModeReadTip') : t(w ? 'mvGoWrite' : 'mvGoRead'), on:{click:() => MV.setEdit(w)}},
-    h('span', {class:'mf', text:on ? one : word}), h('span', {class:'ms1', 'aria-hidden':'true', text:one})); };
-  g.replaceChildren(half(true, 'mvModeEdit'), half(false, 'mvModeRead')); modeWidth(g, ed);
+  const g = $('#bMode'); if (!g) return; const model = MV.on, was = g.hidden;
+  g.hidden = model ? !MV.state.o : !(S.cfg && !$('#app').hidden && S.view !== 'text');
+  if (!g.hidden){
+    const ed = model ? !!MV.state.edit : S.mode === 'edit', keys = model ? ['mvModeEdit', 'mvModeRead'] : ['edit', 'test'];
+    g.className = 'seg modesw' + (ed ? ' ed' : ''); g.dataset.mode = model ? (ed ? 'write' : 'read') : S.mode;
+    if (model) g.setAttribute('aria-label', t(ed ? 'mvModeEditTip' : 'mvModeReadTip')); else g.removeAttribute('aria-label');
+    const half = (w) => { const on = ed === w, k = keys[w ? 0 : 1], word = t(k).toLocaleUpperCase(L), one = word.normalize('NFD')[0];
+      return h('button', {id:model ? (w ? 'bWrite' : 'bRead') : (w ? 'bEdit' : 'bTest'), class:(w ? 'w' : 'r') + (on ? ' on' : ''), 'aria-pressed':String(on), 'aria-label':t(k),
+        title:!model ? t(k) : on ? t(w ? 'mvModeEditTip' : 'mvModeReadTip') : t(w ? 'mvGoWrite' : 'mvGoRead'), on:{click:() => model ? MV.setEdit(w) : setMode(w ? 'edit' : 'test')}},
+        h('span', {class:'mf', text:on ? one : word}), h('span', {class:'ms1', 'aria-hidden':'true', text:one})); };
+    g.replaceChildren(half(true), half(false)); modeWidth(g, keys);
+  }
+  if (g.hidden !== was) fitTop();
 }
 /* the switch keeps one width in a language: the wider of its two states, so that no word is cut and nothing moves when it is turned */
-function modeWidth(g, ed){
-  const key = L + '|' + getComputedStyle(g).fontSize + '|' + getComputedStyle(g).fontFamily + '|' + (document.fonts ? document.fonts.status : '');
-  if (modeWidth.key !== key){
+function modeWidth(g, keys){
+  const key = keys[0] + '|' + L + '|' + getComputedStyle(g).fontSize + '|' + getComputedStyle(g).fontFamily + '|' + (document.fonts ? document.fonts.status : ''), mem = modeWidth.mem || (modeWidth.mem = new Map());
+  if (!mem.has(key)){
     const probe = (w) => { const p = g.cloneNode(true); p.removeAttribute('id'); p.className = 'seg modesw'; p.style.cssText = 'position:absolute;visibility:hidden;width:max-content;left:0;top:0';
-      [...p.children].forEach((b, i) => { const mine = (i === 0) === w, word = t(i ? 'mvModeRead' : 'mvModeEdit').toLocaleUpperCase(L); b.removeAttribute('id'); b.className = (i ? 'r' : 'w') + (mine ? ' on' : ''); b.querySelector('.mf').textContent = mine ? word.normalize('NFD')[0] : word; });
+      [...p.children].forEach((b, i) => { const mine = (i === 0) === w, word = t(keys[i]).toLocaleUpperCase(L); b.removeAttribute('id'); b.className = (i ? 'r' : 'w') + (mine ? ' on' : ''); b.querySelector('.mf').textContent = mine ? word.normalize('NFD')[0] : word; });
       document.body.append(p); const n = p.getBoundingClientRect().width; p.remove(); return n; };
-    modeWidth.w = Math.ceil(Math.max(probe(true), probe(false))) + 2; modeWidth.key = key;
+    mem.set(key, Math.ceil(Math.max(probe(true), probe(false))) + 2);
   }
-  g.style.width = modeWidth.w + 'px';
+  g.style.width = mem.get(key) + 'px';
 }
 function showApp(){ $('#bMode').hidden = $('#mvName').hidden = true; if (MV.on){ MV.state.on = false; $('#modelview').hidden = true; document.body.classList.remove('inmodel'); modelBtn(); } setTimeout(fitTop, 0); setTimeout(() => startTour(false), 400); $('#welcome').hidden = true; $('#app').hidden = false; for (const id of ['#bSave', '#bUndo', '#bRedo', '#bCheck', '#bClose']) $(id).hidden = false; $('#fname').closest('.fname').hidden = false; showViewPanes(); }
 
@@ -5159,8 +5167,8 @@ function phoneSetup(){
     b.onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen({navigationUI:'hide'}); } catch (e) { toast(t('fullFail')); } };
     document.addEventListener('fullscreenchange', paint);
   }
-  /* narrow screens: the two top bars (actions, menus) show only when the page is scrolled right to the top; they hide
-     as soon as it moves down a few pixels. A small margin keeps a slight bounce of the finger from making them blink;
+  /* narrow screens: the bar of the menus shows only when the page is scrolled right to the top; it hides as soon as the
+     page moves down a few pixels. The top bar (E / T, save…) always stays, as on the Model page. A small margin keeps a slight bounce of the finger from making them blink;
      a page too short to scroll keeps them */
   const app = $('#app');
   app.addEventListener('scroll', () => {
@@ -5169,7 +5177,7 @@ function phoneSetup(){
     const y = app.scrollTop, hidden = body.classList.contains('hidetop');
     if (y <= 2){ if (hidden) body.classList.remove('hidetop'); return; }
     if (!hidden && y >= 6){
-      const room = app.scrollHeight - app.clientHeight, bars = ($('.top') || {}).offsetHeight + ($('#menus') || {}).offsetHeight;
+      const room = app.scrollHeight - app.clientHeight, bars = ($('#menus') || {}).offsetHeight;
       if (room > (bars || 0) + 24) body.classList.add('hidetop');
     }
   }, {passive:true});

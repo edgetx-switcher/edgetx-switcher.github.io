@@ -57,7 +57,7 @@ async def main():
         await open_file(pg)
         await set_bg(pg)
         await pg.screenshot(path=f'{OUT}/ed_simulation.png')
-        await pg.click('#stagebar .modeseg >> text=' + UI['edit']); await pg.wait_for_timeout(300)
+        await pg.click('#bEdit'); await pg.wait_for_timeout(300)
         await pg.click('#strip .key >> nth=1'); await pg.wait_for_timeout(400)
         await pg.screenshot(path=f'{OUT}/ed_edition.png')
         await pg.click('.mchip >> text=' + UI['general']); await pg.wait_for_timeout(400)

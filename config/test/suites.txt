@@ -102,6 +102,10 @@ ui45:set        10  python3 test/ui45.py set
 ui45:docs       24  python3 test/ui45.py docs
 ui45:langs     220  python3 test/ui45.py langs
 ui45:rtl         9  python3 test/ui45.py rtl
+ui46:phone      22  python3 test/ui46.py phone
+ui46:place      25  python3 test/ui46.py place
+ui46:wide       12  python3 test/ui46.py wide
+ui46:fits      155  python3 test/ui46.py fits
 render         124  python3 test/render.py
 uiinstall       17  python3 test/uiinstall.py
 app_pwa          6  python3 test/app_pwa.py

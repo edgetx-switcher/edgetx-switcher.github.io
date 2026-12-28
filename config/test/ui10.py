@@ -32,7 +32,7 @@ async def main():
         names = await pg.locator('#navlist .navitem.page .ptitle').all_inner_texts()
         check(names[:2] == ['MODES_1', 'MODES_2'] and len(names) >= 3, 'one group of choices per page: %r' % names)
         # simulation: a new position is a press; the same position does nothing; the marker; apply
-        await pg.click('#stagebar .seg >> text="TEST"'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .m-sim:visible, #bTest:visible'); await pg.wait_for_timeout(200)
         await pg.click('#strip .key >> nth=1'); await pg.wait_for_timeout(300)
         await pg.click('#strip .key >> nth=1'); await pg.wait_for_timeout(300)
         check('déjà en position 2' in await pg.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('etxm.log') || '[]'))"), 'same position: nothing, said')
@@ -42,7 +42,7 @@ async def main():
         await pg.screenshot(path=f'{SHOTS}/95_six.png')
         await pg.click('#sixApply'); await pg.wait_for_timeout(300)
         # general settings card
-        await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(300)
         ins = await pg.locator('#insp').inner_text()
         check('Sélecteur 6 positions' in ins and 'Les 6 positions sont les boutons' in ins, 'general settings: 6-position card')

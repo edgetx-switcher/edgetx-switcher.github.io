@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.21.1
+Version 0.21.3
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -235,7 +235,7 @@ Under each key, the text of its cell is shown, as on the radio.
 
 Without an EdgeTX model, the **Armed** switch and the ranges act on the screen alone.
 
-Click **EDIT** (in red) to change the settings.
+Click **EDIT** to change the settings.
 
 ### The sticks and their LEDs
 
@@ -309,7 +309,7 @@ Checked with the USB reports computed by the EdgeTX 2.12.5 firmware compiled fro
 
 ## EDIT mode
 
-In **EDIT** mode (in red), click what you want to change: its settings open on the right. The preview follows each change. Over the screen and the keys, the mouse pointer is a pencil in EDIT and a hand in TEST.
+In **EDIT** mode (in red), click what you want to change: its settings open on the right. The preview follows each change. Over the screen and the keys, the mouse pointer is a pencil in EDIT and a hand in TEST. This switch is in the top bar, at the same place as Write / Read on the Model page; on a phone, it is **E** / **T**.
 
 ![EDIT mode: settings of the button SW2](img/editor_edit.jpg)
 
@@ -1043,6 +1043,8 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.21.3 | **EDIT / TEST** is in the top bar on every screen, with the look and the place of Write / Read on the Model page (**E** / **T** on a phone). The top bar always stays in sight on the Buttons page too. |
+| 0.21.2 | **Small screens**: the settings of the tool stay inside their window; on a phone held upright, EDIT / TEST is the **E** / **T** switch of the top bar, the pages of **Connect** show their number only and **All** replaces “All the links”; the names of the keys are no longer cut. In the 14 languages, the texts stay inside their buttons, large characters included. Fixed: on a phone, touching a control on **Connect** can no longer also press the button that comes to its place. |
 | 0.21.1 | **Connect**: a cable dropped on the arrow at the end of a card is linked like one dropped on its name. |
 | 0.21.0 | The editor speaks the **14 languages** of the radio and of the manuals; Arabic is written from right to left. **Manuals on line**, in the language of the editor, opened from the top bar, the settings and the help of each setting. **Connect**: the control that mutes the announcements is linked to each setting it silences and tried with it; the words of the needs say what really happens (**Beeper**: beeping or off; **Video power (PIT mode)**: lowest or normal power). In TEST, the names of the status table are no longer played, so an announcement is not heard twice. **Tool settings** folded by theme. **✕** closes the set on the Model page too; closing and leaving always ask. |
 | 0.20.0 | **Connect** says exactly what the model does: value, text and announcements of each position, computed by the mixer; role of each position of a control; card **Mute the announcements**. **Lua scripts of the model**, whoever wrote them: read, tried, their announcements placed on the controls, run in **TEST**, copied with their sounds. A channel whose name suits several functions (`OSD`, `LED`) is recognised by its values, or asked about. LED profiles of Betaflight and OSD screens of INAV added to the needs. Groups of buttons of the radio, buttons of EdgeTX 2.10 and 2.11 models, helicopter swashplate and sensors used as switches simulated as on the radio. A special function written by an old version of EdgeTX is no longer shown as switched off. Manuals translated into the 14 languages of the radio. |

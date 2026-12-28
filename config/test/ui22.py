@@ -81,7 +81,7 @@ async def main():
         if await pg.locator('#modal.open').count(): await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         dot = "() => getComputedStyle(document.querySelector('#bSave'), '::after').content !== 'none' && getComputedStyle(document.querySelector('#bSave'), '::after').content !== 'normal' && getComputedStyle(document.querySelector('#bSave'), '::after').backgroundColor"
         check(not await pg.evaluate(dot), 'nothing changed: no dot on Save · Export')
-        await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         await pg.click('#strip .key >> nth=0'); await pg.wait_for_timeout(200)
         await pg.locator('#insp input.in').first.fill('DOTX'); await pg.wait_for_timeout(1200)
         check(await pg.evaluate(dot) == 'rgb(245, 158, 11)', 'a change: orange dot on Save · Export, on a computer')

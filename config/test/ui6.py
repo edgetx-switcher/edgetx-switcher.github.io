@@ -56,7 +56,7 @@ async def main():
         check(await pg.locator('#bCheck').get_attribute('aria-label') == 'Prêt pour la radio', 'status: ready (aria-label)')
         check((await pg.locator('#bCheck').inner_text()).strip() == '', 'status: compact, no long label')
         check((await pg.locator('#bSave .lbl').inner_text()).strip() == 'Sauvegarder · Exporter', 'Save · Export button')
-        check((await pg.locator('#bOpen').inner_text()).strip() == 'Ouvrir · Importer', 'one button for Open and Import')
+        check((await pg.locator('#bOpen .lbl').text_content()).strip() == 'Ouvrir · Importer', 'one button for Open and Import')
         await pg.click('#bOpen'); await pg.wait_for_timeout(300)
         await pg.screenshot(path=f'{SHOTS}/63b_open_import.png')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
@@ -83,7 +83,7 @@ async def main():
         check('Ouvert' in await pg.locator('#modal').inner_text(), 'history: opened version kept')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await pg.click('.navitem.page >> nth=0'); await pg.wait_for_timeout(300)
-        await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(300)
 
         # ---- 4. help behind "?", help always visible, large text ----
@@ -114,9 +114,9 @@ async def main():
         check('Raccourcis clavier' in await pg.locator('#modal').inner_text(), 'shortcut list (?)')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await pg.keyboard.press('s'); await pg.wait_for_timeout(200)
-        check(await pg.locator('#stagebar .seg button.on').inner_text() == 'TEST', 'S: simulation')
+        check(await pg.locator('#bMode button.on').get_attribute('aria-label') == 'TEST', 'S: simulation')
         await pg.keyboard.press('e'); await pg.wait_for_timeout(200)
-        check(await pg.locator('#stagebar .seg button.on').inner_text() == 'EDITION', 'E: edition')
+        check(await pg.locator('#bMode button.on').get_attribute('aria-label') == 'EDITION', 'E: edition')
         await pg.keyboard.press('PageDown'); await pg.wait_for_timeout(250)
         check(await pg.locator('.navitem.page.on').get_attribute('aria-label') == 'Page 2', 'PageDown: page 2')
         await pg.keyboard.press('3'); await pg.wait_for_timeout(250)
@@ -207,7 +207,7 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(300)
         await pg.evaluate('(t) => { __fs.text = t; }', tiny)
         await pg.click('text=Ouvrir mon fichier'); await pg.wait_for_timeout(900)
-        await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(300)
+        await pg.click('#bEdit'); await pg.wait_for_timeout(300)
         check('narrow' in (await pg.get_attribute('#strip', 'class')).split(), 'phone: narrow layout')
         g = pg.locator('#strip .bub.grp').first
         if await g.count():

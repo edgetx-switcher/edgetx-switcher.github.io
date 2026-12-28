@@ -24,7 +24,7 @@ async def main():
     await pg.screenshot(path=f'{SHOTS}/32_openstruct.png')
     await pg.click('.recent button >> nth=0'); await pg.wait_for_timeout(600)
     await pg.screenshot(path=f'{SHOTS}/33_edit.png')
-    assert await pg.locator('#stagebar .seg button.on').inner_text() == 'TEST'
+    assert await pg.locator('#bMode button.on').get_attribute('aria-label') == 'TEST'
     await pg.wait_for_timeout(500)
     labs = await pg.locator('.stsrc').all_inner_texts(); print('labels', labs, await pg.locator('.stn').all_inner_texts())
     assert 'SE - CH5' in labs and 'SB - CH7' in labs, labs
@@ -42,7 +42,7 @@ async def main():
     pl = (await pg.evaluate('window.__played'))[n1:]; print('played', pl)
     assert len(pl) >= 2, 'key announcements not played'
     await pg.screenshot(path=f'{SHOTS}/34_sim.png')
-    await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
+    await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
     await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(200)
     await pg.locator('#insp input.in >> nth=0').fill('TinyWhoopX'); await pg.wait_for_timeout(300)
     await pg.click('#bSave'); await pg.wait_for_timeout(300)

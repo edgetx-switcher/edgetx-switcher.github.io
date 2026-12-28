@@ -76,7 +76,7 @@ async def clock(b, url, errs):
 
 async def head(b, url, errs):
     # Read / Write right after the name of the model; the same order of buttons on the two pages; nothing on top of anything else
-    BOX = "() => Object.fromEntries(['.brand', '#mvName', '#fname', '#bMode', '#bOpen', '#bUndo', '#bRedo', '#bCheck', '#bSave', '#bFull', '#bModel', '#bDocs', '#bTool', '#bQuit', '#uiLang'].map(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(); if (s === '#mvName' && r.width){ const q = document.createRange(); let R = 0; for (const c of e.children){ q.selectNodeContents(c); R = Math.max(R, q.getBoundingClientRect().right); } return [s, [r.left, R]]; } return [s, r.width ? [r.left, r.right] : null]; }).filter(x => x[1]).concat([['w', [document.querySelector('.top').scrollWidth, innerWidth]]]))"
+    BOX = "() => Object.fromEntries(['.brand', '#mvName', '#fname', '#bMode', '#bOpen', '#bUndo', '#bRedo', '#bCheck', '#bSave', '#bFull', '#bModel', '#bDocs', '#bTool', '#bQuit', '#uiLang'].map(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(); if (s === '#mvName' && r.width){ const q = document.createRange(); let R = 0; for (const c of e.children){ q.selectNodeContents(c); R = Math.max(R, q.getBoundingClientRect().right); } return [s, [r.left, R]]; } if (s === '#fname' && r.width) return [s, [r.left, Math.max(r.right, document.querySelector('#radioName').getBoundingClientRect().right)]]; return [s, r.width ? [r.left, r.right] : null]; }).filter(x => x[1]).concat([['w', [document.querySelector('.top').scrollWidth, innerWidth]]]))"
     for loc in ('fr-FR', 'en-US'):
         for big in (False, True):
             ctx, pg = await page(b, errs, viewport={'width':1500, 'height':850}, locale=loc); await ctx.add_init_script(PREF(big=big)); await start(pg, url); bad = []; far = []
@@ -86,9 +86,9 @@ async def head(b, url, errs):
                     l = sorted([(v, k) for k, v in o.items() if k != 'w']); bad += [(w, n, p[1], q[1]) for p, q in zip(l, l[1:]) if p[0][1] > q[0][0] + 1]
                     if o['w'][0] > o['w'][1]: bad.append((w, n, 'wider than the window', o['w']))
                 order = lambda o: [k for v, k in sorted((v, k) for k, v in o.items() if k in ('#bOpen', '#bUndo', '#bRedo', '#bCheck', '#bSave', '#bModel', '#bTool', '#bQuit'))]
-                if order(x) != order(y) or '#bMode' in x or '#bMode' not in y: bad.append((w, 'order', order(x), order(y)))
-                if y['#bMode'][1] > y['#bOpen'][0] or ('#mvName' in y and not 0 <= y['#bMode'][0] - y['#mvName'][1] <= 30) or (w <= 700 and y['#bMode'][0] > 12): far.append((w, y.get('#mvName'), y['#bMode'], y['#bOpen']))
-            check(not bad and not far, '%s%s: 12 widths, Read / Write beside the name, same order on both pages, nothing overlaps %r %r' % (loc, ', large text' if big else '', bad[:4], far[:3])); await ctx.close()
+                if order(x) != order(y) or '#bMode' not in x or '#bMode' not in y or (w <= 700 and abs(x['#bMode'][0] - y['#bMode'][0]) > 2): bad.append((w, 'order', order(x), order(y)))
+                if y['#bMode'][1] > y['#bOpen'][0] or ('#mvName' in y and not 0 <= y['#bMode'][0] - y['#mvName'][1] <= 30) or (w <= 700 and y['#bMode'][0] > 12) or x['#bMode'][1] > x['#bOpen'][0] or ('#fname' in x and not 0 <= x['#bMode'][0] - x['#fname'][1] <= 30): far.append((w, y.get('#mvName'), y['#bMode'], y['#bOpen']))
+            check(not bad and not far, '%s%s: 12 widths, Read / Write beside the name, same order on both pages (EDIT / TEST in the place of Read / Write), nothing overlaps %r %r' % (loc, ', large text' if big else '', bad[:4], far[:3])); await ctx.close()
 
 async def main():
     url, srv = serve_dist(); errs = []; todo = sys.argv[1:] or ['bips', 'trims_', 'clock', 'head']

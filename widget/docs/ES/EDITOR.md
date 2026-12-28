@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manual del editor
 
-Versión 0.21.1
+Versión 0.21.3
 
 > Este manual se tradujo con ayuda de IA y no lo ha revisado un hablante nativo. En caso de duda, los manuales en [inglés](../EN/EDITOR.md) y en [francés](../FR/EDITOR.md) son la referencia. Los nombres de los menús de EdgeTX se dejan en inglés. Las imágenes muestran el editor en inglés.
 
@@ -237,7 +237,7 @@ Bajo cada tecla se muestra el texto de su casilla, como en la radio.
 
 Sin modelo EdgeTX, el interruptor **Armado** y los rangos actúan solo sobre la pantalla.
 
-Haga clic en **EDIT** (en rojo) para cambiar los ajustes.
+Haga clic en **EDIT** para cambiar los ajustes.
 
 ### Los sticks y sus LED
 
@@ -311,7 +311,7 @@ Comprobado con los informes USB calculados por el firmware EdgeTX 2.12.5 compila
 
 ## Modo EDIT
 
-En modo **EDIT** (en rojo), haga clic en lo que quiera cambiar: sus ajustes se abren a la derecha. La vista previa sigue cada cambio. Sobre la pantalla y las teclas, el puntero del ratón es un lápiz en EDIT y una mano en TEST.
+En modo **EDIT** (en rojo), haga clic en lo que quiera cambiar: sus ajustes se abren a la derecha. La vista previa sigue cada cambio. Sobre la pantalla y las teclas, el puntero del ratón es un lápiz en EDIT y una mano en TEST. Este interruptor está en la barra superior, en el mismo lugar que Escritura / Lectura en la página Modelo; en un teléfono es **E** / **T**.
 
 ![Modo EDIT: ajustes del botón SW2](../EN/img/editor_edit.jpg)
 

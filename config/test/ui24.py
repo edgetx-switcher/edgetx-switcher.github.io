@@ -35,14 +35,14 @@ BAR = """() => { const c = document.querySelector('#scr'), k = Math.round(c.widt
 
 async def badge_checks(pg, name, kind):
     """E red blinking in EDITION, T green in TEST, in the corner; the bar outside the corner identical in both modes"""
-    await pg.locator('#stagebar .seg button >> nth=0').click(); await pg.wait_for_timeout(250)
+    await pg.locator('#stagebar .m-edit:visible, #bEdit:visible').click(); await pg.wait_for_timeout(250)
     reds, bars = [], set()
     for _ in range(30):
         reds.append(await pg.evaluate(CORNER, 'red') > 200); bars.add(await pg.evaluate(BAR)); await pg.wait_for_timeout(100)
     ch = sum(1 for a, b in zip(reds, reds[1:]) if a != b)
     check(any(reds) and not all(reds) and ch >= 4, '%s, %s bar, EDITION: red badge in the corner, blinking (%d changes)' % (name, kind, ch))
     check(len(bars) == 1, '%s, %s bar, EDITION: the rest of the bar never covered (%d different pictures)' % (name, kind, len(bars)))
-    await pg.locator('#stagebar .seg button >> nth=1').click(); await pg.wait_for_timeout(300)
+    await pg.locator('#stagebar .m-sim:visible, #bTest:visible').click(); await pg.wait_for_timeout(300)
     greens = []
     for _ in range(12):
         greens.append(await pg.evaluate(CORNER, 'green') > 200); await pg.wait_for_timeout(100)
@@ -66,10 +66,10 @@ async def main():
             async with pg.expect_file_chooser() as fc:
                 await pg.click('text=Ouvrir mon fichier')
             await (await fc.value).set_files(TOUCH); await pg.wait_for_timeout(900)
-            await pg.locator('#stagebar .seg button >> nth=1').click(); await pg.wait_for_timeout(300)
+            await pg.locator('#stagebar .m-sim:visible, #bTest:visible').click(); await pg.wait_for_timeout(300)
             on, ch = await series(pg, 1.5)
             check(not any(on), '%s, touch mode, TEST: nothing drawn over the virtual top bar' % name)
-            await pg.locator('#stagebar .seg button >> nth=0').click(); await pg.wait_for_timeout(300)
+            await pg.locator('#stagebar .m-edit:visible, #bEdit:visible').click(); await pg.wait_for_timeout(300)
             on, ch = await series(pg)
             check(any(on) and not all(on) and ch >= 4, '%s, touch mode, EDITION: "MODE EDITION" blinks in red in the top bar (%d changes)' % (name, ch))
             for _ in range(20):

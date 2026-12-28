@@ -34,11 +34,11 @@ async def main():
             for i in range(await pg.locator('#navlist .navitem.page').count()):
                 await pg.locator('#navlist .navitem.page >> nth=%d' % i).click(); await pg.wait_for_timeout(120)
                 for m in (0, 1):
-                    await pg.locator('#stagebar .seg button >> nth=%d' % m).click(); await pg.wait_for_timeout(150)
+                    await pg.locator('#bMode button >> nth=%d' % m).click(); await pg.wait_for_timeout(150)
                     out['%s p%d %s' % (key, i + 1, 'edit' if m == 0 else 'test')] = await pg.evaluate(GRAB, m == 1)
             if await pg.locator('.mchip[data-view=footer]').count():
                 await pg.locator('.mchip[data-view=footer]').click(); await pg.wait_for_timeout(150)
-                await pg.locator('#stagebar .seg button >> nth=0').click(); await pg.wait_for_timeout(150)
+                await pg.locator('#bEdit').click(); await pg.wait_for_timeout(150)
                 out['%s footer edit' % key] = await pg.evaluate(GRAB, False)
             await ctx.close()
         await b.close()

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handleiding van de editor
 
-Versie 0.21.1
+Versie 0.21.3
 
 > Deze handleiding is met hulp van AI vertaald en niet door een moedertaalspreker nagelezen. Bij twijfel gelden de handleidingen in het [Engels](../EN/EDITOR.md) en het [Frans](../FR/EDITOR.md). De namen van de EdgeTX-menu’s blijven in het Engels. De afbeeldingen tonen de editor in het Engels.
 
@@ -237,7 +237,7 @@ Onder elke toets staat de tekst van zijn vak, zoals op de zender.
 
 Zonder EdgeTX-model werken de schakelaar **Gearmd** en de bereiken alleen op het scherm.
 
-Klik op **EDIT** (rood) om de instellingen te wijzigen.
+Klik op **EDIT** om de instellingen te wijzigen.
 
 ### De sticks en hun leds
 
@@ -311,7 +311,7 @@ Gecontroleerd met de USB-rapporten van de firmware EdgeTX 2.12.5, gecompileerd u
 
 ## EDIT-modus
 
-Klik in de **EDIT**-modus (rood) op wat u wilt wijzigen: de instellingen openen rechts. Het voorbeeld volgt elke wijziging. Boven het scherm en de toetsen is de muisaanwijzer een potlood in EDIT en een hand in TEST.
+Klik in de **EDIT**-modus (rood) op wat u wilt wijzigen: de instellingen openen rechts. Het voorbeeld volgt elke wijziging. Boven het scherm en de toetsen is de muisaanwijzer een potlood in EDIT en een hand in TEST. Deze schakelaar staat in de bovenbalk, op dezelfde plaats als Schrijven / Lezen op de modelpagina; op een telefoon is het **E** / **T**.
 
 ![EDIT-modus: instellingen van de knop SW2](../EN/img/editor_edit.jpg)
 

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Instrukcja edytora
 
-Wersja 0.21.1
+Wersja 0.21.3
 
 > Ta instrukcja została przetłumaczona z pomocą AI i nie była sprawdzona przez native speakera. W razie wątpliwości wiążące są instrukcje po [angielsku](../EN/EDITOR.md) i [francusku](../FR/EDITOR.md). Nazwy menu EdgeTX pozostają po angielsku. Obrazy pokazują edytor po angielsku.
 
@@ -237,7 +237,7 @@ Pod każdym klawiszem widać tekst jego pola, jak na aparaturze.
 
 Bez modelu EdgeTX przełącznik **Uzbrojony** i zakresy działają tylko na ekran.
 
-Kliknij **EDIT** (na czerwono), aby zmienić ustawienia.
+Kliknij **EDIT**, aby zmienić ustawienia.
 
 ### Drążki i ich diody LED
 
@@ -311,7 +311,7 @@ Sprawdzono z raportami USB obliczonymi przez firmware EdgeTX 2.12.5 skompilowany
 
 ## Tryb EDIT
 
-W trybie **EDIT** (na czerwono) kliknij to, co chcesz zmienić: ustawienia otwierają się po prawej. Podgląd nadąża za każdą zmianą. Nad ekranem i klawiszami wskaźnik myszy jest ołówkiem w EDIT, a dłonią w TEST.
+W trybie **EDIT** (na czerwono) kliknij to, co chcesz zmienić: ustawienia otwierają się po prawej. Podgląd nadąża za każdą zmianą. Nad ekranem i klawiszami wskaźnik myszy jest ołówkiem w EDIT, a dłonią w TEST. Ten przełącznik jest na górnym pasku, w tym samym miejscu co Zapis / Odczyt na stronie modelu; na telefonie to **E** / **T**.
 
 ![Tryb EDIT: ustawienia przycisku SW2](../EN/img/editor_edit.jpg)
 

@@ -34,7 +34,7 @@ async def main():
         check(('EdgeTX Switcher Config ' + ver) in await pg.locator('#aboutVer').inner_text(), 'versions in the tool settings')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         # EDITION: the field of a page button
-        await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         await pg.click('#strip .key >> nth=1'); await pg.wait_for_timeout(300)
         await pg.fill('#inPopup', 'Moteur, coupe'); await pg.wait_for_timeout(300)
         await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD); await pg.click('text=Afficher le texte du fichier'); await pg.wait_for_timeout(300)
@@ -46,7 +46,7 @@ async def main():
         await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(300)
         check(await pg.locator('#insp >> text=Durée des fenêtres d’information').count() == 1, 'general setting: duration of the windows')
         # SIMULATION: pressing the button shows the window over the screen, then it goes
-        await pg.click('#stagebar .seg >> text="TEST"'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .m-sim:visible, #bTest:visible'); await pg.wait_for_timeout(200)
         await pg.click('#navlist .navitem.page >> nth=0'); await pg.wait_for_timeout(200)
         px = lambda: pg.evaluate('() => { const c = document.getElementById("scr"); const x = c.getContext("2d"); const d = x.getImageData(Math.floor(c.width * 0.2), Math.floor(c.height / 2), 1, 1).data; return [d[0], d[1], d[2]]; }')
         before = await px()

@@ -54,7 +54,7 @@ async def run(docs, lang):
         await pg.click('#wPlace'); await pg.wait_for_timeout(300); await pg.click('#wsPickDir'); await pg.wait_for_timeout(1500)
         await set_bg(pg)
         await shoot(pg, os.path.join(out, 'editor_simulation.jpg'))
-        await pg.click('#stagebar .seg >> text=' + t['edit']); await pg.wait_for_timeout(200)
+        await pg.click('#bEdit'); await pg.wait_for_timeout(200)
         await pg.click('.key >> nth=1'); await pg.wait_for_timeout(500)
         await shoot(pg, os.path.join(out, 'editor_edit.jpg'))
         # confirmation by telemetry: Status tab

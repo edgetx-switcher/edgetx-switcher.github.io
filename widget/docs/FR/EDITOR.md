@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.21.1
+Version 0.21.3
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre l'ensemble d'un modèle (fichier des boutons, modèle EdgeTX, réglages de la radio) depuis votre copie de la carte ou depuis la radio, vous le modifiez d'un clic, et il sauvegarde tout ensemble. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -235,7 +235,7 @@ Sous chaque touche s'affiche le texte de sa case, comme sur la radio.
 
 Sans modèle EdgeTX, l'interrupteur **Armé** et les plages agissent seuls sur l'écran.
 
-Cliquez sur **EDITION** (en rouge) pour modifier le paramétrage.
+Cliquez sur **EDITION** pour modifier le paramétrage.
 
 ### Les manches et leurs LEDs
 
@@ -309,7 +309,7 @@ Vérifié avec les trames USB calculées par le firmware EdgeTX 2.12.5 compilé 
 
 ## Le mode EDITION
 
-En mode **EDITION** (en rouge), cliquez sur ce que vous voulez modifier : ses réglages s'ouvrent à droite. L'aperçu suit chaque changement. Sur l'écran et les touches, le pointeur de la souris est un crayon en EDITION et une main en TEST.
+En mode **EDITION** (en rouge), cliquez sur ce que vous voulez modifier : ses réglages s'ouvrent à droite. L'aperçu suit chaque changement. Sur l'écran et les touches, le pointeur de la souris est un crayon en EDITION et une main en TEST. Ce bouton est dans la barre du haut, au même endroit qu'Écriture / Lecture sur la page Modèle ; sur un téléphone, c'est **E** / **T**.
 
 ![Le mode EDITION : réglages du bouton SW2](img/editor_edit.jpg)
 
@@ -1043,6 +1043,8 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.21.3 | **EDITION / TEST** est dans la barre du haut sur tous les écrans, avec l'aspect et la place d'Écriture / Lecture de la page Modèle (**E** / **T** sur un téléphone). La barre du haut reste toujours visible sur la page des boutons aussi. |
+| 0.21.2 | **Petits écrans** : les réglages de l'outil restent dans leur fenêtre ; sur un téléphone tenu droit, EDITION / TEST est le bouton **E** / **T** de la barre du haut, les pages de **Relier** ne montrent que leur numéro et **Tous** remplace « Tous les liens » ; les noms des touches ne sont plus coupés. Dans les 14 langues, les textes tiennent dans leurs boutons, grands caractères compris. Corrigé : sur téléphone, toucher une commande sur **Relier** ne peut plus actionner en même temps le bouton qui vient prendre sa place. |
 | 0.21.1 | **Relier** : un câble lâché sur la flèche au bout d'une carte est relié comme sur son nom. |
 | 0.21.0 | L'éditeur parle les **14 langues** de la radio et des manuels ; l'arabe s'écrit de droite à gauche. **Manuels en ligne**, dans la langue de l'éditeur, ouverts depuis la barre du haut, les réglages et l'aide de chaque réglage. **Relier** : la commande qui coupe les annonces est reliée à chaque réglage qu'elle fait taire et s'essaie avec lui ; les mots des besoins disent ce qui se passe vraiment (**Buzzer** : sonne ou arrêté ; **Puissance vidéo (mode PIT)** : puissance minimale ou normale). En TEST, les noms du tableau d'état ne sont plus joués : une annonce ne s'entend plus deux fois. **Réglages de l'outil** repliés par thème. **✕** ferme l'ensemble sur la page Modèle aussi ; fermer et quitter demandent toujours confirmation. |
 | 0.20.0 | **Relier** dit exactement ce que fait le modèle : valeur, texte et annonces de chaque position, calculés par le mixeur ; rôle de chaque position d'une commande ; carte **Couper les annonces**. **Scripts Lua du modèle**, quel qu'en soit l'auteur : lus, essayés, leurs annonces placées sur les commandes, exécutés dans **TEST**, copiés avec leurs sons. Une voie dont le nom convient à plusieurs fonctions (`OSD`, `LED`) est reconnue à ses valeurs, ou demandée. Profils de LEDs de Betaflight et écrans d'OSD d'INAV ajoutés aux besoins. Groupes de boutons de la radio, boutons des modèles EdgeTX 2.10 et 2.11, plateau d'hélicoptère et capteurs utilisés comme interrupteurs simulés comme sur la radio. Une fonction spéciale écrite par une ancienne version d'EdgeTX n'est plus montrée comme désactivée. Manuels traduits dans les 14 langues de la radio. |

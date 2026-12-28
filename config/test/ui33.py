@@ -51,7 +51,7 @@ async def main():
         # ================= the header =================
         ctx, pg = await page(b, errs); await pg.goto(url); await pg.wait_for_timeout(400)
         await place_with(pg, 'SD', card())
-        check(await pg.locator('#bHist').count() == 0 and not await pg.is_visible('#bMode'), 'buttons page: no History button, no Read / Write button')
+        check(await pg.locator('#bHist').count() == 0 and await pg.locator('#bWrite, #bRead').count() == 0, 'buttons page: no History button, no Read / Write button')
         await pg.click('#bModel'); await pg.wait_for_timeout(400)
         check(await pg.locator('#modelview h1, #modelview .mvro, #modelview .mvsum, #modelview .mvseg').count() == 0, 'Model page: no title, no frame at the top any more')
         y = await pg.evaluate("document.querySelector('.mvgt').getBoundingClientRect().top - document.querySelector('.top').getBoundingClientRect().bottom")

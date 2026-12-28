@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handbuch des Editors
 
-Version 0.21.1
+Version 0.21.3
 
 > Dieses Handbuch wurde mit KI-Unterstützung übersetzt und nicht von Muttersprachlern geprüft. Im Zweifel gelten die Handbücher auf [Englisch](../EN/EDITOR.md) und [Französisch](../FR/EDITOR.md). Die Namen der EdgeTX-Menüs bleiben englisch. Die Bilder zeigen den Editor auf Englisch.
 
@@ -237,7 +237,7 @@ Unter jeder Taste steht der Text ihres Feldes, wie auf der Fernsteuerung.
 
 Ohne EdgeTX-Modell wirken der Schalter **Scharf** und die Bereiche nur auf den Bildschirm.
 
-Klicken Sie auf **EDIT** (rot), um die Einstellungen zu ändern.
+Klicken Sie auf **EDIT**, um die Einstellungen zu ändern.
 
 ### Die Knüppel und ihre LEDs
 
@@ -311,7 +311,7 @@ Geprüft mit den USB-Berichten der aus den Quellen übersetzten Firmware EdgeTX 
 
 ## EDIT-Modus
 
-Klicken Sie im **EDIT**-Modus (rot) auf das, was Sie ändern möchten: Die Einstellungen öffnen sich rechts. Die Vorschau folgt jeder Änderung. Über dem Bildschirm und den Tasten ist der Mauszeiger in EDIT ein Stift und in TEST eine Hand.
+Klicken Sie im **EDIT**-Modus (rot) auf das, was Sie ändern möchten: Die Einstellungen öffnen sich rechts. Die Vorschau folgt jeder Änderung. Über dem Bildschirm und den Tasten ist der Mauszeiger in EDIT ein Stift und in TEST eine Hand. Dieser Schalter befindet sich in der oberen Leiste, an derselben Stelle wie Schreiben / Lesen auf der Modellseite; auf einem Telefon ist es **E** / **T**.
 
 ![EDIT-Modus: Einstellungen der Taste SW2](../EN/img/editor_edit.jpg)
 

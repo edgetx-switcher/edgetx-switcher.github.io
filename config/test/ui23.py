@@ -49,11 +49,11 @@ async def main():
             pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
             await open_tiny(pg, URL)
             # ---- TEST: the button and the green label ----
-            btns = await pg.locator('#stagebar .seg button').all_inner_texts()
+            btns = await pg.evaluate("[...document.querySelectorAll('#bMode button')].map(b => b.getAttribute('aria-label'))")
             check(btns == ['EDITION', 'TEST'], '%s: buttons EDITION and TEST %r' % (name, btns))
             check(await pg.evaluate(LABEL, 'green') > 150, '%s: "MODE TEST" in green on the screen' % name)
             # ---- EDITION: blinks, also after the forced race ----
-            await pg.locator('#stagebar .seg button >> nth=0').click(); await pg.wait_for_timeout(200)
+            await pg.locator('#stagebar .m-edit:visible, #bEdit:visible').click(); await pg.wait_for_timeout(200)
             await blinks(pg, name)
             # the race, exactly: the phase is read just before a half second, the picture is drawn just after it
             # (clock read inside paint()); the drawing is kept in the cache as the picture of the first phase
@@ -66,7 +66,7 @@ async def main():
                 # ---- Footer and Armé stay in place between EDITION and TEST ----
                 pos = []
                 for m in (0, 1, 0):
-                    await pg.locator('#stagebar .seg button >> nth=%d' % m).click(); await pg.wait_for_timeout(250)
+                    await pg.locator(('#stagebar .m-edit:visible, #bEdit:visible', '#stagebar .m-sim:visible, #bTest:visible')[m]).click(); await pg.wait_for_timeout(250)
                     pos.append(await pg.evaluate("() => [...document.querySelectorAll('#stagebar .togrow')].filter(e => e.innerText.trim() === 'Footer' || e.innerText.trim() === 'Armé').map(e => Math.round(e.getBoundingClientRect().left))"))
                 check(len(pos[0]) == 2 and pos[0] == pos[1] == pos[2], 'phone: Footer and Armé do not move between EDITION and TEST %r' % pos)
                 await pg.locator('#stagebar').screenshot(path=f'{SHOTS}/230_phone_stagebar.png')
@@ -79,11 +79,11 @@ async def main():
         await open_tiny(pg, URL)
         check(not await pg.evaluate(DOT), 'file just opened: no orange dot')
         await pg.mouse.click(5, 600); await pg.keyboard.press('e'); await pg.wait_for_timeout(200)
-        m1 = await pg.locator('#stagebar .seg button.on').inner_text()
+        m1 = await pg.locator('#bMode button.on').get_attribute('aria-label')
         await pg.keyboard.press('t'); await pg.wait_for_timeout(200)
-        m2 = await pg.locator('#stagebar .seg button.on').inner_text()
+        m2 = await pg.locator('#bMode button.on').get_attribute('aria-label')
         check(m1 == 'EDITION' and m2 == 'TEST', 'keys E and T switch EDITION / TEST (%s, %s)' % (m1, m2))
-        await pg.locator('#stagebar .seg button >> nth=0').click(); await pg.wait_for_timeout(200)
+        await pg.locator('#stagebar .m-edit:visible, #bEdit:visible').click(); await pg.wait_for_timeout(200)
         await pg.click('#strip .key >> nth=0'); await pg.wait_for_timeout(200)
         inp = pg.locator('#insp input.in').first; orig = await inp.input_value()
         await inp.fill('UNDOX'); await pg.wait_for_timeout(1700)

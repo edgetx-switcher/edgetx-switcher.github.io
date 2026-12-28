@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manual do editor
 
-Versão 0.21.1
+Versão 0.21.3
 
 > Este manual foi traduzido com ajuda de IA e não foi revisto por um falante nativo. Em caso de dúvida, os manuais em [inglês](../EN/EDITOR.md) e em [francês](../FR/EDITOR.md) são a referência. Os nomes dos menus do EdgeTX ficam em inglês. As imagens mostram o editor em inglês.
 
@@ -237,7 +237,7 @@ Por baixo de cada tecla é mostrado o texto da sua casa, como no rádio.
 
 Sem modelo EdgeTX, o interruptor **Armado** e os intervalos só agem sobre o ecrã.
 
-Clique em **EDIT** (a vermelho) para alterar as definições.
+Clique em **EDIT** para alterar as definições.
 
 ### Os sticks e os seus LED
 
@@ -311,7 +311,7 @@ Verificado com os relatórios USB calculados pelo firmware EdgeTX 2.12.5 compila
 
 ## Modo EDIT
 
-Em modo **EDIT** (a vermelho), clique no que quer alterar: as suas definições abrem-se à direita. A pré-visualização acompanha cada alteração. Sobre o ecrã e as teclas, o ponteiro do rato é um lápis em EDIT e uma mão em TEST.
+Em modo **EDIT** (a vermelho), clique no que quer alterar: as suas definições abrem-se à direita. A pré-visualização acompanha cada alteração. Sobre o ecrã e as teclas, o ponteiro do rato é um lápis em EDIT e uma mão em TEST. Este botão está na barra superior, no mesmo lugar que Escrita / Leitura na página Modelo; num telemóvel é **E** / **T**.
 
 ![Modo EDIT: definições do botão SW2](../EN/img/editor_edit.jpg)
 

@@ -47,7 +47,7 @@ async def main():
         await pg.click('#modal >> text=Choisir le lieu de travail…'); await pg.wait_for_timeout(400)
         await pg.click('#wsPickDir'); await pg.wait_for_selector('#wsPick'); await pg.wait_for_timeout(300)
         await pg.click('#modal .omodel >> nth=0'); await pg.wait_for_timeout(900)
-        await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
 
         # ---- 1. state of the sound under the field ----
         await pg.click('.key >> nth=0'); await pg.wait_for_timeout(600)

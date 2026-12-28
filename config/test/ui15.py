@@ -1,5 +1,5 @@
-# Phone layout: one compact top bar with every action visible, a full-screen button, the two top bars shown only
-# when the page is right at the top (hidden a few pixels down, not back when scrolling up mid-page, no blinking),
+# Phone layout: one compact top bar with every action visible, a full-screen button, the top bar always
+# there, the bar of the menus only when the page is right at the top (hidden a few pixels down, not back when scrolling up mid-page, no blinking),
 # the unsaved marker on the Export button
 import asyncio
 from playwright.async_api import async_playwright
@@ -34,22 +34,22 @@ async def main():
         await app.evaluate('(e) => e.scrollTo(0, 2)'); await pg.wait_for_timeout(120)
         check(await bars() == [True, True], 'a slight bounce at the top (2 px): both bars stay')
         await app.evaluate('(e) => e.scrollTo(0, 8)'); await pg.wait_for_timeout(120)
-        check(await bars() == [False, False], 'a few pixels down: both bars hide')
+        check(await bars() == [True, False], 'a few pixels down: the bar of the menus hides, the top bar stays')
         y8 = await app.evaluate('(e) => e.scrollTop')
         await pg.wait_for_timeout(300)
-        check(await bars() == [False, False] and await app.evaluate('(e) => e.scrollTop') == y8, 'no blinking: the bars stay hidden, the page does not jump back to the top (%d)' % y8)
+        check(await bars() == [True, False] and await app.evaluate('(e) => e.scrollTop') == y8, 'no blinking: the menus stay hidden, the page does not jump back to the top (%d)' % y8)
         for y in (150, 300, 450, 600):
             await app.evaluate('(e, y) => e.scrollTo(0, y)', y); await pg.wait_for_timeout(80)
-        check(not await pg.locator('header.top').is_visible() and not await pg.locator('#menus').is_visible(), 'scrolling down: the bars stay away')
+        check(await pg.locator('header.top').is_visible() and (await pg.locator('#bMode').bounding_box())['y'] >= 0 and not await pg.locator('#menus').is_visible(), 'scrolling down: the menus stay away, the top bar and E / T stay')
         scr = await pg.locator('#scr').bounding_box()
         await pg.screenshot(path=f'{SHOTS}/151_phone_scrolled.png')
         for y in (560, 300, 40, 6):
             await app.evaluate('(e, y) => e.scrollTo(0, y)', y); await pg.wait_for_timeout(80)
-        check(await bars() == [False, False], 'scrolling up mid-page: still hidden')
+        check(await bars() == [True, False], 'scrolling up mid-page: still hidden')
         await app.evaluate('(e) => e.scrollTo(0, 0)'); await pg.wait_for_timeout(120)
         check(await bars() == [True, True], 'right at the top: both bars come back')
         # unsaved marker on the Export button
-        await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         await pg.click('#strip .key >> nth=0'); await pg.wait_for_timeout(300)
         await pg.locator('#insp input.in').first.fill('ZZ'); await pg.wait_for_timeout(300)
         mark = await pg.evaluate("() => getComputedStyle(document.getElementById('bSave'), '::after').content")

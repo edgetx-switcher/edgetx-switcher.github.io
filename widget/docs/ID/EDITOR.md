@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Panduan editor
 
-Versi 0.21.1
+Versi 0.21.3
 
 > Panduan ini diterjemahkan dengan bantuan AI dan belum diperiksa oleh penutur asli. Bila ragu, panduan dalam bahasa [Inggris](../EN/EDITOR.md) dan [Prancis](../FR/EDITOR.md) menjadi rujukan. Nama menu EdgeTX tetap dalam bahasa Inggris. Gambar-gambar menampilkan editor dalam bahasa Inggris.
 
@@ -237,7 +237,7 @@ Di bawah setiap tombol tampil teks selnya, seperti di transmitter.
 
 Tanpa model EdgeTX, switch **Armed** dan rentang hanya memengaruhi layar.
 
-Klik **EDIT** (merah) untuk mengubah pengaturan.
+Klik **EDIT** untuk mengubah pengaturan.
 
 ### Stik dan LED-nya
 
@@ -311,7 +311,7 @@ Diperiksa dengan laporan USB yang dihitung firmware EdgeTX 2.12.5 yang dikompila
 
 ## Mode EDIT
 
-Dalam mode **EDIT** (merah), klik yang ingin Anda ubah: pengaturannya terbuka di kanan. Pratinjau mengikuti setiap perubahan. Di atas layar dan tombol, penunjuk tetikus berupa pensil di EDIT dan tangan di TEST.
+Dalam mode **EDIT** (merah), klik yang ingin Anda ubah: pengaturannya terbuka di kanan. Pratinjau mengikuti setiap perubahan. Di atas layar dan tombol, penunjuk tetikus berupa pensil di EDIT dan tangan di TEST. Sakelar ini ada di bilah atas, di tempat yang sama dengan Tulis / Baca pada halaman Model; pada ponsel berupa **E** / **T**.
 
 ![Mode EDIT: pengaturan tombol SW2](../EN/img/editor_edit.jpg)
 

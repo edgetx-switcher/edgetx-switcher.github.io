@@ -53,7 +53,7 @@ async def main():
         check(await pg.locator('#stage').count() == 1, 'open: file opened')
 
         # ---- 2. save a copy to the radio, slowly: the window stays, warns, shows the files, blocks the page ----
-        await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(150)
+        await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(150)
         await pg.click('.key >> nth=0'); await pg.wait_for_timeout(150)
         await pg.locator('#insp input.in').first.fill('ARMB'); await pg.wait_for_timeout(250)
         await pg.evaluate('() => { __pick = __radio; __slowRead = 15; }')

@@ -35,7 +35,7 @@ async def main():
         async def ready():
             await pg.wait_for_selector('#wsList, #wsAllSame, #wsStop', timeout=20000); await pg.wait_for_timeout(200)
         async def edit_label(v):
-            await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(150)
+            await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(150)
             await pg.click('.key >> nth=0'); await pg.wait_for_timeout(150)
             inp = pg.locator('#insp input.in').first; await inp.fill(v); await pg.wait_for_timeout(250)
 
@@ -308,7 +308,7 @@ async def main():
         await pg.screenshot(path=f'{SHOTS}/88_check_model.png')
         check('Ressources du modèle : inters logiques' in d, 'check panel: resources counted')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         await pg.click('.key >> nth=0'); await pg.wait_for_timeout(200)
         await pg.click('#insp >> text=Inter logique'); await pg.wait_for_timeout(300)
         nl = int(await pg.locator('#insp .outrow input[type=number]').last.input_value())

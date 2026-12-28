@@ -108,11 +108,13 @@ async def main():
             await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(450)
             return await pg.evaluate(f'() => {scroller}.scrollTop') - before
         for mode in ('EDITION', 'TEST'):
-            await pg.tap('#stagebar .seg >> text=' + mode); await pg.wait_for_timeout(300)
+            await pg.evaluate(f'() => {{ {scroller}.scrollTop = 0; }}'); await pg.wait_for_timeout(300)
+            await pg.tap('#stagebar .m-edit:visible, #bEdit:visible' if mode.startswith('ED') else '#stagebar .m-sim:visible, #bTest:visible'); await pg.wait_for_timeout(300)
             for sel, what in (('#strip .key.c2', 'a key'), ('#strip .key.c2 .kt', 'a key name'), ('#strip .bub', 'a bubble'), ('#scr', 'the screen')):
                 d = await swipe(sel, -250)
                 check(d > 80, '%s: a finger on %s scrolls the page (%d px)' % (mode.lower(), what, d))
-        await pg.tap('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(300)
+        await pg.evaluate(f'() => {{ {scroller}.scrollTop = 0; }}'); await pg.wait_for_timeout(300)
+        await pg.tap('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(300)
         await pg.evaluate(f'() => {{ {scroller}.scrollTop = 0; }}'); await pg.wait_for_timeout(150)
         a = await pg.locator('#strip .key.c1').bounding_box(); c3 = await pg.locator('#strip .key.c3').bounding_box()
         x0, y0 = a['x'] + a['width'] / 2, a['y'] + a['height'] / 2
@@ -195,7 +197,7 @@ async def main():
         check(await pg.locator('#bQuit').is_visible(), 'computer: Quit button shown')
         # quit (0.7.9): changes not saved → one question, Stay by default; confirmed → changes given up, page closes
         await pg.evaluate("() => { window.__closed = 0; window.close = () => { window.__closed++; }; }")
-        await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(200)
+        await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         await pg.click('#strip .key >> nth=0'); await pg.wait_for_timeout(200)
         await pg.locator('#insp input.in').first.fill('QUITX'); await pg.wait_for_timeout(1200)
         await pg.click('#bQuit'); await pg.wait_for_timeout(300)

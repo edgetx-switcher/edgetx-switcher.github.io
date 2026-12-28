@@ -43,7 +43,7 @@ async def main():
         check(not await cap.locator('.hbox').is_visible(), 'its long help stays hidden')
         await cap.locator('.qbtn').click(); await pg.wait_for_timeout(150)
         check(await cap.locator('.hbox').is_visible() and 'touches 1 à 6' in (await cap.locator('.hbox').inner_text()).lower(), 'the "?" opens the long help')
-        await pg.click('#stagebar .seg >> text=EDITION'); await pg.wait_for_timeout(250)
+        await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(250)
         sh = pg.locator('#striphelp')
         check((await sh.inner_text()).strip().startswith('Touches et groupes') and not await sh.locator('.hbox').is_visible(), 'edit: "Touches et groupes (?)" under the keys')
         await sh.locator('.qbtn').click(); await pg.wait_for_timeout(150)
@@ -104,7 +104,7 @@ async def main():
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
 
         # ---- 7. the preview keeps its letters: no canvas created while it animates ----
-        await pg.click('#stagebar .seg >> text="TEST"'); await pg.wait_for_timeout(600)
+        await pg.click('#stagebar .m-sim:visible, #bTest:visible'); await pg.wait_for_timeout(600)
         n = await pg.evaluate("""async () => { let n = 0; const ce = document.createElement.bind(document);
             document.createElement = (t, o) => { if (String(t).toLowerCase() === 'canvas') n++; return ce(t, o); };
             await new Promise(r => setTimeout(r, 1500)); document.createElement = ce; return n; }""")
@@ -121,7 +121,7 @@ async def main():
             bb = await pg.locator(sel).bounding_box()
             check(bb and bb['x'] >= 0 and bb['x'] + bb['width'] <= 412.5 and bb['width'] >= 30, 'large text: %s inside the screen (%r)' % (sel, bb and round(bb['x'] + bb['width'])))
         rows = await pg.evaluate("() => [...document.querySelectorAll('#stagebar .seg, #stagebar .togrow')].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top + r.height / 2), Math.round(r.right)]; })")
-        check(len(rows) == 6 and max(r[0] for r in rows) - min(r[0] for r in rows) <= 12 and max(r[1] for r in rows) <= 412, 'large text: EDITION, SIMULATION the four switches and the loudspeaker on one line (%r)' % rows)
+        check(len(rows) == 5 and max(r[0] for r in rows) - min(r[0] for r in rows) <= 12 and max(r[1] for r in rows) <= 412, 'large text (EDIT / TEST is in the top bar): the four switches and the loudspeaker on one line (%r)' % rows)
         await pg.screenshot(path=f'{SHOTS}/203_big_top.png')
         check(not errs, 'no page error %r' % errs)
         await b.close()
