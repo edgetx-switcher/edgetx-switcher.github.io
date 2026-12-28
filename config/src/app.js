@@ -426,7 +426,28 @@ function regroup(sec, s0, e0, s, e){
     for (const n of range(s, e)){ const b = sec.btn[n]; if (!b || b.kind !== 'def') sec.btn[n] = U.newBtn(n); }
   } else if (old && old.sws.length === 1) sec.groups.push(old);
   sec.groups.sort((a, b) => (a.sws[0] || 0) - (b.sws[0] || 0));
-  adaptRoles(sec, false, before);
+  const out = settleGv(sec, s); adaptRoles(sec, false, before);
+  if (out.length){ const by = new Map(); for (const x of out) by.set(x.n, (by.get(x.n) || []).concat(x.v)); toast([...by].map(([n, v]) => t('grpGvOut', {n, v:v.join(', ')})).join(' '), true); }
+}
+/* a global variable belongs to one group, or to one button outside any group: when a change of the groups leaves it to two of
+   them, the one with the most buttons keeps it (a tie: the bubble just moved). The value of the others is put aside on the
+   button (b.was, never written in the file) and comes back when it joins a group that drives this variable again */
+function settleGv(sec, s){
+  const gvOf = (o) => { const m = /^GV0*(\d+)=/.exec(o); return m ? +m[1] : 0; }, def = (n) => sec.btn[n] && sec.btn[n].kind === 'def' ? sec.btn[n] : null;
+  const grp = (n) => { const g = sec.groups[U.groupOf(sec, n)]; return g && !g.bad && g.sws.length > 1 ? g : null; }, has = (b, v) => b.outs.some(o => gvOf(o) === v), res = [];
+  for (let n = 1; n <= 6; n++){
+    const b = def(n), g = b && b.was && grp(n); if (!g) continue;
+    b.was = b.was.filter(o => { const v = gvOf(o); if (has(b, v)) return false; if (!g.sws.some(k => k !== n && def(k) && has(def(k), v))) return true; b.outs.push(o); return false; }); if (!b.was.length) delete b.was;
+  }
+  const own = new Map();   /* variable -> its owners -> their buttons */
+  for (let n = 1; n <= 6; n++){ const b = def(n); if (b) for (const o of b.outs){ const v = gvOf(o); if (!v) continue; const m = own.get(v) || own.set(v, new Map()).get(v), k = grp(n) || b; if (!m.has(k)) m.set(k, []); m.get(k).push(n); } }
+  for (const [v, m] of own){
+    if (m.size < 2) continue; const sig = (n) => def(n).outs.slice().sort().join(';'), l = [...m.values()];
+    if (l.every(a => a.length === 1 && !grp(a[0]) && sig(a[0]) === sig(l[0][0]))) continue;   /* linked buttons */
+    const keep = l.slice().sort((a, b) => b.length - a.length || (b.includes(s) ? 1 : 0) - (a.includes(s) ? 1 : 0))[0];
+    for (const a of l) if (a !== keep) for (const n of a){ const b = def(n); b.was = (b.was || []).filter(o => gvOf(o) !== v).concat(b.outs.filter(o => gvOf(o) === v)); b.outs = b.outs.filter(o => gvOf(o) !== v); res.push({n, v:'GV' + v}); }
+  }
+  return res;
 }
 function removeFromGroup(sec, n, isF){
   const gi = U.groupOf(sec, n); if (gi < 0) return;
@@ -692,7 +713,7 @@ function switcherApi(modelName){
     return out; };
   return {
     file:S.file, pages:c.pages.length, page:S.page, name:plainTxt(kvGet(c.pages[S.page], 'NAME')) || '',
-    buttons:row(c.pages[S.page], false, 'p' + S.page), footer:row(c.footer, true, 'footer'),
+    buttons:row(c.pages[S.page], false, 'p' + S.page), footer:row(c.footer, true, 'footer'), nb:U.nButtons(c),
     locked:isLocked(),
     press(n, isF){ press(n, isF, 'model'); },
     turn(d){ navPage(d); },
@@ -726,7 +747,7 @@ function testEngine(quiet){
   const sim = Test.sim; if (!sim || !tLinked || !S.sim) return; const c = S.cfg;
   const a = armSpec(), wasL = isLocked(); if (a) S.armed = armedAt(a, Test.pct(a.ch - 1)); const lk = isLocked(); if (lk !== wasL) tNav = null;
   const mt = U.gval(c, 'MUTE'); if (mt && Test.named(mt)){ const m = S.muteForce || Test.isOn(mt); if (m && !S.muted) Snd.stop(); S.muted = m; }
-  if (c.footer){ const f = footOn(); if (tFoot && !f && S.sim.secs.footer) S.sim.secs.footer.until = {}; tFoot = f; if (S.mode === 'test'){ S.footerShow = f; if (!f && S.view === 'footer') S.view = 'page'; } }
+  const f = !!c.footer && footOn(); if (tFoot && !f && S.sim.secs.footer) S.sim.secs.footer.until = {}; tFoot = S.footerShow = f;   /* one state for the two pages and the two modes */
   Test.write(switcherOutputs());
   const cn = U.isNum(U.gval(c, 'PAGE_COUNTER_GV')) ? +U.gval(c, 'PAGE_COUNTER_GV') : 0;
   if (cn){
@@ -763,7 +784,7 @@ function testShow(){
 function radioVoice(){ const m = /^\s*ttsLanguage:[ \t]*"?(\w+)"?/m.exec(W.radio || ''); return m ? m[1] : S.cfg ? voiceDir() : 'en'; }
 /* the Buttons page follows without being built again: the slider under the finger is left to it */
 function testStage(all){
-  testToggles(); if (MV.on || !S.cfg || $('#app').hidden) return;
+  testToggles(); if (MV.on || !S.cfg || $('#app').hidden) return; for (const e of document.querySelectorAll('[data-footnote]')) e.hidden = S.footerShow !== (e.dataset.footnote === 'true');
   let strip = false; if (testStage.foot !== S.footerShow){ testStage.foot = S.footerShow; strip = true; }
   for (const e of document.querySelectorAll('#simbar input[data-st]')){
     const k = +e.dataset.st, cell = S.cfg.status && S.cfg.status.cells[k]; if (!cell) continue; const v = S.sim.st[k], box = e.parentElement, fc = tLinked && Test.imposed(cell.ch - 1);
@@ -776,7 +797,7 @@ function testStage(all){
   clearTimeout(tThumb); tThumb = setTimeout(() => { if (S.cfg && !MV.on) drawThumbs([...document.querySelectorAll('#navlist canvas.thumb')]); }, 250);
 }
 /* Footer, Audio, Armed: the same switches on the two pages */
-function testToggles(){ const st = {foot:MV.on || S.mode === 'test' ? (tLinked ? tFoot : S.footerShow) : S.footerShow, audio:!S.muted, arm:S.armed, usb:USB.on}; for (const e of document.querySelectorAll('input[data-tt]')) if (e.checked !== !!st[e.dataset.tt]) e.checked = !!st[e.dataset.tt]; }
+function testToggles(){ const st = {foot:S.footerShow, audio:!S.muted, arm:S.armed, usb:USB.on}; for (const e of document.querySelectorAll('input[data-tt]')) if (e.checked !== !!st[e.dataset.tt]) e.checked = !!st[e.dataset.tt]; }
 /* after an action: the radio reacts at once */
 function testNow(){ if (!Test.sim) return; for (let k = 0; k < 2; k++) testTurn(4); Test.step(4); LUAUI.step(4); USB.hand(); testShow(); tMoved = Date.now(); testRun(); }
 /* TEST is shown, but no model goes with the buttons file: the line of the radio still tells so */
@@ -825,10 +846,11 @@ function testSlide(k, x){
 function testCell(k, d){ const cell = S.cfg.status.cells[k], vs = cell.vals.map(q => +q.v).sort((a, b) => a - b), now = +U.nearestVal(cell, S.sim.st[k] || 0).v, i = vs.indexOf(now) + d; if (i >= 0 && i < vs.length) testGo(cell.ch - 1, vs[i], (a, b) => U.nearestVal(cell, a) === U.nearestVal(cell, b)); }
 /* the switch that shows the Footer menu is held (its padlock closed on the Model page) or let go */
 function testFooter(on, still){
-  if (!linked()){ S.footerShow = on; if (!on && S.view === 'footer') S.view = 'page'; if (!still) refresh('all'); return; }
+  if (!linked()){ S.footerShow = on; if (!still) refresh('all'); return; }
   const L2 = footList(); S.footForce = false;
   if (on){ const x = L2.find(n => /^!?S/i.test(n) && Test.canSet(n)) || L2.find(n => Test.canSet(n)); if (!x || !Test.setOn(x, true)) S.footForce = true; }
   else { for (const n of L2) if (Test.isOn(n)) Test.setOn(n, false); const left = L2.find(n => Test.isOn(n)); if (left) toast(t('tHeld', {sw:left})); }
+  if (S.mode === 'edit' && !MV.on) tQuiet = true;   /* EDITION looks at the menu: nothing is announced */
   testNow(); if (!still && !MV.on) refresh('all');
 }
 /* the switch that cuts the announcements (MUTE) */
@@ -1176,14 +1198,14 @@ function turnPage(d){
 
 function setMode(m){
   if (!S.cfg || S.mode === m) return; S.mode = m;
-  if (m === 'test'){ S.sel = null; tQuiet = true; if (linked()){ if (S.cfg.footer && (S.footerShow || S.view === 'footer') && !footOn()) testFooter(true, true); else testShow(); } }   /* the Footer menu looked at in EDIT stays shown: its switch is held */
+  if (m === 'test'){ S.sel = null; tQuiet = true; if (linked()) testShow(); }
   refresh('all');
 }
 /* PageUp / PageDown: next page in both modes (in SIMULATION it turns the page like the radio) */
 function stepPage(d){
   const n = S.cfg.pages.length; if (!n) return;
   if (S.mode === 'test'){ navPage(d); return; }
-  S.view = 'page'; S.footerShow = false; S.page = (S.page + d + n) % n; S.sel = null; refresh('all');
+  S.view = 'page'; S.page = (S.page + d + n) % n; S.sel = null; refresh('all');
 }
 
 /* ---------- comfort: large text ---------- */
@@ -1231,7 +1253,7 @@ function startTour(force){
     const st = Tour.steps[Tour.i], last = Tour.i === Tour.steps.length - 1;
     const tgt = $(st.sel); if (tgt && tgt.scrollIntoView) try { tgt.scrollIntoView({block:'nearest'}); } catch (e) {}
     const nx = h('button', {class:'btn pri small', text:last ? t('tourEnd') : t('tourNext'), on:{click:next}});
-    bub.replaceChildren(h('div', {class:'tstep', text:t('tourStep', {i:Tour.i + 1, n:Tour.steps.length})}), h('h3', {text:st.title}), h('p', {text:st.text}),
+    bub.replaceChildren(closeX(end), h('div', {class:'tstep', text:t('tourStep', {i:Tour.i + 1, n:Tour.steps.length})}), h('h3', {text:st.title}), h('p', {text:st.text}),
       h('div', {class:'row'}, last ? null : h('button', {class:'btn small ghost', text:t('tourSkip'), on:{click:end}}), h('span', {style:'flex:1'}), Tour.i ? h('button', {class:'btn small', text:t('tourPrev'), on:{click:() => { Tour.i--; show(); }}}) : null, nx));
     bub.setAttribute('aria-label', st.title);
     place(); requestAnimationFrame(place); setTimeout(() => nx.focus(), 30);
@@ -1290,6 +1312,8 @@ function toast(m, withUndo){
   if (withUndo) el.append(h('button', {text:t('undo'), on:{click:() => { undo(); el.classList.remove('show'); }}}));
   el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), withUndo ? 7000 : 3500);
 }
+/* the cross at the top right of every window */
+const closeX = (f) => h('button', {class:'dlgx', type:'button', 'aria-label':t('close'), title:t('close'), svg:SVG.close, on:{click:f}});
 function dialog(title, body, buttons, opt){
   return new Promise(res => {
     const m = $('#modal');
@@ -1297,9 +1321,9 @@ function dialog(title, body, buttons, opt){
       if (!(opt && opt.nolog)){ let txt = ''; try { txt = d.querySelector('.dbody').innerText; } catch (e) {} logAdd(/échou|interromp|fail|stopp|erreur|error|refus/i.test(title + ' ' + txt) ? 'err' : 'dlg', title + (txt ? '\n' + txt.slice(0, 1500) : '') + '\n→ ' + (label || t('logClosed'))); }
       m.classList.remove('open'); m.replaceChildren(); document.removeEventListener('keydown', onKey); res(v);
     };
-    const onKey = (e) => { if (e.key === 'Escape') close(null); };
+    const onKey = (e) => { if (e.key === 'Escape'){ e.preventDefault(); close(null); } };
     const foot = h('footer', null, (buttons || [{l:t('ok'), v:true, pri:true}]).map(b => h('button', {class:'btn' + (b.pri ? ' pri' : '') + (b.danger ? ' danger' : ''), text:b.l, on:{click:() => close(typeof b.v === 'function' ? b.v() : b.v, b.l)}})));
-    const d = h('div', {class:'dlg', role:'dialog', 'aria-modal':'true', 'aria-label':title}, h('header', {text:title}), h('div', {class:'dbody'}, typeof body === 'function' ? body(close) : body), foot);
+    const d = h('div', {class:'dlg', role:'dialog', 'aria-modal':'true', 'aria-label':title}, h('header', null, h('span', {class:'dt', text:title}), closeX(() => close(null))), h('div', {class:'dbody'}, typeof body === 'function' ? body(close) : body), foot);
     m.replaceChildren(d); m.classList.add('open'); document.addEventListener('keydown', onKey);
     m.onclick = (e) => { if (e.target === m) close(null); };
     const f = d.querySelector('input,select,textarea') || foot.querySelector('.pri'); if (f) setTimeout(() => f.focus(), 30);
@@ -1340,7 +1364,7 @@ const Busy = {
       const okb = h('button', {class:'btn pri', id:'busyOk', text:t('ok'), on:{click:fin}});
       this.el.className = 'busy open ' + (ok ? 'done' : 'fail');
       this.el.replaceChildren(h('div', {class:'bzbox'},
-        h('div', {class:'bzhead'}, h('span', {class:'bzmark', 'aria-hidden':'true', text:ok ? '✓' : '✕'}), h('b', {text:ok ? t('bzDoneH') : t('bzFailH')})),
+        h('div', {class:'bzhead'}, h('span', {class:'bzmark', 'aria-hidden':'true', text:ok ? '✓' : '✕'}), h('b', {text:ok ? t('bzDoneH') : t('bzFailH')}), closeX(fin)),
         lines.filter(Boolean).map(x => h('p', {text:x})),
         ok ? h('p', {class:'bzeject', text:t('bzEject')}) : null,
         h('div', {class:'bzfoot'}, okb)));
@@ -1417,17 +1441,29 @@ async function quitApp(back){
   /* the changes are given up: no draft kept, and the browser's own "leave the page?" is not asked again */
   S.dirty = false; ls.del('etxm.draft'); leaving = true;
   logAdd('info', t('quit'));
-  if (back) history.back();
+  if (back && BackKey.step) history.back();
   window.close();
-  setTimeout(() => { if (!window.closed){ leaving = false; if (dirty){ S.dirty = true; refresh('top'); } toast(t(back ? 'quitBack' : 'quitFail')); } }, 500);
+  setTimeout(() => { if (!window.closed){ leaving = false; if (dirty){ S.dirty = true; refresh('top'); } dialog(t('quit'), h('p', {text:t('quitFail')}), null, {nolog:true}); } }, 500);   /* only a browser that never lets a page close itself */
   return true;
 }
-/* the Back key (or gesture) of a phone leaves the page at once: one step is kept in front of it, so that it closes the window shown, or asks */
+/* the Back key (or gesture) of a phone leaves the page at once: it is caught to close the window shown, or to ask. A CloseWatcher
+   does it without adding a step to the history: with a single step, the page may really close once the answer is given.
+   Without it (older browsers), one step is kept in front of the page */
 const BackKey = (() => {
-  let on = false; const arm = () => { if (on || window.self !== window.top || !isMobile()) return; try { history.pushState({etx:1}, ''); on = true; } catch (e) {} };
-  const start = () => { document.addEventListener('pointerup', arm, true); document.addEventListener('keyup', arm, true);
-    window.addEventListener('popstate', async () => { if (!on || leaving) return; on = false; if (Busy.on || $('#modal').classList.contains('open')){ if (!Busy.on) document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); arm(); return; } if (MV.on && MV.guard()){ arm(); return; } if (!(await quitApp(true))) arm(); }); };
-  return {start};
+  let on = false; const can = () => !on && window.self === window.top && isMobile(), api = {start, step:false};
+  function arm(){
+    if (!can()) return; try { if (window.CloseWatcher){ const w = new CloseWatcher(); w.onclose = () => { on = false; if (!leaving) back(); }; } else { history.pushState({etx:1}, ''); api.step = true; } on = true; } catch (e) {}
+  }
+  async function back(){
+    if (Busy.on || $('#modal').classList.contains('open')){ if (!Busy.on) document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); arm(); return; }
+    if (MV.on && MV.guard()){ arm(); return; }
+    const q = quitApp(true); if (window.CloseWatcher) arm(); if (!(await q)) arm();   /* Back again closes the question */
+  }
+  function start(){
+    document.addEventListener('pointerup', arm, true); document.addEventListener('keyup', arm, true);
+    window.addEventListener('popstate', () => { if (!on || leaving || !api.step) return; on = false; back(); });
+  }
+  return api;
 })();
 async function closeFile(){
   if (MV.on && MV.guard()) return;
@@ -2923,7 +2959,7 @@ async function openTool(){
               if (Struct.canPick()) away(() => openPlace(false))(); else dirIn.click(); }}}),
             Struct.pending && !Struct.ok() ? h('button', {class:'btn small', text:t('structReconnect', {name:Struct.pending.name}), on:{click:async () => { if (await Struct.reconnect()){ Snd.cache.clear(); await applyBg(); draw(); } }}}) : null,
             Struct.ok() || Struct.pending ? h('button', {class:'btn small danger', text:t('structForget'), on:{click:async () => { await Struct.forget(); Snd.cache.clear(); await applyBg(); draw(); }}}) : null)), [t('toolStructHelp'), Struct.canPick() ? t('structNoteFsa') : t('structNoteInput'), fsaInfo()].filter(Boolean).join('\n\n')),
-        S.cfg ? field(t('fileText'), h('div', {class:'row btns'}, h('button', {class:'btn small', svg:SVG.file, on:{click:away(() => { S.view = 'text'; S.sel = null; S.footerShow = false; refresh('all'); }, 1)}}, t('fileTextOpen'))), t('fileTextTool')) : null,
+        S.cfg ? field(t('fileText'), h('div', {class:'row btns'}, h('button', {class:'btn small', svg:SVG.file, on:{click:away(() => { S.view = 'text'; S.sel = null; refresh('all'); }, 1)}}, t('fileTextOpen'))), t('fileTextTool')) : null,
         field(t('toolBackup'), h('div', {class:'row btns'}, h('button', {class:'btn small', text:t('toolExport'), on:{click:exportTool}}), h('button', {class:'btn small', text:t('toolImport'), on:{click:async () => { if (window.showOpenFilePicker && window.self === window.top){ if (await pickToolFile()) draw(); } else impIn.click(); }}})), t('toolBackupHelp'))),
       grp('help', SVG.help, t('toolHelp'), t('toolHelpNow'),
         h('div', {class:'tslinks'}, docLink('editor', t('docEditor')), docLink('manual', t('docManual')),
@@ -3239,7 +3275,7 @@ function renderNav(){
   const c = S.cfg, nav = $('#navlist'), sx = nav.scrollLeft, sy = nav.scrollTop; nav.replaceChildren();
   /* small menu bar, always visible: general settings, footer menu, status table */
   const chip = (view, label, svg, pred, short) => h('button', {class:'mchip' + (S.view === view ? ' on' : ''), 'data-view':view, 'aria-pressed':String(S.view === view), title:label,
-    on:{click:() => { S.view = view; S.sel = null; if (view === 'footer') S.footerShow = true; else if (S.footerShow) S.footerShow = false; refresh('all'); }}, svg:svg}, h('span', {class:'ml', text:label}), h('span', {class:'ms', text:short}), issueDot(pred));
+    on:{click:() => { S.view = view; S.sel = null; refresh('all'); }}, svg:svg}, h('span', {class:'ml', text:label}), h('span', {class:'ms', text:short}), issueDot(pred));
   const menus = [chip('general', t('general'), SVG.gear, i => i.where.view === 'general', t('generalShort')), chip('footer', t('footer'), SVG.footer, i => i.where.view === 'footer', t('footerShort')), chip('status', t('status'), SVG.table, i => i.where.view === 'status', t('statusShort'))];
   /* always there (0.8.2): with the touch mode off it explains what the bar is for and offers to turn the mode on */
   menus.push(chip('topbar', t('topbar'), SVG.topbar, i => i.where.view === 'topbar', t('topbarShort')));
@@ -3248,7 +3284,7 @@ function renderNav(){
   c.pages.forEach((p, i) => {
     const sig = thumbSig(base, i), cv = thumbMem.get(sig) || h('canvas', {class:'thumb', width:240, height:160}); thumbMem.delete(sig); cvs.push(cv);
     const b = h('button', {class:'navitem page' + (S.page === i ? ' on' : ''), 'aria-current':S.page === i ? 'page' : null, draggable:'true', 'aria-label':t('page') + ' ' + (i + 1), title:t('pgDragTip'),
-      on:{click:() => { S.view = 'page'; S.page = i; S.sel = null; S.footerShow = false; refresh('all'); },
+      on:{click:() => { S.view = 'page'; S.page = i; S.sel = null; refresh('all'); },
         dragstart:(e) => { pd.from = i; pd.to = -1; pd.copy = false; b.classList.add('dragsrc'); e.dataTransfer.effectAllowed = 'copyMove'; try { e.dataTransfer.setData('text/plain', String(i)); } catch (x) {} },
         dragover:(e) => { if (pd.from < 0) return; e.preventDefault(); const copy = e.ctrlKey || e.altKey; e.dataTransfer.dropEffect = copy ? 'copy' : 'move'; pdOver(b, copy); },
         drop:(e) => { e.preventDefault(); const {from, to, copy} = pd; pdEnd(); if (from >= 0 && to >= 0) pageDrop(from, to, copy); },
@@ -3446,7 +3482,7 @@ function drawThumb(cv, i, w){
 let hits = [], mainF = null;
 function renderStageBar(){
   const bar = $('#stagebar'); bar.replaceChildren();
-  if (S.cfg.footer){ bar.append(h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', 'data-tt':'foot', checked:S.footerShow, on:{change:(e) => { if (S.mode === 'test'){ testFooter(e.target.checked); return; } S.footerShow = e.target.checked; if (S.mode === 'edit'){ if (!S.footerShow && S.view === 'footer'){ S.view = 'page'; S.sel = null; } else if (S.footerShow && S.view === 'page'){ S.view = 'footer'; S.sel = null; } } refresh('all'); }}}), h('span', {text:t('footerShort')}))); }
+  if (S.cfg.footer){ bar.append(h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', 'data-tt':'foot', checked:S.footerShow, on:{change:(e) => testFooter(e.target.checked)}}), h('span', {text:t('footerShort')}))); }
   /* Audio only acts in TEST; in EDITION its place stays empty, so Footer and Armé never move when the mode changes */
   if (U.gval(S.cfg, 'MUTE')) bar.append(h('label', {class:'togrow up' + (S.mode === 'test' ? '' : ' ghostslot'), 'aria-hidden':S.mode === 'test' ? null : 'true', inert:S.mode === 'test' ? null : ''}, h('input', {type:'checkbox', class:'tog', 'data-tt':'audio', checked:!S.muted, title:t('simMute', {sw:U.gval(S.cfg, 'MUTE')}), on:{change:(e) => testAudio(e.target.checked)}}), h('span', {text:t('audio')})));
   if (U.gval(S.cfg, 'LOCK_ARMED')) bar.append(h('label', {class:'togrow up'}, h('input', {type:'checkbox', class:'tog', id:'armTog', 'data-tt':'arm', checked:S.armed, on:{change:(e) => setArmed(e.target.checked)}}), h('span', {text:t('armedShort')})));
@@ -3524,11 +3560,11 @@ function drawMain(blink){
   /* a kept picture is used for 2 s at most, then drawn again: the blink can never stay stuck */
   if (blink && edit && frameCache.key === sceneN && frameCache.ph[ph] && frameCache.w === cv.width && frameCache.h === cv.height && Date.now() - frameCache.t < 2000){ ctx.drawImage(frameCache.ph[ph], 0, 0); return; }
   if (S.sim) S.sim.now = Date.now();
-  hits = paint(ctx, scr(), S.page, {footer:S.footerShow || S.view === 'footer', lock:isLocked(), t:performance.now(), sel:selForDraw(), modeLabel:true, ph,
+  hits = paint(ctx, scr(), S.page, {footer:S.footerShow, lock:isLocked(), t:performance.now(), sel:selForDraw(), modeLabel:true, ph,
     popup:S.mode === 'test' && S.sim && S.sim.pop && S.sim.pop.until > Date.now() ? S.sim.pop.txt : null});
   cv._k = k;
   /* 6 positions: yellow marker on the physical position when it is not the active button */
-  if (isSix() && S.mode === 'test' && S.sim && S.sim.six && !isLocked() && !(S.footerShow || S.view === 'footer')){
+  if (isSix() && S.mode === 'test' && S.sim && S.sim.six && !isLocked() && !S.footerShow){
     const hb = hits.find(x => x.kind === 'btn' && !x.footer && x.n === S.sim.six);
     if (hb && !(maskOf(S.cfg.pages[S.page], S.page, false, 6) & (1 << (S.sim.six - 1)))){
       const r = Math.max(3, Math.floor(Math.min(hb.w, hb.h) * 0.09)), x = hb.x + hb.w - r - 4, y = hb.y + r + 4;
@@ -3559,7 +3595,7 @@ function onCanvasClick(e){
     }
     return;
   }
-  if (hit.kind === 'btn'){ if (hit.footer) S.view = 'footer'; else if (S.view !== 'page'){ S.view = 'page'; S.footerShow = false; } S.sel = {kind:'btn', n:hit.n}; }
+  if (hit.kind === 'btn'){ S.view = hit.footer ? 'footer' : 'page'; S.sel = {kind:'btn', n:hit.n}; }
   else if (hit.kind === 'ind'){ S.view = 'page'; const sec = curSec(); const gi = sec ? U.groupOf(sec, hit.mem[0]) : -1; S.sel = gi >= 0 ? {kind:'grp', gi} : {kind:'btn', n:hit.mem[0]}; }
   else if (hit.kind === 'st'){ S.view = 'status'; S.sel = {kind:'st', n:hit.n}; }
   else if (hit.kind === 'title'){ S.view = 'page'; S.sel = null; setTimeout(() => { const n = $('#f-name'); if (n) n.focus(); }, 30); }
@@ -3574,7 +3610,7 @@ function drawCompare(box){
   for (const fig of box.children){
     const cv = fig.querySelector('canvas'), k = cv.dataset.s, [W, H, tb] = RADIO.screen(k);
     cv.width = W; cv.height = H + tb;
-    paint(cv.getContext('2d'), k, S.page, {footer:S.footerShow || S.view === 'footer', lock:isLocked(), t:0});
+    paint(cv.getContext('2d'), k, S.page, {footer:S.footerShow, lock:isLocked(), t:0});
     fig.classList.toggle('on', k === scr());
     const r = radioOf(k);
     fig.querySelector('figcaption').textContent = k.replace('x', ' × ') + ' — ' + U.RADIOS.filter(x => x.scr === k).map(x => x.model).join(', ') + (r.err ? ' — ⚠ ' + r.err.msg : '');
@@ -3599,11 +3635,11 @@ function renderStrip(){
   const showFor = ['page', 'footer'].includes(S.view) || (S.mode === 'test') || other;
   const c = S.cfg;
   if (!showFor){ box.replaceChildren(); help.textContent = ''; return; }
-  const isF = S.view === 'footer' || (S.mode === 'test' && S.footerShow);
+  const isF = S.mode === 'test' ? S.footerShow : S.view === 'footer';
   const sec = isF ? c.footer : c.pages[S.page];
   if (!sec){ box.replaceChildren(); help.textContent = ''; return; }
   /* a key touched there opens its page with that key chosen */
-  const goKey = (i) => { S.view = 'page'; S.footerShow = false; S.sel = {kind:'btn', n:i}; refresh('all'); };
+  const goKey = (i) => { S.view = 'page'; S.sel = {kind:'btn', n:i}; refresh('all'); };
   const n = U.nButtons(c), map = U.buttonsMap(c).filter(x => x !== '-');
   const grid = h('div', {class:'grid', style:'--n:' + n});
   const editing = S.mode === 'edit';
@@ -3722,7 +3758,7 @@ function startDrag(e, side, bu){
 const cp = {timer:0, src:null, armed:false, active:false, tgt:null, hov:null, hovT:0, x:0, y:0, ring:null, key:null, swallow:0, off:null};
 const refSame = (a, b) => a.kind === b.kind && (a.kind === 'footer' || a.i === b.i);
 const secIn = (cc, ref) => ref.kind === 'footer' ? cc.footer : cc.pages[ref.i];
-const stripRef = () => (S.view === 'footer' || (S.mode === 'test' && S.footerShow)) ? {kind:'footer'} : {kind:'page', i:S.page};
+const stripRef = () => (S.mode === 'test' ? S.footerShow : S.view === 'footer') ? {kind:'footer'} : {kind:'page', i:S.page};
 function cpLabel(x){
   if (x.type === 'cell') return t('cpCell', {n:x.n});
   if (x.ref.kind === 'footer') return t('cpFtrBtn', {n:x.n});
@@ -3797,7 +3833,7 @@ function cpMove(x, y){
   if (hk && cp.src.type === 'btn'){
     const here = hit.type === 'page' ? (S.view === 'page' && S.page === hit.i) : S.view === 'footer';
     if (!here && cp.hov !== hk){ cp.hov = hk; clearTimeout(cp.hovT); cp.hovT = setTimeout(() => {
-      if (hit.type === 'page'){ S.view = 'page'; S.page = hit.i; S.footerShow = false; } else { if (!S.cfg.footer) return; S.view = 'footer'; }
+      if (hit.type === 'page'){ S.view = 'page'; S.page = hit.i; } else { if (!S.cfg.footer) return; S.view = 'footer'; }
       S.sel = null; refresh('all'); cpDraw(); }, 600); }
   } else { cp.hov = null; clearTimeout(cp.hovT); }
   const ok = hit && hit.type === cp.src.type && !(hit.type === 'btn' ? (refSame(hit.ref, cp.src.ref) && hit.n === cp.src.n) : hit.n === cp.src.n);
@@ -3962,7 +3998,7 @@ async function cpConfirm(src, tgt){
   if (r !== 'go') return;
   const fz = fit(); cand = fz.cc; if (fz.errs.length){ toast(t('cpErr')); return; }
   change(cc => { secIn(cc, tgt.ref).btn[tgt.n] = secIn(cand, tgt.ref).btn[tgt.n]; setType(cc); if (fz.lockMove){ const s2 = secIn(cc, src.ref).btn[src.n]; if (s2) s2.opts = (s2.opts || []).filter(o => o.k !== 'LOCK'); } }, {resetSim:true});
-  if (tgt.ref.kind === 'footer') S.view = 'footer'; else { S.view = 'page'; S.page = tgt.ref.i; S.footerShow = false; }
+  if (tgt.ref.kind === 'footer') S.view = 'footer'; else { S.view = 'page'; S.page = tgt.ref.i; }
   S.sel = {kind:'btn', n:tgt.n}; refresh('all'); toast(t('cpDone', {b:cpLabel(tgt)}));
 }
 const unstamp = (o) => { if (Array.isArray(o)) return o.map(unstamp); if (o && typeof o === 'object'){ const r = {}; for (const [k, v] of Object.entries(o)) if (!['raw', 'sig0', 'sk', 'line', 'rawLine', 'ord', 'cm0'].includes(k)) r[k] = unstamp(v); return r; } return o; };
@@ -4680,9 +4716,11 @@ function unknownCard(sec){
   return card(t('unknownLines'), null, h('p', {class:'help', text:t('unknownHelp')}),
     sec.unknown.filter(u => !u.dupHeader).map(u => h('div', {class:'outrow'}, h('span', {class:'what', text:'?'}), h('code', {text:u.raw}), h('button', {class:'btn small ghost', svg:SVG.trash, 'aria-label':t('remove'), on:{click:() => change(() => { const i = sec.unknown.indexOf(u); if (i >= 0) sec.unknown.splice(i, 1); })}}))));
 }
+/* why the preview does not show what this tab sets: the Footer switch alone shows or hides the menu */
+function footNote(when){ return h('p', {class:'help footnote', 'data-footnote':String(when), hidden:S.footerShow !== when ? '' : null, text:t(when ? 'stHidden' : 'footHidden')}); }
 function footerCard(){
   const c = S.cfg, f = c.footer;
-  const body = [tog(t('footerOn'), !!f, (on) => { change(cc => { cc.footer = on ? U.newFooter() : null; }, {resetSim:true}); S.footerShow = on; S.sel = null; refresh('all'); }, t('footerHelp'))];
+  const body = [tog(t('footerOn'), !!f, (on) => { change(cc => { cc.footer = on ? U.newFooter() : null; }, {resetSim:true}); S.sel = null; testFooter(on); }, t('footerHelp'))];
   if (f){
     const sw = U.splitList(kvGet(f, 'SWITCH') || 'SF_');
     body.push(field(t('fSwitch'), swListUI(sw, (l) => change(cc => kvSet(cc.footer, 'SWITCH', l.join(', '))), {min0:false}), t('fSwitchHelp')));
@@ -4692,7 +4730,7 @@ function footerCard(){
     if (f.unknown.length) body.push(unknownCard(f));
     body.push(issuesSlot(x => x.where.view === 'footer' && !x.where.sw));
   }
-  return card(t('footerCard'), null, ...fold('footer', body));
+  if (f) body.unshift(footNote(false)); return card(t('footerCard'), null, ...fold('footer', body));
 }
 /* status table */
 function statusUI(){
@@ -4711,7 +4749,7 @@ function statusUI(){
     if (s.unknown.length) body.push(unknownCard(s));
     body.push(issuesSlot(x => x.where.view === 'status' && !x.where.cell && !x.where.tele));
   }
-  out.push(card(t('statusCard'), null, ...body));
+  if (c.footer && s) body.unshift(footNote(true)); out.push(card(t('statusCard'), null, ...body));
   if (s && S.sel && S.sel.kind === 'st') out.push(cellCard(S.sel.n));
   out.push(...TELEUI.cards());
   return out;
@@ -4920,8 +4958,7 @@ function whereLabel(w){
 function goTo(w){
   if (MV.on){ if (MV.guard()) return; MV.close(); }   /* asked from the check panel over the Model page */
   S.view = w.view === 'text' ? 'text' : w.view; S.sel = null;
-  if (w.view === 'page'){ S.page = Math.max(0, w.page); S.footerShow = false; }
-  if (w.view === 'footer') S.footerShow = true;
+  if (w.view === 'page'){ S.page = Math.max(0, w.page); }
   if (w.sw) S.sel = {kind:'btn', n:w.sw}; else if (w.group !== undefined) S.sel = {kind:'grp', gi:w.group};
   if (w.cell) S.sel = {kind:'st', n:w.cell};
   if (w.tele) TELEUI.state.open = w.tele === true ? 0 : w.tele;

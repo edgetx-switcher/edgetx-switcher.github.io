@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manual del editor
 
-Versión 0.21.3
+Versión 0.21.4
 
 > Este manual se tradujo con ayuda de IA y no lo ha revisado un hablante nativo. En caso de duda, los manuales en [inglés](../EN/EDITOR.md) y en [francés](../FR/EDITOR.md) son la referencia. Los nombres de los menús de EdgeTX se dejan en inglés. Las imágenes muestran el editor en inglés.
 
@@ -102,7 +102,7 @@ En un móvil, los archivos guardados van a la carpeta **Downloads**. Cópielos d
 
 **Más espacio para la pantalla de la radio:**
 - el botón **⛶ Full screen**, en la barra superior, oculta la barra de direcciones del navegador y la barra del móvil; el mismo botón (o el gesto Atrás) sale de ese modo;
-- la barra superior y las pestañas **Global · Footer · Estado** solo se muestran cuando la página está arriba del todo: desaparecen en cuanto baja unos píxeles y vuelven al subir al principio;
+- las pestañas **Global · Footer · Estado** solo se muestran cuando la página está arriba del todo: desaparecen en cuanto baja unos píxeles y vuelven al subir al principio; la barra superior queda siempre visible;
 - la barra solo conserva los botones de acción, que se reparten su ancho, incluso con texto grande: el nombre del archivo se muestra en la vista previa, y el idioma y el registro están en los ajustes de la herramienta ⚙️; un punto naranja en **Guardar · Exportar** indica cambios sin guardar;
 - las ayudas largas se resumen en unas palabras seguidas de un **?**: tóquelo para leer la ayuda completa.
 
@@ -353,7 +353,7 @@ Encima de la pantalla, las teclas de un mismo grupo están reunidas en una **bur
 - **los tiradores**: cuando el puntero está sobre la fila, o cuando la burbuja está elegida (toque una de sus teclas), aparece un tirador fino en cada extremo, incluido el borde de la fila. Estírelo hacia fuera para añadir un botón vecino, hacia dentro para quitar uno (por ejemplo, el tirador derecho de un grupo SW4–SW6 llevado a SW5 deja SW6 solo). En un móvil, los tiradores están bajo la fila, unidos al borde de la burbuja por una fina línea de puntos;
 - **una pulsación larga** en una tecla: un anillo se llena a su alrededor. Una vez cerrado, toque las teclas vecinas para añadirlas al grupo o quitarlas. Una **marca verde** señala la tecla inicial: tóquela, o pulse Intro, para confirmar. Esc cancela todo el agrupamiento en curso.
 
-El tipo del grupo, RADIO o EXCLUSIVE, se elige en sus ajustes.
+El tipo del grupo, RADIO o EXCLUSIVE, se elige en sus ajustes. Una variable global pertenece a un solo grupo: un botón que sale de él ya no la controla, y un mensaje lo indica. De vuelta en el grupo, recupera su valor.
 
 ### Menú Footer, tabla de estado y ajustes generales
 
@@ -363,7 +363,7 @@ Las pestañas de la parte superior de la columna derecha abren:
 - **Estado** (tabla de estado): sus casillas, los canales vigilados, el texto de cada valor y la confirmación por telemetría;
 - **Global** (ajustes generales): el idioma, los mandos que cambian de página, los anuncios, los colores, el bloqueo en vuelo, el modo táctil y el selector de 6 posiciones.
 
-En los ajustes generales y la tabla de estado, las teclas de la página actual siguen visibles con sus burbujas, como en el menú Footer. Toque una para editarla: se abre su página, con esa tecla elegida.
+En los ajustes generales y la tabla de estado, las teclas de la página actual siguen visibles con sus burbujas, como en el menú Footer. Toque una para editarla: se abre su página, con esa tecla elegida. Solo el interruptor **Footer**, encima de las teclas (o el mando que lo muestra), muestra u oculta este menú en la vista previa: cambiar de pestaña o de página no lo cambia.
 
 Un enlace **Valor por defecto** devuelve un ajuste a su valor original.
 
@@ -940,13 +940,13 @@ La **✕** de la barra superior, en la página Botones y en la página Modelo, c
 
 En un ordenador, el pequeño pictograma de salida, en el extremo derecho de la barra superior, cierra el editor. No aparece en un móvil ni en una tableta: Android e iOS conservan la aplicación en memoria, y su propio gesto de cierre es mejor.
 
-El editor pregunta siempre antes de cerrar un conjunto o de salir, aunque todo esté guardado. También preguntan el botón Atrás de un móvil y la cruz de la ventana. Si algo no está guardado, la pregunta es **¿Descartar los cambios?**: **Quedarse** (la opción propuesta) le deja en la página para guardar; **Salir sin guardar** cierra el editor y esos cambios se pierden. Si el navegador no permite que la página se cierre sola (una pestaña normal), un mensaje lo dice: cierre la pestaña.
+El editor pregunta siempre antes de cerrar un conjunto o de salir, aunque todo esté guardado. También preguntan el botón Atrás de un móvil y la cruz de la ventana. Si algo no está guardado, la pregunta es **¿Descartar los cambios?**: **Quedarse** (la opción propuesta) le deja en la página para guardar; **Salir sin guardar** cierra el editor y esos cambios se pierden. Si el navegador no permite que la página se cierre sola (una pestaña normal), un mensaje lo dice: cierre la pestaña. Al cerrar la ventana con su propia cruz, la pregunta es la del navegador, cuyo texto no se puede cambiar.
 
 ## Ajustes de la herramienta
 
 El engranaje ⚙️, arriba a la derecha, abre los ajustes del editor. No cambian nada en el archivo de la radio. La ayuda de cada parte está tras el **?** junto a su título. Abajo se indican la versión del editor y la versión de EdgeTX Switcher que instala; el mismo texto aparece al pasar el ratón sobre el nombre de la herramienta, arriba a la izquierda, y en el registro. Debajo: la dirección de la página oficial y **Informar de un problema** (véase [Comunicar un problema](#comunicar-un-problema)).
 
-Los ajustes están plegados por temas. Toque una línea para abrirla; lo elegido se escribe al final. El libro 📖 de la barra superior abre los manuales en línea, en el idioma del editor.
+Los ajustes están plegados por temas. Toque una línea para abrirla; lo elegido se escribe al final. El libro 📖 de la barra superior abre los manuales en línea, en el idioma del editor. La cruz de arriba a la derecha cierra la ventana de los ajustes, como todas las demás ventanas.
 
 - **Pantalla**: idioma, ajustes mostrados, texto grande, ayuda, fondo de la vista previa;
 - **Radio y tamaños de pantalla**: la radio de la vista previa, la forma de sus teclas, la vista previa en todos los tamaños de pantalla;

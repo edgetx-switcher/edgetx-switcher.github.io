@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handleiding van de editor
 
-Versie 0.21.3
+Versie 0.21.4
 
 > Deze handleiding is met hulp van AI vertaald en niet door een moedertaalspreker nagelezen. Bij twijfel gelden de handleidingen in het [Engels](../EN/EDITOR.md) en het [Frans](../FR/EDITOR.md). De namen van de EdgeTX-menu’s blijven in het Engels. De afbeeldingen tonen de editor in het Engels.
 
@@ -102,7 +102,7 @@ Op een telefoon komen opgeslagen bestanden in de map **Downloads**. Kopieer ze d
 
 **Meer ruimte voor het scherm van de zender:**
 - de knop **⛶ Full screen** in de bovenbalk verbergt de adresbalk van de browser en de balk van de telefoon; met dezelfde knop (of het gebaar Terug) sluit u dat af;
-- de bovenbalk en de tabbladen **Globaal · Footer · Status** zijn alleen helemaal bovenaan de pagina te zien: ze verdwijnen zodra u een paar pixels omlaag scrolt en komen terug als u weer naar boven scrolt;
+- de tabbladen **Globaal · Footer · Status** zijn alleen helemaal bovenaan de pagina te zien: ze verdwijnen zodra u een paar pixels omlaag scrolt en komen terug als u weer naar boven scrolt; de bovenbalk blijft altijd zichtbaar;
 - in de balk blijven alleen de actieknoppen, die de breedte delen, ook bij grote tekst: de bestandsnaam staat in het voorbeeld, taal en logboek staan in de instellingen van het hulpmiddel ⚙️; een oranje punt op **Opslaan · Exporteren** wijst op niet-opgeslagen wijzigingen;
 - lange hulpteksten zijn samengevat in enkele woorden gevolgd door een **?**: raak dat aan om de hele hulp te lezen.
 
@@ -353,7 +353,7 @@ Boven het scherm staan de toetsen van een groep samen in een **bel**. Er zijn tw
 - **de grepen**: staat de aanwijzer boven de rij, of is de bel gekozen (raak een van haar toetsen aan), dan verschijnt aan elk uiteinde een dunne greep, ook aan de rand van de rij. Trek hem naar buiten om een buurknop toe te voegen, naar binnen om er een weg te halen (de rechtergreep van een groep SW4–SW6 naar SW5 getrokken laat bijvoorbeeld SW6 alleen). Op een telefoon zitten de grepen onder de rij, met een fijne stippellijn aan de rand van de bel verbonden;
 - **een lange druk** op een toets: eromheen vult zich een ring. Is die gesloten, raak dan de buurtoetsen aan om ze aan de groep toe te voegen of eruit te halen. Een **groen vinkje** markeert de begintoets: raak het aan, of druk op Enter, om te bevestigen. Esc annuleert de hele lopende groepering.
 
-Het type van de groep, RADIO of EXCLUSIVE, kiest u in de instellingen ervan.
+Het type van de groep, RADIO of EXCLUSIVE, kiest u in de instellingen ervan. Een globale variabele hoort bij één groep: een knop die de groep verlaat, stuurt haar niet meer aan, en een melding zegt dat. Terug in de groep krijgt hij zijn waarde weer.
 
 ### Footer-menu, statustabel en algemene instellingen
 
@@ -363,7 +363,7 @@ De tabbladen bovenaan de rechterkolom openen:
 - **Status** (statustabel): haar vakken, de gevolgde kanalen, de tekst van elke waarde en de bevestiging via telemetrie;
 - **Globaal** (algemene instellingen): de taal, de bedieningen die bladeren, de meldingen, de kleuren, de vergrendeling tijdens de vlucht, de aanraakmodus en de 6-standenschakelaar.
 
-In de algemene instellingen en de statustabel blijven de toetsen van de huidige pagina met hun bellen zichtbaar, zoals bij het Footer-menu. Raak er een aan om hem te bewerken: zijn pagina opent, met die toets gekozen.
+In de algemene instellingen en de statustabel blijven de toetsen van de huidige pagina met hun bellen zichtbaar, zoals bij het Footer-menu. Raak er een aan om hem te bewerken: zijn pagina opent, met die toets gekozen. Alleen de schakelaar **Footer**, boven de toetsen (of de bediening die het toont), toont of verbergt dit menu in het voorbeeld: van tabblad of pagina wisselen verandert dat niet.
 
 Een link **Standaardwaarde** zet een instelling terug op haar oorspronkelijke waarde.
 
@@ -940,13 +940,13 @@ Het **✕** van de bovenbalk, op de pagina Knoppen en op de pagina Model, sluit 
 
 Op een computer sluit het kleine uitgangspictogram, uiterst rechts in de bovenbalk, de editor. Op een telefoon of tablet staat het er niet: Android en iOS houden de app in het geheugen, en hun eigen sluitgebaar werkt beter.
 
-De editor vraagt het altijd voordat hij een set sluit of stopt, ook als alles is opgeslagen. De Terug-toets van een telefoon en het kruis van het venster vragen het ook. Is er iets niet opgeslagen, dan is de vraag **Wijzigingen verwerpen?**: **Blijven** (de voorgestelde keuze) houdt u op de pagina om op te slaan; **Afsluiten zonder opslaan** sluit de editor, en deze wijzigingen gaan verloren. Laat de browser niet toe dat de pagina zichzelf sluit (een gewoon tabblad), dan zegt een melding dat: sluit het tabblad.
+De editor vraagt het altijd voordat hij een set sluit of stopt, ook als alles is opgeslagen. De Terug-toets van een telefoon en het kruis van het venster vragen het ook. Is er iets niet opgeslagen, dan is de vraag **Wijzigingen verwerpen?**: **Blijven** (de voorgestelde keuze) houdt u op de pagina om op te slaan; **Afsluiten zonder opslaan** sluit de editor, en deze wijzigingen gaan verloren. Laat de browser niet toe dat de pagina zichzelf sluit (een gewoon tabblad), dan zegt een melding dat: sluit het tabblad. Sluit u het venster met zijn eigen kruis, dan is de vraag die van de browser; de tekst daarvan kan niet worden gewijzigd.
 
 ## Instellingen van het gereedschap
 
 Het tandwiel ⚙️, rechtsboven, opent de instellingen van de editor. Ze veranderen niets in het zenderbestand. De hulp bij elk deel zit achter het **?** naast de titel. Onderaan staan de versie van de editor en de versie van EdgeTX Switcher die hij installeert; dezelfde tekst verschijnt als u de naam van het gereedschap linksboven aanwijst, en in het logboek. Daaronder: het adres van de officiële pagina en **Een probleem melden** (zie [Een probleem melden](#een-probleem-melden)).
 
-De instellingen zijn per thema ingeklapt. Tik op een regel om hem te openen; wat gekozen is, staat aan het eind. Het boek 📖 van de bovenbalk opent de handleidingen online, in de taal van de editor.
+De instellingen zijn per thema ingeklapt. Tik op een regel om hem te openen; wat gekozen is, staat aan het eind. Het boek 📖 van de bovenbalk opent de handleidingen online, in de taal van de editor. Het kruis rechtsboven sluit het instellingenvenster, zoals elk ander venster.
 
 - **Weergave**: taal, getoonde instellingen, grote tekst, hulp, achtergrond van het voorbeeld;
 - **Zender en schermformaten**: de zender van het voorbeeld, de vorm van zijn toetsen, het voorbeeld op alle schermformaten;

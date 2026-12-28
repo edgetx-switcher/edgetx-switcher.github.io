@@ -64,7 +64,6 @@
   "quitQ2": "Uscire da EdgeTX Switcher Config?",
   "allSaved": "Tutto è salvato.",
   "quitNone": "Nessun file aperto.",
-  "quitBack": "Premete ancora una volta Indietro per uscire.",
   "closeQ": "Chiudere «{file}»?",
   "quitQ": "Abbandonare le modifiche?",
   "quitText": "Le modifiche non salvate andranno perse. Per conservarle scegliete Resta, poi Salva · Esporta.",
@@ -2425,7 +2424,10 @@
   "redone": "Ripetuto: {what}.",
   "undoneB": "Annullato nella pagina Pulsanti.",
   "redoneB": "Ripetuto nella pagina Pulsanti.",
-  "histNo": "Impossibile annullare oltre: il modello è cambiato da questa modifica."
+  "histNo": "Impossibile annullare oltre: il modello è cambiato da questa modifica.",
+  "grpGvOut": "SW{n} esce dal gruppo: non comanda più {v}, riservata ai pulsanti del gruppo. Rimesso nel gruppo, la ritrova.",
+  "footHidden": "Il menu Footer è nascosto nell’anteprima: l’interruttore Footer, sopra i tasti, lo mostra.",
+  "stHidden": "Nell’anteprima, il menu Footer copre la tabella di stato, come sulla radio: l’interruttore Footer, sopra i tasti, lo nasconde."
  },
  "ph": {
   "Arm | Armer": "Armare",

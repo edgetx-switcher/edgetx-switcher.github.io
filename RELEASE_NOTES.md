@@ -1,6 +1,6 @@
-## EdgeTX Switcher 0.7.4 · EdgeTX Switcher Config 0.21.3
+## EdgeTX Switcher 0.7.4 · EdgeTX Switcher Config 0.21.4
 
-**Small screens and phones tidied up: every text stays in its place. / Petits écrans et téléphones soignés : chaque texte reste à sa place.**
+**Groups without errors, one Footer switch for all, and a cross on every window. / Des groupes sans erreur, un seul interrupteur Footer pour tout, et une croix sur chaque fenêtre.**
 
 🔒 **Your files and settings never leave your device. Nothing is sent over the Internet.** The editor page is used once to get the editor; after that it works with no connection. Before writing, it only reads the number of its latest version, to update itself if needed.
 🔒 **Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.** La page de l'éditeur ne sert qu'une fois, pour le récupérer ; ensuite il fonctionne sans connexion. Avant d'écrire, il lit seulement le numéro de sa dernière version, pour se mettre à jour au besoin.
@@ -10,13 +10,14 @@
 | File / Fichier | For / Pour |
 | --- | --- |
 | `EdgeTX-Switcher_v0.7.4.zip` | **The radio script**: copy `SCRIPTS` and `WIDGETS` to the SD card. Manuals in `DOCS/`. / **Le script de la radio** : copiez `SCRIPTS` et `WIDGETS` sur la carte SD. Manuels dans `DOCS/`. |
-| `EdgeTX-Switcher-Config-App_v0.21.3.zip` | **The editor, 100 % offline** (Windows, Mac, Linux). / **L'éditeur, 100 % hors ligne** (Windows, Mac, Linux). |
-| `index_v0.21.3.html` | **The editor as a single file**, to open on Android or from any folder. / **L'éditeur en un seul fichier**, à ouvrir sur Android ou depuis n'importe quel dossier. |
+| `EdgeTX-Switcher-Config-App_v0.21.4.zip` | **The editor, 100 % offline** (Windows, Mac, Linux). / **L'éditeur, 100 % hors ligne** (Windows, Mac, Linux). |
+| `index_v0.21.4.html` | **The editor as a single file**, to open on Android or from any folder. / **L'éditeur en un seul fichier**, à ouvrir sur Android ou depuis n'importe quel dossier. |
 
 Or open the editor at / ou ouvrez l'éditeur à l'adresse **https://edgetx-switcher.github.io/** and install it / et installez-le.
 
 ### What's new / Nouveautés
 
+- 0.21.4 — **Groups**: taking a button out of its group no longer causes the error “GV already used”; its value waits and comes back with it. **Footer**: no tab and no page changes its switch any more, which is the same on the Buttons and Model pages. **TEST** of the Model page: the keys of the Footer menu are at their places, empty cells included. **Every window** has a cross at its top right, always in sight. **Phone**: once confirmed, quitting really closes the editor, without the black message. / **Groupes** : sortir un bouton de son groupe ne provoque plus l'erreur « GV déjà utilisée » ; sa valeur attend et revient avec lui. **Footer** : aucun onglet, aucune page ne change plus son interrupteur, le même sur les pages Boutons et Modèle. **TEST** de la page Modèle : les touches du menu Footer sont à leur place, cases vides comprises. **Toutes les fenêtres** ont une croix en haut à droite, toujours visible. **Téléphone** : une fois confirmé, Quitter ferme vraiment l'éditeur, sans le message noir.
 - 0.21.3 — **EDIT / TEST** is in the top bar on every screen, with the look and the place of Write / Read on the Model page (**E** / **T** on a phone). The top bar always stays in sight on the Buttons page too. / **EDITION / TEST** est dans la barre du haut sur tous les écrans, avec l'aspect et la place d'Écriture / Lecture de la page Modèle (**E** / **T** sur un téléphone). La barre du haut reste toujours visible sur la page des boutons aussi.
 - 0.21.2 — **Small screens**: the settings of the tool stay inside their window; on a phone held upright, EDIT / TEST is the **E** / **T** switch of the top bar, the pages of **Connect** show their number only and **All** replaces “All the links”; the names of the keys are no longer cut. In the 14 languages, the texts stay inside their buttons, large characters included. Fixed: on a phone, touching a control on **Connect** can no longer also press the button that comes to its place. / **Petits écrans** : les réglages de l'outil restent dans leur fenêtre ; sur un téléphone tenu droit, EDITION / TEST est le bouton **E** / **T** de la barre du haut, les pages de **Relier** ne montrent que leur numéro et **Tous** remplace « Tous les liens » ; les noms des touches ne sont plus coupés. Dans les 14 langues, les textes tiennent dans leurs boutons, grands caractères compris. Corrigé : sur téléphone, toucher une commande sur **Relier** ne peut plus actionner en même temps le bouton qui vient prendre sa place.
 - 0.21.1 — **Connect**: a cable dropped on the arrow at the end of a card is linked like one dropped on its name. / **Relier** : un câble lâché sur la flèche au bout d'une carte est relié comme sur son nom.

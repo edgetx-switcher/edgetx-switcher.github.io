@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.21.3
+Version 0.21.4
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre l'ensemble d'un modèle (fichier des boutons, modèle EdgeTX, réglages de la radio) depuis votre copie de la carte ou depuis la radio, vous le modifiez d'un clic, et il sauvegarde tout ensemble. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -100,7 +100,7 @@ Sur téléphone, les fichiers enregistrés arrivent dans le dossier **Téléchar
 
 **Plus de place pour l'écran de la radio :**
 - le bouton **⛶ Plein écran**, dans la barre du haut, cache la barre d'adresse du navigateur et celle du téléphone ; le même bouton (ou le geste Retour) en sort ;
-- la barre du haut et les onglets **Réglages · Footer · État** ne s'affichent que lorsque la page est tout en haut : ils s'effacent dès que vous la faites défiler de quelques points vers le bas, et reviennent quand vous remontez jusqu'en haut ;
+- les onglets **Global · Footer · État · Barre** ne s'affichent que lorsque la page est tout en haut : ils s'effacent dès que vous la faites défiler de quelques points vers le bas, et reviennent quand vous remontez jusqu'en haut ; la barre du haut reste toujours visible ;
 - la barre ne garde que les boutons d'action, qui se partagent sa largeur, même en grands caractères : le nom du fichier se lit dans l'aperçu de l'écran, la langue et le journal sont dans les réglages de l'outil ⚙️ ; un point orange sur **Sauvegarder · Exporter** signale des modifications non sauvegardées ;
 - les longues aides se résument à quelques mots suivis d'un **?** : touchez-le pour lire l'aide complète.
 
@@ -351,7 +351,7 @@ Au-dessus de l'écran, les touches d'un même groupe sont réunies dans une **bu
 - **les poignées** : au survol de la rangée, ou quand la bulle est choisie (touchez une de ses touches), une fine poignée apparaît à chaque bout, y compris au bord de la rangée. Étirez-la vers l'extérieur pour ajouter un bouton voisin, vers l'intérieur pour en retirer un (par exemple, la poignée de droite d'un groupe SW4–SW6 tirée sur SW5 rend SW6 seul). Sur un téléphone, les poignées sont sous la rangée, reliées au bord de la bulle par un fin pointillé ;
 - **l'appui long** sur une touche : un anneau se remplit autour d'elle. Une fois fermé, touchez les touches voisines pour les ajouter au groupe ou les en retirer. Une **coche verte** marque la touche de départ : touchez-la, ou appuyez sur Entrée, pour valider. Échap annule tout le regroupement en cours.
 
-Le type du groupe, RADIO ou EXCLUSIVE, se choisit dans ses réglages.
+Le type du groupe, RADIO ou EXCLUSIVE, se choisit dans ses réglages. Une variable globale n'appartient qu'à un seul groupe : un bouton qui en sort ne la commande plus, et un message le dit. Remis dans le groupe, il retrouve sa valeur.
 
 ### Menu Footer, tableau d'état et réglages généraux
 
@@ -361,7 +361,7 @@ Les onglets en haut de la colonne de droite ouvrent :
 - **État** (tableau d'état) : ses cases, les voies surveillées, le texte de chaque valeur et la confirmation par la télémétrie ;
 - **Global** (réglages généraux) : la langue, les commandes qui tournent les pages, les annonces, les couleurs, le verrouillage en vol, le mode tactile et le sélecteur 6 positions.
 
-Dans les réglages généraux et le tableau d'état, les touches de la page en cours restent affichées avec leurs bulles, comme pour le menu Footer. Touchez-en une pour la modifier : sa page s'ouvre, avec cette touche choisie.
+Dans les réglages généraux et le tableau d'état, les touches de la page en cours restent affichées avec leurs bulles, comme pour le menu Footer. Touchez-en une pour la modifier : sa page s'ouvre, avec cette touche choisie. Seul l'interrupteur **Footer**, au-dessus des touches (ou la commande qui l'affiche), montre ou masque ce menu dans l'aperçu : changer d'onglet ou de page ne le change pas.
 
 Un lien **Valeur par défaut** remet un réglage à sa valeur d'origine.
 
@@ -938,13 +938,13 @@ La croix **✕** de la barre du haut, sur la page Boutons et sur la page Modèle
 
 Sur un ordinateur, le petit pictogramme de sortie, tout à droite de la barre du haut, ferme l'éditeur. Il n'existe pas sur téléphone ni sur tablette : Android et iOS gardent l'application en mémoire, et leur propre geste de fermeture fait mieux.
 
-L'éditeur demande toujours confirmation avant de fermer un ensemble ou de quitter, même quand tout est sauvegardé. La touche Retour d'un téléphone et la croix de la fenêtre la demandent aussi. Si quelque chose n'est pas sauvegardé, la question est **Abandonner les modifications ?** : **Rester** (le choix proposé) vous laisse sur la page pour sauvegarder ; **Quitter sans sauvegarder** ferme l'éditeur, et ces modifications sont perdues. Si le navigateur ne laisse pas la page se fermer elle-même (un onglet ordinaire), un message le dit : fermez l'onglet.
+L'éditeur demande toujours confirmation avant de fermer un ensemble ou de quitter, même quand tout est sauvegardé. La touche Retour d'un téléphone et la croix de la fenêtre la demandent aussi. Si quelque chose n'est pas sauvegardé, la question est **Abandonner les modifications ?** : **Rester** (le choix proposé) vous laisse sur la page pour sauvegarder ; **Quitter sans sauvegarder** ferme l'éditeur, et ces modifications sont perdues. Si le navigateur ne laisse pas la page se fermer elle-même (un onglet ordinaire), un message le dit : fermez l'onglet. Quand vous fermez la fenêtre par sa propre croix, la question est celle du navigateur, dont le texte ne peut pas être changé.
 
 ## Les réglages de l'outil
 
 La roue dentée ⚙️, en haut à droite, ouvre les réglages de l'éditeur. Ils ne changent rien au fichier de la radio. L'aide de chaque partie est derrière le **?** placé à côté de son titre. En bas, ils indiquent la version de l'éditeur et celle d'EdgeTX Switcher qu'il installe ; le même texte s'affiche en survolant le nom de l'outil, en haut à gauche, et dans le journal. Dessous : l'adresse de la page officielle et **Signaler un problème** (voir [Signaler un problème](#signaler-un-problème)).
 
-Les réglages sont repliés par thème. Touchez une ligne pour l'ouvrir ; ce qui est choisi est écrit au bout. Le livre 📖 de la barre du haut ouvre les manuels en ligne, dans la langue de l'éditeur.
+Les réglages sont repliés par thème. Touchez une ligne pour l'ouvrir ; ce qui est choisi est écrit au bout. Le livre 📖 de la barre du haut ouvre les manuels en ligne, dans la langue de l'éditeur. La croix en haut à droite ferme la fenêtre des réglages, comme toutes les autres fenêtres.
 
 - **Affichage** : langue, réglages affichés, grands caractères, aides, fond d'écran de l'aperçu ;
 - **Radio et tailles d'écran** : la radio de l'aperçu, la forme de ses boutons, l'aperçu sur toutes les tailles d'écran ;
@@ -1043,6 +1043,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.21.4 | **Groupes** : sortir un bouton de son groupe ne provoque plus l'erreur « GV déjà utilisée » ; sa valeur attend et revient avec lui. **Footer** : aucun onglet, aucune page ne change plus son interrupteur, le même sur les pages Boutons et Modèle. **TEST** de la page Modèle : les touches du menu Footer sont à leur place, cases vides comprises. **Toutes les fenêtres** ont une croix en haut à droite, toujours visible. **Téléphone** : une fois confirmé, Quitter ferme vraiment l'éditeur, sans le message noir. |
 | 0.21.3 | **EDITION / TEST** est dans la barre du haut sur tous les écrans, avec l'aspect et la place d'Écriture / Lecture de la page Modèle (**E** / **T** sur un téléphone). La barre du haut reste toujours visible sur la page des boutons aussi. |
 | 0.21.2 | **Petits écrans** : les réglages de l'outil restent dans leur fenêtre ; sur un téléphone tenu droit, EDITION / TEST est le bouton **E** / **T** de la barre du haut, les pages de **Relier** ne montrent que leur numéro et **Tous** remplace « Tous les liens » ; les noms des touches ne sont plus coupés. Dans les 14 langues, les textes tiennent dans leurs boutons, grands caractères compris. Corrigé : sur téléphone, toucher une commande sur **Relier** ne peut plus actionner en même temps le bouton qui vient prendre sa place. |
 | 0.21.1 | **Relier** : un câble lâché sur la flèche au bout d'une carte est relié comme sur son nom. |

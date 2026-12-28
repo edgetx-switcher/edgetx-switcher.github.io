@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.21.3
+Version 0.21.4
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -100,7 +100,7 @@ On a phone, saved files go to the **Downloads** folder. Then copy them to the `/
 
 **More room for the radio screen:**
 - the **⛶ Full screen** button, in the top bar, hides the address bar of the browser and the phone's bar; the same button (or the Back gesture) leaves it;
-- the top bar and the **Settings · Footer · Status** tabs show only when the page is right at the top: they slide away as soon as you scroll a few pixels down, and come back when you scroll up to the top;
+- the **Global · Footer · Status · Bar** tabs show only when the page is right at the top: they slide away as soon as you scroll a few pixels down, and come back when you scroll up to the top; the top bar always stays in sight;
 - the bar keeps only the action buttons, which share its width, even in large text: the file name shows in the screen preview, the language and the journal are in the tool settings ⚙️; an orange dot on **Save · Export** shows unsaved changes;
 - long help texts are summed up in a few words followed by a **?**: touch it to read the whole help.
 
@@ -351,7 +351,7 @@ Above the screen, the keys of a same group are gathered in a **bubble**. Two way
 - **the handles**: when the pointer is over the row, or when the bubble is chosen (touch one of its keys), a thin handle appears at each end, the edge of the row included. Stretch it outwards to add a neighbouring button, inwards to remove one (for example, the right handle of a group SW4–SW6 pulled onto SW5 leaves SW6 alone). On a phone, the handles sit under the row, tied to the edge of the bubble by a fine dotted line;
 - **a long press** on a key: a ring fills around it. Once closed, touch the neighbouring keys to add them to the group or take them out. A **green check** marks the starting key: touch it, or press Enter, to confirm. Esc cancels the whole grouping in progress.
 
-The type of the group, RADIO or EXCLUSIVE, is chosen in its settings.
+The type of the group, RADIO or EXCLUSIVE, is chosen in its settings. A global variable belongs to one group only: a button that leaves the group no longer drives it, and a message says so. Put back in the group, it gets its value back.
 
 ### Footer menu, status table and general settings
 
@@ -361,7 +361,7 @@ The tabs at the top of the right column open:
 - **Status** (status table): its cells, the channels watched, the text of each value and the confirmation by telemetry;
 - **Global** (general settings): the language, the controls that turn pages, the announcements, the colours, the in-flight lock, touch mode and the 6-position selector.
 
-In the general settings and the status table, the keys of the current page stay shown with their bubbles, as for the Footer menu. Touch one to edit it: its page opens, with that key chosen.
+In the general settings and the status table, the keys of the current page stay shown with their bubbles, as for the Footer menu. Touch one to edit it: its page opens, with that key chosen. Only the **Footer** switch, above the keys (or the control that shows it), shows or hides this menu in the preview: changing the tab or the page does not change it.
 
 A **Default value** link puts a setting back to its original value.
 
@@ -938,13 +938,13 @@ The **✕** of the top bar, on the Buttons page and on the Model page, closes th
 
 On a computer, the small exit pictogram, at the far right of the top bar, closes the editor. It is not there on a phone or a tablet: Android and iOS keep the app in memory, and their own closing gesture does better.
 
-The editor always asks before closing a set or leaving, even when everything is saved. The Back key of a phone and the cross of the window ask as well. When something is not saved, the question is **Discard the changes?**: **Stay** (the choice offered) keeps you on the page to save; **Quit without saving** closes the editor, and these changes are lost. If the browser does not let the page close itself (an ordinary tab), a message says so: close the tab.
+The editor always asks before closing a set or leaving, even when everything is saved. The Back key of a phone and the cross of the window ask as well. When something is not saved, the question is **Discard the changes?**: **Stay** (the choice offered) keeps you on the page to save; **Quit without saving** closes the editor, and these changes are lost. If the browser does not let the page close itself (an ordinary tab), a message says so: close the tab. When you close the window by its own cross, the question is the one of the browser, whose text cannot be changed.
 
 ## Tool settings
 
 The gear ⚙️, top right, opens the settings of the editor. They change nothing in the radio file. The help of each part is behind the **?** next to its title. At the bottom, they show the version of the editor and the version of EdgeTX Switcher it installs; the same text shows when hovering the name of the tool, top left, and in the journal. Below them: the address of the official page and **Report a problem** (see [Reporting a problem](#reporting-a-problem)).
 
-The settings are folded by theme. Touch a line to open it; what is chosen is written at its end. The book 📖 of the top bar opens the manuals on line, in the language of the editor.
+The settings are folded by theme. Touch a line to open it; what is chosen is written at its end. The book 📖 of the top bar opens the manuals on line, in the language of the editor. The cross at the top right closes the settings window, as every other window.
 
 - **Display**: language, settings shown, large text, help, preview background;
 - **Radio and screen sizes**: the radio of the preview, the shape of its keys, the preview on every screen size;
@@ -1043,6 +1043,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.21.4 | **Groups**: taking a button out of its group no longer causes the error “GV already used”; its value waits and comes back with it. **Footer**: no tab and no page changes its switch any more, which is the same on the Buttons and Model pages. **TEST** of the Model page: the keys of the Footer menu are at their places, empty cells included. **Every window** has a cross at its top right, always in sight. **Phone**: once confirmed, quitting really closes the editor, without the black message. |
 | 0.21.3 | **EDIT / TEST** is in the top bar on every screen, with the look and the place of Write / Read on the Model page (**E** / **T** on a phone). The top bar always stays in sight on the Buttons page too. |
 | 0.21.2 | **Small screens**: the settings of the tool stay inside their window; on a phone held upright, EDIT / TEST is the **E** / **T** switch of the top bar, the pages of **Connect** show their number only and **All** replaces “All the links”; the names of the keys are no longer cut. In the 14 languages, the texts stay inside their buttons, large characters included. Fixed: on a phone, touching a control on **Connect** can no longer also press the button that comes to its place. |
 | 0.21.1 | **Connect**: a cable dropped on the arrow at the end of a card is linked like one dropped on its name. |

@@ -1024,3 +1024,10 @@ button#radioName{border:0;background:none;font-family:inherit;line-height:inheri
 .insp>.menus .mchip .ms,:root .mchip .ms{white-space:normal;overflow-wrap:anywhere;line-height:1.15;text-align:center;max-width:100%;min-width:0}
 /* the switch stands right after the name, on the page of the buttons as on the Model page */
 @media (min-width:701px){.top .fname:has(~ #bMode:not([hidden])){flex:0 1 auto}.top .acts{margin-inline-start:auto}}
+/* the cross of a window: at the top right, always in sight while the window is scrolled */
+.dlg>header{display:flex;align-items:flex-start;gap:.6rem;position:sticky;top:0;z-index:4;background:var(--panel)}.dlg>header .dt{flex:1;min-width:0;overflow-wrap:anywhere}
+.dlgx{flex:none;display:grid;place-items:center;width:2.5rem;height:2.5rem;margin:-.45rem -.5rem -.45rem 0;margin-inline:0 -.5rem;padding:0;border:0;border-radius:10px;background:none;color:inherit;cursor:pointer}
+.dlgx:hover{background:var(--line)}.dlgx .ic{width:1.35rem;height:1.35rem}.bzhead>b{flex:1}.tbub>.dlgx{float:inline-end;margin-top:-.5rem}
+/* TEST of the Model page: a key without a button */
+.mvswk.none{border:1px dashed var(--line);border-radius:10px;opacity:.6}
+.toast button{flex:none;white-space:nowrap}

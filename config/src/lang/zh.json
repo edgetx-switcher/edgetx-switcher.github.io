@@ -64,7 +64,6 @@
   "quitQ2": "退出 EdgeTX Switcher Config？",
   "allSaved": "所有内容均已保存。",
   "quitNone": "没有打开的文件。",
-  "quitBack": "再按一次返回键即可退出。",
   "closeQ": "关闭“{file}”？",
   "quitQ": "放弃更改？",
   "quitText": "未保存的更改将会丢失。如需保留，请选择“留下”，然后选择“保存 · 导出”。",
@@ -2425,7 +2424,10 @@
   "redone": "已重做：{what}。",
   "undoneB": "已在“按钮”页面撤销。",
   "redoneB": "已在“按钮”页面重做。",
-  "histNo": "无法继续撤销：此更改之后模型已发生变化。"
+  "histNo": "无法继续撤销：此更改之后模型已发生变化。",
+  "grpGvOut": "SW{n} 离开该组：不再控制 {v}，它仅供组内按键使用。放回组内后即可恢复。",
+  "footHidden": "Footer 菜单在预览中已隐藏：按键上方的 Footer 开关可显示它。",
+  "stHidden": "在预览中，Footer 菜单会像在遥控器上一样遮住状态表：按键上方的 Footer 开关可将其隐藏。"
  },
  "ph": {
   "Arm | Armer": "解锁",

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Panduan editor
 
-Versi 0.21.3
+Versi 0.21.4
 
 > Panduan ini diterjemahkan dengan bantuan AI dan belum diperiksa oleh penutur asli. Bila ragu, panduan dalam bahasa [Inggris](../EN/EDITOR.md) dan [Prancis](../FR/EDITOR.md) menjadi rujukan. Nama menu EdgeTX tetap dalam bahasa Inggris. Gambar-gambar menampilkan editor dalam bahasa Inggris.
 
@@ -102,7 +102,7 @@ Di ponsel, berkas yang disimpan masuk ke folder **Downloads**. Lalu salin ke fol
 
 **Lebih banyak ruang untuk layar transmitter:**
 - tombol **⛶ Full screen** di bilah atas menyembunyikan bilah alamat peramban dan bilah ponsel; tombol yang sama (atau gerakan Kembali) mengakhirinya;
-- bilah atas dan tab **Global · Footer · Status** hanya tampil saat halaman berada di paling atas: keduanya menghilang begitu Anda menggulir turun beberapa piksel, dan kembali saat Anda menggulir ke paling atas;
+- tab **Global · Footer · Status** hanya tampil saat halaman berada di paling atas: tab menghilang begitu Anda menggulir turun beberapa piksel, dan kembali saat Anda menggulir ke paling atas; bilah atas selalu terlihat;
 - bilah hanya menyisakan tombol tindakan yang berbagi lebarnya, bahkan dengan teks besar: nama berkas tampil di pratinjau, sedangkan bahasa dan log ada di pengaturan alat ⚙️; titik oranye pada **Simpan · Ekspor** menandakan perubahan yang belum disimpan;
 - teks bantuan yang panjang diringkas menjadi beberapa kata diikuti **?**: sentuh untuk membaca seluruh bantuan.
 
@@ -353,7 +353,7 @@ Di atas layar, tombol dalam satu grup dikumpulkan dalam **gelembung**. Ada dua c
 - **gagang**: saat penunjuk berada di atas baris, atau saat gelembung dipilih (sentuh salah satu tombolnya), gagang tipis muncul di tiap ujung, termasuk tepi baris. Tarik ke luar untuk menambah tombol di sebelahnya, ke dalam untuk mengeluarkan satu (misalnya, gagang kanan grup SW4–SW6 yang ditarik ke SW5 membuat SW6 sendirian). Di ponsel, gagang berada di bawah baris, terhubung ke tepi gelembung dengan garis titik-titik halus;
 - **tekanan lama** pada tombol: cincin terisi di sekelilingnya. Setelah tertutup, sentuh tombol di sebelahnya untuk menambahkannya ke grup atau mengeluarkannya. **Centang hijau** menandai tombol awal: sentuh, atau tekan Enter, untuk mengonfirmasi. Esc membatalkan seluruh pengelompokan yang sedang berjalan.
 
-Jenis grup, RADIO atau EXCLUSIVE, dipilih di pengaturannya.
+Jenis grup, RADIO atau EXCLUSIVE, dipilih di pengaturannya. Variabel global hanya dimiliki oleh satu grup: tombol yang keluar dari grup tidak lagi mengendalikannya, dan sebuah pesan memberitahukannya. Jika dikembalikan ke grup, tombol mendapatkan nilainya lagi.
 
 ### Menu Footer, tabel status, dan pengaturan umum
 
@@ -363,7 +363,7 @@ Tab di bagian atas kolom kanan membuka:
 - **Status** (tabel status): selnya, kanal yang diawasi, teks tiap nilai, dan konfirmasi lewat telemetri;
 - **Global** (pengaturan umum): bahasa, kendali yang mengganti halaman, pengumuman, warna, kunci saat terbang, mode sentuh, dan pemilih 6 posisi.
 
-Di pengaturan umum dan tabel status, tombol halaman saat ini tetap tampil dengan gelembungnya, seperti pada menu Footer. Sentuh salah satu untuk menyuntingnya: halamannya terbuka dengan tombol itu terpilih.
+Di pengaturan umum dan tabel status, tombol halaman saat ini tetap tampil dengan gelembungnya, seperti pada menu Footer. Sentuh salah satu untuk menyuntingnya: halamannya terbuka dengan tombol itu terpilih. Hanya sakelar **Footer**, di atas tombol (atau kendali yang menampilkannya), yang menampilkan atau menyembunyikan menu ini di pratinjau: berganti tab atau halaman tidak mengubahnya.
 
 Tautan **Nilai bawaan** mengembalikan pengaturan ke nilai asalnya.
 
@@ -940,13 +940,13 @@ Tanda **✕** di bilah atas, pada halaman Tombol dan halaman Model, menutup set 
 
 Di komputer, piktogram keluar kecil di ujung kanan bilah atas menutup editor. Di ponsel atau tablet ia tidak ada: Android dan iOS menyimpan aplikasi di memori, dan gerakan menutup miliknya sendiri lebih baik.
 
-Editor selalu bertanya sebelum menutup sebuah set atau keluar, walaupun semuanya sudah disimpan. Tombol Kembali di ponsel dan tanda silang jendela juga bertanya. Bila ada yang belum disimpan, pertanyaannya **Buang perubahan?**: **Tetap di sini** (pilihan yang ditawarkan) membuat Anda tetap di halaman untuk menyimpan; **Keluar tanpa menyimpan** menutup editor, dan perubahan ini hilang. Bila peramban tidak mengizinkan halaman menutup dirinya sendiri (tab biasa), sebuah pesan memberitahukannya: tutup tabnya.
+Editor selalu bertanya sebelum menutup sebuah set atau keluar, walaupun semuanya sudah disimpan. Tombol Kembali di ponsel dan tanda silang jendela juga bertanya. Bila ada yang belum disimpan, pertanyaannya **Buang perubahan?**: **Tetap di sini** (pilihan yang ditawarkan) membuat Anda tetap di halaman untuk menyimpan; **Keluar tanpa menyimpan** menutup editor, dan perubahan ini hilang. Bila peramban tidak mengizinkan halaman menutup dirinya sendiri (tab biasa), sebuah pesan memberitahukannya: tutup tabnya. Saat Anda menutup jendela dengan tanda silangnya sendiri, pertanyaannya berasal dari peramban dan teksnya tidak dapat diubah.
 
 ## Pengaturan alat
 
 Roda gigi ⚙️ di kanan atas membuka pengaturan editor. Mereka tidak mengubah apa pun di berkas transmitter. Bantuan tiap bagian ada di balik **?** di samping judulnya. Di bagian bawah tampil versi editor dan versi EdgeTX Switcher yang dipasangnya; teks yang sama tampil saat penunjuk berada di atas nama alat di kiri atas, dan di log. Di bawahnya: alamat halaman resmi dan **Laporkan masalah** (lihat [Melaporkan masalah](#melaporkan-masalah)).
 
-Pengaturan dilipat menurut tema. Sentuh sebuah baris untuk membukanya; yang dipilih tertulis di ujungnya. Buku 📖 di bilah atas membuka panduan daring, dalam bahasa editor.
+Pengaturan dilipat menurut tema. Sentuh sebuah baris untuk membukanya; yang dipilih tertulis di ujungnya. Buku 📖 di bilah atas membuka panduan daring, dalam bahasa editor. Tanda silang di kanan atas menutup jendela pengaturan, seperti semua jendela lainnya.
 
 - **Tampilan**: bahasa, pengaturan yang ditampilkan, teks besar, bantuan, latar pratinjau;
 - **Radio dan ukuran layar**: radio pratinjau, bentuk tombolnya, pratinjau pada semua ukuran layar;

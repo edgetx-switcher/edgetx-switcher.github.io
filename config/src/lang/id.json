@@ -64,7 +64,6 @@
   "quitQ2": "Keluar dari EdgeTX Switcher Config?",
   "allSaved": "Semua sudah disimpan.",
   "quitNone": "Tidak ada file yang terbuka.",
-  "quitBack": "Tekan Kembali sekali lagi untuk keluar.",
   "closeQ": "Tutup “{file}”?",
   "quitQ": "Buang perubahan?",
   "quitText": "Perubahan yang belum disimpan akan hilang. Untuk menyimpannya, pilih Tetap di sini, lalu Simpan · Ekspor.",
@@ -2425,7 +2424,10 @@
   "redone": "Diulangi: {what}.",
   "undoneB": "Diurungkan di halaman Tombol.",
   "redoneB": "Diulangi di halaman Tombol.",
-  "histNo": "Tidak bisa mengurungkan lebih jauh: model sudah berubah sejak perubahan ini."
+  "histNo": "Tidak bisa mengurungkan lebih jauh: model sudah berubah sejak perubahan ini.",
+  "grpGvOut": "SW{n} keluar dari grup: tombol ini tidak lagi mengendalikan {v}, yang khusus untuk tombol dalam grup. Jika kembali ke grup, tombol mendapatkannya lagi.",
+  "footHidden": "Menu Footer disembunyikan di pratinjau: sakelar Footer, di atas tombol, menampilkannya.",
+  "stHidden": "Di pratinjau, menu Footer menutupi tabel status, seperti pada radio: sakelar Footer, di atas tombol, menyembunyikannya."
  },
  "ph": {
   "Arm | Armer": "Arming",

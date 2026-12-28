@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handbuch des Editors
 
-Version 0.21.3
+Version 0.21.4
 
 > Dieses Handbuch wurde mit KI-Unterstützung übersetzt und nicht von Muttersprachlern geprüft. Im Zweifel gelten die Handbücher auf [Englisch](../EN/EDITOR.md) und [Französisch](../FR/EDITOR.md). Die Namen der EdgeTX-Menüs bleiben englisch. Die Bilder zeigen den Editor auf Englisch.
 
@@ -102,7 +102,7 @@ Auf einem Smartphone landen gespeicherte Dateien im Ordner **Downloads**. Kopier
 
 **Mehr Platz für den Bildschirm der Fernsteuerung:**
 - die Schaltfläche **⛶ Full screen** in der oberen Leiste blendet die Adressleiste des Browsers und die Leiste des Smartphones aus; dieselbe Schaltfläche (oder die Zurück-Geste) beendet das;
-- die obere Leiste und die Reiter **Global · Footer · Status** erscheinen nur ganz oben auf der Seite: Sie verschwinden, sobald Sie einige Pixel nach unten scrollen, und kommen zurück, wenn Sie ganz nach oben scrollen;
+- die Reiter **Global · Footer · Status** erscheinen nur ganz oben auf der Seite: Sie verschwinden, sobald Sie einige Pixel nach unten scrollen, und kommen zurück, wenn Sie ganz nach oben scrollen; die obere Leiste bleibt immer sichtbar;
 - in der Leiste bleiben nur die Aktionsschaltflächen, die sich ihre Breite teilen, auch bei großem Text: Der Dateiname steht in der Vorschau, Sprache und Protokoll sind in den Einstellungen des Werkzeugs ⚙️; ein orangefarbener Punkt auf **Speichern · Exportieren** zeigt nicht gespeicherte Änderungen;
 - lange Hilfetexte sind auf wenige Wörter gekürzt, gefolgt von einem **?**: Tippen Sie darauf, um die ganze Hilfe zu lesen.
 
@@ -353,7 +353,7 @@ Um dieselbe Funktion von zwei Stellen aus zu steuern (zwei Seiten oder eine Seit
 - **die Griffe**: Ist der Zeiger über der Reihe oder ist die Blase gewählt (tippen Sie eine ihrer Tasten an), erscheint an jedem Ende ein schmaler Griff, auch am Rand der Reihe. Ziehen Sie ihn nach außen, um eine Nachbartaste hinzuzufügen, nach innen, um eine zu entfernen (zum Beispiel lässt der rechte Griff einer Gruppe SW4–SW6, auf SW5 gezogen, SW6 allein). Auf einem Smartphone liegen die Griffe unter der Reihe, mit einer feinen gepunkteten Linie mit dem Rand der Blase verbunden;
 - **ein langer Druck** auf eine Taste: Um sie füllt sich ein Ring. Ist er geschlossen, tippen Sie die Nachbartasten an, um sie zur Gruppe hinzuzufügen oder herauszunehmen. Ein **grünes Häkchen** markiert die Ausgangstaste: Tippen Sie es an oder drücken Sie die Eingabetaste, um zu bestätigen. Esc bricht die ganze laufende Gruppierung ab.
 
-Die Art der Gruppe, RADIO oder EXCLUSIVE, wird in ihren Einstellungen gewählt.
+Die Art der Gruppe, RADIO oder EXCLUSIVE, wird in ihren Einstellungen gewählt. Eine globale Variable gehört nur zu einer Gruppe: Eine Taste, die die Gruppe verlässt, steuert sie nicht mehr, und eine Meldung sagt es. Zurück in der Gruppe erhält sie ihren Wert wieder.
 
 ### Footer-Menü, Statustabelle und allgemeine Einstellungen
 
@@ -363,7 +363,7 @@ Die Reiter oben in der rechten Spalte öffnen:
 - **Status** (Statustabelle): ihre Felder, die beobachteten Kanäle, den Text jedes Werts und die Bestätigung per Telemetrie;
 - **Global** (allgemeine Einstellungen): die Sprache, die Bedienelemente zum Umblättern, die Ansagen, die Farben, die Sperre im Flug, den Touch-Modus und den 6-Stufen-Wahlschalter.
 
-In den allgemeinen Einstellungen und der Statustabelle bleiben die Tasten der aktuellen Seite mit ihren Blasen sichtbar, wie beim Footer-Menü. Tippen Sie eine an, um sie zu bearbeiten: Ihre Seite öffnet sich, mit dieser Taste gewählt.
+In den allgemeinen Einstellungen und der Statustabelle bleiben die Tasten der aktuellen Seite mit ihren Blasen sichtbar, wie beim Footer-Menü. Tippen Sie eine an, um sie zu bearbeiten: Ihre Seite öffnet sich, mit dieser Taste gewählt. Nur der Schalter **Footer** über den Tasten (oder das Bedienelement, das es anzeigt) blendet dieses Menü in der Vorschau ein oder aus: Ein Wechsel des Reiters oder der Seite ändert daran nichts.
 
 Ein Link **Standardwert** setzt eine Einstellung auf ihren ursprünglichen Wert zurück.
 
@@ -940,13 +940,13 @@ Das **✕** der oberen Leiste, auf der Seite Tasten und auf der Seite Modell, sc
 
 Am Computer schließt das kleine Ausgangssymbol ganz rechts in der oberen Leiste den Editor. Auf Smartphone und Tablet gibt es es nicht: Android und iOS behalten die App im Speicher, und ihre eigene Geste zum Schließen ist besser.
 
-Der Editor fragt immer, bevor er einen Satz schließt oder beendet wird, auch wenn alles gespeichert ist. Ebenso fragen die Zurück-Taste eines Smartphones und das Kreuz des Fensters. Ist etwas nicht gespeichert, lautet die Frage **Änderungen verwerfen?**: **Bleiben** (die vorgeschlagene Wahl) lässt Sie zum Speichern auf der Seite; **Beenden ohne Speichern** schließt den Editor, und diese Änderungen gehen verloren. Lässt der Browser nicht zu, dass die Seite sich selbst schließt (ein gewöhnlicher Tab), sagt es eine Meldung: Schließen Sie den Tab.
+Der Editor fragt immer, bevor er einen Satz schließt oder beendet wird, auch wenn alles gespeichert ist. Ebenso fragen die Zurück-Taste eines Smartphones und das Kreuz des Fensters. Ist etwas nicht gespeichert, lautet die Frage **Änderungen verwerfen?**: **Bleiben** (die vorgeschlagene Wahl) lässt Sie zum Speichern auf der Seite; **Beenden ohne Speichern** schließt den Editor, und diese Änderungen gehen verloren. Lässt der Browser nicht zu, dass die Seite sich selbst schließt (ein gewöhnlicher Tab), sagt es eine Meldung: Schließen Sie den Tab. Wenn Sie das Fenster über sein eigenes Kreuz schließen, stammt die Frage vom Browser; ihr Text lässt sich nicht ändern.
 
 ## Einstellungen des Werkzeugs
 
 Das Zahnrad ⚙️ oben rechts öffnet die Einstellungen des Editors. Sie ändern nichts an der Datei der Fernsteuerung. Die Hilfe zu jedem Teil steckt hinter dem **?** neben seinem Titel. Unten stehen die Version des Editors und die Version von EdgeTX Switcher, die er installiert; derselbe Text erscheint beim Überfahren des Werkzeugnamens oben links und im Protokoll. Darunter: die Adresse der offiziellen Seite und **Ein Problem melden** (siehe [Ein Problem melden](#ein-problem-melden)).
 
-Die Einstellungen sind nach Themen eingeklappt. Tippen Sie auf eine Zeile, um sie zu öffnen; was gewählt ist, steht an ihrem Ende. Das Buch 📖 der oberen Leiste öffnet die Handbücher online, in der Sprache des Editors.
+Die Einstellungen sind nach Themen eingeklappt. Tippen Sie auf eine Zeile, um sie zu öffnen; was gewählt ist, steht an ihrem Ende. Das Buch 📖 der oberen Leiste öffnet die Handbücher online, in der Sprache des Editors. Das Kreuz oben rechts schließt das Einstellungsfenster, wie jedes andere Fenster.
 
 - **Anzeige**: Sprache, angezeigte Einstellungen, große Schrift, Hilfe, Hintergrund der Vorschau;
 - **Fernsteuerung und Bildschirmgrößen**: die Fernsteuerung der Vorschau, die Form ihrer Tasten, die Vorschau in allen Bildschirmgrößen;

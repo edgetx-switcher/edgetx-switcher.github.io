@@ -64,7 +64,6 @@
   "quitQ2": "EdgeTX Switcher Config afsluiten?",
   "allSaved": "Alles is opgeslagen.",
   "quitNone": "Er is geen bestand open.",
-  "quitBack": "Druk nog een keer op Terug om af te sluiten.",
   "closeQ": "“{file}” sluiten?",
   "quitQ": "Wijzigingen verwerpen?",
   "quitText": "Niet opgeslagen wijzigingen gaan verloren. Wilt u ze behouden, kies dan Blijven en daarna Opslaan · Exporteren.",
@@ -2425,7 +2424,10 @@
   "redone": "Opnieuw gedaan: {what}.",
   "undoneB": "Ongedaan gemaakt op de pagina Knoppen.",
   "redoneB": "Opnieuw gedaan op de pagina Knoppen.",
-  "histNo": "Verder ongedaan maken kan niet: het model is sinds deze wijziging veranderd."
+  "histNo": "Verder ongedaan maken kan niet: het model is sinds deze wijziging veranderd.",
+  "grpGvOut": "SW{n} verlaat de groep: de knop stuurt {v} niet meer aan, die is voorbehouden aan de knoppen van de groep. Terug in de groep krijgt hij die weer.",
+  "footHidden": "Het Footer-menu is verborgen in het voorbeeld: de schakelaar Footer, boven de toetsen, toont het.",
+  "stHidden": "In het voorbeeld bedekt het Footer-menu de statustabel, zoals op de zender: de schakelaar Footer, boven de toetsen, verbergt het."
  },
  "ph": {
   "Arm | Armer": "Armen",

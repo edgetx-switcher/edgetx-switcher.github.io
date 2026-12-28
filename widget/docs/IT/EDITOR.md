@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuale dell'editor
 
-Versione 0.21.3
+Versione 0.21.4
 
 > Questo manuale è stato tradotto con l’aiuto dell’IA e non è stato rivisto da un madrelingua. In caso di dubbio fanno fede i manuali in [inglese](../EN/EDITOR.md) e in [francese](../FR/EDITOR.md). I nomi dei menu di EdgeTX restano in inglese. Le immagini mostrano l’editor in inglese.
 
@@ -102,7 +102,7 @@ Su un telefono, i file salvati vanno nella cartella **Downloads**. Copiateli poi
 
 **Più spazio per lo schermo della radio:**
 - il pulsante **⛶ Full screen**, nella barra superiore, nasconde la barra degli indirizzi del browser e la barra del telefono; lo stesso pulsante (o il gesto Indietro) ne esce;
-- la barra superiore e le schede **Globale · Footer · Stato** si vedono solo quando la pagina è in cima: scompaiono appena scorrete in giù di qualche pixel e tornano quando risalite in cima;
+- le schede **Globale · Footer · Stato** si vedono solo quando la pagina è in cima: scompaiono appena scorrete in giù di qualche pixel e tornano quando risalite in cima; la barra superiore resta sempre visibile;
 - la barra tiene solo i pulsanti di azione, che se ne dividono la larghezza, anche con testo grande: il nome del file è nell'anteprima, lingua e registro sono nelle impostazioni dello strumento ⚙️; un punto arancione su **Salva · Esporta** indica modifiche non salvate;
 - gli aiuti lunghi sono riassunti in poche parole seguite da un **?**: toccatelo per leggere tutto l'aiuto.
 
@@ -353,7 +353,7 @@ Sopra lo schermo, i tasti di uno stesso gruppo sono riuniti in una **bolla**. Du
 - **le maniglie**: quando il puntatore è sulla riga, o quando la bolla è scelta (toccate uno dei suoi tasti), compare una maniglia sottile a ogni estremità, bordo della riga compreso. Tiratela verso l'esterno per aggiungere un pulsante vicino, verso l'interno per toglierne uno (per esempio, la maniglia destra di un gruppo SW4–SW6 portata su SW5 lascia SW6 da solo). Su un telefono le maniglie stanno sotto la riga, unite al bordo della bolla da una sottile linea punteggiata;
 - **una pressione lunga** su un tasto: attorno si riempie un anello. Una volta chiuso, toccate i tasti vicini per aggiungerli al gruppo o toglierli. Una **spunta verde** segna il tasto di partenza: toccatela, o premete Invio, per confermare. Esc annulla l'intero raggruppamento in corso.
 
-Il tipo del gruppo, RADIO o EXCLUSIVE, si sceglie nelle sue impostazioni.
+Il tipo del gruppo, RADIO o EXCLUSIVE, si sceglie nelle sue impostazioni. Una variabile globale appartiene a un solo gruppo: un pulsante che ne esce non la comanda più, e un messaggio lo dice. Rimesso nel gruppo, ritrova il suo valore.
 
 ### Menu Footer, tabella di stato e impostazioni generali
 
@@ -363,7 +363,7 @@ Le schede in cima alla colonna di destra aprono:
 - **Stato** (tabella di stato): le sue caselle, i canali osservati, il testo di ogni valore e la conferma tramite telemetria;
 - **Globale** (impostazioni generali): la lingua, i comandi che cambiano pagina, gli annunci, i colori, il blocco in volo, il modo tattile e il selettore a 6 posizioni.
 
-Nelle impostazioni generali e nella tabella di stato, i tasti della pagina corrente restano visibili con le loro bolle, come per il menu Footer. Toccatene uno per modificarlo: si apre la sua pagina, con quel tasto scelto.
+Nelle impostazioni generali e nella tabella di stato, i tasti della pagina corrente restano visibili con le loro bolle, come per il menu Footer. Toccatene uno per modificarlo: si apre la sua pagina, con quel tasto scelto. Solo l'interruttore **Footer**, sopra i tasti (o il comando che lo mostra), mostra o nasconde questo menu nell'anteprima: cambiare scheda o pagina non lo cambia.
 
 Un collegamento **Valore predefinito** riporta un'impostazione al suo valore originale.
 
@@ -940,13 +940,13 @@ La **✕** della barra superiore, nella pagina Pulsanti e nella pagina Modello, 
 
 Su un computer, il piccolo pittogramma di uscita, all'estrema destra della barra superiore, chiude l'editor. Non c'è su un telefono o un tablet: Android e iOS tengono l'app in memoria, e il loro gesto di chiusura funziona meglio.
 
-L'editor chiede sempre prima di chiudere un insieme o di uscire, anche quando tutto è salvato. Chiedono anche il tasto Indietro di un telefono e la croce della finestra. Se qualcosa non è salvato, la domanda è **Abbandonare le modifiche?**: **Resta** (la scelta proposta) vi lascia sulla pagina per salvare; **Esci senza salvare** chiude l'editor, e queste modifiche vanno perse. Se il browser non permette alla pagina di chiudersi da sola (una scheda normale), un messaggio lo dice: chiudete la scheda.
+L'editor chiede sempre prima di chiudere un insieme o di uscire, anche quando tutto è salvato. Chiedono anche il tasto Indietro di un telefono e la croce della finestra. Se qualcosa non è salvato, la domanda è **Abbandonare le modifiche?**: **Resta** (la scelta proposta) vi lascia sulla pagina per salvare; **Esci senza salvare** chiude l'editor, e queste modifiche vanno perse. Se il browser non permette alla pagina di chiudersi da sola (una scheda normale), un messaggio lo dice: chiudete la scheda. Quando chiudete la finestra con la sua croce, la domanda è quella del browser, il cui testo non si può cambiare.
 
 ## Impostazioni dello strumento
 
 L'ingranaggio ⚙️, in alto a destra, apre le impostazioni dell'editor. Non cambiano nulla nel file della radio. L'aiuto di ogni parte è dietro il **?** accanto al titolo. In fondo sono indicate la versione dell'editor e la versione di EdgeTX Switcher che installa; lo stesso testo compare passando sul nome dello strumento, in alto a sinistra, e nel registro. Sotto: l'indirizzo della pagina ufficiale e **Segnala un problema** (vedere [Segnalare un problema](#segnalare-un-problema)).
 
-Le impostazioni sono raggruppate per tema. Toccate una riga per aprirla; ciò che è scelto è scritto alla fine. Il libro 📖 della barra superiore apre i manuali in linea, nella lingua dell'editor.
+Le impostazioni sono raggruppate per tema. Toccate una riga per aprirla; ciò che è scelto è scritto alla fine. Il libro 📖 della barra superiore apre i manuali in linea, nella lingua dell'editor. La croce in alto a destra chiude la finestra delle impostazioni, come ogni altra finestra.
 
 - **Visualizzazione**: lingua, impostazioni mostrate, testo grande, aiuto, sfondo dell'anteprima;
 - **Radio e dimensioni di schermo**: la radio dell'anteprima, la forma dei suoi tasti, l'anteprima su tutte le dimensioni di schermo;

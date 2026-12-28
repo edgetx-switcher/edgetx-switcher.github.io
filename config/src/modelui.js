@@ -927,13 +927,15 @@ function MODELUI(env){
   }
   function switcherKids(api){
     const key = (b) => h('button', {class:'btn mvswk' + (b.on ? ' on' : '') + (env.test.usbMute && env.test.usbMute(b.n, b.isF) ? ' nousb' : ''), 'data-swk':(b.isF ? 'f' : '') + b.n, title:b.role, on:{click:() => swPress(b.n, b.isF)}}, h('small', {text:'SW' + b.n}), h('span', {}, String(b.txt).split(/(?<=_)/).flatMap((p, i) => i ? [h('wbr'), p] : [p])));
+    /* each key at its place, as on the radio: a key without a button leaves an empty cell */
+    const all = (l) => Array.from({length:api.nb}, (_, i) => { const b = l.find(x => x.n === i + 1); return b ? key(b) : h('div', {class:'mvswk none'}, h('small', {text:'SW' + (i + 1)})); });
     return [h('div', {class:'mvct'}, h('b', {text:'EdgeTX Switcher'}), ' ', h('small', {text:api.file})),
       h('div', {class:'mvswnav'}, h('button', {class:'btn', id:'mvSwPrev', disabled:api.pages < 2, 'aria-label':t('mvSwPrev'), on:{click:() => { api.turn(-1); paintSwitcher(); }}}, '◀'),
         h('span', {id:'mvSwPage', text:t('mvSwPage', {n:api.page + 1, of:api.pages}) + (api.name ? ' · ' + api.name : '')}),
         h('button', {class:'btn', id:'mvSwNext', disabled:api.pages < 2, 'aria-label':t('mvSwNext'), on:{click:() => { api.turn(1); paintSwitcher(); }}}, '▶')),
       api.locked ? h('p', {class:'mvwarn', id:'mvSwLock', text:t('mvSwLocked')}) : null,
-      h('div', {class:'mvswkeys'}, api.buttons.map(key)),
-      api.footer.length ? [h('div', {class:'mvbits', text:t('mvSwFooter')}), h('div', {class:'mvswkeys'}, api.footer.map(key))] : null];
+      h('div', {class:'mvswkeys'}, all(api.buttons)),
+      api.footer.length ? [h('div', {class:'mvbits', text:t('mvSwFooter')}), h('div', {class:'mvswkeys', 'data-sws':'footer'}, all(api.footer))] : null];
   }
   /* Armed, Audio, Footer: the switches of the Buttons page (TEST), in the same state */
   function testBar(){

@@ -64,7 +64,6 @@
   "quitQ2": "EdgeTX Switcher Config beenden?",
   "allSaved": "Alles ist gespeichert.",
   "quitNone": "Keine Datei ist geöffnet.",
-  "quitBack": "Zum Beenden noch einmal auf Zurück tippen.",
   "closeQ": "„{file}“ schließen?",
   "quitQ": "Änderungen verwerfen?",
   "quitText": "Nicht gespeicherte Änderungen gehen verloren. Um sie zu behalten, wählen Sie Bleiben und dann Speichern · Exportieren.",
@@ -2425,7 +2424,10 @@
   "redone": "Wiederholt: {what}.",
   "undoneB": "Auf der Seite Tasten rückgängig gemacht.",
   "redoneB": "Auf der Seite Tasten wiederholt.",
-  "histNo": "Weiter zurück geht es nicht: Das Modell hat sich seit dieser Änderung geändert."
+  "histNo": "Weiter zurück geht es nicht: Das Modell hat sich seit dieser Änderung geändert.",
+  "grpGvOut": "SW{n} verlässt die Gruppe: Die Taste steuert {v} nicht mehr, die den Tasten der Gruppe vorbehalten ist. Zurück in der Gruppe erhält sie sie wieder.",
+  "footHidden": "Das Footer-Menü ist in der Vorschau ausgeblendet: Der Schalter Footer über den Tasten zeigt es an.",
+  "stHidden": "In der Vorschau verdeckt das Footer-Menü die Statustabelle, wie auf der Fernsteuerung: Der Schalter Footer über den Tasten blendet es aus."
  },
  "ph": {
   "Arm | Armer": "Scharfschalten",

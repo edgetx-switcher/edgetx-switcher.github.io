@@ -150,8 +150,8 @@ async def main():
         await flip(pg, 'audio'); check(await hw(pg, 'SC') == 1, 'Audio off: SC goes to its “no announcement” position'); await pg.click('#strip .key.c2'); check(not await said(pg, 900), 'nothing is said'); await model(pg, 'test'); await sw(pg, 'SC', 0); await pg.wait_for_timeout(150); check(await tog(pg, 'audio', '#mvTestBar'), 'SC up on the Model page: Audio on')
         await said(pg); await pg.click('.mvswk[data-swk="6"]'); check(await said(pg, 900) == ['fm-3'] and await ch(pg, 9) == 100, 'a button pressed on the Model page: announced, CH9 follows'); await buttons(pg); check(await pg.evaluate("__etxTest.S.sim.secs.p0.act[6] === 1"), 'and it is on, on the Buttons page')
         await pg.evaluate("__etxTest.T.setOn('Ail+', true)"); await pg.wait_for_timeout(200); await pg.evaluate("__etxTest.T.setOn('Ail+', false)"); await pg.wait_for_timeout(300); check(await pg.evaluate("__etxTest.S.page") == 1 and await said(pg) == ['0002'], 'the trim that turns the pages turns them on both pages')
-        # EDIT: the Footer looked at stays shown in TEST
-        await pg.click('.m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(150); await flip(pg, 'foot'); check(await hw(pg, 'SF') == 0, 'EDIT: only the view changes'); await pg.click('.m-sim:visible, #bTest:visible'); await pg.wait_for_timeout(200); check(await tog(pg, 'foot') and await hw(pg, 'SF') == 2, 'TEST: the menu stays shown, SF held'); await flip(pg, 'foot')
+        # EDIT: one Footer switch for the two modes and the two pages (0.21.4)
+        await pg.click('.m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(150); await flip(pg, 'foot'); check(await hw(pg, 'SF') == 2 and not await said(pg), 'EDIT: the same Footer switch as in TEST, SF held; nothing is said'); await pg.click('.m-sim:visible, #bTest:visible'); await pg.wait_for_timeout(200); check(await tog(pg, 'foot') and await hw(pg, 'SF') == 2, 'TEST: the menu stays shown, SF held'); await flip(pg, 'foot')
         await pg.screenshot(path=str(SHOTS / 'ui35_buttons.png'))
 
         # ================= a setting changed on one page is seen on the other =================

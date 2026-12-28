@@ -209,7 +209,7 @@ async def main():
         await pg.click('#bQuit'); await pg.wait_for_timeout(300); await pg.click('#modal footer >> text=Quitter sans sauvegarder'); await pg.wait_for_timeout(200)
         check(await pg.evaluate('window.__closed') == 1 and await pg.evaluate("localStorage.getItem('etxm.draft')") is None, 'quit without saving: the page closes, no draft kept')
         await pg.wait_for_timeout(600)
-        check('ne laisse pas la page se fermer' in await pg.locator('#toast').inner_text(), 'a page that cannot close says what to do')
+        check('ne laisse pas la page se fermer' in await pg.locator('#modal').inner_text(), 'a page that cannot close says what to do'); await pg.click('#modal .dlgx'); await pg.wait_for_timeout(200)
         check(await pg.evaluate("document.body.classList.contains('isdirty')"), 'still open: the changes are still marked as not saved')
         # a narrow window on a computer, large text: the whole top bar fits, Quit included
         await pg.evaluate("() => { const p = JSON.parse(localStorage.getItem('etxm.prefs') || '{}'); p.big = true; localStorage.setItem('etxm.prefs', JSON.stringify(p)); }")

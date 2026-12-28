@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manual do editor
 
-Versão 0.21.3
+Versão 0.21.4
 
 > Este manual foi traduzido com ajuda de IA e não foi revisto por um falante nativo. Em caso de dúvida, os manuais em [inglês](../EN/EDITOR.md) e em [francês](../FR/EDITOR.md) são a referência. Os nomes dos menus do EdgeTX ficam em inglês. As imagens mostram o editor em inglês.
 
@@ -102,7 +102,7 @@ Num telemóvel, os ficheiros guardados vão para a pasta **Downloads**. Copie-os
 
 **Mais espaço para o ecrã do rádio:**
 - o botão **⛶ Full screen**, na barra superior, esconde a barra de endereços do navegador e a barra do telemóvel; o mesmo botão (ou o gesto Voltar) sai desse modo;
-- a barra superior e os separadores **Global · Footer · Estado** só aparecem com a página mesmo no topo: desaparecem assim que desce alguns píxeis e voltam quando sobe até ao topo;
+- os separadores **Global · Footer · Estado** só aparecem com a página mesmo no topo: desaparecem assim que desce alguns píxeis e voltam quando sobe até ao topo; a barra superior fica sempre visível;
 - a barra só mantém os botões de ação, que partilham a largura, mesmo com texto grande: o nome do ficheiro aparece na pré-visualização, e a língua e o registo estão nas definições da ferramenta ⚙️; um ponto laranja em **Guardar · Exportar** indica alterações não guardadas;
 - as ajudas longas são resumidas em poucas palavras seguidas de um **?**: toque nele para ler a ajuda completa.
 
@@ -353,7 +353,7 @@ Por cima do ecrã, as teclas de um mesmo grupo estão reunidas numa **bolha**. H
 - **as pegas**: quando o ponteiro está sobre a fila, ou quando a bolha está escolhida (toque numa das suas teclas), aparece uma pega fina em cada ponta, incluindo a borda da fila. Estique-a para fora para acrescentar um botão vizinho, para dentro para retirar um (por exemplo, a pega direita de um grupo SW4–SW6 levada até SW5 deixa SW6 sozinho). Num telemóvel, as pegas ficam por baixo da fila, unidas à borda da bolha por uma fina linha pontilhada;
 - **um toque longo** numa tecla: um anel enche-se à sua volta. Uma vez fechado, toque nas teclas vizinhas para as acrescentar ao grupo ou retirar. Um **visto verde** marca a tecla de partida: toque-lhe, ou prima Enter, para confirmar. Esc cancela todo o agrupamento em curso.
 
-O tipo do grupo, RADIO ou EXCLUSIVE, escolhe-se nas suas definições.
+O tipo do grupo, RADIO ou EXCLUSIVE, escolhe-se nas suas definições. Uma variável global pertence a um só grupo: um botão que sai dele deixa de a comandar, e uma mensagem indica-o. De volta ao grupo, recupera o seu valor.
 
 ### Menu Footer, tabela de estado e definições gerais
 
@@ -363,7 +363,7 @@ Os separadores no topo da coluna da direita abrem:
 - **Estado** (tabela de estado): as suas casas, os canais vigiados, o texto de cada valor e a confirmação por telemetria;
 - **Global** (definições gerais): a língua, os comandos que mudam de página, os anúncios, as cores, o bloqueio em voo, o modo tátil e o seletor de 6 posições.
 
-Nas definições gerais e na tabela de estado, as teclas da página atual continuam visíveis com as suas bolhas, como no menu Footer. Toque numa para a editar: abre-se a sua página, com essa tecla escolhida.
+Nas definições gerais e na tabela de estado, as teclas da página atual continuam visíveis com as suas bolhas, como no menu Footer. Toque numa para a editar: abre-se a sua página, com essa tecla escolhida. Só o interruptor **Footer**, por cima das teclas (ou o comando que o mostra), mostra ou oculta este menu na pré-visualização: mudar de separador ou de página não o altera.
 
 Uma ligação **Valor predefinido** repõe uma definição no seu valor original.
 
@@ -940,13 +940,13 @@ A **✕** da barra superior, na página Botões e na página Modelo, fecha o con
 
 Num computador, o pequeno pictograma de saída, na extremidade direita da barra superior, fecha o editor. Não existe num telemóvel ou tablet: o Android e o iOS mantêm a aplicação em memória, e o gesto próprio deles para fechar é melhor.
 
-O editor pergunta sempre antes de fechar um conjunto ou de sair, mesmo quando está tudo guardado. A tecla Voltar de um telemóvel e a cruz da janela também perguntam. Se algo não estiver guardado, a pergunta é **Abandonar as alterações?**: **Ficar** (a escolha proposta) mantém-no na página para guardar; **Sair sem guardar** fecha o editor, e estas alterações perdem-se. Se o navegador não deixar a página fechar-se sozinha (um separador normal), uma mensagem di-lo: feche o separador.
+O editor pergunta sempre antes de fechar um conjunto ou de sair, mesmo quando está tudo guardado. A tecla Voltar de um telemóvel e a cruz da janela também perguntam. Se algo não estiver guardado, a pergunta é **Abandonar as alterações?**: **Ficar** (a escolha proposta) mantém-no na página para guardar; **Sair sem guardar** fecha o editor, e estas alterações perdem-se. Se o navegador não deixar a página fechar-se sozinha (um separador normal), uma mensagem di-lo: feche o separador. Ao fechar a janela pela sua própria cruz, a pergunta é a do navegador, cujo texto não pode ser alterado.
 
 ## Definições da ferramenta
 
 A roda dentada ⚙️, em cima à direita, abre as definições do editor. Não mudam nada no ficheiro do rádio. A ajuda de cada parte está atrás do **?** ao lado do título. Em baixo, mostram a versão do editor e a versão do EdgeTX Switcher que ele instala; o mesmo texto aparece ao passar sobre o nome da ferramenta, em cima à esquerda, e no registo. Por baixo: o endereço da página oficial e **Comunicar um problema** (ver [Comunicar um problema](#comunicar-um-problema)).
 
-As definições estão recolhidas por tema. Toque numa linha para a abrir; o que está escolhido vem escrito no fim. O livro 📖 da barra superior abre os manuais em linha, no idioma do editor.
+As definições estão recolhidas por tema. Toque numa linha para a abrir; o que está escolhido vem escrito no fim. O livro 📖 da barra superior abre os manuais em linha, no idioma do editor. A cruz em cima à direita fecha a janela das definições, como todas as outras janelas.
 
 - **Visualização**: idioma, definições mostradas, texto grande, ajuda, fundo da pré-visualização;
 - **Rádio e tamanhos de ecrã**: o rádio da pré-visualização, a forma das suas teclas, a pré-visualização em todos os tamanhos de ecrã;

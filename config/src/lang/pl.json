@@ -64,7 +64,6 @@
   "quitQ2": "Zakończyć EdgeTX Switcher Config?",
   "allSaved": "Wszystko jest zapisane.",
   "quitNone": "Żaden plik nie jest otwarty.",
-  "quitBack": "Naciśnij Wstecz jeszcze raz, aby zakończyć.",
   "closeQ": "Zamknąć „{file}”?",
   "quitQ": "Porzucić zmiany?",
   "quitText": "Niezapisane zmiany zostaną utracone. Aby je zachować, wybierz Zostań, a potem Zapisz · Eksportuj.",
@@ -2425,7 +2424,10 @@
   "redone": "Ponowiono: {what}.",
   "undoneB": "Cofnięto na stronie Przyciski.",
   "redoneB": "Ponowiono na stronie Przyciski.",
-  "histNo": "Dalej nie można cofnąć: model zmienił się od tej zmiany."
+  "histNo": "Dalej nie można cofnąć: model zmienił się od tej zmiany.",
+  "grpGvOut": "SW{n} opuszcza grupę: nie steruje już {v}, zarezerwowaną dla przycisków grupy. Po powrocie do grupy odzyska ją.",
+  "footHidden": "Menu Footer jest ukryte w podglądzie: pokazuje je przełącznik Footer nad klawiszami.",
+  "stHidden": "W podglądzie menu Footer zasłania tabelę stanu, tak jak w radiu: ukrywa je przełącznik Footer nad klawiszami."
  },
  "ph": {
   "Arm | Armer": "Uzbrojenie",

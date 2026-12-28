@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Instrukcja edytora
 
-Wersja 0.21.3
+Wersja 0.21.4
 
 > Ta instrukcja została przetłumaczona z pomocą AI i nie była sprawdzona przez native speakera. W razie wątpliwości wiążące są instrukcje po [angielsku](../EN/EDITOR.md) i [francusku](../FR/EDITOR.md). Nazwy menu EdgeTX pozostają po angielsku. Obrazy pokazują edytor po angielsku.
 
@@ -102,7 +102,7 @@ Na telefonie zapisane pliki trafiają do folderu **Downloads**. Skopiuj je potem
 
 **Więcej miejsca na ekran aparatury:**
 - przycisk **⛶ Full screen** na górnym pasku ukrywa pasek adresu przeglądarki i pasek telefonu; ten sam przycisk (lub gest Wstecz) kończy ten tryb;
-- górny pasek i karty **Ogólne · Footer · Stan** widać tylko na samej górze strony: znikają po przewinięciu o kilka pikseli w dół i wracają po przewinięciu na samą górę;
+- karty **Ogólne · Footer · Stan** widać tylko na samej górze strony: znikają po przewinięciu o kilka pikseli w dół i wracają po przewinięciu na samą górę; górny pasek jest zawsze widoczny;
 - na pasku są tylko przyciski działań, dzielące jego szerokość, nawet przy dużym tekście: nazwa pliku jest w podglądzie, a język i dziennik są w ustawieniach narzędzia ⚙️; pomarańczowa kropka na **Zapisz · Eksportuj** oznacza niezapisane zmiany;
 - długie teksty pomocy są streszczone w kilku słowach, po których jest **?**: dotknij go, aby przeczytać całą pomoc.
 
@@ -353,7 +353,7 @@ Nad ekranem klawisze jednej grupy są zebrane w **dymku**. Grupę można utworzy
 - **uchwyty**: gdy wskaźnik jest nad rzędem lub gdy dymek jest wybrany (dotknij jednego z jego klawiszy), na każdym końcu pojawia się wąski uchwyt, także przy krawędzi rzędu. Przeciągnij go na zewnątrz, aby dodać sąsiedni przycisk, do środka, aby jeden usunąć (na przykład prawy uchwyt grupy SW4–SW6 przeciągnięty na SW5 zostawia SW6 osobno). Na telefonie uchwyty są pod rzędem, połączone z krawędzią dymku cienką kropkowaną linią;
 - **długie naciśnięcie** klawisza: wokół niego zapełnia się pierścień. Gdy się zamknie, dotykaj sąsiednich klawiszy, aby dodać je do grupy lub z niej usunąć. **Zielony ptaszek** oznacza klawisz początkowy: dotknij go lub naciśnij Enter, aby potwierdzić. Esc anuluje całe trwające grupowanie.
 
-Rodzaj grupy, RADIO lub EXCLUSIVE, wybiera się w jej ustawieniach.
+Rodzaj grupy, RADIO lub EXCLUSIVE, wybiera się w jej ustawieniach. Zmienna globalna należy tylko do jednej grupy: przycisk, który ją opuszcza, już nią nie steruje, o czym informuje komunikat. Po powrocie do grupy odzyskuje swoją wartość.
 
 ### Menu Footer, tabela stanu i ustawienia ogólne
 
@@ -363,7 +363,7 @@ Karty u góry prawej kolumny otwierają:
 - **Stan** (tabela stanu): jej pola, śledzone kanały, tekst każdej wartości i potwierdzenie przez telemetrię;
 - **Ogólne** (ustawienia ogólne): język, elementy zmieniające strony, komunikaty, kolory, blokadę w locie, tryb dotykowy i przełącznik 6-pozycyjny.
 
-W ustawieniach ogólnych i tabeli stanu klawisze bieżącej strony pozostają widoczne z dymkami, jak przy menu Footer. Dotknij jednego, aby go edytować: otwiera się jego strona z tym klawiszem wybranym.
+W ustawieniach ogólnych i tabeli stanu klawisze bieżącej strony pozostają widoczne z dymkami, jak przy menu Footer. Dotknij jednego, aby go edytować: otwiera się jego strona z tym klawiszem wybranym. Tylko przełącznik **Footer** nad klawiszami (lub element sterujący, który je pokazuje) pokazuje lub ukrywa to menu w podglądzie: zmiana karty lub strony tego nie zmienia.
 
 Odnośnik **Wartość domyślna** przywraca ustawieniu pierwotną wartość.
 
@@ -940,13 +940,13 @@ Znak **✕** na górnym pasku, na stronie Przyciski i na stronie Model, zamyka o
 
 Na komputerze mały piktogram wyjścia, na prawym końcu górnego paska, zamyka edytor. Nie ma go na telefonie ani tablecie: Android i iOS trzymają aplikację w pamięci, a ich własny gest zamykania działa lepiej.
 
-Edytor zawsze pyta przed zamknięciem zestawu lub wyjściem, nawet gdy wszystko jest zapisane. Pytają też przycisk Wstecz telefonu i krzyżyk okna. Jeśli coś nie jest zapisane, pytanie brzmi **Porzucić zmiany?**: **Zostań** (proponowany wybór) zostawia cię na stronie, aby zapisać; **Zakończ bez zapisu** zamyka edytor i te zmiany przepadają. Jeśli przeglądarka nie pozwala stronie zamknąć się samej (zwykła karta), mówi o tym komunikat: zamknij kartę.
+Edytor zawsze pyta przed zamknięciem zestawu lub wyjściem, nawet gdy wszystko jest zapisane. Pytają też przycisk Wstecz telefonu i krzyżyk okna. Jeśli coś nie jest zapisane, pytanie brzmi **Porzucić zmiany?**: **Zostań** (proponowany wybór) zostawia cię na stronie, aby zapisać; **Zakończ bez zapisu** zamyka edytor i te zmiany przepadają. Jeśli przeglądarka nie pozwala stronie zamknąć się samej (zwykła karta), mówi o tym komunikat: zamknij kartę. Gdy zamykasz okno jego własnym krzyżykiem, pytanie pochodzi od przeglądarki i jego tekstu nie można zmienić.
 
 ## Ustawienia narzędzia
 
 Koło zębate ⚙️ w prawym górnym rogu otwiera ustawienia edytora. Niczego nie zmieniają w pliku aparatury. Pomoc do każdej części kryje się za **?** obok jej tytułu. Na dole podane są wersja edytora i wersja EdgeTX Switcher, którą instaluje; ten sam tekst pojawia się po najechaniu na nazwę narzędzia w lewym górnym rogu i w dzienniku. Poniżej: adres oficjalnej strony i **Zgłoś problem** (zob. [Zgłaszanie problemu](#zgłaszanie-problemu)).
 
-Ustawienia są zwinięte według tematów. Dotknij wiersza, aby go otworzyć; to, co wybrano, jest zapisane na jego końcu. Książka 📖 na górnym pasku otwiera instrukcje online, w języku edytora.
+Ustawienia są zwinięte według tematów. Dotknij wiersza, aby go otworzyć; to, co wybrano, jest zapisane na jego końcu. Książka 📖 na górnym pasku otwiera instrukcje online, w języku edytora. Krzyżyk w prawym górnym rogu zamyka okno ustawień, tak jak każde inne okno.
 
 - **Wyświetlanie**: język, pokazywane ustawienia, duży tekst, pomoc, tło podglądu;
 - **Aparatura i rozmiary ekranu**: aparatura podglądu, kształt jej klawiszy, podgląd na wszystkich rozmiarach ekranu;

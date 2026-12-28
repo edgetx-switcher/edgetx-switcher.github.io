@@ -39,6 +39,8 @@ async def main():
             if await pg.locator('.mchip[data-view=footer]').count():
                 await pg.locator('.mchip[data-view=footer]').click(); await pg.wait_for_timeout(150)
                 await pg.locator('#bEdit').click(); await pg.wait_for_timeout(150)
+                sw = pg.locator('#stagebar label:has([data-tt=foot])')   # the Footer switch alone shows the menu
+                if await sw.count(): await sw.click(); await pg.wait_for_timeout(150)
                 out['%s footer edit' % key] = await pg.evaluate(GRAB, False)
             await ctx.close()
         await b.close()
