@@ -5,7 +5,7 @@
 #          of the model, in one step of Undo; no name of a variable or of a logical switch in what is said;
 #  value:  the value under a button is changed by a slider, on the Buttons page and in Connect;
 #  keep:   the value of a button taken out is found again after the page is closed, and is not in the file;
-#  demo:   #demo opens the example in TEST; work in progress is left alone.
+#  demo:   #demo opens the example with its model in TEST; work in progress and the card of the visitor are left alone.
 import os, re, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ui46.py'), encoding='utf-8').read().split('\nasync def f_phone')[0], 'ui46.py', 'exec'))
 R = "([s, w]) => { const e = document.querySelector(s).getBoundingClientRect(); return [e.left, e.top, e.width, e.height].map(v => Math.round(v * 2) / 2); }"
@@ -118,9 +118,21 @@ async def f_keep(b, url, errs):
     await ev(pg, "document.querySelector('#strip .bub.bs1 .hd.r').focus()"); await pg.keyboard.press('ArrowRight'); await settle(pg, 900); check(await ev(pg, "__etxTest.S.cfg.pages[0].btn[3].outs.join()") == 'GV1=100,GV2=0', 'back in the group after closing: its value'); await ctx.close()
 
 async def f_demo(b, url, errs):
-    for loc, name in (('fr-FR', 'Exemple.txt'), ('de-DE', 'Beispiel.txt'), ('en-US', 'Example.txt')):
+    for loc, v1 in (('fr-FR', '60 %'), ('de-DE', '60 %'), ('ar', '60 %')):
         ctx = await b.new_context(locale=loc, viewport={'width':1366, 'height':850}); pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); await ctx.add_init_script('window.__etxTest = {};'); await pg.goto(url + '#demo'); await settle(pg, 2000)
-        x = await ev(pg, "[__etxTest.S.file, __etxTest.S.mode, document.querySelector('#welcome').hidden, location.hash, !!document.querySelector('.tour'), localStorage.getItem('etxm.last')]"); check(x[0] == name and not x[4] and x[1:4] == ['test', True, ''] and x[5] is None, loc + ': the example, in TEST %r' % x); await ctx.close()
+        x = await ev(pg, "[__etxTest.S.file, __etxTest.S.mode, document.querySelector('#welcome').hidden, location.hash, !!document.querySelector('.tour'), localStorage.getItem('etxm.last')]"); check(x[0] == 'Air75_V2.txt' and not x[4] and x[1:4] == ['test', True, ''] and x[5] is None, loc + ': the example, in TEST %r' % x)
+        check(await ev(pg, "() => [...document.querySelectorAll('#strip .grole')].filter(e => !e.hidden).length") == 2 and v1 in await pg.inner_text('.gval[data-gv="1"]') and await ev(pg, "document.querySelector('#bCheck').innerText.trim()") == '' and not await ev(pg, '__etxTest.S.dirty'), loc + ': with its model: the settings of the groups, their values, nothing to put right, nothing to save')
+        await ev(pg, "() => { __etxTest.MV.section('wire'); __etxTest.MV.open(); }"); await settle(pg, 1500); t = await pg.inner_text('#modelview'); check(await pg.locator('#modelview [data-n]').count() >= 10 and 'S1' in t and 'P1' not in t and 'annonc' not in await ev(pg, '__etxTest.MV.getSet().text') and 'GX15' not in await pg.inner_text('.top'), loc + ': the radio with its links, under the names of the TX15')
+        await ctx.close()
+    # a pilot who has a card: it is not open during the example, and an export there never replaces his model
+    rd = lambda n: open(FIXT / n, encoding='latin1', newline='').read()
+    files = {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':rd('tinywhoop_20261213.yml'), 'RADIO/radio.yml':rd('radio_20261213.yml'), 'SCRIPTS/SWPAGE/TinyWhoop.txt':open(TINY, encoding='utf-8').read()}
+    ctx = await b.new_context(locale='fr-FR', viewport={'width':1366, 'height':850}); pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+    for q in (NO_TOUR, FAKE_TREES, BUSY_AUTO, 'window.__etxTest = {};'): await ctx.add_init_script(q)
+    await pg.goto(url + '#demo'); await settle(pg, 2000); await ev(pg, "f => { window.__sd = __tree('SD', f); window.__pick = window.__sd; }", files)
+    await pg.click('#bSave'); await settle(pg, 400); await pg.click('#xCopy'); await settle(pg, 500); await pg.click('#wsPickDir'); await settle(pg, 1500); d = await pg.inner_text('#modal'); check('/MODELS/model1.yml' in d and 'autre modèle' in d and 'Rien n’est écrit' in d, 'export on a card where model1.yml is another model: refused, and why')
+    await pg.click('#modal footer .pri'); await settle(pg, 2500); a = await ev(pg, "() => [__txt(__sd, 'MODELS/model1.yml'), __txt(__sd, 'RADIO/radio.yml'), __ls(__sd, 'MODELS'), __ls(__sd, 'SCRIPTS/SWPAGE'), __txt(__sd, 'SCRIPTS/SWPAGE/TinyWhoop.txt')]")
+    check(a[0] == await ev(pg, 's => new TextDecoder().decode(new TextEncoder().encode(s))', files['MODELS/model1.yml']) and a[1] == files['RADIO/radio.yml'] and a[4] == files['SCRIPTS/SWPAGE/TinyWhoop.txt'], 'his model, his buttons and his radio are as they were'); check(a[2] == ['model1.yml'] and a[3] == ['TinyWhoop.txt'] and not await ev(pg, 'window.__writes.length'), 'nothing at all is written'); await ctx.close()
     ctx = await b.new_context(locale='fr-FR'); pg = await ctx.new_page(); await ctx.add_init_script('window.__etxTest = {}; if (!localStorage.getItem("etxm.draft")) localStorage.setItem("etxm.draft", JSON.stringify({file:"Moi.txt", text:"[PAGE1]\\nNAME = A\\n", ts:Date.now()}));'); await pg.goto(url + '#demo'); await settle(pg, 1500); check(await ev(pg, "!__etxTest.S.cfg && JSON.parse(localStorage.getItem('etxm.draft')).file === 'Moi.txt'"), 'work in progress: proposed first, not lost'); await ctx.close()
 
 async def main():

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.22.0
+Version 0.22.1
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -1055,6 +1055,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.22.1 | **Trial address** (`#demo`): the example opens with a real drone model; the values of the buttons, **Connect**, the sticks and the whole Model page can be tried without a radio. Without the settings of a radio, the model is read for the radio chosen in the editor. |
 | 0.22.0 | **The gear** opens one panel over the whole page, at once: the log, the languages, the manuals (book) and the settings (wrench); the gear becomes the cross that closes it. The button that closes the file has a picture of its own. **Groups**: what a group drives is written on its bubble and the value of each button under it, changed with a slider, on the Buttons page and in **Connect**. A button added to a group takes its setting with a proposed value; taken out, it is free; put back, it gets its value back, even after the editor was closed; the lines of the model follow, and **Undo** takes it all back at once. **Trial address**: `https://edgetx-switcher.github.io/#demo` opens the example in TEST. |
 | 0.21.4 | **Groups**: taking a button out of its group no longer causes the error “GV already used”; its value waits and comes back with it. **Footer**: no tab and no page changes its switch any more, which is the same on the Buttons and Model pages. **TEST** of the Model page: the keys of the Footer menu are at their places, empty cells included. **Every window** has a cross at its top right, always in sight. **Phone**: once confirmed, quitting really closes the editor, without the black message. |
 | 0.21.3 | **EDIT / TEST** is in the top bar on every screen, with the look and the place of Write / Read on the Model page (**E** / **T** on a phone). The top bar always stays in sight on the Buttons page too. |

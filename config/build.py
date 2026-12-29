@@ -16,7 +16,7 @@ def font_css():
     return '\n'.join(out)
 shell = (src/'shell.html').read_text(encoding='utf-8')
 css = font_css() + '\n' + (src/'style.css').read_text(encoding='utf-8')
-js = '\n'.join((src/f).read_text(encoding='utf-8') for f in ['core.js','sample.js','etxdata.js','radio.js','tele.js','draw.js','i18n.js','pkg.js','model.js','etxschema.js','etxyaml.js','modelread.js','modelsim.js','modeledit.js','links.js','wires.js','tester.js','follow.js','beep.js','leddata.js','luamdl.js','luafn.js','led.js','ring.js','radioart.js','pdffont.js','pdf.js','wireprint.js','wireui.js','modelui.js','profiles.js','app.js'])
+js = '\n'.join((src/f).read_text(encoding='utf-8') for f in ['core.js','sample.js','demo.js','etxdata.js','radio.js','tele.js','draw.js','i18n.js','pkg.js','model.js','etxschema.js','etxyaml.js','modelread.js','modelsim.js','modeledit.js','links.js','wires.js','tester.js','follow.js','beep.js','leddata.js','luamdl.js','luafn.js','led.js','ring.js','radioart.js','pdffont.js','pdf.js','wireprint.js','wireui.js','modelui.js','profiles.js','app.js'])
 ver = (ROOT/'VERSION').read_text(encoding='utf-8').strip().lstrip('v')
 # the languages of the interface other than French and English (src/lang/, one file each): every text of keys.json, with the same {marks} as in English
 def packs():

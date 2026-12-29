@@ -184,12 +184,14 @@ function trims(t, fm){
 }
 
 /* ---------- the whole model ---------- */
-function build(modelText, radioText){
-  const R = Y.read(modelText, {kind:'model', board:radioText ? (/^board: (\S+)/m.exec(String(radioText)) || [])[1] : undefined});
+/* hint: without the settings of a radio, several radios often fit the model: the one chosen in the editor, when it is among them */
+function build(modelText, radioText, hint){
+  let R = Y.read(modelText, {kind:'model', board:radioText ? (/^board: (\S+)/m.exec(String(radioText)) || [])[1] : undefined}), mine = '';
+  if (!radioText && hint && R.boardGuessed){ try { const R2 = Y.read(modelText, {kind:'model', board:hint}); if (R2.board === hint && !Y.serious(R2.issues).length && R2.issues.length <= R.issues.length){ R = R2; mine = hint; } } catch (e) {} }
   const m = Y.obj(R.doc.root) || {};
   let radio = null, radioRead = null;
   if (radioText){ try { radioRead = Y.read(radioText, {kind:'radio', board:(/^board: (\S+)/m.exec(String(radioText)) || [])[1]}); radio = Y.obj(radioRead.doc.root); } catch (e) { radio = null; } }
-  const ctx = context(m, radio);
+  const ctx = context(m, radio); if (mine) ctx.board = mine;
   const out = {read:R, radioRead, name:(m.header && m.header.name) || '', semver:R.semver, model:m, radio, ctx};
 
   /* logical switches: file key n = L(n+1) */

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handleiding van de editor
 
-Versie 0.22.0
+Versie 0.22.1
 
 > Deze handleiding is met hulp van AI vertaald en niet door een moedertaalspreker nagelezen. Bij twijfel gelden de handleidingen in het [Engels](../EN/EDITOR.md) en het [Frans](../FR/EDITOR.md). De namen van de EdgeTX-menu’s blijven in het Engels. De afbeeldingen tonen de editor in het Engels.
 

@@ -289,7 +289,7 @@ function MODELUI(env){
      file as it is now (MODEL.plan). A button changed on the Buttons page is seen here at once. */
   const mName = () => { const x = V.base && V.base.header && V.base.header.name; return x == null ? '' : String(x); };
   const bSet = () => env.buttons && V.text ? env.buttons(mName(), V.text) : null;
-  function buildO(){ const B = bSet(); V.full = B ? B.model : V.text; V.fullBase = null; V.auto = B && B.model !== V.text ? B.changes : []; V.o = MR.build(V.full, V.radioText); env.test.stale(); }
+  function buildO(){ const B = bSet(); V.full = B ? B.model : V.text; V.fullBase = null; V.auto = B && B.model !== V.text ? B.changes : []; V.o = MR.build(V.full, V.radioText, env.chosenBoard && env.chosenBoard()); env.test.stale(); }
   const syncO = () => { if (V.text && V.o){ const B = bSet(); if ((B ? B.model : V.text) !== V.full){ try { buildO(); } catch (e) {} } } };
   const fullB = () => V.full === V.text && !pend() ? V.base : V.fullBase || (V.fullBase = Y.obj(Y.parse(V.full).root) || {});
   const autoOf = (id, n) => (V.auto || []).some(c => c.id === id && (n === undefined || (c.cf !== undefined ? c.cf === n : c.n === n)));
@@ -2215,7 +2215,7 @@ function MODELUI(env){
     return rows;
   }
   function groupRows(){
-    const o0 = MR.build(V.orig, V.radioText), o1 = V.o, rows = [];
+    const o0 = MR.build(V.orig, V.radioText, env.chosenBoard && env.chosenBoard()), o1 = V.o, rows = [];
     const linesOf = (o, kind, key) => kind === 'mix' ? o.mixes.filter(x => x.ch === key).map(x => lineRow(x, o, 'mix')) : o.inputs.filter(x => x.input === key).map(x => lineRow(x, o, 'in'));
     const box = (title, b, a) => h('div', {class:'mvcard', 'data-rev':title}, h('div', {class:'mvct'}, h('b', {text:title}), ' ', h('span', {class:'mvst', text:t(b == null ? 'mvStNew' : a && a.length === 1 && a[0] === t('mvStDel') ? 'mvStDel' : 'mvStMod')})),
       h('div', {}, h('b', {text:t('mvBefore') + CL()}), b && b.length ? b : t('mvNone2')), h('div', {}, h('b', {text:t('mvAfter') + CL()}), a && a.length ? a : t('mvNone2')));
@@ -2244,7 +2244,7 @@ function MODELUI(env){
   }
   /* the changes, in sentences (review and the confirmations of writing) */
   function changeRows(){
-    const o0 = MR.build(V.orig, V.radioText), o1 = V.o;
+    const o0 = MR.build(V.orig, V.radioText, env.chosenBoard && env.chosenBoard()), o1 = V.o;
     return [...V.edits.keys()].sort((a, b) => a - b).map(n => {
       const b = origLs(n), a = V.edits.get(n);
       const u = usedBy(a ? o1 : o0, 'ls', n);
@@ -2387,6 +2387,6 @@ function MODELUI(env){
 
   const WU = WIREUI({h, t, T, V, env, LK, ED, MR, Y, toast, render, go, guard, setMode, canSections, setMany, lkBase, lkMeasure, radioObj, ppmOf, lsText, lineRow, slider, momentary, swApi, CL, stickMode, trimPlace, trimCount, trimUse, crit:env.crit, group:(at, then) => group(at, then)});
 
-  return {open, close, render, setMany, wire:WU, shares, regroup, group, linkRow, linkDialog, autoLink, unlinked, section:(k) => { V.sec = k; V.focus = null; }, setEdit:setMode, guard, restore, snap, paintLive, status, points, sync:syncO, panel, themesChanged:() => { themeList = null; themeDrawn.clear(); }, board, setText, loadSet, clearSet, setRadio, getSet, afterSave, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, changeRows, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
+  return {open, close, render, reread:() => { if (V.text) try { buildO(); } catch (e) {} }, setMany, wire:WU, shares, regroup, group, linkRow, linkDialog, autoLink, unlinked, section:(k) => { V.sec = k; V.focus = null; }, setEdit:setMode, guard, restore, snap, paintLive, status, points, sync:syncO, panel, themesChanged:() => { themeList = null; themeDrawn.clear(); }, board, setText, loadSet, clearSet, setRadio, getSet, afterSave, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, changeRows, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
 }
 if (typeof module !== 'undefined') module.exports = {MODELUI_TEXT, MODELUI_SF};

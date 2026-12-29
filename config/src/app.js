@@ -2024,7 +2024,7 @@ function followRadio(){ const b = setBoard(), own = U.RADIOS.find(r => r.id === 
 const setBoard = () => boardOf(W.radio || '').toLowerCase();
 /* a radio chosen by hand: kept for the files of this radio, also after a restart, and shown at once by the page behind the settings */
 function radioChosen(id){
-  pickRadio(id); const b = setBoard(); if (b){ P.radioPick = Object.assign({}, P.radioPick, {[b]:id}); savePrefs(); } STICKUI.reset();
+  pickRadio(id); const b = setBoard(); if (b){ P.radioPick = Object.assign({}, P.radioPick, {[b]:id}); savePrefs(); } else MV.reread(); STICKUI.reset();
   if (S.cfg) refresh('all'); else if (MV.on) renderTop(); if (MV.on) MV.render();
 }
 const boardOf = (y) => (/^board:[ \t]*"?([\w-]+)/m.exec(y || '') || [])[1] || '';
@@ -5382,7 +5382,7 @@ const WIREPG = {
   save:(blob, name) => { const a = h('a', {href:URL.createObjectURL(blob), download:name}); window.__lastDownload = {name, blob}; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
 };
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */
-const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, btnOuts:(u, n, outs, what) => { const put = () => change(() => { (u.isF ? S.cfg.footer : S.cfg.pages[u.page]).btn[n].outs = outs; }); if (!MV.on){ put(); return true; } const k = S.undo.length, m = Object.assign(MV.snap(), {sec:'wire'}); put(); const c = S.undo.splice(k).find(x => typeof x === 'string'); if (c) S.undo.push({m, imp:W.imported, what:what || t('sWire'), on:'model', cfg:c}); renderTop(); MV.render(); return true; }, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, marks:() => TELEUI.marks(), stick:STICKUI.make, stickNote:STICKUI.noteEl, luaNote:() => LUAUI.noteEl(), bip:() => BIP.button(false), usb:() => USB.can ? [USB.button(false), USB.line()] : [null, null], usbSay:(k, i) => USB.say(k, i), usbMute:(n, isF) => USB.mutes(isF ? 'footer' : 'p' + S.page, n), telebar:() => { const b = TELEUI.bar(); if (b) setTimeout(() => { TELEUI.run(); TELEUI.paintBar(); }, 0); return b; }, sync:testToggles,
+const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, chosenBoard:() => String(radioDef().board || '').toLowerCase(), btnOuts:(u, n, outs, what) => { const put = () => change(() => { (u.isF ? S.cfg.footer : S.cfg.pages[u.page]).btn[n].outs = outs; }); if (!MV.on){ put(); return true; } const k = S.undo.length, m = Object.assign(MV.snap(), {sec:'wire'}); put(); const c = S.undo.splice(k).find(x => typeof x === 'string'); if (c) S.undo.push({m, imp:W.imported, what:what || t('sWire'), on:'model', cfg:c}); renderTop(); MV.render(); return true; }, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, marks:() => TELEUI.marks(), stick:STICKUI.make, stickNote:STICKUI.noteEl, luaNote:() => LUAUI.noteEl(), bip:() => BIP.button(false), usb:() => USB.can ? [USB.button(false), USB.line()] : [null, null], usbSay:(k, i) => USB.say(k, i), usbMute:(n, isF) => USB.mutes(isF ? 'footer' : 'p' + S.page, n), telebar:() => { const b = TELEUI.bar(); if (b) setTimeout(() => { TELEUI.run(); TELEUI.paintBar(); }, 0); return b; }, sync:testToggles,
     state:() => ({arm:!!(S.cfg && armSpec()), footer:!!(S.cfg && S.cfg.footer), mute:S.cfg ? U.gval(S.cfg, 'MUTE') || '' : '', blink:!!S.cfg && needsAnim()})}, ground:groundStore, wires:wireStore, wirepg:WIREPG, linked:() => { if (S.cfg && !MV.on) refresh('all'); }, touch:setTouch, lcd:(b) => { const r = radioOfBoard(b); return r ? r.scr.split('x').map(Number) : null; }, closePanel:() => closeIssues(), btnPoints:btnPts, toButtons:() => { MV.close(); if (!MV.on) openIssues(); }, fmtDate,
   save:() => saveHere(), openMenu:() => openMenu(), hasSet:() => !!S.cfg, placeName:() => Struct.ok() ? Struct.name : '', isDirtyTxt:() => !!(S.cfg && S.dirty),
   ensureModel:async () => { if (S.cfg && !MV.getSet() && Struct.ok()){ try { await syncModelFor(S.file); } catch (e) {} } },
@@ -5403,14 +5403,16 @@ if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S, I18N, setUiLang
   buildChrome(); wire(); appSetup(); applyComfort();
   await Store.init();
   purgeAll();
-  await Struct.restore();
+  const L = ls.get('etxm.last', null), draft = ls.get('etxm.draft', null), demo = location.hash === '#demo' && !(draft && draft.text);
+  if (!demo) await Struct.restore();
   applyBg();
-  await checkInterrupted();
-  const L = ls.get('etxm.last', null), draft = ls.get('etxm.draft', null);
+  if (!demo) await checkInterrupted();
   /* back from an update: the work as it was */
   if (await unstashWork()) {}
   /* the address with #demo: the example at once, in TEST. Work in progress comes first, and the last file opened stays the one to come back to */
-  else if (location.hash === '#demo' && !(draft && draft.text)){ window.__demo = true; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} await loadText(await sampleText(), I18N.pair(['Exemple.txt', 'Example.txt']), null, null); if (L) ls.set('etxm.last', L); else ls.del('etxm.last'); }
+  else if (demo){ window.__demo = true; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    /* with its model, so that everything is there to see; no place is open: Save asks where, and never goes to the card of the visitor by itself */
+    W.radio = null; MV.loadSet(DEMO_MODEL, null, '/MODELS/model1.yml'); await loadText(await sampleText(), U.modelFile('Air75 V2'), null, null, true); if (L) ls.set('etxm.last', L); else ls.del('etxm.last'); }
   else if (!(draft && draft.text) && L && L.file && !L.closed && await resumeLast(false)) {} else showWelcome();
   try { if (window.claude && window.claude.use){ window.claude.use('downloads').then(d => { dl = d || null; }).catch(() => {}); } } catch (e) {}
 })();

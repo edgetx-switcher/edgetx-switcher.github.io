@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.22.0
+Version 0.22.1
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre l'ensemble d'un modèle (fichier des boutons, modèle EdgeTX, réglages de la radio) depuis votre copie de la carte ou depuis la radio, vous le modifiez d'un clic, et il sauvegarde tout ensemble. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -1055,6 +1055,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.22.1 | **Adresse d'essai** (`#demo`) : l'exemple s'ouvre avec un vrai modèle de drone ; les valeurs des boutons, **Relier**, les manches et toute la page Modèle s'essaient sans radio. Sans réglages de radio, le modèle est lu pour la radio choisie dans l'éditeur. |
 | 0.22.0 | **L'engrenage** ouvre aussitôt un seul panneau sur toute la page : le journal, les langues, les manuels (livre) et les réglages (clé) ; il devient la croix qui le referme. Le bouton qui ferme le fichier a son propre dessin. **Groupes** : ce que commande un groupe est écrit sur sa bulle, et la valeur de chaque bouton sous lui, réglée par un curseur, sur la page Boutons et dans **Relier**. Un bouton ajouté à un groupe prend son réglage avec une valeur proposée ; sorti, il est libre ; remis, il retrouve sa valeur, même après la fermeture de l'éditeur ; les lignes du modèle suivent, et **Annuler** défait tout en une fois. **Adresse d'essai** : `https://edgetx-switcher.github.io/#demo` ouvre l'exemple en TEST. |
 | 0.21.4 | **Groupes** : sortir un bouton de son groupe ne provoque plus l'erreur « GV déjà utilisée » ; sa valeur attend et revient avec lui. **Footer** : aucun onglet, aucune page ne change plus son interrupteur, le même sur les pages Boutons et Modèle. **TEST** de la page Modèle : les touches du menu Footer sont à leur place, cases vides comprises. **Toutes les fenêtres** ont une croix en haut à droite, toujours visible. **Téléphone** : une fois confirmé, Quitter ferme vraiment l'éditeur, sans le message noir. |
 | 0.21.3 | **EDITION / TEST** est dans la barre du haut sur tous les écrans, avec l'aspect et la place d'Écriture / Lecture de la page Modèle (**E** / **T** sur un téléphone). La barre du haut reste toujours visible sur la page des boutons aussi. |
