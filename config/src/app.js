@@ -44,6 +44,7 @@ const SVG = {
   exit:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>',
   close:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>',
   hist:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg>',
+  back:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 12H4.500M11 5l-7 7 7 7"/></svg>',
   undo:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
   redo:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg>',
   plus:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>',
@@ -1392,8 +1393,8 @@ const Hub = (() => {
     /* the keys stay in the panel */
     document.addEventListener('keydown', (e) => { if (!on() || Busy.on || $('#modal').classList.contains('open')) return; if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); return; } if (e.key === 'Tab'){ const l = [...el().querySelectorAll('button,select,[tabindex]')], i = l.indexOf(document.activeElement); if (i < 0 || (e.shiftKey ? i === 0 : i === l.length - 1)){ e.preventDefault(); l[e.shiftKey ? l.length - 1 : 0].focus(); } return; } e.stopPropagation(); if ((e.ctrlKey || e.metaKey) && ['s', 'o', 'i'].includes(e.key.toLowerCase()) && !e.shiftKey) e.preventDefault(); }, true);
   }
-  /* where the wrench is (measured even when the panel is closed): the cross of the settings comes there */
-  function slot(){ const h0 = el().hidden; if (h0){ el().style.visibility = 'hidden'; el().hidden = false; place(); } const r = $('#bSet').getBoundingClientRect(), top = $('.hubtop').getBoundingClientRect().height, w = document.documentElement.clientWidth, o = {top:r.top, width:r.width, height:r.height, side:I18N.rtl() ? r.left : w - r.right, bar:top}; if (h0){ el().hidden = true; el().style.visibility = ''; } return o; }
+  /* where a button of the panel is (measured even when the panel is closed): the arrow and the cross of the pages opened from it come there */
+  function slot(id){ const h0 = el().hidden; if (h0){ el().style.visibility = 'hidden'; el().hidden = false; place(); } const r = $(id).getBoundingClientRect(), top = $('.hubtop').getBoundingClientRect().height, w = document.documentElement.clientWidth, o = {top:r.top, width:r.width, height:r.height, side:I18N.rtl() ? r.left : w - r.right, bar:top}; if (h0){ el().hidden = true; el().style.visibility = ''; } return o; }
   return {open, close, texts, wire, place, slot, get on(){ return on(); }};
 })();
 const openLog = () => Hub.open();
@@ -1402,6 +1403,21 @@ function toast(m, withUndo){
   const el = $('#toast'); el.replaceChildren(h('span', {text:m}));
   if (withUndo) el.append(h('button', {text:t('undo'), on:{click:() => { undo(); el.classList.remove('show'); }}}));
   el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), withUndo ? 7000 : 3500);
+}
+/* a page opened from the panel of the gear, over the whole page: the arrow, exactly on the button that opened it, goes one step back (Escape and Back too);
+   the cross, exactly on the one of the panel, and Close lead straight to the page where the gear is */
+function panelPage(title, box, from){
+  dialog(title, box, [{l:t('close'), v:'all', pri:true}], {nolog:true, full:true}).then(v => { if (v === 'all') Hub.close(); });
+  const put = () => { const d = $('#modal > .dlg.full'); if (!d || !d.contains(box)){ window.removeEventListener('resize', put); return; } const hd = d.querySelector('header'); let s;
+    for (const [q, id] of [['.dlgx', '#hubX'], ['.dlgb', from]]){ s = Hub.slot(id); Object.assign(d.querySelector(q).style, {top:s.top + 'px', width:s.width + 'px', height:s.height + 'px', insetInlineEnd:s.side + 'px'}); } hd.style.height = s.bar + 'px'; hd.style.paddingInlineEnd = s.side + s.width + 8 + 'px'; };
+  put(); window.addEventListener('resize', put);
+}
+/* the documentation: the two manuals, in the language chosen here; each opens in its own page, to be read beside the editor */
+let docL = '';
+function openDocs(){
+  const box = h('div', {class:'dbody tdocs'}), l = docL || L, card = (page, ttl, txt) => h('a', {class:'tdoc doclink', 'data-doc':page, href:docUrl(page, '', l), target:'_blank', rel:'noopener'}, h('b', {svg:SVG.book}, ttl), h('span', {text:txt}));
+  box.append(h('div', {class:'tdcards'}, card('editor', t('docEditor'), t('docEditorD')), card('manual', t('docManual'), t('docManualD'))), h('h3', {text:t('docLang')}), h('div', {class:'tdlangs', role:'group', 'aria-label':t('docLang')}, UI_LANGS.map(([k, n]) => h('button', {type:'button', class:'btn', lang:k, 'data-l':k, 'aria-pressed':String(k === l), text:n, on:{click:() => { docL = k; for (const b of box.querySelectorAll('.tdlangs .btn')) b.setAttribute('aria-pressed', String(b.dataset.l === k)); for (const a of box.querySelectorAll('.tdoc')) a.href = docUrl(a.dataset.doc, '', k); }}}))));
+  panelPage(t('docs'), box, '#bDocs');
 }
 /* the cross at the top right of every window */
 const closeX = (f) => h('button', {class:'dlgx', type:'button', 'aria-label':t('close'), title:t('close'), svg:SVG.close, on:{click:f}});
@@ -1414,10 +1430,10 @@ function dialog(title, body, buttons, opt){
     };
     const onKey = (e) => { if (e.key === 'Escape'){ e.preventDefault(); close(null); } };
     const foot = h('footer', null, (buttons || [{l:t('ok'), v:true, pri:true}]).map(b => h('button', {class:'btn' + (b.pri ? ' pri' : '') + (b.danger ? ' danger' : ''), text:b.l, on:{click:() => close(typeof b.v === 'function' ? b.v() : b.v, b.l)}})));
-    const full = !!(opt && opt.full), d = h('div', {class:'dlg' + (full ? ' full' : ''), role:'dialog', 'aria-modal':'true', 'aria-label':title}, h('header', null, h('span', {class:'dt', text:title}), closeX(() => close(null))), h('div', {class:'dbody'}, typeof body === 'function' ? body(close) : body), foot);
+    const full = !!(opt && opt.full), d = h('div', {class:'dlg' + (full ? ' full' : ''), role:'dialog', 'aria-modal':'true', 'aria-label':title}, h('header', null, h('span', {class:'dt', text:title}), full ? h('button', {class:'dlgb', type:'button', 'aria-label':t('goBack'), title:t('goBack'), svg:SVG.back, on:{click:() => close(null)}}) : null, closeX(() => close(full ? 'all' : null))), h('div', {class:'dbody'}, typeof body === 'function' ? body(close) : body), foot);
     m.replaceChildren(d); m.classList.toggle('full', full); m.classList.add('open'); document.addEventListener('keydown', onKey);
     m.onclick = (e) => { if (e.target === m) close(null); };
-    const f = d.querySelector('input,select,textarea') || foot.querySelector('.pri'); if (f) setTimeout(() => f.focus(), 30);
+    const f = (opt && opt.noinput ? null : d.querySelector('input,select,textarea')) || foot.querySelector('.pri'); if (f) setTimeout(() => f.focus(), 30);
   });
 }
 /* ---------- copy in progress: a window that stays until the copy is over ----------
@@ -2987,7 +3003,7 @@ function bgImages(){
 const simplePick = (then) => field(t('advShown'), h('div', {class:'f', id:'advPick'}, seg([{v:1, l:t('advSimple')}, {v:0, l:t('advFull')}], P.simple ? 1 : 0, (v) => { setSimple(!!v); if (then) then(); }, t('advShown')), h('div', {class:'help', text:t(P.simple ? 'advSimpleHelp' : 'advFullHelp')})));
 function setSimple(on){ P.simple = on; savePrefs(); advSeen.clear(); if (MV.on) MV.render(); if (S.cfg && !$('#app').hidden) refresh('all'); }
 /* ---------- the documentation on line: the pages of the site, in the language of the tool. part: the heading to show */
-const docUrl = (page, part) => PROJECT_SITE + 'docs/' + L + '/' + page + '.html' + (part ? '#' + part : '');
+const docUrl = (page, part, l) => PROJECT_SITE + 'docs/' + (l || L) + '/' + page + '.html' + (part ? '#' + part : '');
 const docLink = (page, label, part) => h('a', {class:'btn doclink', 'data-doc':page, href:docUrl(page, part), target:'_blank', rel:'noopener', svg:SVG.book}, label);
 let toolOpen = 'view';
 async function openTool(){
@@ -3061,10 +3077,7 @@ async function openTool(){
       dirIn, imgIn, impIn);
   };
   await draw();
-  dialog(t('toolTitle'), box, [{l:t('close'), v:null, pri:true}], {nolog:true, full:true});
-  /* over the whole page, the cross exactly on the wrench */
-  const put = () => { const d = $('#modal > .dlg.full'); if (!d || !d.contains(box)){ window.removeEventListener('resize', put); return; } const s = Hub.slot(), x = d.querySelector('.dlgx'); Object.assign(x.style, {top:s.top + 'px', width:s.width + 'px', height:s.height + 'px', insetInlineEnd:s.side + 'px'}); const hd = d.querySelector('header'); hd.style.height = s.bar + 'px'; hd.style.paddingInlineEnd = s.side + s.width + 8 + 'px'; };
-  put(); window.addEventListener('resize', put);
+  panelPage(t('toolTitle'), box, '#bSet');
 }
 /* tool version: checked only when the button is pressed, on the official page (the installed app); an offline copy
    gets the download page instead. Only the number of the latest version is read: nothing is sent */
@@ -3817,11 +3830,25 @@ const GRP = {tm:0, page:-1, key:'', info:{},
   },
   name(n){ const b = S.cfg.pages[S.page].btn[n]; return b && plainTxt(b.txt) || 'SW' + n; },
   async ask(n){
-    const x = this.info[n], p = S.page; if (!x || !x.set) return; let v = x.vals[n].v; const big = h('output', {class:'gvbig', text:x.say(v)}), warn = h('p', {class:'help', role:'status'});
-    const sl = h('input', {type:'range', id:'gvRange', min:x.lo, max:x.hi, step:1, value:v, 'aria-label':t('grpVal', {b:this.name(n)}), on:{input:() => show(+sl.value)}}), show = (y) => { v = Math.max(x.lo, Math.min(x.hi, y)); sl.value = v; big.textContent = x.say(v); const z = x.twin(n, v); warn.textContent = z ? t('grpTwin', {b:z.label}) : ''; const ok = $('#modal footer .pri'); if (ok) ok.disabled = !!z; };
-    const st = (d) => h('button', {type:'button', class:'btn', 'aria-label':d < 0 ? '−1' : '+1', on:{click:() => show(v + d)}}, d < 0 ? '−' : '+');
-    const ok = await dialog(t('grpVal', {b:this.name(n)}) + (x.t ? ' · ' + x.t : ''), h('div', {class:'gvask'}, big, h('div', {class:'gvrow'}, st(-1), sl, st(1)), h('p', {class:'help', text:x.sws.filter(k => k !== n && x.vals[k]).map(k => this.name(k) + ' ' + (x.vals[k].full || x.vals[k].s)).join(' · ')}), warn), [{l:t('cancel'), v:false}, {l:t('ok'), v:true, pri:true}], {nolog:true});
-    if (ok && p === S.page && v !== x.vals[n].v){ if (x.set(n, v)){ toast(this.name(n) + ' : ' + (x.t ? x.t + ' ' : '') + x.say(v)); refresh('all'); } }
+    const x = this.info[n], p = S.page; if (!x || !x.set) return; const v0 = x.vals[n].v; let v = v0, to = null, nm = null;
+    const big = h('output', {class:'gvbig', text:x.say(v)}), warn = h('p', {class:'help', role:'status'}), okB = () => $('#modal footer .pri');
+    const sl = h('input', {type:'range', id:'gvRange', min:x.lo, max:x.hi, step:1, value:v, 'aria-label':t('grpVal', {b:this.name(n)}), on:{input:() => show(+sl.value)}}), st = (d) => h('button', {type:'button', class:'btn', 'aria-label':d < 0 ? '−1' : '+1', on:{click:() => show(v + d)}}, d < 0 ? '−' : '+');
+    const show = (y) => { v = Math.max(x.lo, Math.min(x.hi, y)); sl.value = v; big.textContent = x.say(v); const z = x.twin(n, v), q = !z && x.choice && x.same(n, v); warn.textContent = z ? t('grpTwin', {b:z.label}) : q ? t('grpSame', {b:this.name(q.sw)}) : ''; const ok = okB(); if (ok) ok.disabled = !!z; if (x.choice){ to = null; pick(v === v0 ? 'b' + n : ''); } };
+    const row = h('div', {class:'gvrow'}, st(-1), sl, st(1)), others = h('p', {class:'help', text:x.sws.filter(k => k !== n && x.vals[k]).map(k => this.name(k) + ' ' + (x.vals[k].full || x.vals[k].s)).join(' · ')});
+    /* a choice (a tuning profile…): the flight controller only looks at the range where the value falls. So the button is given one of the choices, by its name;
+       the one that had it takes the other. The exact value stays under the advanced settings */
+    let list = null; const pick = (k) => { for (const b of list.children) b.setAttribute('aria-checked', String(b.dataset.to === k)); }, name = x.choice && h('input', {type:'text', id:'gvName', maxlength:6, autocomplete:'off', spellcheck:'false', value:x.vals[n].nm || '', on:{input:() => { name.value = WIRES.ascii(name.value); nm = name.value; }}});
+    if (x.choice){
+      const say = h('p', {class:'help', role:'status', id:'gvSay'}), opt = (k, a, b, f) => h('button', {type:'button', class:'gvopt', role:'radio', 'data-to':k, 'aria-checked':String(k === 'b' + n), on:{click:() => { v = v0; sl.value = v; big.textContent = x.say(v); warn.textContent = ''; const ok = okB(); if (ok) ok.disabled = false; to = f; pick(k); nm = null; name.value = f && f.free !== undefined ? '' : x.vals[f ? f.sw : n].nm || ''; say.textContent = f && f.sw ? t('grpSwap', {b:this.name(f.sw), v:x.vals[n].s}) : ''; }}}, h('b', {text:a}), h('small', {text:b}));
+      list = h('div', {class:'gvopts', role:'radiogroup', 'aria-label':t('grpPick')}, x.sws.filter(k => x.vals[k]).map(k => ({at:x.vals[k].v, el:opt('b' + k, x.vals[k].s, this.name(k), k === n ? null : {sw:k})})).concat(x.free.map(f => ({at:f.v, el:opt('f' + f.v, f.t, t('grpIdle'), {free:f.v})}))).sort((a, b) => a.at - b.at).map(o => o.el));
+      list = Object.assign(list, {say});
+    }
+    const adv = h('details', {class:'wrdet', id:'gvAdv'}, h('summary', {text:t('advTitleShort')}), h('p', {class:'help', text:t('grpRng')}), big, row, others, warn);
+    const ok = await dialog(t('grpVal', {b:this.name(n)}) + (x.t ? ' · ' + x.t : ''), h('div', {class:'gvask'}, x.choice ? [h('p', {class:'gvl', text:t('grpPick')}), list, list.say, h('label', {class:'gvnm'}, h('span', {text:t('grpNm')}), name), adv] : [big, row, others, warn]), [{l:t('cancel'), v:false}, {l:t('ok'), v:true, pri:true}], {nolog:true, noinput:!!x.choice});
+    if (!ok || p !== S.page) return;
+    if (!x.choice){ if (v !== v0 && x.set(n, v)){ toast(this.name(n) + ' : ' + (x.t ? x.t + ' ' : '') + x.say(v)); refresh('all'); } return; }
+    if (nm === (x.vals[to && to.sw ? to.sw : n].nm || '') && !(to && to.free !== undefined)) nm = null; if (!to && v === v0 && nm === null) return;
+    if (x.give(n, to || {v}, nm)){ this.read(); const y = this.info[n], q = y && y.vals[n]; toast(this.name(n) + ' : ' + (x.t ? x.t + ' ' : '') + (q ? q.full || q.s : '') + (to && to.sw && q ? ' · ' + this.name(to.sw) + ' : ' + y.vals[to.sw].s : '')); refresh('all'); }
   }};
 /* long press on a key (EDIT mode, pages): then touch the neighbouring keys to add them to its group or take them out */
 const lp = {timer:0, swallow:0};
@@ -5241,7 +5268,7 @@ function wire(){
   $('#fileIn').onchange = (e) => openFromInput(e.target.files[0]);
   $('#fname').onchange = (e) => { let v = e.target.value.trim().replace(/[\\/:*?"<>|]/g, ''); if (!v) v = 'MonModele'; if (!/\.txt$/i.test(v)) v += '.txt'; if (v !== S.file){ S.file = v; S.handle = null; S.dirty = true; S.cleanText = null; } refresh('all'); };
   $('#uiLang').onchange = (e) => setUiLang(e.target.value);
-  Hub.wire(); $('#bDocs').onclick = () => { window.open(docUrl('index'), '_blank', 'noopener'); }; $('#bClose').onclick = closeFile; $('#bQuit').onclick = () => { if (!(MV.on && MV.guard())) quitApp(); };
+  Hub.wire(); $('#bDocs').onclick = openDocs; $('#bClose').onclick = closeFile; $('#bQuit').onclick = () => { if (!(MV.on && MV.guard())) quitApp(); };
   /* Android and iOS keep an app in memory after it closes itself: there, Quit is no use, and the system's own
      gesture does it better. It stays on a computer, where an installed app does close */
   document.documentElement.classList.toggle('noquit', isMobile());

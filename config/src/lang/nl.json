@@ -2435,7 +2435,17 @@
   "grpFree": "{b} blijft vrij: {s} is met de hand ingesteld en kan geen extra knop krijgen.",
   "grpVal": "Waarde van {b}",
   "grpTwin": "{b} heeft deze waarde al: kies een andere.",
-  "advTitleShort": "Geavanceerde instellingen"
+  "advTitleShort": "Geavanceerde instellingen",
+  "goBack": "Terug",
+  "docLang": "Taal van de handleidingen",
+  "grpPick": "Wat deze knop kiest",
+  "grpIdle": "vrij",
+  "grpSwap": "{b} krijgt {v}.",
+  "grpSame": "Deze waarde valt in hetzelfde bereik als die van {b}: beide knoppen zouden hetzelfde doen.",
+  "grpNm": "Naam (hoogstens 6 tekens)",
+  "grpRng": "De vluchtcontroller kijkt alleen naar het bereik waarin deze waarde valt. Wijzigen is zelden nuttig.",
+  "docEditorD": "Stel EdgeTX Switcher in terwijl u het scherm van uw zender ziet.",
+  "docManualD": "EdgeTX Switcher geeft de zes verlichte knoppen SW1 tot SW6 van uw zender meerdere levens."
  },
  "ph": {
   "Arm | Armer": "Armen",

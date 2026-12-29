@@ -2435,7 +2435,17 @@
   "grpFree": "{b} bleibt frei: {s} wurde von Hand eingestellt und kann keine weitere Taste aufnehmen.",
   "grpVal": "Wert von {b}",
   "grpTwin": "{b} hat diesen Wert schon: Wählen Sie einen anderen.",
-  "advTitleShort": "Erweiterte Einstellungen"
+  "advTitleShort": "Erweiterte Einstellungen",
+  "goBack": "Zurück",
+  "docLang": "Sprache der Handbücher",
+  "grpPick": "Was diese Taste wählt",
+  "grpIdle": "frei",
+  "grpSwap": "{b} übernimmt {v}.",
+  "grpSame": "Dieser Wert liegt im selben Bereich wie der von {b}: Beide Tasten würden dasselbe tun.",
+  "grpNm": "Name (höchstens 6 Zeichen)",
+  "grpRng": "Der Flugcontroller beachtet nur den Bereich, in dem dieser Wert liegt. Ihn zu ändern ist selten nützlich.",
+  "docEditorD": "Richten Sie EdgeTX Switcher mit Blick auf den Bildschirm Ihrer Fernsteuerung ein.",
+  "docManualD": "EdgeTX Switcher gibt den sechs beleuchteten Tasten SW1 bis SW6 Ihrer Fernsteuerung mehrere Leben."
  },
  "ph": {
   "Arm | Armer": "Scharfschalten",

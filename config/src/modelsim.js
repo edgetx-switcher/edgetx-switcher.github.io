@@ -157,7 +157,7 @@ function load(modelText, radioText){
   const groupOn = [0, 1, 2, 3].map(g => { if (oldOn !== null) return g > 0 && !!((oldOn >> (12 + g)) & 1); const v = (m.cfsGroupOn || {})[g]; return g > 0 && (v === undefined ? g === 1 : unq(v.v !== undefined ? v.v : v) === '1'); });   /* « always on »: one button of the group stays on; the first group is so unless the file says otherwise (setModelDefaults) */
   const ovr = (f) => ({model:{GLOBAL:0, OFF:1, ON:2}[m[f]] || 0, radio:+r[f] || 0});
   return {expos, mixes, ls, fms, gvars, limits, curves, sfs:cf(m.customFn), gfs:cf(r.customFn), swNames, swType, isFs, fsStart, pots, stickMode,
-    thrReversed:m.throttleReversed === '1', thrTrim:m.thrTrim === '1', extendedTrims:m.extendedTrims === '1', thrTrimSw:+m.thrTrimSw || 0, trimInc:+m.trimInc || 0,
+    thrReversed:m.throttleReversed === '1', thrTrim:m.thrTrim === '1', extendedTrims:m.extendedTrims === '1', trimStop:((v) => v[0] > 2 || (v[0] === 2 && (v[1] > 12 || (v[1] === 12 && v[2] >= 6))))(unq(String(m.semver || '')).split('.').map(x => parseInt(x, 10) || 0)), thrTrimSw:+m.thrTrimSw || 0, trimInc:+m.trimInc || 0,
     timers, thrTrace:src(m.thrTraceSrc) || {k:'stick', n:2}, centreBeep:+m.beepANACenter || 0,
     beep:{mode:BEEP_MODES[r.beepMode] === undefined ? 0 : BEEP_MODES[r.beepMode], len:r.beepLength === undefined ? 0 : +r.beepLength - 2, pitch:15 * tr((+r.speakerPitch || 0) / 15)},
     swash, groupOn, heliFlag:ovr('modelHeliDisabled'), sfFlag:ovr('modelSFDisabled'), gfFlag:ovr('radioGFDisabled'), switchesDelay:+r.switchesDelay || 0, unsupported:[...unsupported], srcOf:src, swOf:swtch, raw:m, rawRadio:r, channelOrder:+r.templateSetup || 0, name:String((m.header || {}).name || '').trim()};
@@ -743,6 +743,8 @@ function create(modelText, radioText, opts){
       setGv(g, after, S.curFm);
     } else {
       const hi = M.extendedTrims ? 512 : 128, lo = -hi;
+      /* from EdgeTX 2.12.6 on: with extended trims, the button held also stops at the normal limit; pressed again, it goes on */
+      if (M.extendedTrims && M.trimStop && ((before < 128 && after >= 128) || (before > -128 && after <= -128)) && key.state) key.killed = true;
       if (before >= lo && after <= lo) kill(false); else if (before <= hi && after >= hi) kill(true);
       after = lim(lo, after, hi); if (!setTrimValue(phase, idx, after)) return;
     }

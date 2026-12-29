@@ -12,13 +12,13 @@ let bad = 0; const ok = (c, w) => { if (!c){ bad++; console.log('FAIL -', w); } 
 const rd = f => fs.readFileSync(FIXT + f, 'latin1');
 
 /* ---------- the format ---------- */
-ok(['2.10.7', '2.11.9', '2.12.5'].every(v => SCH.versions[v]), 'format: EdgeTX 2.10, 2.11 and 2.12 ' + Object.keys(SCH.versions));
-ok(Object.keys(SCH.versions['2.12.5']).length >= 29 && SCH.versions['2.12.5'].tx15, 'format: every radio of 2.12.5, TX15 among them');
+ok(['2.10.7', '2.11.9', '2.12.6'].every(v => SCH.versions[v]), 'format: EdgeTX 2.10, 2.11 and 2.12 ' + Object.keys(SCH.versions));
+ok(Object.keys(SCH.versions['2.12.6']).length >= 30 && SCH.versions['2.12.6'].gx10 && SCH.versions['2.12.6'].tx15, 'format: every radio of 2.12.6, TX15 among them');
 const tx = Y.schemaFor('2.12.5', 'tx15').get('tx15'), MD = Y.fields(tx.model);
 const arr = n => Y.field(MD, n);
 ok(arr('logicalSw')[2] === 64 && arr('mixData')[2] === 64 && arr('limitData')[2] === 32 && arr('customFn')[2] === 64 && arr('flightModeData')[2] === 9 && arr('gvars')[2] === 15 && arr('expoData')[2] === 64 && arr('curves')[2] === 32,
   'TX15 limits from the firmware: 64 L, 64 mixes, 32 channels, 64 SF, 9 FM, 15 GV, 64 inputs, 32 curves');
-ok(Y.schemaFor('2.12.0', null).version === '2.12.5' && Y.schemaFor('2.11.3', null).version === '2.11.9' && Y.schemaFor('2.9.4', null) === null, 'format: same minor version, unknown version refused');
+ok(Y.schemaFor('2.12.0', null).version === '2.12.6' && Y.schemaFor('2.11.3', null).version === '2.11.9' && Y.schemaFor('2.9.4', null) === null, 'format: same minor version, unknown version refused');
 
 /* ---------- files read and written back ---------- */
 const files = [['tinywhoop_20261213.yml', 'model'], ['model1.yml', 'model'], ['fakesd/SD/MODELS/model1.yml', 'model'], ['fakesd/SD/MODELS/DELETED/model01.yml', 'model'], ['radio_20261213.yml', 'radio'], ['radio.yml', 'radio']];

@@ -925,12 +925,23 @@ function MODELUI(env){
     if (!S1.every(s => s.outs.length === 1 && s.outs[0].k === 'L')) return out.t ? out : null;
     const P = LK.places(K.obj, S1.map(s => s.outs[0].n)); if (!P.length) return out.t ? out : null;
     const p = P[0], us = p.k === 'mix', say = (w) => us ? WU.usLine(p.i, w) + ' µs' : minus(w) + ' %', w0 = p.vecs.map(v => v[0]), tied = p.k === 'inp' && p.vecs.every(v => v[1] === v[0] - 100) && p.vecs.some(v => v[1]), even = P.every(q => q.k === p.k && JSON.stringify(q.vecs) === JSON.stringify(p.vecs)) && (tied || p.vecs.every(v => v[1] === p.vecs[0][1]));
-    /* the name given to the line, as in Connect (PIDMIN, PIDMID…), else the pulse */
-    S1.forEach((s, i) => { const q = say(w0[i] + (us ? p.vecs[i][1] : 0)), nm = us ? String(p.at[i].name || '').replace(/"/g, '').trim() : ''; out.vals[s.sw] = {v:w0[i], s:nm || q, full:nm ? nm + ' · ' + q : q}; }); if (!even || !canSections() || (us && p.vecs.some(v => v[1]))) return out;
-    return Object.assign(out, {lo:us ? -100 : 10, hi:100, unit:us ? 'µs' : '%', say, twin, set:(n, v) => {
-      const i = S1.findIndex(s => s.sw === n); if (i < 0 || twin(n, v)) return false; const e = {ls:new Map(), mix:new Map(), inp:new Map()};
-      for (const q of P){ const l = listOf(K.obj, q.k === 'mix' ? 'mixData' : 'expoData').filter(x => +x[q.k === 'mix' ? 'destCh' : 'chn'] === q.i).map(x => Object.assign({}, x)), me = l.find(x => String(x.swtch) === 'L' + S1[i].outs[0].n), b = l.find(x => String(x.swtch || 'NONE') === 'NONE' && String(x.srcRaw) === 'MAX'); if (q.k === 'mix' && u.role === 'RADIO' && i === 0 && b && String(b.weight) === String(me.weight)) b.weight = String(v); me.weight = String(v); if (tied) me.offset = String(v - 100); e[q.k].set(q.i, l); }
-      if (!setMany(out.t || t('lkDo'), e)) return false; if (V.on) render(); else dirtyMark(); env.linked && env.linked(); return true; }});
+    /* the name given to the line, as in Connect (PIDMIN, PIDMID…), else the pulse. A setting that is a choice (a tuning profile, a gear…) is not a measure:
+       the receiver end only looks at the range where the pulse falls. Its three usual ranges are known (900–1300–1700–2100 µs) when a flight controller chooses a profile with it */
+    const nmOf = (l) => String(l.name || '').replace(/"/g, '').trim(), need = xs[0] && xs[0].n, choice = us && !p.vecs.some(v => v[1]) && (need ? need.k === 'choice' : p.at.every(nmOf)), fc = C && C.fc;
+    const slots = choice && need && need.opts && need.opts.length === 3 && ((need.adj && need.adj[fc]) || (need.id === 'pid' && fc === 'bf')) ? need.opts.map(o => I18N.pair(o.n)) : null, slotOf = (w) => Math.floor((Math.max(900, Math.min(2099, WU.usLine(p.i, w))) - 900) / 400);
+    S1.forEach((s, i) => { const q = say(w0[i] + (us ? p.vecs[i][1] : 0)), nm = us ? nmOf(p.at[i]) : '', z = slots && !w0.some((w, k) => k !== i && slotOf(w) === slotOf(w0[i])) ? slots[slotOf(w0[i])] : ''; out.vals[s.sw] = {v:w0[i], nm, s:nm || z || q, full:nm || z ? (nm || z) + ' · ' + q : q}; });
+    if (!even || !canSections() || (us && p.vecs.some(v => v[1]))) return out;
+    /* f(lines of the buttons, base line): changes them in every place that this group drives, as one step */
+    const edit = (f) => { const e = {ls:new Map(), mix:new Map(), inp:new Map()};
+      for (const q of P){ const l = listOf(K.obj, q.k === 'mix' ? 'mixData' : 'expoData').filter(x => +x[q.k === 'mix' ? 'destCh' : 'chn'] === q.i).map(x => Object.assign({}, x)), me = S1.map(s => l.find(x => String(x.swtch) === 'L' + s.outs[0].n)), b = q.k === 'mix' && u.role === 'RADIO' ? l.find(x => String(x.swtch || 'NONE') === 'NONE' && String(x.srcRaw) === 'MAX') : null, tie = b && String(b.weight) === String(me[0].weight); f(me); if (tie) b.weight = me[0].weight; e[q.k].set(q.i, l); }
+      if (!setMany(out.t || t('lkDo'), e)) return false; if (V.on) render(); else dirtyMark(); env.linked && env.linked(); return true; };
+    const idx = (n) => S1.findIndex(s => s.sw === n), put = (l, v) => { l.weight = String(v); if (tied) l.offset = String(v - 100); };
+    if (choice) Object.assign(out, {choice:true, same:(n, v) => slots ? S1.find(s => s.sw !== n && slotOf(out.vals[s.sw].v) === slotOf(v)) || null : null,
+      free:slots ? slots.map((x, i) => ({t:x, i, v:[-100, 0, 100][i]})).filter(x => !w0.some(w => slotOf(w) === x.i)) : [],
+      /* to: {sw} the choice of another button (they exchange name and value), {free} a choice that no button has, {v} an exact value; nm: another name, or null */
+      give:(n, to, nm) => { const i = idx(n), j = to.sw ? idx(to.sw) : -1; if (i < 0 || (to.sw && j < 0) || (to.v !== undefined && twin(n, to.v))) return false;
+        return edit((me) => { const a = me[i]; if (j >= 0){ const b = me[j]; for (const k of ['weight', 'name']){ const z = a[k]; a[k] = b[k]; b[k] = z; } } else if (to.free !== undefined){ put(a, to.free); a.name = ''; } else if (to.v !== undefined) put(a, to.v); if (nm !== null && nm !== undefined) a.name = nm; }); }});
+    return Object.assign(out, {lo:us ? -100 : 10, hi:100, unit:us ? 'µs' : '%', say, twin, set:(n, v) => { const i = idx(n); return i >= 0 && !twin(n, v) && edit((me) => put(me[i], v)); }});
   }
   const LK_sc = (u) => u.gvs || 1;
   const unlinked = () => { const K = lkBase(); return K ? K.units.filter(u => LK.unused(u.users)) : []; };

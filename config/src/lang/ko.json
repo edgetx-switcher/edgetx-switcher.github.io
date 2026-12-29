@@ -2435,7 +2435,17 @@
   "grpFree": "{b} 버튼은 비어 있습니다. {s} 설정은 직접 만든 것이라 버튼을 더 추가할 수 없습니다.",
   "grpVal": "{b} 값",
   "grpTwin": "{b} 버튼이 이미 이 값입니다. 다른 값을 선택하세요.",
-  "advTitleShort": "고급 설정"
+  "advTitleShort": "고급 설정",
+  "goBack": "뒤로",
+  "docLang": "설명서 언어",
+  "grpPick": "이 버튼이 선택하는 것",
+  "grpIdle": "비어 있음",
+  "grpSwap": "{b}: {v}(으)로 바뀝니다.",
+  "grpSame": "이 값은 {b}의 값과 같은 범위에 있습니다. 두 버튼이 같은 동작을 하게 됩니다.",
+  "grpNm": "이름(최대 6자)",
+  "grpRng": "비행 컨트롤러는 이 값이 속한 범위만 봅니다. 값을 바꿀 일은 드뭅니다.",
+  "docEditorD": "송신기 화면을 보면서 EdgeTX Switcher를 설정하십시오.",
+  "docManualD": "EdgeTX Switcher는 송신기의 빛나는 버튼 SW1~SW6에 여러 역할을 줍니다."
  },
  "ph": {
   "Arm | Armer": "시동",

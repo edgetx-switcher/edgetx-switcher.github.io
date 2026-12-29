@@ -2435,7 +2435,17 @@
   "grpFree": "{b} tetap bebas: {s} diatur secara manual dan tidak dapat menerima tombol tambahan.",
   "grpVal": "Nilai {b}",
   "grpTwin": "{b} sudah memakai nilai ini: pilih nilai lain.",
-  "advTitleShort": "Pengaturan lanjutan"
+  "advTitleShort": "Pengaturan lanjutan",
+  "goBack": "Kembali",
+  "docLang": "Bahasa manual",
+  "grpPick": "Yang dipilih tombol ini",
+  "grpIdle": "bebas",
+  "grpSwap": "{b} akan mengambil {v}.",
+  "grpSame": "Nilai ini jatuh di rentang yang sama dengan nilai {b}: kedua tombol akan melakukan hal yang sama.",
+  "grpNm": "Nama (paling banyak 6 karakter)",
+  "grpRng": "Flight controller hanya melihat rentang tempat nilai ini jatuh. Mengubahnya jarang berguna.",
+  "docEditorD": "Atur EdgeTX Switcher sambil melihat layar transmitter Anda.",
+  "docManualD": "EdgeTX Switcher memberi banyak peran pada enam tombol menyala SW1 sampai SW6 di transmitter Anda."
  },
  "ph": {
   "Arm | Armer": "Arming",

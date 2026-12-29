@@ -69,6 +69,10 @@ ok(st().out[0] === 512, 'Ail at 50 %: CH1 at 512 (AETR)');
 ok(MS.timerValue2lsw(MS.lswTimerValue(-120)) === -120 && MS.lswTimerValue(timerValue(25)) === 25, 'logical switch times: firmware encoding both ways');
 function timerValue(t){ return MS.timerValue2lsw(t); }
 
+/* extended trims: from EdgeTX 2.12.6 on, the button held stops at the normal limit, then goes on once pressed again; before, it ran on */
+{ const run = (ver) => { const q = MS.create('semver: ' + ver + '\nheader: \n   name: "T"\nextendedTrims: 1\ntrimInc: 1\n', null), hold = (up, n) => { q.setTrimKey(1, up, true); q.step(n); q.setTrimKey(1, up, false); q.step(20); return q.trimValue(0, 1); }; return [hold(true, 3000), hold(true, 3000), hold(false, 3000), hold(false, 3000), hold(false, 3000)].join(); };
+  ok(run('2.12.6') === '128,512,-128,-512,-512', 'extended trims, EdgeTX 2.12.6: ' + run('2.12.6')); ok(run('2.12.5').split(',')[0] === '512' && run('2.11.9').split(',')[0] === '512' && run('3.0.0') === run('2.12.6'), 'and before: ' + run('2.12.5')); }
+
 /* the special functions as the radio reads them, with the files of the first versions; the buttons of EdgeTX 2.10 and 2.11; positions that are not switches */
 { const Y = require('../src/etxyaml.js'), cd = (f, d) => { const z = Y.cfDef(f, d); return [z.p.join('+'), z.active ? 1 : 0, z.repeat].join(); };
   ok([['PLAY_TRACK', 'armed,1,1x', 'armed,1,1x'], ['PLAY_TRACK', 'armed,0,5', 'armed,0,5'], ['PLAY_TRACK', 'armed,1x', 'armed,1,1x'], ['PLAY_TRACK', 'armed', 'armed,1,'], ['PLAY_SOUND', 'Bp1,4', 'Bp1,1,4'], ['PLAY_SCRIPT', 'x,0,On', 'x,0,On'], ['SET_TIMER', 'Tmr1,30,0', 'Tmr1+30,0,'], ['ADJUST_GVAR', '2,Cst,-33,1', '2+Cst+-33,1,'], ['VARIO', '0', ',0,'], ['LOGS', '10,1', '10,1,']].every(([f, d, w]) => cd(f, d) === w), 'special functions: parameters, in use, repetition');

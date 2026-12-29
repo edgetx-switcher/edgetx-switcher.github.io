@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handleiding van de editor
 
-Versie 0.22.2
+Versie 0.22.3
 
 > Deze handleiding is met hulp van AI vertaald en niet door een moedertaalspreker nagelezen. Bij twijfel gelden de handleidingen in het [Engels](../EN/EDITOR.md) en het [Frans](../FR/EDITOR.md). De namen van de EdgeTX-menu’s blijven in het Engels. De afbeeldingen tonen de editor in het Engels.
 
@@ -356,7 +356,7 @@ Boven het scherm staan de toetsen van een groep samen in een **bel**. Er zijn tw
 
 Het type van de groep, RADIO of EXCLUSIVE, kiest u in de instellingen ervan.
 
-**De instelling hoort bij de groep, de waarde bij de knop.** Is het model geopend, dan staat op de bel wat de groep aanstuurt, en onder elke knop zijn waarde (60 %, 80 %, PIDMIN…). Tik op een waarde om die met een schuif te wijzigen; dezelfde schuif staat in het verbindingsdeel van het model. De gebaren op de bel volstaan:
+**De instelling hoort bij de groep, de waarde bij de knop.** Is het model geopend, dan staat op de bel wat de groep aanstuurt, en onder elke knop zijn waarde (60 %, 80 %, PIDMIN…). Tik op een waarde om die met een schuif te wijzigen; dezelfde schuif staat in het verbindingsdeel van het model. Is de groep een keuze (bijvoorbeeld een afstelprofiel), dan is er geen schuif: het venster biedt de namen aan, en de knop die de gekozen naam had, krijgt de andere; de naam wijzigt u op dezelfde plek en de exacte waarde staat bij de geavanceerde instellingen. De gebaren op de bel volstaan:
 
 - een **toegevoegde** knop neemt de instelling van de groep over, met een voorgestelde waarde tussen de bestaande;
 - een knop die uit de groep is **gehaald**, stuurt niets meer aan: zijn bel is gestippeld, hij kan verbonden worden. Terug in de groep krijgt hij zijn waarde weer, ook nadat de editor gesloten is geweest: die blijft op dit apparaat, niet in het bestand;

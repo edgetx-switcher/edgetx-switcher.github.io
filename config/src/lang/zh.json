@@ -2435,7 +2435,17 @@
   "grpFree": "{b} 保持空闲：{s} 是手动设置的，不能再增加按钮。",
   "grpVal": "{b} 的值",
   "grpTwin": "{b} 已经是这个值，请另选一个。",
-  "advTitleShort": "高级设置"
+  "advTitleShort": "高级设置",
+  "goBack": "返回",
+  "docLang": "手册语言",
+  "grpPick": "此按钮选择的内容",
+  "grpIdle": "空闲",
+  "grpSwap": "{b} 将改为 {v}。",
+  "grpSame": "此值与 {b} 的值落在同一范围内：两个按钮的作用会相同。",
+  "grpNm": "名称（最多 6 个字符）",
+  "grpRng": "飞控只看此值落在哪个范围。通常不需要更改它。",
+  "docEditorD": "一边看着遥控器的屏幕，一边设置 EdgeTX Switcher。",
+  "docManualD": "EdgeTX Switcher 让遥控器上六个发光按钮 SW1 至 SW6 拥有多种用途。"
  },
  "ph": {
   "Arm | Armer": "解锁",

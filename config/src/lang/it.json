@@ -2435,7 +2435,17 @@
   "grpFree": "{b} resta libero: {s} è stato regolato a mano e non può ricevere un altro pulsante.",
   "grpVal": "Valore di {b}",
   "grpTwin": "{b} ha già questo valore: sceglietene un altro.",
-  "advTitleShort": "Impostazioni avanzate"
+  "advTitleShort": "Impostazioni avanzate",
+  "goBack": "Indietro",
+  "docLang": "Lingua dei manuali",
+  "grpPick": "Che cosa sceglie questo pulsante",
+  "grpIdle": "libero",
+  "grpSwap": "{b} prenderà {v}.",
+  "grpSame": "Questo valore cade nello stesso intervallo di quello di {b}: i due pulsanti farebbero la stessa cosa.",
+  "grpNm": "Nome (al massimo 6 caratteri)",
+  "grpRng": "Il controllore di volo guarda solo l’intervallo in cui cade questo valore. Cambiarlo è raramente utile.",
+  "docEditorD": "Configurate EdgeTX Switcher vedendo lo schermo della vostra radio.",
+  "docManualD": "EdgeTX Switcher dà più vite ai sei pulsanti luminosi SW1–SW6 della vostra radio."
  },
  "ph": {
   "Arm | Armer": "Armare",

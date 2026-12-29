@@ -2435,7 +2435,17 @@
   "grpFree": "{b} は未割り当てのままです。{s} は手動で設定されているため、ボタンを追加できません。",
   "grpVal": "{b} の値",
   "grpTwin": "{b} がすでにこの値です。別の値を選んでください。",
-  "advTitleShort": "詳細設定"
+  "advTitleShort": "詳細設定",
+  "goBack": "戻る",
+  "docLang": "マニュアルの言語",
+  "grpPick": "このボタンで選ぶもの",
+  "grpIdle": "空き",
+  "grpSwap": "{b} は {v} になります。",
+  "grpSame": "この値は {b} の値と同じ範囲に入ります。2つのボタンが同じ動作になります。",
+  "grpNm": "名前（6文字以内）",
+  "grpRng": "フライトコントローラーが見るのは、この値が入る範囲だけです。変更が役立つことはまれです。",
+  "docEditorD": "プロポの画面を見ながら EdgeTX Switcher を設定できます。",
+  "docManualD": "EdgeTX Switcher は、プロポの光るボタン SW1〜SW6 にいくつもの役割を与えます。"
  },
  "ph": {
   "Arm | Armer": "アーム",

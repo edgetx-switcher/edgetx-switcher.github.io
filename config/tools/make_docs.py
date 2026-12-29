@@ -166,8 +166,8 @@ def shell(lang, title, name, inner):
     nm, go, docs, lg, _ = LANGS[lang]; t = SITE[lang]; tab = lambda k: '<a href="%s.html"%s>%s</a>' % (k, ' aria-current="page"' if k == name else '', esc(re.sub(r'^.* — ', '', t[k].heads[0][1])))
     alt = ''.join('<link rel="alternate" hreflang="%s" href="../%s/%s.html">' % (l, l, name) for l in LANGS)
     return ('<!DOCTYPE html>\n<html lang="%s" dir="%s">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>%s</title>\n<meta name="description" content="%s">\n<link rel="icon" href="../../icon-192.png">\n<link rel="stylesheet" href="../style.css">\n%s\n</head>\n<body>\n'
-        '<header class="bar"><a class="brand" href="index.html">%s<span dir="ltr">EdgeTX Switcher</span></a><nav class="tabs">%s%s</nav><div class="end"><select id="lang" aria-label="%s">%s</select><a class="go" href="../../">%s</a></div></header>\n%s\n<script>var PAGE=%s;%s</script>\n</body>\n</html>\n') % (
-        lang, 'rtl' if lang == 'ar' else 'ltr', esc(title), att(title), alt, LOGO, tab('editor'), tab('manual'), att(lg), ''.join('<option value="%s" lang="%s"%s>%s</option>' % (l, l, ' selected' if l == lang else '', esc(LANGS[l][0])) for l in LANGS), esc(go), inner, json.dumps(name), JS)
+        '<header class="bar"><a class="brand" href="index.html">%s<span dir="ltr">EdgeTX Switcher</span></a><nav class="tabs">%s%s</nav><div class="end"><select id="lang" aria-label="%s">%s</select>%s</div></header>\n%s\n<script>var PAGE=%s;%s</script>\n</body>\n</html>\n') % (
+        lang, 'rtl' if lang == 'ar' else 'ltr', esc(title), att(title), alt, LOGO, tab('editor'), tab('manual'), att(lg), ''.join('<option value="%s" lang="%s"%s>%s</option>' % (l, l, ' selected' if l == lang else '', esc(LANGS[l][0])) for l in LANGS), '' if name == 'index' else '<a class="go" href="../../">%s</a>' % esc(go), inner, json.dumps(name), JS)
 IMGS = {}; SITE = {l: {k: Page(l, k) for k in PAGES} for l in LANGS}
 def first(p):   # the paragraph under the title that says what it is
     for q in p.text.split('\n\n')[2:]:

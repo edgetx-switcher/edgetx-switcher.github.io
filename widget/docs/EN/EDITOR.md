@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.22.2
+Version 0.22.3
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -354,7 +354,7 @@ Above the screen, the keys of a same group are gathered in a **bubble**. Two way
 
 The type of the group, RADIO or EXCLUSIVE, is chosen in its settings.
 
-**The setting belongs to the group, the value to the button.** When the model is open, what the group drives is written on its bubble (for example “Throttle limit”), and the value of each button is written under it (60 %, 80 %, PIDMIN…). It is the name given to its line in the model when it has one, else the value itself. Touch a value to change it with a slider; the same slider is in **Connect**. The gestures on the bubble are enough:
+**The setting belongs to the group, the value to the button.** When the model is open, what the group drives is written on its bubble (for example “Throttle limit”), and the value of each button is written under it (60 %, 80 %, PIDMIN…). It is the name given to its line in the model when it has one, else the value itself. Touch a value to change it with a slider; the same slider is in **Connect**. When the group is a choice (a tuning profile, for example), there is no slider: the window offers the names, and the button that had the chosen name receives the other one; the name is changed in the same place, and the exact value is under the advanced settings. The gestures on the bubble are enough:
 
 - a button **added** to a group takes its setting, with a proposed value between those that already exist;
 - a button **taken out** of a group drives nothing any more: its bubble is dotted, it is ready to be connected. Put back in the group, it gets its value back, even after the editor was closed: the value is kept on this device, not in the file;
@@ -954,7 +954,7 @@ The editor always asks before closing a set or leaving, even when everything is 
 
 ## Tool settings
 
-The gear ⚙️, at the far right of the top bar, then the wrench 🔧 open the settings of the editor, over the whole page; the cross that closes them comes where the wrench was. They change nothing in the radio file. The help of each part is behind the **?** next to its title. At the bottom, they show the version of the editor and the version of EdgeTX Switcher it installs; the same text shows when hovering the name of the tool, top left, and in the journal. Below them: the address of the official page and **Report a problem** (see [Reporting a problem](#reporting-a-problem)).
+The gear ⚙️, at the far right of the top bar, then the wrench 🔧 open the settings of the editor, over the whole page; where the wrench was, an arrow goes back to the panel; on the right, the cross leads to the page where you started. The book 📖 opens the documentation in the same way. They change nothing in the radio file. The help of each part is behind the **?** next to its title. At the bottom, they show the version of the editor and the version of EdgeTX Switcher it installs; the same text shows when hovering the name of the tool, top left, and in the journal. Below them: the address of the official page and **Report a problem** (see [Reporting a problem](#reporting-a-problem)).
 
 The settings are folded by theme. Touch a line to open it; what is chosen is written at its end. The cross at the top right closes the settings window, as every other window.
 
@@ -1055,6 +1055,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.22.3 | **Tool settings and documentation**: both open over the whole page. An arrow, exactly where the wrench or the book was, goes back to the previous page; the cross, on the right, leads straight to the page where you started (Buttons or Model). **Groups**: when a group is a choice (a tuning profile), a button is set by the name of the choice (PIDMIN, PIDMID, PIDMAX), not by a value in µs; two buttons exchange their choices, the name can be changed, the exact value is under the advanced settings. On small phones, the values no longer touch. **EdgeTX 2.12.6**: file format checked against the sources (unchanged for the radios already known), RadioMaster GX10 added, new stop of the extended trims in TEST. |
 | 0.22.2 | **Lights**: the light of a key is always the one of what the screen draws; a key held for a moment gives its colour back as soon as it is released, whatever moves on the screen. **Settings of the tool** (wrench): they open over the whole page, and their cross comes exactly where the wrench was; closing them comes back to the panel of the gear. **Groups**: under a button, the name of its line in the model (PIDMIN, PIDMID, PIDMAX…) instead of a pulse in µs, in smaller characters; the pulse stays in the slider and in the bubble of help. **Large screens**: the Model page uses the whole width: cards side by side, a larger radio in **Connect**, the whole TEST in one view. |
 | 0.22.1 | **Trial address** (`#demo`): the example opens with a real drone model; the values of the buttons, **Connect**, the sticks and the whole Model page can be tried without a radio. Without the settings of a radio, the model is read for the radio chosen in the editor. |
 | 0.22.0 | **The gear** opens one panel over the whole page, at once: the log, the languages, the manuals (book) and the settings (wrench); the gear becomes the cross that closes it. The button that closes the file has a picture of its own. **Groups**: what a group drives is written on its bubble and the value of each button under it, changed with a slider, on the Buttons page and in **Connect**. A button added to a group takes its setting with a proposed value; taken out, it is free; put back, it gets its value back, even after the editor was closed; the lines of the model follow, and **Undo** takes it all back at once. **Trial address**: `https://edgetx-switcher.github.io/#demo` opens the example in TEST. |

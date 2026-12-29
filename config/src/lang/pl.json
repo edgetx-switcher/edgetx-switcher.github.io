@@ -2435,7 +2435,17 @@
   "grpFree": "{b} pozostaje wolny: {s} ustawiono ręcznie i nie można dodać kolejnego przycisku.",
   "grpVal": "Wartość: {b}",
   "grpTwin": "{b} ma już tę wartość: wybierz inną.",
-  "advTitleShort": "Ustawienia zaawansowane"
+  "advTitleShort": "Ustawienia zaawansowane",
+  "goBack": "Wstecz",
+  "docLang": "Język podręczników",
+  "grpPick": "Co wybiera ten przycisk",
+  "grpIdle": "wolny",
+  "grpSwap": "{b} przejmie {v}.",
+  "grpSame": "Ta wartość leży w tym samym zakresie co wartość {b}: oba przyciski robiłyby to samo.",
+  "grpNm": "Nazwa (najwyżej 6 znaków)",
+  "grpRng": "Kontroler lotu patrzy tylko na zakres, w którym leży ta wartość. Jej zmiana rzadko jest przydatna.",
+  "docEditorD": "Ustawiaj EdgeTX Switcher, widząc ekran swojej aparatury.",
+  "docManualD": "EdgeTX Switcher daje wiele żyć sześciu podświetlanym przyciskom SW1–SW6 aparatury."
  },
  "ph": {
   "Arm | Armer": "Uzbrojenie",

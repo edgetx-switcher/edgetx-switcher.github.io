@@ -59,7 +59,7 @@ const L16 = {func:'FUNC_VNEG', a:'Thr', b:'-96', andsw:'NONE', delay:0, duration
 let r = ED.apply(TW, [{n:16, ls:L16}], {board:'tx15'});
 const dl = (a, b) => { const x = a.split('\r\n'), y = b.split('\r\n'); return x.length === y.length ? x.map((l, i) => l !== y[i] ? i : -1).filter(i => i >= 0) : null; };
 ok(r.ok && JSON.stringify(dl(TW, r.text)) === '[' + TW.split('\r\n').findIndex(l => l.includes('"Thr,-95"')) + ']' && r.text.includes('def: "Thr,-96"'), 'L16 Thr < -95 to -96: exactly one line of the file changes');
-ok(r.changes.length === 1 && r.changes[0].before.b === '-95' && r.changes[0].after.b === '-96' && r.version === '2.12.5' && r.board === 'tx15', 'the change is reported before / after, with the EdgeTX version and radio');
+ok(r.changes.length === 1 && r.changes[0].before.b === '-95' && r.changes[0].after.b === '-96' && r.version === '2.12.6' && r.board === 'tx15', 'the change is reported before / after, with the EdgeTX version and radio');
 r = ED.apply(TW, [{n:16, ls:{func:'FUNC_VNEG', a:'Thr', b:'-95'}}], {board:'tx15'});
 ok(r.ok && r.text === TW, 'the same logical switch, written without "and only if", delay, duration: the radio\'s defaults, file identical');
 r = ED.apply(TW, [{n:7, ls:null}], {board:'tx15'});

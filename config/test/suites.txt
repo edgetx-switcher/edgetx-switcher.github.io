@@ -119,8 +119,10 @@ ui48:keep       15  python3 test/ui48.py keep
 ui48:demo       10  python3 test/ui48.py demo
 ui49:light     200  python3 test/ui49.py light
 ui49:model      10  python3 test/ui49.py model
-ui49:tool       90  python3 test/ui49.py tool
+ui49:tool      200  python3 test/ui49.py tool
 ui49:names      15  python3 test/ui49.py names
+ui49:choice     40  python3 test/ui49.py choice
+ui49:narrow     30  python3 test/ui49.py narrow
 ui49:wide       60  python3 test/ui49.py wide
 render         124  python3 test/render.py
 uiinstall       17  python3 test/uiinstall.py

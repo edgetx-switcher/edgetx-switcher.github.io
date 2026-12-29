@@ -2435,7 +2435,17 @@
   "grpFree": "{b} fica livre: {s} foi definido à mão e não pode receber mais um botão.",
   "grpVal": "Valor de {b}",
   "grpTwin": "{b} já tem este valor: escolha outro.",
-  "advTitleShort": "Definições avançadas"
+  "advTitleShort": "Definições avançadas",
+  "goBack": "Voltar",
+  "docLang": "Idioma dos manuais",
+  "grpPick": "O que este botão escolhe",
+  "grpIdle": "livre",
+  "grpSwap": "{b} ficará com {v}.",
+  "grpSame": "Este valor cai no mesmo intervalo que o de {b}: os dois botões fariam o mesmo.",
+  "grpNm": "Nome (6 caracteres no máximo)",
+  "grpRng": "O controlador de voo só olha para o intervalo em que este valor cai. Alterá-lo raramente é útil.",
+  "docEditorD": "Configure o EdgeTX Switcher vendo o ecrã do seu rádio.",
+  "docManualD": "O EdgeTX Switcher dá várias vidas aos seis botões luminosos SW1 a SW6 do seu rádio."
  },
  "ph": {
   "Arm | Armer": "Armar",
