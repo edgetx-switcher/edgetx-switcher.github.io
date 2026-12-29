@@ -1336,7 +1336,7 @@
   "wrRiskGo": "El mismo gesto armará, sin estos casos.",
   "wrKeyFew": "Hacen falta al menos dos teclas libres seguidas.",
   "wrGvVals": "Valor que da cada botón",
-  "wrGvSay": "Estos botones dan un valor a una variable global, que este ajuste sigue.",
+  "wrGvSay": "Cada botón da su valor a este ajuste.",
   "wrToBtns": "Ver en la página Botones",
   "wrPagesT": "Páginas de botones",
   "sWire": "Unir",
@@ -2425,9 +2425,17 @@
   "undoneB": "Deshecho en la página Botones.",
   "redoneB": "Rehecho en la página Botones.",
   "histNo": "No se puede deshacer más: el modelo ha cambiado desde este cambio.",
-  "grpGvOut": "SW{n} sale del grupo: ya no controla {v}, reservada a los botones del grupo. Si vuelve al grupo, la recupera.",
   "footHidden": "El menú Footer está oculto en la vista previa: el interruptor Footer, encima de las teclas, lo muestra.",
-  "stHidden": "En la vista previa, el menú Footer tapa la tabla de estado, como en la emisora: el interruptor Footer, encima de las teclas, lo oculta."
+  "stHidden": "En la vista previa, el menú Footer tapa la tabla de estado, como en la emisora: el interruptor Footer, encima de las teclas, lo oculta.",
+  "grpThis": "el ajuste del grupo",
+  "grpOut": "{b} sale del grupo y ya no controla {s}. Si vuelve al grupo, recupera su valor.",
+  "grpOwn": "{b} sale del grupo y vuelve a controlar lo que controlaba antes.",
+  "grpIn": "{b} se une a {s} con un valor propuesto, que se cambia debajo del botón.",
+  "grpBack": "{b} vuelve a {s} y recupera su valor.",
+  "grpFree": "{b} queda libre: {s} se ajustó a mano y no puede recibir un botón más.",
+  "grpVal": "Valor de {b}",
+  "grpTwin": "{b} ya tiene este valor: elija otro.",
+  "advTitleShort": "Ajustes avanzados"
  },
  "ph": {
   "Arm | Armer": "Armar",

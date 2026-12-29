@@ -862,6 +862,76 @@ function MODELUI(env){
     const sub = us.sf.map(sfName).concat(us.fm.map(f => 'FM' + f.n), us.more.map(moreName)).join(', ');
     return {none, text:none ? t('lkNone') : bits.join(' · ') || sub, sub:bits.length ? sub : '', id:u.id, can:u.link ? 'edit' : kind && !us.ch.length ? 'link' : '', ch:us.ch[0], multi:none && !kind};
   }
+  /* ---------- groups of buttons: the setting belongs to the group, the value to the button ---------- */
+  const GR = {map:new Map(), wait:new Set()};
+  /* these logical switches (one per button) give values to one and the same setting */
+  const shares = (ls) => { const K = V.o && canSections() ? lkBase() : null; return !!K && ls.length > 1 && LK.places(K.obj, ls).length > 0; };
+  /* the buttons of a group have changed: their lines in the model. outs: [{n, L, mem}] taken out, mem: the buttons
+     of its group; ins: [{n, L, like, bind}] put in, like: those already there; radio: one of them is always on. → {out:{n: what was taken away}, in:{n: 'back', true, or false when nothing sensible can be written}} or null */
+  function regroup(what, outs, ins){
+    const K = V.o && canSections() ? lkBase() : null; if (!K) return null;
+    const o = K.obj, ed = {mix:new Map(), inp:new Map()}, sf = new Map(), rf = WIRES.refs(o), res = {out:{}, in:{}};
+    const read = (k, i) => ed[k].get(i) || listOf(o, k === 'mix' ? 'mixData' : 'expoData').filter(x => +x[k === 'mix' ? 'destCh' : 'chn'] === i), put = (k, i) => { if (!ed[k].has(i)) ed[k].set(i, read(k, i).map(x => Object.assign({}, x))); return ed[k].get(i); };
+    const isL = (x, L) => String(x.swtch) === 'L' + L, ord = (l, mem) => mem.map(m => l.findIndex(x => isL(x, m.L))).filter(i => i >= 0);
+    /* with one button always on, the first line, without a switch, bears the value of the first button */
+    const based = (l, radio, mem, f) => { const b = radio && l.find(x => String(x.swtch || 'NONE') === 'NONE' && String(x.srcRaw) === 'MAX'), one = () => l.find(x => mem().some(m => isL(x, m.L))), a = b && one(), same = a && String(a.weight) === String(b.weight); f(); const z = same && one(); if (z) b.weight = z.weight; };
+    const insert = (l, line, n, mem) => { const before = mem.filter(m => m.n < n), i = Math.max(-1, ...ord(l, before)), j = i >= 0 ? i + 1 : Math.min(...ord(l, mem)); l.splice(Number.isFinite(j) ? j : l.length, 0, line); };
+    let mem = (ins[0] || {like:[]}).like.slice(); const all = () => mem.slice().sort((a, b) => a.n - b.n);
+    for (const x of outs){
+      const bind = {l:[], sf:[]}, more = [...(rf.get(x.L) || [])].some(p => !/^(ch|in|sf)\d+$/.test(p) && p !== 'L' + x.L), keep = [];
+      for (const [k, key, f] of [['mix', 'mixData', 'destCh'], ['inp', 'expoData', 'chn']]) for (const i of new Set(listOf(o, key).map(q => +q[f]))) if (read(k, i).some(q => isL(q, x.L))) keep.push([k, i]);
+      for (const [i, q] of Object.entries(o.customFn || {})) if (q && isL(q, x.L)) bind.sf.push({n:+i, f:ED.sfFromFile(q)});
+      if (!more && !keep.some(([k, i]) => read(k, i).filter(q => /^L\d+$/.test(String(q.swtch))).length < 2)){
+        for (const [k, i] of keep){ const l = put(k, i); based(l, x.radio, () => x.mem, () => { for (let z = l.length - 1; z >= 0; z--) if (isL(l[z], x.L)) bind.l.unshift({k, i, line:l.splice(z, 1)[0]}); }); }
+        bind.sf.forEach(q => sf.set(q.n, null)); if (bind.l.length || bind.sf.length) res.out[x.n] = bind;
+      }
+    }
+    for (const x of ins){
+      const line = (q) => Object.assign({}, q, {swtch:'L' + x.L}); let ok = false, back = false;
+      if (x.bind) for (const b of x.bind.l) if (read(b.k, b.i).some(q => mem.some(m => isL(q, m.L)))){ const l = put(b.k, b.i); based(l, x.radio, () => all().concat([{n:x.n, L:x.L}]).sort((a, z) => a.n - z.n), () => insert(l, line(b.line), x.n, all())); ok = back = true; }
+      if (ok) for (const b of x.bind.sf){ const free = (n) => sf.has(n) ? !sf.get(n) : !(o.customFn || {})[n], n = free(b.n) ? b.n : [...Array(64).keys()].find(free); if (n !== undefined) sf.set(n, Object.assign({}, b.f, {swtch:'L' + x.L})); }
+      if (!ok){ const P = LK.places(o, all().map(m => m.L), read), v = P.map(q => LK.grow(q.vecs)); if (P.length && v.every(Boolean)){ P.forEach((q, z) => { const l = put(q.k, q.i); const src = l.find(y => isL(y, all()[all().length - 1].L)); based(l, x.radio, () => all().concat([{n:x.n, L:x.L}]).sort((a, b) => a.n - b.n), () => insert(l, Object.assign(line(src), {weight:String(v[z][0]), offset:String(v[z][1]), name:''}), x.n, all())); }); ok = true; } }
+      if (ok) mem.push({n:x.n, L:x.L}); res.in[x.n] = back ? 'back' : ok;
+    }
+    if (ed.mix.size || ed.inp.size || sf.size){ if (!setMany(what, {ls:new Map(), mix:ed.mix, inp:ed.inp, sf})) return false; if (V.on) render(); else dirtyMark(); }
+    return res;
+  }
+  /* what the values of the variables make on the channel: measured once, whatever the values become */
+  function gvMeasure(u, ch, then){
+    const K = lkBase(), txt = V.text, key = V.text + '|' + ch + '|' + u.states[0].outs.map(q => 'GV' + q.n).join(); if (GR.key !== V.text){ GR.map.clear(); GR.key = V.text; } if (GR.map.has(key)) return GR.map.get(key);
+    if (!GR.wait.has(key)){ GR.wait.add(key); setTimeout(() => { let g, r = null; try { const B = LK.bench(MODELSIM, K.model, V.radioText); g = LK.effectG(B, u); } catch (e) { g = null; }
+      const vec = u.states.map(s => s.outs.map(q => q.on)), end = () => { const x = r && r.find(q => q.ch === ch); GR.wait.delete(key); if (GR.key === txt) GR.map.set(key, x ? {vec, at:x.at} : {none:true}); then(); };
+      const go = () => { try { const t0 = performance.now(); while (g && performance.now() - t0 < 10){ const q = g.next(); if (q.done){ r = q.value; g = null; } } } catch (e) { g = null; } if (g) setTimeout(go, 0); else end(); }; go(); }, 0); }
+    return null;
+  }
+  /* a group as a pilot sees it: {t: what it commands, vals: {n: {v, s}}, lo, hi, unit, set(n, v)}. set: null when the values were made by hand in
+     a way that no slider can follow. then(): called when a value that had to be measured is known */
+  function group(at, then){
+    const K = V.o && lkBase(); if (!K) return null; const u = K.units.find(x => x.isF === at.isF && (at.isF || x.page === at.page) && x.sws.length > 1 && x.sws.includes(at.n)); if (!u) return null;
+    const C = WU.load(V.o), xs = C && C.items ? C.items.filter(x => x.ends.some(e => e.main && e.c === 'u:' + u.id)) : [], out = {t:xs.map(x => WU.title(x)).join(' · '), sws:u.sws, vals:{}, set:null}, S1 = u.states, minus = (v) => String(v).replace('-', '−');
+    const twin = (n, v) => S1.find(s => s.sw !== n && out.vals[s.sw] && out.vals[s.sw].v === v);
+    if (S1.every(s => s.outs.length && s.outs.every(q => q.k === 'GV')) && new Set(S1.map(s => s.outs.map(q => q.n).join())).size === 1){
+      const R = LK.relation(S1.map(s => s.outs.map(q => q.on))), x = xs[0], gas = x ? WU.gasCh(x) : -1, ch = gas >= 0 ? gas : u.users.ch[0]; let a = 1, b = 0, unit = '%', lo, hi;
+      const gv = S1[0].outs.map(q => V.o.gvars[q.n - 1] || {min:-100, max:100});
+      const conv = ch === undefined ? null : gvMeasure(u, ch, then || (() => {})); if (ch !== undefined && !conv){ out.wait = true; S1.forEach(s => { out.vals[s.sw] = {v:null, s:'…'}; }); return out; }
+      if (conv && conv.at){ const flat = conv.at.every(l => l.every(q => q === l[0])), val = (l) => gas >= 0 ? WU.gasOf(ch, l[2]) : LK.us(l[0], ppmOf(V.o, ch)), y = conv.at.map(val); unit = gas >= 0 ? '%' : flat ? 'µs' : '';
+        const R0 = LK.relation(conv.vec); if (unit && R0){ const x0 = conv.vec.map(q => q[R0.lead]), i = x0.indexOf(Math.min(...x0)), j = x0.indexOf(Math.max(...x0)); a = (y[j] - y[i]) / (x0[j] - x0[i]); b = y[i] - a * x0[i]; if (!a || !x0.every((q, z) => Math.abs(a * q + b - y[z]) <= 1.5) || (R && R.lead !== R0.lead)) unit = ''; } else unit = '';
+        if (!unit){ const same = JSON.stringify(conv.vec) === JSON.stringify(S1.map(s => s.outs.map(q => q.on))); S1.forEach((s, i) => { out.vals[s.sw] = {v:null, s:same && (gas >= 0 || flat) ? minus(y[i]) + (gas >= 0 ? ' %' : ' µs') : ''}; }); return out; } }
+      const L0 = R ? R.lead : 0, k = conv && conv.at ? 1 : LK_sc(u), f = (v) => Math.round(a * v / k + b), inv = (y) => Math.round((y - b) / a * k); S1.forEach(s => { const v = f(s.outs[L0].on); out.vals[s.sw] = {v, s:minus(v) + ' ' + unit}; }); if (!R) return out;
+      /* as far as every variable stays within its limits */
+      const good = (y) => R.of(inv(y)).every((v, i) => v >= Math.max(-1024, gv[i].min) && v <= Math.min(1024, gv[i].max)), all = out.vals[S1[0].sw].v; [lo, hi] = gas >= 0 ? [0, 100] : unit === 'µs' ? [900, 2100] : [-100, 100]; const mid = Object.values(out.vals).map(q => q.v); while (lo < Math.min(...mid) && !good(lo)) lo++; while (hi > Math.max(...mid) && !good(hi)) hi--; void all;
+      Object.assign(out, {lo, hi, unit, say:(v) => minus(v) + ' ' + unit, twin, set:(n, v) => { const st = S1.find(s => s.sw === n); if (!st || twin(n, v)) return false; const w = R.of(inv(v)); return env.btnOuts(u, n, st.outs.map((q, i) => 'GV' + q.n + '=' + w[i] + (q.off === null ? '' : '/' + q.off)), out.t); }}); return out;
+    }
+    if (!S1.every(s => s.outs.length === 1 && s.outs[0].k === 'L')) return out.t ? out : null;
+    const P = LK.places(K.obj, S1.map(s => s.outs[0].n)); if (!P.length) return out.t ? out : null;
+    const p = P[0], us = p.k === 'mix', say = (w) => us ? WU.usLine(p.i, w) + ' µs' : minus(w) + ' %', w0 = p.vecs.map(v => v[0]), tied = p.k === 'inp' && p.vecs.every(v => v[1] === v[0] - 100) && p.vecs.some(v => v[1]), even = P.every(q => q.k === p.k && JSON.stringify(q.vecs) === JSON.stringify(p.vecs)) && (tied || p.vecs.every(v => v[1] === p.vecs[0][1]));
+    S1.forEach((s, i) => { out.vals[s.sw] = {v:w0[i], s:say(w0[i] + (us ? p.vecs[i][1] : 0))}; }); if (!even || !canSections() || (us && p.vecs.some(v => v[1]))) return out;
+    return Object.assign(out, {lo:us ? -100 : 10, hi:100, unit:us ? 'µs' : '%', say, twin, set:(n, v) => {
+      const i = S1.findIndex(s => s.sw === n); if (i < 0 || twin(n, v)) return false; const e = {ls:new Map(), mix:new Map(), inp:new Map()};
+      for (const q of P){ const l = listOf(K.obj, q.k === 'mix' ? 'mixData' : 'expoData').filter(x => +x[q.k === 'mix' ? 'destCh' : 'chn'] === q.i).map(x => Object.assign({}, x)), me = l.find(x => String(x.swtch) === 'L' + S1[i].outs[0].n), b = l.find(x => String(x.swtch || 'NONE') === 'NONE' && String(x.srcRaw) === 'MAX'); if (q.k === 'mix' && u.role === 'RADIO' && i === 0 && b && String(b.weight) === String(me.weight)) b.weight = String(v); me.weight = String(v); if (tied) me.offset = String(v - 100); e[q.k].set(q.i, l); }
+      if (!setMany(out.t || t('lkDo'), e)) return false; if (V.on) render(); else dirtyMark(); env.linked && env.linked(); return true; }});
+  }
+  const LK_sc = (u) => u.gvs || 1;
   const unlinked = () => { const K = lkBase(); return K ? K.units.filter(u => LK.unused(u.users)) : []; };
 
   /* ---------- ground check: everything this model does, to tick on the radio, propellers off ----------
@@ -2315,8 +2385,8 @@ function MODELUI(env){
   { const root = $('#modelview'), stop = (e) => { const w = e.target.closest && e.target.closest('[data-wait]'); if (!w || (e.type === 'keydown' && !['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key))) return; e.preventDefault(); e.stopPropagation(); if (e.type === 'click' || e.type === 'keydown' || (e.type === 'pointerdown' && w.tagName === 'SELECT')) guard(); };
     if (root) for (const ev of ['pointerdown', 'mousedown', 'click', 'keydown']) root.addEventListener(ev, stop, true); }
 
-  const WU = WIREUI({h, t, T, V, env, LK, ED, MR, Y, toast, render, go, guard, setMode, canSections, setMany, lkBase, lkMeasure, radioObj, ppmOf, lsText, lineRow, slider, momentary, swApi, CL, stickMode, trimPlace, trimCount, trimUse, crit:env.crit});
+  const WU = WIREUI({h, t, T, V, env, LK, ED, MR, Y, toast, render, go, guard, setMode, canSections, setMany, lkBase, lkMeasure, radioObj, ppmOf, lsText, lineRow, slider, momentary, swApi, CL, stickMode, trimPlace, trimCount, trimUse, crit:env.crit, group:(at, then) => group(at, then)});
 
-  return {open, close, render, setMany, wire:WU, linkRow, linkDialog, autoLink, unlinked, section:(k) => { V.sec = k; V.focus = null; }, setEdit:setMode, guard, restore, snap, paintLive, status, points, sync:syncO, panel, themesChanged:() => { themeList = null; themeDrawn.clear(); }, board, setText, loadSet, clearSet, setRadio, getSet, afterSave, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, changeRows, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
+  return {open, close, render, setMany, wire:WU, shares, regroup, group, linkRow, linkDialog, autoLink, unlinked, section:(k) => { V.sec = k; V.focus = null; }, setEdit:setMode, guard, restore, snap, paintLive, status, points, sync:syncO, panel, themesChanged:() => { themeList = null; themeDrawn.clear(); }, board, setText, loadSet, clearSet, setRadio, getSet, afterSave, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, changeRows, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
 }
 if (typeof module !== 'undefined') module.exports = {MODELUI_TEXT, MODELUI_SF};

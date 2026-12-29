@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manual do editor
 
-Versão 0.21.4
+Versão 0.22.0
 
 > Este manual foi traduzido com ajuda de IA e não foi revisto por um falante nativo. Em caso de dúvida, os manuais em [inglês](../EN/EDITOR.md) e em [francês](../FR/EDITOR.md) são a referência. Os nomes dos menus do EdgeTX ficam em inglês. As imagens mostram o editor em inglês.
 
@@ -69,7 +69,8 @@ Há duas formas de o instalar, à sua escolha:
 | 🌐 **Pela página do editor** (o mais simples) | Um endereço de Internet é usado **uma só vez**, para obter o editor, como uma transferência. Depois abre-se pelo ícone, sem Internet. Os seus ficheiros nunca passam pela Internet. |
 | 📦 **Pelo ficheiro zip** (100% sem ligação) | Para nunca usar um endereço de Internet: transfere `EdgeTX-Switcher-Config-App.zip` uma vez, e tudo o resto acontece no seu computador. |
 
-**Endereço do editor:** [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)
+**Endereço do editor:** [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)  
+**Experimentar já, sem instalar nada:** [https://edgetx-switcher.github.io/#demo](https://edgetx-switcher.github.io/#demo) abre o exemplo em TEST.  
 Totalmente sem ligação: `EdgeTX-Switcher-Config-App.zip` na [página de transferências](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
 
 **Que dispositivo tem?** Siga a parte respetiva, logo abaixo.
@@ -103,7 +104,7 @@ Num telemóvel, os ficheiros guardados vão para a pasta **Downloads**. Copie-os
 **Mais espaço para o ecrã do rádio:**
 - o botão **⛶ Full screen**, na barra superior, esconde a barra de endereços do navegador e a barra do telemóvel; o mesmo botão (ou o gesto Voltar) sai desse modo;
 - os separadores **Global · Footer · Estado** só aparecem com a página mesmo no topo: desaparecem assim que desce alguns píxeis e voltam quando sobe até ao topo; a barra superior fica sempre visível;
-- a barra só mantém os botões de ação, que partilham a largura, mesmo com texto grande: o nome do ficheiro aparece na pré-visualização, e a língua e o registo estão nas definições da ferramenta ⚙️; um ponto laranja em **Guardar · Exportar** indica alterações não guardadas;
+- a barra só mantém os botões de ação, que partilham a largura, mesmo com texto grande: o nome do ficheiro aparece na pré-visualização, e a língua, a documentação, o registo e as definições da ferramenta estão atrás da roda dentada ⚙️; um ponto laranja em **Guardar · Exportar** indica alterações não guardadas;
 - as ajudas longas são resumidas em poucas palavras seguidas de um **?**: toque nele para ler a ajuda completa.
 
 **Acesso ao cartão SD no Android.** O Chrome no Android volta a pedir acesso à pasta do cartão SD sempre que o editor é aberto: é uma regra de segurança do navegador que o editor não pode retirar. Por isso, ao abrir, o ecrã de boas-vindas propõe **Retomar tudo**: um toque autoriza a pasta e reabre o seu último ficheiro com a imagem de fundo do cartão.
@@ -193,7 +194,7 @@ Depois, tudo está nos dois menus da barra superior, **Abrir · Importar** e **G
 
 Para chegar ao cartão SD, ligue o rádio por USB e escolha no rádio o modo **USB Storage**: o cartão aparece como uma pen USB.
 
-**O local de trabalho.** É a pasta de onde o editor lê tudo e onde **Guardar** escreve tudo: a estrutura do EdgeTX Companion no computador, ou o próprio cartão SD do rádio (uma unidade como `E:`). Escolha-o com **Abrir o meu local de trabalho**, no menu **Abrir · Importar** ou nas definições da ferramenta (⚙️). O editor verifica se a pasta escolhida é a raiz de um cartão EdgeTX (ficheiro `edgetx.sdcard.version`, pastas `MODELS`, `SCRIPTS`…); se não for, di-lo, e **Usar mesmo assim** aceita-a tal como está. Ver [O local de trabalho e o conjunto](#o-local-de-trabalho-e-o-conjunto).
+**O local de trabalho.** É a pasta de onde o editor lê tudo e onde **Guardar** escreve tudo: a estrutura do EdgeTX Companion no computador, ou o próprio cartão SD do rádio (uma unidade como `E:`). Escolha-o com **Abrir o meu local de trabalho**, no menu **Abrir · Importar** ou nas definições da ferramenta (⚙️ > 🔧). O editor verifica se a pasta escolhida é a raiz de um cartão EdgeTX (ficheiro `edgetx.sdcard.version`, pastas `MODELS`, `SCRIPTS`…); se não for, di-lo, e **Usar mesmo assim** aceita-a tal como está. Ver [O local de trabalho e o conjunto](#o-local-de-trabalho-e-o-conjunto).
 
 **O ecrã de trabalho** lê-se da esquerda para a direita:
 
@@ -203,7 +204,7 @@ Para chegar ao cartão SD, ligue o rádio por USB e escolha no rádio o modo **U
 
 Num telemóvel ou numa janela estreita, estes separadores (**Global**, **Footer**, **Estado**, **Barra**) ficam por cima das páginas.
 
-O **rádio** é reconhecido sozinho quando abre um rádio ou uma estrutura. Para escolher outro, clique no seu nome, por baixo do nome do ficheiro (ou ⚙️ > **Rádio e tamanhos de ecrã**): cada rádio tem a sua linha, mesmo quando dois rádios têm o mesmo ecrã. A pré-visualização toma o tamanho do seu ecrã, e as teclas tomam a forma dos seus botões quando é conhecida ([pormenores](#definições-da-ferramenta)).
+O **rádio** é reconhecido sozinho quando abre um rádio ou uma estrutura. Para escolher outro, clique no seu nome, por baixo do nome do ficheiro (ou ⚙️ > 🔧 > **Rádio e tamanhos de ecrã**): cada rádio tem a sua linha, mesmo quando dois rádios têm o mesmo ecrã. A pré-visualização toma o tamanho do seu ecrã, e as teclas tomam a forma dos seus botões quando é conhecida ([pormenores](#definições-da-ferramenta)).
 
 Cada definição tem uma ajuda de uma frase atrás de um pequeno **?**, com uma ligação à parte do manual. **Texto grande** (texto grande) e a ajuda sempre visível ativam-se nas definições da ferramenta.
 
@@ -353,7 +354,16 @@ Por cima do ecrã, as teclas de um mesmo grupo estão reunidas numa **bolha**. H
 - **as pegas**: quando o ponteiro está sobre a fila, ou quando a bolha está escolhida (toque numa das suas teclas), aparece uma pega fina em cada ponta, incluindo a borda da fila. Estique-a para fora para acrescentar um botão vizinho, para dentro para retirar um (por exemplo, a pega direita de um grupo SW4–SW6 levada até SW5 deixa SW6 sozinho). Num telemóvel, as pegas ficam por baixo da fila, unidas à borda da bolha por uma fina linha pontilhada;
 - **um toque longo** numa tecla: um anel enche-se à sua volta. Uma vez fechado, toque nas teclas vizinhas para as acrescentar ao grupo ou retirar. Um **visto verde** marca a tecla de partida: toque-lhe, ou prima Enter, para confirmar. Esc cancela todo o agrupamento em curso.
 
-O tipo do grupo, RADIO ou EXCLUSIVE, escolhe-se nas suas definições. Uma variável global pertence a um só grupo: um botão que sai dele deixa de a comandar, e uma mensagem indica-o. De volta ao grupo, recupera o seu valor.
+O tipo do grupo, RADIO ou EXCLUSIVE, escolhe-se nas suas definições.
+
+**A definição pertence ao grupo, o valor ao botão.** Com o modelo aberto, o que o grupo comanda está escrito na sua bolha, e o valor de cada botão por baixo dele (60 %, 80 %…). Toque num valor para o alterar com um cursor; o mesmo cursor está na parte das ligações do modelo. Bastam os gestos na bolha:
+
+- um botão **acrescentado** a um grupo toma a sua definição, com um valor proposto entre os que já existem;
+- um botão **retirado** de um grupo já não comanda nada: a sua bolha fica pontilhada, pronto a ser ligado. De volta ao grupo recupera o seu valor, mesmo depois de fechar o editor: fica guardado neste dispositivo, não no ficheiro;
+- um botão **passado** de um grupo para outro deixa a definição antiga e toma a nova;
+- botões isolados **reunidos** guardam o que comandavam; só um está ativo de cada vez.
+
+Uma mensagem diz o que mudou; **Anular** desfaz o gesto de uma só vez, botões e modelo juntos. Uma definição feita à mão de forma demasiado particular não é alterada: o botão acrescentado fica livre, e isso é indicado.
 
 ### Menu Footer, tabela de estado e definições gerais
 
@@ -930,7 +940,9 @@ Os seus ficheiros de modelo não são afetados: ficam no cartão SD.
 
 ## O registo
 
-O pequeno botão 📄, em cima à direita, abre o **registo**: todas as mensagens do editor, todas as perguntas com a resposta escolhida, e os ficheiros abertos, com data e só de leitura. As falhas estão a cores. As últimas 1.000 linhas ficam no dispositivo; **Copiar** põe-nas na área de transferência, **Limpar o diário** apaga-as após confirmação.
+A roda dentada ⚙️, no extremo direito da barra superior, abre um painel sobre toda a página; torna-se então uma cruz, que o fecha. Em cima: a **língua** do editor, o livro 📖 (os manuais em linha, nessa língua) e a chave 🔧 (as definições da ferramenta). Em baixo à esquerda: a versão do editor.
+
+No meio, o **registo**: todas as mensagens do editor, todas as perguntas com a resposta escolhida, e os ficheiros abertos, com data e só de leitura, os mais recentes em baixo. As falhas estão a cores. As últimas 1.000 linhas ficam no dispositivo; **Copiar** põe-nas na área de transferência, **Limpar o diário** apaga-as após confirmação.
 
 ![O registo](../EN/img/editor_journal.jpg)
 
@@ -944,9 +956,9 @@ O editor pergunta sempre antes de fechar um conjunto ou de sair, mesmo quando es
 
 ## Definições da ferramenta
 
-A roda dentada ⚙️, em cima à direita, abre as definições do editor. Não mudam nada no ficheiro do rádio. A ajuda de cada parte está atrás do **?** ao lado do título. Em baixo, mostram a versão do editor e a versão do EdgeTX Switcher que ele instala; o mesmo texto aparece ao passar sobre o nome da ferramenta, em cima à esquerda, e no registo. Por baixo: o endereço da página oficial e **Comunicar um problema** (ver [Comunicar um problema](#comunicar-um-problema)).
+A roda dentada ⚙️, no extremo direito da barra superior, e depois a chave 🔧 abrem as definições do editor. Não mudam nada no ficheiro do rádio. A ajuda de cada parte está atrás do **?** ao lado do título. Em baixo, mostram a versão do editor e a versão do EdgeTX Switcher que ele instala; o mesmo texto aparece ao passar sobre o nome da ferramenta, em cima à esquerda, e no registo. Por baixo: o endereço da página oficial e **Comunicar um problema** (ver [Comunicar um problema](#comunicar-um-problema)).
 
-As definições estão recolhidas por tema. Toque numa linha para a abrir; o que está escolhido vem escrito no fim. O livro 📖 da barra superior abre os manuais em linha, no idioma do editor. A cruz em cima à direita fecha a janela das definições, como todas as outras janelas.
+As definições estão recolhidas por tema. Toque numa linha para a abrir; o que está escolhido vem escrito no fim. A cruz em cima à direita fecha a janela das definições, como todas as outras janelas.
 
 - **Visualização**: idioma, definições mostradas, texto grande, ajuda, fundo da pré-visualização;
 - **Rádio e tamanhos de ecrã**: o rádio da pré-visualização, a forma das suas teclas, a pré-visualização em todos os tamanhos de ecrã;
@@ -1035,7 +1047,7 @@ Num Mac, Ctrl é a tecla ⌘.
 
 Os problemas, perguntas e ideias escrevem-se na página do projeto, no GitHub: [github.com/edgetx-switcher/edgetx-switcher.github.io/issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues). É precisa uma conta gratuita do GitHub. Escreva em **inglês ou francês**.
 
-1. No editor, abra a roda dentada ⚙️ e depois **Comunicar um problema**.
+1. No editor, abra a roda dentada ⚙️ > 🔧 e depois **Comunicar um problema**.
 2. Prima **Copiar as informações**: são copiados os números de versão, o navegador e o registo. Contêm os nomes dos seus ficheiros e modelos, nada mais.
 3. Prima **Abrir o GitHub**, escolha o tipo de relatório, descreva o que fez, o que esperava e o que aconteceu, e cole a informação.
 

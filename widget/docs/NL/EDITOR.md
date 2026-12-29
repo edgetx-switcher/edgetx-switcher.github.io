@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handleiding van de editor
 
-Versie 0.21.4
+Versie 0.22.0
 
 > Deze handleiding is met hulp van AI vertaald en niet door een moedertaalspreker nagelezen. Bij twijfel gelden de handleidingen in het [Engels](../EN/EDITOR.md) en het [Frans](../FR/EDITOR.md). De namen van de EdgeTX-menu’s blijven in het Engels. De afbeeldingen tonen de editor in het Engels.
 
@@ -69,7 +69,8 @@ Er zijn twee manieren, naar keuze:
 | 🌐 **Vanaf de pagina van de editor** (het eenvoudigst) | Een internetadres wordt **maar één keer** gebruikt, om de editor op te halen, zoals een download. Daarna opent hij via zijn pictogram, zonder internet. Uw bestanden gaan nooit over internet. |
 | 📦 **Vanuit het zip-bestand** (100% offline) | Om nooit een internetadres te gebruiken: u downloadt `EdgeTX-Switcher-Config-App.zip` één keer, en daarna gebeurt alles op uw computer. |
 
-**Adres van de editor:** [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)
+**Adres van de editor:** [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)  
+**Meteen proberen, zonder installatie:** [https://edgetx-switcher.github.io/#demo](https://edgetx-switcher.github.io/#demo) opent het voorbeeld in TEST.  
 Volledig offline: `EdgeTX-Switcher-Config-App.zip` op de [downloadpagina](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
 
 **Welk apparaat hebt u?** Volg het deel ervan, hieronder.
@@ -103,7 +104,7 @@ Op een telefoon komen opgeslagen bestanden in de map **Downloads**. Kopieer ze d
 **Meer ruimte voor het scherm van de zender:**
 - de knop **⛶ Full screen** in de bovenbalk verbergt de adresbalk van de browser en de balk van de telefoon; met dezelfde knop (of het gebaar Terug) sluit u dat af;
 - de tabbladen **Globaal · Footer · Status** zijn alleen helemaal bovenaan de pagina te zien: ze verdwijnen zodra u een paar pixels omlaag scrolt en komen terug als u weer naar boven scrolt; de bovenbalk blijft altijd zichtbaar;
-- in de balk blijven alleen de actieknoppen, die de breedte delen, ook bij grote tekst: de bestandsnaam staat in het voorbeeld, taal en logboek staan in de instellingen van het hulpmiddel ⚙️; een oranje punt op **Opslaan · Exporteren** wijst op niet-opgeslagen wijzigingen;
+- in de balk blijven alleen de actieknoppen, die de breedte delen, ook bij grote tekst: de bestandsnaam staat in het voorbeeld, taal, documentatie, logboek en instellingen van het programma zitten achter het tandwiel ⚙️; een oranje punt op **Opslaan · Exporteren** wijst op niet-opgeslagen wijzigingen;
 - lange hulpteksten zijn samengevat in enkele woorden gevolgd door een **?**: raak dat aan om de hele hulp te lezen.
 
 **Toegang tot de SD-kaart op Android.** Chrome op Android vraagt bij elke opening van de editor opnieuw toegang tot de map van de SD-kaart: dat is een veiligheidsregel van de browser die de editor niet kan opheffen. Daarom biedt het welkomstscherm bij het openen **Alles hervatten** aan: één tik geeft toegang tot de map en opent uw laatste bestand weer, met de achtergrondfoto van de kaart.
@@ -193,7 +194,7 @@ Later staat alles in de twee menu's van de bovenbalk, **Openen · Importeren** e
 
 Om bij de SD-kaart te komen, sluit u de zender via USB aan en kiest u op de zender de modus **USB Storage**: de kaart verschijnt als een USB-stick.
 
-**De werkplek.** Dat is de map waaruit de editor alles leest en waarin **Opslaan** alles schrijft: de structuur van EdgeTX Companion op de computer, of de SD-kaart van de zender zelf (een station zoals `E:`). Kies haar met **Mijn werkplek openen**, in het menu **Openen · Importeren** of in de instellingen van het hulpmiddel (⚙️). De editor controleert of de gekozen map de hoofdmap van een EdgeTX-kaart is (bestand `edgetx.sdcard.version`, mappen `MODELS`, `SCRIPTS`…); zo niet, dan zegt hij dat, en **Toch gebruiken** neemt haar zoals ze is. Zie [De werkplek en de set](#de-werkplek-en-de-set).
+**De werkplek.** Dat is de map waaruit de editor alles leest en waarin **Opslaan** alles schrijft: de structuur van EdgeTX Companion op de computer, of de SD-kaart van de zender zelf (een station zoals `E:`). Kies haar met **Mijn werkplek openen**, in het menu **Openen · Importeren** of in de instellingen van het hulpmiddel (⚙️ > 🔧). De editor controleert of de gekozen map de hoofdmap van een EdgeTX-kaart is (bestand `edgetx.sdcard.version`, mappen `MODELS`, `SCRIPTS`…); zo niet, dan zegt hij dat, en **Toch gebruiken** neemt haar zoals ze is. Zie [De werkplek en de set](#de-werkplek-en-de-set).
 
 **Het werkscherm** leest u van links naar rechts:
 
@@ -203,7 +204,7 @@ Om bij de SD-kaart te komen, sluit u de zender via USB aan en kiest u op de zend
 
 Op een telefoon of in een smal venster staan deze tabbladen (**Globaal**, **Footer**, **Status**, **Balk**) boven de pagina's.
 
-De **zender** wordt vanzelf herkend als u een zender of een structuur opent. Klik om een andere te kiezen op de naam, onder de bestandsnaam (of ⚙️ > **Zender en schermformaten**): elke zender heeft een eigen regel, ook als twee zenders hetzelfde scherm hebben. Het voorbeeld neemt de grootte van het scherm aan, en de toetsen nemen de vorm van de knoppen aan als die bekend is ([details](#instellingen-van-het-gereedschap)).
+De **zender** wordt vanzelf herkend als u een zender of een structuur opent. Klik om een andere te kiezen op de naam, onder de bestandsnaam (of ⚙️ > 🔧 > **Zender en schermformaten**): elke zender heeft een eigen regel, ook als twee zenders hetzelfde scherm hebben. Het voorbeeld neemt de grootte van het scherm aan, en de toetsen nemen de vorm van de knoppen aan als die bekend is ([details](#instellingen-van-het-gereedschap)).
 
 Elke instelling heeft achter een kleine **?** een hulptekst van één zin, met een link naar het deel van de handleiding. **Grote tekst** (grote tekst) en altijd zichtbare hulp zet u aan in de instellingen van het hulpmiddel.
 
@@ -353,7 +354,16 @@ Boven het scherm staan de toetsen van een groep samen in een **bel**. Er zijn tw
 - **de grepen**: staat de aanwijzer boven de rij, of is de bel gekozen (raak een van haar toetsen aan), dan verschijnt aan elk uiteinde een dunne greep, ook aan de rand van de rij. Trek hem naar buiten om een buurknop toe te voegen, naar binnen om er een weg te halen (de rechtergreep van een groep SW4–SW6 naar SW5 getrokken laat bijvoorbeeld SW6 alleen). Op een telefoon zitten de grepen onder de rij, met een fijne stippellijn aan de rand van de bel verbonden;
 - **een lange druk** op een toets: eromheen vult zich een ring. Is die gesloten, raak dan de buurtoetsen aan om ze aan de groep toe te voegen of eruit te halen. Een **groen vinkje** markeert de begintoets: raak het aan, of druk op Enter, om te bevestigen. Esc annuleert de hele lopende groepering.
 
-Het type van de groep, RADIO of EXCLUSIVE, kiest u in de instellingen ervan. Een globale variabele hoort bij één groep: een knop die de groep verlaat, stuurt haar niet meer aan, en een melding zegt dat. Terug in de groep krijgt hij zijn waarde weer.
+Het type van de groep, RADIO of EXCLUSIVE, kiest u in de instellingen ervan.
+
+**De instelling hoort bij de groep, de waarde bij de knop.** Is het model geopend, dan staat op de bel wat de groep aanstuurt, en onder elke knop zijn waarde (60 %, 80 %…). Tik op een waarde om die met een schuif te wijzigen; dezelfde schuif staat in het verbindingsdeel van het model. De gebaren op de bel volstaan:
+
+- een **toegevoegde** knop neemt de instelling van de groep over, met een voorgestelde waarde tussen de bestaande;
+- een knop die uit de groep is **gehaald**, stuurt niets meer aan: zijn bel is gestippeld, hij kan verbonden worden. Terug in de groep krijgt hij zijn waarde weer, ook nadat de editor gesloten is geweest: die blijft op dit apparaat, niet in het bestand;
+- een knop die naar een andere groep **gaat**, verlaat de oude instelling en neemt de nieuwe over;
+- losse knoppen die worden **samengevoegd**, houden wat ze aanstuurden; er is er telkens maar één actief.
+
+Een melding zegt wat er veranderd is; **Ongedaan maken** draait het gebaar in één keer terug, knoppen en model samen. Een te bijzondere, met de hand gemaakte instelling wordt niet gewijzigd: de toegevoegde knop blijft vrij, en dat wordt gemeld.
 
 ### Footer-menu, statustabel en algemene instellingen
 
@@ -930,7 +940,9 @@ Uw modelbestanden staan hier buiten: ze blijven op de SD-kaart.
 
 ## Het logboek
 
-De kleine knop 📄, rechtsboven, opent het **logboek**: elke melding van de editor, elke vraag met het gekozen antwoord, en de geopende bestanden, met datum en alleen-lezen. Fouten zijn gekleurd. De laatste 1.000 regels worden op het apparaat bewaard; **Kopiëren** zet ze op het klembord, **Logboek wissen** wist ze na bevestiging.
+Het tandwiel ⚙️, helemaal rechts in de bovenbalk, opent een paneel over de hele pagina; het wordt dan een kruis, dat het weer sluit. Bovenaan: de **taal** van de editor, het boek 📖 (de handleidingen online, in die taal) en de sleutel 🔧 (de instellingen van het programma). Linksonder: de versie van de editor.
+
+In het midden het **logboek**: elke melding van de editor, elke vraag met het gekozen antwoord, en de geopende bestanden, met datum en alleen-lezen, de nieuwste onderaan. Fouten zijn gekleurd. De laatste 1.000 regels worden op het apparaat bewaard; **Kopiëren** zet ze op het klembord, **Logboek wissen** wist ze na bevestiging.
 
 ![Het logboek](../EN/img/editor_journal.jpg)
 
@@ -944,9 +956,9 @@ De editor vraagt het altijd voordat hij een set sluit of stopt, ook als alles is
 
 ## Instellingen van het gereedschap
 
-Het tandwiel ⚙️, rechtsboven, opent de instellingen van de editor. Ze veranderen niets in het zenderbestand. De hulp bij elk deel zit achter het **?** naast de titel. Onderaan staan de versie van de editor en de versie van EdgeTX Switcher die hij installeert; dezelfde tekst verschijnt als u de naam van het gereedschap linksboven aanwijst, en in het logboek. Daaronder: het adres van de officiële pagina en **Een probleem melden** (zie [Een probleem melden](#een-probleem-melden)).
+Het tandwiel ⚙️, helemaal rechts in de bovenbalk, en daarna de sleutel 🔧 openen de instellingen van de editor. Ze veranderen niets in het zenderbestand. De hulp bij elk deel zit achter het **?** naast de titel. Onderaan staan de versie van de editor en de versie van EdgeTX Switcher die hij installeert; dezelfde tekst verschijnt als u de naam van het gereedschap linksboven aanwijst, en in het logboek. Daaronder: het adres van de officiële pagina en **Een probleem melden** (zie [Een probleem melden](#een-probleem-melden)).
 
-De instellingen zijn per thema ingeklapt. Tik op een regel om hem te openen; wat gekozen is, staat aan het eind. Het boek 📖 van de bovenbalk opent de handleidingen online, in de taal van de editor. Het kruis rechtsboven sluit het instellingenvenster, zoals elk ander venster.
+De instellingen zijn per thema ingeklapt. Tik op een regel om hem te openen; wat gekozen is, staat aan het eind. Het kruis rechtsboven sluit het instellingenvenster, zoals elk ander venster.
 
 - **Weergave**: taal, getoonde instellingen, grote tekst, hulp, achtergrond van het voorbeeld;
 - **Zender en schermformaten**: de zender van het voorbeeld, de vorm van zijn toetsen, het voorbeeld op alle schermformaten;
@@ -1035,7 +1047,7 @@ Op een Mac is Ctrl de toets ⌘.
 
 Problemen, vragen en ideeën schrijft u op de projectpagina op GitHub: [github.com/edgetx-switcher/edgetx-switcher.github.io/issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues). Een gratis GitHub-account is nodig. Schrijf in het **Engels of Frans**.
 
-1. Open in de editor het tandwiel ⚙️ en daarna **Een probleem melden**.
+1. Open in de editor het tandwiel ⚙️ > 🔧 en daarna **Een probleem melden**.
 2. Druk op **Informatie kopiëren**: de versienummers, de browser en het logboek worden gekopieerd. Ze bevatten de namen van uw bestanden en modellen, verder niets.
 3. Druk op **GitHub openen**, kies het soort melding, beschrijf wat u deed, wat u verwachtte en wat er gebeurde, en plak daarna de gegevens.
 

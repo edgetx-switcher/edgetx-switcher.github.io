@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Instrukcja edytora
 
-Wersja 0.21.4
+Wersja 0.22.0
 
 > Ta instrukcja została przetłumaczona z pomocą AI i nie była sprawdzona przez native speakera. W razie wątpliwości wiążące są instrukcje po [angielsku](../EN/EDITOR.md) i [francusku](../FR/EDITOR.md). Nazwy menu EdgeTX pozostają po angielsku. Obrazy pokazują edytor po angielsku.
 
@@ -69,7 +69,8 @@ Są dwa sposoby instalacji, do wyboru:
 | 🌐 **Ze strony edytora** (najprościej) | Adres internetowy jest używany **tylko raz**, do pobrania edytora. Potem otwiera się on ze swojej ikony, bez internetu. Twoje pliki nigdy nie przechodzą przez internet. |
 | 📦 **Z pliku zip** (100% offline) | Aby nigdy nie używać adresu internetowego: pobierasz raz `EdgeTX-Switcher-Config-App.zip`, a wszystko dalej dzieje się na twoim komputerze. |
 
-**Adres edytora:** [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)
+**Adres edytora:** [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)  
+**Wypróbuj od razu, bez instalacji:** [https://edgetx-switcher.github.io/#demo](https://edgetx-switcher.github.io/#demo) otwiera przykład w trybie TEST.  
 Całkowicie offline: `EdgeTX-Switcher-Config-App.zip` na [stronie pobierania](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
 
 **Jakie masz urządzenie?** Przejdź do odpowiedniej części poniżej.
@@ -103,7 +104,7 @@ Na telefonie zapisane pliki trafiają do folderu **Downloads**. Skopiuj je potem
 **Więcej miejsca na ekran aparatury:**
 - przycisk **⛶ Full screen** na górnym pasku ukrywa pasek adresu przeglądarki i pasek telefonu; ten sam przycisk (lub gest Wstecz) kończy ten tryb;
 - karty **Ogólne · Footer · Stan** widać tylko na samej górze strony: znikają po przewinięciu o kilka pikseli w dół i wracają po przewinięciu na samą górę; górny pasek jest zawsze widoczny;
-- na pasku są tylko przyciski działań, dzielące jego szerokość, nawet przy dużym tekście: nazwa pliku jest w podglądzie, a język i dziennik są w ustawieniach narzędzia ⚙️; pomarańczowa kropka na **Zapisz · Eksportuj** oznacza niezapisane zmiany;
+- na pasku są tylko przyciski działań, dzielące jego szerokość, nawet przy dużym tekście: nazwa pliku jest w podglądzie, a język, dokumentacja, dziennik i ustawienia narzędzia są pod kołem zębatym ⚙️; pomarańczowa kropka na **Zapisz · Eksportuj** oznacza niezapisane zmiany;
 - długie teksty pomocy są streszczone w kilku słowach, po których jest **?**: dotknij go, aby przeczytać całą pomoc.
 
 **Dostęp do karty SD na Androidzie.** Chrome na Androidzie przy każdym otwarciu edytora na nowo pyta o dostęp do folderu karty SD: to zasada bezpieczeństwa przeglądarki, której edytor nie może wyłączyć. Dlatego przy otwarciu ekran powitalny proponuje **Wznów wszystko**: jedno dotknięcie zezwala na folder i ponownie otwiera ostatni plik z obrazem tła z karty.
@@ -193,7 +194,7 @@ Później wszystko jest w dwóch menu na górnym pasku, **Otwórz · Importuj** 
 
 Aby dostać się do karty SD, podłącz aparaturę przez USB i wybierz na niej tryb **USB Storage**: karta pojawia się jak pendrive.
 
-**Miejsce pracy.** To folder, z którego edytor wszystko czyta i do którego **Zapisz** wszystko zapisuje: struktura EdgeTX Companion na komputerze albo sama karta SD aparatury (dysk taki jak `E:`). Wybierz je przez **Otwórz moje miejsce pracy**, menu **Otwórz · Importuj** lub ustawienia narzędzia (⚙️). Edytor sprawdza, czy wybrany folder jest katalogiem głównym karty EdgeTX (plik `edgetx.sdcard.version`, foldery `MODELS`, `SCRIPTS`…); jeśli nie, mówi o tym, a **Użyj mimo to** przyjmuje go takim, jaki jest. Zob. [Miejsce pracy i zestaw](#miejsce-pracy-i-zestaw).
+**Miejsce pracy.** To folder, z którego edytor wszystko czyta i do którego **Zapisz** wszystko zapisuje: struktura EdgeTX Companion na komputerze albo sama karta SD aparatury (dysk taki jak `E:`). Wybierz je przez **Otwórz moje miejsce pracy**, menu **Otwórz · Importuj** lub ustawienia narzędzia (⚙️ > 🔧). Edytor sprawdza, czy wybrany folder jest katalogiem głównym karty EdgeTX (plik `edgetx.sdcard.version`, foldery `MODELS`, `SCRIPTS`…); jeśli nie, mówi o tym, a **Użyj mimo to** przyjmuje go takim, jaki jest. Zob. [Miejsce pracy i zestaw](#miejsce-pracy-i-zestaw).
 
 **Ekran roboczy** czyta się od lewej do prawej:
 
@@ -203,7 +204,7 @@ Aby dostać się do karty SD, podłącz aparaturę przez USB i wybierz na niej t
 
 Na telefonie lub w wąskim oknie te karty (**Ogólne**, **Footer**, **Stan**, **Pasek**) są nad stronami.
 
-**Aparatura** jest rozpoznawana sama, gdy otwierasz aparaturę lub strukturę. Aby wybrać inną, kliknij jej nazwę pod nazwą pliku (lub ⚙️ > **Aparatura i rozmiary ekranu**): każda aparatura ma własny wiersz, nawet gdy dwie mają ten sam ekran. Podgląd przyjmuje rozmiar jej ekranu, a klawisze kształt jej przycisków, gdy jest znany ([szczegóły](#ustawienia-narzędzia)).
+**Aparatura** jest rozpoznawana sama, gdy otwierasz aparaturę lub strukturę. Aby wybrać inną, kliknij jej nazwę pod nazwą pliku (lub ⚙️ > 🔧 > **Aparatura i rozmiary ekranu**): każda aparatura ma własny wiersz, nawet gdy dwie mają ten sam ekran. Podgląd przyjmuje rozmiar jej ekranu, a klawisze kształt jej przycisków, gdy jest znany ([szczegóły](#ustawienia-narzędzia)).
 
 Każde ustawienie ma jednozdaniową pomoc pod małym **?**, z odnośnikiem do części instrukcji. **Duży tekst** (duży tekst) i stale widoczną pomoc włącza się w ustawieniach narzędzia.
 
@@ -353,7 +354,16 @@ Nad ekranem klawisze jednej grupy są zebrane w **dymku**. Grupę można utworzy
 - **uchwyty**: gdy wskaźnik jest nad rzędem lub gdy dymek jest wybrany (dotknij jednego z jego klawiszy), na każdym końcu pojawia się wąski uchwyt, także przy krawędzi rzędu. Przeciągnij go na zewnątrz, aby dodać sąsiedni przycisk, do środka, aby jeden usunąć (na przykład prawy uchwyt grupy SW4–SW6 przeciągnięty na SW5 zostawia SW6 osobno). Na telefonie uchwyty są pod rzędem, połączone z krawędzią dymku cienką kropkowaną linią;
 - **długie naciśnięcie** klawisza: wokół niego zapełnia się pierścień. Gdy się zamknie, dotykaj sąsiednich klawiszy, aby dodać je do grupy lub z niej usunąć. **Zielony ptaszek** oznacza klawisz początkowy: dotknij go lub naciśnij Enter, aby potwierdzić. Esc anuluje całe trwające grupowanie.
 
-Rodzaj grupy, RADIO lub EXCLUSIVE, wybiera się w jej ustawieniach. Zmienna globalna należy tylko do jednej grupy: przycisk, który ją opuszcza, już nią nie steruje, o czym informuje komunikat. Po powrocie do grupy odzyskuje swoją wartość.
+Rodzaj grupy, RADIO lub EXCLUSIVE, wybiera się w jej ustawieniach.
+
+**Ustawienie należy do grupy, wartość do przycisku.** Gdy model jest otwarty, na dymku widać, czym steruje grupa, a pod każdym przyciskiem jego wartość (60 %, 80 %…). Dotknij wartości, aby zmienić ją suwakiem; ten sam suwak jest w części połączeń modelu. Wystarczą gesty na dymku:
+
+- przycisk **dodany** do grupy przejmuje jej ustawienie, z proponowaną wartością pomiędzy już istniejącymi;
+- przycisk **wyjęty** z grupy niczym już nie steruje: jego dymek jest kropkowany, można go połączyć. Po powrocie do grupy odzyskuje swoją wartość, także po zamknięciu edytora: jest ona zapisana na tym urządzeniu, nie w pliku;
+- przycisk **przeniesiony** z jednej grupy do drugiej opuszcza stare ustawienie i przejmuje nowe;
+- pojedyncze przyciski **połączone** w grupę zachowują to, czym sterowały; naraz aktywny jest tylko jeden.
+
+Komunikat mówi, co się zmieniło; **Cofnij** odwraca gest za jednym razem, przyciski i model razem. Zbyt nietypowe ustawienie zrobione ręcznie nie jest zmieniane: dodany przycisk pozostaje wolny, o czym edytor informuje.
 
 ### Menu Footer, tabela stanu i ustawienia ogólne
 
@@ -930,7 +940,9 @@ Nie dotyczy to plików modeli: zostają na karcie SD.
 
 ## Dziennik
 
-Mały przycisk 📄 w prawym górnym rogu otwiera **dziennik**: każdy komunikat edytora, każde pytanie z wybraną odpowiedzią i otwarte pliki, z datą i tylko do odczytu. Niepowodzenia są kolorowe. Na urządzeniu przechowywanych jest 1000 ostatnich wierszy; **Kopiuj** umieszcza je w schowku, a **Wyczyść dziennik** kasuje po potwierdzeniu.
+Koło zębate ⚙️ na prawym końcu górnego paska otwiera panel na całą stronę; zmienia się wtedy w krzyżyk, który go zamyka. U góry: **język** edytora, książka 📖 (instrukcje online w tym języku) i klucz 🔧 (ustawienia narzędzia). Na dole po lewej: wersja edytora.
+
+Pośrodku **dziennik**: każdy komunikat edytora, każde pytanie z wybraną odpowiedzią i otwarte pliki, z datą i tylko do odczytu, najnowsze na dole. Niepowodzenia są kolorowe. Na urządzeniu przechowywanych jest 1000 ostatnich wierszy; **Kopiuj** umieszcza je w schowku, a **Wyczyść dziennik** kasuje po potwierdzeniu.
 
 ![Dziennik](../EN/img/editor_journal.jpg)
 
@@ -944,9 +956,9 @@ Edytor zawsze pyta przed zamknięciem zestawu lub wyjściem, nawet gdy wszystko 
 
 ## Ustawienia narzędzia
 
-Koło zębate ⚙️ w prawym górnym rogu otwiera ustawienia edytora. Niczego nie zmieniają w pliku aparatury. Pomoc do każdej części kryje się za **?** obok jej tytułu. Na dole podane są wersja edytora i wersja EdgeTX Switcher, którą instaluje; ten sam tekst pojawia się po najechaniu na nazwę narzędzia w lewym górnym rogu i w dzienniku. Poniżej: adres oficjalnej strony i **Zgłoś problem** (zob. [Zgłaszanie problemu](#zgłaszanie-problemu)).
+Koło zębate ⚙️ na prawym końcu górnego paska, a potem klucz 🔧 otwierają ustawienia edytora. Niczego nie zmieniają w pliku aparatury. Pomoc do każdej części kryje się za **?** obok jej tytułu. Na dole podane są wersja edytora i wersja EdgeTX Switcher, którą instaluje; ten sam tekst pojawia się po najechaniu na nazwę narzędzia w lewym górnym rogu i w dzienniku. Poniżej: adres oficjalnej strony i **Zgłoś problem** (zob. [Zgłaszanie problemu](#zgłaszanie-problemu)).
 
-Ustawienia są zwinięte według tematów. Dotknij wiersza, aby go otworzyć; to, co wybrano, jest zapisane na jego końcu. Książka 📖 na górnym pasku otwiera instrukcje online, w języku edytora. Krzyżyk w prawym górnym rogu zamyka okno ustawień, tak jak każde inne okno.
+Ustawienia są zwinięte według tematów. Dotknij wiersza, aby go otworzyć; to, co wybrano, jest zapisane na jego końcu. Krzyżyk w prawym górnym rogu zamyka okno ustawień, tak jak każde inne okno.
 
 - **Wyświetlanie**: język, pokazywane ustawienia, duży tekst, pomoc, tło podglądu;
 - **Aparatura i rozmiary ekranu**: aparatura podglądu, kształt jej klawiszy, podgląd na wszystkich rozmiarach ekranu;
@@ -1035,7 +1047,7 @@ Na Macu Ctrl to klawisz ⌘.
 
 Problemy, pytania i pomysły zgłasza się na stronie projektu na GitHubie: [github.com/edgetx-switcher/edgetx-switcher.github.io/issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues). Potrzebne jest bezpłatne konto GitHub. Prosimy pisać po **angielsku lub francusku**.
 
-1. W edytorze otwórz koło zębate ⚙️, potem **Zgłoś problem**.
+1. W edytorze otwórz koło zębate ⚙️ > 🔧, potem **Zgłoś problem**.
 2. Naciśnij **Kopiuj informacje**: kopiowane są numery wersji, przeglądarka i dziennik. Zawierają nazwy twoich plików i modeli, nic więcej.
 3. Naciśnij **Otwórz GitHub**, wybierz rodzaj zgłoszenia, opisz, co zrobiono, czego oczekiwano i co się stało, potem wklej informacje.
 

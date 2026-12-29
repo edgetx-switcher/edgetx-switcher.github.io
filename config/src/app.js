@@ -48,7 +48,10 @@ const SVG = {
   redo:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg>',
   plus:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>',
   file:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 2h8l5 5v15H6zM14 2v5h5M9 13h7M9 17h7"/></svg>',
-  gear:ICONS.svg('PARAM','OFF'), ok:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5 9-10"/></svg>',
+  gear:ICONS.svg('PARAM','OFF'),
+  wrench:'<svg class="ic" viewBox="0 0 24 24"><path fill="currentColor" d="M22 18.6l-8.7-8.7A6.2 6.2 0 0 0 5.6 2.1l3.6 3.6-.9 2.6-2.6.9L2.1 5.6a6.2 6.2 0 0 0 7.8 7.7l8.7 8.7a1 1 0 0 0 1.4 0l2-2a1 1 0 0 0 0-1.4z"/></svg>',
+  /* close the file: a sheet with its folded corner, and the cross in a red disc on it */
+  fclose:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M10 21H4.5V2.5H12l5 5V9M12 2.5v5h5"/><circle cx="17" cy="17" r="6.4" fill="var(--err)"/><path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" d="M14.7 14.7l4.6 4.6M19.3 14.7l-4.6 4.6"/></svg>', ok:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5 9-10"/></svg>',
   warn:ICONS.svg('WARNING','ON'), x:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>',
   topbar:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 4h18v16H3z"/><path fill="currentColor" d="M3 4h18v5H3z"/></svg>',
   table:'<svg class="ic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M3 5h18v14H3zM3 12h18M9 5v14M15 5v14"/></svg>',
@@ -409,10 +412,12 @@ function adaptRoles(sec, isF, before){
 }
 const roles = (sec, isF) => { const r = {}; for (let n = 1; n <= 6; n++) r[n] = U.btnRole(sec, n, isF); return r; };
 /* stretch / shrink a bubble from [s0,e0] to [s,e] */
-function regroup(sec, s0, e0, s, e){
+/* own: every button keeps its own logical switch (a button is being deleted) */
+function regroup(sec, s0, e0, s, e, own){
   const before = roles(sec, false);
   const old = sec.groups.find(g => !g.bad && Math.min(...g.sws) === s0 && Math.max(...g.sws) === e0);
-  const type = old && old.sws.length > 1 ? old.type : 'RADIO';
+  const type = old && old.sws.length > 1 ? old.type : 'RADIO', was = old && old.sws.length > 1 ? old.sws.slice() : [s0];
+  const from = own ? [] : sec.groups.filter(g => !g.bad && g.sws.length > 1).map(g => ({g, sws:g.sws.slice(), role:grpRole(sec, g.sws)}));
   sec.groups = sec.groups.filter(g => g !== old);
   for (const g of sec.groups){
     if (g.bad) continue;
@@ -426,8 +431,77 @@ function regroup(sec, s0, e0, s, e){
     for (const n of range(s, e)){ const b = sec.btn[n]; if (!b || b.kind !== 'def') sec.btn[n] = U.newBtn(n); }
   } else if (old && old.sws.length === 1) sec.groups.push(old);
   sec.groups.sort((a, b) => (a.sws[0] || 0) - (b.sws[0] || 0));
-  const out = settleGv(sec, s); adaptRoles(sec, false, before);
-  if (out.length){ const by = new Map(); for (const x of out) by.set(x.n, (by.get(x.n) || []).concat(x.v)); toast([...by].map(([n, v]) => t('grpGvOut', {n, v:v.join(', ')})).join(' '), true); }
+  if (!own){ leaveRole(sec, from.filter(x => x.g !== old || e > s)); joinRole(sec, was, s, e, (from.find(x => x.g === old) || {}).role); } settleGv(sec, s); adaptRoles(sec, false, before);
+}
+/* the logical switches of these buttons, one each, when they give values to one and the same setting of the model */
+function grpLs(sec, sws){
+  const l = sws.map(n => sec.btn[n]).filter(b => b && b.kind === 'def' && b.outs.length).map(b => b.outs.length === 1 && /^L\d+$/.test(b.outs[0]) ? +b.outs[0].slice(1) : 0);
+  if (l.length < 2 || l.includes(0)) return null; const g = GX.on; if (g && l.every(x => g.ls.has(x))) return l;
+  if (!grpShares(l)) return null; if (g) l.forEach(x => g.ls.add(x)); return l;
+}
+/* what the buttons of a group have in common: {v: their variables, 'n,n'}, {ls: their logical switches}, or null */
+const gvsOf = (b) => b.outs.map(o => /^GV0*(\d+)=(-?\d+)(?:\/(-?\d+))?$/.exec(o)), sigOf = (b) => { const m = gvsOf(b); return m.length && m.every(Boolean) ? m.map(x => +x[1]).join() : ''; };
+function grpRole(sec, sws){
+  const l = sws.map(n => sec.btn[n]).filter(b => b && b.kind === 'def' && b.outs.length), g = l.length ? sigOf(l[0]) : ''; if (g && l.length > 1 && l.every(b => sigOf(b) === g)) return {v:g};
+  const n = grpLs(sec, sws); return n ? {ls:n} : null;
+}
+/* the setting belongs to the group, the value to the button. A button that goes out is free, or has again what it commanded
+   before it came in; one that comes in takes the setting with another value, its own again if it was there before. The buttons
+   of a group that share no setting keep what they command. Put aside on the button, never in the file: b.was (variables),
+   b.wasL (logical switch), b.wasM (its lines in the model), b.pre (what it commanded on its own) */
+const outBusy = (o) => { const k = String(o).split('=')[0]; return S.cfg.pages.concat(S.cfg.footer || []).some(x => Object.values(x.btn).some(b => b.kind === 'def' && b.outs.some(q => String(q).split('=')[0] === k))); };
+function leaveRole(sec, from){
+  for (const {sws, role} of from) for (const n of sws){
+    const b = sec.btn[n], g = sec.groups[U.groupOf(sec, n)]; if (!b || b.kind !== 'def' || (g && g.sws.some(k => k !== n && sws.includes(k)))) continue;
+    /* alone where it was: the last one of its group, it keeps what it has */
+    if (!g || g.sws.length < 2){ if (!sws.some(k => k !== n && U.groupOf(sec, k) >= 0 && sec.groups[U.groupOf(sec, k)].sws.filter(q => sws.includes(q)).length > 1)) continue; }
+    if (role && role.v && sigOf(b) === role.v){ b.was = b.outs; b.outs = []; } else if (role && role.ls && b.outs.length === 1 && role.ls.includes(+b.outs[0].slice(1))){ b.wasL = b.outs[0]; b.outs = []; }
+    if (b.pre && !b.outs.length && (!g || g.sws.length < 2) && !b.pre.some(outBusy)) b.outs = b.pre; delete b.pre;
+  }
+}
+function joinRole(sec, was, s, e, role){
+  if (e === s) return; const def = (n) => sec.btn[n] && sec.btn[n].kind === 'def' ? sec.btn[n] : null, now = range(s, e), news = now.filter(n => !was.includes(n) && def(n)).sort((a, b) => Math.abs(a - was[0]) - Math.abs(b - was[0])), olds = now.filter(n => was.includes(n) && def(n) && def(n).outs.length).map(def); if (!news.length || !olds.length) return;
+  const take = (b, outs) => { if (b.outs.length) b.pre = b.outs; b.outs = outs; };
+  if (role && role.ls){ for (const n of news){ const b = def(n); let l = b.wasL; if (!l || outBusy(l)) l = 'L' + String(freeL()).padStart(2, '0'); take(b, [l]); if (GX.on) GX.on.ls.add(+l.slice(1)); } return; }
+  const sg = role ? role.v : was.length < 2 ? sigOf(olds[0]) : ''; if (!sg) return;
+  const g0 = gvsOf(olds[0]), vecs = olds.map(b => gvsOf(b).map(x => +x[2])), put = (b, v) => { take(b, g0.map((x, i) => 'GV' + x[1] + '=' + v[i] + (x[3] !== undefined ? '/' + x[3] : ''))); vecs.push(v); };
+  const back = (b) => { const w = b.was && sigOf({outs:b.was}) === sg ? gvsOf({outs:b.was}).map(x => +x[2]) : null; if (!w || vecs.some(v => v.join() === w.join())) return false; put(b, w); delete b.was; return true; };
+  /* a button on its own, on / off: its second value goes to the button that joins it */
+  if (was.length < 2){ const b = def(news[0]); if (b.outs.length) return; if (!back(b)){ if (g0.some(x => x[3] === undefined) || g0.every(x => x[2] === x[3])) return; put(b, g0.map(x => +x[3])); } news.shift(); }
+  for (const n of news){ const b = def(n); if (back(b)) continue; if (was.length < 2 && b.outs.length) return; const v = LINKS.grow(vecs); if (v) put(b, v); else if (GX.on) GX.on.fail.add(n); }
+}
+const grpShares = (l) => { try { return !!MV.getSet() && MV.shares(l); } catch (e) { return false; } };
+/* a gesture on the groups, from its start to its end: the buttons follow it, the model is written once at the end, all in one
+   step of Undo, and one message says what has changed */
+const GX = {on:null};
+function grpOpen(){ if (S.undo.length > 199) S.undo.shift(); if (!GX.on) GX.on = {cfg:snapshot(), n:S.undo.length, page:S.page, ls:new Set(), fail:new Set(), back:new Set(), info:GRP.of(S.page)}; }
+function grpClose(){
+  const g = GX.on; GX.on = null; if (!g || !S.cfg || S.undo.length === g.n) return; const sec = S.cfg.pages[g.page], old = JSON.parse(g.cfg).pages[g.page]; if (!sec || !old) return;
+  const L1 = (b) => b && b.kind === 'def' && b.outs.length === 1 && /^L\d+$/.test(b.outs[0]) && g.ls.has(+b.outs[0].slice(1)) ? +b.outs[0].slice(1) : 0, mem = (x, n) => { const q = x.groups[U.groupOf(x, n)]; return (q ? q.sws : [n]).map(k => ({n:k, L:L1(x.btn[k])})).filter(k => k.L); }, radio = (x, n) => { const q = x.groups[U.groupOf(x, n)]; return !!q && q.type === 'RADIO'; };
+  const nm = (n) => plainTxt(sec.btn[n].txt) || 'SW' + n, all = range(1, 6), outs = all.filter(n => L1(old.btn[n]) && sec.btn[n] && L1(sec.btn[n]) !== L1(old.btn[n])).map(n => ({n, L:L1(old.btn[n]), mem:mem(old, n), radio:radio(old, n)})), fresh = all.filter(n => L1(sec.btn[n]) && L1(old.btn[n]) !== L1(sec.btn[n]));
+  const ins = fresh.map(n => ({n, L:L1(sec.btn[n]), bind:sec.btn[n].wasM, like:mem(sec, n).filter(k => !fresh.includes(k.n)), radio:radio(sec, n)}));
+  if (outs.length || ins.length){
+    const r = MV.regroup(outs.concat(ins).map(x => nm(x.n)).join(', '), outs, ins);
+    if (!r){ S.cfg = JSON.parse(g.cfg); S.undo.length = g.n; S.lastKey = ''; dirtyNow(); fixView(); simEnsure(); refresh('all'); return; }
+    for (const x of outs) if (r.out[x.n] && sec.btn[x.n]) sec.btn[x.n].wasM = r.out[x.n];
+    for (const x of ins){ const b = sec.btn[x.n]; if (r.in[x.n] === false){ b.outs = b.pre || []; delete b.pre; g.fail.add(x.n); } else { if (r.in[x.n] === 'back') g.back.add(x.n); delete b.wasL; delete b.wasM; } }
+    /* both changes: one step */
+    queueMicrotask(() => { const l = S.undo.splice(g.n), m = l.find(x => typeof x !== 'string'); if (m) S.undo.push(Object.assign({}, m, {cfg:l.find(x => typeof x === 'string'), on:'buttons'})); else S.undo.push(...l); dirtyNow(); renderTop(); });
+  }
+  const key = (b) => b && b.kind === 'def' ? b.outs.join() : '', grp = (x, n) => { const q = x.groups[U.groupOf(x, n)]; return q && !q.bad && q.sws.length > 1 ? q.sws : null; };
+  const what = (x, n) => { const q = (grp(x, n) || []).filter(k => k !== n || x === old).filter(k => x === old || (old.btn[k] && key(old.btn[k]) === key(sec.btn[k]))).map(k => g.info[k]).find(z => z && z.t); return q ? t('quoted', {s:q.t}) : t('grpThis'); }, msg = [];
+  for (const n of all){ const b = sec.btn[n], a = old.btn[n], here = grp(sec, n), there = grp(old, n); if (!b || b.kind !== 'def') continue; if (g.fail.has(n)){ msg.push(t('grpFree', {b:nm(n), s:what(sec, n)})); continue; } if (key(a) === key(b)) continue;
+    if (here && b.outs.length && (!there || there[0] !== here[0] || !key(a))) msg.push(t(a && a.was && key({kind:'def', outs:a.was}) === key(b) || g.back.has(n) ? 'grpBack' : 'grpIn', {b:nm(n), s:what(sec, n)})); else if (!here || !b.outs.length) msg.push(t(b.outs.length ? 'grpOwn' : 'grpOut', {b:nm(n), s:what(old, n)})); }
+  wasSave(); saveDraftSoon(); if (msg.length) toast(msg.join(' '), true); refresh('all');
+}
+/* the values put aside are kept on this device, by file, to be found again another day */
+function wasSave(){
+  if (!S.cfg || !S.file) return; const a = ls.get('etxm.was', {}), k = S.file.toLowerCase(), o = {}; S.cfg.pages.forEach((p, i) => { for (const [n, b] of Object.entries(p.btn)){ const x = {}; for (const q of ['was', 'wasL', 'wasM', 'pre']) if (b[q]) x[q] = b[q]; if (Object.keys(x).length) o[i + ':' + n] = Object.assign(x, {t:b.txt || ''}); } });
+  delete a[k]; if (Object.keys(o).length) a[k] = o; const f = Object.keys(a); for (const z of f.slice(0, Math.max(0, f.length - 20))) delete a[z]; ls.set('etxm.was', a);
+}
+function wasLoad(){
+  const o = ls.get('etxm.was', {})[S.file.toLowerCase()]; if (!o) return;
+  for (const [k, x] of Object.entries(o)){ const [i, n] = k.split(':'), b = S.cfg.pages[i] && S.cfg.pages[i].btn[n]; if (b && b.kind === 'def' && (b.txt || '') === x.t && (!b.outs.length || x.pre)) for (const q of ['was', 'wasL', 'wasM', 'pre']) if (x[q]) b[q] = x[q]; }
 }
 /* a global variable belongs to one group, or to one button outside any group: when a change of the groups leaves it to two of
    them, the one with the most buttons keeps it (a tie: the bubble just moved). The value of the others is put aside on the
@@ -454,9 +528,9 @@ function removeFromGroup(sec, n, isF){
   const g = sec.groups[gi];
   if (isF || g.sws.length < 2){ sec.groups.splice(gi, 1); return; }
   const a = Math.min(...g.sws), b = Math.max(...g.sws), type = g.type;
-  if (n === a) regroup(sec, a, b, a + 1, b);
-  else if (n === b) regroup(sec, a, b, a, b - 1);
-  else { regroup(sec, a, b, a, n - 1); if (b > n + 1){ regroup(sec, n + 1, n + 1, n + 1, b); const ng = sec.groups.find(x => Math.min(...x.sws) === n + 1); if (ng) ng.type = type; } }
+  if (n === a) regroup(sec, a, b, a + 1, b, true);
+  else if (n === b) regroup(sec, a, b, a, b - 1, true);
+  else { regroup(sec, a, b, a, n - 1, true); if (b > n + 1){ regroup(sec, n + 1, n + 1, n + 1, b, true); const ng = sec.groups.find(x => Math.min(...x.sws) === n + 1); if (ng) ng.type = type; } }
 }
 /* does a change keep every page on the screen ? (the radio's own layout decides) */
 function layoutOk(mutate, scope){
@@ -1222,6 +1296,7 @@ function showKeys(){
 /* ---------- guided tour: three steps, the first time the editor is shown ---------- */
 const Tour = {on:false, i:0, steps:[], el:null};
 function startTour(force){
+  if (!force && window.__demo) return;
   if (Tour.on || !S.cfg) return;
   if (!force && ls.get('etxm.tourDone', false)) return;
   Tour.steps = [{sel:'#navlist', box:['#menus', '#navlist'], title:t('tour1t'), text:t('tour1')}, {sel:'#stageMain', title:t('tour2t'), text:t('tour2')}, {sel:'#bCheck', box:['#bCheck', '#bOpen', '#bSave', '#bHist'], title:t('tour3t'), text:t('tour3')}];
@@ -1294,18 +1369,32 @@ async function reportProblem(){
   if (r === 'copy'){ try { await navigator.clipboard.writeText(reportInfo()); toast(t('reportCopied')); } catch (e) { toast(t('logCopyFail')); } return reportProblem(); }
   if (r === 'open'){ window.open(PROJECT_REPO + '/issues/new/choose', '_blank', 'noopener'); }
 }
-async function openLog(){
-  const pre = h('pre', {class:'logbox', tabindex:'0', 'aria-label':t('logTitle')});
-  const fill = () => { const l = ls.get('etxm.log', []); pre.replaceChildren(...(l.length ? l.map(([ts, k, x]) => h('div', {class:k === 'err' ? 'le' : k === 'warn' ? 'lw' : ''}, h('span', {class:'lt', text:logStamp(ts) + '  '}), x)) : [h('span', {class:'lt', text:t('logEmpty')})])); };
-  fill();
-  const r = await dialog(t('logTitle'), (close) => { setTimeout(() => { pre.scrollTop = pre.scrollHeight; const d = pre.closest('.dlg'); if (d) d.classList.add('wide'); }, 0); return [h('p', {class:'help', text:t('logHelp', {n:LOG_MAX})}), pre]; },
-    [{l:t('logClear'), v:'clear'}, {l:t('logCopy'), v:'copy'}, {l:t('close'), v:null, pri:true}], {nolog:true});
-  if (r === 'copy'){ try { await navigator.clipboard.writeText(logText()); toast(t('logCopied')); } catch (e) { toast(t('logCopyFail')); } return openLog(); }
-  if (r === 'clear'){
-    if (await dialog(t('logClear'), h('p', {text:t('logClearQ')}), [{l:t('cancel'), v:false}, {l:t('logClear'), v:true, pri:true}], {nolog:true})){ ls.set('etxm.log', []); toast(t('logCleared')); }
-    return openLog();
+/* the panel of the gear: the log, the languages, the documentation and the settings of the tool, over the whole page. The
+   cross comes where the gear is. It is in the page from the start; the last lines first, the older ones while scrolling */
+const Hub = (() => {
+  const STEP = 60; let all = [], from = 0, busy = false;
+  const el = () => $('#hub'), on = () => !el().hidden;
+  const line = ([ts, k, x]) => h('div', {class:k === 'err' ? 'le' : k === 'warn' ? 'lw' : ''}, h('span', {class:'lt', text:logStamp(ts) + '  '}), x);
+  function older(){ if (!from) return; const box = $('#hubLog'), was = box.scrollHeight - box.scrollTop, a = Math.max(0, from - STEP); box.prepend(...all.slice(a, from).map(line)); from = a; box.scrollTop = box.scrollHeight - was; }
+  function fill(){ const box = $('#hubLog'); all = ls.get('etxm.log', []); from = Math.max(0, all.length - STEP); box.replaceChildren(...(all.length ? all.slice(from).map(line) : [h('span', {class:'lt', text:t('logEmpty')})])); box.scrollTop = box.scrollHeight; }
+  /* the cross exactly on the gear, whatever the bar holds */
+  function place(){ if (!on()) return; const g = $('#bTool').getBoundingClientRect(), x = $('#hubX'), w = document.documentElement.clientWidth, rtl = I18N.rtl(), side = Math.max(0, rtl ? g.left : w - g.right); Object.assign(x.style, {top:g.top + 'px', width:g.width + 'px', height:g.height + 'px', insetInlineEnd:side + 'px'}); $('.hubtop').style.paddingInlineEnd = side + g.width + 6 + 'px'; $('.hubtop').style.height = 2 * g.top + g.height + 'px'; }
+  function open(){ if (on()) return; el().hidden = false; $('#bTool').setAttribute('aria-expanded', 'true'); place(); fill(); $('#hubX').focus({preventScroll:true}); }
+  function close(){ if (!on()) return; el().hidden = true; $('#hubLog').replaceChildren(); $('#bTool').setAttribute('aria-expanded', 'false'); $('#bTool').focus({preventScroll:true}); }
+  function texts(){ el().setAttribute('aria-label', t('logTitle')); $('#hubLog').setAttribute('aria-label', t('logTitle')); $('#hubHelp').textContent = t('logHelp', {n:LOG_MAX}); $('#hubVer').textContent = 'EdgeTX Switcher Config ' + APP_VERSION; $('#hubClear').textContent = t('logClear'); $('#hubCopy').textContent = t('logCopy'); $('#hubClose').textContent = t('close'); if (on()){ fill(); place(); } }
+  function wire(){
+    $('#bTool').onclick = open; $('#hubX').onclick = $('#hubClose').onclick = close;
+    $('#bSet').onclick = () => { close(); openTool(); };
+    $('#hubCopy').onclick = async () => { try { await navigator.clipboard.writeText(logText()); toast(t('logCopied')); } catch (e) { toast(t('logCopyFail')); } };
+    $('#hubClear').onclick = async () => { if (await dialog(t('logClear'), h('p', {text:t('logClearQ')}), [{l:t('cancel'), v:false}, {l:t('logClear'), v:true, pri:true}], {nolog:true})){ ls.set('etxm.log', []); toast(t('logCleared')); } if (on()) fill(); };
+    $('#hubLog').addEventListener('scroll', () => { if (busy || !from || $('#hubLog').scrollTop > 400) return; busy = true; requestAnimationFrame(() => { busy = false; older(); }); }, {passive:true});
+    window.addEventListener('resize', place);
+    /* the keys stay in the panel */
+    document.addEventListener('keydown', (e) => { if (!on() || Busy.on || $('#modal').classList.contains('open')) return; if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); return; } if (e.key === 'Tab'){ const l = [...el().querySelectorAll('button,select,[tabindex]')], i = l.indexOf(document.activeElement); if (i < 0 || (e.shiftKey ? i === 0 : i === l.length - 1)){ e.preventDefault(); l[e.shiftKey ? l.length - 1 : 0].focus(); } return; } e.stopPropagation(); if ((e.ctrlKey || e.metaKey) && ['s', 'o', 'i'].includes(e.key.toLowerCase()) && !e.shiftKey) e.preventDefault(); }, true);
   }
-}
+  return {open, close, texts, wire, place, get on(){ return on(); }};
+})();
+const openLog = () => Hub.open();
 function toast(m, withUndo){
   logAdd('info', m);
   const el = $('#toast'); el.replaceChildren(h('span', {text:m}));
@@ -1387,7 +1476,7 @@ function decode(buf){
 async function loadText(text, file, handle, kind, keepModel){
   S.encNote = S.encNote || '';
   if (!keepModel){ resetSet(); try { await syncModelFor(file); } catch (e) {} }
-  S.cfg = U.parse(text); S.file = file; S.handle = handle || null; cleanNow();
+  S.cfg = U.parse(text); S.file = file; S.handle = handle || null; cleanNow(); wasLoad();
   S.undo = []; S.redo = []; S.view = 'page'; S.page = 0; S.sel = null; S.mode = 'test'; S.footerShow = false; S.armed = false; S.muted = false; S.footForce = S.muteForce = false;
   tFresh = tStale = true; simReset(); ls.del('etxm.draft');
   ls.set('etxm.last', {file, path:S.srcPath || '', ts:Date.now()}); S.originPath = S.srcPath || ''; S.srcPath = '';
@@ -1455,7 +1544,7 @@ const BackKey = (() => {
     if (!can()) return; try { if (window.CloseWatcher){ const w = new CloseWatcher(); w.onclose = () => { on = false; if (!leaving) back(); }; } else { history.pushState({etx:1}, ''); api.step = true; } on = true; } catch (e) {}
   }
   async function back(){
-    if (Busy.on || $('#modal').classList.contains('open')){ if (!Busy.on) document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); arm(); return; }
+    if (Busy.on || Hub.on || $('#modal').classList.contains('open')){ if (!Busy.on) document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); arm(); return; }
     if (MV.on && MV.guard()){ arm(); return; }
     const q = quitApp(true); if (window.CloseWatcher) arm(); if (!(await q)) arm();   /* Back again closes the question */
   }
@@ -3144,7 +3233,7 @@ function fitTop(){
   if (matchMedia('(max-width: 700px)').matches) return;
   const R = (e) => { const r = e.getBoundingClientRect(); return I18N.rtl() ? {left:-r.right, right:-r.left} : r; }, a = top.querySelector('.acts'), b = top.querySelector('.brand'), f = [...top.querySelectorAll('.fname')].find(e => !e.hidden);
   const over = () => {
-    if (top.scrollWidth > top.clientWidth || R(a).right > R(top).right - (parseFloat(getComputedStyle(top).paddingInlineEnd) || 0) + 1 || ((top.querySelector('#brandName') || {}).offsetParent && b.scrollWidth > b.clientWidth + 1) || [...a.children].some(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1)) return true;
+    const end = R(top).right - (parseFloat(getComputedStyle(top).paddingInlineEnd) || 0) + 1; if (top.scrollWidth > top.clientWidth || R(a).right > end || [...a.children].some(e => e.offsetParent && R(e).right > end) || ((top.querySelector('#brandName') || {}).offsetParent && b.scrollWidth > b.clientWidth + 1) || [...a.children].some(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1)) return true;
     if (!f) return R(b).right > R(a).left + 1;
     return R(b).right > R(f).left + 1 || R(f).right > R(a).left + 1 || [f, ...f.children].some(e => e.scrollWidth > e.clientWidth + 1);
   };
@@ -3641,19 +3730,21 @@ function renderStrip(){
   /* a key touched there opens its page with that key chosen */
   const goKey = (i) => { S.view = 'page'; S.sel = {kind:'btn', n:i}; refresh('all'); };
   const n = U.nButtons(c), map = U.buttonsMap(c).filter(x => x !== '-');
+  if (!isF && !other) GRP.soon();
   const grid = h('div', {class:'grid', style:'--n:' + n});
   const editing = S.mode === 'edit';
   const bubs = bubbles(sec, n, isF);
   /* long-press grouping: active only on the page where it started */
-  if (S.gp && (!editing || isF || S.view !== 'page' || S.gp.page !== S.page)) S.gp = null;
+  if (S.gp && (!editing || isF || S.view !== 'page' || S.gp.page !== S.page)){ S.gp = null; queueMicrotask(grpClose); }
   const gpBu = S.gp ? bubs.find(b => b.s <= S.gp.anchor && S.gp.anchor <= b.e) : null;
   for (const bu of bubs){
     const multi = bu.e > bu.s;
     const selB = S.sel && ((S.sel.kind === 'grp' && sec.groups[S.sel.gi] && Math.min(...sec.groups[S.sel.gi].sws) === bu.s) || (S.sel.kind === 'btn' && S.sel.n >= bu.s && S.sel.n <= bu.e));
     const role = U.btnRole(sec, bu.s, isF);
-    const el = h('div', {class:'bub' + (multi ? ' grp' : '') + (multi && bu.type === 'EXCLUSIVE' ? ' excl' : '') + (role === 'MOMENTARY' ? ' mom' : '') + (selB ? ' on' : '') + ' bs' + bu.s + ' be' + bu.e, style:'grid-column:' + bu.s + ' / span ' + (bu.e - bu.s + 1),
+    const el = h('div', {class:'bub' + (multi ? ' grp' : '') + (multi && bu.type === 'EXCLUSIVE' ? ' excl' : '') + (role === 'MOMENTARY' ? ' mom' : '') + (selB ? ' on' : '') + (editing && !isF && !multi && sec.btn[bu.s] && sec.btn[bu.s].kind === 'def' && !sec.btn[bu.s].outs.length && !(sec.btn[bu.s].opts || []).some(o => o.k === 'LOCK' || o.k === 'POPUP') ? ' idle' : '') + ' bs' + bu.s + ' be' + bu.e, style:'grid-column:' + bu.s + ' / span ' + (bu.e - bu.s + 1),
       title:multi ? t('groupCard', {a:bu.s, b:bu.e}) + ' · ' + (bu.type === 'EXCLUSIVE' ? t('grpExcl') : t('grpRadio')) : '',
       on:{click:(e) => { if (!editing || other || e.target.closest('.key,.hd')) return; if (multi){ S.sel = {kind:'grp', gi:bu.gi}; refresh('all'); } }}});
+    if (multi && !isF && !other) el.append(h('span', {class:'grole', hidden:true}));
     if (editing && !isF && !other){
       /* a handle at each end of a group, edges of the row included (there it shrinks the group); a lone key gets
          one only where it can grow */
@@ -3679,6 +3770,7 @@ function renderStrip(){
         isAnchor ? h('span', {class:'gpok', svg:SVG.ok, 'aria-hidden':'true'}) : null),
       h('span', {class:'kt', svg:p && p.ok ? icon(p.name, p.variant) : null}, p && p.ok ? null : breakable(U.up(label) || '·')));
     grid.append(k, h('span', {class:'kn c' + i + (!editing && USB.mutes(isF ? 'footer' : 'p' + S.page, i) ? ' nousb' : ''), 'data-kn':(isF ? 'footer' : 'p' + S.page) + ':' + i, style:'grid-column:' + i, text:'SW' + i + (map[i - 1] !== 'SW' + i ? ' → ' + map[i - 1] : '')}));
+    if (!isF && !other && bubs.some(b => b.e > b.s && b.s <= i && i <= b.e)) grid.append(h('span', {class:'gval c' + i, 'data-gv':i, style:'grid-column:' + i}));
   }
   /* narrow columns (phone, vertical keys): the handles go under the row of keys */
   const remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
@@ -3686,18 +3778,43 @@ function renderStrip(){
   box.className = 'strip shape-' + keyShape() + (narrow ? ' narrow' : '') + (gpBu ? ' gp' : '') + (keyGap(n) ? ' gap' + keyGap(n) : '');
   box.replaceChildren(grid);
   box.classList.toggle('other', other);
+  if (!isF && !other) GRP.paint();
   if (gpBu) help.textContent = t('gpHelp');
   else if (!editing) help.replaceChildren();
   else if (other) help.replaceChildren(qline(t('hKeysOther', {n:S.page + 1}), t('stripHelpOther', {n:S.page + 1})));
   else help.replaceChildren(isF ? qline(t('hKeysF'), t('stripHelpF')) : qline(t('hKeys'), t(matchMedia('(pointer: coarse)').matches ? 'stripHelpTouch' : 'stripHelp')));
 }
+/* what each group commands, on its bubble, and the value of each button under it. Read in the model a moment after the keys are
+   drawn, so that they never wait for it */
+let outAdv = false;
+const GRP = {tm:0, page:-1, key:'', info:{},
+  of(p){ return this.page === p ? this.info : {}; },
+  now(n){ try { return MV.group({page:S.page, isF:false, n}, () => this.soon()); } catch (e) { return null; } },
+  soon(){ clearTimeout(this.tm); this.tm = setTimeout(() => this.read(), 40); },
+  read(){
+    if (!S.cfg || $('#app').hidden) return; const p = S.page, sec = S.cfg.pages[p], o = {}; if (!sec) return;
+    if (MV.getSet()) for (const g of sec.groups) if (!g.bad && g.sws.length > 1){ let x = null; try { x = MV.group({page:p, isF:false, n:g.sws.find(n => sec.btn[n] && sec.btn[n].kind === 'def' && sec.btn[n].outs.length) || g.sws[0]}, () => this.soon()); } catch (e) { logError(e.stack || String(e)); } if (x) for (const n of g.sws) o[n] = x; }
+    this.page = p; this.info = o; this.paint();
+  },
+  paint(){
+    const o = this.of(S.page), ed = S.mode === 'edit' && !S.gp; for (const el of document.querySelectorAll('#strip .grole')){ const n = +(/\bbs(\d)/.exec(el.parentElement.className) || [])[1], x = o[n]; el.hidden = !(x && x.t); el.textContent = x ? x.t : ''; el.title = x ? x.t : ''; }
+    for (const el of document.querySelectorAll('#strip .gval,.gvi')){ const n = +(el.dataset.gv || el.dataset.gvi), x = o[n], v = x && x.vals[n]; el.replaceChildren(!v || !v.s ? '' : ed && x.set ? h('button', {type:'button', class:'gvb', 'aria-label':t('grpVal', {b:this.name(n)}) + ' ' + v.s, title:t('grpVal', {b:this.name(n)}), on:{click:() => this.ask(n)}}, v.s) : h('span', {text:v.s})); }
+  },
+  name(n){ const b = S.cfg.pages[S.page].btn[n]; return b && plainTxt(b.txt) || 'SW' + n; },
+  async ask(n){
+    const x = this.info[n], p = S.page; if (!x || !x.set) return; let v = x.vals[n].v; const big = h('output', {class:'gvbig', text:x.vals[n].s}), warn = h('p', {class:'help', role:'status'});
+    const sl = h('input', {type:'range', id:'gvRange', min:x.lo, max:x.hi, step:1, value:v, 'aria-label':t('grpVal', {b:this.name(n)}), on:{input:() => show(+sl.value)}}), show = (y) => { v = Math.max(x.lo, Math.min(x.hi, y)); sl.value = v; big.textContent = x.say(v); const z = x.twin(n, v); warn.textContent = z ? t('grpTwin', {b:z.label}) : ''; const ok = $('#modal footer .pri'); if (ok) ok.disabled = !!z; };
+    const st = (d) => h('button', {type:'button', class:'btn', 'aria-label':d < 0 ? '−1' : '+1', on:{click:() => show(v + d)}}, d < 0 ? '−' : '+');
+    const ok = await dialog(t('grpVal', {b:this.name(n)}) + (x.t ? ' · ' + x.t : ''), h('div', {class:'gvask'}, big, h('div', {class:'gvrow'}, st(-1), sl, st(1)), h('p', {class:'help', text:x.sws.filter(k => k !== n && x.vals[k]).map(k => this.name(k) + ' ' + x.vals[k].s).join(' · ')}), warn), [{l:t('cancel'), v:false}, {l:t('ok'), v:true, pri:true}], {nolog:true});
+    if (ok && p === S.page && v !== x.vals[n].v){ if (x.set(n, v)){ logAdd('info', this.name(n) + ' : ' + (x.t ? x.t + ' ' : '') + x.say(v)); refresh('all'); } }
+  }};
 /* long press on a key (EDIT mode, pages): then touch the neighbouring keys to add them to its group or take them out */
 const lp = {timer:0, swallow:0};
-function gpStart(n){ S.gp = {anchor:n, page:S.page, snap:snapshot(), undoLen:S.undo.length, dirty:S.dirty, key:'gp' + Date.now()}; S.sel = {kind:'btn', n}; try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {} refresh('all'); }
-function gpEnd(){ if (!S.gp) return; S.gp = null; refresh('all'); }
+function gpStart(n){ grpOpen(); S.gp = {anchor:n, page:S.page, snap:snapshot(), undoLen:S.undo.length, dirty:S.dirty, key:'gp' + Date.now()}; S.sel = {kind:'btn', n}; try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {} refresh('all'); }
+function gpEnd(){ if (!S.gp) return; S.gp = null; grpClose(); refresh('all'); }
 /* Esc: the grouping not yet confirmed is undone as a whole; Enter (or the green check) confirms it */
 function gpCancel(){
-  const g = S.gp; if (!g) return; S.gp = null;
+  const g = S.gp; if (!g) return; S.gp = null; GX.on = null;
   if (S.undo.length > g.undoLen || JSON.stringify(S.cfg) !== g.snap){
     S.cfg = JSON.parse(g.snap); S.undo.length = Math.min(S.undo.length, g.undoLen); S.lastKey = ''; S.dirty = g.dirty;
     fixView(); simEnsure(); saveDraftSoon(); toast(t('gpCancelled'));
@@ -3727,7 +3844,7 @@ function handle(side, sec, bu){
       const n = U.nButtons(S.cfg); let s = bu.s, en = bu.e;
       if (side === 'l') s = Math.max(1, Math.min(en, s + d)); else en = Math.min(n, Math.max(s, en + d));
       if (s === bu.s && en === bu.e) return;
-      change(() => regroup(curSec(), bu.s, bu.e, s, en)); selectRange(s, en);
+      grpOpen(); change(() => regroup(curSec(), bu.s, bu.e, s, en)); grpClose(); selectRange(s, en);
       setTimeout(() => { const hs = $('#strip').querySelectorAll('.hd.' + side); for (const x of hs) if (x.getAttribute('aria-label').includes('SW' + s + '–SW' + en)) x.focus(); }, 0);
     }, pointerdown:(e) => startDrag(e, side, bu)}});
   return el;
@@ -3738,7 +3855,7 @@ function startDrag(e, side, bu){
   const grid = $('#strip .grid'); const rect = grid.getBoundingClientRect(); const n = U.nButtons(S.cfg);
   const target = e.currentTarget; try { target.setPointerCapture(e.pointerId); } catch (x) {}
   let cur = {s:bu.s, e:bu.e};
-  const key = 'drag' + Date.now();
+  const key = 'drag' + Date.now(); grpOpen();
   const move = (ev) => {
     const r = ($('#strip .grid') || grid).getBoundingClientRect(); if (!r.width) return;
     const idx = Math.max(1, Math.min(n, Math.floor((ev.clientX - r.left) / (r.width / n)) + 1));
@@ -3748,7 +3865,7 @@ function startDrag(e, side, bu){
     const from = cur; cur = {s, e:en};
     change(() => regroup(curSec(), from.s, from.e, s, en), {key, keepInsp:true});
   };
-  const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); selectRange(cur.s, cur.e); };
+  const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); grpClose(); selectRange(cur.s, cur.e); };
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
 }
 
@@ -4279,7 +4396,7 @@ function groupCard(sec, gi, compact){
     field(t('startOn'), h('select', {class:'sel', on:{change:(e) => { const v = +e.target.value; change(() => { const s = curSec(); for (const n of s.groups[gi].sws){ const bb = s.btn[n]; if (bb && bb.kind === 'def') setOpt(bb, 'DEFAULT', n === v ? true : null); } }); }}}, startOpts.map(o => h('option', {value:o.v, selected:o.v === defN, text:o.l}))))
   ];
   if (!compact) body.push(h('div', {class:'row'}, g.sws.map(n => h('button', {class:'btn small', text:'SW' + n + ' · ' + U.up((sec.btn[n] && (sec.btn[n].txt || sec.btn[n].ann)) || ''), on:{click:() => { S.sel = {kind:'btn', n}; refresh('all'); }}}))));
-  body.push(h('button', {class:'btn small', text:t('split'), on:{click:() => { change(() => regroup(curSec(), a, b, a, a)); S.sel = {kind:'btn', n:a}; refresh('all'); }}}));
+  body.push(h('button', {class:'btn small', text:t('split'), on:{click:() => { grpOpen(); change(() => regroup(curSec(), a, b, a, a)); grpClose(); S.sel = {kind:'btn', n:a}; refresh('all'); }}}));
   return card(t('groupCard', {a, b}), g.type === 'EXCLUSIVE' ? t('grpExcl') : t('grpRadio'), ...body, issuesSlot(x => x.where.group === gi && x.where.view === 'page' && x.where.page === S.page && x.code.startsWith('grp')));
 }
 /* resources of the EdgeTX model (structure folder): logical switches that exist, global variables that its
@@ -4383,7 +4500,9 @@ function buttonCard(sec, n){
   out.push(h('div', {class:'f'}, h('div', {class:'lab'}, h('label', {text:t('ann')}), playBtn(() => sndPath(B().ann)), h('button', {class:'reset', text:t('fromText'), on:{click:() => { const v = (b.txt && !U.picto(b.txt) ? b.txt : 'sw' + n).toLowerCase().replace(/[\s=\/]/g, '_').replace(/[^\x21-\x7e]/g, ''); change(() => { B().ann = v; }); }}})), annIn, annHelp, annSt, h('div', {class:'row'}, annPick)));
   /* outputs */
   /* the outputs are what links a button to a channel: folded only when the model is there to say it in clear below */
-  { const o = outputsUI(b, role, isF, B), lk = P.simple && !(isF && role === 'MOMENTARY') && MV.getSet() && MV.linkRow({page:S.page, isF, n}); out.push(lk && lk.can ? ADV(t('outs'), b.outs.length > 0, o) : o); }
+  { const o = outputsUI(b, role, isF, B), lk = P.simple && !(isF && role === 'MOMENTARY') && MV.getSet() && MV.linkRow({page:S.page, isF, n}); const g = !isF && MV.getSet() && role !== 'SINGLE' && role !== 'MOMENTARY' ? GRP.now(n) : null;
+    /* in a group whose setting is known: its name and the value of this button; what is written behind it stays folded */
+    if (g && g.t && g.vals[n] && (g.set || g.wait)) out.push(h('div', {class:'f', id:'grpRow'}, h('div', {class:'lab', text:g.t}), h('div', {class:'row'}, h('span', {class:'gvi', 'data-gvi':n}))), h('details', {class:'wrdet', id:'outAdv', open:outAdv, on:{toggle:(e) => { outAdv = e.currentTarget.open; }}}, h('summary', {text:t('advTitleShort')}), o)); else out.push(lk && lk.can ? ADV(t('outs'), b.outs.length > 0, o) : o); }
   { const slot = h('div', {id:'lkSlot'}); slot._at = {page:S.page, isF, n}; fillLink(slot); out.push(slot); }
   /* colours */
   out.push(field(t('colorOn'), colorPick(b.on || 'GREEN', false, (v) => change(() => { B().on = v; }), t('colorOn'))));
@@ -5092,10 +5211,11 @@ function buildChrome(){
   set('#bOpen', SVG.open, t('openImp')); $('#bOpen').title = t('openImpTip') + ' (Ctrl+O / Ctrl+I)'; set('#bSave', SVG.xport, t('exportBtn'));
   /* short labels, used when the window is too narrow for the full ones (fitTop) */
   $('#bOpen').insertAdjacentHTML('beforeend', '<span class="lbs">' + esc(t('openShort')) + '</span>'); $('#bSave').insertAdjacentHTML('beforeend', '<span class="lbs">' + esc(t('saveShort')) + '</span>');
-  set('#bUndo', SVG.undo, t('undo')); set('#bRedo', SVG.redo, t('redo')); set('#bTool', SVG.gear, t('toolTitle')); set('#bDocs', SVG.book, t('docs')); modelBtn(); set('#bClose', SVG.close, t('closeFile')); set('#bInstall', SVG.plus, t('appInstall')); set('#bQuit', SVG.exit, t('quit'));
+  set('#bUndo', SVG.undo, t('undo')); set('#bRedo', SVG.redo, t('redo')); set('#bTool', SVG.gear, [t('logTitle'), t('docs'), t('toolTitle')].join(' · ')); set('#bDocs', SVG.book, t('docs')); set('#bSet', SVG.wrench, t('toolTitle')); set('#hubX', SVG.close, t('close')); modelBtn(); set('#bClose', SVG.fclose, t('closeFile')); set('#bInstall', SVG.plus, t('appInstall')); set('#bQuit', SVG.exit, t('quit'));
   $('#fname').setAttribute('aria-label', t('fileName'));
   $('#drawerTitle').textContent = t('issuesTitle');
-  { const e = $('#uiLang'); if (!e.options.length) e.append(...UI_LANGS.map(([k, n]) => h('option', {value:k, lang:k, title:n, text:k.toUpperCase()}))); e.value = L; }
+  { const e = $('#uiLang'); if (!e.options.length) e.append(...UI_LANGS.map(([k, n]) => h('option', {value:k, lang:k, text:n}))); e.value = L; }
+  Hub.texts();
 }
 function wire(){
   const free = (fn) => () => { if (MV.on && MV.guard()) return; fn(); };   /* a change being typed in the Model view: confirmed or cancelled first */
@@ -5106,7 +5226,7 @@ function wire(){
   $('#fileIn').onchange = (e) => openFromInput(e.target.files[0]);
   $('#fname').onchange = (e) => { let v = e.target.value.trim().replace(/[\\/:*?"<>|]/g, ''); if (!v) v = 'MonModele'; if (!/\.txt$/i.test(v)) v += '.txt'; if (v !== S.file){ S.file = v; S.handle = null; S.dirty = true; S.cleanText = null; } refresh('all'); };
   $('#uiLang').onchange = (e) => setUiLang(e.target.value);
-  $('#bTool').onclick = openTool; $('#bDocs').onclick = () => { window.open(docUrl('index'), '_blank', 'noopener'); }; $('#bClose').onclick = closeFile; $('#bQuit').onclick = () => { if (!(MV.on && MV.guard())) quitApp(); };
+  Hub.wire(); $('#bDocs').onclick = () => { window.open(docUrl('index'), '_blank', 'noopener'); }; $('#bClose').onclick = closeFile; $('#bQuit').onclick = () => { if (!(MV.on && MV.guard())) quitApp(); };
   /* Android and iOS keep an app in memory after it closes itself: there, Quit is no use, and the system's own
      gesture does it better. It stays on a computer, where an installed app does close */
   document.documentElement.classList.toggle('noquit', isMobile());
@@ -5184,7 +5304,7 @@ function wire(){
    added) so that nothing is lost when the phone closes the app or the browser stops */
 function saveDraftNow(){
   if (!S.cfg || !anyDirty()) return;
-  const ts = Date.now(); ls.set('etxm.draft', {file:S.file, text:U.serialize(S.cfg), ts});
+  wasSave(); const ts = Date.now(); ls.set('etxm.draft', {file:S.file, text:U.serialize(S.cfg), ts});
   stashSet('wsDraft', ts);
 }
 
@@ -5262,7 +5382,7 @@ const WIREPG = {
   save:(blob, name) => { const a = h('a', {href:URL.createObjectURL(blob), download:name}); window.__lastDownload = {name, blob}; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
 };
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */
-const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, marks:() => TELEUI.marks(), stick:STICKUI.make, stickNote:STICKUI.noteEl, luaNote:() => LUAUI.noteEl(), bip:() => BIP.button(false), usb:() => USB.can ? [USB.button(false), USB.line()] : [null, null], usbSay:(k, i) => USB.say(k, i), usbMute:(n, isF) => USB.mutes(isF ? 'footer' : 'p' + S.page, n), telebar:() => { const b = TELEUI.bar(); if (b) setTimeout(() => { TELEUI.run(); TELEUI.paintBar(); }, 0); return b; }, sync:testToggles,
+const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, btnOuts:(u, n, outs, what) => { const put = () => change(() => { (u.isF ? S.cfg.footer : S.cfg.pages[u.page]).btn[n].outs = outs; }); if (!MV.on){ put(); return true; } const k = S.undo.length, m = Object.assign(MV.snap(), {sec:'wire'}); put(); const c = S.undo.splice(k).find(x => typeof x === 'string'); if (c) S.undo.push({m, imp:W.imported, what:what || t('sWire'), on:'model', cfg:c}); renderTop(); MV.render(); return true; }, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, marks:() => TELEUI.marks(), stick:STICKUI.make, stickNote:STICKUI.noteEl, luaNote:() => LUAUI.noteEl(), bip:() => BIP.button(false), usb:() => USB.can ? [USB.button(false), USB.line()] : [null, null], usbSay:(k, i) => USB.say(k, i), usbMute:(n, isF) => USB.mutes(isF ? 'footer' : 'p' + S.page, n), telebar:() => { const b = TELEUI.bar(); if (b) setTimeout(() => { TELEUI.run(); TELEUI.paintBar(); }, 0); return b; }, sync:testToggles,
     state:() => ({arm:!!(S.cfg && armSpec()), footer:!!(S.cfg && S.cfg.footer), mute:S.cfg ? U.gval(S.cfg, 'MUTE') || '' : '', blink:!!S.cfg && needsAnim()})}, ground:groundStore, wires:wireStore, wirepg:WIREPG, linked:() => { if (S.cfg && !MV.on) refresh('all'); }, touch:setTouch, lcd:(b) => { const r = radioOfBoard(b); return r ? r.scr.split('x').map(Number) : null; }, closePanel:() => closeIssues(), btnPoints:btnPts, toButtons:() => { MV.close(); if (!MV.on) openIssues(); }, fmtDate,
   save:() => saveHere(), openMenu:() => openMenu(), hasSet:() => !!S.cfg, placeName:() => Struct.ok() ? Struct.name : '', isDirtyTxt:() => !!(S.cfg && S.dirty),
   ensureModel:async () => { if (S.cfg && !MV.getSet() && Struct.ok()){ try { await syncModelFor(S.file); } catch (e) {} } },
@@ -5289,6 +5409,8 @@ if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S, I18N, setUiLang
   const L = ls.get('etxm.last', null), draft = ls.get('etxm.draft', null);
   /* back from an update: the work as it was */
   if (await unstashWork()) {}
+  /* the address with #demo: the example at once, in TEST. Work in progress comes first, and the last file opened stays the one to come back to */
+  else if (location.hash === '#demo' && !(draft && draft.text)){ window.__demo = true; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} await loadText(await sampleText(), I18N.pair(['Exemple.txt', 'Example.txt']), null, null); if (L) ls.set('etxm.last', L); else ls.del('etxm.last'); }
   else if (!(draft && draft.text) && L && L.file && !L.closed && await resumeLast(false)) {} else showWelcome();
   try { if (window.claude && window.claude.use){ window.claude.use('downloads').then(d => { dl = d || null; }).catch(() => {}); } } catch (e) {}
 })();

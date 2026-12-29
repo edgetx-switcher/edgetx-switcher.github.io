@@ -18,9 +18,9 @@ async def f_group(b, url, errs):
     # by the mouse, as reported: the handle of the group is pulled over PWR3, then back in the same movement
     bx = await pg.locator('#strip .hd.r').first.bounding_box(); k2 = await pg.locator('#strip .key.c2').bounding_box(); k3 = await pg.locator('#strip .key.c3').bounding_box(); y = bx['y'] + bx['height'] / 2
     await pg.mouse.move(bx['x'] + bx['width'] / 2, y); await pg.mouse.down(); await pg.mouse.move(k2['x'] + k2['width'] / 2, y, steps=6); await settle(pg, 200)
-    check(await ev(pg, GRP) == '[[1,2],[4,5,6]]' and not await ev(pg, BADGV), 'PWR3 out of the group: no variable used twice'); check('GV1' in await pg.inner_text('#toast') and 'SW3' in await pg.inner_text('#toast'), 'and it is said')
+    check(await ev(pg, GRP) == '[[1,2],[4,5,6]]' and not await ev(pg, BADGV), 'PWR3 out of the group: no variable used twice')
     await pg.mouse.move(k3['x'] + k3['width'] / 2, y, steps=6); await pg.mouse.up(); await settle(pg, 300); check(await ev(pg, OUTS) == o0 and await ev(pg, GRP) == g0, 'back in the group: its value is there again')
-    await pull(pg, 'r', 0, 'ArrowLeft'); r = await ev(pg, "() => { const q = document.querySelector('#toast').getBoundingClientRect(), z = document.querySelector('#toast button').getBoundingClientRect(); return z.right <= q.right && z.left >= q.left; }"); check(r, 'the button Undo is inside its message')
+    await pull(pg, 'r', 0, 'ArrowLeft'); m = await pg.inner_text('#toast'); check('PWR3' in m and 'Limiter les gaz' in m and 'GV' not in m, 'and it is said, without the name of a variable (%s)' % m); r = await ev(pg, "() => { const q = document.querySelector('#toast').getBoundingClientRect(), z = document.querySelector('#toast button').getBoundingClientRect(); return z.right <= q.right && z.left >= q.left; }"); check(r, 'the button Undo is inside its message')
     await pg.click('#toast button'); await settle(pg, 300); check(await ev(pg, OUTS) == o0 and await ev(pg, GRP) == g0, 'Undo gives all back')
     # split, group by group, both types, and at random
     for typ in ('RADIO', 'EXCLUSIVE'):
@@ -66,7 +66,7 @@ CLOSED = "() => !document.querySelector('#modal.open')"
 async def f_cross(b, url, errs):
     for w, h, o in ((1366, 700, {}), (360, 640, PHONE)):
         ctx, pg = await opened(b, url, errs, 'fr', w, h, False, **o)
-        for bt in ('#bTool', '#bOpen', '#bSave', '#bClose', '#bQuit'):
+        for bt in ('#bSet', '#bOpen', '#bSave', '#bClose', '#bQuit'):
             await ev(pg, "s => document.querySelector(s).click()", bt); await settle(pg, 400); d = pg.locator('#modal .dlg'); check(await d.count() == 1, bt + ' opens a window')
             await ev(pg, "document.querySelectorAll('#modal details').forEach(e => e.open = true); document.querySelector('#modal .dlg').scrollTop = 1e6"); await settle(pg, 200)
             r = await ev(pg, "() => { const x = document.querySelector('#modal .dlgx').getBoundingClientRect(), d = document.querySelector('#modal .dlg').getBoundingClientRect(), e = document.elementFromPoint(x.x + x.width / 2, x.y + x.height / 2); return [!!e.closest('.dlgx'), d.right - x.right < 24, x.top - d.top < 24, x.width >= 38 && x.height >= 38]; }"); check(all(r), '%s %d: the cross at the top right, in sight at the bottom of the window %r' % (bt, w, r))

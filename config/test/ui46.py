@@ -39,7 +39,7 @@ async def f_phone(b, url, errs):
             await ev(pg, "__etxTest.S.page = 1; __etxTest.refresh('all')"); await settle(pg, 400)
             k = await ev(pg, SEEN, '.strip .key .kt'); c = await ev(pg, CUT, '.strip .key .kt'); check(any('BLINK' in t for t in k) and not c, 'the names of the keys are whole (%s) %r' % (tag, c or k))
             # the settings of the tool
-            await ev(pg, "document.querySelector('#bTool').click()"); await settle(pg, 400); await ev(pg, "document.querySelectorAll('#modal details').forEach(d => d.open = true)"); await settle(pg, 300)
+            await ev(pg, "(document.querySelector('#bTool').click(), document.querySelector('#bSet').click())"); await settle(pg, 400); await ev(pg, "document.querySelectorAll('#modal details').forEach(d => d.open = true)"); await settle(pg, 300)
             o = await ev(pg, OVER); check(o[0] <= 1 and not o[1], 'the settings stay in their window (%s) %r' % (tag, o)); await pg.keyboard.press('Escape'); await settle(pg, 200)
             # the model: Relier and TEST
             await ev(pg, "document.querySelector('#bModel').click()"); await settle(pg, 500); await ev(pg, SEC, 'wire'); await settle(pg, 500)
@@ -80,7 +80,7 @@ async def f_fits(b, url, errs):
             await look('buttons')
             for i in range(await pg.locator('#menus button').count()):
                 await ev(pg, "i => document.querySelectorAll('#menus button')[i].click()", i); await settle(pg, 120); await look('menu %d' % i)
-            await ev(pg, "document.querySelector('#bTool').click()"); await settle(pg, 250); await ev(pg, "document.querySelectorAll('#modal details').forEach(d => d.open = true)"); await settle(pg, 250); await look('settings'); await pg.keyboard.press('Escape'); await settle(pg, 150)
+            await ev(pg, "(document.querySelector('#bTool').click(), document.querySelector('#bSet').click())"); await settle(pg, 250); await ev(pg, "document.querySelectorAll('#modal details').forEach(d => d.open = true)"); await settle(pg, 250); await look('settings'); await pg.keyboard.press('Escape'); await settle(pg, 150)
             await ev(pg, "document.querySelector('#bModel').click()"); await settle(pg, 400)
             for s in ('wire', 'test', 'link', 'ground', 'ls', 'channels', 'out', 'more', 'radio', 'check'):
                 await ev(pg, SEC, s); await settle(pg, 200); await look(s)

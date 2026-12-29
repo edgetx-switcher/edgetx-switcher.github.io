@@ -113,9 +113,9 @@ async def main():
         check(not await pg.is_visible('#modelview') and await pg.is_visible('#app') and await pg.get_attribute('#bModel', 'aria-label') == 'Modèle' and await pg.locator('#navlist .pagegrid > *').count() == pages, 'Escape: back to the buttons as they were (%d pages), the button says Modèle again' % pages)
         # language change keeps the view
         await pg.click('#bModel'); await pg.wait_for_timeout(150)
-        await pg.select_option('#uiLang', 'en'); await pg.wait_for_timeout(200)
+        await pg.click('#bTool'); await pg.select_option('#uiLang', 'en'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         check(await pg.is_visible('#modelview') and 'WRITE' in await text(pg, '#bWrite') and 'Channels' in await text(pg, '.mvnav'), 'language changed in the view: stays, in English, model kept')
-        await pg.select_option('#uiLang', 'fr'); await pg.wait_for_timeout(200)
+        await pg.click('#bTool'); await pg.select_option('#uiLang', 'fr'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         # files imported alone: unreadable, older EdgeTX
         bad = str(SHOTS / 'ui25_bad.yml'); open(bad, 'w').write('semver: 2.12.5\n:::\nnot yaml\n')
         await import_file(pg, bad)

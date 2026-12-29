@@ -13,7 +13,7 @@ BG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fond_whoop.png')
 
 async def set_bg(pg):
     """Preview background: tool settings > background > Image... (tools/fond_whoop.png, the TinyWhoop photo)."""
-    await pg.click('#bTool'); await pg.wait_for_timeout(400); await pg.evaluate(paths.UNFOLD)
+    await pg.click('#bTool'); await pg.click('#bSet'); await pg.wait_for_timeout(400); await pg.evaluate(paths.UNFOLD)
     async with pg.expect_file_chooser() as fc:
         await pg.click('#modal .seg button >> text=Image…')
     await (await fc.value).set_files(BG); await pg.wait_for_timeout(700)
@@ -45,7 +45,7 @@ async def run(docs, lang):
         pg = await ctx.new_page()
         await pg.goto(URL); await pg.wait_for_timeout(400)
         if await pg.locator('#uiLang').input_value() != lang:
-            await pg.select_option('#uiLang', lang); await pg.wait_for_timeout(500)
+            await pg.click('#bTool'); await pg.select_option('#uiLang', lang); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(500)
         sd = {'/edgetx.sdcard.version': '2.12', '/MODELS/model1.yml': yml, '/RADIO/radio.yml': rad, '/SCRIPTS/SWPAGE/TinyWhoop.txt': tiny, '/SOUNDS/fr': None}
         radio = {'/edgetx.sdcard.version': '2.12', '/MODELS/model1.yml': yml, '/RADIO/radio.yml': rad, '/SCRIPTS/SWPAGE/TinyWhoop.txt': tiny.replace('\n', '\n# radio\n', 1), '/SCRIPTS/SWPAGE/swlib.lua': 'M.VERSION = "0.6.9"\n'}
         await pg.evaluate('([a, r]) => { window.__sd = __tree("SD", a); window.__radio = __tree("TX15", r); __pick = __sd; }', [sd, radio])
@@ -80,7 +80,7 @@ async def run(docs, lang):
         await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#hTxt'); await pg.wait_for_timeout(500)
         await shoot(pg, os.path.join(out, 'editor_history.jpg'))
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD); await pg.click('#bLog2'); await pg.wait_for_timeout(500)
+        await pg.click('#bTool'); await pg.wait_for_timeout(500)
         await shoot(pg, os.path.join(out, 'editor_journal.jpg'))
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#oNew'); await pg.wait_for_timeout(300)
@@ -96,7 +96,7 @@ async def run(docs, lang):
         await m.add_init_script("localStorage.setItem('etxm.lang', JSON.stringify('%s'))" % lang)
         pm = await m.new_page(); await pm.goto(URL); await pm.wait_for_timeout(400)
         if await pm.locator('#uiLang').input_value() != lang:
-            await pm.select_option('#uiLang', lang); await pm.wait_for_timeout(500)
+            await pm.click('#bTool'); await pm.select_option('#uiLang', lang); await pm.keyboard.press('Escape'); await pm.wait_for_timeout(500)
         async with pm.expect_file_chooser() as fc:
             await pm.click('text=' + t['open'])
         await (await fc.value).set_files(TINY); await pm.wait_for_timeout(1200)

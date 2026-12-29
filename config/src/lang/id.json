@@ -1336,7 +1336,7 @@
   "wrRiskGo": "Gerakan yang sama akan melakukan arming, tanpa kasus-kasus ini.",
   "wrKeyFew": "Perlu sedikitnya dua tombol bebas berurutan.",
   "wrGvVals": "Nilai dari setiap tombol",
-  "wrGvSay": "Tombol-tombol ini memberi nilai pada variabel global, yang diikuti pengaturan ini.",
+  "wrGvSay": "Setiap tombol memberi nilainya pada pengaturan ini.",
   "wrToBtns": "Lihat di halaman Tombol",
   "wrPagesT": "Halaman tombol",
   "sWire": "Hubungkan",
@@ -2425,9 +2425,17 @@
   "undoneB": "Diurungkan di halaman Tombol.",
   "redoneB": "Diulangi di halaman Tombol.",
   "histNo": "Tidak bisa mengurungkan lebih jauh: model sudah berubah sejak perubahan ini.",
-  "grpGvOut": "SW{n} keluar dari grup: tombol ini tidak lagi mengendalikan {v}, yang khusus untuk tombol dalam grup. Jika kembali ke grup, tombol mendapatkannya lagi.",
   "footHidden": "Menu Footer disembunyikan di pratinjau: sakelar Footer, di atas tombol, menampilkannya.",
-  "stHidden": "Di pratinjau, menu Footer menutupi tabel status, seperti pada radio: sakelar Footer, di atas tombol, menyembunyikannya."
+  "stHidden": "Di pratinjau, menu Footer menutupi tabel status, seperti pada radio: sakelar Footer, di atas tombol, menyembunyikannya.",
+  "grpThis": "pengaturan grup",
+  "grpOut": "{b} keluar dari grup dan tidak lagi mengendalikan {s}. Jika dikembalikan ke grup, nilainya kembali.",
+  "grpOwn": "{b} keluar dari grup dan kembali mengendalikan fungsi sebelumnya.",
+  "grpIn": "{b} bergabung dengan {s} dengan nilai usulan, yang dapat diubah di bawah tombol.",
+  "grpBack": "{b} kembali ke {s} dan mendapatkan nilainya lagi.",
+  "grpFree": "{b} tetap bebas: {s} diatur secara manual dan tidak dapat menerima tombol tambahan.",
+  "grpVal": "Nilai {b}",
+  "grpTwin": "{b} sudah memakai nilai ini: pilih nilai lain.",
+  "advTitleShort": "Pengaturan lanjutan"
  },
  "ph": {
   "Arm | Armer": "Arming",

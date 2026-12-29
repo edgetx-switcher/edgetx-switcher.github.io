@@ -1336,7 +1336,7 @@
   "wrRiskGo": "Dieselbe Bewegung schaltet scharf, ohne diese Fälle.",
   "wrKeyFew": "Mindestens zwei freie Tasten nebeneinander sind nötig.",
   "wrGvVals": "Wert jeder Taste",
-  "wrGvSay": "Diese Tasten geben einer globalen Variablen einen Wert, dem diese Einstellung folgt.",
+  "wrGvSay": "Jede Taste gibt dieser Einstellung ihren Wert.",
   "wrToBtns": "Auf der Seite Tasten ansehen",
   "wrPagesT": "Tastenseiten",
   "sWire": "Verbinden",
@@ -2425,9 +2425,17 @@
   "undoneB": "Auf der Seite Tasten rückgängig gemacht.",
   "redoneB": "Auf der Seite Tasten wiederholt.",
   "histNo": "Weiter zurück geht es nicht: Das Modell hat sich seit dieser Änderung geändert.",
-  "grpGvOut": "SW{n} verlässt die Gruppe: Die Taste steuert {v} nicht mehr, die den Tasten der Gruppe vorbehalten ist. Zurück in der Gruppe erhält sie sie wieder.",
   "footHidden": "Das Footer-Menü ist in der Vorschau ausgeblendet: Der Schalter Footer über den Tasten zeigt es an.",
-  "stHidden": "In der Vorschau verdeckt das Footer-Menü die Statustabelle, wie auf der Fernsteuerung: Der Schalter Footer über den Tasten blendet es aus."
+  "stHidden": "In der Vorschau verdeckt das Footer-Menü die Statustabelle, wie auf der Fernsteuerung: Der Schalter Footer über den Tasten blendet es aus.",
+  "grpThis": "die Einstellung der Gruppe",
+  "grpOut": "{b} verlässt die Gruppe und steuert {s} nicht mehr. Zurück in der Gruppe erhält die Taste ihren Wert wieder.",
+  "grpOwn": "{b} verlässt die Gruppe und steuert wieder, was sie vorher gesteuert hat.",
+  "grpIn": "{b} gehört jetzt zu {s}, mit einem vorgeschlagenen Wert, der unter der Taste geändert werden kann.",
+  "grpBack": "{b} ist wieder bei {s} und hat ihren Wert zurück.",
+  "grpFree": "{b} bleibt frei: {s} wurde von Hand eingestellt und kann keine weitere Taste aufnehmen.",
+  "grpVal": "Wert von {b}",
+  "grpTwin": "{b} hat diesen Wert schon: Wählen Sie einen anderen.",
+  "advTitleShort": "Erweiterte Einstellungen"
  },
  "ph": {
   "Arm | Armer": "Scharfschalten",

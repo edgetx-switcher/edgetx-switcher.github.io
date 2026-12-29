@@ -10,7 +10,7 @@ Merci de votre intérêt ! EdgeTX Switcher est un projet gratuit et non commerci
 
 ## Signaler un problème
 
-Ouvrez un [ticket](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues/new/choose) et choisissez le formulaire adapté. Donnez les versions (dans l'éditeur : ⚙️ > **Signaler un problème** > **Copier les informations**), la radio et sa version d'EdgeTX, ce que vous avez fait, ce que vous attendiez et ce qui s'est passé. Les tickets sont publics : n'y mettez rien de personnel.
+Ouvrez un [ticket](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues/new/choose) et choisissez le formulaire adapté. Donnez les versions (dans l'éditeur : ⚙️ > 🔧 > **Signaler un problème** > **Copier les informations**), la radio et sa version d'EdgeTX, ce que vous avez fait, ce que vous attendiez et ce qui s'est passé. Les tickets sont publics : n'y mettez rien de personnel.
 
 ## Proposer une modification
 

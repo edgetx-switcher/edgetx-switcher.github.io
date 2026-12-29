@@ -74,7 +74,7 @@ async def main():
 
         # ---- 2. tool settings: open at once, the pictures of a slow card come afterwards ----
         await pg.evaluate('() => { window.__slowList = 400; window.__lists = 0; }')
-        ms = await pg.evaluate('''() => new Promise(res => { const t0 = performance.now(); document.querySelector('#bTool').click();
+        ms = await pg.evaluate('''() => new Promise(res => { const t0 = performance.now(); (document.querySelector('#bTool').click(), document.querySelector('#bSet').click());
             const w = () => { const m = document.querySelector('#modal.open'); if (m && m.innerText.includes('Affichage')) res(performance.now() - t0); else requestAnimationFrame(w); }; w(); })''')
         check(ms < 400, 'tool settings shown in %d ms although the card takes 0.4 s per folder' % ms)
         opts = await pg.evaluate("() => [...document.querySelectorAll('#bgSel option')].map(o => o.textContent)")
@@ -85,7 +85,7 @@ async def main():
         await pg.screenshot(path=f'{SHOTS}/212_tool_fast.png')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         n0 = await pg.evaluate('__lists')
-        ms = await pg.evaluate('''() => new Promise(res => { const t0 = performance.now(); document.querySelector('#bTool').click();
+        ms = await pg.evaluate('''() => new Promise(res => { const t0 = performance.now(); (document.querySelector('#bTool').click(), document.querySelector('#bSet').click());
             const w = () => { const m = document.querySelector('#modal.open'); if (m && document.querySelectorAll('#bgSel option').length >= 25) res(performance.now() - t0); else requestAnimationFrame(w); }; w(); })''')
         check(ms < 400 and await pg.evaluate('__lists') == n0, 'opened again: the pictures are not read again (%d ms)' % ms)
         await pg.keyboard.press('Escape'); await pg.evaluate('() => { window.__slowList = 0; }'); await pg.wait_for_timeout(200)
@@ -158,11 +158,11 @@ async def main():
                 return out; }''')
             check(not r, '%s: keys under the screen apart, names apart %s' % (label, r or ''))
         async def open_shapes():
-            await pg.evaluate("document.querySelector('#bTool').click()"); await pg.wait_for_timeout(400); await pg.evaluate(paths.UNFOLD)
+            await pg.evaluate("(document.querySelector('#bTool').click(), document.querySelector('#bSet').click())"); await pg.wait_for_timeout(400); await pg.evaluate(paths.UNFOLD)
             await pg.locator('#shapeDemo').scroll_into_view_if_needed()
         for shape in ('round', 'square', 'rect', 'vrect', 'arrow', 'fork'):
             await pg.evaluate("(s) => { const p = JSON.parse(localStorage.getItem('etxm.prefs')); p.shape = s; localStorage.setItem('etxm.prefs', JSON.stringify(p)); }", shape)
-            await pg.evaluate("document.querySelector('#bTool').click()"); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
+            await pg.evaluate("(document.querySelector('#bTool').click(), document.querySelector('#bSet').click())"); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
             await pg.locator('.shapepick [data-shape=%s]' % shape).click(); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
             await strip_ok('phone 412 px, %s' % shape)
         await open_shapes(); await demo_ok('phone 412 px')
@@ -173,7 +173,7 @@ async def main():
         await demo_ok('phone 412 px, large text')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         for shape in ('round', 'square', 'rect', 'vrect', 'arrow', 'fork'):
-            await pg.evaluate("document.querySelector('#bTool').click()"); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
+            await pg.evaluate("(document.querySelector('#bTool').click(), document.querySelector('#bSet').click())"); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
             await pg.locator('.shapepick [data-shape=%s]' % shape).click(); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
             await strip_ok('phone 412 px, large text, %s' % shape)
         await open_shapes()
@@ -223,7 +223,7 @@ async def main():
         await pg.evaluate("() => { const p = JSON.parse(localStorage.getItem('etxm.prefs') || '{}'); p.big = false; localStorage.setItem('etxm.prefs', JSON.stringify(p)); }")
         await pg.set_viewport_size({'width': 1280, 'height': 860}); await pg.reload(); await pg.wait_for_timeout(900)
         for shape in ('round', 'square', 'rect', 'vrect', 'arrow', 'fork'):
-            await pg.evaluate("document.querySelector('#bTool').click()"); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
+            await pg.evaluate("(document.querySelector('#bTool').click(), document.querySelector('#bSet').click())"); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
             await pg.locator('.shapepick [data-shape=%s]' % shape).click(); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
             await strip_ok('computer 1280 px, %s' % shape)
         await open_shapes(); await demo_ok('computer 1280 px')

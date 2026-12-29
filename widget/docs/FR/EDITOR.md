@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.21.4
+Version 0.22.0
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre l'ensemble d'un modèle (fichier des boutons, modèle EdgeTX, réglages de la radio) depuis votre copie de la carte ou depuis la radio, vous le modifiez d'un clic, et il sauvegarde tout ensemble. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -68,6 +68,7 @@ Deux façons de l'installer, au choix :
 | 📦 **Par le fichier zip** (100 % hors ligne) | Pour ne jamais passer par une adresse Internet : vous téléchargez `EdgeTX-Switcher-Config-App.zip` une fois, et tout se passe ensuite sur votre ordinateur. |
 
 **Adresse de l'éditeur :** [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)  
+**Essayer tout de suite, sans rien installer :** [https://edgetx-switcher.github.io/#demo](https://edgetx-switcher.github.io/#demo) ouvre l'exemple en TEST.  
 100 % hors ligne : `EdgeTX-Switcher-Config-App.zip` sur la [page de téléchargement](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
 
 **Quel appareil avez-vous ?** Suivez la partie qui le concerne, juste en dessous.
@@ -101,7 +102,7 @@ Sur téléphone, les fichiers enregistrés arrivent dans le dossier **Téléchar
 **Plus de place pour l'écran de la radio :**
 - le bouton **⛶ Plein écran**, dans la barre du haut, cache la barre d'adresse du navigateur et celle du téléphone ; le même bouton (ou le geste Retour) en sort ;
 - les onglets **Global · Footer · État · Barre** ne s'affichent que lorsque la page est tout en haut : ils s'effacent dès que vous la faites défiler de quelques points vers le bas, et reviennent quand vous remontez jusqu'en haut ; la barre du haut reste toujours visible ;
-- la barre ne garde que les boutons d'action, qui se partagent sa largeur, même en grands caractères : le nom du fichier se lit dans l'aperçu de l'écran, la langue et le journal sont dans les réglages de l'outil ⚙️ ; un point orange sur **Sauvegarder · Exporter** signale des modifications non sauvegardées ;
+- la barre ne garde que les boutons d'action, qui se partagent sa largeur, même en grands caractères : le nom du fichier se lit dans l'aperçu de l'écran, la langue, la documentation, le journal et les réglages de l'outil sont derrière l'engrenage ⚙️ ; un point orange sur **Sauvegarder · Exporter** signale des modifications non sauvegardées ;
 - les longues aides se résument à quelques mots suivis d'un **?** : touchez-le pour lire l'aide complète.
 
 **Accès à la carte SD sur Android.** Chrome sur Android redemande l'accès au dossier de la carte SD à chaque ouverture de l'éditeur : c'est une règle de sécurité du navigateur, que l'éditeur ne peut pas lever. À l'ouverture, l'écran d'accueil propose donc **Tout reprendre** : une seule touche autorise le dossier, puis rouvre votre dernier fichier avec le fond d'écran de la carte.
@@ -191,7 +192,7 @@ Plus tard, tout se trouve dans les deux menus de la barre du haut, **Ouvrir · I
 
 Pour atteindre la carte SD, branchez la radio en USB et choisissez le mode **Stockage USB** sur la radio : la carte apparaît comme une clé USB.
 
-**Le lieu de travail.** C'est le dossier d'où l'éditeur lit tout, et où **Sauvegarder** écrit tout : la structure d'EdgeTX Companion sur l'ordinateur, ou la carte SD de la radio elle-même (un lecteur comme `E:`). Choisissez-le avec **Ouvrir mon lieu de travail**, le menu **Ouvrir · Importer** ou les réglages de l'outil (⚙️). L'éditeur vérifie que le dossier choisi est bien la racine d'une carte EdgeTX (fichier `edgetx.sdcard.version`, dossiers `MODELS`, `SCRIPTS`…) ; sinon, il le signale, et **Utiliser quand même** le prend tel quel. Voir [Le lieu de travail et l'ensemble](#le-lieu-de-travail-et-lensemble).
+**Le lieu de travail.** C'est le dossier d'où l'éditeur lit tout, et où **Sauvegarder** écrit tout : la structure d'EdgeTX Companion sur l'ordinateur, ou la carte SD de la radio elle-même (un lecteur comme `E:`). Choisissez-le avec **Ouvrir mon lieu de travail**, le menu **Ouvrir · Importer** ou les réglages de l'outil (⚙️ > 🔧). L'éditeur vérifie que le dossier choisi est bien la racine d'une carte EdgeTX (fichier `edgetx.sdcard.version`, dossiers `MODELS`, `SCRIPTS`…) ; sinon, il le signale, et **Utiliser quand même** le prend tel quel. Voir [Le lieu de travail et l'ensemble](#le-lieu-de-travail-et-lensemble).
 
 **L'écran de travail** se lit de gauche à droite :
 
@@ -201,7 +202,7 @@ Pour atteindre la carte SD, branchez la radio en USB et choisissez le mode **Sto
 
 Sur un téléphone ou dans une fenêtre étroite, ces onglets (**Global**, **Footer**, **État**, **Barre**) sont au-dessus des pages.
 
-La **radio** est reconnue toute seule quand vous ouvrez une radio ou une structure. Pour en choisir une autre, cliquez sur son nom, sous le nom du fichier (ou ⚙️ > **Radio et tailles d'écran**) : chaque radio a sa ligne, même quand deux radios ont le même écran. L'aperçu prend la taille de son écran, et les touches prennent la forme de ses boutons quand elle est connue ([détails](#les-réglages-de-loutil)).
+La **radio** est reconnue toute seule quand vous ouvrez une radio ou une structure. Pour en choisir une autre, cliquez sur son nom, sous le nom du fichier (ou ⚙️ > 🔧 > **Radio et tailles d'écran**) : chaque radio a sa ligne, même quand deux radios ont le même écran. L'aperçu prend la taille de son écran, et les touches prennent la forme de ses boutons quand elle est connue ([détails](#les-réglages-de-loutil)).
 
 Chaque réglage a une aide d'une phrase derrière un petit **?**, avec un lien vers la partie du manuel. Les **grands caractères** et l'affichage permanent des aides se règlent dans les réglages de l'outil.
 
@@ -351,7 +352,16 @@ Au-dessus de l'écran, les touches d'un même groupe sont réunies dans une **bu
 - **les poignées** : au survol de la rangée, ou quand la bulle est choisie (touchez une de ses touches), une fine poignée apparaît à chaque bout, y compris au bord de la rangée. Étirez-la vers l'extérieur pour ajouter un bouton voisin, vers l'intérieur pour en retirer un (par exemple, la poignée de droite d'un groupe SW4–SW6 tirée sur SW5 rend SW6 seul). Sur un téléphone, les poignées sont sous la rangée, reliées au bord de la bulle par un fin pointillé ;
 - **l'appui long** sur une touche : un anneau se remplit autour d'elle. Une fois fermé, touchez les touches voisines pour les ajouter au groupe ou les en retirer. Une **coche verte** marque la touche de départ : touchez-la, ou appuyez sur Entrée, pour valider. Échap annule tout le regroupement en cours.
 
-Le type du groupe, RADIO ou EXCLUSIVE, se choisit dans ses réglages. Une variable globale n'appartient qu'à un seul groupe : un bouton qui en sort ne la commande plus, et un message le dit. Remis dans le groupe, il retrouve sa valeur.
+Le type du groupe, RADIO ou EXCLUSIVE, se choisit dans ses réglages.
+
+**Le réglage appartient au groupe, la valeur au bouton.** Quand le modèle est ouvert, ce que le groupe commande est écrit sur sa bulle (par exemple « Limiter les gaz »), et la valeur de chaque bouton est écrite sous lui (60 %, 80 %…). Touchez une valeur pour la changer avec un curseur ; le même curseur se trouve dans **Relier**. Les gestes sur la bulle suffisent :
+
+- un bouton **ajouté** à un groupe prend son réglage, avec une valeur proposée entre celles qui existent déjà ;
+- un bouton **sorti** d'un groupe ne commande plus rien : sa bulle est en pointillés, il est prêt à être relié. Remis dans le groupe, il retrouve sa valeur, même après la fermeture de l'éditeur : elle est gardée sur cet appareil, pas dans le fichier ;
+- un bouton **passé** d'un groupe à un autre quitte l'ancien réglage et prend le nouveau ;
+- des boutons seuls **réunis** gardent chacun ce qu'ils commandaient ; un seul est actif à la fois.
+
+Un message dit ce qui a changé ; **Annuler** défait le geste en une fois, boutons et modèle ensemble. Un réglage fait à la main d'une façon trop particulière n'est pas modifié : le bouton ajouté reste libre, et c'est dit.
 
 ### Menu Footer, tableau d'état et réglages généraux
 
@@ -928,7 +938,9 @@ Vos fichiers de modèles ne sont pas concernés : ils restent sur la carte SD.
 
 ## Le journal
 
-Le petit bouton 📄, en haut à droite, ouvre le **journal** : chaque message de l'éditeur, chaque question avec la réponse choisie, et les fichiers ouverts, datés et en lecture seule. Les échecs sont en couleur. Les 1 000 dernières lignes sont gardées sur l'appareil ; **Copier** les met dans le presse-papiers, **Vider le journal** les efface après confirmation.
+L'engrenage ⚙️, tout à droite de la barre du haut, ouvre un panneau sur toute la page ; il devient alors une croix, qui le referme. En haut du panneau : la **langue** de l'éditeur, le livre 📖 (les manuels en ligne, dans cette langue) et la clé 🔧 ([les réglages de l'outil](#les-réglages-de-loutil)). En bas à gauche : la version de l'éditeur.
+
+Au milieu, le **journal** : chaque message de l'éditeur, chaque question avec la réponse choisie, et les fichiers ouverts, datés et en lecture seule, les plus récents en bas. Les échecs sont en couleur. Les 1 000 dernières lignes sont gardées sur l'appareil ; **Copier** les met dans le presse-papiers, **Vider le journal** les efface après confirmation.
 
 ![Le journal](img/editor_journal.jpg)
 
@@ -942,9 +954,9 @@ L'éditeur demande toujours confirmation avant de fermer un ensemble ou de quitt
 
 ## Les réglages de l'outil
 
-La roue dentée ⚙️, en haut à droite, ouvre les réglages de l'éditeur. Ils ne changent rien au fichier de la radio. L'aide de chaque partie est derrière le **?** placé à côté de son titre. En bas, ils indiquent la version de l'éditeur et celle d'EdgeTX Switcher qu'il installe ; le même texte s'affiche en survolant le nom de l'outil, en haut à gauche, et dans le journal. Dessous : l'adresse de la page officielle et **Signaler un problème** (voir [Signaler un problème](#signaler-un-problème)).
+L'engrenage ⚙️, tout à droite de la barre du haut, puis la clé 🔧 ouvrent les réglages de l'éditeur. Ils ne changent rien au fichier de la radio. L'aide de chaque partie est derrière le **?** placé à côté de son titre. En bas, ils indiquent la version de l'éditeur et celle d'EdgeTX Switcher qu'il installe ; le même texte s'affiche en survolant le nom de l'outil, en haut à gauche, et dans le journal. Dessous : l'adresse de la page officielle et **Signaler un problème** (voir [Signaler un problème](#signaler-un-problème)).
 
-Les réglages sont repliés par thème. Touchez une ligne pour l'ouvrir ; ce qui est choisi est écrit au bout. Le livre 📖 de la barre du haut ouvre les manuels en ligne, dans la langue de l'éditeur. La croix en haut à droite ferme la fenêtre des réglages, comme toutes les autres fenêtres.
+Les réglages sont repliés par thème. Touchez une ligne pour l'ouvrir ; ce qui est choisi est écrit au bout. La croix en haut à droite ferme la fenêtre des réglages, comme toutes les autres fenêtres.
 
 - **Affichage** : langue, réglages affichés, grands caractères, aides, fond d'écran de l'aperçu ;
 - **Radio et tailles d'écran** : la radio de l'aperçu, la forme de ses boutons, l'aperçu sur toutes les tailles d'écran ;
@@ -1033,7 +1045,7 @@ Sur Mac, Ctrl correspond à la touche ⌘.
 
 Les problèmes, questions et idées s'écrivent sur la page du projet, sur GitHub : [github.com/edgetx-switcher/edgetx-switcher.github.io/issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues). Un compte GitHub gratuit est nécessaire. Écrivez en **français ou en anglais**.
 
-1. Dans l'éditeur, ouvrez la roue dentée ⚙️, puis **Signaler un problème**.
+1. Dans l'éditeur, ouvrez la roue dentée ⚙️ > 🔧, puis **Signaler un problème**.
 2. Appuyez sur **Copier les informations** : les numéros de version, le navigateur et le journal sont copiés. Ils contiennent les noms de vos fichiers et de vos modèles, rien d'autre.
 3. Appuyez sur **Ouvrir GitHub**, choisissez le type de signalement, décrivez ce que vous avez fait, ce que vous attendiez et ce qui s'est passé, puis collez les informations.
 
@@ -1043,6 +1055,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.22.0 | **L'engrenage** ouvre aussitôt un seul panneau sur toute la page : le journal, les langues, les manuels (livre) et les réglages (clé) ; il devient la croix qui le referme. Le bouton qui ferme le fichier a son propre dessin. **Groupes** : ce que commande un groupe est écrit sur sa bulle, et la valeur de chaque bouton sous lui, réglée par un curseur, sur la page Boutons et dans **Relier**. Un bouton ajouté à un groupe prend son réglage avec une valeur proposée ; sorti, il est libre ; remis, il retrouve sa valeur, même après la fermeture de l'éditeur ; les lignes du modèle suivent, et **Annuler** défait tout en une fois. **Adresse d'essai** : `https://edgetx-switcher.github.io/#demo` ouvre l'exemple en TEST. |
 | 0.21.4 | **Groupes** : sortir un bouton de son groupe ne provoque plus l'erreur « GV déjà utilisée » ; sa valeur attend et revient avec lui. **Footer** : aucun onglet, aucune page ne change plus son interrupteur, le même sur les pages Boutons et Modèle. **TEST** de la page Modèle : les touches du menu Footer sont à leur place, cases vides comprises. **Toutes les fenêtres** ont une croix en haut à droite, toujours visible. **Téléphone** : une fois confirmé, Quitter ferme vraiment l'éditeur, sans le message noir. |
 | 0.21.3 | **EDITION / TEST** est dans la barre du haut sur tous les écrans, avec l'aspect et la place d'Écriture / Lecture de la page Modèle (**E** / **T** sur un téléphone). La barre du haut reste toujours visible sur la page des boutons aussi. |
 | 0.21.2 | **Petits écrans** : les réglages de l'outil restent dans leur fenêtre ; sur un téléphone tenu droit, EDITION / TEST est le bouton **E** / **T** de la barre du haut, les pages de **Relier** ne montrent que leur numéro et **Tous** remplace « Tous les liens » ; les noms des touches ne sont plus coupés. Dans les 14 langues, les textes tiennent dans leurs boutons, grands caractères compris. Corrigé : sur téléphone, toucher une commande sur **Relier** ne peut plus actionner en même temps le bouton qui vient prendre sa place. |

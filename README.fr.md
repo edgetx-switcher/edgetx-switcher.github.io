@@ -14,6 +14,8 @@
 
 **Éditeur : [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)** — puis « Installer » (ordinateur, Android) ou « Sur l'écran d'accueil » (iPhone, iPad) pour le garder sur votre appareil.
 
+**Essayer tout de suite, sans rien installer : [l'exemple, en TEST](https://edgetx-switcher.github.io/#demo).**
+
 Vous préférez ne jamais ouvrir d'adresse Internet ? Téléchargez **`EdgeTX-Switcher-Config-App_v….zip`** sur la [page de téléchargement](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest) : tout se passe ensuite sur votre ordinateur.
 
 Installation pas à pas pour chaque appareil : [manuel de l'éditeur, « Installer l'éditeur »](widget/docs/FR/EDITOR.md#installer-léditeur).
@@ -62,7 +64,7 @@ L'éditeur, les manuels, les messages de la radio et un guide rapide existent da
 
 ## Signaler un problème, poser une question
 
-Utilisez la page [Issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues/new/choose) (compte GitHub gratuit nécessaire). **Écrivez en français ou en anglais.** Dans l'éditeur, ⚙️ > **Signaler un problème** copie pour vous les numéros de version et le journal. Les signalements sont publics : n'y mettez rien de personnel.
+Utilisez la page [Issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues/new/choose) (compte GitHub gratuit nécessaire). **Écrivez en français ou en anglais.** Dans l'éditeur, ⚙️ > 🔧 > **Signaler un problème** copie pour vous les numéros de version et le journal. Les signalements sont publics : n'y mettez rien de personnel.
 
 Problème de sécurité ? Voir [SECURITY.md](SECURITY.md).
 

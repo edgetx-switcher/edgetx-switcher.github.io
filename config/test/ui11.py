@@ -54,7 +54,7 @@ async def main():
         # shapes and the space in the middle (any shape)
         cls = await pg.locator('#strip').get_attribute('class')
         check('gap3' in cls and 'shape-round' in cls, 'default: round keys, space between SW3 and SW4')
-        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
+        await pg.click('#bTool'); await pg.click('#bSet'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
         check('Comme la radio' not in await pg.locator('#modal').inner_text(), 'no more "like the radio"')
         check('gap3' in (await pg.locator('#shapeDemo').get_attribute('class')), 'settings example: space shown')
         await pg.click('#modal .shapepick button[data-shape=square]'); await pg.wait_for_timeout(300)

@@ -137,7 +137,7 @@ async def main():
 
         # ---- 8. structure as working place: chosen in the tool settings, Save writes the set there ----
         await pg.evaluate('([t, y]) => { window.__struct = __tree("SD-PC", {"/edgetx.sdcard.version": "2.12", "/MODELS/model1.yml": y, "/RADIO/radio.yml": "x", "/SCRIPTS/SWPAGE/TinyWhoop.txt": t}); __pick = __get(__struct, "/MODELS"); }', [tiny, yml])
-        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
+        await pg.click('#bTool'); await pg.click('#bSet'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
         await pg.click('#modal >> text=Choisir le lieu de travail…'); await pg.wait_for_timeout(500)
         if await pg.locator('#modal footer button', has_text='Continuer').count(): await pg.click('#modal footer button >> text=Continuer'); await pg.wait_for_timeout(300)
         await pg.click('#wsPickDir'); await pg.wait_for_timeout(500)
@@ -310,7 +310,7 @@ async def main():
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         await pg.click('.key >> nth=0'); await pg.wait_for_timeout(200)
-        await pg.click('#insp >> text=Inter logique'); await pg.wait_for_timeout(300)
+        await pg.click('#outAdv summary'); await pg.click('#insp >> text=Inter logique'); await pg.wait_for_timeout(300)
         nl = int(await pg.locator('#insp .outrow input[type=number]').last.input_value())
         used_model = [int(k) + 1 for k in re.findall(r'(?m)^   (\d+):\n      func:', hand)]
         check(nl not in used_model and nl not in (10, 11, 12, 60), 'new logical switch output avoids the model (L%d)' % nl)
@@ -332,17 +332,18 @@ async def main():
               'check panel: model completed; 0.9.9: its screens do not show the SwPage widget, said (no screen is changed for it)')
 
         # ---- 13. journal: dated, read only, opened from a discreet button ----
-        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD); await pg.click('#bLog2'); await pg.wait_for_timeout(500)
-        lg = await pg.locator('#modal .logbox').inner_text()
+        await pg.click('#bTool'); await pg.wait_for_timeout(300)
+        for _ in range(20): await pg.evaluate("document.querySelector('#hubLog').scrollTop = 0"); await pg.wait_for_timeout(40)
+        lg = await pg.locator('#hub .logbox').inner_text()
         check(re.search(r'\d{4}-\d\d-\d\d \d\d:\d\d:\d\d  ', lg), 'journal: dated lines')
         check('Copie enregistrée dans' in lg and 'Exporter une copie dans' in lg and '→ Écrire dans' in lg, 'journal: messages, questions and answers kept')
-        check('Écriture interrompue' in lg and await pg.locator('#modal .logbox .le').count() >= 1, 'journal: failure kept and marked')
+        check('Écriture interrompue' in lg and await pg.locator('#hub .logbox .le').count() >= 1, 'journal: failure kept and marked')
         check('Ouvert : SD2/SCRIPTS/SWPAGE/TinyWhoop.txt' in lg, 'journal: opened files')
-        check(await pg.locator('#modal .dlg.wide').count() == 1, 'journal: wide page')
+        check(await pg.evaluate("(() => { const r = document.querySelector('#hub').getBoundingClientRect(); return r.left === 0 && r.top === 0 && r.width === innerWidth && r.height === innerHeight; })()"), 'journal: over the whole page')
         await pg.screenshot(path=f'{SHOTS}/89_journal.png')
-        await pg.click('#modal footer >> text=Vider le journal'); await pg.wait_for_timeout(300)
+        await pg.click('#hubClear'); await pg.wait_for_timeout(300)
         await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(400)
-        check('Journal vide' in await pg.locator('#modal .logbox').inner_text() or (await pg.locator('#modal .logbox').inner_text()).count('\n') <= 1, 'journal: cleared after confirmation')
+        check('Journal vide' in await pg.locator('#hub .logbox').inner_text() or (await pg.locator('#hub .logbox').inner_text()).count('\n') <= 1, 'journal: cleared after confirmation')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
 
         check(not errs, 'no page error %r' % errs)

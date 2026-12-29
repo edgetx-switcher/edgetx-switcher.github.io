@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuale dell'editor
 
-Versione 0.21.4
+Versione 0.22.0
 
 > Questo manuale è stato tradotto con l’aiuto dell’IA e non è stato rivisto da un madrelingua. In caso di dubbio fanno fede i manuali in [inglese](../EN/EDITOR.md) e in [francese](../FR/EDITOR.md). I nomi dei menu di EdgeTX restano in inglese. Le immagini mostrano l’editor in inglese.
 
@@ -69,7 +69,8 @@ Due modi di installarlo, a vostra scelta:
 | 🌐 **Dalla pagina dell'editor** (il più semplice) | Un indirizzo Internet viene usato **una sola volta**, per ottenere l'editor, come un download. Poi si apre dalla sua icona, senza Internet. I vostri file non passano mai su Internet. |
 | 📦 **Dal file zip** (100% offline) | Per non usare mai un indirizzo Internet: scaricate `EdgeTX-Switcher-Config-App.zip` una volta, e tutto il resto avviene sul vostro computer. |
 
-**Indirizzo dell'editor:** [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)
+**Indirizzo dell'editor:** [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)  
+**Provare subito, senza installare nulla:** [https://edgetx-switcher.github.io/#demo](https://edgetx-switcher.github.io/#demo) apre l'esempio in TEST.  
 Completamente offline: `EdgeTX-Switcher-Config-App.zip` nella [pagina di download](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
 
 **Quale dispositivo avete?** Seguite la parte corrispondente, qui sotto.
@@ -103,7 +104,7 @@ Su un telefono, i file salvati vanno nella cartella **Downloads**. Copiateli poi
 **Più spazio per lo schermo della radio:**
 - il pulsante **⛶ Full screen**, nella barra superiore, nasconde la barra degli indirizzi del browser e la barra del telefono; lo stesso pulsante (o il gesto Indietro) ne esce;
 - le schede **Globale · Footer · Stato** si vedono solo quando la pagina è in cima: scompaiono appena scorrete in giù di qualche pixel e tornano quando risalite in cima; la barra superiore resta sempre visibile;
-- la barra tiene solo i pulsanti di azione, che se ne dividono la larghezza, anche con testo grande: il nome del file è nell'anteprima, lingua e registro sono nelle impostazioni dello strumento ⚙️; un punto arancione su **Salva · Esporta** indica modifiche non salvate;
+- la barra tiene solo i pulsanti di azione, che se ne dividono la larghezza, anche con testo grande: il nome del file è nell'anteprima, lingua, documentazione, registro e impostazioni dello strumento sono dietro l'ingranaggio ⚙️; un punto arancione su **Salva · Esporta** indica modifiche non salvate;
 - gli aiuti lunghi sono riassunti in poche parole seguite da un **?**: toccatelo per leggere tutto l'aiuto.
 
 **Accesso alla scheda SD su Android.** Chrome su Android chiede di nuovo l'accesso alla cartella della scheda SD ogni volta che si apre l'editor: è una regola di sicurezza del browser, che l'editor non può togliere. Perciò all'apertura la schermata iniziale propone **Riprendi tutto**: un tocco autorizza la cartella e riapre il vostro ultimo file con l'immagine di sfondo della scheda.
@@ -193,7 +194,7 @@ In seguito tutto è nei due menu della barra superiore, **Apri · Importa** e **
 
 Per raggiungere la scheda SD, collegate la radio via USB e scegliete sulla radio il modo **USB Storage**: la scheda appare come una chiavetta USB.
 
-**Il posto di lavoro.** È la cartella da cui l'editor legge tutto e in cui **Salva** scrive tutto: la struttura di EdgeTX Companion sul computer o la scheda SD della radio stessa (un'unità come `E:`). Sceglietelo con **Apri il mio posto di lavoro**, il menu **Apri · Importa** o le impostazioni dello strumento (⚙️). L'editor verifica che la cartella scelta sia la radice di una scheda EdgeTX (file `edgetx.sdcard.version`, cartelle `MODELS`, `SCRIPTS`…); se non lo è, lo dice, e **Usa comunque** la prende così com'è. Vedere [Il posto di lavoro e l'insieme](#il-posto-di-lavoro-e-linsieme).
+**Il posto di lavoro.** È la cartella da cui l'editor legge tutto e in cui **Salva** scrive tutto: la struttura di EdgeTX Companion sul computer o la scheda SD della radio stessa (un'unità come `E:`). Sceglietelo con **Apri il mio posto di lavoro**, il menu **Apri · Importa** o le impostazioni dello strumento (⚙️ > 🔧). L'editor verifica che la cartella scelta sia la radice di una scheda EdgeTX (file `edgetx.sdcard.version`, cartelle `MODELS`, `SCRIPTS`…); se non lo è, lo dice, e **Usa comunque** la prende così com'è. Vedere [Il posto di lavoro e l'insieme](#il-posto-di-lavoro-e-linsieme).
 
 **La schermata di lavoro** si legge da sinistra a destra:
 
@@ -203,7 +204,7 @@ Per raggiungere la scheda SD, collegate la radio via USB e scegliete sulla radio
 
 Su un telefono o in una finestra stretta, queste schede (**Globale**, **Footer**, **Stato**, **Barra**) stanno sopra le pagine.
 
-La **radio** viene riconosciuta da sola quando aprite una radio o una struttura. Per sceglierne un'altra, fate clic sul suo nome, sotto il nome del file (o ⚙️ > **Radio e dimensioni di schermo**): ogni radio ha la sua riga, anche quando due radio hanno lo stesso schermo. L'anteprima prende le dimensioni del suo schermo, e i tasti prendono la forma dei suoi pulsanti quando è nota ([dettagli](#impostazioni-dello-strumento)).
+La **radio** viene riconosciuta da sola quando aprite una radio o una struttura. Per sceglierne un'altra, fate clic sul suo nome, sotto il nome del file (o ⚙️ > 🔧 > **Radio e dimensioni di schermo**): ogni radio ha la sua riga, anche quando due radio hanno lo stesso schermo. L'anteprima prende le dimensioni del suo schermo, e i tasti prendono la forma dei suoi pulsanti quando è nota ([dettagli](#impostazioni-dello-strumento)).
 
 Ogni impostazione ha un aiuto di una frase dietro un piccolo **?**, con un collegamento alla parte del manuale. **Testo grande** (testo grande) e l'aiuto sempre visibile si attivano nelle impostazioni dello strumento.
 
@@ -353,7 +354,16 @@ Sopra lo schermo, i tasti di uno stesso gruppo sono riuniti in una **bolla**. Du
 - **le maniglie**: quando il puntatore è sulla riga, o quando la bolla è scelta (toccate uno dei suoi tasti), compare una maniglia sottile a ogni estremità, bordo della riga compreso. Tiratela verso l'esterno per aggiungere un pulsante vicino, verso l'interno per toglierne uno (per esempio, la maniglia destra di un gruppo SW4–SW6 portata su SW5 lascia SW6 da solo). Su un telefono le maniglie stanno sotto la riga, unite al bordo della bolla da una sottile linea punteggiata;
 - **una pressione lunga** su un tasto: attorno si riempie un anello. Una volta chiuso, toccate i tasti vicini per aggiungerli al gruppo o toglierli. Una **spunta verde** segna il tasto di partenza: toccatela, o premete Invio, per confermare. Esc annulla l'intero raggruppamento in corso.
 
-Il tipo del gruppo, RADIO o EXCLUSIVE, si sceglie nelle sue impostazioni. Una variabile globale appartiene a un solo gruppo: un pulsante che ne esce non la comanda più, e un messaggio lo dice. Rimesso nel gruppo, ritrova il suo valore.
+Il tipo del gruppo, RADIO o EXCLUSIVE, si sceglie nelle sue impostazioni.
+
+**L'impostazione appartiene al gruppo, il valore al pulsante.** Con il modello aperto, ciò che il gruppo comanda è scritto sulla sua bolla e il valore di ogni pulsante è scritto sotto di esso (60 %, 80 %…). Toccate un valore per cambiarlo con un cursore; lo stesso cursore si trova nella parte dei collegamenti del modello. Bastano i gesti sulla bolla:
+
+- un pulsante **aggiunto** a un gruppo ne prende l'impostazione, con un valore proposto tra quelli già presenti;
+- un pulsante **tolto** da un gruppo non comanda più nulla: la sua bolla è punteggiata, è pronto per essere collegato. Rimesso nel gruppo ritrova il suo valore, anche dopo la chiusura dell'editor: è conservato su questo dispositivo, non nel file;
+- un pulsante **passato** da un gruppo a un altro lascia la vecchia impostazione e prende la nuova;
+- i pulsanti singoli **riuniti** conservano ciò che comandavano; uno solo è attivo alla volta.
+
+Un messaggio dice che cosa è cambiato; **Annulla** disfa il gesto in una volta, pulsanti e modello insieme. Un'impostazione fatta a mano in modo troppo particolare non viene modificata: il pulsante aggiunto resta libero, e viene detto.
 
 ### Menu Footer, tabella di stato e impostazioni generali
 
@@ -930,7 +940,9 @@ I vostri file dei modelli non sono interessati: restano sulla scheda SD.
 
 ## Il registro
 
-Il piccolo pulsante 📄, in alto a destra, apre il **registro**: ogni messaggio dell'editor, ogni domanda con la risposta scelta e i file aperti, con data e in sola lettura. Gli errori sono colorati. Le ultime 1.000 righe sono conservate sul dispositivo; **Copia** le mette negli appunti, **Svuota il diario** le cancella dopo conferma.
+L'ingranaggio ⚙️, all'estrema destra della barra superiore, apre un pannello su tutta la pagina; diventa allora una croce, che lo richiude. In alto: la **lingua** dell'editor, il libro 📖 (i manuali in linea, in questa lingua) e la chiave 🔧 (le impostazioni dello strumento). In basso a sinistra: la versione dell'editor.
+
+Al centro, il **registro**: ogni messaggio dell'editor, ogni domanda con la risposta scelta e i file aperti, con data e in sola lettura, i più recenti in basso. Gli errori sono colorati. Le ultime 1.000 righe sono conservate sul dispositivo; **Copia** le mette negli appunti, **Svuota il diario** le cancella dopo conferma.
 
 ![Il registro](../EN/img/editor_journal.jpg)
 
@@ -944,9 +956,9 @@ L'editor chiede sempre prima di chiudere un insieme o di uscire, anche quando tu
 
 ## Impostazioni dello strumento
 
-L'ingranaggio ⚙️, in alto a destra, apre le impostazioni dell'editor. Non cambiano nulla nel file della radio. L'aiuto di ogni parte è dietro il **?** accanto al titolo. In fondo sono indicate la versione dell'editor e la versione di EdgeTX Switcher che installa; lo stesso testo compare passando sul nome dello strumento, in alto a sinistra, e nel registro. Sotto: l'indirizzo della pagina ufficiale e **Segnala un problema** (vedere [Segnalare un problema](#segnalare-un-problema)).
+L'ingranaggio ⚙️, all'estrema destra della barra superiore, poi la chiave 🔧 aprono le impostazioni dell'editor. Non cambiano nulla nel file della radio. L'aiuto di ogni parte è dietro il **?** accanto al titolo. In fondo sono indicate la versione dell'editor e la versione di EdgeTX Switcher che installa; lo stesso testo compare passando sul nome dello strumento, in alto a sinistra, e nel registro. Sotto: l'indirizzo della pagina ufficiale e **Segnala un problema** (vedere [Segnalare un problema](#segnalare-un-problema)).
 
-Le impostazioni sono raggruppate per tema. Toccate una riga per aprirla; ciò che è scelto è scritto alla fine. Il libro 📖 della barra superiore apre i manuali in linea, nella lingua dell'editor. La croce in alto a destra chiude la finestra delle impostazioni, come ogni altra finestra.
+Le impostazioni sono raggruppate per tema. Toccate una riga per aprirla; ciò che è scelto è scritto alla fine. La croce in alto a destra chiude la finestra delle impostazioni, come ogni altra finestra.
 
 - **Visualizzazione**: lingua, impostazioni mostrate, testo grande, aiuto, sfondo dell'anteprima;
 - **Radio e dimensioni di schermo**: la radio dell'anteprima, la forma dei suoi tasti, l'anteprima su tutte le dimensioni di schermo;
@@ -1035,7 +1047,7 @@ Su un Mac, Ctrl è il tasto ⌘.
 
 Problemi, domande e idee si scrivono sulla pagina del progetto, su GitHub: [github.com/edgetx-switcher/edgetx-switcher.github.io/issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues). Serve un account GitHub gratuito. Scrivete in **inglese o francese**.
 
-1. Nell'editor, aprite l'ingranaggio ⚙️, poi **Segnala un problema**.
+1. Nell'editor, aprite l'ingranaggio ⚙️ > 🔧, poi **Segnala un problema**.
 2. Premete **Copia le informazioni**: vengono copiati i numeri di versione, il browser e il registro. Contengono i nomi dei vostri file e modelli, nient'altro.
 3. Premete **Apri GitHub**, scegliete il tipo di segnalazione, descrivete ciò che avete fatto, ciò che vi aspettavate e ciò che è successo, poi incollate le informazioni.
 

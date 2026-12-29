@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handbuch des Editors
 
-Version 0.21.4
+Version 0.22.0
 
 > Dieses Handbuch wurde mit KI-Unterstützung übersetzt und nicht von Muttersprachlern geprüft. Im Zweifel gelten die Handbücher auf [Englisch](../EN/EDITOR.md) und [Französisch](../FR/EDITOR.md). Die Namen der EdgeTX-Menüs bleiben englisch. Die Bilder zeigen den Editor auf Englisch.
 
@@ -69,7 +69,8 @@ Es gibt zwei Wege, ganz nach Wunsch:
 | 🌐 **Von der Seite des Editors** (am einfachsten) | Eine Internetadresse wird **nur einmal** benutzt, um den Editor zu holen, wie bei einem Download. Danach öffnet er sich über sein Symbol, ohne Internet. Ihre Dateien gehen nie über das Internet. |
 | 📦 **Aus der ZIP-Datei** (100 % offline) | Um nie eine Internetadresse zu benutzen: Sie laden `EdgeTX-Switcher-Config-App.zip` einmal herunter, und alles Weitere geschieht auf Ihrem Computer. |
 
-**Adresse des Editors:** [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)
+**Adresse des Editors:** [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)  
+**Sofort ausprobieren, ohne Installation:** [https://edgetx-switcher.github.io/#demo](https://edgetx-switcher.github.io/#demo) öffnet das Beispiel im TEST.  
 Vollständig offline: `EdgeTX-Switcher-Config-App.zip` auf der [Download-Seite](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
 
 **Welches Gerät haben Sie?** Folgen Sie dem passenden Teil unten.
@@ -103,7 +104,7 @@ Auf einem Smartphone landen gespeicherte Dateien im Ordner **Downloads**. Kopier
 **Mehr Platz für den Bildschirm der Fernsteuerung:**
 - die Schaltfläche **⛶ Full screen** in der oberen Leiste blendet die Adressleiste des Browsers und die Leiste des Smartphones aus; dieselbe Schaltfläche (oder die Zurück-Geste) beendet das;
 - die Reiter **Global · Footer · Status** erscheinen nur ganz oben auf der Seite: Sie verschwinden, sobald Sie einige Pixel nach unten scrollen, und kommen zurück, wenn Sie ganz nach oben scrollen; die obere Leiste bleibt immer sichtbar;
-- in der Leiste bleiben nur die Aktionsschaltflächen, die sich ihre Breite teilen, auch bei großem Text: Der Dateiname steht in der Vorschau, Sprache und Protokoll sind in den Einstellungen des Werkzeugs ⚙️; ein orangefarbener Punkt auf **Speichern · Exportieren** zeigt nicht gespeicherte Änderungen;
+- in der Leiste bleiben nur die Aktionsschaltflächen, die sich ihre Breite teilen, auch bei großem Text: Der Dateiname steht in der Vorschau, Sprache, Dokumentation, Protokoll und Einstellungen des Programms liegen hinter dem Zahnrad ⚙️; ein orangefarbener Punkt auf **Speichern · Exportieren** zeigt nicht gespeicherte Änderungen;
 - lange Hilfetexte sind auf wenige Wörter gekürzt, gefolgt von einem **?**: Tippen Sie darauf, um die ganze Hilfe zu lesen.
 
 **Zugriff auf die SD-Karte unter Android.** Chrome fragt unter Android bei jedem Öffnen des Editors erneut nach dem Zugriff auf den Ordner der SD-Karte: Das ist eine Sicherheitsregel des Browsers, die der Editor nicht aufheben kann. Beim Öffnen bietet der Startbildschirm deshalb **Alles fortsetzen** an: Ein Tippen erlaubt den Ordner und öffnet Ihre letzte Datei mit dem Hintergrundbild der Karte wieder.
@@ -193,7 +194,7 @@ Später steht alles in den zwei Menüs der oberen Leiste, **Öffnen · Importier
 
 Um an die SD-Karte zu kommen, schließen Sie die Fernsteuerung per USB an und wählen Sie dort den Modus **USB Storage**: Die Karte erscheint wie ein USB-Stick.
 
-**Der Arbeitsort.** Das ist der Ordner, aus dem der Editor alles liest und in den **Speichern** alles schreibt: die Struktur von EdgeTX Companion auf dem Computer oder die SD-Karte der Fernsteuerung selbst (ein Laufwerk wie `E:`). Wählen Sie ihn mit **Meinen Arbeitsort öffnen**, im Menü **Öffnen · Importieren** oder in den Einstellungen des Werkzeugs (⚙️). Der Editor prüft, ob der gewählte Ordner das Stammverzeichnis einer EdgeTX-Karte ist (Datei `edgetx.sdcard.version`, Ordner `MODELS`, `SCRIPTS` …); wenn nicht, sagt er es, und **Trotzdem benutzen** nimmt ihn so, wie er ist. Siehe [Der Arbeitsort und der Satz](#der-arbeitsort-und-der-satz).
+**Der Arbeitsort.** Das ist der Ordner, aus dem der Editor alles liest und in den **Speichern** alles schreibt: die Struktur von EdgeTX Companion auf dem Computer oder die SD-Karte der Fernsteuerung selbst (ein Laufwerk wie `E:`). Wählen Sie ihn mit **Meinen Arbeitsort öffnen**, im Menü **Öffnen · Importieren** oder in den Einstellungen des Werkzeugs (⚙️ > 🔧). Der Editor prüft, ob der gewählte Ordner das Stammverzeichnis einer EdgeTX-Karte ist (Datei `edgetx.sdcard.version`, Ordner `MODELS`, `SCRIPTS` …); wenn nicht, sagt er es, und **Trotzdem benutzen** nimmt ihn so, wie er ist. Siehe [Der Arbeitsort und der Satz](#der-arbeitsort-und-der-satz).
 
 **Der Arbeitsbildschirm** liest sich von links nach rechts:
 
@@ -203,7 +204,7 @@ Um an die SD-Karte zu kommen, schließen Sie die Fernsteuerung per USB an und w�
 
 Auf einem Smartphone oder in einem schmalen Fenster stehen diese Reiter (**Global**, **Footer**, **Status**, **Leiste**) über den Seiten.
 
-Die **Fernsteuerung** wird beim Öffnen einer Fernsteuerung oder Struktur von selbst erkannt. Um eine andere zu wählen, klicken Sie auf ihren Namen unter dem Dateinamen (oder ⚙️ > **Fernsteuerung und Bildschirmgrößen**): Jede Fernsteuerung hat eine eigene Zeile, auch wenn zwei denselben Bildschirm haben. Die Vorschau nimmt die Größe ihres Bildschirms an, und die Tasten nehmen die Form ihrer Tasten an, wenn sie bekannt ist ([Einzelheiten](#einstellungen-des-werkzeugs)).
+Die **Fernsteuerung** wird beim Öffnen einer Fernsteuerung oder Struktur von selbst erkannt. Um eine andere zu wählen, klicken Sie auf ihren Namen unter dem Dateinamen (oder ⚙️ > 🔧 > **Fernsteuerung und Bildschirmgrößen**): Jede Fernsteuerung hat eine eigene Zeile, auch wenn zwei denselben Bildschirm haben. Die Vorschau nimmt die Größe ihres Bildschirms an, und die Tasten nehmen die Form ihrer Tasten an, wenn sie bekannt ist ([Einzelheiten](#einstellungen-des-werkzeugs)).
 
 Jede Einstellung hat hinter einem kleinen **?** eine Hilfe in einem Satz, mit einem Link zum passenden Teil des Handbuchs. **Große Schrift** (große Schrift) und dauerhaft sichtbare Hilfe stellen Sie in den Einstellungen des Werkzeugs ein.
 
@@ -353,7 +354,16 @@ Um dieselbe Funktion von zwei Stellen aus zu steuern (zwei Seiten oder eine Seit
 - **die Griffe**: Ist der Zeiger über der Reihe oder ist die Blase gewählt (tippen Sie eine ihrer Tasten an), erscheint an jedem Ende ein schmaler Griff, auch am Rand der Reihe. Ziehen Sie ihn nach außen, um eine Nachbartaste hinzuzufügen, nach innen, um eine zu entfernen (zum Beispiel lässt der rechte Griff einer Gruppe SW4–SW6, auf SW5 gezogen, SW6 allein). Auf einem Smartphone liegen die Griffe unter der Reihe, mit einer feinen gepunkteten Linie mit dem Rand der Blase verbunden;
 - **ein langer Druck** auf eine Taste: Um sie füllt sich ein Ring. Ist er geschlossen, tippen Sie die Nachbartasten an, um sie zur Gruppe hinzuzufügen oder herauszunehmen. Ein **grünes Häkchen** markiert die Ausgangstaste: Tippen Sie es an oder drücken Sie die Eingabetaste, um zu bestätigen. Esc bricht die ganze laufende Gruppierung ab.
 
-Die Art der Gruppe, RADIO oder EXCLUSIVE, wird in ihren Einstellungen gewählt. Eine globale Variable gehört nur zu einer Gruppe: Eine Taste, die die Gruppe verlässt, steuert sie nicht mehr, und eine Meldung sagt es. Zurück in der Gruppe erhält sie ihren Wert wieder.
+Die Art der Gruppe, RADIO oder EXCLUSIVE, wird in ihren Einstellungen gewählt.
+
+**Die Einstellung gehört zur Gruppe, der Wert zur Taste.** Ist das Modell geöffnet, steht auf der Blase, was die Gruppe steuert, und unter jeder Taste ihr Wert (60 %, 80 %…). Tippen Sie auf einen Wert, um ihn mit einem Schieberegler zu ändern; derselbe Regler ist auch in der Verbindungsansicht des Modells. Die Gesten an der Blase genügen:
+
+- eine **hinzugefügte** Taste übernimmt die Einstellung der Gruppe, mit einem vorgeschlagenen Wert zwischen den vorhandenen;
+- eine **herausgenommene** Taste steuert nichts mehr: Ihre Blase ist gepunktet, sie kann neu verbunden werden. Zurück in der Gruppe erhält sie ihren Wert wieder, auch nach dem Schließen des Editors: Er bleibt auf diesem Gerät, nicht in der Datei;
+- eine Taste, die in eine andere Gruppe **wechselt**, verlässt die alte Einstellung und übernimmt die neue;
+- einzelne Tasten, die **zusammengefasst** werden, behalten, was sie steuerten; nur eine ist jeweils aktiv.
+
+Eine Meldung sagt, was sich geändert hat; **Rückgängig** nimmt die Geste in einem Schritt zurück, Tasten und Modell zusammen. Eine zu besondere, von Hand gemachte Einstellung wird nicht verändert: Die hinzugefügte Taste bleibt frei, und das wird gesagt.
 
 ### Footer-Menü, Statustabelle und allgemeine Einstellungen
 
@@ -930,7 +940,9 @@ Ihre Modelldateien sind nicht betroffen: Sie bleiben auf der SD-Karte.
 
 ## Das Protokoll
 
-Die kleine Schaltfläche 📄 oben rechts öffnet das **Protokoll**: jede Meldung des Editors, jede Frage mit der gewählten Antwort und die geöffneten Dateien, mit Datum und nur lesbar. Fehler sind farbig. Die letzten 1.000 Zeilen bleiben auf dem Gerät; **Kopieren** legt sie in die Zwischenablage, **Protokoll leeren** löscht sie nach Bestätigung.
+Das Zahnrad ⚙️ ganz rechts in der oberen Leiste öffnet ein Feld über die ganze Seite; es wird dann zum Kreuz, das es wieder schließt. Oben: die **Sprache** des Editors, das Buch 📖 (die Handbücher online, in dieser Sprache) und der Schraubenschlüssel 🔧 (die Einstellungen des Programms). Unten links: die Version des Editors.
+
+In der Mitte das **Protokoll**: jede Meldung des Editors, jede Frage mit der gewählten Antwort und die geöffneten Dateien, mit Datum und nur lesbar, die neuesten unten. Fehler sind farbig. Die letzten 1.000 Zeilen bleiben auf dem Gerät; **Kopieren** legt sie in die Zwischenablage, **Protokoll leeren** löscht sie nach Bestätigung.
 
 ![Das Protokoll](../EN/img/editor_journal.jpg)
 
@@ -944,9 +956,9 @@ Der Editor fragt immer, bevor er einen Satz schließt oder beendet wird, auch we
 
 ## Einstellungen des Werkzeugs
 
-Das Zahnrad ⚙️ oben rechts öffnet die Einstellungen des Editors. Sie ändern nichts an der Datei der Fernsteuerung. Die Hilfe zu jedem Teil steckt hinter dem **?** neben seinem Titel. Unten stehen die Version des Editors und die Version von EdgeTX Switcher, die er installiert; derselbe Text erscheint beim Überfahren des Werkzeugnamens oben links und im Protokoll. Darunter: die Adresse der offiziellen Seite und **Ein Problem melden** (siehe [Ein Problem melden](#ein-problem-melden)).
+Das Zahnrad ⚙️ ganz rechts in der oberen Leiste, dann der Schraubenschlüssel 🔧 öffnen die Einstellungen des Editors. Sie ändern nichts an der Datei der Fernsteuerung. Die Hilfe zu jedem Teil steckt hinter dem **?** neben seinem Titel. Unten stehen die Version des Editors und die Version von EdgeTX Switcher, die er installiert; derselbe Text erscheint beim Überfahren des Werkzeugnamens oben links und im Protokoll. Darunter: die Adresse der offiziellen Seite und **Ein Problem melden** (siehe [Ein Problem melden](#ein-problem-melden)).
 
-Die Einstellungen sind nach Themen eingeklappt. Tippen Sie auf eine Zeile, um sie zu öffnen; was gewählt ist, steht an ihrem Ende. Das Buch 📖 der oberen Leiste öffnet die Handbücher online, in der Sprache des Editors. Das Kreuz oben rechts schließt das Einstellungsfenster, wie jedes andere Fenster.
+Die Einstellungen sind nach Themen eingeklappt. Tippen Sie auf eine Zeile, um sie zu öffnen; was gewählt ist, steht an ihrem Ende. Das Kreuz oben rechts schließt das Einstellungsfenster, wie jedes andere Fenster.
 
 - **Anzeige**: Sprache, angezeigte Einstellungen, große Schrift, Hilfe, Hintergrund der Vorschau;
 - **Fernsteuerung und Bildschirmgrößen**: die Fernsteuerung der Vorschau, die Form ihrer Tasten, die Vorschau in allen Bildschirmgrößen;
@@ -1035,7 +1047,7 @@ Auf einem Mac ist Ctrl die Taste ⌘.
 
 Probleme, Fragen und Ideen werden auf der Projektseite bei GitHub geschrieben: [github.com/edgetx-switcher/edgetx-switcher.github.io/issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues). Ein kostenloses GitHub-Konto ist nötig. Bitte schreiben Sie auf **Englisch oder Französisch**.
 
-1. Öffnen Sie im Editor das Zahnrad ⚙️, dann **Ein Problem melden**.
+1. Öffnen Sie im Editor das Zahnrad ⚙️ > 🔧, dann **Ein Problem melden**.
 2. Drücken Sie **Informationen kopieren**: Kopiert werden die Versionsnummern, der Browser und das Protokoll. Sie enthalten die Namen Ihrer Dateien und Modelle, sonst nichts.
 3. Drücken Sie **GitHub öffnen**, wählen Sie die Art der Meldung, beschreiben Sie, was Sie getan haben, was Sie erwartet haben und was geschah, und fügen Sie dann die Angaben ein.
 

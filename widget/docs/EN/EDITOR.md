@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.21.4
+Version 0.22.0
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -68,6 +68,7 @@ Two ways to install it, as you prefer:
 | 📦 **From the zip file** (100% offline) | To never use an Internet address: you download `EdgeTX-Switcher-Config-App.zip` once, and everything then happens on your computer. |
 
 **Editor address:** [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)  
+**Try it at once, nothing to install:** [https://edgetx-switcher.github.io/#demo](https://edgetx-switcher.github.io/#demo) opens the example in TEST.  
 Fully offline: `EdgeTX-Switcher-Config-App.zip` on the [download page](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
 
 **Which device do you have?** Follow its part, just below.
@@ -101,7 +102,7 @@ On a phone, saved files go to the **Downloads** folder. Then copy them to the `/
 **More room for the radio screen:**
 - the **⛶ Full screen** button, in the top bar, hides the address bar of the browser and the phone's bar; the same button (or the Back gesture) leaves it;
 - the **Global · Footer · Status · Bar** tabs show only when the page is right at the top: they slide away as soon as you scroll a few pixels down, and come back when you scroll up to the top; the top bar always stays in sight;
-- the bar keeps only the action buttons, which share its width, even in large text: the file name shows in the screen preview, the language and the journal are in the tool settings ⚙️; an orange dot on **Save · Export** shows unsaved changes;
+- the bar keeps only the action buttons, which share its width, even in large text: the file name shows in the screen preview, the language, the documentation, the log and the tool settings are behind the gear ⚙️; an orange dot on **Save · Export** shows unsaved changes;
 - long help texts are summed up in a few words followed by a **?**: touch it to read the whole help.
 
 **SD card access on Android.** Chrome on Android asks again for access to the SD card folder each time the editor is opened: this is a security rule of the browser, which the editor cannot lift. So at opening, the welcome screen offers **Continue all**: one touch allows the folder, then reopens your last file with the background picture of the card.
@@ -191,7 +192,7 @@ Later, everything is in the two menus of the top bar, **Open · Import** and **S
 
 To reach the SD card, plug the radio in by USB and choose **USB Storage** mode on the radio: the card appears as a USB stick.
 
-**The working place.** It is the folder the editor reads everything from, and where **Save** writes everything: the structure of EdgeTX Companion on the computer, or the SD card of the radio itself (a drive such as `E:`). Choose it with **Open my working place**, the **Open · Import** menu or the tool settings (⚙️). The editor checks that the chosen folder is the root of an EdgeTX card (file `edgetx.sdcard.version`, folders `MODELS`, `SCRIPTS`…); if not, it says so, and **Use anyway** takes it as it is. See [The working place and the set](#the-working-place-and-the-set).
+**The working place.** It is the folder the editor reads everything from, and where **Save** writes everything: the structure of EdgeTX Companion on the computer, or the SD card of the radio itself (a drive such as `E:`). Choose it with **Open my working place**, the **Open · Import** menu or the tool settings (⚙️ > 🔧). The editor checks that the chosen folder is the root of an EdgeTX card (file `edgetx.sdcard.version`, folders `MODELS`, `SCRIPTS`…); if not, it says so, and **Use anyway** takes it as it is. See [The working place and the set](#the-working-place-and-the-set).
 
 **The working screen** reads from left to right:
 
@@ -201,7 +202,7 @@ To reach the SD card, plug the radio in by USB and choose **USB Storage** mode o
 
 On a phone or in a narrow window, these tabs (**Global**, **Footer**, **Status**, **Bar**) are above the pages.
 
-The **radio** is recognised by itself when you open a radio or a structure. To choose another one, click its name, under the name of the file (or ⚙️ > **Radio and screen sizes**): each radio has its own line, even when two radios have the same screen. The preview takes the size of its screen, and the keys take the shape of its buttons when it is known ([details](#tool-settings)).
+The **radio** is recognised by itself when you open a radio or a structure. To choose another one, click its name, under the name of the file (or ⚙️ > 🔧 > **Radio and screen sizes**): each radio has its own line, even when two radios have the same screen. The preview takes the size of its screen, and the keys take the shape of its buttons when it is known ([details](#tool-settings)).
 
 Each setting has a one-sentence help behind a small **?**, with a link to the part of the manual. **Large text** and permanently shown help are set in the tool settings.
 
@@ -351,7 +352,16 @@ Above the screen, the keys of a same group are gathered in a **bubble**. Two way
 - **the handles**: when the pointer is over the row, or when the bubble is chosen (touch one of its keys), a thin handle appears at each end, the edge of the row included. Stretch it outwards to add a neighbouring button, inwards to remove one (for example, the right handle of a group SW4–SW6 pulled onto SW5 leaves SW6 alone). On a phone, the handles sit under the row, tied to the edge of the bubble by a fine dotted line;
 - **a long press** on a key: a ring fills around it. Once closed, touch the neighbouring keys to add them to the group or take them out. A **green check** marks the starting key: touch it, or press Enter, to confirm. Esc cancels the whole grouping in progress.
 
-The type of the group, RADIO or EXCLUSIVE, is chosen in its settings. A global variable belongs to one group only: a button that leaves the group no longer drives it, and a message says so. Put back in the group, it gets its value back.
+The type of the group, RADIO or EXCLUSIVE, is chosen in its settings.
+
+**The setting belongs to the group, the value to the button.** When the model is open, what the group drives is written on its bubble (for example “Throttle limit”), and the value of each button is written under it (60 %, 80 %…). Touch a value to change it with a slider; the same slider is in **Connect**. The gestures on the bubble are enough:
+
+- a button **added** to a group takes its setting, with a proposed value between those that already exist;
+- a button **taken out** of a group drives nothing any more: its bubble is dotted, it is ready to be connected. Put back in the group, it gets its value back, even after the editor was closed: the value is kept on this device, not in the file;
+- a button **moved** from one group to another leaves the old setting and takes the new one;
+- single buttons **put together** each keep what they drove; only one is on at a time.
+
+A message says what has changed; **Undo** takes the gesture back at once, buttons and model together. A setting made by hand in too particular a way is not modified: the added button stays free, and the editor says so.
 
 ### Footer menu, status table and general settings
 
@@ -928,7 +938,9 @@ Your model files are not concerned: they stay on the SD card.
 
 ## The log
 
-The small 📄 button, top right, opens the **log**: every message of the editor, every question with the answer chosen, and the files opened, dated and read only. Failures are in colour. The last 1,000 lines are kept on the device; **Copy** puts them in the clipboard, **Clear the log** erases them after confirmation.
+The gear ⚙️, at the far right of the top bar, opens a panel over the whole page; it then becomes a cross, which closes it. At the top of the panel: the **language** of the editor, the book 📖 (the manuals on line, in this language) and the wrench 🔧 ([the tool settings](#tool-settings)). At the bottom left: the version of the editor.
+
+In the middle, the **log**: every message of the editor, every question with the chosen answer, and the opened files, dated and read only, the latest at the bottom. Failures are coloured. The last 1,000 lines are kept on the device; **Copy** puts them in the clipboard, **Clear the log** erases them after confirmation.
 
 ![The log](img/editor_journal.jpg)
 
@@ -942,9 +954,9 @@ The editor always asks before closing a set or leaving, even when everything is 
 
 ## Tool settings
 
-The gear ⚙️, top right, opens the settings of the editor. They change nothing in the radio file. The help of each part is behind the **?** next to its title. At the bottom, they show the version of the editor and the version of EdgeTX Switcher it installs; the same text shows when hovering the name of the tool, top left, and in the journal. Below them: the address of the official page and **Report a problem** (see [Reporting a problem](#reporting-a-problem)).
+The gear ⚙️, at the far right of the top bar, then the wrench 🔧 open the settings of the editor. They change nothing in the radio file. The help of each part is behind the **?** next to its title. At the bottom, they show the version of the editor and the version of EdgeTX Switcher it installs; the same text shows when hovering the name of the tool, top left, and in the journal. Below them: the address of the official page and **Report a problem** (see [Reporting a problem](#reporting-a-problem)).
 
-The settings are folded by theme. Touch a line to open it; what is chosen is written at its end. The book 📖 of the top bar opens the manuals on line, in the language of the editor. The cross at the top right closes the settings window, as every other window.
+The settings are folded by theme. Touch a line to open it; what is chosen is written at its end. The cross at the top right closes the settings window, as every other window.
 
 - **Display**: language, settings shown, large text, help, preview background;
 - **Radio and screen sizes**: the radio of the preview, the shape of its keys, the preview on every screen size;
@@ -1033,7 +1045,7 @@ On a Mac, Ctrl is the ⌘ key.
 
 Problems, questions and ideas are written on the project page, on GitHub: [github.com/edgetx-switcher/edgetx-switcher.github.io/issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues). A free GitHub account is needed. Please write in **English or French**.
 
-1. In the editor, open the gear ⚙️, then **Report a problem**.
+1. In the editor, open the gear ⚙️ > 🔧, then **Report a problem**.
 2. Press **Copy the information**: the version numbers, the browser and the log are copied. They contain the names of your files and models, nothing else.
 3. Press **Open GitHub**, choose the kind of report, describe what you did, what you expected and what happened, then paste the information.
 
@@ -1043,6 +1055,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.22.0 | **The gear** opens one panel over the whole page, at once: the log, the languages, the manuals (book) and the settings (wrench); the gear becomes the cross that closes it. The button that closes the file has a picture of its own. **Groups**: what a group drives is written on its bubble and the value of each button under it, changed with a slider, on the Buttons page and in **Connect**. A button added to a group takes its setting with a proposed value; taken out, it is free; put back, it gets its value back, even after the editor was closed; the lines of the model follow, and **Undo** takes it all back at once. **Trial address**: `https://edgetx-switcher.github.io/#demo` opens the example in TEST. |
 | 0.21.4 | **Groups**: taking a button out of its group no longer causes the error “GV already used”; its value waits and comes back with it. **Footer**: no tab and no page changes its switch any more, which is the same on the Buttons and Model pages. **TEST** of the Model page: the keys of the Footer menu are at their places, empty cells included. **Every window** has a cross at its top right, always in sight. **Phone**: once confirmed, quitting really closes the editor, without the black message. |
 | 0.21.3 | **EDIT / TEST** is in the top bar on every screen, with the look and the place of Write / Read on the Model page (**E** / **T** on a phone). The top bar always stays in sight on the Buttons page too. |
 | 0.21.2 | **Small screens**: the settings of the tool stay inside their window; on a phone held upright, EDIT / TEST is the **E** / **T** switch of the top bar, the pages of **Connect** show their number only and **All** replaces “All the links”; the names of the keys are no longer cut. In the 14 languages, the texts stay inside their buttons, large characters included. Fixed: on a phone, touching a control on **Connect** can no longer also press the button that comes to its place. |

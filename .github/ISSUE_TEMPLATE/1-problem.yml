@@ -47,7 +47,7 @@ body:
     id: info
     attributes:
       label: Editor information / Informations de l'éditeur
-      description: "In the editor: ⚙️ > Report a problem > Copy the information, then paste here. / Dans l'éditeur : ⚙️ > Signaler un problème > Copier les informations, puis collez ici."
+      description: "In the editor: ⚙️ > 🔧 > Report a problem > Copy the information, then paste here. / Dans l'éditeur : ⚙️ > 🔧 > Signaler un problème > Copier les informations, puis collez ici."
       render: text
   - type: textarea
     id: files

@@ -227,8 +227,38 @@ function ranges(us){
 }
 const us = (v, ppm) => Math.round((ppm || 1500) + v / 2);
 
+/* ---------- 5. a group of buttons: one setting, a value per button ----------
+   A value may be made of several numbers (two variables, a weight and its offset): one of them leads, the others follow it on
+   a straight line. relation() finds this line, or null when the values follow none. */
+function relation(vecs){
+  if (!vecs.length || !vecs.every(v => v.length === vecs[0].length && v.every(Number.isFinite))) return null;
+  const lead = vecs[0].findIndex((x, i) => vecs.some(v => v[i] !== x)); if (lead < 0) return null;
+  const by = vecs.slice().sort((a, b) => a[lead] - b[lead]), lo = by[0], hi = by[by.length - 1], at = (j, x) => lo[j] + (hi[j] - lo[j]) * (x - lo[lead]) / (hi[lead] - lo[lead]);
+  if (!vecs.every(v => v.every((y, j) => Math.abs(y - at(j, v[lead])) <= .5))) return null;
+  return {lead, lo:lo[lead], hi:hi[lead], of:(x) => lo.map((_, j) => Math.round(at(j, x)))};
+}
+/* the value proposed for one more button: in the middle of the widest gap (the lowest one), so always between two values
+   already chosen; with a single value, a little closer to zero. null: nothing sensible to propose */
+function grow(vecs){
+  const R = relation(vecs), near = (x, a, b) => { const q = Math.round(x / 5) * 5; return q > a && q < b ? q : Math.round(x); };
+  if (!R){ if (vecs.length !== 1 || vecs[0].length !== 1 || Math.abs(vecs[0][0]) < 4) return null; const v = vecs[0][0], k = Math.max(Math.abs(v) - 20, Math.round(Math.abs(v) / 2)); return [v < 0 ? -k : k]; }
+  const l = [...new Set(vecs.map(v => v[R.lead]))].sort((a, b) => a - b); let g = 0; l.forEach((x, i) => { if (i && x - l[i - 1] > l[g + 1] - l[g]) g = i - 1; });
+  if (l[g + 1] - l[g] < 2) return null; return R.of(near((l[g] + l[g + 1]) / 2, l[g], l[g + 1]));
+}
+/* the lines switched by the logical switches of a group, one plain line each: [{k: 'mix' or 'inp', i, at: [line per switch], vecs}] */
+const plainOf = (x) => isPlain(x) && /^-?\d+$/.test(String(x.weight)) && /^-?\d+$/.test(String(x.offset || 0));
+function places(o, nums, lines){
+  const out = [], get = lines || ((k, i) => arr(o && o[k === 'mix' ? 'mixData' : 'expoData']).filter(x => +x[k === 'mix' ? 'destCh' : 'chn'] === i));
+  for (const [k, key, f] of [['mix', 'mixData', 'destCh'], ['inp', 'expoData', 'chn']]) for (const i of new Set(arr(o && o[key]).map(x => +x[f]))){
+    const l = get(k, i), at = nums.map(n => l.filter(x => String(x.swtch) === 'L' + n)); if (!nums.length || !at.every(a => a.length === 1 && plainOf(a[0]) && String(a[0].srcRaw) === String(at[0][0].srcRaw))) continue;
+    if (k === 'mix' && !at.every(a => String(a[0].srcRaw) === 'MAX')) continue;
+    out.push({k, i, at:at.map(a => a[0]), vecs:at.map(a => [+a[0].weight, +a[0].offset || 0])});
+  }
+  return out;
+}
+
 const effect = (B, u) => whole(effectG(B, u)), switchEffect = (B, i) => whole(switchEffectG(B, i)), arming = (B, d, ch, isOn) => whole(armingG(B, d, ch, isOn));
 
-return {idle, unused, ownOut, withModel, effectG, switchEffectG, armingG, units, outsAt, hasNone, deps, usersOf, kindOf, defaults, lines, simple, channels, propose, bench, effect, switchEffect, arming, ranges, us, POS, STICKS};
+return {relation, grow, places, idle, unused, ownOut, withModel, effectG, switchEffectG, armingG, units, outsAt, hasNone, deps, usersOf, kindOf, defaults, lines, simple, channels, propose, bench, effect, switchEffect, arming, ranges, us, POS, STICKS};
 })();
 if (typeof module !== 'undefined') module.exports = LINKS;

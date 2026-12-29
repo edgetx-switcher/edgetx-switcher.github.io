@@ -1336,7 +1336,7 @@
   "wrRiskGo": "O mesmo gesto arma, sem estes casos.",
   "wrKeyFew": "São precisas pelo menos duas teclas livres seguidas.",
   "wrGvVals": "Valor dado por cada botão",
-  "wrGvSay": "Estes botões dão um valor a uma variável global, que esta definição segue.",
+  "wrGvSay": "Cada botão dá o seu valor a esta definição.",
   "wrToBtns": "Ver na página Botões",
   "wrPagesT": "Páginas de botões",
   "sWire": "Ligar",
@@ -2425,9 +2425,17 @@
   "undoneB": "Anulado na página Botões.",
   "redoneB": "Refeito na página Botões.",
   "histNo": "Não é possível anular mais: o modelo mudou desde esta alteração.",
-  "grpGvOut": "SW{n} sai do grupo: já não comanda {v}, reservada aos botões do grupo. De volta ao grupo, recupera-a.",
   "footHidden": "O menu Footer está oculto na pré-visualização: o interruptor Footer, por cima das teclas, mostra-o.",
-  "stHidden": "Na pré-visualização, o menu Footer tapa a tabela de estado, como no rádio: o interruptor Footer, por cima das teclas, oculta-o."
+  "stHidden": "Na pré-visualização, o menu Footer tapa a tabela de estado, como no rádio: o interruptor Footer, por cima das teclas, oculta-o.",
+  "grpThis": "a definição do grupo",
+  "grpOut": "{b} sai do grupo e deixa de comandar {s}. De volta ao grupo, recupera o seu valor.",
+  "grpOwn": "{b} sai do grupo e volta a comandar o que comandava antes.",
+  "grpIn": "{b} junta-se a {s} com um valor proposto, a alterar por baixo do botão.",
+  "grpBack": "{b} volta a {s} e recupera o seu valor.",
+  "grpFree": "{b} fica livre: {s} foi definido à mão e não pode receber mais um botão.",
+  "grpVal": "Valor de {b}",
+  "grpTwin": "{b} já tem este valor: escolha outro.",
+  "advTitleShort": "Definições avançadas"
  },
  "ph": {
   "Arm | Armer": "Armar",

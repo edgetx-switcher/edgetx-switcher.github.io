@@ -42,7 +42,7 @@ GitHub Desktop est le logiciel gratuit de GitHub qui envoie des fichiers sans ta
 
 ### 1.4 Copier les fichiers du projet
 
-1. Décompressez `edgetx-switcher.github.io_depot_v0.7.4_v0.21.4.zip` (clic droit > **Extraire tout**).
+1. Décompressez `edgetx-switcher.github.io_depot_v0.7.4_v0.22.0.zip` (clic droit > **Extraire tout**).
 2. Ouvrez le dossier extrait `edgetx-switcher.github.io` : vous voyez `.github`, `config`, `tools`, `widget`, `README.md`, `LICENSE`…
 3. Sélectionnez **tout son contenu** (Ctrl+A) et copiez-le (Ctrl+C).
 4. Collez-le (Ctrl+V) dans le dossier ouvert à l'étape 1.3.
@@ -134,9 +134,9 @@ La tâche **Prepare a release** refuse de refaire une version qui existe déjà 
 Pour les enregistrer une fois pour toutes : photo de profil > **Settings > Saved replies**. Elles apparaissent ensuite par l'icône ↩️ au-dessus de chaque zone de réponse.
 
 **Demander des informations**
-> Thanks for the report! Could you add the radio, its EdgeTX version, the EdgeTX Switcher version, and, if you use the editor, ⚙️ > Report a problem > Copy the information? Your settings file (/SCRIPTS/SWPAGE/<model>.txt) would help too.
+> Thanks for the report! Could you add the radio, its EdgeTX version, the EdgeTX Switcher version, and, if you use the editor, ⚙️ > 🔧 > Report a problem > Copy the information? Your settings file (/SCRIPTS/SWPAGE/<model>.txt) would help too.
 >
-> Merci pour le signalement ! Pourriez-vous ajouter la radio, sa version d'EdgeTX, la version d'EdgeTX Switcher et, si vous utilisez l'éditeur, ⚙️ > Signaler un problème > Copier les informations ? Votre fichier de paramétrage (/SCRIPTS/SWPAGE/<modèle>.txt) aiderait aussi.
+> Merci pour le signalement ! Pourriez-vous ajouter la radio, sa version d'EdgeTX, la version d'EdgeTX Switcher et, si vous utilisez l'éditeur, ⚙️ > 🔧 > Signaler un problème > Copier les informations ? Votre fichier de paramétrage (/SCRIPTS/SWPAGE/<modèle>.txt) aiderait aussi.
 
 **Écrire en anglais ou en français**
 > Thanks for your message. I can only answer in English or French: could you write it again in one of these languages? An online translator is fine.

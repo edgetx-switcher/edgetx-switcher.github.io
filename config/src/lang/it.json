@@ -1336,7 +1336,7 @@
   "wrRiskGo": "Lo stesso gesto armerà, senza questi casi.",
   "wrKeyFew": "Servono almeno due tasti liberi di seguito.",
   "wrGvVals": "Valore dato da ogni pulsante",
-  "wrGvSay": "Questi pulsanti danno un valore a una variabile globale, seguita da questa impostazione.",
+  "wrGvSay": "Ogni pulsante dà il suo valore a questa impostazione.",
   "wrToBtns": "Vedi nella pagina Pulsanti",
   "wrPagesT": "Pagine di pulsanti",
   "sWire": "Collega",
@@ -2425,9 +2425,17 @@
   "undoneB": "Annullato nella pagina Pulsanti.",
   "redoneB": "Ripetuto nella pagina Pulsanti.",
   "histNo": "Impossibile annullare oltre: il modello è cambiato da questa modifica.",
-  "grpGvOut": "SW{n} esce dal gruppo: non comanda più {v}, riservata ai pulsanti del gruppo. Rimesso nel gruppo, la ritrova.",
   "footHidden": "Il menu Footer è nascosto nell’anteprima: l’interruttore Footer, sopra i tasti, lo mostra.",
-  "stHidden": "Nell’anteprima, il menu Footer copre la tabella di stato, come sulla radio: l’interruttore Footer, sopra i tasti, lo nasconde."
+  "stHidden": "Nell’anteprima, il menu Footer copre la tabella di stato, come sulla radio: l’interruttore Footer, sopra i tasti, lo nasconde.",
+  "grpThis": "l’impostazione del gruppo",
+  "grpOut": "{b} esce dal gruppo e non comanda più {s}. Rimesso nel gruppo, ritrova il suo valore.",
+  "grpOwn": "{b} esce dal gruppo e torna a comandare ciò che comandava prima.",
+  "grpIn": "{b} si unisce a {s} con un valore proposto, da cambiare sotto il pulsante.",
+  "grpBack": "{b} torna in {s} e ritrova il suo valore.",
+  "grpFree": "{b} resta libero: {s} è stato regolato a mano e non può ricevere un altro pulsante.",
+  "grpVal": "Valore di {b}",
+  "grpTwin": "{b} ha già questo valore: sceglietene un altro.",
+  "advTitleShort": "Impostazioni avanzate"
  },
  "ph": {
   "Arm | Armer": "Armare",

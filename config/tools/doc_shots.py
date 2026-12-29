@@ -37,7 +37,7 @@ BG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fond_whoop.png')
 
 async def set_bg(pg):
     """Preview background: tool settings > Fond d'ecran de l'apercu > Image... (tools/fond_whoop.png)."""
-    await pg.click('#bTool'); await pg.wait_for_timeout(500); await pg.evaluate(paths.UNFOLD)
+    await pg.click('#bTool'); await pg.click('#bSet'); await pg.wait_for_timeout(500); await pg.evaluate(paths.UNFOLD)
     async with pg.expect_file_chooser() as fc:
         await pg.click('.seg button >> text=Image…')
     await (await fc.value).set_files(BG); await pg.wait_for_timeout(600)
@@ -65,7 +65,7 @@ async def main():
         await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#hTxt'); await pg.wait_for_timeout(500)
         await pg.screenshot(path=f'{OUT}/ed_historique.png')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
-        await pg.click('#bTool'); await pg.wait_for_timeout(500); await pg.evaluate(paths.UNFOLD)
+        await pg.click('#bTool'); await pg.click('#bSet'); await pg.wait_for_timeout(500); await pg.evaluate(paths.UNFOLD)
         await pg.screenshot(path=f'{OUT}/ed_outil.png')
         await ctx.close()
         # phone

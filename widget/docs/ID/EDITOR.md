@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Panduan editor
 
-Versi 0.21.4
+Versi 0.22.0
 
 > Panduan ini diterjemahkan dengan bantuan AI dan belum diperiksa oleh penutur asli. Bila ragu, panduan dalam bahasa [Inggris](../EN/EDITOR.md) dan [Prancis](../FR/EDITOR.md) menjadi rujukan. Nama menu EdgeTX tetap dalam bahasa Inggris. Gambar-gambar menampilkan editor dalam bahasa Inggris.
 
@@ -69,7 +69,8 @@ Ada dua cara memasangnya, sesuai pilihan Anda:
 | 🌐 **Dari halaman editor** (paling mudah) | Alamat Internet dipakai **hanya sekali** untuk mengambil editor, seperti unduhan. Setelah itu ia dibuka dari ikonnya, tanpa Internet. Berkas Anda tidak pernah lewat Internet. |
 | 📦 **Dari berkas zip** (100% luring) | Agar tidak pernah memakai alamat Internet: Anda mengunduh `EdgeTX-Switcher-Config-App.zip` sekali, lalu semuanya terjadi di komputer Anda. |
 
-**Alamat editor:** [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)
+**Alamat editor:** [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)  
+**Coba langsung, tanpa memasang apa pun:** [https://edgetx-switcher.github.io/#demo](https://edgetx-switcher.github.io/#demo) membuka contoh dalam TEST.  
 Sepenuhnya luring: `EdgeTX-Switcher-Config-App.zip` di [halaman unduhan](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
 
 **Perangkat apa yang Anda pakai?** Ikuti bagiannya di bawah ini.
@@ -103,7 +104,7 @@ Di ponsel, berkas yang disimpan masuk ke folder **Downloads**. Lalu salin ke fol
 **Lebih banyak ruang untuk layar transmitter:**
 - tombol **⛶ Full screen** di bilah atas menyembunyikan bilah alamat peramban dan bilah ponsel; tombol yang sama (atau gerakan Kembali) mengakhirinya;
 - tab **Global · Footer · Status** hanya tampil saat halaman berada di paling atas: tab menghilang begitu Anda menggulir turun beberapa piksel, dan kembali saat Anda menggulir ke paling atas; bilah atas selalu terlihat;
-- bilah hanya menyisakan tombol tindakan yang berbagi lebarnya, bahkan dengan teks besar: nama berkas tampil di pratinjau, sedangkan bahasa dan log ada di pengaturan alat ⚙️; titik oranye pada **Simpan · Ekspor** menandakan perubahan yang belum disimpan;
+- bilah hanya menyisakan tombol tindakan yang berbagi lebarnya, bahkan dengan teks besar: nama berkas tampil di pratinjau, sedangkan bahasa, dokumentasi, log, dan pengaturan alat ada di balik roda gigi ⚙️; titik oranye pada **Simpan · Ekspor** menandakan perubahan yang belum disimpan;
 - teks bantuan yang panjang diringkas menjadi beberapa kata diikuti **?**: sentuh untuk membaca seluruh bantuan.
 
 **Akses kartu SD di Android.** Chrome di Android meminta lagi akses ke folder kartu SD setiap kali editor dibuka: itu aturan keamanan peramban yang tidak dapat dihapus editor. Karena itu, saat dibuka layar sambutan menawarkan **Lanjutkan semua**: satu sentuhan mengizinkan folder, lalu membuka kembali berkas terakhir Anda dengan gambar latar kartu.
@@ -193,7 +194,7 @@ Setelah itu, semuanya ada di dua menu bilah atas, **Buka · Impor** dan **Simpan
 
 Untuk mengakses kartu SD, sambungkan transmitter lewat USB dan pilih mode **USB Storage** di transmitter: kartu muncul seperti flashdisk USB.
 
-**Tempat kerja.** Inilah folder tempat editor membaca semuanya dan tempat **Simpan** menulis semuanya: struktur EdgeTX Companion di komputer, atau kartu SD transmitter itu sendiri (drive seperti `E:`). Pilih dengan **Buka tempat kerja saya**, menu **Buka · Impor**, atau pengaturan alat (⚙️). Editor memeriksa apakah folder yang dipilih adalah direktori utama kartu EdgeTX (berkas `edgetx.sdcard.version`, folder `MODELS`, `SCRIPTS`…); jika bukan, ia memberi tahu, dan **Tetap gunakan** memakainya apa adanya. Lihat [Tempat kerja dan set](#tempat-kerja-dan-set).
+**Tempat kerja.** Inilah folder tempat editor membaca semuanya dan tempat **Simpan** menulis semuanya: struktur EdgeTX Companion di komputer, atau kartu SD transmitter itu sendiri (drive seperti `E:`). Pilih dengan **Buka tempat kerja saya**, menu **Buka · Impor**, atau pengaturan alat (⚙️ > 🔧). Editor memeriksa apakah folder yang dipilih adalah direktori utama kartu EdgeTX (berkas `edgetx.sdcard.version`, folder `MODELS`, `SCRIPTS`…); jika bukan, ia memberi tahu, dan **Tetap gunakan** memakainya apa adanya. Lihat [Tempat kerja dan set](#tempat-kerja-dan-set).
 
 **Layar kerja** dibaca dari kiri ke kanan:
 
@@ -203,7 +204,7 @@ Untuk mengakses kartu SD, sambungkan transmitter lewat USB dan pilih mode **USB 
 
 Di ponsel atau jendela sempit, tab ini (**Global**, **Footer**, **Status**, **Bilah**) berada di atas halaman.
 
-**Transmitter** dikenali sendiri saat Anda membuka transmitter atau struktur. Untuk memilih yang lain, klik namanya di bawah nama berkas (atau ⚙️ > **Transmitter and screen sizes**): setiap transmitter punya barisnya sendiri, walaupun dua transmitter berlayar sama. Pratinjau memakai ukuran layarnya, dan tombol memakai bentuk tombolnya bila diketahui ([detail](#pengaturan-alat)).
+**Transmitter** dikenali sendiri saat Anda membuka transmitter atau struktur. Untuk memilih yang lain, klik namanya di bawah nama berkas (atau ⚙️ > 🔧 > **Transmitter and screen sizes**): setiap transmitter punya barisnya sendiri, walaupun dua transmitter berlayar sama. Pratinjau memakai ukuran layarnya, dan tombol memakai bentuk tombolnya bila diketahui ([detail](#pengaturan-alat)).
 
 Setiap pengaturan punya bantuan satu kalimat di balik **?** kecil, dengan tautan ke bagian panduan. **Teks besar** (teks besar) dan bantuan yang selalu tampil diatur di pengaturan alat.
 
@@ -353,7 +354,16 @@ Di atas layar, tombol dalam satu grup dikumpulkan dalam **gelembung**. Ada dua c
 - **gagang**: saat penunjuk berada di atas baris, atau saat gelembung dipilih (sentuh salah satu tombolnya), gagang tipis muncul di tiap ujung, termasuk tepi baris. Tarik ke luar untuk menambah tombol di sebelahnya, ke dalam untuk mengeluarkan satu (misalnya, gagang kanan grup SW4–SW6 yang ditarik ke SW5 membuat SW6 sendirian). Di ponsel, gagang berada di bawah baris, terhubung ke tepi gelembung dengan garis titik-titik halus;
 - **tekanan lama** pada tombol: cincin terisi di sekelilingnya. Setelah tertutup, sentuh tombol di sebelahnya untuk menambahkannya ke grup atau mengeluarkannya. **Centang hijau** menandai tombol awal: sentuh, atau tekan Enter, untuk mengonfirmasi. Esc membatalkan seluruh pengelompokan yang sedang berjalan.
 
-Jenis grup, RADIO atau EXCLUSIVE, dipilih di pengaturannya. Variabel global hanya dimiliki oleh satu grup: tombol yang keluar dari grup tidak lagi mengendalikannya, dan sebuah pesan memberitahukannya. Jika dikembalikan ke grup, tombol mendapatkan nilainya lagi.
+Jenis grup, RADIO atau EXCLUSIVE, dipilih di pengaturannya.
+
+**Pengaturan milik grup, nilai milik tombol.** Saat model terbuka, fungsi yang dikendalikan grup tertulis di gelembungnya, dan nilai setiap tombol tertulis di bawahnya (60 %, 80 %…). Sentuh sebuah nilai untuk mengubahnya dengan penggeser; penggeser yang sama ada di bagian penghubungan model. Gerakan pada gelembung sudah cukup:
+
+- tombol yang **ditambahkan** ke grup mengambil pengaturannya, dengan nilai usulan di antara nilai yang sudah ada;
+- tombol yang **dikeluarkan** dari grup tidak lagi mengendalikan apa pun: gelembungnya bertitik-titik dan siap dihubungkan. Jika dikembalikan, tombol mendapatkan nilainya lagi, bahkan setelah editor ditutup: nilai disimpan di perangkat ini, bukan di berkas;
+- tombol yang **berpindah** dari satu grup ke grup lain meninggalkan pengaturan lama dan mengambil yang baru;
+- tombol tunggal yang **disatukan** tetap mengendalikan fungsinya masing-masing; hanya satu yang aktif pada satu waktu.
+
+Sebuah pesan menyebutkan apa yang berubah; **Urungkan** membatalkan gerakan sekaligus, tombol dan model bersama. Pengaturan buatan tangan yang terlalu khusus tidak diubah: tombol yang ditambahkan tetap bebas, dan hal itu diberitahukan.
 
 ### Menu Footer, tabel status, dan pengaturan umum
 
@@ -930,7 +940,9 @@ Berkas model Anda tidak terpengaruh: tetap berada di kartu SD.
 
 ## Log
 
-Tombol kecil 📄 di kanan atas membuka **log**: setiap pesan editor, setiap pertanyaan dengan jawaban yang dipilih, dan berkas yang dibuka, bertanggal dan hanya dapat dibaca. Kegagalan ditampilkan berwarna. 1.000 baris terakhir disimpan di perangkat; **Salin** menempatkannya di papan klip, **Kosongkan jurnal** menghapusnya setelah konfirmasi.
+Roda gigi ⚙️ di ujung kanan bilah atas membuka panel di seluruh halaman; roda gigi lalu menjadi tanda silang yang menutupnya. Di atas: **bahasa** editor, buku 📖 (panduan daring dalam bahasa ini), dan kunci 🔧 (pengaturan alat). Di kiri bawah: versi editor.
+
+Di tengah, **log**: setiap pesan editor, setiap pertanyaan dengan jawaban yang dipilih, dan berkas yang dibuka, bertanggal dan hanya dapat dibaca, yang terbaru di bawah. Kegagalan ditampilkan berwarna. 1.000 baris terakhir disimpan di perangkat; **Salin** menempatkannya di papan klip, **Kosongkan jurnal** menghapusnya setelah konfirmasi.
 
 ![Log](../EN/img/editor_journal.jpg)
 
@@ -944,9 +956,9 @@ Editor selalu bertanya sebelum menutup sebuah set atau keluar, walaupun semuanya
 
 ## Pengaturan alat
 
-Roda gigi ⚙️ di kanan atas membuka pengaturan editor. Mereka tidak mengubah apa pun di berkas transmitter. Bantuan tiap bagian ada di balik **?** di samping judulnya. Di bagian bawah tampil versi editor dan versi EdgeTX Switcher yang dipasangnya; teks yang sama tampil saat penunjuk berada di atas nama alat di kiri atas, dan di log. Di bawahnya: alamat halaman resmi dan **Laporkan masalah** (lihat [Melaporkan masalah](#melaporkan-masalah)).
+Roda gigi ⚙️ di ujung kanan bilah atas, lalu kunci 🔧 membuka pengaturan editor. Mereka tidak mengubah apa pun di berkas transmitter. Bantuan tiap bagian ada di balik **?** di samping judulnya. Di bagian bawah tampil versi editor dan versi EdgeTX Switcher yang dipasangnya; teks yang sama tampil saat penunjuk berada di atas nama alat di kiri atas, dan di log. Di bawahnya: alamat halaman resmi dan **Laporkan masalah** (lihat [Melaporkan masalah](#melaporkan-masalah)).
 
-Pengaturan dilipat menurut tema. Sentuh sebuah baris untuk membukanya; yang dipilih tertulis di ujungnya. Buku 📖 di bilah atas membuka panduan daring, dalam bahasa editor. Tanda silang di kanan atas menutup jendela pengaturan, seperti semua jendela lainnya.
+Pengaturan dilipat menurut tema. Sentuh sebuah baris untuk membukanya; yang dipilih tertulis di ujungnya. Tanda silang di kanan atas menutup jendela pengaturan, seperti semua jendela lainnya.
 
 - **Tampilan**: bahasa, pengaturan yang ditampilkan, teks besar, bantuan, latar pratinjau;
 - **Radio dan ukuran layar**: radio pratinjau, bentuk tombolnya, pratinjau pada semua ukuran layar;
@@ -1035,7 +1047,7 @@ Di Mac, Ctrl adalah tombol ⌘.
 
 Masalah, pertanyaan, dan gagasan ditulis di halaman proyek, di GitHub: [github.com/edgetx-switcher/edgetx-switcher.github.io/issues](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues). Diperlukan akun GitHub gratis. Tulislah dalam **bahasa Inggris atau Prancis**.
 
-1. Di editor, buka roda gigi ⚙️, lalu **Laporkan masalah**.
+1. Di editor, buka roda gigi ⚙️ > 🔧, lalu **Laporkan masalah**.
 2. Tekan **Salin informasi**: nomor versi, peramban, dan log disalin. Isinya memuat nama berkas dan model Anda, tidak ada yang lain.
 3. Tekan **Buka GitHub**, pilih jenis laporannya, jelaskan apa yang Anda lakukan, apa yang Anda harapkan, dan apa yang terjadi, lalu tempelkan informasinya.
 

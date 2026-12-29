@@ -111,6 +111,12 @@ ui47:foot       75  python3 test/ui47.py foot
 ui47:keys       10  python3 test/ui47.py keys
 ui47:cross      25  python3 test/ui47.py cross
 ui47:quit       15  python3 test/ui47.py quit
+ui48:hub        90  python3 test/ui48.py hub
+ui48:group      40  python3 test/ui48.py group
+ui48:many       90  python3 test/ui48.py many
+ui48:value      30  python3 test/ui48.py value
+ui48:keep       15  python3 test/ui48.py keep
+ui48:demo       10  python3 test/ui48.py demo
 render         124  python3 test/render.py
 uiinstall       17  python3 test/uiinstall.py
 app_pwa          6  python3 test/app_pwa.py

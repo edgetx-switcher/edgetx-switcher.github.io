@@ -10,7 +10,7 @@ Thank you for your interest! EdgeTX Switcher is a free, non-commercial project r
 
 ## Reporting a problem
 
-Open an [issue](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues/new/choose) and choose the form that fits. Give the versions (in the editor: ⚙️ > **Report a problem** > **Copy the information**), the radio and its EdgeTX version, what you did, what you expected and what happened. Reports are public: leave out anything personal.
+Open an [issue](https://github.com/edgetx-switcher/edgetx-switcher.github.io/issues/new/choose) and choose the form that fits. Give the versions (in the editor: ⚙️ > 🔧 > **Report a problem** > **Copy the information**), the radio and its EdgeTX version, what you did, what you expected and what happened. Reports are public: leave out anything personal.
 
 ## Proposing a change
 

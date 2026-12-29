@@ -12,7 +12,7 @@ async def main():
       window.__played=[]; const st=AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start=function(...a){ window.__played.push(this.buffer && this.buffer.duration); return st.apply(this,a); };''')
     pg=await ctx.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     await pg.goto(URL); await pg.wait_for_timeout(300)
-    await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
+    await pg.click('#bTool'); await pg.click('#bSet'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
     await pg.screenshot(path=f'{SHOTS}/30_tool.png')
     await pg.set_input_files('.dlg input[webkitdirectory]', FAKESD); await pg.wait_for_timeout(500)
     await pg.click('.dlg >> text=Depuis la structure'); await pg.wait_for_timeout(400)

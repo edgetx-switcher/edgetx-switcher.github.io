@@ -1336,7 +1336,7 @@
   "wrRiskGo": "Ten sam ruch uzbroi, bez tych przypadków.",
   "wrKeyFew": "Potrzebne są co najmniej dwa wolne klawisze obok siebie.",
   "wrGvVals": "Wartość każdego przycisku",
-  "wrGvSay": "Te przyciski nadają wartość zmiennej globalnej, za którą podąża to ustawienie.",
+  "wrGvSay": "Każdy przycisk nadaje temu ustawieniu swoją wartość.",
   "wrToBtns": "Zobacz na stronie Przyciski",
   "wrPagesT": "Strony przycisków",
   "sWire": "Połącz",
@@ -2425,9 +2425,17 @@
   "undoneB": "Cofnięto na stronie Przyciski.",
   "redoneB": "Ponowiono na stronie Przyciski.",
   "histNo": "Dalej nie można cofnąć: model zmienił się od tej zmiany.",
-  "grpGvOut": "SW{n} opuszcza grupę: nie steruje już {v}, zarezerwowaną dla przycisków grupy. Po powrocie do grupy odzyska ją.",
   "footHidden": "Menu Footer jest ukryte w podglądzie: pokazuje je przełącznik Footer nad klawiszami.",
-  "stHidden": "W podglądzie menu Footer zasłania tabelę stanu, tak jak w radiu: ukrywa je przełącznik Footer nad klawiszami."
+  "stHidden": "W podglądzie menu Footer zasłania tabelę stanu, tak jak w radiu: ukrywa je przełącznik Footer nad klawiszami.",
+  "grpThis": "ustawienie grupy",
+  "grpOut": "{b} opuszcza grupę i nie steruje już: {s}. Po powrocie do grupy odzyska swoją wartość.",
+  "grpOwn": "{b} opuszcza grupę i znów steruje tym, czym sterował wcześniej.",
+  "grpIn": "{b} dołącza do {s} z proponowaną wartością, którą można zmienić pod przyciskiem.",
+  "grpBack": "{b} wraca do {s} i odzyskuje swoją wartość.",
+  "grpFree": "{b} pozostaje wolny: {s} ustawiono ręcznie i nie można dodać kolejnego przycisku.",
+  "grpVal": "Wartość: {b}",
+  "grpTwin": "{b} ma już tę wartość: wybierz inną.",
+  "advTitleShort": "Ustawienia zaawansowane"
  },
  "ph": {
   "Arm | Armer": "Uzbrojenie",

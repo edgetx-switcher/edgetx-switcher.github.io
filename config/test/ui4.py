@@ -33,9 +33,9 @@ async def main():
     print('welcome resume:', await pg.locator('.card.resume').inner_text())
     await pg.reload(); await pg.wait_for_timeout(600)
     print('after reload welcome:', await pg.locator('#welcome').is_visible())
-    await pg.select_option('#uiLang','en'); await pg.wait_for_timeout(200); await pg.reload(); await pg.wait_for_timeout(500)
+    await pg.click('#bTool'); await pg.select_option('#uiLang', 'en'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200); await pg.reload(); await pg.wait_for_timeout(500)
     print('lang after reload:', await pg.locator('#uiLang').input_value())
-    await pg.select_option('#uiLang','fr'); await pg.wait_for_timeout(300)
+    await pg.click('#bTool'); await pg.select_option('#uiLang', 'fr'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
     # the welcome page is rebuilt after the language change: wait for it, and retry once if it was rebuilt under the click
     for attempt in range(3):
         if await pg.locator('#app').is_visible(): break
@@ -43,7 +43,7 @@ async def main():
             await pg.wait_for_selector('.card.resume button.pri', timeout=8000); await pg.click('.card.resume button.pri', timeout=8000); break
         except Exception:
             if attempt == 2: raise
-            await pg.reload(); await pg.wait_for_timeout(1000); await pg.select_option('#uiLang','fr'); await pg.wait_for_timeout(800)
+            await pg.reload(); await pg.wait_for_timeout(1000); await pg.click('#bTool'); await pg.select_option('#uiLang', 'fr'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(800)
     await pg.wait_for_timeout(600)
     print('resumed file:', await pg.locator('#fname').input_value(), 'mode', await pg.locator('#bMode button.on').get_attribute('aria-label'))
     await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)

@@ -46,7 +46,7 @@ async def main():
         await pg.locator('[data-th="Ciel"], .mvthc:has-text("Ciel")').first.click(); await pg.wait_for_timeout(200); await pg.click('#mvFormOk'); await pg.wait_for_timeout(300); check(await bg(pg) == '010', 'another theme chosen in the Model page: its picture')
         await pg.click('#bUndo'); await pg.wait_for_timeout(300); check(await bg(pg) == '100', 'undone: the first picture'); await pg.click('#bModel'); await pg.wait_for_timeout(300)
         # the choice of the pilot
-        await pg.click('#bTool'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD); s = pg.locator('.bgseg button'); check(await s.first.get_attribute('aria-checked') == 'true' or 'on' in (await s.first.get_attribute('class') or ''), 'settings: « that of the radio » is the one chosen'); await s.nth(1).click(); check(await bg(pg) is None, 'none, if one prefers')
+        await pg.click('#bTool'); await pg.click('#bSet'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD); s = pg.locator('.bgseg button'); check(await s.first.get_attribute('aria-checked') == 'true' or 'on' in (await s.first.get_attribute('class') or ''), 'settings: « that of the radio » is the one chosen'); await s.nth(1).click(); check(await bg(pg) is None, 'none, if one prefers')
         await pg.reload(); await pg.wait_for_timeout(1500); check(await pg.evaluate("JSON.parse(localStorage.getItem('etxm.prefs')).bgMode") == 'none', 'and it stays so'); await ctx.close()
         # who had chosen nothing before: the radio's own; who had chosen a picture: untouched
         for was, now in (({'bgMode':'none', 'bgPath':''}, 'radio'), ({'bgMode':'struct', 'bgPath':'/images/x.png'}, 'struct'), ({'bgMode':'file'}, 'file')):
