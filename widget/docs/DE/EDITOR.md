@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handbuch des Editors
 
-Version 0.22.1
+Version 0.22.2
 
 > Dieses Handbuch wurde mit KI-Unterstützung übersetzt und nicht von Muttersprachlern geprüft. Im Zweifel gelten die Handbücher auf [Englisch](../EN/EDITOR.md) und [Französisch](../FR/EDITOR.md). Die Namen der EdgeTX-Menüs bleiben englisch. Die Bilder zeigen den Editor auf Englisch.
 
@@ -356,7 +356,7 @@ Um dieselbe Funktion von zwei Stellen aus zu steuern (zwei Seiten oder eine Seit
 
 Die Art der Gruppe, RADIO oder EXCLUSIVE, wird in ihren Einstellungen gewählt.
 
-**Die Einstellung gehört zur Gruppe, der Wert zur Taste.** Ist das Modell geöffnet, steht auf der Blase, was die Gruppe steuert, und unter jeder Taste ihr Wert (60 %, 80 %…). Tippen Sie auf einen Wert, um ihn mit einem Schieberegler zu ändern; derselbe Regler ist auch in der Verbindungsansicht des Modells. Die Gesten an der Blase genügen:
+**Die Einstellung gehört zur Gruppe, der Wert zur Taste.** Ist das Modell geöffnet, steht auf der Blase, was die Gruppe steuert, und unter jeder Taste ihr Wert (60 %, 80 %, PIDMIN…). Tippen Sie auf einen Wert, um ihn mit einem Schieberegler zu ändern; derselbe Regler ist auch in der Verbindungsansicht des Modells. Die Gesten an der Blase genügen:
 
 - eine **hinzugefügte** Taste übernimmt die Einstellung der Gruppe, mit einem vorgeschlagenen Wert zwischen den vorhandenen;
 - eine **herausgenommene** Taste steuert nichts mehr: Ihre Blase ist gepunktet, sie kann neu verbunden werden. Zurück in der Gruppe erhält sie ihren Wert wieder, auch nach dem Schließen des Editors: Er bleibt auf diesem Gerät, nicht in der Datei;

@@ -47,7 +47,7 @@ async def f_close(b, url, errs):
 
 async def f_set(b, url, errs):
     for o, tag in ((dict(viewport={'width':1366, 'height':768}), 'computer'), (dict(viewport={'width':390, 'height':844}, has_touch=True, is_mobile=True, device_scale_factor=2), 'phone')):
-        ctx, pg = await fresh(b, url, errs, his(), **o); await ev(pg, "(document.querySelector('#bTool').click(), document.querySelector('#bSet').click())"); await settle(pg, 400)
+        ctx, pg = await fresh(b, url, errs, his(), **o); await ev(pg, "document.querySelector('#hub').hidden && document.querySelector('#bTool').click(), document.querySelector('#bSet').click()"); await settle(pg, 400)
         r = await ev(pg, "() => { const d = document.querySelector('#modal .dlg'), b = d.querySelector('.body') || d; return [d.scrollWidth <= d.clientWidth + 1, [...d.querySelectorAll('details.tset')].map(e => [e.dataset.g || e.id, e.open]), document.documentElement.scrollWidth <= innerWidth + 1, d.getBoundingClientRect().height]; }"); n = len(r[1]); check(r[0] and r[2] and n >= 5 and sum(q[1] for q in r[1]) <= 1, 'the settings, folded by themes, %s %r' % (tag, r))
         check(await pg.locator('#toolLangSel option').count() == 14 and await pg.locator('#toolLangSel').is_visible(), 'the languages: one list, 14, in the open theme (%s)' % tag); h0 = r[3]
         for i in range(n):
@@ -61,7 +61,7 @@ async def f_docs(b, url, errs):
     await ev(pg, "() => { window.__op = []; window.open = (u) => { window.__op.push(u); }; }")
     for l in LANGS:
         await ev(pg, "l => __etxTest.setUiLang(l)", l); await settle(pg, 250); await ev(pg, "document.querySelector('#bDocs').click()"); u = (await ev(pg, 'window.__op')).pop(); check(u.endswith('/docs/%s/index.html' % l) and (site / l / 'index.html').exists(), 'the book opens the manuals of the language %s: %s' % (l, u))
-        await ev(pg, "(document.querySelector('#bTool').click(), document.querySelector('#bSet').click())"); await settle(pg, 250); hr = await ev(pg, "[...document.querySelectorAll('#modal .doclink')].map(e => e.href)"); check(len(hr) >= 2 and all('/docs/%s/' % l in q and (site / q.split('/docs/')[1].split('#')[0]).exists() for q in hr), 'and those of the settings %r' % hr); await pg.keyboard.press('Escape'); await settle(pg, 120)
+        await ev(pg, "document.querySelector('#bSet').click()"); await settle(pg, 250); hr = await ev(pg, "[...document.querySelectorAll('#modal .doclink')].map(e => e.href)"); check(len(hr) >= 2 and all('/docs/%s/' % l in q and (site / q.split('/docs/')[1].split('#')[0]).exists() for q in hr), 'and those of the settings %r' % hr); await pg.keyboard.press('Escape'); await settle(pg, 120)
     # “See: Manual › …” leads to a heading that exists, in every language
     parts = await ev(pg, "Object.values(__etxTest.MAN_PART)"); check(len(parts) > 5, 'the headings of the manual %d' % len(parts))
     for l in LANGS:

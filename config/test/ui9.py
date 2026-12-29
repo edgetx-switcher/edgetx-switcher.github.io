@@ -43,7 +43,7 @@ async def main():
         await pg.evaluate('([a, r]) => { window.__sd = __tree("SD", a); window.__radio = __tree("TX15", r); __pick = __sd; }', [sd, radio])
         modal = lambda: pg.locator('#modal').inner_text()
         # structure folder, then the model file from it
-        await pg.click('#bTool'); await pg.click('#bSet'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
+        await pg.keyboard.press('Control+,'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
         await pg.click('#modal >> text=Choisir le lieu de travail…'); await pg.wait_for_timeout(400)
         await pg.click('#wsPickDir'); await pg.wait_for_selector('#wsPick'); await pg.wait_for_timeout(300)
         await pg.click('#modal .omodel >> nth=0'); await pg.wait_for_timeout(900)
@@ -166,7 +166,7 @@ async def main():
 
         # ---- 8. keys like those of the radio ----
         check('gap3' in (await pg.locator('#strip').get_attribute('class')) and 'shape-round' in (await pg.locator('#strip').get_attribute('class')), 'TX15: round keys, space between SW3 and SW4')
-        await pg.click('#bTool'); await pg.click('#bSet'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
+        await pg.keyboard.press('Control+,'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
         check(await pg.locator('#modal .shapepick button').count() == 6 and await pg.locator('#modal .shapepick button[data-shape=arrow] svg').count() == 1, 'tool: the shapes drawn, one drawing per choice')
         await pg.click('#modal .shapepick button[data-shape=arrow]'); await pg.wait_for_timeout(300)
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
@@ -174,7 +174,7 @@ async def main():
         check('shape-arrow' in cls and await pg.locator('#strip .key.c1.pl').count() == 1 and await pg.locator('#strip .key.c6.pr').count() == 1, 'arrows: keys 1-3 point left, 4-6 right')
         # cut-out keys: the ring of the long press, the frames of the group and the check are whole (seen on the screen)
         for shape in ('arrow', 'fork', 'rect'):
-            await pg.click('#bTool'); await pg.click('#bSet'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD); await pg.click('#modal .shapepick button[data-shape=%s]' % shape); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(250)
+            await pg.keyboard.press('Control+,'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD); await pg.click('#modal .shapepick button[data-shape=%s]' % shape); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(250)
             box = lambda i: pg.locator('#strip .key.c%d .cap' % i).bounding_box()
             async def frame(i, colour):   # pixels of that colour above and below the key, outside its box, over its whole width
                 c = await box(i); from PIL import Image; import io

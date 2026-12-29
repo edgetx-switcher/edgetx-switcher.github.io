@@ -137,7 +137,7 @@ async def main():
 
         # ---- 8. structure as working place: chosen in the tool settings, Save writes the set there ----
         await pg.evaluate('([t, y]) => { window.__struct = __tree("SD-PC", {"/edgetx.sdcard.version": "2.12", "/MODELS/model1.yml": y, "/RADIO/radio.yml": "x", "/SCRIPTS/SWPAGE/TinyWhoop.txt": t}); __pick = __get(__struct, "/MODELS"); }', [tiny, yml])
-        await pg.click('#bTool'); await pg.click('#bSet'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
+        await pg.keyboard.press('Control+,'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
         await pg.click('#modal >> text=Choisir le lieu de travail…'); await pg.wait_for_timeout(500)
         if await pg.locator('#modal footer button', has_text='Continuer').count(): await pg.click('#modal footer button >> text=Continuer'); await pg.wait_for_timeout(300)
         await pg.click('#wsPickDir'); await pg.wait_for_timeout(500)

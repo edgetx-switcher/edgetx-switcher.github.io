@@ -31,7 +31,7 @@ async def run(b, lang):
     if not fr and await pg.locator('text=Ouvrir mon fichier').count():
         await pg.evaluate("() => { const s = [...document.querySelectorAll('select')].find(x => [...x.options].some(o => o.value === 'EN')); if (s){ s.value = 'EN'; s.dispatchEvent(new Event('change', {bubbles:true})); } }")
         await pg.wait_for_timeout(500)
-    await pg.click('#bTool'); await pg.click('#bSet'); await pg.wait_for_timeout(400); await pg.evaluate(paths.UNFOLD)
+    await pg.keyboard.press('Control+,'); await pg.wait_for_timeout(400); await pg.evaluate(paths.UNFOLD)
     a = pg.locator('#projLinks a')
     check(await a.get_attribute('href') == SITE, '%s: official page link %s' % (lang, SITE))
     check((await a.inner_text()) == 'edgetx-switcher.github.io', '%s: address written short' % lang)

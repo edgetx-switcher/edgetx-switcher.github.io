@@ -12,7 +12,7 @@ def fns(*l): return re.sub(CUT, lambda m: sfs(*l), OWN)
 PREF = lambda **k: "try { const p = JSON.parse(localStorage.getItem('etxm.prefs') || '{}'); Object.assign(p, %s); localStorage.setItem('etxm.prefs', JSON.stringify(p)); } catch (e) {}" % __import__('json').dumps(k)
 async def test_mode(pg):
     await ev(pg, "() => { const S = __etxTest.S; S.mode = 'test'; S.view = 'page'; __etxTest.refresh('all'); }"); await pg.wait_for_timeout(500)
-async def tool(pg): await ev(pg, "(document.querySelector('#bTool').click(), document.querySelector('#bSet').click())"); await pg.wait_for_selector('#toolRadioSel')
+async def tool(pg): await ev(pg, "document.dispatchEvent(new KeyboardEvent('keydown', {key:',', ctrlKey:true, bubbles:true}))"); await pg.wait_for_selector('#toolRadioSel')
 async def shut(pg): await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
 sticks = lambda pg: ev(pg, "() => [0, 1, 2, 3].map(i => Math.round(__etxTest.T.sim.analog(i) / 10.24))")
 sliders = lambda pg: ev(pg, "() => Object.fromEntries([...document.querySelectorAll('input[data-stick]')].map(r => [r.dataset.stick, [+r.value, r.nextElementSibling.textContent]]))")

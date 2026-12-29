@@ -13,7 +13,7 @@ BG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fond_whoop.png')
 
 async def set_bg(pg):
     """Preview background: tool settings > background > Image... (tools/fond_whoop.png, the TinyWhoop photo)."""
-    await pg.click('#bTool'); await pg.click('#bSet'); await pg.wait_for_timeout(400); await pg.evaluate(paths.UNFOLD)
+    await pg.keyboard.press('Control+,'); await pg.wait_for_timeout(400); await pg.evaluate(paths.UNFOLD)
     async with pg.expect_file_chooser() as fc:
         await pg.click('#modal .seg button >> text=Image…')
     await (await fc.value).set_files(BG); await pg.wait_for_timeout(700)

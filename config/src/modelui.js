@@ -925,7 +925,8 @@ function MODELUI(env){
     if (!S1.every(s => s.outs.length === 1 && s.outs[0].k === 'L')) return out.t ? out : null;
     const P = LK.places(K.obj, S1.map(s => s.outs[0].n)); if (!P.length) return out.t ? out : null;
     const p = P[0], us = p.k === 'mix', say = (w) => us ? WU.usLine(p.i, w) + ' µs' : minus(w) + ' %', w0 = p.vecs.map(v => v[0]), tied = p.k === 'inp' && p.vecs.every(v => v[1] === v[0] - 100) && p.vecs.some(v => v[1]), even = P.every(q => q.k === p.k && JSON.stringify(q.vecs) === JSON.stringify(p.vecs)) && (tied || p.vecs.every(v => v[1] === p.vecs[0][1]));
-    S1.forEach((s, i) => { out.vals[s.sw] = {v:w0[i], s:say(w0[i] + (us ? p.vecs[i][1] : 0))}; }); if (!even || !canSections() || (us && p.vecs.some(v => v[1]))) return out;
+    /* the name given to the line, as in Connect (PIDMIN, PIDMID…), else the pulse */
+    S1.forEach((s, i) => { const q = say(w0[i] + (us ? p.vecs[i][1] : 0)), nm = us ? String(p.at[i].name || '').replace(/"/g, '').trim() : ''; out.vals[s.sw] = {v:w0[i], s:nm || q, full:nm ? nm + ' · ' + q : q}; }); if (!even || !canSections() || (us && p.vecs.some(v => v[1]))) return out;
     return Object.assign(out, {lo:us ? -100 : 10, hi:100, unit:us ? 'µs' : '%', say, twin, set:(n, v) => {
       const i = S1.findIndex(s => s.sw === n); if (i < 0 || twin(n, v)) return false; const e = {ls:new Map(), mix:new Map(), inp:new Map()};
       for (const q of P){ const l = listOf(K.obj, q.k === 'mix' ? 'mixData' : 'expoData').filter(x => +x[q.k === 'mix' ? 'destCh' : 'chn'] === q.i).map(x => Object.assign({}, x)), me = l.find(x => String(x.swtch) === 'L' + S1[i].outs[0].n), b = l.find(x => String(x.swtch || 'NONE') === 'NONE' && String(x.srcRaw) === 'MAX'); if (q.k === 'mix' && u.role === 'RADIO' && i === 0 && b && String(b.weight) === String(me.weight)) b.weight = String(v); me.weight = String(v); if (tied) me.offset = String(v - 100); e[q.k].set(q.i, l); }
@@ -1076,15 +1077,15 @@ function MODELUI(env){
     const gvs = o.gvars.filter(g => g.set || usedBy(o, 'gv', g.n - 1).length || swGv.includes(g.n));   /* set, used by a setting (a special function, a mix…), or written by EdgeTX Switcher */
     const notSim = M.unsupported.filter(x => !(api && /lua/i.test(x))).concat(M.ls.some(l => l.tele) ? ['telemetry'] : []);
     const box = h('div', {id:'mvLive', class:'mvlive'},
-      h('div', {class:'mvlcol'}, h('div', {class:'mvct'}, h('b', {text:t('mvSticks')})), sticks, h('div', {class:'mvct'}, h('b', {text:t('mvSwitches')})), sws,
-        h('div', {class:'mvct'}, h('b', {text:t('mvTrimsLive')})), saySlot('trims'), trims, env.test.stickNote(), env.test.luaNote ? env.test.luaNote() : null, h('p', {class:'help', text:t('mvLockHelp')}),
-        h('div', {class:'mvbtns'}, h('button', {class:'btn small', id:'mvUnlockAll', on:{click:() => { for (const f of Object.values(T.ui.free)) f(); now(); }}}, t('mvUnlockAll'))),
-        api ? h('div', {class:'mvswp', id:'mvSwitcher'}) : (M.swNames.some(n => /^SW[1-6]$/.test(n)) ? h('p', {class:'help', id:'mvNoSwitcher', text:t('mvNoSwitcher')}) : null),
-        h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvCenter', on:{click:() => { ['Rud', 'Ele', 'Thr', 'Ail'].forEach(n => { T.sim.setStick(n, 0); T.ui.sticks[n] = 0; }); M.pots.forEach((n, i) => { T.sim.setPot(i, 0); T.ui.pots[n] = 0; }); now(); }}}, t('mvCenter')))),
-      h('div', {class:'mvlcol'}, h('div', {class:'mvct'}, h('b', {text:t('mvOutputs')})), outs, api ? h('canvas', {id:'mvScr', class:'mvscr', width:480, height:320, 'aria-label':t('mvScrLive')}) : null, api ? env.test.telebar() : null,
+      h('div', {class:'mvlcol'}, h('div', {class:'mvlb'}, h('div', {class:'mvct'}, h('b', {text:t('mvSticks')})), sticks, h('div', {class:'mvct'}, h('b', {text:t('mvSwitches')})), sws),
+        h('div', {class:'mvlb'}, h('div', {class:'mvct'}, h('b', {text:t('mvTrimsLive')})), saySlot('trims'), trims, env.test.stickNote(), env.test.luaNote ? env.test.luaNote() : null, h('p', {class:'help', text:t('mvLockHelp')}),
+        h('div', {class:'mvbtns'}, h('button', {class:'btn small', id:'mvUnlockAll', on:{click:() => { for (const f of Object.values(T.ui.free)) f(); now(); }}}, t('mvUnlockAll')))),
+        h('div', {class:'mvlb'}, api ? h('div', {class:'mvswp', id:'mvSwitcher'}) : (M.swNames.some(n => /^SW[1-6]$/.test(n)) ? h('p', {class:'help', id:'mvNoSwitcher', text:t('mvNoSwitcher')}) : null),
+        h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvCenter', on:{click:() => { ['Rud', 'Ele', 'Thr', 'Ail'].forEach(n => { T.sim.setStick(n, 0); T.ui.sticks[n] = 0; }); M.pots.forEach((n, i) => { T.sim.setPot(i, 0); T.ui.pots[n] = 0; }); now(); }}}, t('mvCenter'))))),
+      h('div', {class:'mvlcol'}, h('div', {class:'mvlb'}, h('div', {class:'mvct'}, h('b', {text:t('mvOutputs')})), outs), h('div', {class:'mvlb'}, api ? h('canvas', {id:'mvScr', class:'mvscr', width:480, height:320, 'aria-label':t('mvScrLive')}) : null, api ? env.test.telebar() : null,
         h('div', {class:'mvct'}, h('b', {text:t('mvFmLive')}), ' ', h('span', {id:'mvFmNow', class:'mvref'})),
         h('div', {class:'mvct'}, h('b', {text:t('mvLsLive')})), lsl,
-        gvs.length ? [h('div', {class:'mvct'}, h('b', {text:t('mvGvLive')})), h('div', {class:'mvgv'}, gvs.map(g => h('span', {class:'mvfmv'}, 'GV' + g.n + (g.name ? ' ' + g.name : '') + ' ', h('b', {'data-gvl':g.n - 1}))))] : null));
+        gvs.length ? [h('div', {class:'mvct'}, h('b', {text:t('mvGvLive')})), h('div', {class:'mvgv'}, gvs.map(g => h('span', {class:'mvfmv'}, 'GV' + g.n + (g.name ? ' ' + g.name : '') + ' ', h('b', {'data-gvl':g.n - 1}))))] : null)));
     setTimeout(() => { if (V.on && V.sec === 'test'){ paintLive(); env.test.run(); } }, 0);
     return [testBar(), h('p', {class:'help', text:t('mvTestHelp')}), notSim.length ? h('p', {class:'mvnote', text:t('mvNotSim', {list:notSim.join(', ')})}) : null, box];
   }

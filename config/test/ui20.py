@@ -73,7 +73,7 @@ async def main():
 
         # ---- 6. tool settings: help behind "?", screen sizes on demand, update check ----
         await top(); await pg.wait_for_timeout(150)
-        await pg.click('#bTool'); await pg.click('#bSet'); await pg.wait_for_timeout(400); await pg.evaluate(paths.UNFOLD)
+        await pg.keyboard.press('Control+,'); await pg.wait_for_timeout(400); await pg.evaluate(paths.UNFOLD)
         m = pg.locator('#modal')
         check(await m.locator('details.tset .lab .qbtn').count() >= 6, 'settings: their long help is behind a "?" next to the title')
         check(await m.locator('.hbox:visible').count() == 0, 'no long help shown at first')
@@ -93,7 +93,7 @@ async def main():
             seen.append(route.request.url); await route.fulfill(status=200, content_type='application/json', body=json.dumps({'editor': ver['v']}))
         await pg.route('**/version.json*', fake)
         await top(); await pg.wait_for_timeout(150)
-        await pg.click('#bTool'); await pg.click('#bSet'); await pg.wait_for_timeout(400); await pg.evaluate(paths.UNFOLD)
+        await pg.keyboard.press('Control+,'); await pg.wait_for_timeout(400); await pg.evaluate(paths.UNFOLD)
         await m.locator('#bUpd').click(); await pg.wait_for_timeout(500)
         check(len(seen) == 1 and '9.9.9' in await m.locator('.updout').inner_text() and await m.locator('#bUpdGo').count() == 1, 'a newer version: said, with "Mettre à jour maintenant"')
         app_ver = await pg.evaluate("document.querySelector('#aboutVer').textContent.match(/Config (\\d+\\.\\d+\\.\\d+)/)[1]")

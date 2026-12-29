@@ -125,7 +125,7 @@ async def main():
                 if await pg.locator('.card.resume button.pri').count():
                     await pg.click('.card.resume button.pri'); await pg.wait_for_timeout(800)
                 for shape in ('round', 'square'):
-                    await pg.evaluate("(document.querySelector('#bTool').click(), document.querySelector('#bSet').click())"); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
+                    await pg.evaluate("document.dispatchEvent(new KeyboardEvent('keydown', {key:',', ctrlKey:true, bubbles:true}))"); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
                     await pg.locator('.shapepick [data-shape=%s]' % shape).click(); await pg.wait_for_timeout(150)
                     demo = await pg.evaluate(KEYS_SHAPE, '#shapeDemo')
                     await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
@@ -142,7 +142,7 @@ async def main():
             await open_tiny(pg, URL)
             check(await pg.evaluate("() => !!document.querySelector('#nav > .menus') && !document.querySelector('#insp > .menus')"), 'phone%s: menus above the pages, as before' % (', large text' if big else ''))
             for shape in ('round', 'square'):
-                await pg.evaluate("(document.querySelector('#bTool').click(), document.querySelector('#bSet').click())"); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
+                await pg.evaluate("document.dispatchEvent(new KeyboardEvent('keydown', {key:',', ctrlKey:true, bubbles:true}))"); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
                 await pg.locator('.shapepick [data-shape=%s]' % shape).click(); await pg.wait_for_timeout(150)
                 demo = await pg.evaluate(KEYS_SHAPE, '#shapeDemo')
                 await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)

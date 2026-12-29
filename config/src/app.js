@@ -1384,7 +1384,7 @@ const Hub = (() => {
   function texts(){ el().setAttribute('aria-label', t('logTitle')); $('#hubLog').setAttribute('aria-label', t('logTitle')); $('#hubHelp').textContent = t('logHelp', {n:LOG_MAX}); $('#hubVer').textContent = 'EdgeTX Switcher Config ' + APP_VERSION; $('#hubClear').textContent = t('logClear'); $('#hubCopy').textContent = t('logCopy'); $('#hubClose').textContent = t('close'); if (on()){ fill(); place(); } }
   function wire(){
     $('#bTool').onclick = open; $('#hubX').onclick = $('#hubClose').onclick = close;
-    $('#bSet').onclick = () => { close(); openTool(); };
+    $('#bSet').onclick = () => openTool();
     $('#hubCopy').onclick = async () => { try { await navigator.clipboard.writeText(logText()); toast(t('logCopied')); } catch (e) { toast(t('logCopyFail')); } };
     $('#hubClear').onclick = async () => { if (await dialog(t('logClear'), h('p', {text:t('logClearQ')}), [{l:t('cancel'), v:false}, {l:t('logClear'), v:true, pri:true}], {nolog:true})){ ls.set('etxm.log', []); toast(t('logCleared')); } if (on()) fill(); };
     $('#hubLog').addEventListener('scroll', () => { if (busy || !from || $('#hubLog').scrollTop > 400) return; busy = true; requestAnimationFrame(() => { busy = false; older(); }); }, {passive:true});
@@ -1392,7 +1392,9 @@ const Hub = (() => {
     /* the keys stay in the panel */
     document.addEventListener('keydown', (e) => { if (!on() || Busy.on || $('#modal').classList.contains('open')) return; if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); return; } if (e.key === 'Tab'){ const l = [...el().querySelectorAll('button,select,[tabindex]')], i = l.indexOf(document.activeElement); if (i < 0 || (e.shiftKey ? i === 0 : i === l.length - 1)){ e.preventDefault(); l[e.shiftKey ? l.length - 1 : 0].focus(); } return; } e.stopPropagation(); if ((e.ctrlKey || e.metaKey) && ['s', 'o', 'i'].includes(e.key.toLowerCase()) && !e.shiftKey) e.preventDefault(); }, true);
   }
-  return {open, close, texts, wire, place, get on(){ return on(); }};
+  /* where the wrench is (measured even when the panel is closed): the cross of the settings comes there */
+  function slot(){ const h0 = el().hidden; if (h0){ el().style.visibility = 'hidden'; el().hidden = false; place(); } const r = $('#bSet').getBoundingClientRect(), top = $('.hubtop').getBoundingClientRect().height, w = document.documentElement.clientWidth, o = {top:r.top, width:r.width, height:r.height, side:I18N.rtl() ? r.left : w - r.right, bar:top}; if (h0){ el().hidden = true; el().style.visibility = ''; } return o; }
+  return {open, close, texts, wire, place, slot, get on(){ return on(); }};
 })();
 const openLog = () => Hub.open();
 function toast(m, withUndo){
@@ -1412,8 +1414,8 @@ function dialog(title, body, buttons, opt){
     };
     const onKey = (e) => { if (e.key === 'Escape'){ e.preventDefault(); close(null); } };
     const foot = h('footer', null, (buttons || [{l:t('ok'), v:true, pri:true}]).map(b => h('button', {class:'btn' + (b.pri ? ' pri' : '') + (b.danger ? ' danger' : ''), text:b.l, on:{click:() => close(typeof b.v === 'function' ? b.v() : b.v, b.l)}})));
-    const d = h('div', {class:'dlg', role:'dialog', 'aria-modal':'true', 'aria-label':title}, h('header', null, h('span', {class:'dt', text:title}), closeX(() => close(null))), h('div', {class:'dbody'}, typeof body === 'function' ? body(close) : body), foot);
-    m.replaceChildren(d); m.classList.add('open'); document.addEventListener('keydown', onKey);
+    const full = !!(opt && opt.full), d = h('div', {class:'dlg' + (full ? ' full' : ''), role:'dialog', 'aria-modal':'true', 'aria-label':title}, h('header', null, h('span', {class:'dt', text:title}), closeX(() => close(null))), h('div', {class:'dbody'}, typeof body === 'function' ? body(close) : body), foot);
+    m.replaceChildren(d); m.classList.toggle('full', full); m.classList.add('open'); document.addEventListener('keydown', onKey);
     m.onclick = (e) => { if (e.target === m) close(null); };
     const f = d.querySelector('input,select,textarea') || foot.querySelector('.pri'); if (f) setTimeout(() => f.focus(), 30);
   });
@@ -3023,7 +3025,7 @@ async function openTool(){
     const structLine = Struct.ok() ? t('structOn', {name:Struct.name}) + (Struct.kind === 'handle' ? ' ' + t('structRemembered') : ' ' + t('structSession'))
       : Struct.pending ? t('structPending', {name:Struct.pending.name}) : t('structOff');
     const radioSel = h('select', {class:'sel', id:'toolRadioSel', 'aria-label':t('radioLabel'), on:{change:(e) => { radioChosen(e.target.value); paintKeys(); radioOwn(); draw().then(() => { if (cmpDet.open) drawCompare(cmpBox); }); }}}, [...new Set(U.RADIOS.map(r => r.brand))].map(b => h('optgroup', {label:b}, U.RADIOS.filter(r => r.brand === b).map(r => h('option', {value:r.id, selected:r.id === P.radio, text:r.model + ' · ' + r.scr.replace('x', '×')})))));
-    const away = (f, ms) => () => { document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); setTimeout(f, ms || 60); }, rd = radioDef(), langN = (UI_LANGS.find(x => x[0] === L) || ['', ''])[1];
+    const away = (f, ms) => () => { document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})); Hub.close(); setTimeout(f, ms || 60); }, rd = radioDef(), langN = (UI_LANGS.find(x => x[0] === L) || ['', ''])[1];
     box.replaceChildren(
       grp('view', SVG.eye, t('advTitle'), langN + ' · ' + t(P.simple ? 'advSimple' : 'advFull'),
         h('div', {class:'tsrow'}, field(t('toolLang'), h('select', {class:'sel', id:'toolLangSel', on:{change:(e) => { setUiLang(e.target.value); openTool(); }}}, UI_LANGS.map(([k, n]) => h('option', {value:k, lang:k, selected:k === L, text:n})))),
@@ -3059,7 +3061,10 @@ async function openTool(){
       dirIn, imgIn, impIn);
   };
   await draw();
-  dialog(t('toolTitle'), box, [{l:t('close'), v:null, pri:true}], {nolog:true});
+  dialog(t('toolTitle'), box, [{l:t('close'), v:null, pri:true}], {nolog:true, full:true});
+  /* over the whole page, the cross exactly on the wrench */
+  const put = () => { const d = $('#modal > .dlg.full'); if (!d || !d.contains(box)){ window.removeEventListener('resize', put); return; } const s = Hub.slot(), x = d.querySelector('.dlgx'); Object.assign(x.style, {top:s.top + 'px', width:s.width + 'px', height:s.height + 'px', insetInlineEnd:s.side + 'px'}); const hd = d.querySelector('header'); hd.style.height = s.bar + 'px'; hd.style.paddingInlineEnd = s.side + s.width + 8 + 'px'; };
+  put(); window.addEventListener('resize', put);
 }
 /* tool version: checked only when the button is pressed, on the official page (the installed app); an offline copy
    gets the download page instead. Only the number of the latest version is read: nothing is sent */
@@ -3596,7 +3601,8 @@ function needsAnim(){
   const all = [...c.pages, c.footer].filter(Boolean);
   if (all.some(sec => Object.values(sec.btn).some(b => b.kind === 'def' && opt(b, 'BLINK') && !/^NO/.test(opt(b, 'BLINK').v || '')))) return true;
   if (c.status && Object.values(c.status.cells).some(cell => cell.vals.some(v => v.blink && v.blink !== 'NO'))) return true;
-  const f = S.sim && S.sim.secs.footer; if (f && f.until && Object.values(f.until).some(x => x > Date.now())) return true;
+  /* a key held for a moment, of the Footer or of a page: drawn until its light goes back */
+  if (S.sim && Object.values(S.sim.secs).some(f => f.until && Object.values(f.until).some(x => x > Date.now()))) return true;
   return false;
 }
 let animT = 0;
@@ -3607,6 +3613,7 @@ function animate(force){
     if (!S.cfg || $('#app').hidden){ clearInterval(animT); animT = 0; return; }
     const anim = needsAnim(), ph = Math.floor(Date.now() / 500) % 2;
     if (!anim && S.mode !== 'edit'){ clearInterval(animT); animT = 0; drawMain(); renderStrip(); return; }
+    stripSync();   /* a key held for a moment gives its light back, even while something else moves or the screen is out of sight */
     /* nothing is redrawn while the page scrolls, nor when the screen preview is out of sight */
     /* visibility measured here (an observer can be wrong inside some embeddings); scrolling pauses only touch devices */
     const cvr = $('#scr') && $('#scr').getBoundingClientRect(), seen = !!cvr && cvr.width > 0 && cvr.bottom > 0 && cvr.top < innerHeight;
@@ -3661,7 +3668,7 @@ function drawMain(blink){
       ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = '#FFC400'; ctx.fill();
     }
   }
-  const sw = Math.max(300, Math.round(W * k) + pad) + 'px'; for (const id of ['#strip', '#simbar']){ const el = $(id); if (el) el.style.maxWidth = sw; }
+  stripSync(); const sw = Math.max(300, Math.round(W * k) + pad) + 'px'; for (const id of ['#strip', '#simbar']){ const el = $(id); if (el) el.style.maxWidth = sw; }
   if (edit && !needsAnim()){
     if (frameCache.key !== sceneN || frameCache.w !== cv.width || frameCache.h !== cv.height || Date.now() - frameCache.t >= 2000) frameCache = {key:sceneN, ph:[null, null], w:cv.width, h:cv.height, t:Date.now()};
     const c2 = frameCache.ph[ph] || document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; c2.getContext('2d').drawImage(cv, 0, 0); frameCache.ph[ph] = c2;
@@ -3706,6 +3713,18 @@ function drawCompare(box){
   }
 }
 
+/* the light and the text of a key, from the same state as the screen */
+function keyLook(sec, i, isF){
+  const e = U.effBtn(S.cfg, sec, i, isF), toff = e && opt(e.b, 'TEXT_OFF'), label = e ? (toff && toff.v && !actOf(e, i, isF) ? toff.v : (e.b.txt || e.b.ann)) : (isF ? '' : U.emptyText(S.cfg));
+  return {e, label, led:isSix() && !isF ? (S.mode === 'test' && S.sim && S.sim.six === i ? '#FFFFFF' : null) : ledOf(sec, i, isF)};
+}
+const ledCss = (c) => c ? '--led:' + c + ';--glow:' + c + '88' : '', keyText = (label) => { const p = U.picto(label), k = h('span', {class:'kt', svg:p && p.ok ? icon(p.name, p.variant) : null}, p && p.ok ? null : breakable(U.up(label) || '·')); return k; };
+/* each time the screen is drawn or a held key is released: the keys show what the screen shows, without being made again
+   (a finger may be on one of them) */
+function stripSync(){
+  const g = $('#strip .grid'), c = S.cfg; if (!g || !c || !g._sec) return; const {sec, isF} = g._sec;
+  for (const k of g.querySelectorAll('.key')){ const i = +k.dataset.k, l = keyLook(sec, i, isF), css = ledCss(l.led), led = k.querySelector('.led'); if (led._css !== css){ led._css = css; led.style.cssText = css; } if (k._label !== l.label){ k._label = l.label; k.querySelector('.kt').replaceWith(keyText(l.label)); } }
+}
 /* ---------- strip of physical keys with stretchable bubbles ---------- */
 function actOf(e, n, isF){
   const st = S.sim && S.sim.secs[isF ? 'footer' : 'p' + S.page];
@@ -3731,7 +3750,7 @@ function renderStrip(){
   const goKey = (i) => { S.view = 'page'; S.sel = {kind:'btn', n:i}; refresh('all'); };
   const n = U.nButtons(c), map = U.buttonsMap(c).filter(x => x !== '-');
   if (!isF && !other) GRP.soon();
-  const grid = h('div', {class:'grid', style:'--n:' + n});
+  const grid = h('div', {class:'grid', style:'--n:' + n}); grid._sec = {sec, isF};
   const editing = S.mode === 'edit';
   const bubs = bubbles(sec, n, isF);
   /* long-press grouping: active only on the page where it started */
@@ -3754,21 +3773,17 @@ function renderStrip(){
     grid.append(el);
   }
   for (let i = 1; i <= n; i++){
-    const e = U.effBtn(c, sec, i, isF);
-    const toff = e && opt(e.b, 'TEXT_OFF');
-    const label = e ? (toff && toff.v && !actOf(e, i, isF) ? toff.v : (e.b.txt || e.b.ann)) : (isF ? '' : U.emptyText(c));
-    const p = U.picto(label);
-    const led = isSix() && !isF ? (S.mode === 'test' && S.sim && S.sim.six === i ? '#FFFFFF' : null) : ledOf(sec, i, isF);
+    const {e, label, led} = keyLook(sec, i, isF);
     const gpCls = gpBu ? (i >= gpBu.s && i <= gpBu.e ? ' gpin' : (i === gpBu.s - 1 || i === gpBu.e + 1) ? ' gpcand' : '') + (i === S.gp.anchor ? ' gpanchor' : '') : '';
     const isAnchor = !!(gpBu && i === S.gp.anchor);
-    const k = h('button', {class:'key c' + i + (i <= Math.ceil(n / 2) ? ' pl' : ' pr') + (e ? '' : ' unused') + (S.sel && S.sel.kind === 'btn' && S.sel.n === i && editing ? ' on' : '') + gpCls, style:'grid-column:' + i,
+    const k = h('button', {class:'key c' + i + (i <= Math.ceil(n / 2) ? ' pl' : ' pr') + (e ? '' : ' unused') + (S.sel && S.sel.kind === 'btn' && S.sel.n === i && editing ? ' on' : '') + gpCls, style:'grid-column:' + i, 'data-k':i,
       'aria-label':isAnchor ? t('gpOk') + ' (SW' + i + ')' : 'SW' + i + ' ' + (label || ''), title:isAnchor ? t('gpOk') : null,
       on:{click:(ev) => { if (lp.swallow === i){ lp.swallow = 0; ev.preventDefault(); return; } if (other){ goKey(i); return; } if (editing && S.gp){ gpTap(i); return; } if (editing){ S.sel = {kind:'btn', n:i}; refresh('all'); } else press(i, isF); },
         pointerdown:(ev) => { if (editing && !S.gp && !other) cpStart(ev, {type:'btn', ref:isF ? {kind:'footer'} : {kind:'page', i:S.page}, n:i}, null, ev.currentTarget); }}},
-      h('span', {class:'cap'}, h('span', {class:'led', style:led ? '--led:' + led + ';--glow:' + led + '88' : ''}),
+      h('span', {class:'cap'}, h('span', {class:'led', style:ledCss(led)}),
         /* grouping by long press: the green check sits inside the starting key, never between two keys */
         isAnchor ? h('span', {class:'gpok', svg:SVG.ok, 'aria-hidden':'true'}) : null),
-      h('span', {class:'kt', svg:p && p.ok ? icon(p.name, p.variant) : null}, p && p.ok ? null : breakable(U.up(label) || '·')));
+      keyText(label)); k._label = label; k.querySelector('.led')._css = ledCss(led);
     grid.append(k, h('span', {class:'kn c' + i + (!editing && USB.mutes(isF ? 'footer' : 'p' + S.page, i) ? ' nousb' : ''), 'data-kn':(isF ? 'footer' : 'p' + S.page) + ':' + i, style:'grid-column:' + i, text:'SW' + i + (map[i - 1] !== 'SW' + i ? ' → ' + map[i - 1] : '')}));
     if (!isF && !other && bubs.some(b => b.e > b.s && b.s <= i && i <= b.e)) grid.append(h('span', {class:'gval c' + i, 'data-gv':i, style:'grid-column:' + i}));
   }
@@ -3798,15 +3813,15 @@ const GRP = {tm:0, page:-1, key:'', info:{},
   },
   paint(){
     const o = this.of(S.page), ed = S.mode === 'edit' && !S.gp; for (const el of document.querySelectorAll('#strip .grole')){ const n = +(/\bbs(\d)/.exec(el.parentElement.className) || [])[1], x = o[n]; el.hidden = !(x && x.t); el.textContent = x ? x.t : ''; el.title = x ? x.t : ''; }
-    for (const el of document.querySelectorAll('#strip .gval,.gvi')){ const n = +(el.dataset.gv || el.dataset.gvi), x = o[n], v = x && x.vals[n]; el.replaceChildren(!v || !v.s ? '' : ed && x.set ? h('button', {type:'button', class:'gvb', 'aria-label':t('grpVal', {b:this.name(n)}) + ' ' + v.s, title:t('grpVal', {b:this.name(n)}), on:{click:() => this.ask(n)}}, v.s) : h('span', {text:v.s})); }
+    for (const el of document.querySelectorAll('#strip .gval,.gvi')){ const n = +(el.dataset.gv || el.dataset.gvi), x = o[n], v = x && x.vals[n]; el.replaceChildren(!v || !v.s ? '' : ed && x.set ? h('button', {type:'button', class:'gvb', 'aria-label':t('grpVal', {b:this.name(n)}) + ' ' + (v.full || v.s), title:t('grpVal', {b:this.name(n)}) + ' · ' + (v.full || v.s), on:{click:() => this.ask(n)}}, v.s) : h('span', {text:v.s, title:v.full || null})); }
   },
   name(n){ const b = S.cfg.pages[S.page].btn[n]; return b && plainTxt(b.txt) || 'SW' + n; },
   async ask(n){
-    const x = this.info[n], p = S.page; if (!x || !x.set) return; let v = x.vals[n].v; const big = h('output', {class:'gvbig', text:x.vals[n].s}), warn = h('p', {class:'help', role:'status'});
+    const x = this.info[n], p = S.page; if (!x || !x.set) return; let v = x.vals[n].v; const big = h('output', {class:'gvbig', text:x.say(v)}), warn = h('p', {class:'help', role:'status'});
     const sl = h('input', {type:'range', id:'gvRange', min:x.lo, max:x.hi, step:1, value:v, 'aria-label':t('grpVal', {b:this.name(n)}), on:{input:() => show(+sl.value)}}), show = (y) => { v = Math.max(x.lo, Math.min(x.hi, y)); sl.value = v; big.textContent = x.say(v); const z = x.twin(n, v); warn.textContent = z ? t('grpTwin', {b:z.label}) : ''; const ok = $('#modal footer .pri'); if (ok) ok.disabled = !!z; };
     const st = (d) => h('button', {type:'button', class:'btn', 'aria-label':d < 0 ? '−1' : '+1', on:{click:() => show(v + d)}}, d < 0 ? '−' : '+');
-    const ok = await dialog(t('grpVal', {b:this.name(n)}) + (x.t ? ' · ' + x.t : ''), h('div', {class:'gvask'}, big, h('div', {class:'gvrow'}, st(-1), sl, st(1)), h('p', {class:'help', text:x.sws.filter(k => k !== n && x.vals[k]).map(k => this.name(k) + ' ' + x.vals[k].s).join(' · ')}), warn), [{l:t('cancel'), v:false}, {l:t('ok'), v:true, pri:true}], {nolog:true});
-    if (ok && p === S.page && v !== x.vals[n].v){ if (x.set(n, v)){ logAdd('info', this.name(n) + ' : ' + (x.t ? x.t + ' ' : '') + x.say(v)); refresh('all'); } }
+    const ok = await dialog(t('grpVal', {b:this.name(n)}) + (x.t ? ' · ' + x.t : ''), h('div', {class:'gvask'}, big, h('div', {class:'gvrow'}, st(-1), sl, st(1)), h('p', {class:'help', text:x.sws.filter(k => k !== n && x.vals[k]).map(k => this.name(k) + ' ' + (x.vals[k].full || x.vals[k].s)).join(' · ')}), warn), [{l:t('cancel'), v:false}, {l:t('ok'), v:true, pri:true}], {nolog:true});
+    if (ok && p === S.page && v !== x.vals[n].v){ if (x.set(n, v)){ toast(this.name(n) + ' : ' + (x.t ? x.t + ' ' : '') + x.say(v)); refresh('all'); } }
   }};
 /* long press on a key (EDIT mode, pages): then touch the neighbouring keys to add them to its group or take them out */
 const lp = {timer:0, swallow:0};
@@ -5397,7 +5412,7 @@ const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, log
   onRender:() => { modeBtn(); renderTop(); if (MV.on) $('#bClose').hidden = !somethingOpen(); if ($('#drawer').classList.contains('open')) renderIssues(); fitTop(); },
   crit:critBox, themes:{list:async () => { const src = srcStruct(); return src ? srcThemes(src) : []; }, file:async (p) => { const x = W.extra.get(p.toLowerCase()); if (x) return x.data; const src = srcStruct(); return src ? src.read(p) : null; }, add:(files) => { for (const f of files) W.extra.set(f.path.toLowerCase(), f); }, drop:(folder) => { for (const k of [...W.extra.keys()]) if (k.startsWith('/themes/' + folder.toLowerCase() + '/')) W.extra.delete(k); }, photos:() => Struct.ok() ? Struct.list('/', /\.(png|jpe?g|bmp|webp)$/i) : [], photo:(p) => Struct.file(p)},
   onLeave:() => { closeIssues(); $('#bMode').hidden = true; $('#mvName').hidden = true; modelBtn(); document.body.classList.toggle('isdirty', anyDirty()); if (S.cfg){ showApp(); refresh('all'); } else showWelcome(); }});
-if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S, I18N, setUiLang, MAN_PART, T:Test, Tele:TELEUI, Sticks:STICKUI, Bip:BIP, Usb:USB, run:testRun, Snd, Lua:LUAUI, used:() => readUsed(srcStruct(), S.cfg, (MV.getSet() || {}).text, W.radio), change, refresh, zone:testZone, drawn:0, redraw:() => { thumbMem = new Map(); refresh('all'); }});   /* the browser tests look inside; never set otherwise */
+if (window.__etxTest) Object.assign(window.__etxTest, {MV, W, S, I18N, setUiLang, MAN_PART, T:Test, Tele:TELEUI, Sticks:STICKUI, Bip:BIP, Usb:USB, run:testRun, Snd, Lua:LUAUI, used:() => readUsed(srcStruct(), S.cfg, (MV.getSet() || {}).text, W.radio), change, refresh, zone:testZone, drawn:0, hits:() => ({hits, cv:$("#scr"), w:RADIO.screen(scr())[0]}), redraw:() => { thumbMem = new Map(); refresh('all'); }});   /* the browser tests look inside; never set otherwise */
 /* ---------- start ---------- */
 (async () => {
   buildChrome(); wire(); appSetup(); applyComfort();

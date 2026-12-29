@@ -149,7 +149,7 @@ button{cursor:pointer}
 .key .kt .ic{width:1.5em;height:1.5em}
 .grole{position:absolute;top:0;left:50%;transform:translate(-50%,-52%);max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 .5rem;border-radius:999px;background:var(--panel);border:1px solid color-mix(in srgb,var(--pri) 45%,transparent);color:var(--ink);font-size:.7em;font-weight:700;line-height:1.5;z-index:2;pointer-events:none}
 .grole[hidden]{display:none}
-.gval{grid-row:3;justify-self:center;font-size:.8em;font-weight:700;margin-top:.15rem;white-space:nowrap;min-height:1.2em}
+.gval{grid-row:3;justify-self:center;font-size:.7em;font-weight:700;margin-top:.15rem;white-space:nowrap;min-height:1.2em}
 .gval:empty{display:none}
 .gvb{font:inherit;color:var(--pri);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.15rem .55rem;min-height:1.9rem;cursor:pointer}
 .strip.narrow .gvb{padding:.15rem .3rem;font-size:.92em;letter-spacing:-.02em}
@@ -1052,3 +1052,25 @@ button#radioName{border:0;background:none;font-family:inherit;line-height:inheri
 /* TEST of the Model page: a key without a button */
 .mvswk.none{border:1px dashed var(--line);border-radius:10px;opacity:.6}
 .toast button{flex:none;white-space:nowrap}
+/* the settings of the tool: the whole page, the cross exactly on the wrench of the panel (Hub.slot) */
+.modal.full{padding:0;background:var(--bg)}
+.dlg.full{position:relative;width:100%;max-width:none;height:100%;max-height:none;border:0;border-radius:0;box-shadow:none;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.dlg.full>header{flex:none;align-items:center;padding:0 1rem;border-bottom:1px solid var(--line)}.dlg.full>header .dlgx{position:absolute;margin:0;min-width:0;min-height:0}
+.dlg.full>.dbody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:1rem;align-content:start}
+.dlg.full>footer{flex:none;background:var(--bg);padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom))}
+.dlg.full>.tsets,.dlg.full .tsets{grid-template-columns:repeat(auto-fit,minmax(min(34rem,100%),1fr));gap:.7rem;align-items:start}.dlg.full .tsets>.privacy{grid-column:1/-1}
+@media (max-width:700px){.dlg.full>.dbody{padding:.6rem .5rem}.dlg.full>header{padding-inline-start:.7rem}}
+/* the Model page on a large screen: the whole width, the cards side by side */
+.mvlb+.mvlb{margin-top:.6rem}
+@media (min-width:1500px){
+ .mvwrap{max-width:170rem}
+ .mvbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(36rem,100%),1fr));gap:.7rem;align-content:start}
+ .mvbody>*{grid-column:1/-1;margin-block:0}.mvbody>.mvcard:not(.mvform):not(.focus):not(#lkRanges){grid-column:auto}
+ .mvbody>.mvh3{margin-top:.5rem}.mvbody>.help{max-width:110ch}
+ .grlist{grid-template-columns:repeat(auto-fill,minmax(min(32rem,100%),1fr))}
+ .mvoutrow{grid-template-columns:minmax(4.5rem,7rem) minmax(4rem,1fr) 8.6rem}
+ .mvlcol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem 1.4rem;align-items:start}.mvlb+.mvlb{margin-top:0}
+ .mvlive{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wrart{max-width:min(66rem,max(43rem,(100dvh - 19rem) * 1.25))}
+}
+@media (min-width:1750px){.mvlive{grid-template-columns:5fr 4fr}.mvlcol:first-child{grid-template-columns:repeat(3,minmax(0,1fr))}.mvlcol:last-child{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}

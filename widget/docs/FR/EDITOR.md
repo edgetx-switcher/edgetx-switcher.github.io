@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.22.1
+Version 0.22.2
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre l'ensemble d'un modèle (fichier des boutons, modèle EdgeTX, réglages de la radio) depuis votre copie de la carte ou depuis la radio, vous le modifiez d'un clic, et il sauvegarde tout ensemble. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -354,7 +354,7 @@ Au-dessus de l'écran, les touches d'un même groupe sont réunies dans une **bu
 
 Le type du groupe, RADIO ou EXCLUSIVE, se choisit dans ses réglages.
 
-**Le réglage appartient au groupe, la valeur au bouton.** Quand le modèle est ouvert, ce que le groupe commande est écrit sur sa bulle (par exemple « Limiter les gaz »), et la valeur de chaque bouton est écrite sous lui (60 %, 80 %…). Touchez une valeur pour la changer avec un curseur ; le même curseur se trouve dans **Relier**. Les gestes sur la bulle suffisent :
+**Le réglage appartient au groupe, la valeur au bouton.** Quand le modèle est ouvert, ce que le groupe commande est écrit sur sa bulle (par exemple « Limiter les gaz »), et la valeur de chaque bouton est écrite sous lui (60 %, 80 %, PIDMIN…). C'est le nom donné à sa ligne dans le modèle quand elle en a un, sinon la valeur elle-même. Touchez une valeur pour la changer avec un curseur ; le même curseur se trouve dans **Relier**. Les gestes sur la bulle suffisent :
 
 - un bouton **ajouté** à un groupe prend son réglage, avec une valeur proposée entre celles qui existent déjà ;
 - un bouton **sorti** d'un groupe ne commande plus rien : sa bulle est en pointillés, il est prêt à être relié. Remis dans le groupe, il retrouve sa valeur, même après la fermeture de l'éditeur : elle est gardée sur cet appareil, pas dans le fichier ;
@@ -954,7 +954,7 @@ L'éditeur demande toujours confirmation avant de fermer un ensemble ou de quitt
 
 ## Les réglages de l'outil
 
-L'engrenage ⚙️, tout à droite de la barre du haut, puis la clé 🔧 ouvrent les réglages de l'éditeur. Ils ne changent rien au fichier de la radio. L'aide de chaque partie est derrière le **?** placé à côté de son titre. En bas, ils indiquent la version de l'éditeur et celle d'EdgeTX Switcher qu'il installe ; le même texte s'affiche en survolant le nom de l'outil, en haut à gauche, et dans le journal. Dessous : l'adresse de la page officielle et **Signaler un problème** (voir [Signaler un problème](#signaler-un-problème)).
+L'engrenage ⚙️, tout à droite de la barre du haut, puis la clé 🔧 ouvrent les réglages de l'éditeur, sur toute la page ; la croix qui les referme prend la place de la clé. Ils ne changent rien au fichier de la radio. L'aide de chaque partie est derrière le **?** placé à côté de son titre. En bas, ils indiquent la version de l'éditeur et celle d'EdgeTX Switcher qu'il installe ; le même texte s'affiche en survolant le nom de l'outil, en haut à gauche, et dans le journal. Dessous : l'adresse de la page officielle et **Signaler un problème** (voir [Signaler un problème](#signaler-un-problème)).
 
 Les réglages sont repliés par thème. Touchez une ligne pour l'ouvrir ; ce qui est choisi est écrit au bout. La croix en haut à droite ferme la fenêtre des réglages, comme toutes les autres fenêtres.
 
@@ -1055,6 +1055,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.22.2 | **Lumières** : la lumière d'une touche est toujours celle de ce que l'écran dessine ; une touche à impulsion reprend sa couleur dès qu'elle est relâchée, même si autre chose bouge à l'écran. **Réglages de l'outil** (clé) : ils s'ouvrent sur toute la page, et leur croix prend exactement la place de la clé ; les fermer ramène au panneau de l'engrenage. **Groupes** : sous un bouton, le nom de sa ligne dans le modèle (PIDMIN, PIDMID, PIDMAX…) au lieu d'une impulsion en µs, en caractères plus petits ; l'impulsion reste dans le curseur et dans la bulle d'aide. **Grands écrans** : la page Modèle utilise toute la largeur : cartes côte à côte, radio plus grande dans **Relier**, tout le TEST d'un seul coup d'œil. |
 | 0.22.1 | **Adresse d'essai** (`#demo`) : l'exemple s'ouvre avec un vrai modèle de drone ; les valeurs des boutons, **Relier**, les manches et toute la page Modèle s'essaient sans radio. Sans réglages de radio, le modèle est lu pour la radio choisie dans l'éditeur. |
 | 0.22.0 | **L'engrenage** ouvre aussitôt un seul panneau sur toute la page : le journal, les langues, les manuels (livre) et les réglages (clé) ; il devient la croix qui le referme. Le bouton qui ferme le fichier a son propre dessin. **Groupes** : ce que commande un groupe est écrit sur sa bulle, et la valeur de chaque bouton sous lui, réglée par un curseur, sur la page Boutons et dans **Relier**. Un bouton ajouté à un groupe prend son réglage avec une valeur proposée ; sorti, il est libre ; remis, il retrouve sa valeur, même après la fermeture de l'éditeur ; les lignes du modèle suivent, et **Annuler** défait tout en une fois. **Adresse d'essai** : `https://edgetx-switcher.github.io/#demo` ouvre l'exemple en TEST. |
 | 0.21.4 | **Groupes** : sortir un bouton de son groupe ne provoque plus l'erreur « GV déjà utilisée » ; sa valeur attend et revient avec lui. **Footer** : aucun onglet, aucune page ne change plus son interrupteur, le même sur les pages Boutons et Modèle. **TEST** de la page Modèle : les touches du menu Footer sont à leur place, cases vides comprises. **Toutes les fenêtres** ont une croix en haut à droite, toujours visible. **Téléphone** : une fois confirmé, Quitter ferme vraiment l'éditeur, sans le message noir. |

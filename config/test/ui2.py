@@ -45,7 +45,7 @@ async def main():
     await pg.screenshot(path=f'{SHOTS}/20_new.png')
     txt=await pg.evaluate("document.querySelector('#bCheck').textContent")
     print('check:',txt)
-    await pg.click('#bTool'); await pg.click('#bSet'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD); await pg.click('text=Afficher le texte du fichier'); await pg.wait_for_timeout(300)
+    await pg.keyboard.press('Control+,'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD); await pg.click('text=Afficher le texte du fichier'); await pg.wait_for_timeout(300)
     t=await pg.input_value('#textview textarea'); print(t)
     # inject an error via text
     await pg.fill('#textview textarea', t.replace('SW1 = ','SW1 = bad name, ',1)); await pg.click('text=Appliquer ce texte'); await pg.wait_for_timeout(300)

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Instrukcja edytora
 
-Wersja 0.22.1
+Wersja 0.22.2
 
 > Ta instrukcja została przetłumaczona z pomocą AI i nie była sprawdzona przez native speakera. W razie wątpliwości wiążące są instrukcje po [angielsku](../EN/EDITOR.md) i [francusku](../FR/EDITOR.md). Nazwy menu EdgeTX pozostają po angielsku. Obrazy pokazują edytor po angielsku.
 
@@ -356,7 +356,7 @@ Nad ekranem klawisze jednej grupy są zebrane w **dymku**. Grupę można utworzy
 
 Rodzaj grupy, RADIO lub EXCLUSIVE, wybiera się w jej ustawieniach.
 
-**Ustawienie należy do grupy, wartość do przycisku.** Gdy model jest otwarty, na dymku widać, czym steruje grupa, a pod każdym przyciskiem jego wartość (60 %, 80 %…). Dotknij wartości, aby zmienić ją suwakiem; ten sam suwak jest w części połączeń modelu. Wystarczą gesty na dymku:
+**Ustawienie należy do grupy, wartość do przycisku.** Gdy model jest otwarty, na dymku widać, czym steruje grupa, a pod każdym przyciskiem jego wartość (60 %, 80 %, PIDMIN…). Dotknij wartości, aby zmienić ją suwakiem; ten sam suwak jest w części połączeń modelu. Wystarczą gesty na dymku:
 
 - przycisk **dodany** do grupy przejmuje jej ustawienie, z proponowaną wartością pomiędzy już istniejącymi;
 - przycisk **wyjęty** z grupy niczym już nie steruje: jego dymek jest kropkowany, można go połączyć. Po powrocie do grupy odzyskuje swoją wartość, także po zamknięciu edytora: jest ona zapisana na tym urządzeniu, nie w pliku;

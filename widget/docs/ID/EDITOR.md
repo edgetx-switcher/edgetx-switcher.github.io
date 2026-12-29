@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Panduan editor
 
-Versi 0.22.1
+Versi 0.22.2
 
 > Panduan ini diterjemahkan dengan bantuan AI dan belum diperiksa oleh penutur asli. Bila ragu, panduan dalam bahasa [Inggris](../EN/EDITOR.md) dan [Prancis](../FR/EDITOR.md) menjadi rujukan. Nama menu EdgeTX tetap dalam bahasa Inggris. Gambar-gambar menampilkan editor dalam bahasa Inggris.
 
@@ -356,7 +356,7 @@ Di atas layar, tombol dalam satu grup dikumpulkan dalam **gelembung**. Ada dua c
 
 Jenis grup, RADIO atau EXCLUSIVE, dipilih di pengaturannya.
 
-**Pengaturan milik grup, nilai milik tombol.** Saat model terbuka, fungsi yang dikendalikan grup tertulis di gelembungnya, dan nilai setiap tombol tertulis di bawahnya (60 %, 80 %…). Sentuh sebuah nilai untuk mengubahnya dengan penggeser; penggeser yang sama ada di bagian penghubungan model. Gerakan pada gelembung sudah cukup:
+**Pengaturan milik grup, nilai milik tombol.** Saat model terbuka, fungsi yang dikendalikan grup tertulis di gelembungnya, dan nilai setiap tombol tertulis di bawahnya (60 %, 80 %, PIDMIN…). Sentuh sebuah nilai untuk mengubahnya dengan penggeser; penggeser yang sama ada di bagian penghubungan model. Gerakan pada gelembung sudah cukup:
 
 - tombol yang **ditambahkan** ke grup mengambil pengaturannya, dengan nilai usulan di antara nilai yang sudah ada;
 - tombol yang **dikeluarkan** dari grup tidak lagi mengendalikan apa pun: gelembungnya bertitik-titik dan siap dihubungkan. Jika dikembalikan, tombol mendapatkan nilainya lagi, bahkan setelah editor ditutup: nilai disimpan di perangkat ini, bukan di berkas;

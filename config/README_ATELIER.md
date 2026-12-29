@@ -1,4 +1,4 @@
-# Atelier de développement — EdgeTX Switcher Config, éditeur de paramétrage (v0.22.1)
+# Atelier de développement — EdgeTX Switcher Config, éditeur de paramétrage (v0.22.2)
 
 *English summary: this folder holds the editor (`src/`), its test bench (`test/`), its tools and the reference copy of the radio script (`reference/`). Quick start: `sh install.sh` then `sh run_tests.sh`. See also [../DEVELOPMENT.md](../DEVELOPMENT.md).*
 
@@ -149,7 +149,7 @@ Les copies d'écran des essais sont écrites dans `shots/`. Limite : la phase 4 
 - **Fichier de l'utilisateur** : un fichier non modifié est réécrit octet pour octet ; une modification ne touche que sa ligne ; une section inconnue reste à sa place. Avant chaque écriture, le texte produit est relu et comparé ; sinon rien n'est écrit.
 - **Démarrage** : toujours en mode SIMULATION. Seuls « Nouveau » et un clic sur une erreur à corriger passent en édition.
 - **Textes** : en français et en anglais dans `src/i18n.js`, ton factuel et neutre, pour tout public (aucune référence à une installation personnelle). Une clé de texte ne doit pas en écraser une autre (vérifier qu'elle n'existe pas déjà). Après tout changement de texte : `node tools/lang_keys.js` met à jour `src/lang/keys.json`, et `node tools/lang_keys.js <code>` donne les textes à traduire dans `src/lang/<code>.json` ; `build.py` refuse une langue incomplète. Les pages des manuels en ligne sont faites par `tools/make_docs.py`.
-- **Versions** : numéro de l'éditeur dans `VERSION` (v0.22.1) et dans la fiche du projet ; numérotation : le dernier chiffre pour une évolution moyenne, celui du milieu pour une très grosse évolution ou quand le dernier est à 9 ; nom de l'outil livré : toujours `index.html`.
+- **Versions** : numéro de l'éditeur dans `VERSION` (v0.22.2) et dans la fiche du projet ; numérotation : le dernier chiffre pour une évolution moyenne, celui du milieu pour une très grosse évolution ou quand le dernier est à 9 ; nom de l'outil livré : toujours `index.html`.
 
 ## Essais d'interface et visite guidée
 

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manual do editor
 
-Versão 0.22.1
+Versão 0.22.2
 
 > Este manual foi traduzido com ajuda de IA e não foi revisto por um falante nativo. Em caso de dúvida, os manuais em [inglês](../EN/EDITOR.md) e em [francês](../FR/EDITOR.md) são a referência. Os nomes dos menus do EdgeTX ficam em inglês. As imagens mostram o editor em inglês.
 
@@ -356,7 +356,7 @@ Por cima do ecrã, as teclas de um mesmo grupo estão reunidas numa **bolha**. H
 
 O tipo do grupo, RADIO ou EXCLUSIVE, escolhe-se nas suas definições.
 
-**A definição pertence ao grupo, o valor ao botão.** Com o modelo aberto, o que o grupo comanda está escrito na sua bolha, e o valor de cada botão por baixo dele (60 %, 80 %…). Toque num valor para o alterar com um cursor; o mesmo cursor está na parte das ligações do modelo. Bastam os gestos na bolha:
+**A definição pertence ao grupo, o valor ao botão.** Com o modelo aberto, o que o grupo comanda está escrito na sua bolha, e o valor de cada botão por baixo dele (60 %, 80 %, PIDMIN…). Toque num valor para o alterar com um cursor; o mesmo cursor está na parte das ligações do modelo. Bastam os gestos na bolha:
 
 - um botão **acrescentado** a um grupo toma a sua definição, com um valor proposto entre os que já existem;
 - um botão **retirado** de um grupo já não comanda nada: a sua bolha fica pontilhada, pronto a ser ligado. De volta ao grupo recupera o seu valor, mesmo depois de fechar o editor: fica guardado neste dispositivo, não no ficheiro;
