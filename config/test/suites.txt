@@ -26,6 +26,7 @@ beep             3  node test/beep.js
 follow          40  node test/follow.js
 tele             3  node test/tele.js
 profiles         1  node test/profiles.js
+newmodel         1  node test/newmodel.js
 widget_lua       1  python3 test/widget_lua.py
 ui              46  python3 test/ui.py
 ui2             11  python3 test/ui2.py
@@ -123,13 +124,19 @@ ui49:tool      200  python3 test/ui49.py tool
 ui49:names      15  python3 test/ui49.py names
 ui49:choice     40  python3 test/ui49.py choice
 ui49:narrow     30  python3 test/ui49.py narrow
+ui49:fit       110  python3 test/ui49.py fit
 ui49:wide       60  python3 test/ui49.py wide
-ui50:first        45  python3 test/ui50.py first
-ui50:resume       20  python3 test/ui50.py resume
-ui50:draft        20  python3 test/ui50.py draft
-ui50:copy         62  python3 test/ui50.py copy
-ui50:demo         50  python3 test/ui50.py demo
-ui50:where        90  python3 test/ui50.py where
+ui50:first     150  python3 test/ui50.py first
+ui50:resume     60  python3 test/ui50.py resume
+ui50:path       20  python3 test/ui50.py path
+ui50:change     45  python3 test/ui50.py change
+ui50:whole      45  python3 test/ui50.py whole
+ui50:make       95  python3 test/ui50.py make
+ui50:backup     30  python3 test/ui50.py backup
+ui50:inside     35  python3 test/ui50.py inside
+ui50:menu       75  python3 test/ui50.py menu
+ui50:demo       60  python3 test/ui50.py demo
+ui50:where     110  python3 test/ui50.py where
 render         124  python3 test/render.py
 uiinstall       17  python3 test/uiinstall.py
 app_pwa          6  python3 test/app_pwa.py

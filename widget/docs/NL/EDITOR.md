@@ -1,10 +1,10 @@
 # EdgeTX Switcher Config — Handleiding van de editor
 
-Versie 0.23.0
+Versie 0.24.0
 
 > Deze handleiding is met hulp van AI vertaald en niet door een moedertaalspreker nagelezen. Bij twijfel gelden de handleidingen in het [Engels](../EN/EDITOR.md) en het [Frans](../FR/EDITOR.md). De namen van de EdgeTX-menu’s blijven in het Engels. De afbeeldingen tonen de editor in het Engels.
 
-**Stel EdgeTX Switcher in terwijl u het scherm van uw zender ziet.** EdgeTX Switcher Config opent de set van een model (knoppenbestand, EdgeTX-model, zenderinstellingen) uit uw kopie van de kaart of van de zender, u wijzigt hem met een klik, en alles wordt samen opgeslagen. Hij kan ook het script installeren en het EdgeTX-model aanvullen. Hij werkt op computer en telefoon, zonder internetverbinding.
+**Stel EdgeTX Switcher in terwijl u het scherm van uw zender ziet.** EdgeTX Switcher Config werkt aan een project: een kopie van de bestanden van uw zender, bewaard op uw apparaat. U wijzigt de configuratie, het EdgeTX-model en de instellingen van de zender met een klik; de editor slaat alles samen op en schrijft het daarna in de zender. Hij kan ook het script installeren en het EdgeTX-model aanvullen. Hij werkt op computer en telefoon, zonder internetverbinding.
 
 **Uw bestanden en instellingen verlaten uw apparaat nooit. Er wordt niets via internet verstuurd.** De editor werkt volledig zonder verbinding, zelfs in de vliegtuigmodus. Vóór het schrijven leest hij alleen het nummer van zijn nieuwste versie, om zich zo nodig bij te werken.
 
@@ -19,8 +19,8 @@ Versie 0.23.0
 7. [De aanraakmodus en de bovenbalk](#de-aanraakmodus-en-de-bovenbalk)
 8. [Zenders met een 6-standenschakelaar](#zenders-met-een-6-standenschakelaar)
 9. [Controleren](#controleren)
-10. [De werkplek en de set](#de-werkplek-en-de-set)
-11. [Openen of importeren](#openen-of-importeren)
+10. [Het project](#het-project)
+11. [Het menu Project](#het-menu-project)
 12. [Opslaan of exporteren](#opslaan-of-exporteren)
 13. [Het EdgeTX-model](#het-edgetx-model)
 14. [Een bediening met een doel verbinden](#een-bediening-met-een-doel-verbinden)
@@ -45,7 +45,7 @@ Versie 0.23.0
 | 👀 **U ziet het resultaat** | Het voorbeeld kopieert het scherm van de zender pixel voor pixel, met dezelfde lettertypen en dezelfde indeling. |
 | 🎮 **U probeert het vóór de vlucht** | In de TEST-modus reageren knoppen, pagina's, Footer-menu, vergrendeling en aanraakmodus zoals op de zender, gesproken meldingen inbegrepen. |
 | ✅ **U slaat op zonder fouten** | Het bestand wordt precies zo gecontroleerd als op de zender, met dezelfde meldingen. Ook het EdgeTX-model wordt gecontroleerd. |
-| 💾 **Alles gaat samen** | De editor werkt op een werkplek (de structuur van Companion of de zender): EdgeTX Switcher, knoppen, EdgeTX-model, zenderinstellingen en gebruikte bestanden worden samen gelezen, opgeslagen en gekopieerd, nooit half. |
+| 💾 **Alles hoort bij elkaar** | De editor werkt aan een project, een kopie van de bestanden van de zender: EdgeTX Switcher, zijn configuratie, het EdgeTX-model, de instellingen van de zender en de gebruikte bestanden worden samen gelezen, opgeslagen en gekopieerd, nooit half. |
 | 🧩 **Het model wordt aangevuld** | Knoppen SW1 tot SW6, logische schakelaars en speciale functies worden voor u ingesteld, zonder aan te raken wat u met de hand hebt ingesteld. |
 | 🔌 **Eén bediening, één behoefte** | U verbindt een schakelaar met een kabel met "Arm", "Flight mode" of "Flaps"; de editor schrijft de logische schakelaars en de kanalen. |
 | 🔗 **De knoppen zijn aan de kanalen gekoppeld** | De editor zegt wat elke knop verstuurt, schrijft de mixen voor u en geeft de bereiken die u in de vluchtcontroller invoert. |
@@ -81,7 +81,7 @@ Volledig offline: `EdgeTX-Switcher-Config-App.zip` op de [downloadpagina](https:
 | 📱 **iPhone** of **iPad** | "iPhone of iPad" |
 | 🪟 **Windows**-, 🍎 **Mac**- of 🐧 **Linux**-computer | "Computer: vanaf de pagina van de editor" of "Computer: 100% offline" |
 
-Aanbevolen browser: **Google Chrome** of **Microsoft Edge**. Alleen die schrijven rechtstreeks naar de SD-kaart van de zender. Andere browsers werken ook, maar opgeslagen bestanden komen dan in de downloadmap.
+Aanbevolen browser: **Google Chrome** of **Microsoft Edge**. Alleen die schrijven rechtstreeks naar de SD-kaart van de zender. Andere browsers werken ook, maar geven geen toegang tot mappen (zie [Zonder toegang tot mappen](#zonder-toegang-tot-mappen)).
 
 De namen van menu's kunnen per browserversie iets verschillen.
 
@@ -97,7 +97,7 @@ De namen van menu's kunnen per browserversie iets verschillen.
 
 Dat is alles. Open de editor voortaan via zijn pictogram: hij opent schermvullend en werkt zonder internet.
 
-Op een telefoon komen opgeslagen bestanden in de map **Downloads**. Kopieer ze daarna naar de map `/SCRIPTS/SWPAGE/` van de SD-kaart van de zender.
+Op een telefoon komen volledige reservekopieën en controlebladen in de map **Downloads**.
 
 **Zonder internetadres:** kopieer `index.html` naar de telefoon, bijvoorbeeld naar Downloads, en open het met Chrome vanuit de bestandsbeheerder.
 
@@ -107,7 +107,7 @@ Op een telefoon komen opgeslagen bestanden in de map **Downloads**. Kopieer ze d
 - in de balk blijven alleen de actieknoppen, die de breedte delen, ook bij grote tekst: het model, zijn map en zijn toestand (opgeslagen of niet) staan op een regel vlak onder de balk, taal, documentatie, logboek en instellingen van het programma zitten achter het tandwiel ⚙️; een oranje punt op **Opslaan · Exporteren** wijst op niet-opgeslagen wijzigingen;
 - lange hulpteksten zijn samengevat in enkele woorden gevolgd door een **?**: raak dat aan om de hele hulp te lezen.
 
-**Toegang tot de SD-kaart op Android.** Chrome op Android vraagt bij elke opening van de editor opnieuw toegang tot de map van de SD-kaart: dat is een veiligheidsregel van de browser die de editor niet kan opheffen. Daarom geeft op de startpagina één tik op **Hervatten** toegang tot de map en opent die uw werk weer: het model, zijn achtergrondfoto en de nog niet opgeslagen wijzigingen.
+**Toegang tot het project op Android.** Chrome op Android vraagt bij elke start van de editor opnieuw om toegang tot de projectmap: dat is een veiligheidsregel van de browser, die de editor niet kan opheffen. Op de startpagina geeft één tik op **Hervatten** daarom toegang tot de map en opent uw werk weer: het model, de achtergrond en de nog niet opgeslagen wijzigingen.
 
 Een vinger op de toetsen SW1 tot SW6 laat de pagina scrollen, zoals overal. Een toets lang indrukken kopieert hem nog steeds.
 
@@ -125,7 +125,7 @@ Een vinger op de toetsen SW1 tot SW6 laat de pagina scrollen, zoals overal. Een 
 
 Dat is alles. Open de editor voortaan via zijn pictogram.
 
-Op iPhone en iPad kan de editor niet rechtstreeks naar de SD-kaart schrijven: opgeslagen bestanden komen in de app **Files** (map Downloads). Kopieer ze daarna naar de map `/SCRIPTS/SWPAGE/` van de SD-kaart van de zender, bijvoorbeeld met een computer.
+Op iPhone en iPad geeft de browser geen toegang tot mappen: de editor bewaart uw projecten in de app. Om een project in de zender te schrijven, maakt u een **Volledige reservekopie (.tar.gz)** en kopieert u de inhoud met een computer naar de SD-kaart (zie [Zonder toegang tot mappen](#zonder-toegang-tot-mappen)).
 
 Op iPhone en iPad werkt alleen de pagina van de editor: deze apparaten openen de editor niet uit een bestand. Dit is nog niet op een echte iPhone of iPad geprobeerd; als iets niet werkt, meld het dan.
 
@@ -167,7 +167,7 @@ Zet na de installatie de wifi uit (of de vliegtuigmodus aan) en open de editor v
 
 ### Zonder iets te installeren
 
-Op een computer opent een dubbelklik op `index.html` de editor in de browser. Dat is handig om hem te proberen. De map van de SD-kaart moet u dan elke keer kiezen.
+Op een computer opent een dubbelklik op `index.html` de editor in de browser. Dat is handig om hem te proberen. De browser vraagt dan elke keer opnieuw om toegang tot de projectmap.
 
 ### Als de installatie niet lukt
 
@@ -178,30 +178,37 @@ Op een computer opent een dubbelklik op `index.html` de editor in de browser. Da
 
 ## Eerste stappen
 
-Bij het openen stelt de editor één vraag: waar staan de bestanden van uw zender?
+**Een project is een werkkopie van de bestanden van uw zender, bewaard op uw apparaat.** Het brengt drie dingen samen die altijd bij elkaar horen: de structuur van de SD-kaart, het EdgeTX-model en de EdgeTX Switcher-configuratie. U werkt aan het project en schrijft het daarna in de zender. De editor werkt nooit rechtstreeks in de zender.
 
-| Keuze | Voor |
+Tik de eerste keer op **Nieuw project**:
+
+| Stap | |
 | --- | --- |
-| **In mijn zender** | Drie stappen: de zender aansluiten, zijn station kiezen, kiezen waar de kopie komt. De bestanden worden gekopieerd, daarna opnieuw gelezen en vergeleken. Logboeken, schermafbeeldingen, firmware en de stemmen van de andere talen blijven weg. Een kopie die er al is, wordt nooit vervangen. **Rechtstreeks in de zender werken, zonder kopie** opent de kaart zelf. |
-| **Al op dit apparaat** | De map kiezen: een kopie van de SD-kaart of de structuur van Companion. Knoppen, model en instellingen worden samen gelezen. Is er maar één model, dan opent het vanzelf; anders toont de lijst ze. |
-| **Proberen zonder zender** | De demo: een volledig model om alles te proberen. Er wordt niets opgeslagen, en uw bestanden en instellingen blijven opzij. **Demo verlaten** geeft ze ongewijzigd terug. |
-| **Op een andere manier openen** | Een volledige reservekopie, een kopie van Companion (`.etx`), een model (`.yml`), alleen een knoppenbestand (`.txt`), een kant-en-klaar profiel (quad, tinywhoop, vliegtuig, zweefvliegtuig, helikopter, auto…), een nieuw bestand of een bestand dat al op dit apparaat bewaard is. |
+| **1. Uitgangsstructuur** | De via USB aangesloten zender, een map van het apparaat (de structuur van Companion, een kopie van de SD-kaart) of een reservekopie. De editor controleert of het echt de structuur van een zender is. Er wordt niets in gewijzigd. |
+| **2. Model en configuratie** | Het EdgeTX-model: het model dat op de zender is gekozen, wordt voorgesteld. De configuratie ervan: **Die van de structuur behouden**, **Beginnen met een profiel** (quad, tinywhoop, vliegtuig, zweefvliegtuig, helikopter, auto…) of **Nieuw, leeg**. |
+| **3. Projectmap** | Waar het project op dit apparaat komt. Een structuur die er al is, wordt nooit vervangen. |
+
+**Het project maken** kopieert de bestanden, leest ze opnieuw en vergelijkt ze. Logboeken, schermafbeeldingen, firmware en de stemmen van de andere talen blijven weg.
+
+Hebt u de structuur van een zender al in een map van dit apparaat, bijvoorbeeld die van Companion? **Een project openen** opent haar zoals ze is.
 
 ![Het beginscherm van de editor](../EN/img/editor_home.jpg)
 
 ![De bestanden van de zender kopiëren](../EN/img/editor_steps.jpg)
 
-**De volgende keren.** Helemaal bovenaan toont een grote knop **Hervatten** het model, zijn map en de datum: hij opent alles weer, ook de nog niet opgeslagen wijzigingen. **Een ander model kiezen** toont de andere modellen van dezelfde map. Als er wijzigingen wachten, vraagt de editor wat ermee moet gebeuren voordat iets anders wordt geopend.
+**De volgende keren.** Een grote knop **Hervatten** toont het model en de datum: hij opent alles weer, ook de nog niet opgeslagen wijzigingen. Daaronder toont **Projectmap** waar het project staat, en **Wijzigen** opent een ander.
+
+**Het pad van de map.** Een browser geeft de editor alleen de naam van een map, nooit het pad. Tik op een computer op het potlood naast de map en plak één keer het volledige pad: de editor controleert of het naar deze map leidt, bewaart het op dit apparaat en toont het overal. Een symbool onderscheidt de hoofdmap van een kaart of schijf van een gewone map.
 
 ![Hervatten](../EN/img/editor_resume.jpg)
 
-**Waar u aan werkt.** Het model, zijn map en de vermelding “opgeslagen” of “niet opgeslagen” zijn altijd zichtbaar, op de pagina Knoppen en op de pagina Model: naast de naam in de bovenbalk, of op een regel vlak eronder op een telefoon en in een smal venster. Raak die regel aan om iets anders te openen.
+**Waaraan u werkt.** Het model, het project en de vermelding “opgeslagen” of “niet opgeslagen” zijn altijd zichtbaar, op de pagina Knoppen en op de pagina Model: naast de naam in de bovenste balk, of op een regel er vlak onder op een telefoon en in een smal venster. Tik op die regel om het menu **Project** te openen.
 
-Later staat alles in de twee menu's van de bovenbalk, **Openen · Importeren** en **Opslaan · Exporteren**, gelijk op de pagina Knoppen en op de pagina Model. U kunt ook een `.txt`-bestand of een volledige back-up op de pagina laten vallen. Bij de eerste start stelt een korte rondleiding het scherm voor; u kunt hem opnieuw tonen vanuit de instellingen van het hulpmiddel.
+Later staat alles in de twee menu's van de bovenste balk, **Project** en **Opslaan · Exporteren**, dezelfde op de pagina Knoppen en op de pagina Model. Een volledige reservekopie die u op de pagina neerzet, wordt het beginpunt van een nieuw project; een los bestand wordt niet geopend, want het hoort bij zijn model en zijn structuur. Bij de eerste start laat een korte rondleiding het scherm zien; u kunt haar opnieuw bekijken via de instellingen van het gereedschap.
 
 Om bij de SD-kaart te komen, sluit u de zender via USB aan en kiest u op de zender de modus **USB Storage**: de kaart verschijnt als een USB-stick.
 
-**De werkplek.** Dat is de map waaruit de editor alles leest en waarin **Opslaan** alles schrijft: de structuur van EdgeTX Companion op de computer, of de SD-kaart van de zender zelf (een station zoals `E:`). Kies haar op de startpagina, in het menu **Openen · Importeren** of in de instellingen van het hulpmiddel (⚙️ > 🔧). De editor controleert of de gekozen map de hoofdmap van een EdgeTX-kaart is (bestand `edgetx.sdcard.version`, mappen `MODELS`, `SCRIPTS`…); zo niet, dan zegt hij dat, en **Toch gebruiken** neemt haar zoals ze is. Zie [De werkplek en de set](#de-werkplek-en-de-set).
+**Een project staat nooit in de hoofdmap van een kaart of schijf.** Het is een map van uw apparaat. Kiest u de zender zelf, dan stelt de editor voor er een nieuw project van te maken. Hij controleert ook of de gekozen map echt de structuur van een zender is (bestand `edgetx.sdcard.version`, mappen `MODELS`, `SCRIPTS`…); zo niet, dan weigert hij haar en zegt dat. Zie [Het project](#het-project).
 
 **Het werkscherm** leest u van links naar rechts:
 
@@ -211,7 +218,7 @@ Om bij de SD-kaart te komen, sluit u de zender via USB aan en kiest u op de zend
 
 Op een telefoon of in een smal venster staan deze tabbladen (**Globaal**, **Footer**, **Status**, **Balk**) boven de pagina's.
 
-De **zender** wordt vanzelf herkend als u een zender of een structuur opent. Klik om een andere te kiezen op de naam, onder de bestandsnaam (of ⚙️ > 🔧 > **Zender en schermformaten**): elke zender heeft een eigen regel, ook als twee zenders hetzelfde scherm hebben. Het voorbeeld neemt de grootte van het scherm aan, en de toetsen nemen de vorm van de knoppen aan als die bekend is ([details](#instellingen-van-het-gereedschap)).
+De **zender** wordt vanzelf herkend wanneer u een project opent. Klik om een andere te kiezen op de naam, onder de bestandsnaam (of ⚙️ > 🔧 > **Zender en schermformaten**): elke zender heeft een eigen regel, ook als twee zenders hetzelfde scherm hebben. Het voorbeeld neemt de grootte van het scherm aan, en de toetsen nemen de vorm van de knoppen aan als die bekend is ([details](#instellingen-van-het-gereedschap)).
 
 Elke instelling heeft achter een kleine **?** een hulptekst van één zin, met een link naar het deel van de handleiding. **Grote tekst** (grote tekst) en altijd zichtbare hulp zet u aan in de instellingen van het hulpmiddel.
 
@@ -255,7 +262,7 @@ Sommige zenders hebben een ring van leds rond elke stick. EdgeTX verlicht die me
 
 - **Pagina Knoppen**: als de zender deze leds heeft en het model ze gebruikt, wordt aan elke kant van **Terugzetten** een stick getekend.
 - **Pagina Model**, deel **TEST**: de twee sticks worden altijd getekend, met hun trims; de ring brandt als de zender er een heeft.
-- **De echte scripts draaien**, die van de SD-kaart van de werkplek, 20 keer per seconde zoals op de zender. Start een knop een andere speciale functie, dan verandert het licht meteen. Heeft de werkplek deze map niet, dan gebruikt de editor de scripts die bij EdgeTX horen.
+- **De echte scripts draaien**, die van het project, 20 keer per seconde zoals op de zender. Start een knop een andere speciale functie, dan verandert het licht meteen. Heeft het project deze map niet, dan gebruikt de editor de scripts die bij EdgeTX horen.
 - **Een stick bewegen**: versleep zijn tekening; aan de rand van de ring staat hij aan het einde van zijn slag. Dubbelklikken of dubbeltikken: terug naar het midden. De schuiven van de pagina Model en de kanalen volgen.
 - Een script dat niet op de SD-kaart staat, of dat op een fout stopt, wordt onder de sticks genoemd.
 
@@ -274,7 +281,7 @@ De luidspreker **Piepjes**, rechts van de schakelaar **Gearmd** op de pagina's K
 | **Timers** | Aftellen en einde; de timers lopen in TEST, en een zone **Timer** van de bovenbalk toont hun waarde |
 
 - **Waarom dit piepje?** Beweeg over de luidspreker of raak hem aan: het laatste piepje wordt uitgelegd, bijvoorbeeld "mix warning, CH8 BUZZER (1 beep)".
-- Heeft de SD-kaart van de werkplek een stembestand voor een gebeurtenis (`SYSTEM/midtrim.wav`, `mixwarn1.wav`, `timovr1.wav`…), dan speelt de zender dat af in plaats van het piepje: de editor ook.
+- Heeft het project een stembestand voor een gebeurtenis (`SYSTEM/midtrim.wav`, `mixwarn1.wav`, `timovr1.wav`…), dan speelt de zender dat af in plaats van het piepje: de editor ook.
 - **Doorgestreepte luidspreker**: de instelling **Piepjes** van de zender staat op "none" of op "alerts only" (deel **Zenderinstellingen**).
 - Het geluid zet u uit in de instellingen van het hulpmiddel; de luidspreker licht nog steeds op.
 - Niet gesimuleerd: de waarschuwingen van de zender (accu, verlies van telemetrie, controles bij het inschakelen), het piepje van de toetsen en van het scherm, en de trillingen.
@@ -339,7 +346,7 @@ Komt de vinger of de muis bij een uiteinde van de paginalijst, dan scrolt de lij
 
 Een kopie van een pagina neemt de uitgangen van de knoppen niet over (logische schakelaars, globale variabelen), omdat ze dan dubbel zouden werken: stel ze in op de kopie.
 
-**Pagina’s overnemen uit…**, onder de lijst, kopieert pagina's van een andere configuratie (een bestand van de werkplek of een ander bestand). Vink de pagina's aan: ze komen na de uwe. Een optie neemt ook de algemene instellingen, het Footer-menu en de statustabel over. De uitgangen krijgen nummers die hier en in het EdgeTX-model vrij zijn; de gewijzigde nummers worden getoond.
+**Pagina’s overnemen uit…**, onder de lijst, kopieert pagina's van een andere configuratie (een bestand van het project of een ander bestand). Vink de pagina's aan: ze komen na de uwe. Een optie neemt ook de algemene instellingen, het Footer-menu en de statustabel over. De uitgangen krijgen nummers die hier en in het EdgeTX-model vrij zijn; de gewijzigde nummers worden getoond.
 
 ### Knoppen
 
@@ -432,14 +439,14 @@ Op een toets van een pagina begint loslaten zonder slepen na de ring de groeperi
 
 ### Een wijziging ongedaan maken
 
-De knoppen **Ongedaan maken** en **Opnieuw**, bovenaan, gaan wijziging voor wijziging terug of vooruit. Ze zijn op de pagina Knoppen en op de pagina Model dezelfde, in de volgorde waarin u werkte: elke stap opent de pagina en het deel waar de wijziging is gedaan, en noemt haar. Ze werken ook na het opslaan: de set moet dan opnieuw worden opgeslagen. Een andere set openen of importeren maakt deze lijst leeg; de eerdere versies blijven in **Geschiedenis**.
+De knoppen **Ongedaan maken** en **Opnieuw**, bovenaan, gaan wijziging voor wijziging terug of vooruit. Ze zijn op de pagina Knoppen en op de pagina Model dezelfde, in de volgorde waarin u werkte: elke stap opent de pagina en het deel waar de wijziging is gedaan, en noemt haar. Ze werken ook na het opslaan: de set moet dan opnieuw worden opgeslagen. Een ander project of een ander model openen maakt deze lijst leeg; de eerdere versies blijven in **Geschiedenis**.
 
 ## Meldingen
 
-Onder het veld **Melding** van een knop toont de editor de toestand van het geluidsbestand op de werkplek:
+Onder het veld **Melding** van een knop toont de editor de toestand van het geluidsbestand in het project:
 
 - ✓ en zijn formaat, als de zender het leest;
-- ⚠ als het op de werkplek ontbreekt;
+- ⚠ als het in het project ontbreekt;
 - ⚠ als de zender het formaat niet leest, met een link **Omzetten…**.
 
 De zender leest WAV-bestanden in mono, PCM 16 bits op 8, 16 of 32 kHz, of A-law of µ-law op 8 kHz.
@@ -450,7 +457,7 @@ De zender leest WAV-bestanden in mono, PCM 16 bits op 8, 16 of 32 kHz, of A-law 
 2. De voorgestelde naam wordt opgeschoond: letters zonder accenten, cijfers, `_` en `-`. Het volledige pad heeft hoogstens 42 tekens.
 3. **Kopiëren naar /SOUNDS/…** schrijft het bestand in de meldingenmap van de structuur en leest het daarna terug. Een bestaand bestand wordt nooit zonder uw toestemming vervangen.
 
-Kan de browser niet op de werkplek schrijven, dan wordt het geluid gedownload: kopieer het zelf.
+Kan de browser niet in het project schrijven, dan wordt het geluid gedownload: kopieer het zelf.
 
 ## De aanraakmodus en de bovenbalk
 
@@ -491,27 +498,31 @@ Heeft de set een EdgeTX-model, dan toont het paneel ook de toestand daarvan:
 - met de hand gemaakte instellingen die in de weg zitten, bij de betrokken knop, bijvoorbeeld een logische schakelaar op AND;
 - de middelen van het model: gebruikte logische schakelaars van 64, gebruikte globale variabelen, met een waarschuwing dicht bij de grenzen.
 
-## De werkplek en de set
+## Het project
 
-De editor werkt altijd aan **één set**, die van een model:
+De editor werkt altijd aan **één project**, met alles wat voor een model bij elkaar hoort:
 
 | Deel | Bestand op de kaart |
 | --- | --- |
 | EdgeTX Switcher (script en widget) | `/SCRIPTS/SWPAGE/`, `/SCRIPTS/FUNCTIONS/swpage.lua`, `/WIDGETS/SwPage/`, `/WIDGETS/SwPgNum/` |
-| Het knoppenbestand | `/SCRIPTS/SWPAGE/<model>.txt` |
+| De EdgeTX Switcher-configuratie | `/SCRIPTS/SWPAGE/<model>.txt` |
 | Het EdgeTX-model | `/MODELS/<file>.yml`, dat met de naam van het model |
 | De instellingen van de zender | `/RADIO/radio.yml` |
 | De gebruikte bestanden | de afbeelding van het model (`/IMAGES/`), de meldingen van de knoppen en van de speciale functies (`/SOUNDS/`), de scripts van de speciale functies, leds en mixers met de geluiden die ze noemen en de bestanden die ze openen, de Lua-widgets van de schermen |
 
-Deze set komt van één plek, de **werkplek**: de structuur van Companion of de zender die via USB is aangesloten. Ze staat bovenaan in beide menu's, met de toestand “alles is opgeslagen” of “wijzigingen niet opgeslagen”.
+Het project staat bovenaan in beide menu's, met de toestand “alles is opgeslagen” of “niet opgeslagen wijzigingen”.
 
 Drie eenvoudige regels:
 
-- **Opslaan** schrijft de hele set naar de werkplek;
-- **Een kopie exporteren naar…** schrijft de hele set ergens anders (de zender, een andere kopie): de werkplek verandert niet;
-- **Importeren** neemt de set van een andere plek of van een volledige back-up en schrijft die meteen naar de werkplek: daarna hoeft er niets meer te worden opgeslagen.
+- **Opslaan** schrijft alles in het project;
+- **Een kopie exporteren naar…** schrijft alles ergens anders, bijvoorbeeld in de zender: het project verandert niet;
+- **Bijwerken vanuit de zender** neemt de set van de zender over en schrijft hem meteen in het project: daarna is er niets meer op te slaan.
 
-Zo wordt nooit iets half gekopieerd: na een kopie bevat de zender precies wat de editor toont.
+Zo wordt er nooit iets half gekopieerd: na een kopie heeft de zender precies wat de editor toont.
+
+**Als een deel ontbreekt.** Een project wordt nooit half geopend. Heeft het model nog geen configuratie, of heeft de structuur geen EdgeTX-model, dan stelt de editor voor het ontbrekende te maken, of te stoppen. Het model dat hij maakt, is het basismodel van EdgeTX: vier sticks op vier kanalen, zonder zendmodule. Stel het in voordat u vliegt.
+
+**Meerdere modellen.** Het model dat op de zender is gekozen, wordt geopend. **Ander model**, in het menu **Project**, opent een ander van hetzelfde project.
 
 **Tijdens het lezen of schrijven** blijft er een venster vooraan staan:
 - bij het lezen zegt het dat er niets wordt geschreven;
@@ -520,23 +531,29 @@ Zo wordt nooit iets half gekopieerd: na een kopie bevat de zender precies wat de
 
 ![Het schrijfvenster op de zender](../EN/img/editor_busy.jpg)
 
-## Openen of importeren
+### Zonder toegang tot mappen
 
-De knop **Openen · Importeren** heeft drie vakken:
+Safari en Firefox geven geen toegang tot de mappen van het apparaat. De editor leest dan de bestanden die u hem toont, een map of een volledige reservekopie, en bewaart het project in de app. **Opslaan** schrijft in dit project. Om de bestanden eruit te halen, maakt u een **Volledige reservekopie (.tar.gz)**.
 
-![Het menu Open · Import](../EN/img/editor_open.jpg)
+> ⚠️ De gegevens van de browser wissen, wist ook deze projecten: maak volledige reservekopieën. Deze werkwijze is nog nooit op een echte iPhone of iPad geprobeerd; meld het als iets niet werkt.
 
-| Vak | Keuzes |
+## Het menu Project
+
+De knop **Project** van de bovenste balk:
+
+![Het menu Project](../EN/img/editor_open.jpg)
+
+| Keuze | Gevolg |
 | --- | --- |
-| 📂 **Openen** (verandert de werkplek) | **Een werkplek openen…**: de structuur of de zender; de hele set wordt gelezen. **Een ander model van … openen**: een ander model van dezelfde werkplek. **Nieuw bestand**: een ander knoppenbestand (leeg, voorbeeld of profiel). |
-| 📥 **Importeren** (behoudt de werkplek) | **Importeren uit…**: de set van de zender die via USB is aangesloten of van een andere kopie. **Een volledige reservekopie importeren…**: een `.tar.gz`-bestand dat de editor heeft gemaakt, of een `.etx`-back-up van Companion. **Een los knoppenbestand (.txt) importeren…**. **… opnieuw lezen**: leest de hele werkplek opnieuw en laat niet-opgeslagen wijzigingen vallen. |
-| 🕒 **Geschiedenis** (teruggaan) | **Knoppen**: de versies van het knoppenbestand die op dit apparaat worden bewaard. **EdgeTX-model**: die van het model. **Automatische kopieën**: de bestanden van de werkplek terugzetten zoals ze waren voor een van de laatste 5 keren schrijven. Zie [Geschiedenissen](#geschiedenissen). |
+| **Ander model** | Opent een ander model van het project. Deze keuze verschijnt alleen als het project meerdere EdgeTX-modellen heeft. |
+| **Ander project** | Opent een project dat de editor al kent, of een andere map. |
+| **Nieuw project** | Maakt een project van de zender, een map of een reservekopie (zie [Eerste stappen](#eerste-stappen)). |
+| **Bijwerken vanuit de zender** | Neemt de set opnieuw over zoals hij in de via USB aangesloten zender staat. |
+| **Geschiedenis** | Gaat terug naar een eerdere versie van de configuratie, het model of de bestanden van het project (zie [Geschiedenissen](#geschiedenissen)). |
 
-Om een map te kiezen biedt het venster de **recente plekken** (5) met één klik aan; het potlood geeft ze een andere naam (bijvoorbeeld “TX15”), het kruis vergeet ze. **Een map kiezen…** voegt er een toe.
+Zijn er niet opgeslagen wijzigingen, dan vraagt de editor eerst wat ermee moet gebeuren.
 
-Voor het importeren toont de editor regel voor regel wat er verandert: knoppenbestand, model (met de delen die veranderen), instellingen van de zender (elke instelling die verandert, in woorden: huidige waarde → geïmporteerde waarde), gebruikte bestanden. Een deel dat in de bron ontbreekt, blijft behouden: een `.etx`-back-up van Companion heeft bijvoorbeeld geen knoppenbestand.
-
-De knop **Importeren en in … schrijven** schrijft de geïmporteerde set meteen naar de werkplek, net als **Opslaan**: kopie van wat wordt vervangen, teruglezen, en de vorige versie blijft in de geschiedenis. Er hoeft niets meer te worden opgeslagen. Een browser die niet in een map kan schrijven, houdt de geïmporteerde set in de editor; **Een kopie exporteren naar…** of **Volledige reservekopie** schrijven die.
+**Vóór het bijwerken vanuit de zender** toont de editor regel voor regel wat er verandert: configuratie, model (met de delen die veranderen), instellingen van de zender (elke instelling die verandert, in woorden: huidige waarde → nieuwe waarde), gebruikte bestanden. Een deel dat in de zender ontbreekt, blijft behouden. Daarna wordt de set meteen in het project geschreven, zoals met **Opslaan**: kopie van wat wordt vervangen, opnieuw gelezen, en de vorige versie blijft in de geschiedenis. Heeft de zender geen model met deze naam, dan wordt er niets gemengd: de editor stelt een nieuw project voor.
 
 ## Opslaan of exporteren
 
@@ -546,15 +563,15 @@ De knop **Opslaan · Exporteren** biedt vier keuzes. Een oranje stip op deze kno
 
 | Keuze | Gevolg |
 | --- | --- |
-| **Opslaan** (Ctrl+S) | Schrijft de hele set naar de werkplek. |
-| **Een kopie exporteren naar…** (Ctrl+Shift+S) | Schrijft de hele set naar een andere map: de zender die via USB is aangesloten, of een andere kopie. De werkplek verandert niet. |
-| **Volledige reservekopie (.tar.gz)** | Maakt één bestand met de hele set, ingedeeld zoals op de SD-kaart, om te bewaren of later weer te importeren. Een vakje voegt de hele kaart van de werkplek toe (elk model, geluid, afbeelding). |
-| **Dupliceren voor een ander toestel…** | Kopieert het model en zijn knoppenbestand onder een andere naam, op de werkplek: een tweede drone met dezelfde instellingen. Het origineel verandert niet. De zender zet het nieuwe model bij de volgende start in zijn lijst. Het ontvangernummer wordt meegekopieerd: wijzig het bij de “Model Match” van ELRS op de zender als elk toestel zijn eigen nummer heeft. |
+| **Opslaan** (Ctrl+S) | Schrijft de hele set in het project. |
+| **Een kopie exporteren naar…** (Ctrl+Shift+S) | Schrijft de hele set in de via USB aangesloten zender, of in een andere map. De recente plaatsen worden voorgesteld; het potlood hernoemt ze, het kruis vergeet ze. Het project verandert niet. |
+| **Volledige reservekopie (.tar.gz)** | Maakt één bestand met de hele structuur van het project: alle modellen, geluiden, afbeeldingen en scripts. Om haar terug te zetten: **Project > Nieuw project > Reservekopie…**. Een reservekopie van een oudere versie, of een reservekopie van Companion (`.etx`), bevat niet de hele structuur: de editor vraagt dan om de zender of de map die haar aanvult. |
+| **Dupliceren voor een ander toestel…** | Kopieert het model en zijn configuratie onder een andere naam, in het project: een tweede drone met dezelfde instellingen. Het origineel verandert niet. De zender zet het nieuwe model bij de volgende start in zijn lijst. Het ontvangernummer wordt meegekopieerd: wijzig het bij de “Model Match” van ELRS op de zender als elk toestel zijn eigen nummer heeft. |
 
 **Voor het schrijven** doet de editor het volgende:
 
 1. **hij controleert op internet of hij actueel is.** Bestaat er een nieuwere versie, dan stelt hij voor eerst bij te werken: de pagina wordt opnieuw geladen en uw werk komt terug zoals het was, wijzigingen inbegrepen. Zonder verbinding schrijft hij toch en zegt hij dat (“version not checked”);
-2. **hij vergelijkt elk deel** met de bestemming en toont één regel per deel: EdgeTX Switcher (al actueel, geïnstalleerd of van de ene versie naar de andere bijgewerkt), knoppenbestand, model (met de delen die veranderen en wat EdgeTX Switcher er aanvult), instellingen van de zender, gebruikte bestanden (nieuw, vervangen, gelijk). Is alles al gelijk, dan wordt er niets geschreven, en dat wordt gezegd.
+2. **hij vergelijkt elk deel** met de bestemming en toont één regel per deel: EdgeTX Switcher (al actueel, geïnstalleerd of van de ene versie naar de andere bijgewerkt), configuratie, model (met de delen die veranderen en wat EdgeTX Switcher er aanvult), instellingen van de zender, gebruikte bestanden (nieuw, vervangen, gelijk). Is alles al gelijk, dan wordt er niets geschreven, en dat wordt gezegd.
 
 **Regels bij het schrijven:**
 
@@ -576,9 +593,9 @@ Werp daarna de kaart uit en **start de zender opnieuw** of kies het model opnieu
 
 ### Als het schrijven wordt onderbroken
 
-Kabel los, accu leeg, app gesloten: stopt het schrijven halverwege, dan ziet de editor dat de volgende keer dat deze werkplek wordt geopend. Hij noemt de betrokken bestanden en biedt **Terugzetten zoals voorheen** aan, uit de automatische kopie. Vlieg niet met deze zender voordat dit is gedaan.
+Kabel losgetrokken, accu leeg, app gesloten: als het schrijven halverwege stopt, ziet de editor dat bij de volgende keer dat dit project wordt geopend, of wanneer deze zender opnieuw wordt gekozen. Hij noemt de betrokken bestanden en biedt **Terugzetten zoals voorheen** aan, uit de automatische kopie. Vlieg niet met deze zender voordat dit is gedaan.
 
-**Zonder schrijven in een map** (telefoon, Firefox): de werkplek is alleen-lezen; gebruik **Volledige reservekopie** en kopieer de inhoud naar de SD-kaart.
+**Zonder toegang tot mappen** (iPhone, iPad, Firefox): de editor kan niet in de zender schrijven. Gebruik **Volledige reservekopie (.tar.gz)** en kopieer de inhoud naar de SD-kaart.
 
 > ⚠️ Probeer na elke wijziging elke knop op de zender, zonder propellers.
 
@@ -624,7 +641,7 @@ Het deel **Verbinden** van de pagina Model toont de zender, wat elke bediening d
 
 **De waarden.** Is een instelling gekozen, dan toont **Wat elke stand geeft** de verzonden waarde in µs, de tekst van de cel van de statustabel en de meldingen, met een knop om ze te beluisteren. Is een bediening gekozen, dan zegt **Rol van elke stand** wat elke stand ervan doet, voor alle instellingen die haar gebruiken. De waarden worden berekend door de mixer van het model, met de grenzen en de richting van de uitgang: geen enkele wordt uit een naam geraden.
 
-**Meldingen dempen.** De schakelaar `MUTE` van het knoppenbestand heeft een eigen kaart. De woorden “behalve SC−” na een melding of een piep zeggen in welke stand die niet te horen is. Een dunne kabel verbindt hem met elke instelling die hij dempt, en **Proberen** biedt hem met de andere bediening aan: het resultaat zegt of de meldingen toegestaan of gedempt zijn.
+**Meldingen dempen.** De schakelaar `MUTE` van de configuratie heeft een eigen kaart. De woorden “behalve SC−” na een melding of een piep zeggen in welke stand die niet te horen is. Een dunne kabel verbindt hem met elke instelling die hij dempt, en **Proberen** biedt hem met de andere bediening aan: het resultaat zegt of de meldingen toegestaan of gedempt zijn.
 
 **Dit kanaal is voor.** De naam van een kanaal kan bij verschillende functies passen: een kanaal met de naam `OSD` kan een OSD-profiel kiezen of de OSD verbergen. Verzendt het drie waarden, dan kiest het een profiel. Verzendt het er maar twee, dan toont de editor de waarden en vraagt hij u wat het doet; **Dit kanaal is voor** verandert het antwoord. Dit antwoord wordt op dit apparaat bewaard, voor dit model.
 
@@ -683,7 +700,7 @@ De knoppen die een globale variabele instellen, bijvoorbeeld een gasbegrenzing, 
 
 ### De Lua-scripts van het model
 
-Een model kan naast dat van EdgeTX Switcher andere Lua-scripts uitvoeren, door u of iemand anders geschreven: vanuit een speciale functie **Lua script** (`/SCRIPTS/FUNCTIONS/`), of als mixerscript (`/SCRIPTS/MIXES/`). De editor leest hun bestanden in de set of op de werkplek en probeert ze op de achtergrond uit: elke bediening van de zender wordt bewogen, eerst alleen en dan met een andere, en de editor noteert wat het script zegt of doet.
+Een model kan naast dat van EdgeTX Switcher andere Lua-scripts uitvoeren, door u of iemand anders geschreven: vanuit een speciale functie **Lua script** (`/SCRIPTS/FUNCTIONS/`), of als mixerscript (`/SCRIPTS/MIXES/`). De editor leest hun bestanden in de set of in het project en probeert ze op de achtergrond uit: elke bediening van de zender wordt bewogen, eerst alleen en dan met een andere, en de editor noteert wat het script zegt of doet.
 
 - **Op de kaart van een instelling** geeft een regel de meldingen van elke stand: `annonc: ↑ osd1 · − osd2 · ↓ osd3, except SC−`. In de tabel **Wat elke stand geeft** kunt u ze beluisteren.
 - **Bij een bediening** noemt **Rol van elke stand** de scripts die haar gebruiken, wat ze zeggen en welke meldingen ze door deze bediening niet geven.
@@ -742,13 +759,13 @@ De knop **Model** van de bovenbalk opent de pagina **Model**: alle instellingen 
 
 ![Pagina Model: kanaal CH5 en wat het aanstuurt](../EN/img/editor_model.jpg)
 
-**Het getoonde model** is dat van de set: het EdgeTX-model met de naam van het knoppenbestand, op de werkplek (of het geïmporteerde). De naam en het bestand staan in de bovenbalk (op een computer) en in het controlepaneel. Het wordt getoond **zoals het opslaan het zal schrijven**: wat EdgeTX Switcher voor uw knoppen toevoegt (logische schakelaars, script, scherm van de widget…) staat er al, met het merk “EdgeTX Switcher”. Het bestand `RADIO/radio.yml` van de set geeft het type van elke schakelaar (2 of 3 standen, moment) en de naam van de draaiknoppen. Om een ander model te openen of dat van de zender te importeren, gebruikt u **Openen · Importeren** van de bovenbalk: het is hetzelfde menu als op de pagina Knoppen.
+**Het getoonde model** is dat van de set: het EdgeTX-model met de naam van de configuratie, in het project. De naam en het bestand staan in de bovenbalk (op een computer) en in het controlepaneel. Het wordt getoond **zoals het opslaan het zal schrijven**: wat EdgeTX Switcher voor uw knoppen toevoegt (logische schakelaars, script, scherm van de widget…) staat er al, met het merk “EdgeTX Switcher”. Het bestand `RADIO/radio.yml` van de set geeft het type van elke schakelaar (2 of 3 standen, moment) en de naam van de draaiknoppen. Om een ander model te openen of dat van de zender te importeren, gebruikt u **Project** van de bovenbalk: het is hetzelfde menu als op de pagina Knoppen.
 
 **De knoppen van de bovenbalk**, ook onderaan de pagina zichtbaar:
 
 - **Schrijven / Lezen**, direct na de naam van het model, een knop met twee kanten; de andere knoppen staan in dezelfde volgorde als op de pagina Knoppen. De geldende modus is tot zijn beginletter verkort: **R** op groen in Lezen, **W** rood knipperend in Schrijven. De andere kant draagt de volledige naam van de modus die een klik kiest. Op een telefoon ziet u alleen de twee beginletters. In **Lezen** kan niets worden gewijzigd; met **Schrijven** kunt u de logische schakelaars, mixers, ingangen, uitgangen, curves, vliegfasen, globale variabelen, speciale functies, schermen, timers, modelinstellingen, modules, sensoren en de instellingen van de zender wijzigen (zie hieronder);
 - **Ongedaan maken** en **Opnieuw**: dezelfde als op de pagina Knoppen (zie [Een wijziging ongedaan maken](#een-wijziging-ongedaan-maken));
-- **de controle**: een groen vinkje als alles in orde is, anders het aantal te controleren punten. De tip vat samen; een klik opent de details: te controleren punten (elk leidt naar zijn deel), bestand en werkplek, wachtende wijzigingen, **instellingen waar de vlucht van afhangt** (stickmodus, gas, armen, module, failsafe, gaswaarschuwing), gebruikte ruimte en resultaat van de formaatcontrole.
+- **de controle**: een groen vinkje als alles in orde is, anders het aantal te controleren punten. De tip vat samen; een klik opent de details: te controleren punten (elk leidt naar zijn deel), bestand en project, wachtende wijzigingen, **instellingen waar de vlucht van afhangt** (stickmodus, gas, armen, module, failsafe, gaswaarschuwing), gebruikte ruimte en resultaat van de formaatcontrole.
 
 **De delen**, links, zijn op thema gesorteerd, elk met een pictogram; het getoonde deel staat op een oranje achtergrond. Op een telefoon of in een smal venster vormen ze een schuifbare band van pictogrammen, waarin alleen het getoonde deel zijn naam draagt.
 
@@ -786,7 +803,7 @@ Het deel **TEST** berekent het model zoals de zender dat doet, elke 10 ms: bewee
 
 **Momentschakelaars en trims.** SF en de twee knoppen van elke trim (− en +) werken zolang u drukt. Het **hangslot** ernaast houdt ze ingedrukt, om meerdere bedieningen samen te proberen; **Alles loslaten** laat ze allemaal los. Het Footer-menu tonen sluit het hangslot van de schakelaar die het oproept. De trims heten naar hun plaats op de zender (T1 rechts horizontaal, T2 rechts verticaal, T3 links verticaal, T4 links horizontaal) en naar hun stick. Ze zijn op hun plaats getekend: T3 en T2 tussen de twee sticks, T4 en T1 eronder. Hun waarde, of “off”, staat tussen de twee knoppen; een vastgehouden knop herhaalt zoals op de zender, en een trim die in `PAGE_PREV` / `PAGE_NEXT` is gekozen, bladert door de pagina's.
 
-**De knoppen SW1 tot SW6** werken via de pagina's van EdgeTX Switcher, zoals op de zender. Het vak **EdgeTX Switcher** toont de huidige pagina (◀ ▶ om te bladeren) en haar zes knoppen; een druk doet wat het script doet: groepen RADIO of EXCLUSIVE, momentknoppen, omgezette logische Sticky-schakelaars, geschreven globale variabelen (actieve of inactieve waarde), pagina omgeslagen door de tellervariabele, knoppen geblokkeerd zolang de zender gearmd is (vergrendeling). Dit gedrag is gecontroleerd tegen de uit haar broncode gecompileerde firmware (3360 toestanden met de aanroepen van het script). Zonder het knoppenbestand van dit model worden SW1 tot SW6 rechtstreeks bewogen, en het gereedschap zegt dat.
+**De knoppen SW1 tot SW6** werken via de pagina's van EdgeTX Switcher, zoals op de zender. Het vak **EdgeTX Switcher** toont de huidige pagina (◀ ▶ om te bladeren) en haar zes knoppen; een druk doet wat het script doet: groepen RADIO of EXCLUSIVE, momentknoppen, omgezette logische Sticky-schakelaars, geschreven globale variabelen (actieve of inactieve waarde), pagina omgeslagen door de tellervariabele, knoppen geblokkeerd zolang de zender gearmd is (vergrendeling). Dit gedrag is gecontroleerd tegen de uit haar broncode gecompileerde firmware (3360 toestanden met de aanroepen van het script). Zonder de configuratie van dit model worden SW1 tot SW6 rechtstreeks bewogen, en het gereedschap zegt dat.
 
 **De Lua-scripts** van het model en van de zender draaien 20 keer per seconde, zoals op de zender: die van de [leds van de sticks](#de-sticks-en-hun-leds), van de speciale functies en van de mixers. Hun meldingen zijn te horen, en wat ze veranderen (logische schakelaars, globale variabelen, mixeruitgangen) werkt in de test. Een ontbrekend of defect script wordt onder de bedieningen genoemd.
 
@@ -806,7 +823,7 @@ In de **Schrijven**-modus (knop van de bovenbalk) kunt u de logische schakelaars
 - Een bevestigde wijziging **wacht**: de logische schakelaar krijgt het merk “gewijzigd”, “new” of “verwijderd”, en elk deel (Channels, TEST…) gebruikt hem al, net als de pagina Knoppen. **Terug naar het origineel** zet een logische schakelaar terug zoals in het bestand; **Alles verwerpen** verwijdert elke wachtende wijziging van het model en van de zender (**Ongedaan maken**, bovenaan, brengt ze terug).
 - Logische schakelaars die door EdgeTX Switcher worden aangestuurd (houdschakelaar zonder trigger) hebben het merk **Lua**: ze wijzigen verandert hoe uw knoppen werken. Logische schakelaars met telemetrie wijzigt u voorlopig in Companion of op de zender.
 
-De wijzigingen wachten in de editor, met de herinnering “nog niet opgeslagen”. **Bekijken** toont elke wijziging ervoor en erna, in zinnen, met wat haar gebruikt. **Opslaan** (of Ctrl+S, of het menu **Opslaan · Exporteren**) schrijft ze met de hele set, zoals bij de knoppen; **Een kopie exporteren naar…** schrijft ze met de set naar de zender of een andere kopie. De versies van het model, voor en na elke keer schrijven, worden op dit apparaat bewaard: menu **Openen · Importeren**, vak **Geschiedenis**.
+De wijzigingen wachten in de editor, met de herinnering “nog niet opgeslagen”. **Bekijken** toont elke wijziging ervoor en erna, in zinnen, met wat haar gebruikt. **Opslaan** (of Ctrl+S, of het menu **Opslaan · Exporteren**) schrijft ze met de hele set, zoals bij de knoppen; **Een kopie exporteren naar…** schrijft ze met de set naar de zender of een andere kopie. De versies van het model, voor en na elke keer schrijven, blijven op dit apparaat bewaard: menu **Project**, **Geschiedenis**.
 
 Voordat er iets wordt opgeslagen, wordt het gewijzigde bestand gecontroleerd: EdgeTX-formaat van de zender gerespecteerd, bestand identiek teruggelezen, elke gewijzigde logische schakelaar teruggelezen zoals gevraagd, geen andere instelling gewijzigd. Dit schrijven is gecontroleerd met de uit haar broncode gecompileerde EdgeTX 2.12.5-firmware: 2850 wijzigingen (logische schakelaars, mixers, ingangen, uitgangen, curves, vliegfasen, globale variabelen, speciale functies) die elke aangeboden keuze dekken, elk door de firmware gelezen en tot op de byte identiek teruggeschreven. Controleer voor het vliegen op de grond op de zender, zonder propellers.
 
@@ -879,7 +896,7 @@ Alleen waarden die de zender kan bewaren, worden aangenomen; een onmogelijke waa
 
 Het deel **Zenderinstellingen** toont de instellingen van de zender zelf (`RADIO/radio.yml`), gedeeld door alle modellen, en de zender (type, EdgeTX-versie, stickmodus, thema, gekozen model). In de **Schrijven**-modus:
 
-- **Schermthema**: de kleuren en de achtergrondafbeelding van de zender. Kies een thema van de werkplek (map `THEMES`), of **Een thema van een foto maken…**: een bestand van het apparaat of een afbeelding van de werkplek, om te plaatsen en te vergroten op de grootte van het scherm, met een naam en de kleuren van een bestaand thema. Het nieuwe thema wordt met de set geschreven;
+- **Schermthema**: de kleuren en de achtergrondafbeelding van de zender. Kies een thema van het project (map `THEMES`), of **Een thema van een foto maken…**: een bestand van het apparaat of een afbeelding van het project, om te plaatsen en te vergroten op de grootte van het scherm, met een naam en de kleuren van een bestaand thema. Het nieuwe thema wordt met de set geschreven;
 - **Algemene zenderinstellingen**: geluid (piepjes, hoofdvolume, volumes van de piepjes, de meldingen, de variometer en de muziek, lengte van de piepjes), trilling (modus, sterkte, duur), opstarten en taal (geen melding bij het opstarten, geen trilling bij aan- en uitzetten, taal van de meldingen), scherm (verlichting, scherm uit na enkele seconden), waarschuwingen en accu (accuniveau, inactiviteitswaarschuwing, “geluid uit”, signaal- en trainerwaarschuwing bij het uitzetten, klokbatterij), overig (tijdzone, imperiale eenheden, eigenaars-ID);
 - **Trainer (zender)**: voor elke stick van de leraar het kanaal van de leerling dat hem aanstuurt, de werking (uit, telt op, vervangt) en het gewicht.
 
@@ -900,17 +917,17 @@ Bij een andere EdgeTX-versie wordt de inhoud zonder formaatcontrole getoond, en 
 
 ## Kant-en-klare profielen
 
-**Beginnen met een profiel** (beginscherm, of **Nieuw**) biedt 15 profielen: Betaflight-quad, tinywhoop, cinewhoop, lange afstand met GPS, INAV-vliegtuig en -vliegende vleugel, ArduPilot-drone (6 vliegmodi), klassiek RC-vliegtuig, zwever, helikopter, auto, boot, crawler, cameradrone en een leeg profiel.
+**Beginnen met een profiel** (bij het maken van een project, of wanneer een model nog geen configuratie heeft) biedt 15 profielen: Betaflight-quad, tinywhoop, cinewhoop, GPS-lange afstand, INAV-vliegtuig en vliegende vleugel, ArduPilot-drone (6 vliegmodi), klassiek RC-vliegtuig, zweefvliegtuig, helikopter, auto, boot, crawler, cameradrone en een leeg profiel.
 
 ![De profielen](../EN/img/editor_profiles.jpg)
 
-Daarna volgen enkele vragen: de naam (of een model van de kaart), het armkanaal voor de vergrendeling en zijn richting. Vervolgens worden de pagina's en knoppen gemaakt:
+Er volgt één vraag: het arm-kanaal voor de vergrendeling, en de richting ervan. Vervolgens worden de pagina's en knoppen gemaakt:
 
 - elke **keuzegroep** (bijvoorbeeld ANGLE, HORIZON, ACRO) stuurt een **globale variabele** aan, met één waarde per knop;
 - elke **losse knop** (bijvoorbeeld BEEPER) stuurt een **logische schakelaar** aan;
 - de nummers vermijden die welke het model van de kaart al gebruikt.
 
-Een overzicht somt de aan te sluiten uitgangen op. Staat het EdgeTX-model op de werkplek, dan stuurt **Automatisch verbinden…** ze naar de vrije kanalen (zie [De knoppen met de kanalen verbinden](#de-knoppen-met-de-kanalen-verbinden)). Anders in EdgeTX: een mix met bron MAX en gewicht GVn voor een globale variabele, een door Ln geschakelde MAX-mix voor een logische schakelaar. Stel daarna de bereiken in Betaflight, INAV of ArduPilot in.
+Een overzicht somt de aan te sluiten uitgangen op. Staat het EdgeTX-model in het project, dan stuurt **Automatisch verbinden…** ze naar de vrije kanalen (zie [De knoppen met de kanalen verbinden](#de-knoppen-met-de-kanalen-verbinden)). Anders in EdgeTX: een mix met bron MAX en gewicht GVn voor een globale variabele, een door Ln geschakelde MAX-mix voor een logische schakelaar. Stel daarna de bereiken in Betaflight, INAV of ArduPilot in.
 
 > Tot versie 0.12.0 raadde deze pagina een mix aan met *bron* GVn op 100 %. Die instelling verzendt maar ongeveer 10 % van de waarde: hebt u ze gebruikt, vervang ze dan door een mix met bron MAX en gewicht GVn.
 
@@ -918,15 +935,15 @@ Geen enkel profiel zet het armen of de motorstop op een schermknop: die blijven 
 
 ## Geschiedenissen
 
-Het menu **Openen · Importeren** heeft een vak **Geschiedenis**, met drie manieren om terug te gaan:
+Het menu **Project** heeft een keuze **Geschiedenis**, met drie manieren om terug te gaan:
 
 | | |
 | --- | --- |
-| **Knoppen** | Een gedateerde versie van het knoppenbestand bij elke keer openen, opslaan en importeren. |
+| **EdgeTX Switcher-configuratie** | Een gedateerde versie van de configuratie bij elke opening, elke keer opslaan en elke keer bijwerken vanuit de zender. |
 | **EdgeTX-model** | Het model voor en na elke keer schrijven. **Terughalen** zet het weer in de editor (er wordt niets geschreven vóór **Opslaan**); **Downloaden** haalt het op als bestand. |
-| **Automatische kopieën** | De bestanden die door de laatste 5 keren schrijven op de werkplek zijn vervangen, model en instellingen van de zender inbegrepen. Kies een datum: de lijst met bestanden wordt getoond, daarna schrijft **Deze bestanden terugzetten** ze terug. De huidige kalibratie van de zender blijft behouden. |
+| **Automatische kopieën** | De bestanden die door de laatste 5 keren schrijven in het project zijn vervangen, model en instellingen van de zender inbegrepen. Kies een datum: de lijst met bestanden wordt getoond, daarna schrijft **Deze bestanden terugzetten** ze terug. De huidige kalibratie van de zender blijft behouden. |
 
-Voor de knoppen:
+Voor de configuratie:
 
 ![De geschiedenis van een bestand](../EN/img/editor_history.jpg)
 
@@ -940,10 +957,10 @@ De geschiedenis staat op het apparaat, in de gebruikte browser of app.
 
 Elk apparaat, en elke manier om de editor te openen, heeft zijn eigen instellingen en geschiedenis. Om ze te verplaatsen:
 
-1. op het oude apparaat: **Openen · Importeren > Geschiedenis > Knoppen > Geschiedenis exporteren**, en **Instellingen van het programma > Exporteren**;
-2. op het nieuwe: importeer deze twee bestanden en kies de map van de SD-kaart opnieuw.
+1. op het oude apparaat: **Project > Geschiedenis > EdgeTX Switcher-configuratie > Geschiedenis exporteren**, en **Instellingen van het programma > Exporteren**;
+2. op het nieuwe: importeer deze twee bestanden.
 
-Uw modelbestanden staan hier buiten: ze blijven op de SD-kaart.
+Uw projecten neemt u mee met een **Volledige reservekopie (.tar.gz)**: op het nieuwe apparaat is dat het beginpunt van een nieuw project.
 
 ## Het logboek
 
@@ -970,7 +987,7 @@ De instellingen zijn per thema ingeklapt. Tik op een regel om hem te openen; wat
 - **Weergave**: taal, getoonde instellingen, grote tekst, hulp, achtergrond van het voorbeeld;
 - **Zender en schermformaten**: de zender van het voorbeeld, de vorm van zijn toetsen, het voorbeeld op alle schermformaten;
 - **Gesproken meldingen**;
-- **Werkplek en bestanden**: werkplek, tekst van het bestand, deze instellingen bewaren;
+- **Project en bestanden**: projectmap, tekst van het bestand, kopie van deze instellingen;
 - **Hulp en documentatie**: handleidingen, rondleiding, sneltoetsen, logboek, een probleem melden;
 - **Versie van het programma**.
 
@@ -980,10 +997,10 @@ De instellingen zijn per thema ingeklapt. Tik op een regel om hem te openen; wat
 | 🧩 **Getoonde instellingen** | **Volledig**: alle instellingen. **Vereenvoudigd**: zie [hieronder](#vereenvoudigde-weergave). |
 | 👓 **Grote tekst**, **Hulp altijd zichtbaar** | Twee schakelaars, voor de hele editor. De rondleiding en de lijst met sneltoetsen staan in **Hulp en documentatie**. |
 | 🔘 **Vorm van de toetsen onder het scherm** | Elke vorm wordt door haar tekening getoond: rond, vierkant, rechthoeken, staande rechthoeken, pijlen of vorken. De optie **Ruimte in het midden** laat bij elke vorm een kleine ruimte tussen de twee helften van de rij (3 en 3 knoppen, of 2 en 2 op een zender met 4 knoppen). Het voorbeeld toont het resultaat. Een zender kiezen stelt de vorm en de ruimte in zoals op zijn knoppen, als die bekend zijn; u kunt ze daarna wijzigen. |
-| 💾 **Werkplek** | De structuur van Companion, of de SD-kaart van de zender: dezelfde keuze als **Een werkplek openen…**. Ze dient ook voor de meldingen en de achtergronden. |
+| 💾 **Projectmap** | Waar het geopende project staat, en **Wijzigen** om een ander te openen. Hij dient ook voor de meldingen en de achtergronden. |
 | 🔊 **Gesproken meldingen** | Zet de meldingen in TEST aan en regelt hun volume. |
 | 🖼️ **Achtergrond van het voorbeeld** | Eerst de achtergrond van het thema dat in de zender is gekozen (`RADIO/radio.yml`), gevonden in de geopende set en bijgehouden. U kunt een andere afbeelding kiezen, of geen, om de leesbaarheid van de teksten te beoordelen. De afbeeldingen van de SD-kaart worden gelezen nadat de instellingen zijn geopend, en daarna bewaard: op een telefoon kan het vullen van de lijst de eerste keer enkele seconden duren. |
-| 📐 **Zender en schermformaten** | De zender van het voorbeeld: 20 zenders, één per regel, op merk gesorteerd. Bij het openen van een werkplek wordt hij aan zijn instellingen herkend (`radio.yml`); een TX15 en een TX15 MAX zijn daar gelijk, uw keuze blijft behouden. U kunt een andere zender kiezen dan die van de geopende bestanden, om te zien hoe de pagina er daarop uitziet: hij wordt meteen getekend, ook op de pagina Model, blijft de volgende keer gekozen, en een regel wijst de weg terug. Schakelaars die de geopende bestanden niet hebben, worden in grijs getekend en benoemd. **Bekijk het voorbeeld op alle schermformaten** toont de pagina op de vier schermgroottes van EdgeTX (pas getekend als u het opent). |
+| 📐 **Zender en schermformaten** | De zender van het voorbeeld: 20 zenders, één per regel, op merk gesorteerd. Bij het openen van een project wordt hij aan zijn instellingen herkend (`radio.yml`); een TX15 en een TX15 MAX zijn daar gelijk, uw keuze blijft behouden. U kunt een andere zender kiezen dan die van de geopende bestanden, om te zien hoe de pagina er daarop uitziet: hij wordt meteen getekend, ook op de pagina Model, blijft de volgende keer gekozen, en een regel wijst de weg terug. Schakelaars die de geopende bestanden niet hebben, worden in grijs getekend en benoemd. **Bekijk het voorbeeld op alle schermformaten** toont de pagina op de vier schermgroottes van EdgeTX (pas getekend als u het opent). |
 | 📤 **Reservekopie van deze instellingen** | Exporteert of importeert de instellingen van het gereedschap, voor een ander apparaat. |
 | 🔄 **Versie van het programma** | **Zoeken naar een update**: alleen als u op deze knop drukt, vraagt de editor zijn officiële pagina naar het nummer van de nieuwste versie; er wordt niets anders verzonden. Bestaat er een nieuwere versie, dan installeert **Nu bijwerken** die en start de editor opnieuw (uw lopende werk blijft behouden). Een offlinekopie (zip) verwijst naar de downloadpagina. |
 
@@ -1002,8 +1019,7 @@ Er wordt niets verwijderd of gewijzigd in uw bestanden, en een te controleren pu
 | --- | --- |
 | Ctrl+S | Opslaan |
 | Ctrl+Shift+S | Een kopie exporteren naar… |
-| Ctrl+O | Een ander bestand openen |
-| Ctrl+I | Open · Import |
+| Ctrl+O | Menu Project |
 | Ctrl+Z / Ctrl+Y | Ongedaan maken / opnieuw (pagina's Knoppen en Model) |
 | Ctrl+, | Instellingen van het gereedschap |
 | E / T | EDIT- / TEST-modus |
@@ -1032,15 +1048,15 @@ Op een Mac is Ctrl de toets ⌘.
 
 **Mijn bestand verschijnt niet op de zender.** Controleer of het in `/SCRIPTS/SWPAGE/` staat en precies de naam van het model heeft, en start de zender opnieuw.
 
-**“Opslaan” is grijs.** Er is geen werkplek geopend, of deze browser kan er niet schrijven: open een werkplek, of gebruik “Een kopie exporteren naar…” of “Volledige reservekopie”.
+**“Opslaan” is grijs.** Er is geen project geopend: maak er een, of open er een.
 
-**Het model van de zender is niet dat van de editor.** Importeer het (**Openen · Importeren** › **Importeren uit…**, kies de zender): het wordt meteen naar de werkplek geschreven, die dan dezelfde set bevat als de zender.
+**Het model van de zender is niet dat van de editor.** Gebruik **Project > Bijwerken vanuit de zender**: de set van de zender wordt meteen in het project geschreven, dat dan gelijk is aan de zender.
 
 **De kopie naar de zender toont een verschil bij `radio.yml`.** De editor toont elke afwijkende instelling. Heeft de zender nieuwere instellingen (achtergrond, opstartmelding…), kies dan **Keep the settings of the destination**, of importeer eerst van de zender. Verschilt alleen de schrijfwijze van het bestand, dan wordt dat gezegd en wordt er niets geschreven.
 
-**Mijn map wordt niet herkend.** Kies de hoofdmap van de kaart, die met `MODELS` en `SCRIPTS`. Bij de zender die via USB is aangesloten, is dat het station zelf. Een andere map kan toch worden gebruikt.
+**Mijn map wordt niet herkend.** Kies de hoofdmap van de kaart, die met `MODELS` en `SCRIPTS`. Bij de zender die via USB is aangesloten, is dat het station zelf. Een project heeft een herkende zenderstructuur nodig; voor een kopie kan toch een andere map worden gebruikt.
 
-**Waar staan de oude versies die op de zender zijn vervangen?** In `/SCRIPTS/SWPAGE/BACKUP/` op de kaart, als `.zip`-archieven (de laatste 5). Om ze terug te zetten: **Openen · Importeren > Automatische kopieën**.
+**Waar staan de oude versies die op de zender zijn vervangen?** In `/SCRIPTS/SWPAGE/BACKUP/` op de kaart, als `.zip`-archieven (de laatste 5). Om ze terug te zetten: **Project > Geschiedenis > Automatische kopieën**.
 
 **De editor zegt dat een schrijfactie niet is voltooid.** De zender werd losgekoppeld of de app gesloten tijdens het schrijven. Kies **Terugzetten zoals voorheen** en sla daarna opnieuw op.
 

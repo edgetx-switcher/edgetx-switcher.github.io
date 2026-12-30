@@ -7,6 +7,7 @@
 import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fakefs import model_alone
 from paths import SHOTS, FIXT, launch_args, NO_TOUR, serve_dist
 
 def check(cond, what):
@@ -17,25 +18,11 @@ NO_PICK = 'delete window.showSaveFilePicker; delete window.showOpenFilePicker; d
 MODEL, RADIO = str(FIXT / 'tinywhoop_20261213.yml'), str(FIXT / 'radio_20261213.yml')
 LANG = lambda l: "try { localStorage.setItem('etxm.lang', JSON.stringify('%s')); } catch (e) {}" % l
 
-def backup():
-    """a complete backup holding only the model and the radio settings (no buttons file for this model)"""
-    import tarfile, io, gzip
-    from paths import SHOTS
-    raw = io.BytesIO()
-    with tarfile.open(fileobj=raw, mode='w') as tf:
-        for name, path in (('MODELS/model1.yml', MODEL), ('RADIO/radio.yml', RADIO)):
-            data = open(path, 'rb').read(); ti = tarfile.TarInfo(name); ti.size = len(data); tf.addfile(ti, io.BytesIO(data))
-    p = str(SHOTS / 'ui26_backup.tar.gz'); open(p, 'wb').write(gzip.compress(raw.getvalue())); return p
-
 async def open_test(pg, url):
-    """0.10.0: the example open (no buttons file of this model: SW1-SW6 are free switches), the model and radio.yml imported"""
+    """0.10.0: the example open (no buttons file of this model: SW1-SW6 are free switches), the model and radio.yml"""
     await pg.add_init_script('window.__etxTest = {soft:true};'); await pg.goto(url); await pg.wait_for_timeout(400)
     await pg.evaluate('__etxTest.example()'); await pg.wait_for_timeout(500)
-    await pg.click('#bOpen'); await pg.wait_for_timeout(250)
-    async with pg.expect_file_chooser() as fc: await pg.click('#iArch')
-    await (await fc.value).set_files(backup()); await pg.wait_for_timeout(1200)
-    await pg.click('#wsPick .omodel >> nth=0'); await pg.wait_for_timeout(1200)
-    await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(600)
+    await model_alone(pg, open(MODEL, encoding='latin1', newline='').read(), open(RADIO, encoding='latin1', newline='').read())
     await pg.click('#bModel'); await pg.wait_for_timeout(400)
     await pg.locator('.mvtab[data-sec=test]').click(); await pg.wait_for_timeout(300)
 

@@ -22,7 +22,7 @@ SND = (('SA2', 'PLAY_SOUND', 'Bp2,1,1x'), ('SB2', 'PLAY_SOUND', 'Robt,1,1x'), ('
 
 WAV = {'b64':base64.b64encode(b'RIFF' + struct.pack('<I', 36 + 3200) + b'WAVEfmt ' + struct.pack('<IHHIIHH', 16, 1, 1, 16000, 32000, 2, 16) + b'data' + struct.pack('<I', 3200) + b'\0' * 3200).decode()}
 async def start(pg, url, files=None):   # as in ui35, but the sounds are really played
-    await pg.goto(url); await pg.wait_for_selector('#wPlace'); await pg.wait_for_timeout(400); await place_with(pg, 'SD', files or card())
+    await pg.goto(url); await pg.wait_for_selector('#wNew'); await pg.wait_for_timeout(400); await place_with(pg, 'SD', files or card())
 
 async def bips(b, url, errs):
     m = sfb(OWN, *SND); ctx, pg = await page(b, errs); await start(pg, url, card(model=m)); await ev(pg, "() => { __etxTest.S.mode = 'edit'; __etxTest.refresh('all'); }"); await pg.wait_for_timeout(200)

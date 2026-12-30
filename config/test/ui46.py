@@ -22,10 +22,10 @@ SEEN = "s => [...document.querySelectorAll(s)].filter(e => e.checkVisibility() &
 SEC = "s => { __etxTest.MV.state.sec = s; __etxTest.MV.render(); }"
 OVER = "() => { const d = document.querySelector('#modal .dlg'), r = d.getBoundingClientRect(); return [d.scrollWidth - d.clientWidth, [...d.querySelectorAll('button, select, input, .seg, .help, .qbtn')].filter(e => e.checkVisibility() && (e.getBoundingClientRect().right > r.right + 1 || e.getBoundingClientRect().left < r.left - 1)).map(e => e.id || e.className || e.tagName)]; }"
 
-async def opened(b, url, errs, lang, w, h, big, **o):
+async def opened(b, url, errs, lang, w, h, big, files=None, **o):
     ctx, pg = await page(b, errs, lang, viewport={'width':w, 'height':h}, **o); await start(pg, url)
     if big: await ev(pg, BIG); await settle(pg, 150)
-    await place_with(pg, 'SD', his()); await settle(pg, 500); return ctx, pg
+    await place_with(pg, 'SD', files or his()); await settle(pg, 500); return ctx, pg
 
 async def f_phone(b, url, errs):
     for w, h in ((360, 800), (393, 873)):

@@ -7,6 +7,8 @@
 import asyncio, re, sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.async_api import async_playwright
 from paths import SHOTS, FIXT, launch_args, NO_TOUR, serve_dist
+from paths import TINY
+from lone import open_txt
 from fakefs import FAKE_TREES, BUSY_AUTO, place_with, mv_save
 
 def check(cond, what):
@@ -24,7 +26,7 @@ async def page(b, errs, lang='fr', **o):
     pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
     return ctx, pg
 async def start(pg, url, files=None):
-    await pg.goto(url); await pg.wait_for_selector('#wPlace'); await pg.wait_for_timeout(400); await place_with(pg, 'SD', files or card()); await pg.evaluate(SAID)
+    await pg.goto(url); await pg.wait_for_selector('#wNew'); await pg.wait_for_timeout(400); await place_with(pg, 'SD', files or card()); await pg.evaluate(SAID)
 async def said(pg, w=600): await pg.wait_for_timeout(w); return await pg.evaluate("() => { const x = window.__said; window.__said = []; return x; }")
 async def model(pg, sec=None):
     if not await pg.evaluate("__etxTest.MV.on"): await pg.click('#bModel'); await pg.wait_for_timeout(300)
@@ -231,7 +233,7 @@ async def main():
         await pg.click('#bUndo'); await pg.wait_for_timeout(250); await model(pg, 'scr'); check('App mode' in await pg.inner_text('[data-key="scr:0"] .mvct'), 'undone: touch mode again'); await ctx.close()
 
         # ================= without a model, the buttons keep their own test =================
-        ctx, pg = await page(b, errs); f = card(); del f['MODELS/model1.yml']; await start(pg, url, f); await flip(pg, 'arm'); check(await tog(pg, 'arm') and await sld(pg, 1) == [100, 'ARMED'] and not await said(pg) and await pg.evaluate("!__etxTest.T.sim"), 'no model: Armed and the ranges still answer'); await slide(pg, 1, 0); check(not await tog(pg, 'arm'), 'and agree'); await ctx.close()
+        ctx, pg = await page(b, errs); await pg.goto(url); await pg.wait_for_selector('#wNew'); await open_txt(pg, str(TINY)); await pg.wait_for_timeout(500); await pg.evaluate(SAID); await flip(pg, 'arm'); check(await tog(pg, 'arm') and await sld(pg, 1) == [100, 'ARMED'] and not await said(pg) and await pg.evaluate("!__etxTest.T.sim"), 'no model: Armed and the ranges still answer'); await slide(pg, 1, 0); check(not await tog(pg, 'arm'), 'and agree'); await ctx.close()
         check(not errs, 'no page error: %r' % errs[:3]); await b.close()
     srv.shutdown(); print('one tool, two pages OK')
 asyncio.run(main())

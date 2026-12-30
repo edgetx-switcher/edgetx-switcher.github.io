@@ -1,10 +1,10 @@
 # EdgeTX Switcher Config — Manual do editor
 
-Versão 0.23.0
+Versão 0.24.0
 
 > Este manual foi traduzido com ajuda de IA e não foi revisto por um falante nativo. Em caso de dúvida, os manuais em [inglês](../EN/EDITOR.md) e em [francês](../FR/EDITOR.md) são a referência. Os nomes dos menus do EdgeTX ficam em inglês. As imagens mostram o editor em inglês.
 
-**Configure o EdgeTX Switcher vendo o ecrã do seu rádio.** O EdgeTX Switcher Config abre o conjunto de um modelo (ficheiro de botões, modelo EdgeTX, definições do rádio) a partir da sua cópia do cartão ou do rádio, você altera-o com um clique e ele guarda tudo ao mesmo tempo. Também pode instalar o script e completar o modelo EdgeTX. Funciona num computador e num telemóvel, sem ligação à Internet.
+**Configure o EdgeTX Switcher vendo o ecrã do seu rádio.** O EdgeTX Switcher Config trabalha num projeto: uma cópia dos ficheiros do seu rádio, guardada no seu dispositivo. Altera a configuração, o modelo EdgeTX e as definições do rádio com um clique; o editor guarda tudo em conjunto e depois escreve-o no rádio. Também pode instalar o script e completar o modelo EdgeTX. Funciona no computador e no telemóvel, sem ligação à Internet.
 
 **Os seus ficheiros e definições nunca saem do seu dispositivo. Nada é enviado pela Internet.** O editor funciona inteiramente sem ligação, mesmo em modo de avião. Antes de escrever, só lê o número da sua última versão, para se atualizar se for preciso.
 
@@ -19,8 +19,8 @@ Versão 0.23.0
 7. [O modo tátil e a barra superior](#o-modo-tátil-e-a-barra-superior)
 8. [Os rádios com seletor de 6 posições](#os-rádios-com-seletor-de-6-posições)
 9. [Verificar](#verificar)
-10. [O local de trabalho e o conjunto](#o-local-de-trabalho-e-o-conjunto)
-11. [Abrir ou importar](#abrir-ou-importar)
+10. [O projeto](#o-projeto)
+11. [O menu Projeto](#o-menu-projeto)
 12. [Guardar ou exportar](#guardar-ou-exportar)
 13. [O modelo EdgeTX](#o-modelo-edgetx)
 14. [Ligar um comando a uma necessidade](#ligar-um-comando-a-uma-necessidade)
@@ -45,7 +45,7 @@ Versão 0.23.0
 | 👀 **Vê-se o resultado** | A pré-visualização copia o ecrã do rádio píxel a píxel, com os mesmos tipos de letra e a mesma disposição. |
 | 🎮 **Experimenta-se antes de voar** | Em modo TEST, os botões, as páginas, o menu Footer, o bloqueio e o modo tátil reagem como no rádio, com os anúncios de voz. |
 | ✅ **Guarda-se sem erros** | O ficheiro é verificado exatamente como no rádio, com as mesmas mensagens. O modelo EdgeTX também é verificado. |
-| 💾 **Tudo vai junto** | O editor trabalha num local de trabalho (a estrutura do Companion ou o rádio): EdgeTX Switcher, botões, modelo EdgeTX, definições do rádio e ficheiros usados são lidos, guardados e copiados juntos, nunca a metade. |
+| 💾 **Tudo anda junto** | O editor trabalha num projeto, uma cópia dos ficheiros do rádio: o EdgeTX Switcher, a sua configuração, o modelo EdgeTX, as definições do rádio e os ficheiros usados são lidos, guardados e copiados em conjunto, nunca a meias. |
 | 🧩 **O modelo é completado** | Os botões SW1 a SW6, os interruptores lógicos e as funções especiais são definidos por si, sem tocar no que definiu à mão. |
 | 🔌 **Um comando, uma necessidade** | Liga um interruptor a «Arm», «Modo de voo» ou «Flaps» com um cabo; o editor escreve os interruptores lógicos e os canais. |
 | 🔗 **Os botões ligam-se aos canais** | O editor diz o que cada botão envia, escreve as misturas por si e dá os intervalos a introduzir no controlador de voo. |
@@ -81,7 +81,7 @@ Totalmente sem ligação: `EdgeTX-Switcher-Config-App.zip` na [página de transf
 | 📱 **iPhone** ou **iPad** | «iPhone ou iPad» |
 | 🪟 Computador **Windows**, 🍎 **Mac** ou 🐧 **Linux** | «Computador: pela página do editor» ou «Computador: 100% sem ligação» |
 
-Navegador recomendado: **Google Chrome** ou **Microsoft Edge**. São os únicos que escrevem diretamente no cartão SD do rádio. Os outros navegadores também servem, mas os ficheiros guardados vão para a pasta de transferências.
+Navegador recomendado: **Google Chrome** ou **Microsoft Edge**. São os únicos que escrevem diretamente no cartão SD do rádio. Os outros também funcionam, mas não dão acesso às pastas (ver [Sem acesso às pastas](#sem-acesso-às-pastas)).
 
 Os nomes dos menus podem variar ligeiramente com a versão do navegador.
 
@@ -97,7 +97,7 @@ Os nomes dos menus podem variar ligeiramente com a versão do navegador.
 
 É tudo. A partir de agora, abra o editor tocando no ícone: abre em ecrã inteiro e funciona sem Internet.
 
-Num telemóvel, os ficheiros guardados vão para a pasta **Downloads**. Copie-os depois para a pasta `/SCRIPTS/SWPAGE/` do cartão SD do rádio.
+No telemóvel, as cópias de segurança completas e as fichas vão para a pasta **Transferências**.
 
 **Sem endereço de Internet:** copie `index.html` para o telemóvel, por exemplo para Downloads, e abra-o com o Chrome a partir do gestor de ficheiros.
 
@@ -107,7 +107,7 @@ Num telemóvel, os ficheiros guardados vão para a pasta **Downloads**. Copie-os
 - a barra só mantém os botões de ação, que partilham a largura, mesmo com texto grande: o modelo, a sua pasta e o seu estado (guardado ou não) estão numa linha logo abaixo da barra, e a língua, a documentação, o registo e as definições da ferramenta estão atrás da roda dentada ⚙️; um ponto laranja em **Guardar · Exportar** indica alterações não guardadas;
 - as ajudas longas são resumidas em poucas palavras seguidas de um **?**: toque nele para ler a ajuda completa.
 
-**Acesso ao cartão SD no Android.** O Chrome no Android volta a pedir acesso à pasta do cartão SD sempre que o editor é aberto: é uma regra de segurança do navegador que o editor não pode retirar. Por isso, na página inicial, um toque em **Retomar** autoriza a pasta e reabre o seu trabalho: o modelo, a sua imagem de fundo e as alterações ainda não guardadas.
+**Acesso ao projeto no Android.** O Chrome no Android volta a pedir o acesso à pasta do projeto a cada abertura do editor: é uma regra de segurança do navegador, que o editor não pode retirar. Por isso, na página inicial, um toque em **Retomar** autoriza a pasta e reabre o seu trabalho: o modelo, a sua imagem de fundo e as alterações ainda não guardadas.
 
 Um dedo sobre as teclas SW1 a SW6 faz deslizar a página, como em qualquer outro sítio. Um toque longo numa tecla continua a copiá-la.
 
@@ -125,7 +125,7 @@ Um dedo sobre as teclas SW1 a SW6 faz deslizar a página, como em qualquer outro
 
 É tudo. A partir de agora, abra o editor tocando no ícone.
 
-No iPhone e no iPad, o editor não pode escrever diretamente no cartão SD: os ficheiros guardados vão para a app **Files** (pasta Downloads). Copie-os depois para a pasta `/SCRIPTS/SWPAGE/` do cartão SD do rádio, por exemplo com um computador.
+No iPhone e no iPad, o navegador não dá acesso às pastas: o editor mantém os seus projetos dentro da aplicação. Para escrever um projeto no rádio, faça uma **Cópia de segurança completa (.tar.gz)** e copie o seu conteúdo para o cartão SD com um computador (ver [Sem acesso às pastas](#sem-acesso-às-pastas)).
 
 No iPhone e no iPad só funciona a página do editor: estes dispositivos não abrem o editor a partir de um ficheiro. Isto ainda não foi experimentado num iPhone ou iPad real; se algo não funcionar, comunique-o.
 
@@ -167,7 +167,7 @@ Depois de instalar, desligue o Wi-Fi (ou ative o modo de avião) e abra o editor
 
 ### Sem instalar nada
 
-Num computador, um clique duplo em `index.html` abre o editor no navegador. É prático para experimentar. Nesse caso, a pasta do cartão SD tem de ser escolhida de cada vez.
+Num computador, um clique duplo em `index.html` abre o editor no navegador. É prático para experimentar. Nesse caso, o navegador volta a pedir o acesso à pasta do projeto a cada abertura.
 
 ### Se a instalação não funcionar
 
@@ -178,30 +178,37 @@ Num computador, um clique duplo em `index.html` abre o editor no navegador. É p
 
 ## Primeiros passos
 
-Ao abrir, o editor faz uma só pergunta: onde estão os ficheiros do seu rádio?
+**Um projeto é uma cópia de trabalho dos ficheiros do seu rádio, guardada no seu dispositivo.** Reúne três coisas que andam sempre juntas: a estrutura do cartão SD, o modelo EdgeTX e a configuração EdgeTX Switcher. Trabalha no projeto e depois escreve-o no rádio. O editor nunca trabalha diretamente no rádio.
 
-| Escolha | Para |
+Da primeira vez, toque em **Novo projeto**:
+
+| Passo | |
 | --- | --- |
-| **No meu rádio** | Três passos: ligar o rádio, escolher a sua unidade, escolher onde guardar a cópia. Os ficheiros são copiados, depois relidos e comparados. Registos, capturas de ecrã, firmwares e vozes das outras línguas ficam de fora. Uma cópia já existente nunca é substituída. **Trabalhar diretamente no rádio, sem cópia** abre o próprio cartão. |
-| **Já neste dispositivo** | Escolher a pasta: uma cópia do cartão SD ou a estrutura do Companion. Botões, modelo e definições são lidos juntos. Se só houver um modelo, abre-se sozinho; senão, a lista mostra-os. |
-| **Experimentar sem rádio** | A demo: um modelo completo para experimentar tudo. Nada é guardado, e os seus ficheiros e definições ficam de parte. **Sair da demo** devolve-os tal como estavam. |
-| **Abrir de outra forma** | Uma cópia de segurança completa, uma cópia do Companion (`.etx`), um modelo (`.yml`), só um ficheiro de botões (`.txt`), um perfil pronto (quad, tinywhoop, avião, planador, helicóptero, carro…), um novo ficheiro ou um ficheiro já conservado neste dispositivo. |
+| **1. Estrutura de partida** | O rádio ligado por USB, uma pasta do dispositivo (a estrutura do Companion, uma cópia do cartão SD) ou uma cópia de segurança. O editor verifica que é mesmo a estrutura de um rádio. Nada é alterado nela. |
+| **2. Modelo e configuração** | O modelo EdgeTX: é proposto o escolhido no rádio. A sua configuração: **Manter a da estrutura**, **Partir de um perfil** (quad, tinywhoop, avião, planador, helicóptero, carro…) ou **Nova, vazia**. |
+| **3. Pasta do projeto** | Onde guardar o projeto neste dispositivo. Uma estrutura já existente nunca é substituída. |
+
+**Criar o projeto** copia os ficheiros, volta a lê-los e compara-os. Os registos, as capturas de ecrã, os firmwares e as vozes das outras línguas ficam de fora.
+
+Já tem a estrutura de um rádio numa pasta deste dispositivo, por exemplo a do Companion? **Abrir um projeto** abre-a tal como está.
 
 ![O ecrã inicial do editor](../EN/img/editor_home.jpg)
 
 ![Copiar os ficheiros do rádio](../EN/img/editor_steps.jpg)
 
-**Das vezes seguintes.** Mesmo no topo da página, um grande botão **Retomar** mostra o modelo, a sua pasta e a data: reabre tudo, incluindo as alterações ainda não guardadas. **Escolher outro modelo** mostra os outros modelos da mesma pasta. Se houver alterações à espera, o editor pergunta o que fazer com elas antes de abrir outra coisa.
+**Das vezes seguintes.** Um grande botão **Retomar** mostra o modelo e a data: reabre tudo, incluindo as alterações ainda não guardadas. Por baixo, **Pasta do projeto** mostra onde está o projeto, e **Mudar** abre outro.
+
+**O caminho da pasta.** Um navegador só dá ao editor o nome de uma pasta, nunca o seu caminho. Num computador, toque no lápis ao lado da pasta e cole uma vez o seu caminho completo: o editor verifica que leva a essa pasta, guarda-o neste dispositivo e mostra-o em todo o lado. Um símbolo distingue a raiz de um cartão ou de um disco de uma simples pasta.
 
 ![Retomar](../EN/img/editor_resume.jpg)
 
-**Em que está a trabalhar.** O modelo, a sua pasta e a menção “guardado” ou “não guardado” estão sempre à vista, na página Botões e na página Modelo: ao lado do nome na barra superior, ou numa linha logo abaixo num telemóvel e numa janela estreita. Toque nessa linha para abrir outra coisa.
+**Em que está a trabalhar.** O modelo, o projeto e a menção «guardado» ou «não guardado» estão sempre à vista, na página Botões e na página Modelo: ao lado do nome na barra superior, ou numa linha logo abaixo num telemóvel e numa janela estreita. Toque nessa linha para abrir o menu **Projeto**.
 
-Depois, tudo está nos dois menus da barra superior, **Abrir · Importar** e **Guardar · Exportar**, iguais na página Botões e na página Modelo. Também pode largar na página um ficheiro `.txt` ou uma cópia de segurança completa. No primeiro arranque, uma breve visita guiada apresenta o ecrã; pode ser mostrada de novo a partir das definições da ferramenta.
+Mais tarde, tudo está nos dois menus da barra superior, **Projeto** e **Guardar · Exportar**, os mesmos na página Botões e na página Modelo. Uma cópia de segurança completa largada na página torna-se o ponto de partida de um novo projeto; um ficheiro sozinho não é aberto, porque anda com o seu modelo e a sua estrutura. No primeiro arranque, uma breve visita guiada apresenta o ecrã; pode ser revista nas definições da ferramenta.
 
 Para chegar ao cartão SD, ligue o rádio por USB e escolha no rádio o modo **USB Storage**: o cartão aparece como uma pen USB.
 
-**O local de trabalho.** É a pasta de onde o editor lê tudo e onde **Guardar** escreve tudo: a estrutura do EdgeTX Companion no computador, ou o próprio cartão SD do rádio (uma unidade como `E:`). Escolha-o na página inicial, no menu **Abrir · Importar** ou nas definições da ferramenta (⚙️ > 🔧). O editor verifica se a pasta escolhida é a raiz de um cartão EdgeTX (ficheiro `edgetx.sdcard.version`, pastas `MODELS`, `SCRIPTS`…); se não for, di-lo, e **Usar mesmo assim** aceita-a tal como está. Ver [O local de trabalho e o conjunto](#o-local-de-trabalho-e-o-conjunto).
+**Um projeto nunca está na raiz de um cartão ou de um disco.** É uma pasta do seu dispositivo. Se escolher o próprio rádio, o editor propõe fazer dele um novo projeto. Verifica também que a pasta escolhida é mesmo a estrutura de um rádio (ficheiro `edgetx.sdcard.version`, pastas `MODELS`, `SCRIPTS`…); se não for, recusa-a e di-lo. Ver [O projeto](#o-projeto).
 
 **O ecrã de trabalho** lê-se da esquerda para a direita:
 
@@ -211,7 +218,7 @@ Para chegar ao cartão SD, ligue o rádio por USB e escolha no rádio o modo **U
 
 Num telemóvel ou numa janela estreita, estes separadores (**Global**, **Footer**, **Estado**, **Barra**) ficam por cima das páginas.
 
-O **rádio** é reconhecido sozinho quando abre um rádio ou uma estrutura. Para escolher outro, clique no seu nome, por baixo do nome do ficheiro (ou ⚙️ > 🔧 > **Rádio e tamanhos de ecrã**): cada rádio tem a sua linha, mesmo quando dois rádios têm o mesmo ecrã. A pré-visualização toma o tamanho do seu ecrã, e as teclas tomam a forma dos seus botões quando é conhecida ([pormenores](#definições-da-ferramenta)).
+O **rádio** é reconhecido sozinho quando abre um projeto. Para escolher outro, clique no seu nome, por baixo do nome do ficheiro (ou ⚙️ > 🔧 > **Rádio e tamanhos de ecrã**): cada rádio tem a sua linha, mesmo quando dois rádios têm o mesmo ecrã. A pré-visualização toma o tamanho do seu ecrã, e as teclas tomam a forma dos seus botões quando é conhecida ([pormenores](#definições-da-ferramenta)).
 
 Cada definição tem uma ajuda de uma frase atrás de um pequeno **?**, com uma ligação à parte do manual. **Texto grande** (texto grande) e a ajuda sempre visível ativam-se nas definições da ferramenta.
 
@@ -255,7 +262,7 @@ Alguns rádios têm um anel de LED à volta de cada stick. O EdgeTX acende-os co
 
 - **Página Botões**: quando o rádio tem estes LED e o modelo os usa, um stick é desenhado de cada lado de **Repor**.
 - **Página Modelo**, parte **TEST**: os dois sticks são sempre desenhados, com os seus trims; o anel acende se o rádio tiver um.
-- **São executados os scripts reais**, os do cartão SD do local de trabalho, 20 vezes por segundo como no rádio. Quando um botão aciona outra função especial, a luz muda de imediato. Se o local de trabalho não tiver essa pasta, o editor usa os scripts fornecidos com o EdgeTX.
+- **São executados os scripts reais**, os do projeto, 20 vezes por segundo como no rádio. Quando um botão aciona outra função especial, a luz muda de imediato. Se o projeto não tiver essa pasta, o editor usa os scripts fornecidos com o EdgeTX.
 - **Mover um stick**: arraste o seu desenho; na borda do anel, está no fim do curso. Clique duplo ou toque duplo: volta ao centro. Os cursores da página Modelo e os canais acompanham.
 - Um script que não está no cartão SD, ou que para com um erro, é indicado por baixo dos sticks.
 
@@ -274,7 +281,7 @@ O altifalante **Bipes**, à direita do interruptor **Armado** nas páginas Botõ
 | **Temporizadores** | Contagem decrescente e fim; os temporizadores correm em TEST, e uma zona **Temporizador** da barra superior mostra o seu valor |
 
 - **Porquê este bipe?** Passe o rato sobre o altifalante ou toque-lhe: o último bipe é explicado, por exemplo «mix warning, CH8 BUZZER (1 beep)».
-- Quando o cartão SD do local de trabalho tem um ficheiro de voz para um evento (`SYSTEM/midtrim.wav`, `mixwarn1.wav`, `timovr1.wav`…), o rádio toca-o em vez do bipe: o editor também.
+- Quando o projeto tem um ficheiro de voz para um evento (`SYSTEM/midtrim.wav`, `mixwarn1.wav`, `timovr1.wav`…), o rádio toca-o em vez do bipe: o editor também.
 - **Altifalante riscado**: a definição **Bipes** do rádio está em «nenhum» ou em «só alertas» (parte **Definições do rádio**).
 - O som desliga-se nas definições da ferramenta; o altifalante continua a acender.
 - Não são simulados: os alertas do rádio (bateria, perda de telemetria, verificações ao ligar), o bipe das teclas e do ecrã, nem as vibrações.
@@ -339,7 +346,7 @@ Quando o dedo ou o rato se aproxima de uma ponta da lista de páginas, a lista d
 
 Uma cópia de página não leva as saídas dos botões (interruptores lógicos, variáveis globais), que agiriam duas vezes: defina-as na cópia.
 
-**Usar páginas de…**, por baixo da lista, copia páginas de outra configuração (um ficheiro do local de trabalho ou outro ficheiro). Assinale as páginas: ficam a seguir às suas. Uma opção leva também as definições gerais, o menu Footer e a tabela de estado. As saídas tomam números livres aqui e no modelo EdgeTX; os números alterados são mostrados.
+**Usar páginas de…**, por baixo da lista, copia páginas de outra configuração (um ficheiro do projeto ou outro ficheiro). Assinale as páginas: ficam a seguir às suas. Uma opção leva também as definições gerais, o menu Footer e a tabela de estado. As saídas tomam números livres aqui e no modelo EdgeTX; os números alterados são mostrados.
 
 ### Botões
 
@@ -432,14 +439,14 @@ Numa tecla de uma página, soltar sem arrastar depois do anel inicia o agrupamen
 
 ### Anular uma alteração
 
-Os botões **Anular** e **Refazer**, no topo, recuam ou avançam, alteração a alteração. São os mesmos na página Botões e na página Modelo, pela ordem em que trabalhou: cada passo abre a página e a parte onde a alteração foi feita, e indica-a. Também funcionam depois de guardar: o conjunto fica então por guardar de novo. Abrir ou importar outro conjunto esvazia esta lista; as versões anteriores ficam em **Históricos**.
+Os botões **Anular** e **Refazer**, no topo, recuam ou avançam, alteração a alteração. São os mesmos na página Botões e na página Modelo, pela ordem em que trabalhou: cada passo abre a página e a parte onde a alteração foi feita, e indica-a. Também funcionam depois de guardar: o conjunto fica então por guardar de novo. Abrir outro projeto ou outro modelo esvazia esta lista; as versões anteriores ficam em **Histórico**.
 
 ## Anúncios
 
-Por baixo do campo **Anúncio** de um botão, o editor mostra o estado do ficheiro de som no local de trabalho:
+Por baixo do campo **Anúncio** de um botão, o editor mostra o estado do ficheiro de som no projeto:
 
 - ✓ e o seu formato, quando o rádio o lê;
-- ⚠ quando falta no local de trabalho;
+- ⚠ quando falta no projeto;
 - ⚠ quando o rádio não lê o seu formato, com uma ligação **Converter…**.
 
 O rádio lê ficheiros WAV em mono, PCM 16 bits a 8, 16 ou 32 kHz, ou A-law ou µ-law a 8 kHz.
@@ -450,7 +457,7 @@ O rádio lê ficheiros WAV em mono, PCM 16 bits a 8, 16 ou 32 kHz, ou A-law ou �
 2. O nome proposto é limpo: letras sem acentos, algarismos, `_` e `-`. O caminho completo tem no máximo 42 caracteres.
 3. **Copiar para /SOUNDS/…** escreve o ficheiro na pasta de anúncios da estrutura e volta a lê-lo. Um ficheiro existente nunca é substituído sem o seu acordo.
 
-Se o navegador não puder escrever no local de trabalho, o som é transferido: copie-o você mesmo.
+Se o navegador não puder escrever no projeto, o som é transferido: copie-o você mesmo.
 
 ## O modo tátil e a barra superior
 
@@ -491,27 +498,31 @@ Quando o conjunto tem um modelo EdgeTX, o painel mostra também o seu estado:
 - as definições feitas à mão que atrapalham, no botão em causa, por exemplo um interruptor lógico em AND;
 - os recursos do modelo: interruptores lógicos usados em 64, variáveis globais usadas, com um aviso perto dos limites.
 
-## O local de trabalho e o conjunto
+## O projeto
 
-O editor trabalha sempre sobre **um só conjunto**, o de um modelo:
+O editor trabalha sempre num **projeto**, com tudo o que anda junto para um modelo:
 
 | Parte | Ficheiro no cartão |
 | --- | --- |
 | EdgeTX Switcher (script e widget) | `/SCRIPTS/SWPAGE/`, `/SCRIPTS/FUNCTIONS/swpage.lua`, `/WIDGETS/SwPage/`, `/WIDGETS/SwPgNum/` |
-| O ficheiro dos botões | `/SCRIPTS/SWPAGE/<model>.txt` |
+| A configuração EdgeTX Switcher | `/SCRIPTS/SWPAGE/<modelo>.txt` |
 | O modelo EdgeTX | `/MODELS/<file>.yml`, o que tem o nome do modelo |
 | As definições do rádio | `/RADIO/radio.yml` |
 | Os ficheiros usados | a imagem do modelo (`/IMAGES/`), os anúncios dos botões e das funções especiais (`/SOUNDS/`), os scripts das funções especiais, dos LED e das misturas com os sons que nomeiam e os ficheiros que abrem, os widgets Lua dos ecrãs |
 
-Este conjunto vem de um só sítio, o **local de trabalho**: a estrutura do Companion ou o rádio ligado por USB. É mostrado no topo dos dois menus, com o estado «está tudo guardado» ou «alterações não guardadas».
+O projeto é lembrado no topo dos dois menus, com o estado «tudo está guardado» ou «alterações não guardadas».
 
 Três regras simples:
 
-- **Guardar** escreve todo o conjunto no local de trabalho;
-- **Exportar uma cópia para…** escreve todo o conjunto noutro sítio (o rádio, outra cópia): o local de trabalho não muda;
-- **Importar** vai buscar o conjunto de outro sítio ou de uma cópia de segurança completa e escreve-o logo no local de trabalho: depois não fica nada por guardar.
+- **Guardar** escreve tudo no projeto;
+- **Exportar uma cópia para…** escreve tudo noutro lugar, por exemplo no rádio: o projeto não muda;
+- **Atualizar a partir do rádio** toma o conjunto do rádio e escreve-o logo no projeto: depois não fica nada por guardar.
 
-Assim, nunca nada é copiado a meio: depois de uma cópia, o rádio contém exatamente o que o editor mostra.
+Assim, nada é copiado a meias: depois de uma cópia, o rádio tem exatamente o que o editor mostra.
+
+**Se faltar uma parte.** Um projeto nunca é aberto a meias. Se o modelo ainda não tiver configuração, ou se a estrutura não tiver um modelo EdgeTX, o editor propõe criar o que falta, ou sair. O modelo que cria é o modelo básico do EdgeTX: quatro sticks em quatro canais, sem módulo de rádio. Configure-o antes de voar.
+
+**Vários modelos.** Abre-se o modelo escolhido no rádio. **Mudar de modelo**, no menu **Projeto**, abre outro do mesmo projeto.
 
 **Durante a leitura ou a escrita**, uma janela fica à frente:
 - na leitura, diz que nada é escrito;
@@ -520,23 +531,29 @@ Assim, nunca nada é copiado a meio: depois de uma cópia, o rádio contém exat
 
 ![A janela de escrita no rádio](../EN/img/editor_busy.jpg)
 
-## Abrir ou importar
+### Sem acesso às pastas
 
-O botão **Abrir · Importar** tem três quadros:
+O Safari e o Firefox não dão acesso às pastas do dispositivo. O editor lê então os ficheiros que lhe mostrar, uma pasta ou uma cópia de segurança completa, e mantém o projeto dentro da aplicação. **Guardar** escreve nesse projeto. Para tirar de lá os ficheiros, faça uma **Cópia de segurança completa (.tar.gz)**.
 
-![O menu Open · Import](../EN/img/editor_open.jpg)
+> ⚠️ Apagar os dados do navegador apaga também estes projetos: faça cópias de segurança completas. Esta forma de trabalhar nunca foi experimentada num iPhone ou iPad verdadeiro; se algo não funcionar, comunique-o.
 
-| Quadro | Escolhas |
+## O menu Projeto
+
+O botão **Projeto** da barra superior:
+
+![O menu Projeto](../EN/img/editor_open.jpg)
+
+| Opção | Efeito |
 | --- | --- |
-| 📂 **Abrir** (muda o local de trabalho) | **Abrir um local de trabalho…**: a estrutura ou o rádio; todo o conjunto é lido. **Abrir outro modelo de …**: outro modelo do mesmo local de trabalho. **Novo ficheiro**: outro ficheiro dos botões (vazio, exemplo ou perfil). |
-| 📥 **Importar** (mantém o local de trabalho) | **Importar de…**: o conjunto do rádio ligado por USB ou de outra cópia. **Importar uma cópia de segurança completa…**: um ficheiro `.tar.gz` feito pelo editor, ou uma cópia `.etx` do Companion. **Importar um ficheiro de botões isolado (.txt)…**. **Reler …**: volta a ler todo o local de trabalho e abandona as alterações não guardadas. |
-| 🕒 **Históricos** (voltar atrás) | **Botões**: as versões do ficheiro dos botões guardadas neste dispositivo. **Modelo EdgeTX**: as do modelo. **Cópias automáticas**: repor os ficheiros do local de trabalho como estavam antes de uma das 5 últimas escritas. Ver [Históricos](#históricos). |
+| **Mudar de modelo** | Abre outro modelo do projeto. Esta opção só aparece se o projeto tiver vários modelos EdgeTX. |
+| **Mudar de projeto** | Abre um projeto que o editor já conhece, ou outra pasta. |
+| **Novo projeto** | Cria um projeto a partir do rádio, de uma pasta ou de uma cópia de segurança (ver [Primeiros passos](#primeiros-passos)). |
+| **Atualizar a partir do rádio** | Volta a tomar o conjunto tal como está no rádio ligado por USB. |
+| **Histórico** | Volta a uma versão anterior da configuração, do modelo ou dos ficheiros do projeto (ver [Os históricos](#históricos)). |
 
-Para escolher uma pasta, a janela propõe os **sítios recentes** (5) num clique; o lápis muda-lhes o nome (por exemplo «TX15»), a cruz esquece-os. **Escolher uma pasta…** acrescenta um.
+Se houver alterações não guardadas, o editor pergunta primeiro o que fazer com elas.
 
-Antes de importar, o editor mostra o que muda, linha a linha: ficheiro dos botões, modelo (com as partes que mudam), definições do rádio (cada definição que muda, por palavras: valor atual → valor importado), ficheiros usados. Uma parte que falta na origem é mantida: uma cópia `.etx` do Companion, por exemplo, não tem ficheiro dos botões.
-
-O botão **Importar e escrever em …** escreve logo o conjunto importado no local de trabalho, como o **Guardar**: cópia do que é substituído, releitura, e a versão anterior fica no histórico. Não fica nada por guardar. Um navegador que não consegue escrever numa pasta mantém o conjunto importado no editor; **Exportar uma cópia para…** ou **Cópia de segurança completa** escrevem-no.
+**Antes de uma atualização a partir do rádio**, o editor mostra o que muda, linha a linha: configuração, modelo (com as partes que mudam), definições do rádio (cada definição que muda, por extenso: valor atual → novo valor), ficheiros usados. Uma parte que falte no rádio é mantida. O conjunto é depois escrito logo no projeto, como com **Guardar**: cópia do que é substituído, releitura, e a versão anterior fica no histórico. Se o rádio não tiver um modelo com esse nome, nada é misturado: o editor propõe criar um novo projeto.
 
 ## Guardar ou exportar
 
@@ -546,15 +563,15 @@ O botão **Guardar · Exportar** oferece quatro escolhas. Um ponto laranja neste
 
 | Escolha | Efeito |
 | --- | --- |
-| **Guardar** (Ctrl+S) | Escreve todo o conjunto no local de trabalho. |
-| **Exportar uma cópia para…** (Ctrl+Shift+S) | Escreve todo o conjunto noutra pasta: o rádio ligado por USB ou outra cópia. O local de trabalho não muda. |
-| **Cópia de segurança completa (.tar.gz)** | Faz um só ficheiro com todo o conjunto, organizado como no cartão SD, para guardar ou voltar a importar mais tarde. Uma caixa acrescenta todo o cartão do local de trabalho (todos os modelos, sons, imagens). |
-| **Duplicar para outro aparelho…** | Copia o modelo e o seu ficheiro dos botões com outro nome, no local de trabalho: um segundo drone com as mesmas definições. O original não muda. O rádio acrescenta o novo modelo à sua lista no arranque seguinte. O número do recetor é copiado: com o «Model Match» do ELRS, mude-o no rádio se cada aparelho tiver o seu. |
+| **Guardar** (Ctrl+S) | Escreve todo o conjunto no projeto. |
+| **Exportar uma cópia para…** (Ctrl+Shift+S) | Escreve todo o conjunto no rádio ligado por USB, ou noutra pasta. Os lugares recentes são propostos; o lápis muda-lhes o nome, a cruz esquece-os. O projeto não muda. |
+| **Cópia de segurança completa (.tar.gz)** | Cria um único ficheiro com toda a estrutura do projeto: todos os modelos, sons, imagens e scripts. Para a repor: **Projeto > Novo projeto > Cópia de segurança…**. Uma cópia de uma versão mais antiga, ou uma cópia `.etx` do Companion, não contém toda a estrutura: o editor pede então o rádio ou a pasta que a completa. |
+| **Duplicar para outro aparelho…** | Copia o modelo e o seu configuração com outro nome, no projeto: um segundo drone com as mesmas definições. O original não muda. O rádio acrescenta o novo modelo à sua lista no arranque seguinte. O número do recetor é copiado: com o «Model Match» do ELRS, mude-o no rádio se cada aparelho tiver o seu. |
 
 **Antes de escrever**, o editor:
 
 1. **verifica na Internet se está atualizado.** Se existir uma versão mais recente, propõe atualizar-se primeiro: a página recarrega e o seu trabalho volta como estava, alterações incluídas. Sem ligação, escreve na mesma e di-lo («version not checked»);
-2. **compara cada parte** com o destino e mostra uma linha por parte: EdgeTX Switcher (já atualizado, instalado ou atualizado de uma versão para outra), ficheiro dos botões, modelo (com as partes que mudam e o que o EdgeTX Switcher lá completa), definições do rádio, ficheiros usados (novos, substituídos, iguais). Se já estiver tudo igual, nada é escrito, e isso é dito.
+2. **compara cada parte** com o destino e mostra uma linha por parte: EdgeTX Switcher (já atualizado, instalado ou atualizado de uma versão para outra), configuração, modelo (com as partes que mudam e o que o EdgeTX Switcher lá completa), definições do rádio, ficheiros usados (novos, substituídos, iguais). Se já estiver tudo igual, nada é escrito, e isso é dito.
 
 **Regras de escrita:**
 
@@ -576,9 +593,9 @@ Depois ejete o cartão e **reinicie o rádio** ou volte a selecionar o modelo.
 
 ### Se uma escrita for interrompida
 
-Cabo desligado, bateria vazia, aplicação fechada: se uma escrita parar a meio, o editor vê-o da próxima vez que este local de trabalho for aberto. Nomeia os ficheiros em causa e propõe **Repor como antes**, a partir da cópia automática. Não voe com este rádio até isso estar feito.
+Cabo desligado, bateria vazia, aplicação fechada: se uma escrita parar a meio, o editor vê-o na próxima abertura deste projeto, ou quando este rádio for escolhido de novo. Nomeia os ficheiros em causa e propõe **Repor como antes**, a partir da cópia automática. Não voe com este rádio até isso estar feito.
 
-**Sem escrita numa pasta** (telemóvel, Firefox): o local de trabalho é só de leitura; use **Cópia de segurança completa** e copie o conteúdo para o cartão SD.
+**Sem acesso às pastas** (iPhone, iPad, Firefox): o editor não pode escrever no rádio. Use **Cópia de segurança completa (.tar.gz)** e copie o seu conteúdo para o cartão SD.
 
 > ⚠️ Depois de cada alteração, experimente todos os botões no rádio, sem hélices.
 
@@ -624,7 +641,7 @@ A parte **Ligar** da página Modelo mostra o rádio, o que faz cada comando e os
 
 **Os valores.** Quando uma definição é escolhida, **O que dá cada posição** mostra o valor enviado em µs, o texto da célula da tabela de estado e os anúncios, com um botão para os ouvir. Quando um comando é escolhido, **Papel de cada posição** diz o que faz cada uma das suas posições, para todas as definições que o usam. Os valores são calculados pelo misturador do modelo, com os limites e o sentido da saída: nenhum é adivinhado a partir de um nome.
 
-**Silenciar os anúncios.** O interruptor `MUTE` do ficheiro dos botões tem uma ficha própria. As palavras «exceto SC−», depois de um anúncio ou de um bipe, dizem em que posição não se ouve. Um cabo fino liga-o a cada definição que silencia, e **Experimentar** propõe-no com os outros comandos: o resultado diz se os anúncios estão permitidos ou silenciados.
+**Silenciar os anúncios.** O interruptor `MUTE` da configuração tem uma ficha própria. As palavras «exceto SC−», depois de um anúncio ou de um bipe, dizem em que posição não se ouve. Um cabo fino liga-o a cada definição que silencia, e **Experimentar** propõe-no com os outros comandos: o resultado diz se os anúncios estão permitidos ou silenciados.
 
 **Este canal serve para.** O nome de um canal pode servir a várias funções: um canal chamado `OSD` pode escolher um perfil de OSD ou esconder o OSD. Se enviar três valores, escolhe um perfil. Se só enviar dois, o editor mostra os valores e pergunta-lhe o que faz; **Este canal serve para** muda a resposta. Esta resposta fica guardada neste dispositivo, para este modelo.
 
@@ -683,7 +700,7 @@ Os botões que definem uma variável global, por exemplo um limite do acelerador
 
 ### Os scripts Lua do modelo
 
-Um modelo pode executar outros scripts Lua além do EdgeTX Switcher, escritos por si ou por outra pessoa: a partir de uma função especial **Lua script** (`/SCRIPTS/FUNCTIONS/`), ou como script de mistura (`/SCRIPTS/MIXES/`). O editor lê os ficheiros deles no conjunto ou no local de trabalho e experimenta-os em segundo plano: cada comando do rádio é movido, sozinho e depois com outro, e o editor anota o que o script diz ou faz.
+Um modelo pode executar outros scripts Lua além do EdgeTX Switcher, escritos por si ou por outra pessoa: a partir de uma função especial **Lua script** (`/SCRIPTS/FUNCTIONS/`), ou como script de mistura (`/SCRIPTS/MIXES/`). O editor lê os ficheiros deles no conjunto ou no projeto e experimenta-os em segundo plano: cada comando do rádio é movido, sozinho e depois com outro, e o editor anota o que o script diz ou faz.
 
 - **Na ficha de uma definição**, uma linha dá os anúncios de cada posição: `annonc: ↑ osd1 · − osd2 · ↓ osd3, except SC−`. A tabela **O que dá cada posição** permite ouvi-los.
 - **Num comando**, **Papel de cada posição** nomeia os scripts que o usam, o que dizem e o que este comando os impede de dizer.
@@ -742,13 +759,13 @@ O botão **Modelo** da barra superior abre a página **Modelo**: todas as defini
 
 ![Página Modelo: o canal CH5 e o que o comanda](../EN/img/editor_model.jpg)
 
-**O modelo mostrado** é o do conjunto: o modelo EdgeTX com o nome do ficheiro dos botões, no local de trabalho (ou o importado). O nome e o ficheiro estão na barra superior (num computador) e no painel de verificação. É mostrado **como a gravação o vai escrever**: o que o EdgeTX Switcher acrescenta para os seus botões (interruptores lógicos, script, ecrã do widget…) já lá está, com a marca «EdgeTX Switcher». O ficheiro `RADIO/radio.yml` do conjunto dá o tipo de cada interruptor (2 ou 3 posições, momentâneo) e o nome dos potenciómetros. Para abrir outro modelo, ou importar o do rádio, use **Abrir · Importar** da barra superior: é o mesmo menu da página Botões.
+**O modelo mostrado** é o do conjunto: o modelo EdgeTX com o nome da configuração, no projeto. O nome e o ficheiro estão na barra superior (num computador) e no painel de verificação. É mostrado **como a gravação o vai escrever**: o que o EdgeTX Switcher acrescenta para os seus botões (interruptores lógicos, script, ecrã do widget…) já lá está, com a marca «EdgeTX Switcher». O ficheiro `RADIO/radio.yml` do conjunto dá o tipo de cada interruptor (2 ou 3 posições, momentâneo) e o nome dos potenciómetros. Para abrir outro modelo, ou importar o do rádio, use **Projeto** da barra superior: é o mesmo menu da página Botões.
 
 **Os botões da barra superior**, visíveis mesmo no fim da página:
 
 - **Escrita / Leitura**, logo a seguir ao nome do modelo, um botão com dois lados; os outros botões estão na mesma ordem que na página Botões. O modo em vigor fica reduzido à inicial: **R** sobre verde em Leitura, **W** a piscar a vermelho em Escrita. O outro lado tem o nome completo do modo que um clique escolhe. Num telemóvel, só se veem as duas iniciais. Em **Leitura**, nada pode ser mudado; **Escrita** permite mudar os interruptores lógicos, misturas, entradas, saídas, curvas, modos de voo, variáveis globais, funções especiais, ecrãs, temporizadores, definições do modelo, módulos, sensores e as definições do rádio (ver abaixo);
 - **Anular** e **Refazer**: os mesmos da página Botões (ver [Anular uma alteração](#anular-uma-alteração));
-- **a verificação**: um visto verde quando está tudo em ordem, caso contrário o número de pontos a verificar. A dica resume; um clique abre os detalhes: pontos a verificar (cada um leva à sua parte), ficheiro e local de trabalho, alterações em espera, **definições de que o voo depende** (modo dos sticks, acelerador, armar, módulo, failsafe, aviso do acelerador), espaço usado e resultado do controlo do formato.
+- **a verificação**: um visto verde quando está tudo em ordem, caso contrário o número de pontos a verificar. A dica resume; um clique abre os detalhes: pontos a verificar (cada um leva à sua parte), ficheiro e projeto, alterações em espera, **definições de que o voo depende** (modo dos sticks, acelerador, armar, módulo, failsafe, aviso do acelerador), espaço usado e resultado do controlo do formato.
 
 **As partes**, à esquerda, estão ordenadas por tema, cada uma com o seu pictograma; a parte mostrada está sobre fundo laranja. Num telemóvel ou numa janela estreita, formam uma faixa de pictogramas para deslizar, em que só a parte mostrada tem o nome.
 
@@ -786,7 +803,7 @@ A parte **TEST** calcula o modelo como o rádio faz, a cada 10 ms: mova os stick
 
 **Interruptores momentâneos e trims.** SF e os dois botões de cada trim (− e +) atuam enquanto os prime. O **cadeado** ao lado mantém-nos premidos, para experimentar vários comandos juntos; **Soltar tudo** solta-os todos. Mostrar o menu Footer fecha o cadeado do interruptor que o chama. Os trims têm o nome do seu lugar no rádio (T1 horizontal direito, T2 vertical direito, T3 vertical esquerdo, T4 horizontal esquerdo) e do seu stick. Estão desenhados no seu lugar: T3 e T2 entre os dois sticks, T4 e T1 por baixo. O seu valor, ou «off», aparece entre os dois botões; um botão mantido repete-se como no rádio, e um trim escolhido em `PAGE_PREV` / `PAGE_NEXT` muda de página.
 
-**Os botões SW1 a SW6** atuam através das páginas do EdgeTX Switcher, como no rádio. O quadro **EdgeTX Switcher** mostra a página atual (◀ ▶ para mudar de página) e os seus seis botões; uma pressão faz o que o script faz: grupos RADIO ou EXCLUSIVE, botões momentâneos, interruptores lógicos Sticky comutados, variáveis globais escritas (valor ativo ou inativo), página mudada pela variável contador, botões bloqueados enquanto o rádio está armado (bloqueio). Este comportamento foi verificado com o firmware compilado a partir das suas fontes (3360 estados com as chamadas do script). Sem o ficheiro dos botões deste modelo, SW1 a SW6 são movidos diretamente, e a ferramenta di-lo.
+**Os botões SW1 a SW6** atuam através das páginas do EdgeTX Switcher, como no rádio. O quadro **EdgeTX Switcher** mostra a página atual (◀ ▶ para mudar de página) e os seus seis botões; uma pressão faz o que o script faz: grupos RADIO ou EXCLUSIVE, botões momentâneos, interruptores lógicos Sticky comutados, variáveis globais escritas (valor ativo ou inativo), página mudada pela variável contador, botões bloqueados enquanto o rádio está armado (bloqueio). Este comportamento foi verificado com o firmware compilado a partir das suas fontes (3360 estados com as chamadas do script). Sem a configuração deste modelo, SW1 a SW6 são movidos diretamente, e a ferramenta di-lo.
 
 **Os scripts Lua** do modelo e do rádio correm 20 vezes por segundo, como no rádio: os dos [LED dos sticks](#os-sticks-e-os-seus-led), das funções especiais e das misturas. Os seus anúncios ouvem-se, e o que mudam (interruptores lógicos, variáveis globais, saídas de mistura) atua no teste. Um script em falta ou com defeito é nomeado por baixo dos comandos.
 
@@ -806,7 +823,7 @@ No modo **Escrita** (botão da barra superior), pode mudar, acrescentar ou elimi
 - Uma alteração confirmada fica **em espera**: o interruptor lógico é marcado «alterado», «new» ou «eliminado», e todas as partes (Channels, TEST…) já o usam, tal como a página Botões. **Voltar ao original** repõe um interruptor lógico como está no ficheiro; **Abandonar todas** retira todas as alterações em espera do modelo e do rádio (**Anular**, em cima, trá-las de volta).
 - Os interruptores lógicos comandados pelo EdgeTX Switcher (retenção sem acionador) têm a marca **Lua**: mudá-los muda o funcionamento dos seus botões. Os que usam telemetria mudam-se por agora no Companion ou no rádio.
 
-As alterações esperam no editor, com o lembrete «ainda não guardada(s». **Ver** mostra cada uma antes e depois, em frases, com o que a usa. **Guardar** (ou Ctrl+S, ou o menu **Guardar · Exportar**) escreve-as com todo o conjunto, como para os botões; **Exportar uma cópia para…** escreve-as com o conjunto no rádio ou noutra cópia. As versões do modelo, antes e depois de cada escrita, são guardadas neste dispositivo: menu **Abrir · Importar**, quadro **Históricos**.
+As alterações esperam no editor, com o lembrete «ainda não guardada(s». **Ver** mostra cada uma antes e depois, em frases, com o que a usa. **Guardar** (ou Ctrl+S, ou o menu **Guardar · Exportar**) escreve-as com todo o conjunto, como para os botões; **Exportar uma cópia para…** escreve-as com o conjunto no rádio ou noutra cópia. As versões do modelo, antes e depois de cada escrita, ficam neste dispositivo: menu **Projeto**, **Histórico**.
 
 Antes de guardar seja o que for, o ficheiro alterado é verificado: formato EdgeTX do rádio respeitado, ficheiro relido idêntico, cada interruptor lógico mudado relido como pedido, nenhuma outra definição mudada. Esta escrita foi verificada com o firmware EdgeTX 2.12.5 compilado a partir das suas fontes: 2850 alterações (interruptores lógicos, misturas, entradas, saídas, curvas, modos de voo, variáveis globais, funções especiais) que cobrem todas as escolhas propostas, cada uma lida e reescrita pelo firmware idêntica byte a byte. Antes de voar, verifique no chão, no rádio, sem hélices.
 
@@ -879,7 +896,7 @@ Só são aceites os valores que o rádio pode guardar; um valor impossível é n
 
 A parte **Definições do rádio** mostra as definições do próprio rádio (`RADIO/radio.yml`), comuns a todos os modelos, e o rádio (tipo, versão do EdgeTX, modo dos sticks, tema, modelo selecionado). No modo **Escrita**:
 
-- **Tema do ecrã**: as cores e a imagem de fundo do rádio. Escolha um tema do local de trabalho (pasta `THEMES`), ou **Criar um tema a partir de uma foto…**: um ficheiro do dispositivo ou uma imagem do local de trabalho, para posicionar e ampliar à dimensão do ecrã, com um nome e as cores de um tema existente. O novo tema é escrito com o conjunto;
+- **Tema do ecrã**: as cores e a imagem de fundo do rádio. Escolha um tema do projeto (pasta `THEMES`), ou **Criar um tema a partir de uma foto…**: um ficheiro do dispositivo ou uma imagem do projeto, para posicionar e ampliar à dimensão do ecrã, com um nome e as cores de um tema existente. O novo tema é escrito com o conjunto;
 - **Definições gerais do rádio**: som (bipes, volume principal, volumes dos bipes, dos anúncios, do variómetro e da música, duração dos bipes), vibração (modo, força, duração), arranque e idioma (sem anúncio no arranque, sem vibração ao ligar e desligar, idioma dos anúncios), ecrã (retroiluminação, ecrã desligado após alguns segundos), alertas e bateria (nível da bateria, alerta de inatividade, «som desligado», alertas de sinal e de trainer ao desligar, pilha do relógio), outros (fuso horário, unidades imperiais, identificação do proprietário);
 - **Treino (rádio)**: para cada stick do mestre, o canal do aluno que o comanda, a sua ação (desligado, soma, substitui) e o seu peso.
 
@@ -900,17 +917,17 @@ Para outra versão do EdgeTX, o conteúdo é mostrado sem controlo do formato, e
 
 ## Perfis prontos
 
-**Começar por um perfil** (ecrã inicial, ou **Novo**) oferece 15 perfis: quad Betaflight, tinywhoop, cinewhoop, longo alcance com GPS, avião e asa voadora INAV, drone ArduPilot (6 modos de voo), avião RC clássico, planador, helicóptero, carro, barco, crawler, drone com câmara e um perfil vazio.
+**Partir de um perfil** (ao criar um projeto, ou quando um modelo ainda não tem configuração) propõe 15 perfis: quad Betaflight, tinywhoop, cinewhoop, longo alcance GPS, avião e asa voadora INAV, drone ArduPilot (6 modos de voo), avião RC clássico, planador, helicóptero, carro, barco, crawler, drone de filmagem e um perfil vazio.
 
 ![Os perfis](../EN/img/editor_profiles.jpg)
 
-Seguem-se algumas perguntas: o nome (ou um modelo do cartão), o canal de armar para o bloqueio e o seu sentido. Depois são criadas as páginas e os botões:
+Segue-se uma pergunta: o canal de armar para o bloqueio, e o seu sentido. Depois são criadas as páginas e os botões:
 
 - cada **grupo de escolhas** (por exemplo ANGLE, HORIZON, ACRO) comanda uma **variável global**, com um valor por botão;
 - cada **botão isolado** (por exemplo BEEPER) comanda um **interruptor lógico**;
 - os números evitam os que o modelo do cartão já usa.
 
-Um resumo enumera as saídas a ligar. Se o modelo EdgeTX estiver no local de trabalho, **Ligar automaticamente…** envia-as para os canais livres (ver [Ligar os botões aos canais](#ligar-os-botões-aos-canais)). Caso contrário, no EdgeTX: uma mistura com fonte MAX e peso GVn para uma variável global, uma mistura MAX acionada por Ln para um interruptor lógico. Depois defina os intervalos no Betaflight, INAV ou ArduPilot.
+Um resumo enumera as saídas a ligar. Se o modelo EdgeTX estiver no projeto, **Ligar automaticamente…** envia-as para os canais livres (ver [Ligar os botões aos canais](#ligar-os-botões-aos-canais)). Caso contrário, no EdgeTX: uma mistura com fonte MAX e peso GVn para uma variável global, uma mistura MAX acionada por Ln para um interruptor lógico. Depois defina os intervalos no Betaflight, INAV ou ArduPilot.
 
 > Até à versão 0.12.0, esta página aconselhava uma mistura com *fonte* GVn a 100 %. Essa definição só envia cerca de 10 % do valor: se a usou, substitua-a por uma mistura com fonte MAX e peso GVn.
 
@@ -918,15 +935,15 @@ Nenhum perfil põe o armar ou o corte do motor num botão do ecrã: ficam em int
 
 ## Históricos
 
-O menu **Abrir · Importar** tem um quadro **Históricos**, com três formas de voltar atrás:
+O menu **Projeto** tem uma opção **Histórico**, com três formas de voltar atrás:
 
 | | |
 | --- | --- |
-| **Botões** | Uma versão datada do ficheiro dos botões em cada abertura, cada gravação e cada importação. |
+| **Configuração EdgeTX Switcher** | Uma versão datada da configuração a cada abertura, cada gravação e cada atualização a partir do rádio. |
 | **Modelo EdgeTX** | O modelo antes e depois de cada escrita. **Recuperar** volta a pô-lo no editor (nada é escrito antes de **Guardar**); **Transferir** obtém-no como ficheiro. |
-| **Cópias automáticas** | Os ficheiros substituídos pelas últimas 5 escritas no local de trabalho, incluindo o modelo e as definições do rádio. Escolha uma data: é mostrada a lista de ficheiros, e depois **Repor estes ficheiros** escreve-os. A calibração atual do rádio é mantida. |
+| **Cópias automáticas** | Os ficheiros substituídos pelas últimas 5 escritas no projeto, incluindo o modelo e as definições do rádio. Escolha uma data: é mostrada a lista de ficheiros, e depois **Repor estes ficheiros** escreve-os. A calibração atual do rádio é mantida. |
 
-Para os botões:
+Para a configuração:
 
 ![O histórico de um ficheiro](../EN/img/editor_history.jpg)
 
@@ -940,10 +957,10 @@ O histórico fica no dispositivo, no navegador ou na aplicação que usa.
 
 Cada dispositivo, e cada forma de abrir o editor, guarda as suas próprias definições e o seu histórico. Para os mudar:
 
-1. no dispositivo antigo: **Abrir · Importar > Históricos > Botões > Exportar o histórico**, e **Definições da ferramenta > Exportar**;
-2. no novo: importe estes dois ficheiros e volte a escolher a pasta do cartão SD.
+1. no dispositivo antigo: **Projeto > Histórico > Configuração EdgeTX Switcher > Exportar o histórico**, e **Definições da ferramenta > Exportar**;
+2. no novo: importe estes dois ficheiros.
 
-Os seus ficheiros de modelo não são afetados: ficam no cartão SD.
+Os seus projetos transportam-se com uma **Cópia de segurança completa (.tar.gz)**: no novo dispositivo, é o ponto de partida de um novo projeto.
 
 ## O registo
 
@@ -970,7 +987,7 @@ As definições estão recolhidas por tema. Toque numa linha para a abrir; o que
 - **Visualização**: idioma, definições mostradas, texto grande, ajuda, fundo da pré-visualização;
 - **Rádio e tamanhos de ecrã**: o rádio da pré-visualização, a forma das suas teclas, a pré-visualização em todos os tamanhos de ecrã;
 - **Anúncios de voz**;
-- **Local de trabalho e ficheiros**: local de trabalho, texto do ficheiro, cópia destas definições;
+- **Projeto e ficheiros**: pasta do projeto, texto do ficheiro, cópia destas definições;
 - **Ajuda e documentação**: manuais, visita guiada, atalhos de teclado, registo, comunicar um problema;
 - **Versão da ferramenta**.
 
@@ -980,10 +997,10 @@ As definições estão recolhidas por tema. Toque numa linha para a abrir; o que
 | 🧩 **Definições mostradas** | **Completo**: todas as definições. **Simplificado**: ver [abaixo](#vista-simplificada). |
 | 👓 **Texto grande**, **Ajuda sempre visível** | Dois interruptores, para todo o editor. A visita guiada e a lista de atalhos de teclado estão em **Ajuda e documentação**. |
 | 🔘 **Forma das teclas por baixo do ecrã** | Cada forma é mostrada pelo seu desenho: redonda, quadrada, retângulos, retângulos verticais, setas ou forquilhas. A opção **Espaço ao centro** deixa um pequeno espaço entre as duas metades da fila (3 e 3 botões, ou 2 e 2 num rádio com 4 botões), para todas as formas. O exemplo mostra o resultado. Escolher um rádio define a forma e o espaço como nos seus botões, quando são conhecidos; pode mudá-los depois. |
-| 💾 **Local de trabalho** | A estrutura do Companion, ou o cartão SD do rádio: a mesma escolha que **Abrir um local de trabalho…**. Serve também para os anúncios e os fundos. |
+| 💾 **Pasta do projeto** | Onde está o projeto aberto, e **Mudar** para abrir outro. Serve também para os anúncios e as imagens de fundo. |
 | 🔊 **Anúncios de voz** | Liga os anúncios em TEST e regula o seu volume. |
 | 🖼️ **Fundo da pré-visualização** | No início, o fundo do tema escolhido no rádio (`RADIO/radio.yml`), encontrado no conjunto aberto e mantido atualizado. Pode escolher outra imagem, ou nenhuma, para avaliar a legibilidade dos textos. As imagens do cartão SD são lidas depois de as definições abrirem, e depois conservadas: num telemóvel, a lista pode levar alguns segundos a encher da primeira vez. |
-| 📐 **Rádio e tamanhos de ecrã** | O rádio da pré-visualização: 20 rádios, um por linha, ordenados por marca. Quando um local de trabalho é aberto, é reconhecido pelas suas definições (`radio.yml`); um TX15 e um TX15 MAX são iguais aí, e a sua escolha é mantida. Pode escolher um rádio diferente do dos ficheiros abertos, para ver como fica a página nele: é desenhado logo, também na página Modelo, continua escolhido da próxima vez, e uma linha dá o caminho de volta. Os interruptores que os ficheiros abertos não têm são desenhados e nomeados a cinzento. **Ver a pré-visualização em todos os tamanhos de ecrã** mostra a página nos quatro tamanhos de ecrã do EdgeTX (só desenhados quando a abre). |
+| 📐 **Rádio e tamanhos de ecrã** | O rádio da pré-visualização: 20 rádios, um por linha, ordenados por marca. Quando um projeto é aberto, é reconhecido pelas suas definições (`radio.yml`); um TX15 e um TX15 MAX são iguais aí, e a sua escolha é mantida. Pode escolher um rádio diferente do dos ficheiros abertos, para ver como fica a página nele: é desenhado logo, também na página Modelo, continua escolhido da próxima vez, e uma linha dá o caminho de volta. Os interruptores que os ficheiros abertos não têm são desenhados e nomeados a cinzento. **Ver a pré-visualização em todos os tamanhos de ecrã** mostra a página nos quatro tamanhos de ecrã do EdgeTX (só desenhados quando a abre). |
 | 📤 **Cópia destas definições** | Exporta ou importa as definições da ferramenta, para outro dispositivo. |
 | 🔄 **Versão da ferramenta** | **Procurar uma atualização**: só quando prime este botão, o editor pede à sua página oficial o número da última versão; nada mais é enviado. Se existir uma versão mais recente, **Atualizar agora** instala-a e reinicia o editor (o trabalho em curso é mantido). Uma cópia offline (zip) remete para a página de transferência. |
 
@@ -1002,8 +1019,7 @@ Nada é retirado ou mudado nos seus ficheiros, e um ponto a verificar numa defin
 | --- | --- |
 | Ctrl+S | Guardar |
 | Ctrl+Shift+S | Exportar uma cópia para… |
-| Ctrl+O | Abrir outro ficheiro |
-| Ctrl+I | Open · Import |
+| Ctrl+O | Menu Projeto |
 | Ctrl+Z / Ctrl+Y | Anular / refazer (páginas Botões e Modelo) |
 | Ctrl+, | Definições da ferramenta |
 | E / T | Modo EDIT / TEST |
@@ -1032,15 +1048,15 @@ Num Mac, Ctrl é a tecla ⌘.
 
 **O meu ficheiro não aparece no rádio.** Verifique que está em `/SCRIPTS/SWPAGE/`, que tem exatamente o nome do modelo, e depois reinicie o rádio.
 
-**«Guardar» está a cinzento.** Nenhum local de trabalho está aberto, ou este navegador não consegue escrever lá: abra um local de trabalho, ou use «Exportar uma cópia para…» ou «Cópia de segurança completa».
+**«Guardar» está a cinzento.** Nenhum projeto está aberto: crie um, ou abra um.
 
-**O modelo do rádio não é o do editor.** Importe-o (**Abrir · Importar** › **Importar de…**, escolha o rádio): é escrito logo no local de trabalho, que passa a conter o mesmo conjunto que o rádio.
+**O modelo do rádio não é o do editor.** Use **Projeto > Atualizar a partir do rádio**: o conjunto do rádio é escrito logo no projeto, que fica igual ao rádio.
 
 **A cópia para o rádio mostra uma diferença em `radio.yml`.** O editor mostra cada definição diferente. Quando o rádio tem definições mais recentes (fundo, anúncio de arranque…), escolha **Keep the settings of the destination**, ou importe primeiro do rádio. Quando só muda a forma como o ficheiro está escrito, isso é dito e nada é escrito.
 
-**A minha pasta não é reconhecida.** Escolha a raiz do cartão, a que contém `MODELS` e `SCRIPTS`. No rádio ligado por USB, é a própria unidade. Outra pasta pode ser usada na mesma.
+**A minha pasta não é reconhecida.** Escolha a raiz do cartão, a que contém `MODELS` e `SCRIPTS`. No rádio ligado por USB, é a própria unidade. Um projeto precisa de uma estrutura de rádio reconhecida; para uma cópia, pode usar-se outra pasta mesmo assim.
 
-**Onde estão as versões antigas substituídas no rádio?** Em `/SCRIPTS/SWPAGE/BACKUP/` no cartão, como arquivos `.zip` (os últimos 5). Para as repor: **Abrir · Importar > Cópias automáticas**.
+**Onde estão as versões antigas substituídas no rádio?** Em `/SCRIPTS/SWPAGE/BACKUP/` no cartão, como arquivos `.zip` (os últimos 5). Para as repor: **Projeto > Histórico > Cópias automáticas**.
 
 **O editor diz que uma escrita não terminou.** O rádio foi desligado ou a aplicação fechada durante uma escrita. Escolha **Repor como antes** e guarde de novo.
 

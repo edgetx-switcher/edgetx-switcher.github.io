@@ -7,6 +7,7 @@ import asyncio, re
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths
+from lone import open_txt, new_txt, text_now
 from paths import URL, TINY, SHOTS, launch_args, NO_TOUR
 
 # an in-memory file handle (File System Access), so that Import / Export can be checked without a real disk
@@ -37,7 +38,7 @@ async def main():
         check(await pg.title() == 'EdgeTX Switcher Config', 'page title')
         check((await pg.locator('#brandName').inner_text()).strip() == 'EdgeTX Switcher Config', 'brand name')
         await pg.evaluate('(t) => { __fs.text = t; }', tiny)
-        await pg.click('#wMore'); await pg.click('#wOpen'); await pg.wait_for_timeout(1200)
+        await open_txt(pg); await pg.wait_for_timeout(1200)
         check(await pg.locator('.tour').count() == 1, 'tour shown on first visit')
         check('Étape 1 sur 3' in await pg.locator('.tbub').inner_text(), 'tour step 1')
         await pg.screenshot(path=f'{SHOTS}/60_tour1.png')
@@ -52,33 +53,21 @@ async def main():
         check(await pg.locator('.tour').count() == 0, 'tour not shown again')
         if not await pg.locator('#app').is_visible():
             await pg.evaluate('(t) => { __fs.text = t; }', tiny)
-            await pg.click('#wMore'); await pg.click('#wOpen'); await pg.wait_for_timeout(800)
+            await open_txt(pg); await pg.wait_for_timeout(800)
         check(await pg.locator('#bCheck').get_attribute('aria-label') == 'Prêt pour la radio', 'status: ready (aria-label)')
         check((await pg.locator('#bCheck').inner_text()).strip() == '', 'status: compact, no long label')
         check((await pg.locator('#bSave .lbl').inner_text()).strip() == 'Sauvegarder · Exporter', 'Save · Export button')
-        check((await pg.locator('#bOpen .lbl').text_content()).strip() == 'Ouvrir · Importer', 'one button for Open and Import')
+        check((await pg.locator('#bOpen .lbl').text_content()).strip() == 'Projet', 'Project button')
         await pg.click('#bOpen'); await pg.wait_for_timeout(300)
         await pg.screenshot(path=f'{SHOTS}/63b_open_import.png')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await pg.screenshot(path=f'{SHOTS}/63_bar.png', clip={'x': 700, 'y': 0, 'width': 740, 'height': 70})
 
-        # ---- 2. the two menus without a working place: a lone file is saved where it was opened ----
-        await pg.click('#bOpen'); await pg.wait_for_timeout(300)
-        m = await pg.locator('#modal').inner_text()
-        check('Change le lieu de travail' in m and 'Garde le lieu de travail' in m and await pg.locator('#modal .oicard.open #oPlace').count() == 1 and await pg.locator('#modal .oicard.imp #iFrom').count() == 1, 'open and import: two separate cards, each with its effect [' + m.replace('\n', ' | ')[:700] + ']')
-        check(await pg.locator('#iHere').is_disabled() and 'Aucun lieu de travail' in m and 'aucun' in await pg.locator('#wsPlaceNow').inner_text(), 'no working place: said; "read again" disabled')
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        await pg.click('#bSave'); await pg.wait_for_timeout(300)
-        check('TinyWhoop.txt là où il a été ouvert' in await pg.locator('#modal').inner_text(), 'Save: the lone file, where it was opened')
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
+        # ---- 2. the text of the file, changed by hand; its history ----
         await pg.keyboard.press('Control+,'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD); await pg.click('text=Afficher le texte du fichier'); await pg.wait_for_timeout(300)
         t0 = await pg.input_value('#textview textarea')
         await pg.fill('#textview textarea', t0.replace('[GENERAL]', '[GENERAL]\n# changed here', 1)); await pg.click('text=Appliquer ce texte'); await pg.wait_for_timeout(300)
-        w0 = await pg.evaluate('__fs.writes')
-        await pg.keyboard.press('Control+s'); await pg.wait_for_timeout(700)
-        check(await pg.evaluate('__fs.writes') == w0 + 1 and '# changed here' in await pg.evaluate('__fs.text'), 'Ctrl+S: the lone file written once, with the change')
-        await pg.keyboard.press('Control+s'); await pg.wait_for_timeout(600)
-        check(await pg.evaluate('__fs.writes') == w0 + 1 and 'déjà à jour' in await msg(pg), 'second save: already up to date, nothing written')
+        check('# changed here' in await text_now(pg), 'the text applied')
         await pg.keyboard.press('h'); await pg.wait_for_timeout(500)
         check('Ouvert' in await pg.locator('#modal').inner_text(), 'history: opened version kept')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
@@ -137,8 +126,7 @@ async def main():
         await ctx.add_init_script(NO_TOUR); await ctx.add_init_script(FAKE_FS); await ctx.add_init_script(BUSY_AUTO)
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(300)
-        await pg.click('#wMore'); await pg.click('#wNew'); await pg.wait_for_timeout(300)
-        await pg.click('#modal button.pri'); await pg.wait_for_timeout(600)
+        await new_txt(pg); await pg.wait_for_timeout(600)
         async def spans():
             return await pg.evaluate("[...document.querySelectorAll('#strip .bub.grp')].map(e => e.style.gridColumn.replace(/\\s/g, ''))")
         check(await spans() == [], 'new file: no group')
@@ -206,7 +194,7 @@ async def main():
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(300)
         await pg.evaluate('(t) => { __fs.text = t; }', tiny)
-        await pg.click('#wMore'); await pg.click('#wOpen'); await pg.wait_for_timeout(900)
+        await open_txt(pg); await pg.wait_for_timeout(900)
         await pg.click('#bEdit'); await pg.wait_for_timeout(300)
         check('narrow' in (await pg.get_attribute('#strip', 'class')).split(), 'phone: narrow layout')
         g = pg.locator('#strip .bub.grp').first

@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from playwright.async_api import async_playwright
 import paths
 from paths import URL, TINY, FIXT, launch_args, NO_TOUR
-from fakefs import FAKE_TREES
+from fakefs import FAKE_TREES, pick_dir
 from PIL import Image
 
 BG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fond_whoop.png')
@@ -19,8 +19,8 @@ async def set_bg(pg):
     await (await fc.value).set_files(BG); await pg.wait_for_timeout(700)
     await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
 
-T = {'fr': {'my': 'Ma radio', 'edit': 'EDITION', 'sim': 'TEST', 'gen': 'Réglages généraux', 'dir': 'Choisir le répertoire…'},
-     'en': {'my': 'My radio', 'edit': 'EDIT', 'sim': 'TEST', 'gen': 'General settings', 'dir': 'Choose the folder…'}}
+T = {'fr': {'my': 'Ma TX15', 'path': 'C:\\Users\\Alex\\Documents\\Ma TX15', 'edit': 'EDITION', 'sim': 'TEST', 'gen': 'Réglages généraux', 'dir': 'Choisir le répertoire…'},
+     'en': {'my': 'My TX15', 'path': 'C:\\Users\\Alex\\Documents\\My TX15', 'edit': 'EDIT', 'sim': 'TEST', 'gen': 'General settings', 'dir': 'Choose the folder…'}}
 
 
 async def shoot(pg, path, clip=None):
@@ -48,15 +48,17 @@ async def run(docs, lang):
             await pg.click('#bTool'); await pg.select_option('#uiLang', lang); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(500)
         sd = {'/edgetx.sdcard.version': '2.12', '/MODELS/model1.yml': yml, '/RADIO/radio.yml': rad, '/SCRIPTS/SWPAGE/TinyWhoop.txt': tiny, '/SOUNDS/fr': None}
         radio = {'/edgetx.sdcard.version': '2.12', '/MODELS/model1.yml': yml, '/RADIO/radio.yml': rad, '/SCRIPTS/SWPAGE/TinyWhoop.txt': tiny.replace('\n', '\n# radio\n', 1), '/SCRIPTS/SWPAGE/swlib.lua': 'M.VERSION = "0.6.9"\n'}
-        await pg.evaluate('([a, r, n]) => { window.__sd = __tree(n, a); window.__radio = __tree("TX15", r); __pick = __sd; }', [sd, radio, t['my']])
+        await pg.evaluate('([a, r, n]) => { window.__sd = __tree(n, a); window.__radio = __tree("TX15", r); window.__root = __tree("E:\\\\", r); __pick = __sd; }', [sd, radio, t['my']])
         await shoot(pg, os.path.join(out, 'editor_home.jpg'), {'x': 0, 'y': 0, 'width': 1440, 'height': 900})
-        # the working place: its only set opens at once
-        # the copy from the radio: the three steps, the radio recognised
-        await pg.click('#wUsb'); await pg.wait_for_timeout(300); await pg.evaluate('() => { __pick = __radio; }'); await pg.click('#rcSrc'); await pg.wait_for_selector('.rstep.done'); await pg.wait_for_timeout(500)
+        # a new project: the three steps, from the radio
+        await pg.click('#wNew'); await pg.wait_for_selector('#npSteps'); await pg.evaluate('() => { window.__docs = __tree("Documents", {"/a.txt":"a"}); __pick = [__root, __docs]; }'); await pg.click('#npTree'); await pg.wait_for_selector('.rstep.done'); await pg.wait_for_timeout(500)
+        await pg.click('#npWhere'); await pg.wait_for_selector('#npName'); await pg.fill('#npName', t['my']); await pg.wait_for_timeout(300); await pg.evaluate('document.activeElement.blur()')
         box = await pg.locator('#modal .dlg').bounding_box(); await shoot(pg, os.path.join(out, 'editor_steps.jpg'), {'x': box['x'] - 4, 'y': box['y'] - 4, 'width': box['width'] + 8, 'height': box['height'] + 8})
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200); await pg.evaluate('() => { __pick = __sd; }')
-        await pg.click('#wPlace'); await pg.wait_for_timeout(1800)
+        # the project: its only set opens at once; then its complete path, given once
+        await pg.click('#wChange'); await pg.wait_for_timeout(1800)
         await pg.click('#bClose'); await pg.wait_for_timeout(300); await pg.click('#modal footer .pri'); await pg.wait_for_timeout(600)
+        await pg.click('#wPathEdit'); await pg.wait_for_selector('#pjPathIn'); await pg.fill('#pjPathIn', t['path']); await pg.click('#modal footer .pri'); await pg.wait_for_timeout(600)
         await shoot(pg, os.path.join(out, 'editor_resume.jpg'), {'x': 0, 'y': 0, 'width': 1440, 'height': 700}); await pg.click('#wResume'); await pg.wait_for_timeout(1500)
         await set_bg(pg)
         await shoot(pg, os.path.join(out, 'editor_simulation.jpg'))
@@ -73,7 +75,7 @@ async def run(docs, lang):
         await pg.click('#bSave'); await pg.wait_for_timeout(400)
         bx = await pg.locator('#modal .dlg').bounding_box(); await shoot(pg, os.path.join(out, 'editor_export.jpg'), {'x': 300, 'y': max(0, bx['y'] - 30), 'width': 840, 'height': bx['height'] + 60})
         await pg.evaluate('() => { __pick = __radio; }')
-        await pg.click('#xCopy'); await pg.wait_for_timeout(400); await pg.click('#wsPickDir'); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(400)
+        await pg.click('#xCopy'); await pick_dir(pg); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(400)
         box = await pg.locator('#modal .dlg').bounding_box()
         await shoot(pg, os.path.join(out, 'editor_copy.jpg'), {'x': box['x'] - 10, 'y': box['y'] - 10, 'width': box['width'] + 20, 'height': min(box['height'] + 20, 900 - box['y'] + 10)})
         await pg.evaluate('() => { __slow = 350; }')
@@ -83,16 +85,14 @@ async def run(docs, lang):
         await pg.evaluate('() => { __slow = 0; }')
         await pg.wait_for_selector('#busyOk', timeout=60000); await pg.click('#busyOk'); await pg.wait_for_timeout(300)
         # history, journal, profiles
-        await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#hTxt'); await pg.wait_for_timeout(500)
+        await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#oHist'); await pg.wait_for_timeout(300); await pg.click('#hTxt'); await pg.wait_for_timeout(500)
         await shoot(pg, os.path.join(out, 'editor_history.jpg'))
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await pg.click('#bTool'); await pg.wait_for_timeout(500)
         await shoot(pg, os.path.join(out, 'editor_journal.jpg'))
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-        await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#oNew'); await pg.wait_for_timeout(300)
-        if await pg.locator('#modal footer button.pri').count() and ('export' in (await pg.locator('#modal').inner_text()).lower()):
-            await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(300)
-        await pg.click('#modal footer button >> nth=1'); await pg.wait_for_timeout(500)
+        await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#oNew'); await pg.wait_for_selector('#npSteps'); await pg.evaluate('() => { __pick = __root; }'); await pg.click('#npTree'); await pg.wait_for_selector('.rstep.done'); await pg.wait_for_timeout(500)
+        await pg.click('#npc_profile'); await pg.wait_for_selector('.pfcard'); await pg.wait_for_timeout(500)
         await shoot(pg, os.path.join(out, 'editor_profiles.jpg'))
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await ctx.close()
@@ -103,7 +103,7 @@ async def run(docs, lang):
         pm = await m.new_page(); await pm.goto(URL); await pm.wait_for_timeout(400)
         if await pm.locator('#uiLang').input_value() != lang:
             await pm.click('#bTool'); await pm.select_option('#uiLang', lang); await pm.keyboard.press('Escape'); await pm.wait_for_timeout(500)
-        await pm.evaluate('([a, n]) => { __pick = __tree(n, a); }', [sd, t['my']]); await pm.click('#wPlace'); await pm.wait_for_timeout(1800)
+        await pm.evaluate('([a, n]) => { __pick = __tree(n, a); }', [sd, t['my']]); await pm.click('#wChange'); await pm.wait_for_timeout(1800)
         await set_bg(pm)
         tmp = os.path.join(out, 'editor_phone.png'); await pm.screenshot(path=tmp)
         im = Image.open(tmp).convert('RGB'); im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS); im.save(os.path.join(out, 'editor_phone.jpg'), quality=86); os.remove(tmp)

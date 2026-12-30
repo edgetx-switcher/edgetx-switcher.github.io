@@ -4,6 +4,7 @@ EDITION / SIMULATION switch in red / green."""
 import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lone import open_txt
 from paths import URL, TINY, SHOTS, launch_args, NO_TOUR
 
 
@@ -16,9 +17,7 @@ async def main():
     await ctx.add_init_script('delete window.showSaveFilePicker; delete window.showOpenFilePicker; delete window.showDirectoryPicker;')
     pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     await pg.goto(URL); await pg.wait_for_timeout(300)
-    async with pg.expect_file_chooser() as fc:
-      await pg.click('#wMore'); await pg.click('#wOpen')
-    await (await fc.value).set_files(TINY); await pg.wait_for_timeout(800)
+    await open_txt(pg, TINY); await pg.wait_for_timeout(800)
 
     # mode switch: names and colours
     words = "[...document.querySelectorAll('#bMode button')].map(b => b.innerText.trim())"

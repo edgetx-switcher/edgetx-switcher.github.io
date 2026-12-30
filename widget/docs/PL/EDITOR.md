@@ -1,10 +1,10 @@
 # EdgeTX Switcher Config — Instrukcja edytora
 
-Wersja 0.23.0
+Wersja 0.24.0
 
 > Ta instrukcja została przetłumaczona z pomocą AI i nie była sprawdzona przez native speakera. W razie wątpliwości wiążące są instrukcje po [angielsku](../EN/EDITOR.md) i [francusku](../FR/EDITOR.md). Nazwy menu EdgeTX pozostają po angielsku. Obrazy pokazują edytor po angielsku.
 
-**Ustawiaj EdgeTX Switcher, widząc ekran swojej aparatury.** EdgeTX Switcher Config otwiera zestaw modelu (plik przycisków, model EdgeTX, ustawienia aparatury) z twojej kopii karty lub z aparatury, zmieniasz go kliknięciem, a on zapisuje wszystko razem. Potrafi też zainstalować skrypt i uzupełnić model EdgeTX. Działa na komputerze i telefonie, bez połączenia z internetem.
+**Ustawiaj EdgeTX Switcher, widząc ekran swojej aparatury.** EdgeTX Switcher Config pracuje na projekcie: kopii plików aparatury przechowywanej na Twoim urządzeniu. Konfigurację, model EdgeTX i ustawienia aparatury zmieniasz jednym kliknięciem; edytor zapisuje wszystko razem, a potem zapisuje to w aparaturze. Może też zainstalować skrypt i uzupełnić model EdgeTX. Działa na komputerze i telefonie, bez połączenia z Internetem.
 
 **Twoje pliki i ustawienia nigdy nie opuszczają twojego urządzenia. Nic nie jest wysyłane przez internet.** Edytor działa całkowicie bez połączenia, nawet w trybie samolotowym. Przed zapisem czyta tylko numer swojej najnowszej wersji, aby w razie potrzeby się zaktualizować.
 
@@ -19,8 +19,8 @@ Wersja 0.23.0
 7. [Tryb dotykowy i górny pasek](#tryb-dotykowy-i-górny-pasek)
 8. [Aparatury z przełącznikiem 6-pozycyjnym](#aparatury-z-przełącznikiem-6-pozycyjnym)
 9. [Sprawdzanie](#sprawdzanie)
-10. [Miejsce pracy i zestaw](#miejsce-pracy-i-zestaw)
-11. [Otwieranie i importowanie](#otwieranie-i-importowanie)
+10. [Projekt](#projekt)
+11. [Menu Projekt](#menu-projekt)
 12. [Zapis i eksport](#zapis-i-eksport)
 13. [Model EdgeTX](#model-edgetx)
 14. [Łączenie elementu sterującego z potrzebą](#łączenie-elementu-sterującego-z-potrzebą)
@@ -45,7 +45,7 @@ Wersja 0.23.0
 | 👀 **Widać wynik** | Podgląd odwzorowuje ekran aparatury piksel po pikselu, z tymi samymi czcionkami i tym samym układem. |
 | 🎮 **Próba przed lotem** | W trybie TEST przyciski, strony, menu Footer, blokada i tryb dotykowy reagują jak na aparaturze, razem z komunikatami głosowymi. |
 | ✅ **Zapis bez błędów** | Plik jest sprawdzany dokładnie jak na aparaturze, z tymi samymi komunikatami. Sprawdzany jest też model EdgeTX. |
-| 💾 **Wszystko razem** | Edytor pracuje na miejscu pracy (strukturze Companion lub aparaturze): EdgeTX Switcher, przyciski, model EdgeTX, ustawienia aparatury i używane pliki są czytane, zapisywane i kopiowane razem, nigdy w połowie. |
+| 💾 **Wszystko idzie razem** | Edytor pracuje na projekcie, czyli kopii plików aparatury: EdgeTX Switcher, jego konfiguracja, model EdgeTX, ustawienia aparatury i używane pliki są czytane, zapisywane i kopiowane razem, nigdy połowicznie. |
 | 🧩 **Model zostaje uzupełniony** | Przyciski SW1–SW6, przełączniki logiczne i funkcje specjalne są ustawiane za ciebie, bez ruszania tego, co ustawiono ręcznie. |
 | 🔌 **Jeden element, jedna potrzeba** | Łączysz przełącznik kablem z „Arm”, „Tryb lotu” lub „Klapy”; edytor zapisuje przełączniki logiczne i kanały. |
 | 🔗 **Przyciski są powiązane z kanałami** | Edytor mówi, co wysyła każdy przycisk, zapisuje miksy za ciebie i podaje zakresy do wpisania w kontrolerze lotu. |
@@ -81,7 +81,7 @@ Całkowicie offline: `EdgeTX-Switcher-Config-App.zip` na [stronie pobierania](ht
 | 📱 **iPhone** lub **iPad** | „iPhone lub iPad” |
 | 🪟 Komputer **Windows**, 🍎 **Mac** lub 🐧 **Linux** | „Komputer: ze strony edytora” lub „Komputer: 100% offline” |
 
-Zalecana przeglądarka: **Google Chrome** lub **Microsoft Edge**. Tylko one zapisują bezpośrednio na karcie SD aparatury. Inne przeglądarki też działają, ale zapisane pliki trafiają do folderu pobranych plików.
+Zalecana przeglądarka: **Google Chrome** lub **Microsoft Edge**. Tylko one zapisują bezpośrednio na karcie SD aparatury. Inne też działają, ale nie dają dostępu do folderów (zob. [Bez dostępu do folderów](#bez-dostępu-do-folderów)).
 
 Nazwy menu mogą się nieco różnić zależnie od wersji przeglądarki.
 
@@ -97,7 +97,7 @@ Nazwy menu mogą się nieco różnić zależnie od wersji przeglądarki.
 
 To wszystko. Od teraz otwieraj edytor, dotykając jego ikony: otwiera się na pełnym ekranie i działa bez internetu.
 
-Na telefonie zapisane pliki trafiają do folderu **Downloads**. Skopiuj je potem do folderu `/SCRIPTS/SWPAGE/` na karcie SD aparatury.
+Na telefonie pełne kopie zapasowe i karty kontrolne trafiają do folderu **Pobrane**.
 
 **Bez adresu internetowego:** skopiuj `index.html` na telefon, na przykład do Downloads, i otwórz go w Chrome z menedżera plików.
 
@@ -107,7 +107,7 @@ Na telefonie zapisane pliki trafiają do folderu **Downloads**. Skopiuj je potem
 - na pasku są tylko przyciski działań, dzielące jego szerokość, nawet przy dużym tekście: model, jego folder i stan (zapisany lub nie) są w wierszu tuż pod paskiem, a język, dokumentacja, dziennik i ustawienia narzędzia są pod kołem zębatym ⚙️; pomarańczowa kropka na **Zapisz · Eksportuj** oznacza niezapisane zmiany;
 - długie teksty pomocy są streszczone w kilku słowach, po których jest **?**: dotknij go, aby przeczytać całą pomoc.
 
-**Dostęp do karty SD na Androidzie.** Chrome na Androidzie przy każdym otwarciu edytora na nowo pyta o dostęp do folderu karty SD: to zasada bezpieczeństwa przeglądarki, której edytor nie może wyłączyć. Dlatego na stronie startowej jedno dotknięcie **Wznów** zezwala na folder i ponownie otwiera Twoją pracę: model, jego obraz tła i jeszcze niezapisane zmiany.
+**Dostęp do projektu na Androidzie.** Chrome na Androidzie przy każdym otwarciu edytora ponownie prosi o dostęp do folderu projektu: to zasada bezpieczeństwa przeglądarki, której edytor nie może usunąć. Dlatego na stronie startowej jedno dotknięcie **Wznów** udziela dostępu do folderu i ponownie otwiera Twoją pracę: model, jego tło i zmiany jeszcze niezapisane.
 
 Palec na klawiszach SW1–SW6 przewija stronę, jak wszędzie. Długie naciśnięcie klawisza nadal go kopiuje.
 
@@ -125,7 +125,7 @@ Palec na klawiszach SW1–SW6 przewija stronę, jak wszędzie. Długie naciśni�
 
 To wszystko. Od teraz otwieraj edytor, dotykając jego ikony.
 
-Na iPhonie i iPadzie edytor nie może zapisywać bezpośrednio na karcie SD: zapisane pliki trafiają do aplikacji **Files** (folder Downloads). Skopiuj je potem do folderu `/SCRIPTS/SWPAGE/` na karcie SD aparatury, na przykład przez komputer.
+Na iPhonie i iPadzie przeglądarka nie daje dostępu do folderów: edytor przechowuje projekty w aplikacji. Aby zapisać projekt w aparaturze, utwórz pełną kopię (**Pełna kopia zapasowa (.tar.gz)**), a potem skopiuj jej zawartość na kartę SD za pomocą komputera (zob. [Bez dostępu do folderów](#bez-dostępu-do-folderów)).
 
 Na iPhonie i iPadzie działa tylko strona edytora: te urządzenia nie otwierają edytora z pliku. Nie wypróbowano tego jeszcze na prawdziwym iPhonie ani iPadzie; jeśli coś nie działa, zgłoś to.
 
@@ -167,7 +167,7 @@ Po instalacji wyłącz Wi-Fi (lub włącz tryb samolotowy) i otwórz edytor z je
 
 ### Bez instalowania czegokolwiek
 
-Na komputerze dwukrotne kliknięcie `index.html` otwiera edytor w przeglądarce. To wygodne na próbę. Folder karty SD trzeba wtedy wybierać za każdym razem.
+Na komputerze dwukrotne kliknięcie `index.html` otwiera edytor w przeglądarce. To wygodne na próbę. Przeglądarka za każdym razem ponownie prosi wtedy o dostęp do folderu projektu.
 
 ### Jeśli instalacja się nie udaje
 
@@ -178,30 +178,37 @@ Na komputerze dwukrotne kliknięcie `index.html` otwiera edytor w przeglądarce.
 
 ## Pierwsze kroki
 
-Po otwarciu edytor zadaje jedno pytanie: gdzie są pliki Twojej aparatury?
+**Projekt to robocza kopia plików aparatury, przechowywana na Twoim urządzeniu.** Łączy trzy rzeczy, które zawsze idą razem: strukturę karty SD, model EdgeTX i konfigurację EdgeTX Switcher. Pracujesz na projekcie, a potem zapisujesz go w aparaturze. Edytor nigdy nie pracuje bezpośrednio w aparaturze.
 
-| Wybór | Do czego |
+Za pierwszym razem dotknij **Nowy projekt**:
+
+| Krok | |
 | --- | --- |
-| **W mojej aparaturze** | Trzy kroki: podłączyć aparaturę, wybrać jej dysk, wybrać miejsce na kopię. Pliki są kopiowane, potem ponownie czytane i porównywane. Dzienniki, zrzuty ekranu, firmware i głosy innych języków są pomijane. Istniejąca kopia nigdy nie jest zastępowana. **Pracuj bezpośrednio w aparaturze, bez kopii** otwiera samą kartę. |
-| **Już na tym urządzeniu** | Wybór folderu: kopia karty SD albo struktura Companion. Przyciski, model i ustawienia są czytane razem. Jeśli jest tylko jeden model, otwiera się sam; w przeciwnym razie pokazuje je lista. |
-| **Wypróbuj bez aparatury** | Demo: kompletny model, na którym można wypróbować wszystko. Nic nie jest zapisywane, a Twoje pliki i ustawienia są odłożone na bok. **Wyjdź z demo** przywraca je bez zmian. |
-| **Otwórz inaczej** | Pełna kopia zapasowa, kopia z Companion (`.etx`), model (`.yml`), sam plik przycisków (`.txt`), gotowy profil (quad, tinywhoop, samolot, szybowiec, śmigłowiec, samochód…), nowy plik albo plik już przechowywany na tym urządzeniu. |
+| **1. Struktura wyjściowa** | Aparatura podłączona przez USB, folder urządzenia (struktura Companion, kopia karty SD) albo kopia zapasowa. Edytor sprawdza, czy to naprawdę struktura aparatury. Nic nie jest w niej zmieniane. |
+| **2. Model i konfiguracja** | Model EdgeTX: proponowany jest ten wybrany w aparaturze. Jego konfiguracja: **Zachowaj tę ze struktury**, **Zacznij od profilu** (quad, tinywhoop, samolot, szybowiec, śmigłowiec, samochód…) albo **Nowa, pusta**. |
+| **3. Folder projektu** | Miejsce projektu na tym urządzeniu. Istniejąca struktura nigdy nie jest zastępowana. |
+
+**Utwórz projekt** kopiuje pliki, czyta je ponownie i porównuje. Dzienniki, zrzuty ekranu, firmware i głosy innych języków są pomijane.
+
+Masz już strukturę aparatury w folderze tego urządzenia, na przykład z Companion? **Otwórz projekt** otwiera ją bez zmian.
 
 ![Ekran startowy edytora](../EN/img/editor_home.jpg)
 
 ![Kopiowanie plików aparatury](../EN/img/editor_steps.jpg)
 
-**Następnym razem.** Na samej górze strony duży przycisk **Wznów** pokazuje model, jego folder i datę: otwiera wszystko ponownie, także jeszcze niezapisane zmiany. **Wybierz inny model** pokazuje inne modele z tego samego folderu. Gdy czekają zmiany, edytor pyta, co z nimi zrobić, zanim otworzy coś innego.
+**Następnym razem.** Duży przycisk **Wznów** pokazuje model i datę: otwiera ponownie wszystko, także zmiany jeszcze niezapisane. Pod nim **Folder projektu** pokazuje, gdzie jest projekt, a **Zmień** otwiera inny.
+
+**Ścieżka folderu.** Przeglądarka podaje edytorowi tylko nazwę folderu, nigdy jego ścieżkę. Na komputerze dotknij ołówka obok folderu i jeden raz wklej jego pełną ścieżkę: edytor sprawdza, czy prowadzi do tego folderu, zapamiętuje ją na tym urządzeniu i pokazuje wszędzie. Symbol odróżnia katalog główny karty lub dysku od zwykłego folderu.
 
 ![Wznów](../EN/img/editor_resume.jpg)
 
-**Nad czym pracujesz.** Model, jego folder i napis „zapisane” lub „niezapisane” są zawsze widoczne, na stronie Przyciski i na stronie Model: obok nazwy na górnym pasku albo w wierszu tuż pod nim na telefonie i w wąskim oknie. Dotknij tego wiersza, aby otworzyć coś innego.
+**Nad czym pracujesz.** Model, projekt i napis „zapisane” lub „niezapisane” są zawsze widoczne, na stronie Przyciski i na stronie Model: obok nazwy na górnym pasku albo w wierszu tuż pod nim na telefonie i w wąskim oknie. Dotknij tego wiersza, aby otworzyć menu **Projekt**.
 
-Później wszystko jest w dwóch menu na górnym pasku, **Otwórz · Importuj** i **Zapisz · Eksportuj**, takich samych na stronie Przyciski i na stronie Model. Możesz też upuścić na stronę plik `.txt` lub pełną kopię zapasową. Przy pierwszym uruchomieniu krótki przewodnik przedstawia ekran; można go pokazać ponownie z ustawień narzędzia.
+Później wszystko jest w dwóch menu górnego paska, **Projekt** i **Zapisz · Eksportuj**, takich samych na stronie Przyciski i na stronie Model. Pełna kopia zapasowa upuszczona na stronę staje się punktem wyjścia nowego projektu; pojedynczy plik się nie otwiera, bo należy do swojego modelu i swojej struktury. Przy pierwszym uruchomieniu krótki przewodnik przedstawia ekran; można go obejrzeć ponownie z ustawień narzędzia.
 
 Aby dostać się do karty SD, podłącz aparaturę przez USB i wybierz na niej tryb **USB Storage**: karta pojawia się jak pendrive.
 
-**Miejsce pracy.** To folder, z którego edytor wszystko czyta i do którego **Zapisz** wszystko zapisuje: struktura EdgeTX Companion na komputerze albo sama karta SD aparatury (dysk taki jak `E:`). Wybierz je na stronie startowej, przez menu **Otwórz · Importuj** lub ustawienia narzędzia (⚙️ > 🔧). Edytor sprawdza, czy wybrany folder jest katalogiem głównym karty EdgeTX (plik `edgetx.sdcard.version`, foldery `MODELS`, `SCRIPTS`…); jeśli nie, mówi o tym, a **Użyj mimo to** przyjmuje go takim, jaki jest. Zob. [Miejsce pracy i zestaw](#miejsce-pracy-i-zestaw).
+**Projekt nigdy nie leży w katalogu głównym karty ani dysku.** To folder Twojego urządzenia. Jeśli wybierzesz samą aparaturę, edytor zaproponuje utworzenie z niej nowego projektu. Sprawdza też, czy wybrany folder to naprawdę struktura aparatury (plik `edgetx.sdcard.version`, foldery `MODELS`, `SCRIPTS`…); jeśli nie, odrzuca go i o tym mówi. Zob. [Projekt](#projekt).
 
 **Ekran roboczy** czyta się od lewej do prawej:
 
@@ -211,7 +218,7 @@ Aby dostać się do karty SD, podłącz aparaturę przez USB i wybierz na niej t
 
 Na telefonie lub w wąskim oknie te karty (**Ogólne**, **Footer**, **Stan**, **Pasek**) są nad stronami.
 
-**Aparatura** jest rozpoznawana sama, gdy otwierasz aparaturę lub strukturę. Aby wybrać inną, kliknij jej nazwę pod nazwą pliku (lub ⚙️ > 🔧 > **Aparatura i rozmiary ekranu**): każda aparatura ma własny wiersz, nawet gdy dwie mają ten sam ekran. Podgląd przyjmuje rozmiar jej ekranu, a klawisze kształt jej przycisków, gdy jest znany ([szczegóły](#ustawienia-narzędzia)).
+**Aparatura** jest rozpoznawana sama po otwarciu projektu. Aby wybrać inną, kliknij jej nazwę pod nazwą pliku (lub ⚙️ > 🔧 > **Aparatura i rozmiary ekranu**): każda aparatura ma własny wiersz, nawet gdy dwie mają ten sam ekran. Podgląd przyjmuje rozmiar jej ekranu, a klawisze kształt jej przycisków, gdy jest znany ([szczegóły](#ustawienia-narzędzia)).
 
 Każde ustawienie ma jednozdaniową pomoc pod małym **?**, z odnośnikiem do części instrukcji. **Duży tekst** (duży tekst) i stale widoczną pomoc włącza się w ustawieniach narzędzia.
 
@@ -255,7 +262,7 @@ Niektóre aparatury mają pierścień diod wokół każdego drążka. EdgeTX ste
 
 - **Strona Przyciski**: gdy aparatura ma te diody, a model ich używa, po każdej stronie **Resetuj** narysowany jest drążek.
 - **Strona Model**, część **TEST**: dwa drążki są zawsze narysowane, z trymami; pierścień świeci, jeśli aparatura go ma.
-- **Działają prawdziwe skrypty**, te z karty SD miejsca pracy, 20 razy na sekundę jak na aparaturze. Gdy przycisk włącza inną funkcję specjalną, światło zmienia się od razu. Jeśli miejsce pracy nie ma tego folderu, edytor używa skryptów dostarczanych z EdgeTX.
+- **Działają prawdziwe skrypty**, te z projektu, 20 razy na sekundę jak na aparaturze. Gdy przycisk włącza inną funkcję specjalną, światło zmienia się od razu. Jeśli projekt nie ma tego folderu, edytor używa skryptów dostarczanych z EdgeTX.
 - **Poruszanie drążkiem**: przeciągnij jego rysunek; na krawędzi pierścienia jest na końcu ruchu. Dwukrotne kliknięcie lub dotknięcie: powrót do środka. Suwaki strony Model i kanały nadążają.
 - Skrypt, którego nie ma na karcie SD lub który zatrzymuje się na błędzie, jest wymieniony pod drążkami.
 
@@ -274,7 +281,7 @@ Głośnik **Sygnały** po prawej stronie przełącznika **Uzbrojony** na stronac
 | **Stopery** | Odliczanie i koniec; stopery działają w TEST, a strefa **Timer** górnego paska pokazuje ich wartość |
 
 - **Dlaczego ten sygnał?** Najedź na głośnik lub dotknij go: ostatni sygnał jest wyjaśniony, na przykład „mix warning, CH8 BUZZER (1 beep)”.
-- Gdy karta SD miejsca pracy ma plik głosowy dla zdarzenia (`SYSTEM/midtrim.wav`, `mixwarn1.wav`, `timovr1.wav`…), aparatura odtwarza go zamiast sygnału: edytor też.
+- Gdy projekt ma plik głosowy dla zdarzenia (`SYSTEM/midtrim.wav`, `mixwarn1.wav`, `timovr1.wav`…), aparatura odtwarza go zamiast sygnału: edytor też.
 - **Przekreślony głośnik**: ustawienie **Sygnały** aparatury jest na „brak” lub „tylko alarmy” (część **Ustawienia aparatury**).
 - Dźwięk wyłącza się w ustawieniach narzędzia; głośnik nadal się zapala.
 - Nie są symulowane: ostrzeżenia aparatury (akumulator, utrata telemetrii, kontrole przy włączeniu), sygnał klawiszy i ekranu oraz wibracje.
@@ -339,7 +346,7 @@ Gdy palec lub mysz zbliża się do końca listy stron, lista przewija się sama,
 
 Kopia strony nie przejmuje wyjść przycisków (przełączników logicznych, zmiennych globalnych), które działałyby podwójnie: ustaw je na kopii.
 
-**Weź strony z…** pod listą kopiuje strony z innej konfiguracji (pliku z miejsca pracy lub innego pliku). Zaznacz strony: trafią za twoje. Opcja przejmuje też ustawienia ogólne, menu Footer i tabelę stanu. Wyjścia dostają numery wolne tutaj i w modelu EdgeTX; zmienione numery są pokazane.
+**Weź strony z…** pod listą kopiuje strony z innej konfiguracji (pliku z projektu lub innego pliku). Zaznacz strony: trafią za twoje. Opcja przejmuje też ustawienia ogólne, menu Footer i tabelę stanu. Wyjścia dostają numery wolne tutaj i w modelu EdgeTX; zmienione numery są pokazane.
 
 ### Przyciski
 
@@ -432,14 +439,14 @@ Na klawiszu strony puszczenie bez przeciągania po zapełnieniu pierścienia roz
 
 ### Cofanie zmiany
 
-Przyciski **Cofnij** i **Ponów** u góry cofają lub ponawiają zmianę po zmianie. Są te same na stronie Przyciski i na stronie Model, w kolejności twojej pracy: każdy krok otwiera stronę i część, w której dokonano zmiany, i ją nazywa. Działają też po zapisie: zestaw trzeba wtedy zapisać ponownie. Otwarcie lub import innego zestawu opróżnia tę listę; wcześniejsze wersje zostają w **Historia**.
+Przyciski **Cofnij** i **Ponów** u góry cofają lub ponawiają zmianę po zmianie. Są te same na stronie Przyciski i na stronie Model, w kolejności twojej pracy: każdy krok otwiera stronę i część, w której dokonano zmiany, i ją nazywa. Działają też po zapisie: zestaw trzeba wtedy zapisać ponownie. Otwarcie innego projektu lub innego modelu opróżnia tę listę; wcześniejsze wersje pozostają w **Historia**.
 
 ## Komunikaty głosowe
 
-Pod polem **Komunikat** przycisku edytor pokazuje stan pliku dźwiękowego w miejscu pracy:
+Pod polem **Komunikat** przycisku edytor pokazuje stan pliku dźwiękowego w projekcie:
 
 - ✓ i jego format, gdy aparatura go czyta;
-- ⚠ gdy brakuje go w miejscu pracy;
+- ⚠ gdy brakuje go w projekcie;
 - ⚠ gdy aparatura nie czyta jego formatu, z odnośnikiem **Przekształć…**.
 
 Aparatura czyta pliki WAV mono, PCM 16 bitów przy 8, 16 lub 32 kHz albo A-law lub µ-law przy 8 kHz.
@@ -450,7 +457,7 @@ Aparatura czyta pliki WAV mono, PCM 16 bitów przy 8, 16 lub 32 kHz albo A-law l
 2. Proponowana nazwa jest oczyszczana: litery bez znaków diakrytycznych, cyfry, `_` i `-`. Pełna ścieżka ma najwyżej 42 znaki.
 3. **Kopiuj do /SOUNDS/…** zapisuje plik w folderze komunikatów struktury, a potem go odczytuje. Istniejący plik nigdy nie jest zastępowany bez twojej zgody.
 
-Jeśli przeglądarka nie może zapisywać w miejscu pracy, dźwięk jest pobierany: skopiuj go samodzielnie.
+Jeśli przeglądarka nie może zapisywać w projekcie, dźwięk jest pobierany: skopiuj go samodzielnie.
 
 ## Tryb dotykowy i górny pasek
 
@@ -491,27 +498,31 @@ Gdy zestaw ma model EdgeTX, panel pokazuje także jego stan:
 - ustawienia zrobione ręcznie, które przeszkadzają, przy danym przycisku, na przykład przełącznik logiczny ustawiony na AND;
 - zasoby modelu: użyte przełączniki logiczne z 64, użyte zmienne globalne, z ostrzeżeniem w pobliżu granic.
 
-## Miejsce pracy i zestaw
+## Projekt
 
-Edytor zawsze pracuje na **jednym zestawie**, zestawie jednego modelu:
+Edytor zawsze pracuje na **jednym projekcie**, ze wszystkim, co należy do modelu:
 
 | Część | Plik na karcie |
 | --- | --- |
 | EdgeTX Switcher (skrypt i widżet) | `/SCRIPTS/SWPAGE/`, `/SCRIPTS/FUNCTIONS/swpage.lua`, `/WIDGETS/SwPage/`, `/WIDGETS/SwPgNum/` |
-| Plik przycisków | `/SCRIPTS/SWPAGE/<model>.txt` |
+| Konfiguracja EdgeTX Switcher | `/SCRIPTS/SWPAGE/<model>.txt` |
 | Model EdgeTX | `/MODELS/<file>.yml`, ten z nazwą modelu |
 | Ustawienia aparatury | `/RADIO/radio.yml` |
 | Używane pliki | obrazek modelu (`/IMAGES/`), zapowiedzi przycisków i funkcji specjalnych (`/SOUNDS/`), skrypty funkcji specjalnych, LED i mikserów razem z dźwiękami, które wymieniają, i plikami, które otwierają, widżety Lua ekranów |
 
-Ten zestaw pochodzi z jednego miejsca, **miejsca pracy**: struktury Companion albo aparatury podłączonej przez USB. Jest pokazane u góry obu menu, ze stanem „wszystko jest zapisane” albo „zmiany niezapisane”.
+Projekt jest podany na górze obu menu, ze stanem „wszystko zapisane” albo „zmiany niezapisane”.
 
 Trzy proste zasady:
 
-- **Zapisz** zapisuje cały zestaw w miejscu pracy;
-- **Eksportuj kopię do…** zapisuje cały zestaw gdzie indziej (aparatura, inna kopia): miejsce pracy się nie zmienia;
-- **Importuj** bierze zestaw z innego miejsca albo z pełnej kopii zapasowej i od razu zapisuje go w miejscu pracy: potem nie ma już nic do zapisania.
+- **Zapisz** zapisuje wszystko w projekcie;
+- **Eksportuj kopię do…** zapisuje wszystko gdzie indziej, na przykład w aparaturze: projekt się nie zmienia;
+- **Aktualizuj z aparatury** bierze zestaw z aparatury i od razu zapisuje go w projekcie: potem nie zostaje nic do zapisania.
 
-Dzięki temu nic nigdy nie jest kopiowane w połowie: po skopiowaniu aparatura zawiera dokładnie to, co pokazuje edytor.
+Dzięki temu nic nigdy nie jest skopiowane połowicznie: po kopii aparatura ma dokładnie to, co pokazuje edytor.
+
+**Gdy brakuje części.** Projekt nigdy nie otwiera się połowicznie. Jeśli model nie ma jeszcze konfiguracji albo struktura nie ma modelu EdgeTX, edytor proponuje utworzenie brakującej części albo wyjście. Tworzony model to podstawowy model EdgeTX: cztery drążki na czterech kanałach, bez modułu radiowego. Ustaw go przed lotem.
+
+**Kilka modeli.** Otwiera się model wybrany w aparaturze. **Zmień model** w menu **Projekt** otwiera inny z tego samego projektu.
 
 **Podczas odczytu lub zapisu** okno pozostaje na wierzchu:
 - przy odczycie mówi, że nic nie jest zapisywane;
@@ -520,23 +531,29 @@ Dzięki temu nic nigdy nie jest kopiowane w połowie: po skopiowaniu aparatura z
 
 ![Okno zapisu w aparaturze](../EN/img/editor_busy.jpg)
 
-## Otwieranie i importowanie
+### Bez dostępu do folderów
 
-Przycisk **Otwórz · Importuj** ma trzy pola:
+Safari i Firefox nie dają dostępu do folderów urządzenia. Edytor czyta wtedy pliki, które mu pokażesz, folder albo pełną kopię zapasową, i przechowuje projekt w aplikacji. **Zapisz** zapisuje w tym projekcie. Aby wydobyć z niego pliki, utwórz pełną kopię (**Pełna kopia zapasowa (.tar.gz)**).
 
-![Menu Open · Import](../EN/img/editor_open.jpg)
+> ⚠️ Usunięcie danych przeglądarki usuwa też te projekty: rób pełne kopie zapasowe. Ten sposób pracy nigdy nie był sprawdzony na prawdziwym iPhonie ani iPadzie; jeśli coś nie działa, zgłoś to.
 
-| Pole | Możliwości |
+## Menu Projekt
+
+Przycisk **Projekt** na górnym pasku:
+
+![Menu Projekt](../EN/img/editor_open.jpg)
+
+| Wybór | Działanie |
 | --- | --- |
-| 📂 **Otwórz** (zmienia miejsce pracy) | **Otwórz miejsce pracy…**: struktura albo aparatura; odczytywany jest cały zestaw. **Otwórz inny model z …**: inny model z tego samego miejsca pracy. **Nowy plik**: inny plik przycisków (pusty, przykład albo profil). |
-| 📥 **Importuj** (zachowuje miejsce pracy) | **Importuj z…**: zestaw aparatury podłączonej przez USB albo innej kopii. **Importuj pełną kopię zapasową…**: plik `.tar.gz` zrobiony przez edytor albo kopia `.etx` z Companion. **Importuj pojedynczy plik przycisków (.txt)…**. **Odczytaj ponownie …**: ponownie wczytuje całe miejsce pracy i porzuca niezapisane zmiany. |
-| 🕒 **Historia** (powrót) | **Przyciski**: wersje pliku przycisków przechowywane na tym urządzeniu. **Model EdgeTX**: wersje modelu. **Automatyczne kopie**: przywraca pliki miejsca pracy sprzed jednego z 5 ostatnich zapisów. Zob. [Historie](#historie). |
+| **Zmień model** | Otwiera inny model projektu. Ten wybór pojawia się tylko wtedy, gdy projekt ma kilka modeli EdgeTX. |
+| **Zmień projekt** | Otwiera projekt już znany edytorowi albo inny folder. |
+| **Nowy projekt** | Tworzy projekt z aparatury, folderu albo kopii zapasowej (zob. [Pierwsze kroki](#pierwsze-kroki)). |
+| **Aktualizuj z aparatury** | Ponownie bierze zestaw w takiej postaci, w jakiej jest w aparaturze podłączonej przez USB. |
+| **Historia** | Wraca do wcześniejszej wersji konfiguracji, modelu lub plików projektu (zob. [Historie](#historie)). |
 
-Przy wyborze folderu okno proponuje jednym kliknięciem **ostatnie miejsca** (5); ołówek zmienia ich nazwę (na przykład „TX15”), krzyżyk je usuwa z listy. **Wybierz folder…** dodaje nowe.
+Jeśli są niezapisane zmiany, edytor najpierw pyta, co z nimi zrobić.
 
-Przed importem edytor pokazuje wiersz po wierszu, co się zmienia: plik przycisków, model (z częściami, które się zmieniają), ustawienia aparatury (każde zmieniane ustawienie słowami: wartość obecna → wartość importowana), używane pliki. Część, której brak w źródle, zostaje: na przykład kopia `.etx` z Companion nie ma pliku przycisków.
-
-Przycisk **Importuj i zapisz w …** od razu zapisuje importowany zestaw w miejscu pracy, tak jak **Zapisz**: kopia tego, co jest zastępowane, ponowny odczyt, a poprzednia wersja zostaje w historii. Nie ma już nic do zapisania. Przeglądarka, która nie może zapisywać w folderze, zachowuje importowany zestaw w edytorze; zapisują go **Eksportuj kopię do…** albo **Pełna kopia zapasowa**.
+**Przed aktualizacją z aparatury** edytor pokazuje wiersz po wierszu, co się zmienia: konfiguracja, model (z częściami, które się zmieniają), ustawienia aparatury (każde zmieniane ustawienie słowami: obecna wartość → nowa wartość), używane pliki. Część, której brakuje w aparaturze, zostaje zachowana. Potem zestaw jest od razu zapisywany w projekcie, jak przez **Zapisz**: kopia tego, co jest zastępowane, ponowny odczyt, a poprzednia wersja zostaje w historii. Jeśli aparatura nie ma modelu o tej nazwie, nic nie jest mieszane: edytor proponuje utworzenie nowego projektu.
 
 ## Zapis i eksport
 
@@ -546,15 +563,15 @@ Przycisk **Zapisz · Eksportuj** daje cztery możliwości. Pomarańczowa kropka 
 
 | Wybór | Skutek |
 | --- | --- |
-| **Zapisz** (Ctrl+S) | Zapisuje cały zestaw w miejscu pracy. |
-| **Eksportuj kopię do…** (Ctrl+Shift+S) | Zapisuje cały zestaw w innym folderze: w aparaturze podłączonej przez USB albo w innej kopii. Miejsce pracy się nie zmienia. |
-| **Pełna kopia zapasowa (.tar.gz)** | Tworzy jeden plik z całym zestawem, ułożonym jak na karcie SD, do przechowania albo późniejszego importu. Pole wyboru dodaje całą kartę miejsca pracy (wszystkie modele, dźwięki, obrazki). |
-| **Powiel dla innego sprzętu…** | Kopiuje model i jego plik przycisków pod inną nazwą, w miejscu pracy: drugi dron z tymi samymi ustawieniami. Oryginał się nie zmienia. Aparatura doda nowy model do swojej listy przy następnym uruchomieniu. Numer odbiornika jest kopiowany: przy „Model Match” w ELRS zmień go w aparaturze, jeśli każdy model ma własny. |
+| **Zapisz** (Ctrl+S) | Zapisuje cały zestaw w projekcie. |
+| **Eksportuj kopię do…** (Ctrl+Shift+S) | Zapisuje cały zestaw w aparaturze podłączonej przez USB albo w innym folderze. Proponowane są ostatnie miejsca; ołówek zmienia ich nazwę, krzyżyk je usuwa z listy. Projekt się nie zmienia. |
+| **Pełna kopia zapasowa (.tar.gz)** | Tworzy jeden plik z całą strukturą projektu: wszystkie modele, dźwięki, obrazy i skrypty. Aby ją przywrócić: **Projekt > Nowy projekt > Kopia zapasowa…**. Kopia ze starszej wersji albo kopia `.etx` z Companion nie zawiera całej struktury: edytor prosi wtedy o aparaturę lub folder, który ją uzupełni. |
+| **Powiel dla innego sprzętu…** | Kopiuje model i jego konfigurację pod inną nazwą, w projekcie: drugi dron z tymi samymi ustawieniami. Oryginał się nie zmienia. Aparatura doda nowy model do swojej listy przy następnym uruchomieniu. Numer odbiornika jest kopiowany: przy „Model Match” w ELRS zmień go w aparaturze, jeśli każdy model ma własny. |
 
 **Przed zapisem** edytor:
 
 1. **sprawdza w Internecie, czy jest aktualny.** Jeśli istnieje nowsza wersja, proponuje najpierw aktualizację: strona wczytuje się ponownie, a praca wraca taka, jaka była, razem ze zmianami. Bez połączenia i tak zapisuje i informuje o tym („version not checked”);
-2. **porównuje każdą część** z miejscem docelowym i pokazuje jeden wiersz na część: EdgeTX Switcher (już aktualny, zainstalowany albo zaktualizowany z jednej wersji do drugiej), plik przycisków, model (z częściami, które się zmieniają, i tym, co uzupełnia tam EdgeTX Switcher), ustawienia aparatury, używane pliki (nowe, zastąpione, takie same). Jeśli wszystko jest już takie samo, nic nie jest zapisywane i jest to powiedziane.
+2. **porównuje każdą część** z miejscem docelowym i pokazuje jeden wiersz na część: EdgeTX Switcher (już aktualny, zainstalowany albo zaktualizowany z jednej wersji do drugiej), konfiguracja, model (z częściami, które się zmieniają, i tym, co uzupełnia tam EdgeTX Switcher), ustawienia aparatury, używane pliki (nowe, zastąpione, takie same). Jeśli wszystko jest już takie samo, nic nie jest zapisywane i jest to powiedziane.
 
 **Zasady zapisu:**
 
@@ -576,9 +593,9 @@ Potem wysuń kartę i **uruchom aparaturę ponownie** albo wybierz model jeszcze
 
 ### Gdy zapis zostanie przerwany
 
-Odłączony kabel, rozładowana bateria, zamknięta aplikacja: jeśli zapis zatrzyma się w połowie, edytor zauważy to przy następnym otwarciu tego miejsca pracy. Wymienia dane pliki i proponuje **Przywróć jak przedtem**, z automatycznej kopii. Nie lataj z tą aparaturą, dopóki nie zostanie to zrobione.
+Odłączony kabel, pusta bateria, zamknięta aplikacja: jeśli zapis zatrzyma się w połowie, edytor zauważy to przy następnym otwarciu tego projektu albo gdy ta aparatura zostanie wybrana ponownie. Wymienia dane pliki i proponuje **Przywróć jak przedtem**, z automatycznej kopii. Nie lataj z tą aparaturą, dopóki nie zostanie to zrobione.
 
-**Bez zapisu w folderze** (telefon, Firefox): miejsce pracy jest tylko do odczytu; użyj **Pełna kopia zapasowa**, a potem skopiuj zawartość na kartę SD.
+**Bez dostępu do folderów** (iPhone, iPad, Firefox): edytor nie może zapisywać w aparaturze. Użyj **Pełna kopia zapasowa (.tar.gz)**, a potem skopiuj zawartość na kartę SD.
 
 > ⚠️ Po każdej zmianie wypróbuj każdy przycisk w aparaturze, bez śmigieł.
 
@@ -624,7 +641,7 @@ Część **Połącz** na stronie Model pokazuje aparaturę, to, co robi każdy e
 
 **Wartości.** Gdy wybrane jest ustawienie, **Co daje każda pozycja** pokazuje wysyłaną wartość w µs, tekst komórki tabeli stanu i zapowiedzi, z przyciskiem do odsłuchu. Gdy wybrany jest element, **Rola każdej pozycji** mówi, co robi każde jego położenie, dla wszystkich ustawień, które go używają. Wartości oblicza mikser modelu, z granicami i kierunkiem wyjścia: żadna nie jest odgadywana z nazwy.
 
-**Wyciszanie zapowiedzi.** Przełącznik `MUTE` z pliku przycisków ma własną kartę. Słowa „oprócz SC−” po zapowiedzi lub sygnale mówią, w którym położeniu nie są słyszalne. Cienki przewód łączy go z każdym ustawieniem, które wycisza, a **Wypróbuj** podaje go razem z innymi elementami: wynik mówi, czy komunikaty są dozwolone, czy wyciszone.
+**Wyciszanie zapowiedzi.** Przełącznik `MUTE` z konfiguracji ma własną kartę. Słowa „oprócz SC−” po zapowiedzi lub sygnale mówią, w którym położeniu nie są słyszalne. Cienki przewód łączy go z każdym ustawieniem, które wycisza, a **Wypróbuj** podaje go razem z innymi elementami: wynik mówi, czy komunikaty są dozwolone, czy wyciszone.
 
 **Ten kanał służy do.** Nazwa kanału może pasować do kilku funkcji: kanał o nazwie `OSD` może wybierać profil OSD albo ukrywać OSD. Jeśli wysyła trzy wartości, wybiera profil. Jeśli wysyła tylko dwie, edytor pokazuje wartości i pyta, co kanał robi; **Ten kanał służy do** zmienia odpowiedź. Odpowiedź jest przechowywana na tym urządzeniu, dla tego modelu.
 
@@ -683,7 +700,7 @@ Przyciski ustawiające zmienną globalną, na przykład ograniczenie gazu, pokaz
 
 ### Skrypty Lua modelu
 
-Model może uruchamiać inne skrypty Lua niż skrypt EdgeTX Switcher, napisane przez ciebie lub kogoś innego: z funkcji specjalnej **Lua script** (`/SCRIPTS/FUNCTIONS/`) albo jako skrypt miksera (`/SCRIPTS/MIXES/`). Edytor czyta ich pliki w zestawie lub w miejscu pracy i wypróbowuje je w tle: każdy element aparatury jest poruszany, sam, a potem z innym, a edytor zapisuje, co skrypt mówi lub robi.
+Model może uruchamiać inne skrypty Lua niż skrypt EdgeTX Switcher, napisane przez ciebie lub kogoś innego: z funkcji specjalnej **Lua script** (`/SCRIPTS/FUNCTIONS/`) albo jako skrypt miksera (`/SCRIPTS/MIXES/`). Edytor czyta ich pliki w zestawie lub w projekcie i wypróbowuje je w tle: każdy element aparatury jest poruszany, sam, a potem z innym, a edytor zapisuje, co skrypt mówi lub robi.
 
 - **Na karcie ustawienia** wiersz podaje zapowiedzi każdego położenia: `annonc: ↑ osd1 · − osd2 · ↓ osd3, except SC−`. W tabeli **Co daje każda pozycja** można ich posłuchać.
 - **Przy elemencie** **Rola każdej pozycji** wymienia skrypty, które go używają, co mówią i jakich zapowiedzi ten element im nie pozwala wypowiedzieć.
@@ -742,13 +759,13 @@ Przycisk **Model** na górnym pasku otwiera stronę **Model**: wszystkie ustawie
 
 ![Strona Model: kanał CH5 i to, co nim steruje](../EN/img/editor_model.jpg)
 
-**Pokazany model** to model zestawu: model EdgeTX o nazwie pliku przycisków, w miejscu pracy (albo zaimportowany). Jego nazwa i plik są na górnym pasku (na komputerze) i w panelu sprawdzania. Jest pokazany **tak, jak zapisze go zapis**: to, co EdgeTX Switcher dodaje dla twoich przycisków (przełączniki logiczne, skrypt, ekran widżetu…), już tam jest, ze znakiem „EdgeTX Switcher”. Plik `RADIO/radio.yml` zestawu podaje typ każdego przełącznika (2 lub 3 położenia, chwilowy) i nazwę potencjometrów. Aby otworzyć inny model albo zaimportować model z aparatury, użyj **Otwórz · Importuj** z górnego paska: to samo menu co na stronie Przyciski.
+**Pokazany model** to model zestawu: model EdgeTX o nazwie konfiguracji, w projekcie. Jego nazwa i plik są na górnym pasku (na komputerze) i w panelu sprawdzania. Jest pokazany **tak, jak zapisze go zapis**: to, co EdgeTX Switcher dodaje dla twoich przycisków (przełączniki logiczne, skrypt, ekran widżetu…), już tam jest, ze znakiem „EdgeTX Switcher”. Plik `RADIO/radio.yml` zestawu podaje typ każdego przełącznika (2 lub 3 położenia, chwilowy) i nazwę potencjometrów. Aby otworzyć inny model albo zaimportować model z aparatury, użyj **Projekt** z górnego paska: to samo menu co na stronie Przyciski.
 
 **Przyciski górnego paska**, widoczne nawet na dole strony:
 
 - **Zapis / Odczyt**, tuż za nazwą modelu, przycisk o dwóch stronach; pozostałe przyciski są w tej samej kolejności co na stronie Przyciski. Obowiązujący tryb jest skrócony do pierwszej litery: **R** na zielonym w Odczyt, **W** migające na czerwono w Zapis. Druga strona nosi pełną nazwę trybu, który wybiera kliknięcie. Na telefonie widać tylko dwie litery. W **Odczyt** niczego nie można zmienić; **Zapis** pozwala zmieniać przełączniki logiczne, miksery, wejścia, wyjścia, krzywe, fazy lotu, zmienne globalne, funkcje specjalne, ekrany, timery, ustawienia modelu, moduły, czujniki i ustawienia aparatury (zob. niżej);
 - **Cofnij** i **Ponów**: te same co na stronie Przyciski (zob. [Cofanie zmiany](#cofanie-zmiany));
-- **sprawdzanie**: zielony znacznik, gdy wszystko jest w porządku, w przeciwnym razie liczba punktów do sprawdzenia. Podpowiedź podsumowuje; kliknięcie otwiera szczegóły: punkty do sprawdzenia (każdy prowadzi do swojej części), plik i miejsce pracy, oczekujące zmiany, **ustawienia, od których zależy lot** (tryb drążków, gaz, uzbrajanie, moduł, failsafe, ostrzeżenie o gazie), wykorzystane miejsce i wynik kontroli formatu.
+- **sprawdzanie**: zielony znacznik, gdy wszystko jest w porządku, w przeciwnym razie liczba punktów do sprawdzenia. Podpowiedź podsumowuje; kliknięcie otwiera szczegóły: punkty do sprawdzenia (każdy prowadzi do swojej części), plik i projekt, oczekujące zmiany, **ustawienia, od których zależy lot** (tryb drążków, gaz, uzbrajanie, moduł, failsafe, ostrzeżenie o gazie), wykorzystane miejsce i wynik kontroli formatu.
 
 **Części** po lewej są ułożone tematami, każda z piktogramem; pokazana część jest na pomarańczowym tle. Na telefonie lub w wąskim oknie tworzą przewijany pasek piktogramów, w którym nazwę nosi tylko pokazana część.
 
@@ -786,7 +803,7 @@ Część **TEST** oblicza model tak jak aparatura, co 10 ms: poruszaj drążkami
 
 **Przełączniki chwilowe i trymery.** SF i dwa przyciski każdego trymera (− i +) działają, dopóki je naciskasz. **Kłódka** obok trzyma je wciśnięte, aby wypróbować kilka elementów razem; **Puść wszystkie** zwalnia wszystkie. Pokazanie menu Footer zamyka kłódkę przełącznika, który je wywołuje. Trymery są nazwane według miejsca na aparaturze (T1 prawy poziomy, T2 prawy pionowy, T3 lewy pionowy, T4 lewy poziomy) i według drążka. Są narysowane na swoich miejscach: T3 i T2 między dwoma drążkami, T4 i T1 poniżej. Ich wartość albo „off” widać między dwoma przyciskami; przytrzymany przycisk powtarza się jak w aparaturze, a trymer wybrany w `PAGE_PREV` / `PAGE_NEXT` zmienia stronę.
 
-**Przyciski od SW1 do SW6** działają przez strony EdgeTX Switcher, jak w aparaturze. Pole **EdgeTX Switcher** pokazuje bieżącą stronę (◀ ▶ do zmiany stron) i jej sześć przycisków; naciśnięcie robi to, co robi skrypt: grupy RADIO lub EXCLUSIVE, przyciski chwilowe, przełączane przełączniki logiczne Sticky, zapisywane zmienne globalne (wartość aktywna lub nieaktywna), strona zmieniana zmienną licznika, przyciski zablokowane, gdy aparatura jest uzbrojona (blokada). To zachowanie sprawdzono z oprogramowaniem skompilowanym z jego źródeł (3360 stanów z wywołaniami skryptu). Bez pliku przycisków tego modelu przyciski od SW1 do SW6 są poruszane bezpośrednio, a narzędzie o tym mówi.
+**Przyciski od SW1 do SW6** działają przez strony EdgeTX Switcher, jak w aparaturze. Pole **EdgeTX Switcher** pokazuje bieżącą stronę (◀ ▶ do zmiany stron) i jej sześć przycisków; naciśnięcie robi to, co robi skrypt: grupy RADIO lub EXCLUSIVE, przyciski chwilowe, przełączane przełączniki logiczne Sticky, zapisywane zmienne globalne (wartość aktywna lub nieaktywna), strona zmieniana zmienną licznika, przyciski zablokowane, gdy aparatura jest uzbrojona (blokada). To zachowanie sprawdzono z oprogramowaniem skompilowanym z jego źródeł (3360 stanów z wywołaniami skryptu). Bez konfiguracji tego modelu przyciski od SW1 do SW6 są poruszane bezpośrednio, a narzędzie o tym mówi.
 
 **Skrypty Lua** modelu i aparatury działają 20 razy na sekundę, jak w aparaturze: skrypty [LED drążków](#drążki-i-ich-diody-led), funkcji specjalnych i mikserów. Słychać ich zapowiedzi, a to, co zmieniają (przełączniki logiczne, zmienne globalne, wyjścia mikserów), działa w teście. Brakujący lub wadliwy skrypt jest wymieniony pod elementami sterującymi.
 
@@ -806,7 +823,7 @@ W trybie **Zapis** (przycisk górnego paska) możesz zmieniać, dodawać i usuwa
 - Potwierdzona zmiana **oczekuje**: przełącznik logiczny ma znak „zmieniony”, „new” lub „usunięty”, a każda część (Channels, TEST…) już go używa, podobnie jak strona Przyciski. **Wróć do oryginału** przywraca przełącznik logiczny taki jak w pliku; **Porzuć wszystkie** usuwa wszystkie oczekujące zmiany modelu i aparatury (**Cofnij** u góry je przywraca).
 - Przełączniki logiczne sterowane przez EdgeTX Switcher (zatrzask bez wyzwalacza) mają znak **Lua**: ich zmiana zmienia działanie twoich przycisków. Przełączniki logiczne używające telemetrii na razie zmienia się w Companion lub w aparaturze.
 
-Zmiany czekają w edytorze, z przypomnieniem „jeszcze niezapisane”. **Pokaż** pokazuje każdą przed i po, zdaniami, razem z tym, co jej używa. **Zapisz** (albo Ctrl+S, albo menu **Zapisz · Eksportuj**) zapisuje je z całym zestawem, tak jak przyciski; **Eksportuj kopię do…** zapisuje je z zestawem w aparaturze lub w innej kopii. Wersje modelu sprzed i po każdym zapisie są przechowywane na tym urządzeniu: menu **Otwórz · Importuj**, pole **Historia**.
+Zmiany czekają w edytorze, z przypomnieniem „jeszcze niezapisane”. **Pokaż** pokazuje każdą przed i po, zdaniami, razem z tym, co jej używa. **Zapisz** (albo Ctrl+S, albo menu **Zapisz · Eksportuj**) zapisuje je z całym zestawem, tak jak przyciski; **Eksportuj kopię do…** zapisuje je z zestawem w aparaturze lub w innej kopii. Wersje modelu sprzed i po każdym zapisie są przechowywane na tym urządzeniu: menu **Projekt**, **Historia**.
 
 Zanim cokolwiek zostanie zapisane, zmieniony plik jest sprawdzany: zachowany format EdgeTX aparatury, plik odczytany ponownie identycznie, każdy zmieniony przełącznik logiczny odczytany zgodnie z żądaniem, żadne inne ustawienie niezmienione. Ten zapis sprawdzono z oprogramowaniem EdgeTX 2.12.5 skompilowanym z jego źródeł: 2850 zmian (przełączniki logiczne, miksery, wejścia, wyjścia, krzywe, fazy lotu, zmienne globalne, funkcje specjalne) obejmujących każdą proponowaną możliwość, każda odczytana i zapisana przez oprogramowanie identycznie co do bajta. Przed lotem sprawdź na ziemi na aparaturze, bez śmigieł.
 
@@ -879,7 +896,7 @@ Przyjmowane są tylko wartości, które aparatura może zapisać; niemożliwa wa
 
 Część **Ustawienia aparatury** pokazuje ustawienia samej aparatury (`RADIO/radio.yml`), wspólne dla wszystkich modeli, oraz aparaturę (typ, wersja EdgeTX, tryb drążków, motyw, wybrany model). W trybie **Zapis**:
 
-- **Motyw ekranu**: kolory i obraz tła aparatury. Wybierz motyw z miejsca pracy (folder `THEMES`) albo **Utwórz motyw ze zdjęcia…**: plik z urządzenia lub obrazek z miejsca pracy, do ustawienia i powiększenia w rozmiarze ekranu, z nazwą i kolorami istniejącego motywu. Nowy motyw jest zapisywany z zestawem;
+- **Motyw ekranu**: kolory i obraz tła aparatury. Wybierz motyw z projektu (folder `THEMES`) albo **Utwórz motyw ze zdjęcia…**: plik z urządzenia lub obrazek z projektu, do ustawienia i powiększenia w rozmiarze ekranu, z nazwą i kolorami istniejącego motywu. Nowy motyw jest zapisywany z zestawem;
 - **Ogólne ustawienia aparatury**: dźwięk (sygnały, głośność główna, głośności sygnałów, zapowiedzi, wariometru i muzyki, długość sygnałów), wibracja (tryb, siła, długość), uruchamianie i język (bez zapowiedzi przy starcie, bez wibracji przy włączaniu i wyłączaniu, język zapowiedzi), ekran (podświetlenie, wyłączanie ekranu po kilku sekundach), alarmy i bateria (poziom baterii, alarm bezczynności, „dźwięk wyłączony”, alarmy sygnału i trenera przy wyłączaniu, bateria zegara), inne (strefa czasowa, jednostki imperialne, identyfikator właściciela);
 - **Trener (aparatura)**: dla każdego drążka nauczyciela kanał ucznia, który nim steruje, jego działanie (wyłączone, dodaje, zastępuje) i waga.
 
@@ -900,17 +917,17 @@ Dla innej wersji EdgeTX zawartość jest pokazywana bez kontroli formatu i jest 
 
 ## Gotowe profile
 
-**Zacznij od profilu** (ekran startowy lub **Nowy**) oferuje 15 profili: quad Betaflight, tinywhoop, cinewhoop, daleki zasięg z GPS, samolot i latające skrzydło INAV, dron ArduPilot (6 trybów lotu), klasyczny samolot RC, szybowiec, śmigłowiec, samochód, łódź, crawler, dron z kamerą i pusty profil.
+**Zacznij od profilu** (przy tworzeniu projektu albo gdy model nie ma jeszcze konfiguracji) oferuje 15 profili: quad Betaflight, tinywhoop, cinewhoop, daleki zasięg GPS, samolot i skrzydło latające INAV, dron ArduPilot (6 trybów lotu), klasyczny samolot RC, szybowiec, śmigłowiec, samochód, łódź, crawler, dron filmowy i pusty profil.
 
 ![Profile](../EN/img/editor_profiles.jpg)
 
-Potem pada kilka pytań: nazwa (lub model z karty), kanał uzbrajania dla blokady i jego kierunek. Następnie powstają strony i przyciski:
+Pojawia się jedno pytanie: kanał uzbrajania dla blokady i jego kierunek. Następnie powstają strony i przyciski:
 
 - każda **grupa wyboru** (na przykład ANGLE, HORIZON, ACRO) steruje **zmienną globalną**, z jedną wartością na przycisk;
 - każdy **pojedynczy przycisk** (na przykład BEEPER) steruje **przełącznikiem logicznym**;
 - numery omijają te, których model z karty już używa.
 
-Podsumowanie wymienia wyjścia do podłączenia. Jeśli model EdgeTX jest w miejscu pracy, **Połącz automatycznie…** kieruje je na wolne kanały (zob. [Łączenie przycisków z kanałami](#łączenie-przycisków-z-kanałami)). W przeciwnym razie w EdgeTX: mikser ze źródłem MAX i wagą GVn dla zmiennej globalnej, mikser MAX włączany przez Ln dla przełącznika logicznego. Potem ustaw zakresy w Betaflight, INAV lub ArduPilot.
+Podsumowanie wymienia wyjścia do podłączenia. Jeśli model EdgeTX jest w projekcie, **Połącz automatycznie…** kieruje je na wolne kanały (zob. [Łączenie przycisków z kanałami](#łączenie-przycisków-z-kanałami)). W przeciwnym razie w EdgeTX: mikser ze źródłem MAX i wagą GVn dla zmiennej globalnej, mikser MAX włączany przez Ln dla przełącznika logicznego. Potem ustaw zakresy w Betaflight, INAV lub ArduPilot.
 
 > Do wersji 0.12.0 ta strona zalecała mikser ze *źródłem* GVn przy 100 %. To ustawienie wysyła tylko około 10 % wartości: jeśli go użyto, zastąp je mikserem ze źródłem MAX i wagą GVn.
 
@@ -918,15 +935,15 @@ Podsumowanie wymienia wyjścia do podłączenia. Jeśli model EdgeTX jest w miej
 
 ## Historie
 
-Menu **Otwórz · Importuj** ma pole **Historia** z trzema sposobami powrotu:
+Menu **Projekt** ma wybór **Historia** z trzema sposobami powrotu:
 
 | | |
 | --- | --- |
-| **Przyciski** | Datowana wersja pliku przycisków przy każdym otwarciu, każdym zapisie i każdym imporcie. |
+| **Konfiguracja EdgeTX Switcher** | Wersja konfiguracji z datą przy każdym otwarciu, każdym zapisie i każdej aktualizacji z aparatury. |
 | **Model EdgeTX** | Model przed i po każdym zapisie. **Przywróć** wstawia go z powrotem do edytora (nic nie jest zapisywane przed **Zapisz**); **Pobierz** pobiera go jako plik. |
-| **Automatyczne kopie** | Pliki zastąpione przez 5 ostatnich zapisów w miejscu pracy, razem z modelem i ustawieniami aparatury. Wybierz datę: pojawia się lista plików, potem **Przywróć te pliki** je zapisuje. Obecna kalibracja aparatury zostaje. |
+| **Automatyczne kopie** | Pliki zastąpione przez 5 ostatnich zapisów w projekcie, razem z modelem i ustawieniami aparatury. Wybierz datę: pojawia się lista plików, potem **Przywróć te pliki** je zapisuje. Obecna kalibracja aparatury zostaje. |
 
-Dla przycisków:
+Dla konfiguracji:
 
 ![Historia pliku](../EN/img/editor_history.jpg)
 
@@ -940,10 +957,10 @@ Historia jest przechowywana na urządzeniu, w używanej przeglądarce lub aplika
 
 Każde urządzenie i każdy sposób otwierania edytora ma własne ustawienia i historię. Aby je przenieść:
 
-1. na starym urządzeniu: **Otwórz · Importuj > Historia > Przyciski > Eksportuj historię** oraz **Ustawienia narzędzia > Eksportuj**;
-2. na nowym: zaimportuj te dwa pliki, potem wybierz ponownie folder karty SD.
+1. na starym urządzeniu: **Projekt > Historia > Konfiguracja EdgeTX Switcher > Eksportuj historię** i **Ustawienia narzędzia > Eksportuj**;
+2. na nowym: zaimportuj te dwa pliki.
 
-Nie dotyczy to plików modeli: zostają na karcie SD.
+Projekty przenosi się za pomocą pełnej kopii (**Pełna kopia zapasowa (.tar.gz)**): na nowym urządzeniu jest ona punktem wyjścia nowego projektu.
 
 ## Dziennik
 
@@ -970,7 +987,7 @@ Ustawienia są zwinięte według tematów. Dotknij wiersza, aby go otworzyć; to
 - **Wyświetlanie**: język, pokazywane ustawienia, duży tekst, pomoc, tło podglądu;
 - **Aparatura i rozmiary ekranu**: aparatura podglądu, kształt jej klawiszy, podgląd na wszystkich rozmiarach ekranu;
 - **Komunikaty głosowe**;
-- **Miejsce pracy i pliki**: miejsce pracy, tekst pliku, zapis tych ustawień;
+- **Projekt i pliki**: folder projektu, tekst pliku, kopia tych ustawień;
 - **Pomoc i dokumentacja**: instrukcje, przewodnik, skróty klawiszowe, dziennik, zgłoszenie problemu;
 - **Wersja narzędzia**.
 
@@ -980,10 +997,10 @@ Ustawienia są zwinięte według tematów. Dotknij wiersza, aby go otworzyć; to
 | 🧩 **Pokazywane ustawienia** | **Pełne**: wszystkie ustawienia. **Uproszczone**: zob. [niżej](#widok-uproszczony). |
 | 👓 **Duży tekst**, **Pomoc zawsze widoczna** | Dwa przełączniki, dla całego edytora. Przewodnik i lista skrótów klawiszowych są w **Pomoc i dokumentacja**. |
 | 🔘 **Kształt klawiszy pod ekranem** | Każdy kształt jest pokazany rysunkiem: okrągły, kwadratowy, prostokąty, pionowe prostokąty, strzałki lub widełki. Opcja **Odstęp pośrodku** zostawia przy każdym kształcie mały odstęp między dwiema połowami rzędu (3 i 3 przyciski albo 2 i 2 w aparaturze z 4 przyciskami). Przykład pokazuje wynik. Wybór aparatury ustawia kształt i odstęp tak jak w jego przyciskach, gdy są znane; potem można je zmienić. |
-| 💾 **Miejsce pracy** | Struktura Companion albo karta SD aparatury: ten sam wybór co **Otwórz miejsce pracy…**. Służy też zapowiedziom i tłom. |
+| 💾 **Folder projektu** | Gdzie jest otwarty projekt oraz **Zmień**, aby otworzyć inny. Służy też komunikatom i tłom. |
 | 🔊 **Komunikaty głosowe** | Włącza zapowiedzi w TEST i ustawia ich głośność. |
 | 🖼️ **Tło podglądu** | Na początku tło motywu wybranego w aparaturze (`RADIO/radio.yml`), znalezione w otwartym zestawie i aktualizowane. Możesz wybrać inny obrazek albo żaden, aby ocenić czytelność tekstów. Obrazki z karty SD są czytane po otwarciu ustawień, a potem przechowywane: na telefonie lista może za pierwszym razem zapełniać się kilka sekund. |
-| 📐 **Aparatura i rozmiary ekranu** | Aparatura podglądu: 20 aparatur, po jednej w wierszu, według marek. Przy otwarciu miejsca pracy jest rozpoznawana po ustawieniach (`radio.yml`); TX15 i TX15 MAX są tam takie same, a twój wybór zostaje. Możesz wybrać inną aparaturę niż aparatura otwartych plików, aby zobaczyć, jak wygląda na niej strona: jest rysowana od razu, także na stronie Model, pozostaje wybrana następnym razem, a wiersz pozwala wrócić. Przełączniki, których otwarte pliki nie mają, są rysowane i podpisane na szaro. **Zobacz podgląd na wszystkich rozmiarach ekranu** pokazuje stronę w czterech rozmiarach ekranu EdgeTX (rysowane dopiero po otwarciu). |
+| 📐 **Aparatura i rozmiary ekranu** | Aparatura podglądu: 20 aparatur, po jednej w wierszu, według marek. Przy otwarciu projektu jest rozpoznawana po ustawieniach (`radio.yml`); TX15 i TX15 MAX są tam takie same, a twój wybór zostaje. Możesz wybrać inną aparaturę niż aparatura otwartych plików, aby zobaczyć, jak wygląda na niej strona: jest rysowana od razu, także na stronie Model, pozostaje wybrana następnym razem, a wiersz pozwala wrócić. Przełączniki, których otwarte pliki nie mają, są rysowane i podpisane na szaro. **Zobacz podgląd na wszystkich rozmiarach ekranu** pokazuje stronę w czterech rozmiarach ekranu EdgeTX (rysowane dopiero po otwarciu). |
 | 📤 **Kopia tych ustawień** | Eksportuje lub importuje ustawienia narzędzia, dla innego urządzenia. |
 | 🔄 **Wersja narzędzia** | **Sprawdź aktualizację**: tylko po naciśnięciu tego przycisku edytor pyta swoją oficjalną stronę o numer najnowszej wersji; nic innego nie jest wysyłane. Jeśli jest nowsza wersja, **Aktualizuj teraz** ją instaluje i uruchamia edytor ponownie (bieżąca praca zostaje). Kopia offline (zip) odsyła do strony pobierania. |
 
@@ -1002,8 +1019,7 @@ Nic nie jest usuwane ani zmieniane w twoich plikach, a punkt do sprawdzenia w zw
 | --- | --- |
 | Ctrl+S | Zapisz |
 | Ctrl+Shift+S | Eksportuj kopię do… |
-| Ctrl+O | Otwórz inny plik |
-| Ctrl+I | Open · Import |
+| Ctrl+O | Menu Projekt |
 | Ctrl+Z / Ctrl+Y | Cofnij / ponów (strony Przyciski i Model) |
 | Ctrl+, | Ustawienia narzędzia |
 | E / T | Tryb EDIT / TEST |
@@ -1032,15 +1048,15 @@ Na Macu Ctrl to klawisz ⌘.
 
 **Mój plik nie pojawia się w aparaturze.** Sprawdź, czy jest w `/SCRIPTS/SWPAGE/` i ma dokładnie nazwę modelu, potem uruchom aparaturę ponownie.
 
-**„Zapisz” jest szare.** Nie otwarto żadnego miejsca pracy albo ta przeglądarka nie może tam zapisywać: otwórz miejsce pracy albo użyj „Eksportuj kopię do…” lub „Pełna kopia zapasowa”.
+**„Zapisz” jest wyszarzone.** Żaden projekt nie jest otwarty: utwórz go albo otwórz.
 
-**Model w aparaturze nie jest modelem z edytora.** Zaimportuj go (**Otwórz · Importuj** › **Importuj z…**, wybierz aparaturę): od razu zostanie zapisany w miejscu pracy, które zawiera wtedy ten sam zestaw co aparatura.
+**Model w aparaturze nie jest taki jak w edytorze.** Użyj **Projekt > Aktualizuj z aparatury**: zestaw z aparatury jest od razu zapisywany w projekcie, który jest wtedy taki sam jak aparatura.
 
 **Kopia do aparatury pokazuje różnicę w `radio.yml`.** Edytor pokazuje każde różniące się ustawienie. Gdy aparatura ma nowsze ustawienia (tło, zapowiedź startowa…), wybierz **Keep the settings of the destination** albo najpierw zaimportuj z aparatury. Gdy różni się tylko sposób zapisu pliku, jest to powiedziane i nic nie jest zapisywane.
 
-**Mój folder nie jest rozpoznawany.** Wybierz katalog główny karty, ten z `MODELS` i `SCRIPTS`. W aparaturze podłączonej przez USB jest to sam dysk. Innego folderu można mimo to użyć.
+**Mój folder nie jest rozpoznawany.** Wybierz katalog główny karty, ten z `MODELS` i `SCRIPTS`. W aparaturze podłączonej przez USB jest to sam dysk. Projekt wymaga rozpoznanej struktury aparatury; do kopii można mimo to użyć innego folderu.
 
-**Gdzie są stare wersje zastąpione w aparaturze?** W `/SCRIPTS/SWPAGE/BACKUP/` na karcie, jako archiwa `.zip` (5 ostatnich). Aby je przywrócić: **Otwórz · Importuj > Automatyczne kopie**.
+**Gdzie są stare wersje zastąpione w aparaturze?** W `/SCRIPTS/SWPAGE/BACKUP/` na karcie, jako archiwa `.zip` (5 ostatnich). Aby je przywrócić: **Projekt > Historia > Automatyczne kopie**.
 
 **Edytor mówi, że zapis się nie zakończył.** Podczas zapisu odłączono aparaturę albo zamknięto aplikację. Wybierz **Przywróć jak przedtem**, potem zapisz ponownie.
 

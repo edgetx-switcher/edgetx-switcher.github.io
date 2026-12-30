@@ -10,6 +10,7 @@
 import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lone import open_txt
 from paths import SHOTS, ROOT, TINY, launch_args, NO_TOUR, serve_dist
 
 def check(cond, what):
@@ -63,9 +64,7 @@ async def main():
             await ctx.add_init_script("(() => { const D = Date; class F extends D { constructor(...a){ if (a.length) super(...a); else super(1765450800000); } static now(){ return D.now(); } } window.Date = F; })()")
             pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.goto(URL); await pg.wait_for_timeout(300)
-            async with pg.expect_file_chooser() as fc:
-                await pg.click('#wMore'); await pg.click('#wOpen')
-            await (await fc.value).set_files(TOUCH); await pg.wait_for_timeout(900)
+            await open_txt(pg, TOUCH); await pg.wait_for_timeout(900)
             await pg.locator('#stagebar .m-sim:visible, #bTest:visible').click(); await pg.wait_for_timeout(300)
             on, ch = await series(pg, 1.5)
             check(not any(on), '%s, touch mode, TEST: nothing drawn over the virtual top bar' % name)
@@ -78,11 +77,11 @@ async def main():
             await pg.locator('#scr').screenshot(path=f'{SHOTS}/240_touch_edit_{name}.png')
             await badge_checks(pg, name, 'touch-mode')
             if name == 'computer':
-                # ---- Ctrl+Shift+I left to the browser; Ctrl+I opens the menu ----
+                # ---- Ctrl+Shift+I left to the browser; Ctrl+O opens the menu ----
                 await pg.mouse.click(5, 900); await pg.keyboard.press('Control+Shift+I'); await pg.wait_for_timeout(300)
                 check(not await pg.locator('#modal.open').count(), 'Ctrl+Shift+I: the editor does not open its import menu')
-                await pg.keyboard.press('Control+i'); await pg.wait_for_timeout(300)
-                check(await pg.locator('#modal.open').count() == 1, 'Ctrl+I: Open · Import menu')
+                await pg.keyboard.press('Control+o'); await pg.wait_for_timeout(300)
+                check(await pg.locator('#wsOpenMenu').count() == 1, 'Ctrl+O: the menu Project')
                 await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
                 # ---- errors in the journal, once per message ----
                 for _ in range(3): await pg.evaluate("() => setTimeout(() => { throw new Error('XERR-TEST') }, 0)")
@@ -95,17 +94,13 @@ async def main():
             if await pg.locator('#bClose').is_visible():
                 await pg.click('#bClose'); await pg.wait_for_timeout(300)
                 if await pg.locator('#modal.open').count(): await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(300)
-            async with pg.expect_file_chooser() as fc:
-                await pg.click('#wMore'); await pg.click('#wOpen')
-            await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
+            await open_txt(pg, str(TINY)); await pg.wait_for_timeout(900)
             await badge_checks(pg, name, 'classic')
             if name == 'computer':
                 import shutil, time as _t
                 shutil.copy(TINY, '/tmp/Dated.txt'); ts = _t.mktime((2026, 11, 25, 14, 30, 0, 0, 0, -1)); os.utime('/tmp/Dated.txt', (ts, ts))
                 await pg.goto(URL); await pg.wait_for_timeout(400)
-                async with pg.expect_file_chooser() as fc:
-                    await pg.click('#wMore'); await pg.click('#wOpen')
-                await (await fc.value).set_files('/tmp/Dated.txt'); await pg.wait_for_timeout(900)
+                await open_txt(pg, '/tmp/Dated.txt'); await pg.wait_for_timeout(900)
                 toast = await pg.locator('#toast').inner_text()
                 log = await pg.evaluate("() => localStorage.getItem('etxm.log') || ''")
                 check('25/11/2026' in toast and 'Dated.txt' in toast and 'fichier modifié le 25/11/2026' in log, 'opening shows the date of the file (toast and journal): %r' % toast)

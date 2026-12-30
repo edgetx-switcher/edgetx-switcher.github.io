@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths
 from paths import URL, TINY, FIXT, SHOTS, launch_args, NO_TOUR
-from fakefs import FAKE_TREES
+from fakefs import FAKE_TREES, pick_dir
 
 def check(cond, what):
     if not cond: raise AssertionError(what)
@@ -15,8 +15,8 @@ def check(cond, what):
 async def main():
     tiny = open(TINY, encoding='utf-8').read()
     yml = open(FIXT / 'model1.yml', encoding='utf-8').read()
-    sd = {'/edgetx.sdcard.version': '2.12', '/MODELS/model1.yml': yml, '/RADIO/radio.yml': 'stickMode: 1\n', '/SOUNDS': None,
-          '/SCRIPTS/SWPAGE/TinyWhoop.txt': tiny}
+    sd = {'/edgetx.sdcard.version': '2.12', '/MODELS/model2.yml': 'semver: 2.12.5\nheader: \n   name: "Plane"\n', '/MODELS/model1.yml': yml, '/RADIO/radio.yml': 'stickMode: 1\n', '/SOUNDS': None,
+          '/SCRIPTS/SWPAGE/TinyWhoop.txt': tiny, '/SCRIPTS/SWPAGE/Plane.txt': tiny}
     radio = {'/edgetx.sdcard.version': '2.12', '/MODELS/model1.yml': yml, '/RADIO/radio.yml': 'stickMode: 1\n', '/SOUNDS': None,
              '/SCRIPTS/SWPAGE/TinyWhoop.txt': tiny.replace('\n', '\n# radio\n', 1)}
     async with async_playwright() as p:
@@ -33,19 +33,18 @@ async def main():
 
         # structure folder
         await pg.keyboard.press('Control+,'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
-        await pg.click('#modal >> text=Choisir le lieu de travail…'); await pg.wait_for_timeout(400)
-        await pg.click('#wsPickDir'); await pg.wait_for_timeout(1200)
+        await pg.click('#setChange'); await pg.wait_for_selector('#pjModels'); await pg.click('#modal .omodel >> text=Plane'); await pg.wait_for_timeout(1500)
 
         # ---- 1. open from the structure: reading shown, nothing to answer ----
         await pg.evaluate('() => { __slowRead = 250; }')
-        await pg.keyboard.press('Control+o'); await pg.wait_for_timeout(120)
+        await pg.click('#bOpen'); await pg.wait_for_selector('#oModel', timeout=10000); await pg.click('#oModel'); await pg.wait_for_timeout(120)
         c = await cls(); t = await busy.inner_text()
         check('read' in c and 'Lecture de « SD »' in t and 'rien n’est écrit' in t, 'open: reading shown [%s]' % t.replace('\n', ' | '))
         check(await covered(), 'open: the page is covered while reading')
         await pg.screenshot(path=f'{SHOTS}/130_busy_read.png')
         await pg.wait_for_selector('#modal.open', timeout=10000)
         check('open' not in await cls(), 'open: reading window gone once the list is read')
-        await pg.click('#modal .omodel >> nth=0'); await pg.wait_for_timeout(100)
+        await pg.click('#modal .omodel >> text=TinyWhoop'); await pg.wait_for_timeout(100)
         check('Lecture' in await busy.inner_text(), 'open: the file being read is shown')
         await pg.wait_for_function('() => !document.getElementById("busy").classList.contains("open")', timeout=10000)
         await pg.evaluate('() => { __slowRead = 0; }')
@@ -58,7 +57,10 @@ async def main():
         await pg.locator('#insp input.in').first.fill('ARMB'); await pg.wait_for_timeout(250)
         await pg.evaluate('() => { __pick = __radio; __slowRead = 15; }')
         await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300)
-        await pg.click('#wsPickDir'); await pg.wait_for_timeout(60)
+        await pick_dir(pg)
+        for _ in range(60):
+            if 'TX15' in (await busy.inner_text() if await busy.count() else ''): break
+            await pg.wait_for_timeout(10)
         t = await busy.inner_text()
         check('Lecture de « TX15 »' in t, 'copy: reading of the destination shown first')
         await pg.wait_for_selector('#modal.open', timeout=20000); await pg.wait_for_timeout(200)
@@ -122,7 +124,7 @@ async def main():
 
         # ---- 5. Import from the radio: reading shown ----
         await pg.evaluate('() => { __slow = 0; __slowRead = 300; }')
-        await pg.keyboard.press('Control+i'); await pg.wait_for_selector('#modal.open'); await pg.wait_for_timeout(200)
+        await pg.click('#bOpen'); await pg.wait_for_selector('#modal.open'); await pg.wait_for_timeout(200)
         await pg.click('#iFrom'); await pg.wait_for_timeout(300)
         await pg.locator('#wsPlaces .xdest', has_text='TX15').click(); await pg.wait_for_timeout(120)
         t = await busy.inner_text()

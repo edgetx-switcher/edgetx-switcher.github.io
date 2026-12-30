@@ -6,6 +6,7 @@ from fakefs import BUSY_AUTO, msg
 import asyncio, re
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lone import open_txt, text_now
 from paths import URL, TINY, SHOTS, launch_args, NO_TOUR
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,7 +29,7 @@ async def main():
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(300)
         await pg.evaluate('(t) => { __fs.text = t; }', tiny)
-        await pg.click('#wMore'); await pg.click('#wOpen'); await pg.wait_for_timeout(900)
+        await open_txt(pg); await pg.wait_for_timeout(900)
         check(await pg.locator('.mchip[data-view=topbar]').count() == 1, 'top bar chip there before touch mode too (since 0.8.2)')
         await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(300)
@@ -54,10 +55,7 @@ async def main():
         await pg.locator('#insp .tbrow').nth(3).locator('button[title="Vers la gauche"]').click(); await pg.wait_for_timeout(300)
         check('État d’un inter' in await pg.locator('#insp .tbrow').nth(2).inner_text(), 'zone moved left')
         await pg.screenshot(path=f'{SHOTS}/71_topbar_edit.png')
-        text = await pg.evaluate('__fs.text')
-        await pg.keyboard.press('Control+s'); await pg.wait_for_timeout(600)
-        if await pg.locator('#modal.open').count(): await pg.click('#modal button.pri'); await pg.wait_for_timeout(300)
-        out = await pg.evaluate('__fs.text')
+        out = await text_now(pg)
         check('TOUCH' in out and re.search(r'(?m)^TOUCH\s*=\s*ON', out) and re.search(r'(?m)^TRIMS\s*=\s*ON', out), 'TOUCH and TRIMS written')
         zl = re.findall(r'(?m)^ZONE = .*$', out)
         check('[TOPBAR]' in out and len(zl) == 4 and zl[2].startswith('ZONE = SWITCH, 2, !SC-'), 'zones written in order: %r' % zl)
@@ -101,7 +99,7 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(300)
         t2 = tiny.replace('[GENERAL]\n', '[GENERAL]\nTOUCH = ON\nTRIMS = ON\n', 1) + '\n[TOPBAR]\nZONE = RADIO, 1\nZONE = VALUE, 1, tx-voltage, BAT\nZONE = SWITCH, 2, !SC-, AUDIO ON, 64D264, AUDIO OFF, FF6464\nZONE = PAGE, 1\nZONE = TIME, 1\n'
         await pg.evaluate('(t) => { __fs.text = t; }', t2)
-        await pg.click('#wMore'); await pg.click('#wOpen'); await pg.wait_for_timeout(900)
+        await open_txt(pg); await pg.wait_for_timeout(900)
         check(await pg.locator('#bCheck').get_attribute('aria-label') == 'Prêt pour la radio', 'phone: file with touch mode ready')
         await pg.click('.mchip >> nth=3'); await pg.wait_for_timeout(400)
         check(await pg.locator('#insp .tbrow').count() == 5, 'phone: top bar view')

@@ -10,6 +10,7 @@ import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths
+from lone import open_txt
 from paths import SHOTS, TINY, launch_args, NO_TOUR, serve_dist
 
 def check(cond, what):
@@ -20,9 +21,7 @@ NO_PICK = 'delete window.showSaveFilePicker; delete window.showOpenFilePicker; d
 
 async def open_tiny(pg, URL):
     await pg.goto(URL); await pg.wait_for_timeout(300)
-    async with pg.expect_file_chooser() as fc:
-        await pg.click('#wMore'); await pg.click('#wOpen')
-    await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
+    await open_txt(pg, str(TINY)); await pg.wait_for_timeout(900)
 
 TOP_OK = '''() => { const top = document.querySelector('.top'), R = e => e.getBoundingClientRect(), out = [];
   const vis = [...document.querySelectorAll('.top .brand, .top .fname, .top>#bMode, .top .acts>*')].filter(e => e.offsetParent && R(e).width > 0);
@@ -69,12 +68,7 @@ async def main():
         check(await pg.evaluate("() => !!document.querySelector('#insp > .menus')"), 'wide again: menus back in the right column')
 
         # ---- 2. names of Save · Export and its menu ----
-        check((await pg.locator('#bSave .lbl').inner_text()).strip() == 'Sauvegarder · Exporter' and (await pg.locator('#bOpen .lbl').inner_text()).strip() == 'Ouvrir · Importer', 'buttons "Ouvrir · Importer" and "Sauvegarder · Exporter"')
-        await pg.click('#bSave'); await pg.wait_for_timeout(300)
-        m = await pg.locator('#modal').inner_text()
-        check('Exporter une copie sous' in m and 'Sauvegarder une copie' not in m, 'menu: "Exporter une copie sous…"')
-        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
-
+        check((await pg.locator('#bSave .lbl').inner_text()).strip() == 'Sauvegarder · Exporter' and (await pg.locator('#bOpen .lbl').inner_text()).strip() == 'Projet', 'buttons "Projet" and "Sauvegarder · Exporter"')
         # ---- 3. orange dot when something is to save (file opened again: the touch mode test above changed it) ----
         await pg.evaluate("() => { localStorage.removeItem('etxm.draft'); }")
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); await open_tiny(pg, URL)
@@ -86,13 +80,8 @@ async def main():
         await pg.locator('#insp input.in').first.fill('DOTX'); await pg.wait_for_timeout(1200)
         check(await pg.evaluate(dot) == 'rgb(245, 158, 11)', 'a change: orange dot on Save · Export, on a computer')
         await pg.locator('#bSave').screenshot(path=f'{SHOTS}/221_pc_dirty.png')
-        async with pg.expect_download() as dl:
-            await pg.click('#bSave'); await pg.wait_for_timeout(300)
-            await pg.click('#modal #xSave')
-            await pg.wait_for_timeout(400)
-            if await pg.locator('#modal.open footer button.pri').count(): await pg.click('#modal footer button.pri')
-        await dl.value; await pg.wait_for_timeout(500)
-        check(not await pg.evaluate(dot), 'saved: the dot goes')
+        await pg.evaluate('document.activeElement.blur()'); await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(600)
+        check(not await pg.evaluate(dot), 'as it was saved: the dot goes')
 
         # ---- 4. quit without changes: confirmed all the same (0.21.0) ----
         await pg.evaluate("() => { window.__closed = 0; window.close = () => { window.__closed++; }; }")
@@ -107,8 +96,7 @@ async def main():
             await pg.evaluate("(b) => { const p = JSON.parse(localStorage.getItem('etxm.prefs') || '{}'); p.big = b; localStorage.setItem('etxm.prefs', JSON.stringify(p)); }", big)
             for w in (1024, 1100, 1280, 1440, 1600):
                 await pg.set_viewport_size({'width': w, 'height': 900}); await pg.reload(); await pg.wait_for_timeout(700)
-                if await pg.locator('#wResume').count():
-                    await pg.click('#wResume'); await pg.wait_for_timeout(800)
+                await open_txt(pg, str(TINY)); await pg.wait_for_timeout(800)
                 r = await pg.evaluate(TOP_OK)
                 vis = await pg.evaluate("() => ['#bOpen', '#bSave', '#bTool', '#bQuit', '#bCheck', '#bClose'].every(s => document.querySelector(s).offsetParent)")
                 check(not r and vis, '%d px%s: top bar fits, nothing overlaps %s' % (w, ', large text' if big else '', r or ''))
@@ -122,8 +110,7 @@ async def main():
             await pg.evaluate("(b) => { const p = JSON.parse(localStorage.getItem('etxm.prefs') || '{}'); p.big = b; localStorage.setItem('etxm.prefs', JSON.stringify(p)); }", big)
             for w in (1024, 1400):
                 await pg.set_viewport_size({'width': w, 'height': 900}); await pg.reload(); await pg.wait_for_timeout(700)
-                if await pg.locator('#wResume').count():
-                    await pg.click('#wResume'); await pg.wait_for_timeout(800)
+                await open_txt(pg, str(TINY)); await pg.wait_for_timeout(800)
                 for shape in ('round', 'square'):
                     await pg.evaluate("document.dispatchEvent(new KeyboardEvent('keydown', {key:',', ctrlKey:true, bubbles:true}))"); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
                     await pg.locator('.shapepick [data-shape=%s]' % shape).click(); await pg.wait_for_timeout(150)

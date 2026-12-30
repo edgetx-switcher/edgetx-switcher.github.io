@@ -10,7 +10,8 @@ import asyncio, base64, json, struct, time, zlib
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths
-from paths import SHOTS, TINY, launch_args, NO_TOUR, serve_dist
+from lone import open_txt
+from paths import FIXT, SHOTS, TINY, launch_args, NO_TOUR, serve_dist
 from fakefs import FAKE_TREES
 
 def check(cond, what):
@@ -36,7 +37,7 @@ SD_PENDING = r'''
 async def main():
     tiny = open(TINY, encoding='utf-8').read()
     red = png(32, 20, (230, 20, 20))
-    files = {'/SCRIPTS/SWPAGE/TinyWhoop.txt': tiny, '/IMAGES/fond.png': {'b64': red}}
+    files = {'/MODELS/model1.yml': open(FIXT / 'model1.yml', encoding='utf-8').read(), '/SCRIPTS/SWPAGE/TinyWhoop.txt': tiny, '/IMAGES/fond.png': {'b64': red}}
     for i in range(8):
         for j in range(3): files['/THEMES/T%d/img%d.png' % (i, j)] = {'b64': red}
     URL, srv = serve_dist()
@@ -66,7 +67,7 @@ async def main():
         await pg.screenshot(path=f'{SHOTS}/210_start_pending.png')
         await pg.tap('#wResume'); await pg.wait_for_timeout(1500)
         check(await pg.evaluate('__asks') == 1, 'one touch: the folder is asked once')
-        check(await pg.locator('#stage').is_visible() and await pg.locator('#strip .key', has_text='PWR1').count() == 1, 'the last file is opened from the card')
+        check(await pg.locator('#stage').is_visible() and await pg.locator('#strip .key', has_text='PWR1').count() == 1, 'the last model is opened from its folder')
         red_share = await pg.evaluate('''() => { const c = document.querySelector('#scr'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0;
             for (let i = 0; i < d.length; i += 4) if (d[i] > 180 && d[i + 1] < 70 && d[i + 2] < 70) n++; return n / (d.length / 4); }''')
         check(red_share > 0.2, 'the background picture of the card is drawn (%.0f %% of the screen)' % (red_share * 100))
@@ -191,9 +192,7 @@ async def main():
         await ctx.add_init_script('delete window.showSaveFilePicker; delete window.showOpenFilePicker; delete window.showDirectoryPicker;')
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(300)
-        async with pg.expect_file_chooser() as fc:
-            await pg.click('#wMore'); await pg.click('#wOpen')
-        await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
+        await open_txt(pg, str(TINY)); await pg.wait_for_timeout(900)
         check(await pg.locator('#bQuit').is_visible(), 'computer: Quit button shown')
         # quit (0.7.9): changes not saved → one question, Stay by default; confirmed → changes given up, page closes
         await pg.evaluate("() => { window.__closed = 0; window.close = () => { window.__closed++; }; }")
@@ -214,14 +213,13 @@ async def main():
         # a narrow window on a computer, large text: the whole top bar fits, Quit included
         await pg.evaluate("() => { const p = JSON.parse(localStorage.getItem('etxm.prefs') || '{}'); p.big = true; localStorage.setItem('etxm.prefs', JSON.stringify(p)); }")
         await pg.set_viewport_size({'width': 412, 'height': 860}); await pg.reload(); await pg.wait_for_timeout(900)
-        if await pg.locator('#wResume').count():
-            await pg.click('#wResume'); await pg.wait_for_timeout(900)
+        await open_txt(pg, str(TINY)); await pg.wait_for_timeout(900)
         for sel in ('#bOpen', '#bUndo', '#bRedo', '#bCheck', '#bSave', '#bClose', '#bTool', '#bQuit'):
             bb = await pg.locator(sel).bounding_box()
             check(bb and bb['x'] >= 0 and bb['x'] + bb['width'] <= 412.5 and bb['width'] >= 28, 'narrow computer window, large text: %s inside (%r)' % (sel, bb and round(bb['x'] + bb['width'])))
         await pg.screenshot(path=f'{SHOTS}/216_pc_narrow_big.png')
         await pg.evaluate("() => { const p = JSON.parse(localStorage.getItem('etxm.prefs') || '{}'); p.big = false; localStorage.setItem('etxm.prefs', JSON.stringify(p)); }")
-        await pg.set_viewport_size({'width': 1280, 'height': 860}); await pg.reload(); await pg.wait_for_timeout(900)
+        await pg.set_viewport_size({'width': 1280, 'height': 860}); await pg.reload(); await pg.wait_for_timeout(900); await open_txt(pg, str(TINY)); await pg.wait_for_timeout(900)
         for shape in ('round', 'square', 'rect', 'vrect', 'arrow', 'fork'):
             await pg.evaluate("document.dispatchEvent(new KeyboardEvent('keydown', {key:',', ctrlKey:true, bubbles:true}))"); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
             await pg.locator('.shapepick [data-shape=%s]' % shape).click(); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)

@@ -9,6 +9,7 @@
 import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lone import open_txt
 from paths import SHOTS, TINY, launch_args, NO_TOUR, serve_dist
 
 def check(cond, what):
@@ -24,9 +25,7 @@ DOT = "() => { const a = getComputedStyle(document.querySelector('#bSave'), '::a
 
 async def open_tiny(pg, URL):
     await pg.goto(URL); await pg.wait_for_timeout(300)
-    async with pg.expect_file_chooser() as fc:
-        await pg.click('#wMore'); await pg.click('#wOpen')
-    await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
+    await open_txt(pg, str(TINY)); await pg.wait_for_timeout(900)
 
 async def blinks(pg, what, secs=3.2):
     vals = []

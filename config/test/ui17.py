@@ -6,6 +6,7 @@
 import asyncio, os, ssl, subprocess, sys, tempfile, threading, http.server, functools
 from playwright.async_api import async_playwright
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lone import open_txt
 from paths import ROOT, URL, SHOTS, TINY, launch_args, NO_TOUR
 
 def check(cond, what):
@@ -27,10 +28,8 @@ async def iphone(b, lang):
     pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
     await pg.goto(URL); await pg.wait_for_timeout(500)
     fr = lang.startswith('fr')
-    check(await pg.locator('#welcomePrivacy').is_visible(), '%s iPhone: privacy promise on the home screen' % lang)
-    async with pg.expect_file_chooser() as fc:
-        await pg.click('#wMore'); await pg.click('#wOpen')
-    await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
+    check(await pg.locator('#welcomePrivacy').is_visible(), '%s iPhone: privacy promise on the home screen' % lang); check(await pg.locator('#wRO').is_visible() and await pg.locator('#wNew').is_visible(), '%s iPhone: the projects are kept in the application, and it is said' % lang)
+    await open_txt(pg, str(TINY)); await pg.wait_for_timeout(900)
     check(await pg.locator('#bFull').is_hidden(), '%s iPhone: no full-screen button where Safari has none' % lang)
     check(await pg.locator('#bInstall').is_hidden(), '%s iPhone: no install button (Safari: Share > Add to Home Screen)' % lang)
     await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
@@ -39,12 +38,6 @@ async def iphone(b, lang):
     await sel.select_option('DE' if v0 != 'DE' else 'EN'); await pg.wait_for_timeout(400)
     await pg.screenshot(path=f'{SHOTS}/170_iphone_{lang[:2]}.png')
     await pg.locator('#app').evaluate('e => e.scrollTo(0, 0)'); await pg.wait_for_timeout(200)
-    await pg.click('#bSave'); await pg.wait_for_timeout(300)
-    async with pg.expect_download() as dl:
-        await pg.click('#xSave')
-    d = await dl.value; p = await d.path(); txt = open(p, encoding='utf-8', errors='replace').read()
-    orig = open(TINY, encoding='utf-8', errors='replace').read()
-    check(d.suggested_filename.endswith('.txt') and txt != orig and len(txt) > 1000 and 'LANGUAGE' in txt, '%s iPhone: export = the .txt file downloaded (%s)' % (lang, d.suggested_filename))
     check(not errs, '%s iPhone: no script error: %s' % (lang, errs[:2]))
     await ctx.close()
 

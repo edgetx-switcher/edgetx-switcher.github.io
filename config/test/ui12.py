@@ -3,6 +3,7 @@ import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths
+from lone import open_txt
 from paths import URL, SHOTS, FIXT, TINY, launch_args, NO_TOUR
 
 def check(cond, what):
@@ -19,9 +20,7 @@ async def main():
         await ctx.add_init_script("localStorage.setItem('etxm.radio', JSON.stringify('TX15'))")
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(300)
-        async with pg.expect_file_chooser() as fc:
-            await pg.click('#wMore'); await pg.click('#wOpen')
-        await (await fc.value).set_files(str(FIXT / 'link_sim.txt')); await pg.wait_for_timeout(900)
+        await open_txt(pg, str(FIXT / 'link_sim.txt')); await pg.wait_for_timeout(900)
         await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         texts = lambda: pg.locator('#strip .key .kt').all_inner_texts()
         async def center(loc):
@@ -98,9 +97,7 @@ async def main():
         await ctx2.add_init_script("localStorage.setItem('etxm.radio', JSON.stringify('TX15'))")
         pg = await ctx2.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(300)
-        async with pg.expect_file_chooser() as fc:
-            await pg.click('#wMore'); await pg.click('#wOpen')
-        await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
+        await open_txt(pg, str(TINY)); await pg.wait_for_timeout(900)
         await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         await pg.click('.mchip[data-view=footer]'); await pg.wait_for_timeout(300)
         await drag(pg.locator('#strip .key').nth(4), pg.locator('#strip .key').nth(2)); await pg.mouse.up(); await pg.wait_for_timeout(400)

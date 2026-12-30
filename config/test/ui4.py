@@ -1,6 +1,7 @@
 import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lone import open_txt
 from paths import TINY, FAKESD, SHOTS, launch_args, NO_TOUR, serve_dist
 async def main():
   URL, srv = serve_dist()
@@ -11,9 +12,7 @@ async def main():
     await ctx.add_init_script('delete window.showSaveFilePicker; delete window.showOpenFilePicker; delete window.showDirectoryPicker;')
     pg=await ctx.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     await pg.goto(URL); await pg.wait_for_timeout(300)
-    async with pg.expect_file_chooser() as fc:
-      await pg.click('#wMore'); await pg.click('#wOpen')
-    await (await fc.value).set_files(TINY); await pg.wait_for_timeout(800)
+    await open_txt(pg, TINY); await pg.wait_for_timeout(800)
     await pg.screenshot(path=f'{SHOTS}/50_wide.png')
     # 4 buttons
     await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
@@ -30,20 +29,13 @@ async def main():
     # close -> welcome
     await pg.click('#bClose'); await pg.wait_for_timeout(400)
     if await pg.locator('#modal.open').count(): await pg.click('#modal button.pri'); await pg.wait_for_timeout(300)
-    print('welcome resume:', await pg.locator('#wResume').inner_text())
+    print('start page:', await pg.locator('#welcome h1').inner_text())
     await pg.reload(); await pg.wait_for_timeout(600)
     print('after reload welcome:', await pg.locator('#welcome').is_visible())
     await pg.click('#bTool'); await pg.select_option('#uiLang', 'en'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200); await pg.reload(); await pg.wait_for_timeout(500)
     print('lang after reload:', await pg.locator('#uiLang').input_value())
     await pg.click('#bTool'); await pg.select_option('#uiLang', 'fr'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
-    # the welcome page is rebuilt after the language change: wait for it, and retry once if it was rebuilt under the click
-    for attempt in range(3):
-        if await pg.locator('#app').is_visible(): break
-        try:
-            await pg.wait_for_selector('#wResume', timeout=8000); await pg.click('#wResume', timeout=8000); break
-        except Exception:
-            if attempt == 2: raise
-            await pg.reload(); await pg.wait_for_timeout(1000); await pg.click('#bTool'); await pg.select_option('#uiLang', 'fr'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(800)
+    await open_txt(pg, TINY)
     await pg.wait_for_timeout(600)
     print('resumed file:', await pg.locator('#fname').input_value(), 'mode', await pg.locator('#bMode button.on').get_attribute('aria-label'))
     await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)

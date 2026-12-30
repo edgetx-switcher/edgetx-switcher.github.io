@@ -53,7 +53,7 @@ async def pull(pg, start, side, key):
     await ev(pg, "([b, s]) => document.querySelector('#strip .bub.bs' + b + ' .hd.' + s).focus()", [start, side]); await pg.keyboard.press(key); await settle(pg, 900); x = await ev(pg, ST); check(not re.search(r'GV\d|\bL\d', x['toast']), 'no technical name in: ' + x['toast']); return x
 async def f_group(b, url, errs):
     ctx, pg = await opened(b, url, errs, 'fr', 1366, 850, False); await edit(pg); a = await ev(pg, ST); print(a)
-    check(a['role'] == ['Limiter les gaz', 'Profil de réglages (PID)'] and a['v'] == {'1':'60 %', '2':'80 %', '3':'100 %', '4':'PIDMIN', '5':'PIDMID', '6':'PIDMAX'}, 'the setting on the bubble, the value under each button')
+    check(a['role'] == ['Limiter les gaz', 'Profil de taux (rates)'] and a['v'] == {'1':'60 %', '2':'80 %', '3':'100 %', '4':'PIDMIN', '5':'PIDMID', '6':'PIDMAX'}, 'the setting on the bubble, the value under each button')
     x = await pull(pg, 1, 'r', 'ArrowLeft'); check(x['g'] == '12,456' and x['o'][2] == '' and 'PWR3 sort du groupe' in x['toast'] and 'Limiter les gaz' in x['toast'], 'out: free, and said'); check(await pg.locator('#strip .bub.bs3.idle').count() == 1, 'its bubble is dotted: nothing linked')
     x = await pull(pg, 1, 'r', 'ArrowRight'); check(x['o'] == a['o'] and 'retrouve sa valeur' in x['toast'], 'back: its value')
     x = await pull(pg, 1, 'r', 'ArrowRight'); check(x['g'] == '1234,56' and x['o'][3] == 'GV1=70&GV2=-30' and x['v']['4'] == '70 %' and 'PID1 rejoint « Limiter les gaz »' in x['toast'], 'from the other group: the limit, with a value between two others %r' % x['toast'])
@@ -61,7 +61,7 @@ async def f_group(b, url, errs):
     await pg.click('#bUndo'); await settle(pg, 900); y = await ev(pg, ST); check(y['o'] == a['o'] and y['mix'] == a['mix'] and y['sf'] == a['sf'], 'Undo: the buttons and the model together'); await pg.click('#bRedo'); await settle(pg, 900); y = await ev(pg, ST); check(y['o'] == x['o'] and y['mix'] == x['mix'], 'Redo too')
     x = await pull(pg, 1, 'r', 'ArrowLeft'); check(x['o'][3] == '', 'out of the second group: free')
     x = await pull(pg, 5, 'l', 'ArrowLeft'); check(x['o'] == a['o'] and x['mix'] == a['mix'] and x['sf'] == a['sf'] and x['v'] == a['v'] and 'revient' in x['toast'], 'back in its first group: its switch, its line and its functions, as they were')
-    x = await pull(pg, 4, 'l', 'ArrowLeft'); check(re.fullmatch(r'L\d\d', x['o'][2]) and x['o'][:2] == a['o'][:2] and '-50@' + x['o'][2] in x['mix'] and len(x['mix']) == len(a['mix']) + 1 and 'Profil de réglages' in x['toast'], 'the other way: a line more on the channel, with a level between two others %r' % x['mix']); check(x['v']['3'] == '1244 µs' and x['v']['4'] == 'PIDMIN', 'its value under the button')
+    x = await pull(pg, 4, 'l', 'ArrowLeft'); check(re.fullmatch(r'L\d\d', x['o'][2]) and x['o'][:2] == a['o'][:2] and '-50@' + x['o'][2] in x['mix'] and len(x['mix']) == len(a['mix']) + 1 and 'Profil de taux' in x['toast'], 'the other way: a line more on the channel, with a level between two others %r' % x['mix']); check(x['v']['3'] == '1244 µs' and x['v']['4'] == 'PIDMIN', 'its value under the button')
     x = await pull(pg, 3, 'l', 'ArrowRight'); check(x['o'][2] == '' and x['mix'] == a['mix'], 'out: the line leaves with it')
     # long press, two buttons in one gesture: one step
     u = x['undo']; await ev(pg, "() => { const k = document.querySelector('#strip .key.c1'); }"); bx = await pg.locator('#strip .key.c2').bounding_box(); await pg.mouse.move(bx['x'] + 20, bx['y'] + 20); await pg.mouse.down(); await pg.wait_for_timeout(900); await pg.mouse.up(); await settle(pg, 300)
@@ -112,7 +112,7 @@ async def f_value(b, url, errs):
 async def f_keep(b, url, errs):
     ctx, pg = await opened(b, url, errs, 'fr', 1366, 850, False); await edit(pg); await pull(pg, 1, 'r', 'ArrowLeft'); await settle(pg, 900)
     x = await ev(pg, "() => [JSON.stringify(JSON.parse(localStorage.getItem('etxm.was'))), JSON.parse(localStorage.getItem('etxm.draft')).text]"); check('GV1=100' in x[0] and not re.search(r'^SW3\b.*GV1', x[1], re.M) and 'GV1=100' not in x[1], 'on this device, not in the file')
-    await ev(pg, "window.onbeforeunload = null"); pg.on('dialog', lambda d: asyncio.ensure_future(d.accept())); await pg.reload(); await settle(pg, 1200)
+    from fakefs import kept_dir; await ctx.add_init_script(kept_dir('SD', his())); await ev(pg, "window.onbeforeunload = null"); pg.on('dialog', lambda d: asyncio.ensure_future(d.accept())); await pg.reload(); await settle(pg, 1200)
     if await pg.locator('#wResume').count(): await pg.click('#wResume'); await settle(pg, 1200)
     check(await ev(pg, '!!__etxTest.S.cfg'), 'opened again'); await edit(pg); check((await ev(pg, "__etxTest.S.cfg.pages[0].btn[3].outs.length")) == 0, 'still out')
     await ev(pg, "document.querySelector('#strip .bub.bs1 .hd.r').focus()"); await pg.keyboard.press('ArrowRight'); await settle(pg, 900); check(await ev(pg, "__etxTest.S.cfg.pages[0].btn[3].outs.join()") == 'GV1=100,GV2=0', 'back in the group after closing: its value'); await ctx.close()

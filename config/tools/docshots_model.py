@@ -4,7 +4,7 @@ import asyncio, base64, os, re, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'test'))
 from playwright.async_api import async_playwright
 from paths import TINY, FIXT, launch_args, NO_TOUR, serve_dist
-from fakefs import FAKE_TREES, BUSY_AUTO, place_with
+from fakefs import FAKE_TREES, BUSY_AUTO, place_with, new_if_asked
 from docshots import shoot, BG
 
 async def run(docs, lang, url, b):
@@ -45,7 +45,7 @@ async def run(docs, lang, url, b):
     here = os.path.dirname(os.path.abspath(__file__)); bare = subprocess.run(['node', '-e', "process.stdout.write(Buffer.from(require('./wirecases.js').bare.replace('name: \"TinyWhoop\"', 'name: \"5 inch\"'), 'latin1'))"], cwd=os.path.join(here, '..', 'test'), capture_output=True, check=True).stdout.decode('latin1'); assert '5 inch' in bare
     ctx = await b.new_context(viewport={'width':1280, 'height':1240})
     for s in ('window.__etxTest = {};', NO_TOUR, FAKE_TREES, BUSY_AUTO, "localStorage.setItem('etxm.lang', JSON.stringify('%s'))" % lang): await ctx.add_init_script(s)
-    pg = await ctx.new_page(); await pg.goto(url); await pg.wait_for_timeout(400); await place_with(pg, 'SD', {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':bare, 'RADIO/radio.yml':rd('radio_20261213.yml')})
+    pg = await ctx.new_page(); await pg.goto(url); await pg.wait_for_timeout(400); await place_with(pg, 'SD', {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':bare, 'RADIO/radio.yml':rd('radio_20261213.yml')}); await new_if_asked(pg)
     await pg.click('#bModel'); await pg.click('.mvtab[data-sec=wire]'); await pg.click('[data-veh=quad]'); await pg.click('#bWrite'); await pg.wait_for_timeout(400)
     for n, c in (('mode', 'SA'), ('turtle', 'SB'), ('beep', 'SC'), ('rth', 'SD'), ('pit', 'P1'), ('light', 'TrimRudRight'), ('arm', 'SE')):
         await pg.click('#wrMore'); await pg.click('.wrall [data-need="%s"]' % n); await pg.wait_for_timeout(200); await pg.click('#wr g[data-c="%s"] .hit' % c); await pg.wait_for_timeout(300)

@@ -9,7 +9,8 @@ import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import SHOTS, TINY, FIXT, launch_args, NO_TOUR, serve_dist
-from fakefs import FAKE_TREES, BUSY_AUTO, place_with, panel
+from fakefs import FAKE_TREES, BUSY_AUTO, place_with, panel, model_alone
+from lone import new_txt
 
 def check(cond, what):
     if not cond: raise AssertionError(what)
@@ -26,16 +27,7 @@ def card(with_txt=True):
     if with_txt: f['SCRIPTS/SWPAGE/TinyWhoop.txt'] = TINYTXT
     return f
 
-async def import_file(pg, path):
-    """a lone file imported from the menu Open · Import (Import a complete backup… also takes a .yml)"""
-    await pg.click('#bOpen'); await pg.wait_for_timeout(250)
-    async with pg.expect_file_chooser() as fc: await pg.click('#iArch')
-    await (await fc.value).set_files(path); await pg.wait_for_timeout(1200)
-    if await pg.locator('#wsPick').count(): await pg.click('#wsPick .omodel >> nth=0'); await pg.wait_for_timeout(1200)
-    if await pg.locator('#wsImpList').count(): await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(600)
-    # 0.11.0: an import is written at once; a model that does not pass the checks is never written (said in a window)
-    for _ in range(3):
-        if await pg.locator('#modal.open').count(): await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
+async def import_file(pg, path): await model_alone(pg, open(path, encoding='latin1', newline='').read()); await pg.wait_for_timeout(600)
 
 async def text(pg, sel):
     return await pg.locator(sel).inner_text()
@@ -57,12 +49,12 @@ async def main():
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(url); await pg.wait_for_timeout(400)
-        await pg.click('#wMore'); await pg.click('#wNew'); await pg.wait_for_timeout(300); await pg.click('#modal footer .pri'); await pg.wait_for_timeout(500); await pg.click('#bModel'); await pg.wait_for_timeout(200)
+        await new_txt(pg); await pg.wait_for_timeout(500); await pg.click('#bModel'); await pg.wait_for_timeout(200)
         check(await pg.is_visible('#modelview') and not await pg.is_visible('#welcome') and not await pg.is_visible('#app'), 'a buttons file alone > Modèle: the model view replaces the page')
-        check('Aucun modèle ouvert' in await text(pg, '#modelview') and 'lieu de travail' in await text(pg, '#mvEmpty') and await pg.locator('#mvOpenMenu').count() == 1, 'empty state explained, with the way to open a working place')
+        check('Aucun modèle ouvert' in await text(pg, '#modelview') and 'projet' in await text(pg, '#mvEmpty') and await pg.locator('#mvOpenMenu').count() == 1, 'empty state explained, with the way to open a project')
         check(await pg.get_attribute('#bModel', 'aria-label') == 'Boutons' and await pg.locator('#mvBack').count() == 0, 'top bar: the button now says where it goes, Boutons (no second back button in the page)')
         await pg.click('#mvOpenMenu'); await pg.wait_for_timeout(250)
-        check(await pg.locator('#wsOpenMenu').count() == 1, 'the empty state opens the menu Open · Import')
+        check(await pg.locator('#wsOpenMenu').count() == 1, 'the empty state opens the menu Project')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
         await pg.click('#bClose'); await pg.wait_for_timeout(200); await pg.click('#modal footer .pri'); await pg.wait_for_timeout(300)
         await place_with(pg, 'SD', card())
@@ -71,7 +63,7 @@ async def main():
         st = await panel(pg)
         check('Lecture : rien ne peut être changé' in st and await pg.get_attribute('#bRead', 'aria-pressed') == 'true' and 'Tout est en ordre' in st and 'ok' in await pg.get_attribute('#bCheck', 'class'), 'read only said; green check: everything in order')
         check('910' in st and 'tx15' in st and '2.12.5' in st, 'status: format checked, 910 settings, EdgeTX 2.12.5, TX15')
-        check('avec RADIO/radio.yml' in st and 'lieu de travail : SD' in st, 'the model of the set, with the radio.yml of the working place')
+        check('avec RADIO/radio.yml' in st and 'projet : SD' in st, 'the model of the set, with the radio.yml of the project')
         check(await pg.get_attribute('.mvtab.on', 'data-sec') == 'test', 'the Model page opens on TEST, as the Buttons page')
         await pg.click('.mvtab[data-sec=channels]'); await pg.wait_for_timeout(150)
         ch5 = await text(pg, '[data-key="ch:4"]')
@@ -132,11 +124,11 @@ async def main():
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(url); await pg.wait_for_timeout(300)
-        await place_with(pg, 'SD', card(False))
+        await place_with(pg, 'SD', card(False)); check(await pg.locator('#pjNoTxt').count() == 1 and await pg.evaluate('window.__writes.length') == 0, 'no settings file for the only model: asked, nothing written'); await pg.click('#modal footer .btn >> nth=1'); await pg.wait_for_timeout(1300)
         await pg.click('#bModel'); await pg.wait_for_timeout(500)
         sm = await panel(pg)
-        check('TinyWhoop' in sm and 'avec RADIO/radio.yml' in sm and '910' in sm, 'the only model opens by itself, with RADIO/radio.yml, and a new buttons file for it')
-        check(await pg.evaluate('window.__writes.length') == 0 and not errs, 'nothing written on the card, no page error')
+        check('TinyWhoop' in sm and 'avec RADIO/radio.yml' in sm and '910' in sm, 'the only model opens by itself, with RADIO/radio.yml, and the new settings file made for it')
+        check(await pg.evaluate('window.__writes.join()') == 'TinyWhoop.txt' and not errs, 'only this file was written, no page error')
         await ctx.close()
 
         # ---------- phone, English ----------

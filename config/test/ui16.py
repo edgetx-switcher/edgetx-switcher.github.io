@@ -3,6 +3,7 @@
 import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lone import open_txt
 from paths import URL, SHOTS, TINY, launch_args, NO_TOUR
 
 def check(cond, what):
@@ -23,9 +24,7 @@ async def run(b, phone):
     await ctx.route('**/*', guard)
     pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
     await pg.goto(URL); await pg.wait_for_timeout(500)
-    async with pg.expect_file_chooser() as fc:
-        await pg.click('#wMore'); await pg.click('#wOpen')
-    await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
+    await open_txt(pg, str(TINY)); await pg.wait_for_timeout(900)
     for sel in ('#bTool',):
         if await pg.locator(sel).is_visible():
             await pg.click(sel); await pg.wait_for_timeout(250); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)

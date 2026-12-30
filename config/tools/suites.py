@@ -6,7 +6,7 @@
 import pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # files of test/ that are not suites: read by the suites
-HELPERS = {'paths.js', 'paths.py', 'fakefs.py', 'linkcases.js', 'usbcases.js', 'usbpad.js', 'wirecases.js'}
+HELPERS = {'paths.js', 'paths.py', 'fakefs.py', 'lone.py', 'linkcases.js', 'usbcases.js', 'usbpad.js', 'wirecases.js'}
 
 def suites():
     out = []

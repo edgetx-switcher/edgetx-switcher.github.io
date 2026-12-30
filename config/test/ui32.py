@@ -14,7 +14,7 @@ import asyncio, re, base64
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import FIXT, ROOT, launch_args, NO_TOUR, serve_dist
-from fakefs import FAKE_TREES, BUSY_AUTO
+from fakefs import FAKE_TREES, BUSY_AUTO, pick_dir
 
 def check(cond, what):
     if not cond: raise AssertionError(what)
@@ -48,7 +48,7 @@ async def dlg(pg):
 async def btn(pg, label):
     await pg.locator('#modal footer button', has_text=label).click(); await pg.wait_for_timeout(500)
 async def open_place(pg, name):
-    await pick(pg, name); await pg.click('#wPlace'); await pg.wait_for_timeout(1500)
+    await pick(pg, name); await pg.click('#wChange'); await pick_dir(pg); await pg.wait_for_timeout(1500)
 async def sec(pg, k): await pg.click('.mvtab[data-sec=%s]' % k); await pg.wait_for_timeout(200)
 async def ok_form(pg): await pg.click('#mvFormOk'); await pg.wait_for_timeout(300)
 async def body(pg): return await pg.locator('#mvBody').inner_text()
@@ -159,7 +159,7 @@ async def main():
         # ---------- the phantom difference: same settings, written another way ----------
         await mk(pg, 'TX15', {'edgetx.sdcard.version': '2.12\n', 'RADIO/radio.yml': r.replace('\r\n', '\n'), 'MODELS': None})
         await pick(pg, 'TX15')
-        await pg.click('#bSave'); await pg.wait_for_timeout(200); await pg.click('#xCopy'); await pg.wait_for_timeout(300); await pg.click('#wsPickDir'); await pg.wait_for_timeout(1500)
+        await pg.click('#bSave'); await pg.wait_for_timeout(200); await pg.click('#xCopy'); await pg.wait_for_timeout(300); await pick_dir(pg); await pg.wait_for_timeout(1500)
         await dlg(pg)
         rr = await pg.locator('#wsList [data-ws=radio]').inner_text()
         check('mêmes réglages' in rr and await pg.locator('#wsRadDiff').count() == 0, 'radio.yml with the same settings written another way: "same settings", nothing to choose')

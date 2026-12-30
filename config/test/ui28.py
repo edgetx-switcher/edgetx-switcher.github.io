@@ -11,7 +11,8 @@ import asyncio, tempfile
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import FIXT, launch_args, NO_TOUR, serve_dist
-from fakefs import FAKE_TREES, BUSY_AUTO, model_place, mv_review, mv_save
+import lone
+from fakefs import FAKE_TREES, BUSY_AUTO, model_place, mv_review, mv_save, pick_dir, model_alone
 
 def check(cond, what):
     if not cond: raise AssertionError(what)
@@ -44,13 +45,7 @@ async def open_sd(pg, url, files, radio=None):
     await model_place(pg, files)
 
 async def import_yml(pg, path):
-    """0.10.0: a lone model file imported (Open · Import > Import a complete backup…)"""
-    home = await pg.locator('#wMore').is_visible(); await pg.click('#wMore' if home else '#bOpen'); await pg.wait_for_timeout(250)
-    async with pg.expect_file_chooser() as fc: await pg.click('#wArch' if home else '#iArch')
-    await (await fc.value).set_files(path); await pg.wait_for_timeout(1200)
-    if await pg.locator('#wsPick').count(): await pg.click('#wsPick .omodel >> nth=0'); await pg.wait_for_timeout(1200)
-    await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(600)
-    await pg.click('#bModel'); await pg.wait_for_timeout(400)
+    await pg.evaluate('__etxTest.example()'); await pg.wait_for_timeout(400); await model_alone(pg, open(path, encoding='latin1', newline='').read()); await pg.click('#bModel'); await pg.wait_for_timeout(400)
 
 async def main():
     url, srv = serve_dist()
@@ -133,7 +128,7 @@ async def main():
         await pg.evaluate("() => { for (const b of document.querySelectorAll('#busy button, .busy button')) b.click(); }"); await pg.wait_for_timeout(300)
         # Export a copy to the radio after saving in the structure: the model and its buttons file replace the radio's, whole
         await pg.evaluate("() => { __pick = __radio; }")
-        await pg.click('#bSave'); await pg.wait_for_timeout(250); await pg.click('#xCopy'); await pg.wait_for_timeout(300); await pg.click('#wsPickDir'); await pg.wait_for_selector('#wsList', timeout=20000); await pg.wait_for_timeout(300)
+        await pg.click('#bSave'); await pg.wait_for_timeout(250); await pg.click('#xCopy'); await pg.wait_for_timeout(300); await pick_dir(pg); await pg.wait_for_selector('#wsList', timeout=20000); await pg.wait_for_timeout(300)
         what = await text(pg, '#wsList [data-ws=model]')
         check(all(x in what for x in ('L16', 'Mixages de CH1', 'Mixages de CH20', 'Entrée I4', 'Sortie CH5', 'Courbe CV1')) and await pg.locator('#wsCopyDirty').count() == 0,
               'saved, then copied to the radio: what changes there is listed (its own L16 too, set on the radio): ' + what)

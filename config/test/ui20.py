@@ -6,6 +6,7 @@ import asyncio, json
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths
+from lone import open_txt
 from paths import SHOTS, TINY, launch_args, NO_TOUR, serve_dist
 
 def check(cond, what):
@@ -15,9 +16,7 @@ def check(cond, what):
 async def opened(ctx, URL, errs):
     pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
     await pg.goto(URL); await pg.wait_for_timeout(300)
-    async with pg.expect_file_chooser() as fc:
-        await pg.click('#wMore'); await pg.click('#wOpen')
-    await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
+    await open_txt(pg, str(TINY)); await pg.wait_for_timeout(900)
     return pg
 
 async def main():
@@ -59,12 +58,12 @@ async def main():
         await pg.click('#strip .key >> nth=3'); await pg.wait_for_timeout(300)
         check(await pg.locator('#strip .key.c4.on').count() == 1 and await pg.locator('#strip .hd').count() > 0, 'a key touched there opens page 1 with SW4 chosen')
 
-        # ---- 4. "New file" sits in the open menu (no "+" in the bar) ----
+        # ---- 4. "New project" sits in the menu Project (no "+" in the bar) ----
         check(await pg.locator('#bNew').count() == 0, 'no separate "+" button in the bar')
         await pg.click('#bOpen'); await pg.wait_for_timeout(300)
-        check(await pg.locator('#oNew').is_visible(), 'open menu: "Nouveau fichier" offered')
+        check(await pg.locator('#oNew').is_visible(), 'menu Project: "Nouveau projet" offered')
         await pg.click('#oNew'); await pg.wait_for_timeout(300)
-        check('Partir d’un profil' in await pg.locator('#modal').inner_text(), '"Nouveau fichier" leads to the new-file questions')
+        check(await pg.locator('#npSteps .rstep').count() == 3, '"Nouveau projet" leads to its three steps')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
 
         # ---- 5. quit: not on a phone (Android keeps the app in memory); tested on a computer in ui21 ----

@@ -77,7 +77,7 @@ async def main():
         rows = await pg.evaluate("() => [...new Set([...document.querySelectorAll('[data-swb]')].map(b => b.dataset.swb.split(':')[0]))].length")
         check(await pg.locator('#mvNoSwitcher').count() == 0 and free == 0 and rows == 6, 'SW1–SW6 have no free toggle (only SA–SF have, %d switches): they act through the pages' % rows)
         lua = await text(pg, '#mvBody')
-        check(all('Script Lua absent de la carte SD ouverte : /SCRIPTS/FUNCTIONS/%s.lua' % n in lua for n in ('setGyro', 'annonc')) and 'swpage.lua' not in lua,
+        check(all('Script Lua absent du projet : /SCRIPTS/FUNCTIONS/%s.lua' % n in lua for n in ('setGyro', 'annonc')) and 'swpage.lua' not in lua,
               'the Lua scripts of the model missing from this card are named (setGyro, annonc), not the Switcher script')
         p1 = await text(pg, '#mvSwPage')
         lsOn = lambda n: pg.evaluate("(n) => { const e = document.querySelector('[data-lsl=\"' + n + '\"]'); return e ? e.classList.contains('on') : null; }", n)

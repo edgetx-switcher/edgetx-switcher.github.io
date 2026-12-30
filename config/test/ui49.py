@@ -5,6 +5,8 @@
 #  tool:  the settings and the documentation cover the page; an arrow, exactly on the button that opened them, goes one step back; the cross, exactly on
 #         the one of the panel, leads straight to the page (Buttons or Model) where the gear is;
 #  names: under the buttons of a group, the name of each line of the model (PIDMIN, PIDMID, PIDMAX), else its value;
+#  fit:   the values under the buttons, the title of their group and the names of the keys of the Model page: as large as the room lets them, never cut, never on each
+#         other, the same size in EDIT and in TEST, in every language (0.24.0);
 #  wide:  on a large screen, every part of the Model page uses the width, and nothing goes out of it.
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ui46.py'), encoding='utf-8').read().split('\nasync def f_phone')[0], 'ui46.py', 'exec'))
@@ -111,6 +113,22 @@ async def f_narrow(b, url, errs):
             check(x[0] == 6 and x[1] >= 4 and x[2] is True and x[3] >= 8, '%d%s: apart, whole, readable %r' % (w, ' large' if big else '', x)); await ctx.close()
 
 
+VALS = """() => { const g = document.querySelector('#strip .grid'), l = [...g.querySelectorAll('.gval')].filter(e => e.textContent).map(e => { const i = e.firstElementChild, q = document.createRange(); q.selectNodeContents(i); const b = i.getBoundingClientRect(), t = q.getBoundingClientRect(); return {s:e.textContent, l:Math.min(b.left, t.left), r:Math.max(b.right, t.right), px:Math.round(parseFloat(getComputedStyle(i).fontSize) * 100) / 100, cut:i.scrollWidth - i.clientWidth}; });
+  return {n:l.length, px:[...new Set(l.map(x => x.px))], cut:l.filter(x => x.cut > 1).map(x => x.s), touch:l.filter((x, i) => i && x.l < l[i - 1].r - .5).map(x => x.s), out:l.filter(x => x.l < -.5 || x.r > innerWidth + .5).map(x => x.s), role:[...g.querySelectorAll('.grole')].filter(e => !e.hidden && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent), roles:[...g.querySelectorAll('.grole')].filter(e => !e.hidden).length}; }"""
+NAMES = """() => [...document.querySelectorAll('#mvSwitcher .mvswk span')].map(e => { const b = e.closest('button').getBoundingClientRect(), n = document.createTreeWalker(e, 4).nextNode(), bad = []; if (!n) return null; let i = 0; for (const w of n.data.split(/(?<=_)|(?<=\\s)/)){ const q = document.createRange(); q.setStart(n, i); q.setEnd(n, i + w.length); i += w.length; const r = [...q.getClientRects()].filter(x => x.width > .5); if (new Set(r.map(x => Math.round(x.top))).size > 1 || r.some(x => x.left < b.left - .5 || x.right > b.right + .5)) bad.push(w); } return [e.textContent, bad]; }).filter(Boolean)"""
+async def f_fit(b, url, errs):
+    noname = his(); noname['MODELS/model1.yml'] = re.sub(r'PID(MIN|MID|MAX)', '', noname['MODELS/model1.yml'])
+    for lang in ('fr', 'en', 'es', 'de', 'it', 'pt', 'nl', 'pl', 'id', 'ru', 'ja', 'ko', 'zh', 'ar'):
+        for w, h, o in ((320, 640, PHONE), (393, 850, PHONE), (850, 393, PHONE), (760, 800, {}), (1366, 768, {}), (1920, 950, {}), (2560, 1300, {})) if lang == 'fr' else ((393, 850, PHONE), (1366, 768, {})):
+            for big in ((False, True) if lang == 'fr' else (False,)):
+                for card_, what in ((his(), 'names'), (noname, 'values')) if lang in ('fr', 'de') else ((his(), 'names'),):
+                    who = '%s %d%s, %s: ' % (lang, w, ' large' if big else '', what); ctx, pg = await opened(b, url, errs, lang, w, h, big, files=card_, **o); r = []
+                    for m in ('#bEdit', '#bTest'): await pg.click(m); await settle(pg, 250); r.append(await ev(pg, VALS))
+                    check(all(x['n'] >= 6 and len(x['px']) == 1 and not (x['cut'] or x['touch'] or x['out'] or x['role']) and x['roles'] >= 1 for x in r), who + 'the values and the titles, whole, one size %r' % r); check(r[0]['px'] == r[1]['px'], who + 'the same size in EDIT and TEST')
+                    if what == 'names':
+                        await pg.click('#bModel'); await settle(pg, 500); x = await ev(pg, NAMES); check(len(x) >= 6 and not [y for y in x if y[1]], who + 'the names of the keys of the Model page, no word cut %r' % [y for y in x if y[1]])
+                    await ctx.close()
+
 async def f_wide(b, url, errs):
     for w, h, big in ((1920, 950, False), (2560, 1300, False), (3440, 1300, False), (1920, 950, True)):
         ctx, pg = await opened(b, url, errs, 'fr', w, h, big); await ev(pg, "__etxTest.MV.open()"); await settle(pg, 700); n = await pg.locator('.mvtab').count(); check(n >= 16, 'the parts')
@@ -128,7 +146,7 @@ async def main():
     url, srv = serve_dist(); errs = []; only = sys.argv[1:]
     async with async_playwright() as p:
         b = await p.chromium.launch(**launch_args())
-        for n, f in (('light', f_light), ('model', f_model), ('tool', f_tool), ('names', f_names), ('choice', f_choice), ('narrow', f_narrow), ('wide', f_wide)):
+        for n, f in (('light', f_light), ('model', f_model), ('tool', f_tool), ('names', f_names), ('choice', f_choice), ('narrow', f_narrow), ('fit', f_fit), ('wide', f_wide)):
             if not only or n in only: await f(b, url, errs); check(not errs, n + ': no error in the page %r' % errs[:2])
         await b.close()
     print('OK ui49')

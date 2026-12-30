@@ -9,7 +9,7 @@
 import asyncio, base64, re, sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.async_api import async_playwright
 from paths import SHOTS, TINY, FIXT, ROOT, launch_args, NO_TOUR, serve_dist
-from fakefs import FAKE_TREES, BUSY_AUTO, place_with, panel, histories, msg
+from fakefs import FAKE_TREES, BUSY_AUTO, place_with, panel, histories, msg, pick_dir, kept_dir
 
 def check(cond, what):
     if not cond: raise AssertionError(what)
@@ -41,7 +41,7 @@ async def save(pg, wait=True):
     await pg.click('#mvSaveSet'); await pg.wait_for_selector('#wsList, #wsStop', timeout=20000); await pg.wait_for_timeout(200)
 async def copy_to(pg, files, name='DEST'):
     await pg.evaluate('([n, f]) => { window.__pick = __tree(n, f); }', [name, files])
-    await pg.click('#bSave'); await pg.wait_for_timeout(250); await pg.click('#xCopy'); await pg.wait_for_timeout(300); await pg.click('#wsPickDir')
+    await pg.click('#bSave'); await pg.wait_for_timeout(250); await pg.click('#xCopy'); await pg.wait_for_timeout(300); await pick_dir(pg)
     await pg.wait_for_selector('#wsList, #wsStop', timeout=20000); await pg.wait_for_timeout(250)
 
 async def main():
@@ -171,7 +171,7 @@ async def main():
         await pg.evaluate("window.__dieAfter = null; window.__pick = __trees.SD")
         await pg.click('#bOpen'); await pg.wait_for_timeout(250); await pg.click('#oPlace'); await pg.wait_for_timeout(300)
         if 'sauvegard' in await modal(pg) and not await pg.locator('#wsPlaces').count(): await pri(pg, 300)
-        await pg.click('#wsPickDir'); await pg.wait_for_selector('#intText', timeout=8000)
+        await pick_dir(pg); await pg.wait_for_selector('#intText', timeout=8000)
         check('ne s’est pas terminée' in await modal(pg), 'opened again: the unfinished writing is found')
         await pri(pg, 800); await settle(pg)
         check(await T(pg, 'SD', MARK) is None and await T(pg, 'SD', 'MODELS/model1.yml') == before and await T(pg, 'SD', 'SCRIPTS/FUNCTIONS/swpage.lua') is None, 'put back as before: the model as it was, the files added are gone')
@@ -196,9 +196,9 @@ async def main():
         # model changes not saved, the app killed
         ctx, pg = await page(b, errs); await pg.goto(url); await pg.wait_for_timeout(300)
         await place_with(pg, 'SD', card()); await pg.click('#bModel'); await pg.wait_for_timeout(300); await pg.click('#bWrite'); await edit_ls(pg, 16, -88); await pg.wait_for_timeout(1000)
-        pg2 = await ctx.new_page(); pg2.on('pageerror', lambda e: errs.append(str(e))); await pg2.goto(url); await pg2.wait_for_timeout(700)
+        pg2 = await ctx.new_page(); await pg2.add_init_script(kept_dir('SD', card())); pg2.on('pageerror', lambda e: errs.append(str(e))); await pg2.goto(url); await pg2.wait_for_timeout(700)
         check('TinyWhoop' in await pg2.inner_text('#wResume'), 'opened again: the work not saved is offered')
-        check('non sauvegardées' in await pg2.inner_text('#wResume') and await pg2.locator('#wNoDraft').count() == 1, 'said on the button that takes it up again; a way to leave the changes'); await pg2.click('#wResume')
+        check('non sauvegardé' in await pg2.inner_text('#wResume'), 'said on the button that takes it up again'); await pg2.click('#wResume')
         await pg2.wait_for_timeout(700)
         check('Thr,-88' in await pg2.evaluate("(__etxTest.MV.getSet() || {}).text || ''") and await pg2.evaluate("document.body.classList.contains('isdirty')"), 'the change of the model is there too, still to be saved')
         await ctx.close()

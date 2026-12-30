@@ -33,7 +33,9 @@ FAKE_TREES = r'''
     const ev = (el, type) => { const r = el.getBoundingClientRect(); el.dispatchEvent(new DragEvent(type, {bubbles:true, cancelable:true, dataTransfer:dt, ctrlKey:!!ctrl, clientX:r.left + r.width / 2, clientY:r.top + r.height / 2})); };
     if (stage !== 'drop'){ ev(it[a], 'dragstart'); ev(it[b], 'dragenter'); ev(it[b], 'dragover'); }
     if (stage !== 'over'){ ev(it[b], 'drop'); ev(it[a], 'dragend'); } };
-  window.showDirectoryPicker = async () => { const x = window.__pick; if (!x) throw new DOMException('abort', 'AbortError'); return x; };
+  /* the browser says which system it runs on: Windows, where the root of a drive is told from a folder (a test may say another one) */
+  if (!window.__sys){ Object.defineProperty(navigator, 'platform', {get:() => window.__sys || 'Win32', configurable:true}); Object.defineProperty(navigator, 'userAgentData', {get:() => undefined, configurable:true}); }
+  window.showDirectoryPicker = async (o) => { window.__asked = o || {}; const x = Array.isArray(window.__pick) ? window.__pick.shift() : window.__pick; if (!x) throw new DOMException('abort', 'AbortError'); return x; };
   window.showOpenFilePicker = async () => [window.__open];
   delete window.showSaveFilePicker;
 })();
@@ -62,9 +64,11 @@ async def msg(pg):
 
 
 async def place_with(pg, name, files, wait=1200):
-    """a fake EdgeTX card made the working place from the welcome page; its only set opens at once"""
+    """a fake EdgeTX structure opened as the project, from the start page; its only set opens at once"""
     await pg.evaluate('([n, f]) => { const t = __tree(n, f); window["__" + n.toLowerCase().replace(/[^a-z0-9]/g, "")] = t; window.__pick = t; }', [name, files])
-    await pg.click('#wPlace'); await pg.wait_for_timeout(wait + 300)
+    await pg.click('#wChange'); await pg.wait_for_timeout(250)
+    if await pg.locator('#pjPick').count(): await pg.click('#pjPick')
+    await pg.wait_for_timeout(wait + 100)
 
 
 async def model_place(pg, files, txt=None, name='SD'):
@@ -107,5 +111,37 @@ async def panel(pg):
     return t
 
 async def histories(pg, which='hTxt'):
-    """0.12.0: the histories are in the menu Open · Import: hTxt (buttons), hModel (model), hAuto (automatic copies)"""
-    await pg.click('#bOpen'); await pg.wait_for_timeout(250); await pg.click('#' + which); await pg.wait_for_timeout(400)
+    """the histories are in the menu Project, History: hTxt (settings file), hModel (model), hAuto (automatic copies)"""
+    await pg.click('#bOpen'); await pg.wait_for_timeout(250); await pg.click('#oHist'); await pg.wait_for_timeout(200); await pg.click('#' + which); await pg.wait_for_timeout(400)
+
+async def pick_dir(pg):
+    """a folder shown in the window of the system: at once when no place is remembered yet, else with the last button of the list"""
+    await pg.wait_for_timeout(250)
+    for s in ('#wsPickDir', '#pjPick'):
+        if await pg.locator(s).count(): await pg.click(s); return
+
+async def again(pg, w=1300):
+    """the project closed (its changes given up) and opened again: read from its folder"""
+    await pg.click('#bClose'); await pg.wait_for_timeout(300); await pg.click('#modal footer .pri'); await pg.wait_for_timeout(500); await pg.click('#wResume'); await pg.wait_for_timeout(w)
+
+async def shown(pg, files, name='SD', w=1300):
+    """a structure opened as the project, from the start page or from the menu"""
+    await pg.evaluate('([n, f]) => { window.__pick = __tree(n, f); }', [name, files])
+    if await pg.locator('#wChange').is_visible(): await pg.click('#wChange')
+    else: await pg.click('#bOpen'); await pg.wait_for_timeout(250); await pg.click('#oPlace')
+    await pg.wait_for_timeout(300)
+    if await pg.locator('#modal footer button', has_text='Continuer').count(): await pg.click('#modal footer .pri')
+    await pick_dir(pg); await pg.wait_for_timeout(w)
+
+def kept_dir(name, files):
+    """the project remembered from last time (IndexedDB cannot keep a fake folder), its access given"""
+    import json
+    return """(() => { const og = IDBObjectStore.prototype.get; let sd = null; IDBObjectStore.prototype.get = function (k){ const r = og.call(this, k); if (k === 'dir'){ sd = sd || __tree(%s, %s); Object.defineProperty(r, 'result', {get:() => sd}); } return r; }; })();""" % (json.dumps(name), json.dumps(files))
+
+async def model_alone(pg, text, radio=None):
+    """a model put in the editor by hand, whatever the settings file open: for the tests of the Model page only"""
+    await pg.evaluate("([t, r]) => { const E = __etxTest; if (r) E.W.radio = r; E.MV.loadSet(t, r || E.W.radio, '/MODELS/model1.yml'); if (E.MV.on) E.MV.render(); }", [text, radio])
+
+async def new_if_asked(pg):
+    """the model of the project has no settings file yet: an empty one is made"""
+    if await pg.locator('#pjNoTxt').count(): await pg.click('#modal footer .btn >> nth=1'); await pg.wait_for_timeout(1300)

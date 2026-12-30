@@ -1,4 +1,4 @@
-# 0.10.0 Save · Export: a lone file saved where it was opened; Export a copy to (another EdgeTX tree) with the whole set,
+# 0.10.0 Save · Export: the project saved (0.24.0: always a whole set); Export a copy to (another EdgeTX tree) with the whole set,
 # tree checks, confirmation, zipped backups (5 kept), safe writing (read back, put back on a failure), install / update
 # of the script; the working place (structure) saved with its set; the model of a destination completed when the
 # editor has none; models of a place with and without buttons file; pages; journal.
@@ -9,7 +9,8 @@ import paths
 from paths import URL, TINY, FIXT, SHOTS, REF, launch_args, NO_TOUR
 VER = re.search(r'M\.VERSION\s*=\s*"([^"]+)"', open(REF / 'SCRIPTS' / 'SWPAGE' / 'swlib.lua', encoding='utf-8').read()).group(1)
 
-from fakefs import FAKE_TREES, BUSY_AUTO, msg
+import lone
+from fakefs import FAKE_TREES, BUSY_AUTO, msg, place_with, pick_dir
 
 def check(cond, what):
     if not cond: raise AssertionError(what)
@@ -30,7 +31,7 @@ async def main():
         await ctx.add_init_script(NO_TOUR); await ctx.add_init_script(FAKE_TREES); await ctx.add_init_script(BUSY_AUTO)
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(300)
-        await pg.evaluate('([t, r]) => { window.__pc = __tree("Documents", {"/TinyWhoop.txt": t}); window.__open = __get(__pc, "/TinyWhoop.txt"); window.__radio = __tree("TX15", r); window.__usb = __tree("USB", {}); __usb.c.set("TX15", __radio); }', [tiny, radio])
+        await pg.evaluate('(r) => { window.__radio = __tree("TX15", r); window.__usb = __tree("USB", {}); __usb.c.set("TX15", __radio); }', radio)
         modal = lambda: pg.locator('#modal').inner_text()
         async def ready():
             await pg.wait_for_selector('#wsList, #wsAllSame, #wsStop', timeout=20000); await pg.wait_for_timeout(200)
@@ -39,27 +40,22 @@ async def main():
             await pg.click('.key >> nth=0'); await pg.wait_for_timeout(150)
             inp = pg.locator('#insp input.in').first; await inp.fill(v); await pg.wait_for_timeout(250)
 
-        # ---- 1. a lone file opened from the computer: Save ----
-        await pg.click('#wMore'); await pg.click('#wOpen'); await pg.wait_for_timeout(800)
+        # ---- 1. a project of the computer: Save ----
+        await place_with(pg, 'PC', {'/edgetx.sdcard.version': '2.12\n', '/MODELS/model1.yml': yml, '/RADIO/radio.yml': 'semver: 2.12.5\n', '/SCRIPTS/SWPAGE/TinyWhoop.txt': tiny})
         await pg.click('#bSave'); await pg.wait_for_timeout(300)
         m = await modal()
         check('Sauvegarder' in m and 'Exporter une copie sous' in m and 'Sauvegarde complète' in m, 'export menu: three choices')
-        check(await pg.locator('#xSave').is_enabled() and 'TinyWhoop.txt là où il a été ouvert' in m, 'Save available: the lone file, where it was opened')
-        await pg.screenshot(path=f'{SHOTS}/80_export_menu.png')
-        await pg.click('#xSave'); await pg.wait_for_timeout(400)
-        check('déjà à jour' in await msg(pg), 'Save: unchanged file, nothing written')
-        await edit_label('ARMX')
-        w0 = len(await pg.evaluate('__writes'))
-        await pg.keyboard.press('Control+s'); await pg.wait_for_timeout(600)
-        pc = await pg.evaluate('__txt(__pc, "/TinyWhoop.txt")')
-        check('ARMX' in pc and len(await pg.evaluate('__writes')) == w0 + 1, 'Save: written in the opened file, once')
-        check('Sauvegardé' in await msg(pg), 'Save: done, read back')
+        await pg.screenshot(path=f'{SHOTS}/80_export_menu.png'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
+        async def save(): await pg.keyboard.press('Control+s'); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(300); await pg.click('#modal button.pri'); await pg.wait_for_timeout(1000)
+        await edit_label('ARMX'); await save()
+        pc = await pg.evaluate('__txt(__pc, "/SCRIPTS/SWPAGE/TinyWhoop.txt")')
+        check('ARMX' in pc and 'Sauvegardé' in await msg(pg), 'Save: written in the project, read back')
+        await pg.keyboard.press('Control+s'); await ready(); check('déjà identique' in await modal(), 'Save: unchanged, nothing written'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
 
         # ---- 2. Export a copy: wrong folders first ----
         await pg.evaluate('() => { __pick = __get(__radio, "/SCRIPTS"); }')
         await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300)
-        check(await pg.locator('#wsPlaces .xdest').count() == 0, 'no recent place yet')
-        await pg.click('#wsPickDir'); await pg.wait_for_timeout(500)
+        await pg.wait_for_timeout(300)   # no recent place yet: the window of the system at once
         m = await modal()
         check('Dossier non reconnu' in m and 'sous-dossier « SCRIPTS »' in m, 'copy: a subfolder is refused, with the reason')
         await pg.screenshot(path=f'{SHOTS}/81_tree_sub.png')
@@ -71,9 +67,9 @@ async def main():
         m = await modal()
         check('Exporter une copie dans « TX15 »' in m, 'copy: confirmation for the destination')
         check('EdgeTX 2.12' in m, 'copy: EdgeTX version of the destination')
-        check('remplacé' in await pg.locator('#wsList [data-ws=txt]').inner_text(), 'copy: buttons file listed as replaced')
+        check('remplacé' in await pg.locator('#wsList [data-ws=txt]').inner_text(), 'copy: settings file listed as replaced')
         check('0.6.9 → ' + VER in await pg.locator('#wsList [data-ws=pkg]').inner_text(), 'copy: script updated 0.6.9 → ' + VER)
-        check('/MODELS/model1.yml' in m, 'copy: the model TinyWhoop of the destination listed (the editor has no model of its own here)')
+        check('/MODELS/model1.yml' in m, 'copy: the model listed')
         check('BACKUP' in m, 'copy: backup announced')
         await pg.screenshot(path=f'{SHOTS}/82_copy_confirm.png')
         await pg.click('#modal button.pri'); await pg.wait_for_timeout(1200)
@@ -90,9 +86,8 @@ async def main():
         check(z.testzip() is None and sorted(z.namelist()) == ['SCRIPTS/SWPAGE/TinyWhoop.txt', 'SCRIPTS/SWPAGE/swlib.lua'], 'backup zip valid with the replaced files: %r' % z.namelist())
         check('# old copy on the radio' in z.read('SCRIPTS/SWPAGE/TinyWhoop.txt').decode(), 'backup zip holds the old content')
         check('Copie enregistrée' in await msg(pg), 'copy: done')
-        await edit_label('ARMY')
-        await pg.keyboard.press('Control+s'); await pg.wait_for_timeout(600)
-        check('ARMY' in await pg.evaluate('__txt(__pc, "/TinyWhoop.txt")') and 'ARMY' not in await pg.evaluate('__txt(__radio, "/SCRIPTS/SWPAGE/TinyWhoop.txt")'), 'after the copy, Save still writes the computer file only')
+        await edit_label('ARMY'); await save()
+        check('ARMY' in await pg.evaluate('__txt(__pc, "/SCRIPTS/SWPAGE/TinyWhoop.txt")') and 'ARMY' not in await pg.evaluate('__txt(__radio, "/SCRIPTS/SWPAGE/TinyWhoop.txt")'), 'after the copy, Save still writes the project only')
 
         # ---- 3. recent place ----
         await pg.evaluate('() => { __pick = null; }')
@@ -121,9 +116,8 @@ async def main():
 
         # ---- 6. a tree without this model: said; cancel writes nothing ----
         await pg.evaluate('() => { window.__other = __tree("OTHER", {"/MODELS/model2.yml": "semver: 2.12.5\\nheader: \\n   name: \\"Plane\\"\\n", "/RADIO/radio.yml": "x"}); __pick = __other; }')
-        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300); await pg.click('#wsPickDir'); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(300)
+        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300); await pick_dir(pg); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(300)
         m = await modal()
-        check('seul le fichier des boutons est écrit' in await pg.locator('#wsList [data-ws=model]').inner_text(), 'copy: no model for this file there, said')
         check('installé en version ' + VER in await pg.locator('#wsList [data-ws=pkg]').inner_text() and 'Version d’EdgeTX inconnue' in m, 'copy: install said, unknown EdgeTX version said')
         await pg.click('#modal >> text=Annuler'); await pg.wait_for_timeout(300)
         check(await pg.evaluate('__ls(__other, "/")') == ['MODELS', 'RADIO'], 'cancel: nothing written on the other tree')
@@ -138,16 +132,15 @@ async def main():
         # ---- 8. structure as working place: chosen in the tool settings, Save writes the set there ----
         await pg.evaluate('([t, y]) => { window.__struct = __tree("SD-PC", {"/edgetx.sdcard.version": "2.12", "/MODELS/model1.yml": y, "/RADIO/radio.yml": "x", "/SCRIPTS/SWPAGE/TinyWhoop.txt": t}); __pick = __get(__struct, "/MODELS"); }', [tiny, yml])
         await pg.keyboard.press('Control+,'); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
-        await pg.click('#modal >> text=Choisir le lieu de travail…'); await pg.wait_for_timeout(500)
-        if await pg.locator('#modal footer button', has_text='Continuer').count(): await pg.click('#modal footer button >> text=Continuer'); await pg.wait_for_timeout(300)
-        await pg.click('#wsPickDir'); await pg.wait_for_timeout(500)
-        check('sous-dossier « MODELS »' in await modal(), 'working place: a subfolder is refused too')
+        await pg.click('#setChange'); await pg.wait_for_timeout(500)
+        if await pg.locator('#modal footer button', has_text='Continuer').count(): await pg.click('#modal footer button >> text=Continuer'); await pg.wait_for_timeout(600)
+        check('sous-dossier « MODELS »' in await modal(), 'project: a subfolder is refused too')
         await pg.evaluate('() => { __pick = __struct; }')
         await pg.click('#modal >> text=Choisir un autre dossier'); await pg.wait_for_timeout(1200)
-        check(await pg.locator('#fname').input_value() == 'TinyWhoop.txt' and not await pg.locator('#dirty').is_visible(), 'working place chosen, its only set opened, nothing to save')
+        check(await pg.locator('#fname').input_value() == 'TinyWhoop.txt' and not await pg.locator('#dirty').is_visible(), 'project chosen, its only set opened, nothing to save')
         await edit_label('ARMS')
         await pg.click('#bSave'); await pg.wait_for_timeout(300)
-        check('Écrit tout dans SD-PC' in await modal() and 'SD-PC' in await pg.locator('#wsPlaceNow').inner_text(), 'Save: the working place shown')
+        check('SD-PC' in await pg.locator('#wsPlaceNow').inner_text(), 'Save: the project shown')
         await pg.click('#xSave'); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(300)
         check('Sauvegarder dans « SD-PC »' in await modal() and 'BACKUP' in await modal(), 'Save: confirmation, backup announced')
         await pg.click('#modal button.pri'); await pg.wait_for_timeout(1200)
@@ -158,7 +151,7 @@ async def main():
 
         # ---- 8b. root of a USB drive ("\\" on Windows), other EdgeTX version, renamed place ----
         await pg.evaluate('([n, f]) => { window.__drv = __tree(n, f); __pick = __drv; }', ['\\', {'/edgetx.sdcard.version': '2.11', '/MODELS/model1.yml': 'header: \n   name: "TinyWhoop"\n', '/RADIO/radio.yml': 'x'}])
-        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300); await pg.click('#wsPickDir'); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(300)
+        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300); await pick_dir(pg); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(300)
         m = await modal()
         check('Exporter une copie dans « Lecteur USB (racine) »' in m, 'drive root shown as a USB drive')
         check('votre structure (« SD-PC ») indique EdgeTX 2.12, la destination (« Lecteur USB (racine) ») EdgeTX 2.11' in m, 'version difference names both places')
@@ -171,7 +164,7 @@ async def main():
 
         # ---- 9. folders that are not recognised: used anyway on request; SWPAGE folder refused; structure without RADIO ----
         await pg.evaluate('() => { window.__plain = __tree("Sauvegardes", {"/notes.txt": "x"}); __pick = __plain; }')
-        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300); await pg.click('#wsPickDir'); await pg.wait_for_timeout(600)
+        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300); await pick_dir(pg); await pg.wait_for_timeout(600)
         m = await modal()
         check('ne ressemble pas' in m and 'Utiliser quand même' in m, 'plain folder: warned, can be used anyway')
         await pg.click('#modal footer button >> text=Utiliser quand même'); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(300)
@@ -182,11 +175,11 @@ async def main():
         check('utilisé comme racine' in await modal() or 'déjà identique' in await modal(), 'remembered as used anyway: no question again')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await pg.evaluate('() => { window.__sw = __tree("SWPAGE", {}); __pick = __sw; }')
-        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300); await pg.click('#wsPickDir'); await pg.wait_for_timeout(600)
+        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300); await pick_dir(pg); await pg.wait_for_timeout(600)
         check('sous-dossier « SWPAGE »' in await modal(), 'SWPAGE folder: refused like a subfolder (the whole set needs the root)')
         await pg.click('#modal >> text=Annuler'); await pg.wait_for_timeout(300)
         await pg.evaluate('() => { window.__cmp = __tree("Companion", {"/MODELS/m.yml": "x", "/SCRIPTS": null, "/SOUNDS": null, "/THEMES": null}); __pick = __cmp; }')
-        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300); await pg.click('#wsPickDir'); await ready()
+        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300); await pick_dir(pg); await ready()
         check('Exporter une copie dans « Companion »' in await modal(), 'structure without RADIO nor version file: recognised')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
 
@@ -249,18 +242,15 @@ async def main():
         radio_yml = open(FIXT / 'radio.yml', encoding='utf-8').read()
         await pg.evaluate('([b, r]) => { window.__m = __tree("TX15B", {"/edgetx.sdcard.version": "2.12", "/MODELS/model3.yml": b, "/MODELS/other.yml": "semver: 2.12.5\\nheader: \\n   name: \\"Plane\\"\\n", "/RADIO/radio.yml": r}); __pick = __m; }', [bare, radio_yml])
         async def reread():
-            await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#iHere'); await pg.wait_for_timeout(400)
-            if await pg.locator('#modal footer button', has_text='Relire').count(): await pg.click('#modal footer button >> text=Relire')
-            await pg.wait_for_timeout(1200)
+            await pg.click('#bClose'); await pg.wait_for_timeout(300); await pg.click('#modal footer .pri'); await pg.wait_for_timeout(500); await pg.click('#wResume'); await pg.wait_for_timeout(1300)
         # the model of the working place cannot be checked (no EdgeTX version): it is never written anywhere
         await pg.evaluate('() => __set(__struct, "/MODELS/model1.yml", "header: \\n   name: \\"TinyWhoop\\"\\n")')
         await reread()
-        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300); await pg.click('#wsPickDir'); await ready()
+        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300); await pick_dir(pg); await ready()
         check(await pg.locator('#wsStop').count() == 1 and 'ne passe pas les contrôles' in await modal() and await pg.evaluate('__txt(__m, "/MODELS/model3.yml")') == bare, 'a model of the working place that cannot be checked: not written, nothing written')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         # without a model in the set, the buttons file is copied and the model of the destination that uses it is completed
-        await pg.evaluate('() => __get(__struct, "/MODELS").c.delete("model1.yml")')
-        await reread()
+        await pg.evaluate('() => __etxTest.MV.clearSet()')
         await pg.click('#bSave'); await pg.wait_for_timeout(300); await pg.click('#xCopy'); await pg.wait_for_timeout(300); await pg.click('.xdest >> text=TX15B'); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(300)
         m = await modal()
         check('/MODELS/model3.yml' in m and 'à compléter' in m and 'other.yml' not in m, 'model: only the model using this file is listed')
@@ -289,18 +279,16 @@ async def main():
         hand = re.sub(r'   9:\n      func: FUNC_STICKY\n      def: "NONE,NONE"', '   9:\n      func: FUNC_AND\n      def: "SA0,SB0"', hand)
         plane = 'semver: 2.12.5\nheader: \n   name: "Plane"\n   labels: ""\nview: 0\n'
         await pg.evaluate('([t, a, b, r]) => { window.__s2 = __tree("SD2", {"/edgetx.sdcard.version": "2.12", "/MODELS/model1.yml": a, "/MODELS/model2.yml": b, "/RADIO/radio.yml": r, "/SCRIPTS/SWPAGE/TinyWhoop.txt": t, "/SCRIPTS/SWPAGE/Other.txt": t}); __pick = __s2; }', [tiny, hand, plane, radio_yml])
-        await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#oPlace'); await pg.wait_for_timeout(400)
-        if await pg.locator('#modal footer button', has_text='Continuer').count(): await pg.click('#modal footer button >> text=Continuer'); await pg.wait_for_timeout(300)
-        await pg.click('#wsPickDir'); await pg.wait_for_selector('#wsPick'); await pg.wait_for_timeout(300)
+        async def cont(): 
+            await pg.wait_for_timeout(300)
+            if await pg.locator('#modal footer button', has_text='Continuer').count(): await pg.click('#modal footer button >> text=Continuer'); await pg.wait_for_timeout(300)
+        await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#oPlace'); await cont(); await pg.click('#pjPick') if await pg.locator('#pjPick').count() else None; await pg.wait_for_timeout(1500); check(await pg.locator('#fname').input_value() == 'TinyWhoop.txt', 'the model chosen on the radio is open')
         async def open_dialog():
-            await pg.keyboard.press('Control+o'); await pg.wait_for_selector('#modal.open'); await pg.wait_for_timeout(250)
-            if await pg.locator('#modal footer button', has_text='Continuer').count(): await pg.click('#modal footer button >> text=Continuer'); await pg.wait_for_selector('#wsPick'); await pg.wait_for_timeout(250)
-        m = await modal()
-        check('modèles de la carte' in m.lower() and 'TinyWhoop' in m and 'model1.yml · TinyWhoop.txt' in m, 'open: model with its file')
-        check('Plane' in m and 'pas encore de paramétrage (Plane.txt sera créé)' in m, 'open: model without a file')
-        check('autres fichiers' in m.lower() and 'Other.txt' in m, 'open: files no model uses')
+            await pg.keyboard.press('Control+o'); await pg.wait_for_selector('#modal.open'); await pg.wait_for_timeout(250); await pg.click('#oModel'); await cont(); await pg.wait_for_selector('#pjModels'); await pg.wait_for_timeout(250)
+        await open_dialog(); m = await modal()
+        check('TinyWhoop' in m and 'model1.yml' in m and 'Plane' in m and 'model2.yml' in m and 'Other' not in m, 'open: the models of the project and no lone file')
         await pg.screenshot(path=f'{SHOTS}/87_open_models.png')
-        await pg.click('#modal .omodel >> nth=0'); await pg.wait_for_timeout(1200)
+        await pg.click('#modal .omodel >> nth=0'); await pg.wait_for_timeout(600)
         await pg.click('#bCheck'); await pg.wait_for_timeout(500)
         d = await pg.locator('#drawer').inner_text()
         check('Modèle EdgeTX « TinyWhoop » (/MODELS/model1.yml)' in d, 'check panel: model found')
@@ -316,11 +304,12 @@ async def main():
         check(nl not in used_model and nl not in (10, 11, 12, 60), 'new logical switch output avoids the model (L%d)' % nl)
         await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(300)
         await open_dialog()
-        await pg.click('#modal .omodel >> text=Plane'); await pg.wait_for_timeout(1000)
+        await pg.click('#modal .omodel >> text=Plane'); await pg.wait_for_selector('#pjNoTxt'); await pg.click('#modal footer .btn >> nth=1'); await pg.wait_for_timeout(1300)
         check('Plane.txt' in await pg.locator('#fname').input_value(), 'new configuration for the model Plane')
+        check(await pg.evaluate('!!__get(__s2, "/SCRIPTS/SWPAGE/Plane.txt")'), 'its settings file is made at once')
         await pg.keyboard.press('Control+s'); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(300)
         m = await modal()
-        check('/SCRIPTS/SWPAGE/Plane.txt' in m and 'nouveau' in await pg.locator('#wsList [data-ws=txt]').inner_text() and '/MODELS/model2.yml' in m and 'créé' in await pg.locator('#wsList [data-ws=model]').inner_text(), 'Save: new file and its model, with what EdgeTX Switcher adds there')
+        check('/SCRIPTS/SWPAGE/Plane.txt' in m and '/MODELS/model2.yml' in m and 'créé' in await pg.locator('#wsList [data-ws=model]').inner_text(), 'Save: the file and its model, with what EdgeTX Switcher adds there')
         await pg.click('#modal button.pri'); await pg.wait_for_timeout(1200)
         check(await pg.evaluate('!!__get(__s2, "/SCRIPTS/SWPAGE/Plane.txt")') and 'PLAY_SCRIPT' in await pg.evaluate('__txt(__s2, "/MODELS/model2.yml")'), 'Save: file created, model completed')
         await pg.keyboard.press('Control+s'); await ready()

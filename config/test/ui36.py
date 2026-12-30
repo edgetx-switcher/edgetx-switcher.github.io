@@ -114,9 +114,9 @@ async def telemetry(b, url, errs):
     await ctx.close()
 
 async def opened(b, url, errs):
-    # a file that already has the section, opened in TEST, with and without a model; the engine of the radio refuses a wrong one, and so does the tool
+    # a file that already has the section, opened in TEST; the engine of the radio refuses a wrong one, and so does the tool
     SEC = '\n[TELEMETRY]\nFAIL_DELAY = 0.5\nCH5 = FM\nCH5 = 0, DISARMED\nCH5 = 100, ARMED\nCH20 = FM, , 1\nCH20 = -100, IS HOR\nCH20 = 100, IS AIR\n'
-    for model_ in (True, False):
+    for model_ in (True,):
         f = card(txt=TXT + SEC); L = 'with its model' if model_ else 'alone'
         if not model_: del f['MODELS/model1.yml']
         ctx, pg = await page(b, errs); await start(pg, url, f); await pg.wait_for_timeout(400); check(not errs, '%s: opened without an error %r' % (L, errs))
@@ -150,7 +150,7 @@ async def simple(b, url, errs):
     await pg.click('#bWrite'); await pg.click('[data-edit="16"]'); await pg.fill('#mvB', '-90'); await pg.press('#mvB', 'Tab'); await pg.click('#mvFormOk'); await pg.wait_for_timeout(150); await pg.click('.mvtab[data-sec=test]'); await pg.wait_for_timeout(150); check(',ls,' in await tabs(), 'a part with a change waiting stays in sight')
     await pg.reload(); await pg.wait_for_timeout(600); check(await ev(pg, "JSON.parse(localStorage.getItem('etxm.prefs')).simple === true"), 'remembered on this device'); await ctx.close()
     # welcome page, and phone in English
-    ctx, pg = await page(b, errs, 'en', viewport={'width':390, 'height':800}, is_mobile=True, has_touch=True); await pg.goto(url); await pg.wait_for_selector('#wPlace'); check(not await pg.locator('#welcome #advPick').count(), 'start page: nothing to set there'); await pg.keyboard.press('Control+,'); await pg.wait_for_timeout(300); await ev(pg, "document.querySelectorAll('#modal details').forEach(d => d.open = true)"); check('Simplified' in await pg.inner_text('#modal #advPick') and await ev(pg, "document.querySelector('#advPick .on').textContent") == 'Full', 'settings: Full at first, the choice is offered'); await pg.tap('#advPick .seg button:nth-child(1)'); await pg.wait_for_timeout(200); check(await ev(pg, "document.querySelector('#advPick .on').textContent") == 'Simplified', 'chosen there'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
+    ctx, pg = await page(b, errs, 'en', viewport={'width':390, 'height':800}, is_mobile=True, has_touch=True); await pg.goto(url); await pg.wait_for_selector('#wNew'); check(not await pg.locator('#welcome #advPick').count(), 'start page: nothing to set there'); await pg.keyboard.press('Control+,'); await pg.wait_for_timeout(300); await ev(pg, "document.querySelectorAll('#modal details').forEach(d => d.open = true)"); check('Simplified' in await pg.inner_text('#modal #advPick') and await ev(pg, "document.querySelector('#advPick .on').textContent") == 'Full', 'settings: Full at first, the choice is offered'); await pg.tap('#advPick .seg button:nth-child(1)'); await pg.wait_for_timeout(200); check(await ev(pg, "document.querySelector('#advPick .on').textContent") == 'Simplified', 'chosen there'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
     await place_with(pg, 'SD', card()); await pg.wait_for_timeout(300); await ev(pg, "() => { const S = __etxTest.S; S.mode = 'edit'; S.view = 'page'; S.sel = {kind:'btn', n:1}; __etxTest.refresh('all'); }"); await pg.wait_for_timeout(200); check('Advanced options' in await pg.inner_text('#insp') and await ev(pg, "document.documentElement.scrollWidth <= innerWidth"), 'phone: folded too, nothing wider than the screen'); await ctx.close()
 
 async def main():

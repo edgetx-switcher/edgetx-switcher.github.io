@@ -3,7 +3,8 @@ import asyncio, re
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths
-from paths import URL, SHOTS, launch_args, NO_TOUR
+from fakefs import FAKE_TREES, BUSY_AUTO, place_with
+from paths import FIXT, URL, SHOTS, launch_args, NO_TOUR
 
 def check(cond, what):
     if not cond: raise AssertionError(what)
@@ -14,18 +15,17 @@ async def main():
         b = await p.chromium.launch(**launch_args())
         errs = []
         ctx = await b.new_context(locale='fr-FR', viewport={'width': 1440, 'height': 950})
-        await ctx.add_init_script(NO_TOUR)
+        await ctx.add_init_script(NO_TOUR); await ctx.add_init_script(FAKE_TREES); await ctx.add_init_script(BUSY_AUTO)
         await ctx.add_init_script("localStorage.setItem('etxm.radio', JSON.stringify('TX16S2'))")
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(300)
         modal = lambda: pg.locator('#modal').inner_text()
-        await pg.click('#wMore'); await pg.click('#wProfile'); await pg.wait_for_timeout(300)
+        await place_with(pg, 'SD', {'/MODELS/model1.yml': open(FIXT / 'model1.yml', encoding='utf-8').read(), '/RADIO/radio.yml': 'semver: 2.12.5\nboard: x10\n'.replace('board: x10\n', ''), '/SOUNDS': None}); check(await pg.locator('#pjNoTxt').count() == 1, 'no settings yet: asked'); await pg.click('#modal footer .pri'); await pg.wait_for_timeout(400)
         await pg.click('.pfcard[data-pf=quad]'); await pg.wait_for_timeout(300)
-        check('sélecteur 6 positions' in await modal() and await pg.locator('#pfArm').count() == 0, 'profile on a 6POS radio: no arming question')
-        await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(800)
+        await pg.wait_for_timeout(1500); check(await pg.locator('#pfArm').count() == 0, 'profile on a 6POS radio: no arming question')
         m = await modal()
         check('Boutons seuls non repris' in m and 'BEEPER' in m, 'profile: buttons on their own left out, said')
-        await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(300)
+        await pg.click('#modal footer button >> nth=0'); await pg.wait_for_timeout(300)
         check(await pg.locator('#bCheck').get_attribute('aria-label') == 'Prêt pour la radio', 'profile on 6POS: ready for the radio')
         cls = await pg.locator('#strip').get_attribute('class')
         check('gap3' in cls, 'space in the middle (3 + 3)')

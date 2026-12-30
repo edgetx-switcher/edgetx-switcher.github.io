@@ -13,7 +13,7 @@ import asyncio, io, zipfile, base64
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import FIXT, launch_args, NO_TOUR, serve_dist
-from fakefs import FAKE_TREES, BUSY_AUTO, model_place, mv_review, mv_save, panel, histories
+from fakefs import FAKE_TREES, BUSY_AUTO, model_place, mv_review, mv_save, panel, histories, pick_dir
 
 def check(cond, what):
     if not cond: raise AssertionError(what)
@@ -103,8 +103,8 @@ async def main():
         await pg.click('#mvSeeAll'); await pg.wait_for_timeout(250); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         check(not await pg.is_visible('#modal .dbody') and await pg.is_visible('#modelview') and '3 modification(s)' in await text(pg, '#mvPending'), 'Escape: the list closes, the model view and the changes stay')
         # another model opened with changes waiting: asked
-        await pg.click('#bOpen'); await pg.wait_for_timeout(250); await pg.click('#oModel'); await pg.wait_for_timeout(300)
-        check('pas sauvegardées' in await text(pg, '#modal'), 'opening another model with changes waiting: asked first')
+        await pg.click('#bOpen'); await pg.wait_for_timeout(250); await pg.click('#oPlace'); await pg.wait_for_timeout(300)
+        check('pas sauvegardées' in await text(pg, '#modal'), 'opening another project with changes waiting: asked first')
         await pg.locator('#modal button', has_text='Annuler').click(); await pg.wait_for_timeout(150)
         check('3 modification(s)' in await text(pg, '#mvPending'), 'Cancel: the changes stay')
         # saved with the set: exactly the checked text of the editor, the original zipped
@@ -124,7 +124,7 @@ async def main():
         await pg.fill('#mvB', '-80'); await pg.press('#mvB', 'Tab'); await pg.click('#mvFormOk'); await pg.wait_for_timeout(200)
         sd_before = await pg.evaluate("() => __txt(__sd, 'MODELS/model1.yml')")
         wb = await pg.evaluate('window.__writes.length')
-        await pg.click('#bSave'); await pg.wait_for_timeout(250); await pg.click('#xCopy'); await pg.wait_for_timeout(300); await pg.click('#wsPickDir'); await pg.wait_for_selector('#wsStop, #wsList', timeout=20000); await pg.wait_for_timeout(200)
+        await pg.click('#bSave'); await pg.wait_for_timeout(250); await pg.click('#xCopy'); await pg.wait_for_timeout(300); await pick_dir(pg); await pg.wait_for_selector('#wsStop, #wsList', timeout=20000); await pg.wait_for_timeout(200)
         check(await pg.locator('#wsStop').count() == 1 and 'autre modèle' in await text(pg, '#wsStop') and 'TinyWhoop R' in await text(pg, '#wsStop') and await pg.evaluate('window.__writes.length') == wb,
               'the file of that name on the radio is another model: said, nothing written')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)

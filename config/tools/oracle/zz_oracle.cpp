@@ -127,6 +127,7 @@ TEST(Oracle, Run)
       tree.generate([](void* o, const char* str, size_t len) -> bool { return fwrite(str, 1, len, (FILE*)o) == len; }, f);
       fclose(f);
     }
+    else if (cmd == "newmodel"){ extern void setModelDefaults(uint8_t); setModelDefaults(1); }   /* a model as the radio makes it with "Create model" */
     else if (cmd == "writeradio"){   /* radio.yml as the radio writes it: "checksum: N" (CRC16 of what follows), then the YAML */
       std::string p; in >> p; std::string body;
       g_eeGeneral.manuallyEdited = 0;

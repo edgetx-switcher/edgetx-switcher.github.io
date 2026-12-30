@@ -32,7 +32,7 @@ async def page(b, errs, lang='fr', **o):
     for s_ in ('window.__etxTest = {};', NO_TOUR, FAKE_TREES, BUSY_AUTO, LANG(lang)): await ctx.add_init_script(s_)
     pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
     return ctx, pg
-async def start(pg, url): await pg.goto(url); await pg.wait_for_selector('#wPlace'); await pg.wait_for_timeout(500)
+async def start(pg, url): await pg.goto(url); await pg.wait_for_selector('#wNew'); await pg.wait_for_timeout(500)
 async def save_dlg(pg):
     await pg.evaluate("document.querySelector('#bSave').click()"); await pg.wait_for_selector('#xSave'); await pg.click('#xSave'); await pg.wait_for_selector('#wsList, #wsStop, #wsAllSame', timeout=20000); await pg.wait_for_timeout(250)
 async def save(pg):
@@ -67,7 +67,7 @@ async def main():
         await ctx.close()
         # ================= a second page: the arrows, no trim =================
         ctx, pg = await page(b, errs); await start(pg, url)
-        await place_with(pg, 'SD', card(TRIMS, txt=None)); await pg.wait_for_timeout(500)
+        await place_with(pg, 'SD', card(TRIMS, txt=None)); await pg.click('#modal footer .btn >> nth=1'); await pg.wait_for_timeout(1200)
         gen = lambda: pg.evaluate("__etxTest.S.cfg.general.kv")
         check(await pg.evaluate("!!__etxTest.S.cfg") and 'PAGE_PREV' not in await gen(), 'a new file takes no trim to turn the pages')
         await pg.click('.addpage:not(.reuse)'); await pg.wait_for_timeout(300)
@@ -82,9 +82,8 @@ async def main():
         BARE = subprocess.run(['node', '-e', "process.stdout.write(Buffer.from(require('./test/linkcases.js').BARE, 'latin1'))"], cwd=ROOT, capture_output=True, check=True).stdout.decode('latin1')
         ctx, pg = await page(b, errs); await start(pg, url)
         await place_with(pg, 'SD', card(BARE, txt=None)); await pg.wait_for_timeout(300)
-        await pg.click('#bOpen'); await pg.click('#oNew'); await pg.wait_for_timeout(300); await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(300)
         await pg.locator('#modal footer button', has_text='profil').click(); await pg.wait_for_timeout(300); await pg.click('[data-pf=whoop]'); await pg.wait_for_timeout(400)
-        await pg.select_option('#modal select[aria-label]', 'TinyWhoop'); await pri(pg, 1500); m = await modal(pg)
+        await pri(pg, 1500); m = await modal(pg)
         check('GV3' in m and 'Relier automatiquement' in m, 'profile made for the model: the links are offered at once')
         await pri(pg); n = await pg.locator('#lkAutoList .mvpc').count(); chans = await pg.evaluate("[...document.querySelectorAll('#lkAutoList select')].map(s => s.value)")
         check(n == 6 and chans == ['5', '6', '7', '8', '9', '10'], 'six controls, CH6 to CH11 proposed: neither the sticks nor CH5 (%s)' % chans)

@@ -12,6 +12,7 @@ import asyncio, os, re, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(
 HERE = os.path.dirname(os.path.abspath(__file__))
 exec(compile(open(os.path.join(HERE, 'ui34.py'), encoding='utf-8').read().split('\nasync def main():')[0], 'ui34.py', 'exec'))
 import json, subprocess
+from fakefs import new_if_asked
 BARE = subprocess.run(['node', '-e', """const {objOf,arr,ED,BASE}=require('./test/linkcases.js'),o=objOf(BASE);const r=ED.apply(BASE,Object.keys(o.logicalSw||{}).map(k=>({n:+k+1,ls:null})),{sections:{mixData:arr(o.mixData).filter(x=>+x.destCh<4).map(x=>Object.assign({},x,{weight:'100',offset:'0'})),customFn:{},gvars:{}}});process.stdout.write(Buffer.from(r.text.replace('name: "TinyWhoop"','name: "Neuf"'),'latin1'))"""], cwd=ROOT, capture_output=True, check=True).stdout.decode('latin1')
 OWN = FIXT / 'user_20261215'; lat = lambda f: open(f, encoding='latin1', newline='').read()
 OWNM, OWNR, OWNT = lat(OWN / 'companion_model1.yml'), lat(OWN / 'companion_radio.yml'), open(OWN / 'TinyWhoop.txt', encoding='utf-8', newline='').read()
@@ -42,7 +43,7 @@ async def press(pg, tok, w=300): await pg.click('#wrSet [data-st="%s"]' % tok); 
 async def write(pg):
     if not await ev(pg, '__etxTest.MV.state.edit'): await pg.click('#bWrite'); await settle(pg)
 async def fresh(b, url, errs, files, lang='fr', **o):
-    ctx, pg = await page(b, errs, lang, **o); await start(pg, url); await place_with(pg, 'SD', files); await sec(pg, 'wire'); await settle(pg, 400); return ctx, pg
+    ctx, pg = await page(b, errs, lang, **o); await start(pg, url); await place_with(pg, 'SD', files); await new_if_asked(pg); await sec(pg, 'wire'); await settle(pg, 400); return ctx, pg
 def files(model, radio, txt=None):
     f = {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':model}
     if radio: f['RADIO/radio.yml'] = radio

@@ -1,6 +1,7 @@
 import asyncio, sys
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lone import open_txt
 from paths import URL, TINY, FAKESD, SHOTS, launch_args, NO_TOUR
 async def main():
     async with async_playwright() as p:
@@ -14,9 +15,7 @@ async def main():
         pg.on('console', lambda m: errs.append('CONSOLE '+m.text) if m.type=='error' else None)
         await pg.goto(URL); await pg.wait_for_timeout(800)
         await pg.screenshot(path=f'{SHOTS}/01_welcome.png')
-        async with pg.expect_file_chooser() as fc:
-            await pg.click('#wMore'); await pg.click('#wOpen')
-        await (await fc.value).set_files(TINY); await pg.wait_for_timeout(800)
+        await open_txt(pg, TINY); await pg.wait_for_timeout(800)
         await pg.screenshot(path=f'{SHOTS}/02_sample.png')
         assert await pg.locator('#bMode button.on').get_attribute('aria-label') == 'TEST', 'must start in try mode'
         await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(300)
@@ -45,18 +44,7 @@ async def main():
         await pg.click('.navitem.page >> nth=0'); await pg.click('#stagebar .m-sim:visible, #bTest:visible'); await pg.wait_for_timeout(200)
         await pg.keyboard.press('2'); await pg.keyboard.press('5'); await pg.wait_for_timeout(200)
         await pg.screenshot(path=f'{SHOTS}/09_try.png')
-        # save
-        try:
-            await pg.click('#bSave'); await pg.wait_for_timeout(300)
-            async with pg.expect_download(timeout=6000) as d:
-                await pg.click('#xCopy')
-            dl = await d.value; await dl.save_as(f'{SHOTS}/saved2.txt')
-        except Exception as e:
-            print('NO DOWNLOAD'); await pg.screenshot(path=f'{SHOTS}/10b_nodl.png'); print(await pg.evaluate("document.querySelector('#modal').innerText"))
-        await pg.wait_for_timeout(400)
-        await pg.screenshot(path=f'{SHOTS}/10_saved.png')
-        await pg.keyboard.press('Escape')
-        await pg.click('#bOpen'); await pg.wait_for_timeout(250); await pg.click('#hTxt'); await pg.wait_for_timeout(400)
+        await pg.click('#bOpen'); await pg.wait_for_timeout(250); await pg.click('#oHist'); await pg.wait_for_timeout(200); await pg.click('#hTxt'); await pg.wait_for_timeout(400)
         await pg.screenshot(path=f'{SHOTS}/11_history.png')
         await pg.keyboard.press('Escape')
         # mobile

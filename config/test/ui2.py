@@ -2,6 +2,7 @@ import asyncio
 from playwright.async_api import async_playwright
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paths
+from lone import new_txt
 from paths import URL, TINY, FAKESD, SHOTS, launch_args, NO_TOUR
 async def main():
   async with async_playwright() as p:
@@ -12,7 +13,7 @@ async def main():
     pg=await ctx.new_page(); errs=[]
     pg.on('pageerror',lambda e: errs.append(str(e)))
     await pg.goto(URL); await pg.wait_for_timeout(400)
-    await pg.click('#wMore'); await pg.click('#wNew'); await pg.fill('.dlg input','Quad5'); await pg.click('.dlg >> text=Créer'); await pg.wait_for_timeout(300)
+    await new_txt(pg, 'Quad5'); await pg.wait_for_timeout(300)
     # select SW1 key, type text
     await pg.click('.key >> nth=0'); await pg.wait_for_timeout(200)
     inp=pg.locator('#insp input.in').first
@@ -50,8 +51,6 @@ async def main():
     # inject an error via text
     await pg.fill('#textview textarea', t.replace('SW1 = ','SW1 = bad name, ',1)); await pg.click('text=Appliquer ce texte'); await pg.wait_for_timeout(300)
     print('check2:', await pg.evaluate("document.querySelector('#bCheck').textContent"))
-    await pg.click('#bSave'); await pg.wait_for_timeout(300); await pg.click('#xCopy'); await pg.wait_for_timeout(300); await pg.screenshot(path=f'{SHOTS}/21_blocked.png')
-    await pg.click('.dlg >> text=Voir les erreurs'); await pg.wait_for_timeout(300); await pg.screenshot(path=f'{SHOTS}/22_issues.png')
     await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(300)
     print('after undo:', await pg.evaluate("document.querySelector('#bCheck').textContent"))
     print('ERRORS', errs)
