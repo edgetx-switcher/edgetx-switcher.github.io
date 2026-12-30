@@ -20,9 +20,9 @@ async def main():
     await pg.click('.dlg .shapepick button[data-shape=rect]'); await pg.wait_for_timeout(200)
     await pg.screenshot(path=f'{SHOTS}/31_tool2.png', full_page=False)
     await pg.click('.dlg footer >> text=Fermer')
-    await pg.click('text=Ouvrir mon fichier'); await pg.wait_for_timeout(400)
+    await pg.click('#bTool') if await pg.locator('#hub:not([hidden])').count() else None; await pg.wait_for_selector('#wResume'); await pg.click('#wResume'); await pg.wait_for_timeout(900)
     await pg.screenshot(path=f'{SHOTS}/32_openstruct.png')
-    await pg.click('.recent button >> nth=0'); await pg.wait_for_timeout(600)
+    if await pg.locator('#modal .omodel').count(): await pg.click('#modal .omodel >> nth=0'); await pg.wait_for_timeout(600)
     await pg.screenshot(path=f'{SHOTS}/33_edit.png')
     assert await pg.locator('#bMode button.on').get_attribute('aria-label') == 'TEST'
     await pg.wait_for_timeout(500)

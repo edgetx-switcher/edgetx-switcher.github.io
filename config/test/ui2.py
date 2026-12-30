@@ -12,7 +12,7 @@ async def main():
     pg=await ctx.new_page(); errs=[]
     pg.on('pageerror',lambda e: errs.append(str(e)))
     await pg.goto(URL); await pg.wait_for_timeout(400)
-    await pg.click('text=Nouveau fichier'); await pg.fill('.dlg input','Quad5'); await pg.click('.dlg >> text=Créer'); await pg.wait_for_timeout(300)
+    await pg.click('#wMore'); await pg.click('#wNew'); await pg.fill('.dlg input','Quad5'); await pg.click('.dlg >> text=Créer'); await pg.wait_for_timeout(300)
     # select SW1 key, type text
     await pg.click('.key >> nth=0'); await pg.wait_for_timeout(200)
     inp=pg.locator('#insp input.in').first

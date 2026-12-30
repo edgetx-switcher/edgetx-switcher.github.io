@@ -19,7 +19,7 @@ async def main():
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(300)
         modal = lambda: pg.locator('#modal').inner_text()
-        await pg.click('#wProfile'); await pg.wait_for_timeout(300)
+        await pg.click('#wMore'); await pg.click('#wProfile'); await pg.wait_for_timeout(300)
         await pg.click('.pfcard[data-pf=quad]'); await pg.wait_for_timeout(300)
         check('sélecteur 6 positions' in await modal() and await pg.locator('#pfArm').count() == 0, 'profile on a 6POS radio: no arming question')
         await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(800)

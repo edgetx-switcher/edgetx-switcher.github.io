@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manual do editor
 
-Versão 0.22.3
+Versão 0.23.0
 
 > Este manual foi traduzido com ajuda de IA e não foi revisto por um falante nativo. Em caso de dúvida, os manuais em [inglês](../EN/EDITOR.md) e em [francês](../FR/EDITOR.md) são a referência. Os nomes dos menus do EdgeTX ficam em inglês. As imagens mostram o editor em inglês.
 
@@ -60,7 +60,7 @@ O editor é opcional: o ficheiro de definições continua a ser texto simples, q
 > 🔒 **Os seus ficheiros e definições nunca saem do seu dispositivo. Nada é enviado pela Internet.**
 > O editor instala-se uma vez e depois funciona sem ligação, mesmo em modo de avião.
 
-O ecrã de boas-vindas do editor também mostra estes passos, começando pelos do seu dispositivo, até o editor estar instalado.
+Quando o navegador o propõe, a página inicial mostra também o botão **Instalar a aplicação**.
 
 Há duas formas de o instalar, à sua escolha:
 
@@ -104,10 +104,10 @@ Num telemóvel, os ficheiros guardados vão para a pasta **Downloads**. Copie-os
 **Mais espaço para o ecrã do rádio:**
 - o botão **⛶ Full screen**, na barra superior, esconde a barra de endereços do navegador e a barra do telemóvel; o mesmo botão (ou o gesto Voltar) sai desse modo;
 - os separadores **Global · Footer · Estado** só aparecem com a página mesmo no topo: desaparecem assim que desce alguns píxeis e voltam quando sobe até ao topo; a barra superior fica sempre visível;
-- a barra só mantém os botões de ação, que partilham a largura, mesmo com texto grande: o nome do ficheiro aparece na pré-visualização, e a língua, a documentação, o registo e as definições da ferramenta estão atrás da roda dentada ⚙️; um ponto laranja em **Guardar · Exportar** indica alterações não guardadas;
+- a barra só mantém os botões de ação, que partilham a largura, mesmo com texto grande: o modelo, a sua pasta e o seu estado (guardado ou não) estão numa linha logo abaixo da barra, e a língua, a documentação, o registo e as definições da ferramenta estão atrás da roda dentada ⚙️; um ponto laranja em **Guardar · Exportar** indica alterações não guardadas;
 - as ajudas longas são resumidas em poucas palavras seguidas de um **?**: toque nele para ler a ajuda completa.
 
-**Acesso ao cartão SD no Android.** O Chrome no Android volta a pedir acesso à pasta do cartão SD sempre que o editor é aberto: é uma regra de segurança do navegador que o editor não pode retirar. Por isso, ao abrir, o ecrã de boas-vindas propõe **Retomar tudo**: um toque autoriza a pasta e reabre o seu último ficheiro com a imagem de fundo do cartão.
+**Acesso ao cartão SD no Android.** O Chrome no Android volta a pedir acesso à pasta do cartão SD sempre que o editor é aberto: é uma regra de segurança do navegador que o editor não pode retirar. Por isso, na página inicial, um toque em **Retomar** autoriza a pasta e reabre o seu trabalho: o modelo, a sua imagem de fundo e as alterações ainda não guardadas.
 
 Um dedo sobre as teclas SW1 a SW6 faz deslizar a página, como em qualquer outro sítio. Um toque longo numa tecla continua a copiá-la.
 
@@ -178,23 +178,30 @@ Num computador, um clique duplo em `index.html` abre o editor no navegador. É p
 
 ## Primeiros passos
 
-Ao abrir, o editor propõe estes pontos de partida.
+Ao abrir, o editor faz uma só pergunta: onde estão os ficheiros do seu rádio?
 
 | Escolha | Para |
 | --- | --- |
-| 📂 **Abrir o meu local de trabalho** | Escolher a estrutura do Companion ou o rádio ligado por USB: botões, modelo e definições são lidos juntos. A lista mostra os modelos do cartão com o seu ficheiro, e os que ainda não têm nenhum; se só houver um, abre-se sozinho. |
-| 📄 **Abrir o meu ficheiro** | Outro modelo do local de trabalho ou, sem local de trabalho, um ficheiro de botões `.txt` isolado. |
-| ⭐ **Começar pelo exemplo** | Começar com o exemplo comentado: cinco páginas, um menu Footer e uma tabela de estado. |
-| 🧩 **Começar por um perfil** | Escolher um perfil pronto: quad, tinywhoop, avião, planador, helicóptero, carro… |
-| ➕ **Novo ficheiro** | Partir de uma página com seis botões isolados. |
+| **No meu rádio** | Três passos: ligar o rádio, escolher a sua unidade, escolher onde guardar a cópia. Os ficheiros são copiados, depois relidos e comparados. Registos, capturas de ecrã, firmwares e vozes das outras línguas ficam de fora. Uma cópia já existente nunca é substituída. **Trabalhar diretamente no rádio, sem cópia** abre o próprio cartão. |
+| **Já neste dispositivo** | Escolher a pasta: uma cópia do cartão SD ou a estrutura do Companion. Botões, modelo e definições são lidos juntos. Se só houver um modelo, abre-se sozinho; senão, a lista mostra-os. |
+| **Experimentar sem rádio** | A demo: um modelo completo para experimentar tudo. Nada é guardado, e os seus ficheiros e definições ficam de parte. **Sair da demo** devolve-os tal como estavam. |
+| **Abrir de outra forma** | Uma cópia de segurança completa, uma cópia do Companion (`.etx`), um modelo (`.yml`), só um ficheiro de botões (`.txt`), um perfil pronto (quad, tinywhoop, avião, planador, helicóptero, carro…), um novo ficheiro ou um ficheiro já conservado neste dispositivo. |
 
 ![O ecrã inicial do editor](../EN/img/editor_home.jpg)
+
+![Copiar os ficheiros do rádio](../EN/img/editor_steps.jpg)
+
+**Das vezes seguintes.** Mesmo no topo da página, um grande botão **Retomar** mostra o modelo, a sua pasta e a data: reabre tudo, incluindo as alterações ainda não guardadas. **Escolher outro modelo** mostra os outros modelos da mesma pasta. Se houver alterações à espera, o editor pergunta o que fazer com elas antes de abrir outra coisa.
+
+![Retomar](../EN/img/editor_resume.jpg)
+
+**Em que está a trabalhar.** O modelo, a sua pasta e a menção “guardado” ou “não guardado” estão sempre à vista, na página Botões e na página Modelo: ao lado do nome na barra superior, ou numa linha logo abaixo num telemóvel e numa janela estreita. Toque nessa linha para abrir outra coisa.
 
 Depois, tudo está nos dois menus da barra superior, **Abrir · Importar** e **Guardar · Exportar**, iguais na página Botões e na página Modelo. Também pode largar na página um ficheiro `.txt` ou uma cópia de segurança completa. No primeiro arranque, uma breve visita guiada apresenta o ecrã; pode ser mostrada de novo a partir das definições da ferramenta.
 
 Para chegar ao cartão SD, ligue o rádio por USB e escolha no rádio o modo **USB Storage**: o cartão aparece como uma pen USB.
 
-**O local de trabalho.** É a pasta de onde o editor lê tudo e onde **Guardar** escreve tudo: a estrutura do EdgeTX Companion no computador, ou o próprio cartão SD do rádio (uma unidade como `E:`). Escolha-o com **Abrir o meu local de trabalho**, no menu **Abrir · Importar** ou nas definições da ferramenta (⚙️ > 🔧). O editor verifica se a pasta escolhida é a raiz de um cartão EdgeTX (ficheiro `edgetx.sdcard.version`, pastas `MODELS`, `SCRIPTS`…); se não for, di-lo, e **Usar mesmo assim** aceita-a tal como está. Ver [O local de trabalho e o conjunto](#o-local-de-trabalho-e-o-conjunto).
+**O local de trabalho.** É a pasta de onde o editor lê tudo e onde **Guardar** escreve tudo: a estrutura do EdgeTX Companion no computador, ou o próprio cartão SD do rádio (uma unidade como `E:`). Escolha-o na página inicial, no menu **Abrir · Importar** ou nas definições da ferramenta (⚙️ > 🔧). O editor verifica se a pasta escolhida é a raiz de um cartão EdgeTX (ficheiro `edgetx.sdcard.version`, pastas `MODELS`, `SCRIPTS`…); se não for, di-lo, e **Usar mesmo assim** aceita-a tal como está. Ver [O local de trabalho e o conjunto](#o-local-de-trabalho-e-o-conjunto).
 
 **O ecrã de trabalho** lê-se da esquerda para a direita:
 
@@ -731,7 +738,7 @@ As marcas são guardadas para este modelo, neste dispositivo. **Quando uma defin
 
 ## Ler um modelo EdgeTX inteiro
 
-O botão **Modelo** da barra superior, ou **Ler um modelo EdgeTX** no ecrã inicial, abre a página **Modelo**: todas as definições de um modelo EdgeTX, em palavras simples, e as definições do rádio. Nesta página, o mesmo botão chama-se **Botões**: traz de volta a configuração dos botões, como estava (Esc também); o modelo aberto e as suas alterações em espera ficam lá.
+O botão **Modelo** da barra superior abre a página **Modelo**: todas as definições de um modelo EdgeTX, em palavras simples, e as definições do rádio. Nesta página, o mesmo botão chama-se **Botões**: traz de volta a configuração dos botões, como estava (Esc também); o modelo aberto e as suas alterações em espera ficam lá.
 
 ![Página Modelo: o canal CH5 e o que o comanda](../EN/img/editor_model.jpg)
 
@@ -982,7 +989,7 @@ As definições estão recolhidas por tema. Toque numa linha para a abrir; o que
 
 ### Vista simplificada
 
-A vista **Simplificado** mostra as definições habituais e recolhe as outras. Escolhe-se no ecrã inicial ou nas definições da ferramenta, e fica escolhida neste dispositivo.
+A vista **Simplificado** mostra as definições habituais e recolhe as outras. Escolhe-se nas definições da ferramenta, e fica escolhida neste dispositivo.
 
 - **Página Botões**: em cada quadro, as definições menos habituais estão sob uma só linha, **Opções avançadas**. A linha nomeia as que o seu ficheiro usa; um clique abre-as.
 - **Página Modelo**: são mostradas nove partes. **Mais partes** abre as outras (interruptores lógicos, entradas, misturas, saídas, modos de voo, variáveis, funções especiais, ficheiro completo). Uma parte com uma alteração em espera continua visível.

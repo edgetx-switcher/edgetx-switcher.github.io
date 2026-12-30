@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuale dell'editor
 
-Versione 0.22.3
+Versione 0.23.0
 
 > Questo manuale è stato tradotto con l’aiuto dell’IA e non è stato rivisto da un madrelingua. In caso di dubbio fanno fede i manuali in [inglese](../EN/EDITOR.md) e in [francese](../FR/EDITOR.md). I nomi dei menu di EdgeTX restano in inglese. Le immagini mostrano l’editor in inglese.
 
@@ -60,7 +60,7 @@ L'editor è facoltativo: il file di impostazioni resta testo semplice, che quals
 > 🔒 **I vostri file e le vostre impostazioni non lasciano mai il vostro dispositivo. Nulla viene inviato su Internet.**
 > L'editor si installa una volta, poi funziona senza connessione, anche in modalità aereo.
 
-Anche la schermata iniziale dell'editor mostra questi passi, prima quelli per il vostro dispositivo, finché l'editor non è installato.
+Quando il browser lo propone, la pagina iniziale mostra anche il pulsante **Installa l’app**.
 
 Due modi di installarlo, a vostra scelta:
 
@@ -104,10 +104,10 @@ Su un telefono, i file salvati vanno nella cartella **Downloads**. Copiateli poi
 **Più spazio per lo schermo della radio:**
 - il pulsante **⛶ Full screen**, nella barra superiore, nasconde la barra degli indirizzi del browser e la barra del telefono; lo stesso pulsante (o il gesto Indietro) ne esce;
 - le schede **Globale · Footer · Stato** si vedono solo quando la pagina è in cima: scompaiono appena scorrete in giù di qualche pixel e tornano quando risalite in cima; la barra superiore resta sempre visibile;
-- la barra tiene solo i pulsanti di azione, che se ne dividono la larghezza, anche con testo grande: il nome del file è nell'anteprima, lingua, documentazione, registro e impostazioni dello strumento sono dietro l'ingranaggio ⚙️; un punto arancione su **Salva · Esporta** indica modifiche non salvate;
+- la barra tiene solo i pulsanti di azione, che se ne dividono la larghezza, anche con testo grande: il modello, la sua cartella e il suo stato (salvato o no) sono su una riga subito sotto la barra, lingua, documentazione, registro e impostazioni dello strumento sono dietro l'ingranaggio ⚙️; un punto arancione su **Salva · Esporta** indica modifiche non salvate;
 - gli aiuti lunghi sono riassunti in poche parole seguite da un **?**: toccatelo per leggere tutto l'aiuto.
 
-**Accesso alla scheda SD su Android.** Chrome su Android chiede di nuovo l'accesso alla cartella della scheda SD ogni volta che si apre l'editor: è una regola di sicurezza del browser, che l'editor non può togliere. Perciò all'apertura la schermata iniziale propone **Riprendi tutto**: un tocco autorizza la cartella e riapre il vostro ultimo file con l'immagine di sfondo della scheda.
+**Accesso alla scheda SD su Android.** Chrome su Android chiede di nuovo l'accesso alla cartella della scheda SD ogni volta che si apre l'editor: è una regola di sicurezza del browser, che l'editor non può togliere. Perciò, nella pagina iniziale, un tocco su **Riprendi** autorizza la cartella e riapre il vostro lavoro: il modello, la sua immagine di sfondo e le modifiche non ancora salvate.
 
 Un dito sui tasti SW1–SW6 fa scorrere la pagina, come altrove. Una pressione lunga su un tasto lo copia comunque.
 
@@ -178,23 +178,30 @@ Su un computer, un doppio clic su `index.html` apre l'editor nel browser. È com
 
 ## Primi passi
 
-All'apertura l'editor propone questi punti di partenza.
+All'apertura l'editor fa una sola domanda: dove sono i file della vostra radio?
 
 | Scelta | Per |
 | --- | --- |
-| 📂 **Apri il mio posto di lavoro** | Scegliere la struttura di Companion o la radio collegata via USB: pulsanti, modello e impostazioni vengono letti insieme. L'elenco mostra i modelli della scheda con il loro file, e quelli che non ne hanno ancora uno; se ce n'è solo uno, si apre da solo. |
-| 📄 **Apri il mio file** | Un altro modello del posto di lavoro o, senza posto di lavoro, un singolo file di pulsanti `.txt`. |
-| ⭐ **Parti dall’esempio** | Cominciare dall'esempio commentato: cinque pagine, un menu Footer e una tabella di stato. |
-| 🧩 **Parti da un profilo** | Scegliere un profilo già pronto: quad, tinywhoop, aereo, aliante, elicottero, auto… |
-| ➕ **Nuovo file** | Partire da una pagina di sei pulsanti singoli. |
+| **Nella mia radio** | Tre passi: collegare la radio, scegliere la sua unità, scegliere dove mettere la copia. I file vengono copiati, poi riletti e confrontati. Registri, schermate, firmware e voci delle altre lingue restano fuori. Una copia già presente non viene mai sostituita. **Lavorare direttamente nella radio, senza copia** apre la scheda stessa. |
+| **Già su questo dispositivo** | Scegliere la cartella: una copia della scheda SD o la struttura di Companion. Pulsanti, modello e impostazioni vengono letti insieme. Se c'è un solo modello, si apre da solo; altrimenti l'elenco li mostra. |
+| **Provare senza radio** | La demo: un modello completo per provare tutto. Non viene salvato nulla, e i vostri file e le vostre impostazioni restano da parte. **Uscire dalla demo** ve li restituisce com'erano. |
+| **Aprire in altro modo** | Una copia completa, una copia di Companion (`.etx`), un modello (`.yml`), un file di pulsanti da solo (`.txt`), un profilo già pronto (quad, tinywhoop, aereo, aliante, elicottero, auto…), un nuovo file o un file già conservato su questo dispositivo. |
 
 ![La schermata iniziale dell'editor](../EN/img/editor_home.jpg)
+
+![Copiare i file della radio](../EN/img/editor_steps.jpg)
+
+**Le volte successive.** In cima alla pagina, un grande pulsante **Riprendi** mostra il modello, la sua cartella e la data: riapre tutto, comprese le modifiche non ancora salvate. **Scegliere un altro modello** mostra gli altri modelli della stessa cartella. Se ci sono modifiche in attesa, l'editor chiede che cosa farne prima di aprire altro.
+
+![Riprendi](../EN/img/editor_resume.jpg)
+
+**Su che cosa state lavorando.** Il modello, la sua cartella e l'indicazione «salvato» o «non salvato» sono sempre in vista, nella pagina Pulsanti e nella pagina Modello: accanto al nome nella barra superiore, o su una riga subito sotto su un telefono e in una finestra stretta. Toccate questa riga per aprire altro.
 
 In seguito tutto è nei due menu della barra superiore, **Apri · Importa** e **Salva · Esporta**, uguali nella pagina Pulsanti e nella pagina Modello. Potete anche trascinare sulla pagina un file `.txt` o un backup completo. Al primo avvio una breve visita guidata presenta lo schermo; si può rivedere dalle impostazioni dello strumento.
 
 Per raggiungere la scheda SD, collegate la radio via USB e scegliete sulla radio il modo **USB Storage**: la scheda appare come una chiavetta USB.
 
-**Il posto di lavoro.** È la cartella da cui l'editor legge tutto e in cui **Salva** scrive tutto: la struttura di EdgeTX Companion sul computer o la scheda SD della radio stessa (un'unità come `E:`). Sceglietelo con **Apri il mio posto di lavoro**, il menu **Apri · Importa** o le impostazioni dello strumento (⚙️ > 🔧). L'editor verifica che la cartella scelta sia la radice di una scheda EdgeTX (file `edgetx.sdcard.version`, cartelle `MODELS`, `SCRIPTS`…); se non lo è, lo dice, e **Usa comunque** la prende così com'è. Vedere [Il posto di lavoro e l'insieme](#il-posto-di-lavoro-e-linsieme).
+**Il posto di lavoro.** È la cartella da cui l'editor legge tutto e in cui **Salva** scrive tutto: la struttura di EdgeTX Companion sul computer o la scheda SD della radio stessa (un'unità come `E:`). Sceglietelo nella pagina iniziale, con il menu **Apri · Importa** o le impostazioni dello strumento (⚙️ > 🔧). L'editor verifica che la cartella scelta sia la radice di una scheda EdgeTX (file `edgetx.sdcard.version`, cartelle `MODELS`, `SCRIPTS`…); se non lo è, lo dice, e **Usa comunque** la prende così com'è. Vedere [Il posto di lavoro e l'insieme](#il-posto-di-lavoro-e-linsieme).
 
 **La schermata di lavoro** si legge da sinistra a destra:
 
@@ -731,7 +738,7 @@ Le spunte sono conservate per questo modello, su questo dispositivo. **Quando un
 
 ## Leggere un modello EdgeTX completo
 
-Il pulsante **Modello** della barra superiore, o **Leggere un modello EdgeTX** nella schermata iniziale, apre la pagina **Modello**: tutte le impostazioni di un modello EdgeTX, in parole semplici, e le impostazioni della radio. In questa pagina, lo stesso pulsante si chiama **Pulsanti**: riporta la configurazione dei pulsanti com'era (anche Esc); il modello aperto e le sue modifiche in attesa restano lì.
+Il pulsante **Modello** della barra superiore apre la pagina **Modello**: tutte le impostazioni di un modello EdgeTX, in parole semplici, e le impostazioni della radio. In questa pagina, lo stesso pulsante si chiama **Pulsanti**: riporta la configurazione dei pulsanti com'era (anche Esc); il modello aperto e le sue modifiche in attesa restano lì.
 
 ![Pagina Modello: il canale CH5 e ciò che lo comanda](../EN/img/editor_model.jpg)
 
@@ -982,7 +989,7 @@ Le impostazioni sono raggruppate per tema. Toccate una riga per aprirla; ciò ch
 
 ### Vista semplificata
 
-La vista **Semplificato** mostra le impostazioni comuni e ripiega le altre. Si sceglie nella schermata iniziale o nelle impostazioni dello strumento, e resta scelta su questo dispositivo.
+La vista **Semplificato** mostra le impostazioni comuni e ripiega le altre. Si sceglie nelle impostazioni dello strumento, e resta scelta su questo dispositivo.
 
 - **Pagina Pulsanti**: in ogni riquadro, le impostazioni meno comuni sono sotto una sola riga, **Opzioni avanzate**. La riga nomina quelle usate dal vostro file; un clic le apre.
 - **Pagina Modello**: sono mostrate nove parti. **Altre parti** apre le altre (interruttori logici, ingressi, mix, uscite, modi di volo, variabili, funzioni speciali, file completo). Una parte con una modifica in attesa resta visibile.

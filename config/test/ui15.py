@@ -20,7 +20,7 @@ async def main():
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(300)
         async with pg.expect_file_chooser() as fc:
-            await pg.click('text=Ouvrir mon fichier')
+            await pg.click('#wMore'); await pg.click('#wOpen')
         await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
         top = await pg.locator('header.top').bounding_box()
         check(top['height'] <= 56, 'one compact bar: %d px' % top['height'])

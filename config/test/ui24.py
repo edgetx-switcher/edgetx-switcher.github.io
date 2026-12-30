@@ -64,7 +64,7 @@ async def main():
             pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.goto(URL); await pg.wait_for_timeout(300)
             async with pg.expect_file_chooser() as fc:
-                await pg.click('text=Ouvrir mon fichier')
+                await pg.click('#wMore'); await pg.click('#wOpen')
             await (await fc.value).set_files(TOUCH); await pg.wait_for_timeout(900)
             await pg.locator('#stagebar .m-sim:visible, #bTest:visible').click(); await pg.wait_for_timeout(300)
             on, ch = await series(pg, 1.5)
@@ -96,7 +96,7 @@ async def main():
                 await pg.click('#bClose'); await pg.wait_for_timeout(300)
                 if await pg.locator('#modal.open').count(): await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(300)
             async with pg.expect_file_chooser() as fc:
-                await pg.click('text=Ouvrir mon fichier')
+                await pg.click('#wMore'); await pg.click('#wOpen')
             await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
             await badge_checks(pg, name, 'classic')
             if name == 'computer':
@@ -104,7 +104,7 @@ async def main():
                 shutil.copy(TINY, '/tmp/Dated.txt'); ts = _t.mktime((2026, 11, 25, 14, 30, 0, 0, 0, -1)); os.utime('/tmp/Dated.txt', (ts, ts))
                 await pg.goto(URL); await pg.wait_for_timeout(400)
                 async with pg.expect_file_chooser() as fc:
-                    await pg.click('text=Ouvrir mon fichier')
+                    await pg.click('#wMore'); await pg.click('#wOpen')
                 await (await fc.value).set_files('/tmp/Dated.txt'); await pg.wait_for_timeout(900)
                 toast = await pg.locator('#toast').inner_text()
                 log = await pg.evaluate("() => localStorage.getItem('etxm.log') || ''")

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handbuch des Editors
 
-Version 0.22.3
+Version 0.23.0
 
 > Dieses Handbuch wurde mit KI-Unterstützung übersetzt und nicht von Muttersprachlern geprüft. Im Zweifel gelten die Handbücher auf [Englisch](../EN/EDITOR.md) und [Französisch](../FR/EDITOR.md). Die Namen der EdgeTX-Menüs bleiben englisch. Die Bilder zeigen den Editor auf Englisch.
 
@@ -60,7 +60,7 @@ Der Editor ist optional: Die Einstellungsdatei bleibt reiner Text, den jeder Tex
 > 🔒 **Ihre Dateien und Einstellungen verlassen Ihr Gerät nie. Es wird nichts über das Internet gesendet.**
 > Der Editor wird einmal installiert und arbeitet dann ohne Verbindung, auch im Flugmodus.
 
-Auch der Startbildschirm des Editors zeigt diese Schritte, die für Ihr Gerät zuerst, bis der Editor installiert ist.
+Wenn der Browser es anbietet, zeigt die Startseite auch die Schaltfläche **App installieren**.
 
 Es gibt zwei Wege, ganz nach Wunsch:
 
@@ -104,10 +104,10 @@ Auf einem Smartphone landen gespeicherte Dateien im Ordner **Downloads**. Kopier
 **Mehr Platz für den Bildschirm der Fernsteuerung:**
 - die Schaltfläche **⛶ Full screen** in der oberen Leiste blendet die Adressleiste des Browsers und die Leiste des Smartphones aus; dieselbe Schaltfläche (oder die Zurück-Geste) beendet das;
 - die Reiter **Global · Footer · Status** erscheinen nur ganz oben auf der Seite: Sie verschwinden, sobald Sie einige Pixel nach unten scrollen, und kommen zurück, wenn Sie ganz nach oben scrollen; die obere Leiste bleibt immer sichtbar;
-- in der Leiste bleiben nur die Aktionsschaltflächen, die sich ihre Breite teilen, auch bei großem Text: Der Dateiname steht in der Vorschau, Sprache, Dokumentation, Protokoll und Einstellungen des Programms liegen hinter dem Zahnrad ⚙️; ein orangefarbener Punkt auf **Speichern · Exportieren** zeigt nicht gespeicherte Änderungen;
+- in der Leiste bleiben nur die Aktionsschaltflächen, die sich ihre Breite teilen, auch bei großem Text: Modell, Ordner und Zustand (gespeichert oder nicht) stehen in einer Zeile direkt unter der Leiste, Sprache, Dokumentation, Protokoll und Einstellungen des Programms liegen hinter dem Zahnrad ⚙️; ein orangefarbener Punkt auf **Speichern · Exportieren** zeigt nicht gespeicherte Änderungen;
 - lange Hilfetexte sind auf wenige Wörter gekürzt, gefolgt von einem **?**: Tippen Sie darauf, um die ganze Hilfe zu lesen.
 
-**Zugriff auf die SD-Karte unter Android.** Chrome fragt unter Android bei jedem Öffnen des Editors erneut nach dem Zugriff auf den Ordner der SD-Karte: Das ist eine Sicherheitsregel des Browsers, die der Editor nicht aufheben kann. Beim Öffnen bietet der Startbildschirm deshalb **Alles fortsetzen** an: Ein Tippen erlaubt den Ordner und öffnet Ihre letzte Datei mit dem Hintergrundbild der Karte wieder.
+**Zugriff auf die SD-Karte unter Android.** Chrome fragt unter Android bei jedem Öffnen des Editors erneut nach dem Zugriff auf den Ordner der SD-Karte: Das ist eine Sicherheitsregel des Browsers, die der Editor nicht aufheben kann. Auf der Startseite genügt deshalb ein Tippen auf **Fortsetzen**: Es erlaubt den Ordner und öffnet Ihre Arbeit wieder, also das Modell, sein Hintergrundbild und die noch nicht gespeicherten Änderungen.
 
 Ein Finger auf den Tasten SW1 bis SW6 scrollt die Seite, wie überall sonst. Ein langer Druck auf eine Taste kopiert sie weiterhin.
 
@@ -178,23 +178,30 @@ Auf einem Computer öffnet ein Doppelklick auf `index.html` den Editor im Browse
 
 ## Erste Schritte
 
-Beim Öffnen bietet der Editor diese Ausgangspunkte an.
+Beim Öffnen stellt der Editor nur eine Frage: Wo sind die Dateien Ihrer Fernsteuerung?
 
 | Auswahl | Zweck |
 | --- | --- |
-| 📂 **Meinen Arbeitsort öffnen** | Die Struktur von Companion oder die per USB angeschlossene Fernsteuerung wählen: Tasten, Modell und Einstellungen werden zusammen gelesen. Die Liste zeigt die Modelle der Karte mit ihrer Datei und die, die noch keine haben; gibt es nur eines, öffnet es sich von selbst. |
-| 📄 **Meine Datei öffnen** | Ein anderes Modell des Arbeitsorts oder, ohne Arbeitsort, eine einzelne `.txt`-Tastendatei. |
-| ⭐ **Mit dem Beispiel beginnen** | Mit dem kommentierten Beispiel beginnen: fünf Seiten, ein Footer-Menü und eine Statustabelle. |
-| 🧩 **Mit einem Profil beginnen** | Ein fertiges Profil wählen: Quad, Tinywhoop, Flugzeug, Segler, Hubschrauber, Auto … |
-| ➕ **Neue Datei** | Mit einer Seite aus sechs Einzeltasten beginnen. |
+| **In meiner Fernsteuerung** | Drei Schritte: Fernsteuerung anschließen, ihr Laufwerk wählen, den Ort der Kopie wählen. Die Dateien werden kopiert, dann erneut gelesen und verglichen. Protokolle, Bildschirmfotos, Firmware und die Stimmen der anderen Sprachen bleiben weg. Eine schon vorhandene Kopie wird nie ersetzt. **Direkt in der Fernsteuerung arbeiten, ohne Kopie** öffnet die Karte selbst. |
+| **Schon auf diesem Gerät** | Den Ordner wählen: eine Kopie der SD-Karte oder die Struktur von Companion. Tasten, Modell und Einstellungen werden zusammen gelesen. Gibt es nur ein Modell, öffnet es sich von selbst; sonst zeigt die Liste alle. |
+| **Ohne Fernsteuerung ausprobieren** | Die Demo: ein vollständiges Modell, um alles auszuprobieren. Nichts wird gespeichert, Ihre Dateien und Einstellungen bleiben beiseite. **Demo verlassen** gibt sie unverändert zurück. |
+| **Anders öffnen** | Eine vollständige Sicherung, eine Sicherung von Companion (`.etx`), ein Modell (`.yml`), eine einzelne Tastendatei (`.txt`), ein fertiges Profil (Quad, Tinywhoop, Flugzeug, Segler, Hubschrauber, Auto …), eine neue Datei oder eine schon auf diesem Gerät aufbewahrte Datei. |
 
 ![Der Startbildschirm des Editors](../EN/img/editor_home.jpg)
+
+![Dateien der Fernsteuerung kopieren](../EN/img/editor_steps.jpg)
+
+**Die nächsten Male.** Ganz oben auf der Seite zeigt eine große Schaltfläche **Fortsetzen** das Modell, seinen Ordner und das Datum: Sie öffnet alles wieder, auch die noch nicht gespeicherten Änderungen. **Anderes Modell wählen** zeigt die anderen Modelle desselben Ordners. Warten noch Änderungen, fragt der Editor vor dem Öffnen von etwas anderem, was damit geschehen soll.
+
+![Fortsetzen](../EN/img/editor_resume.jpg)
+
+**Woran Sie arbeiten.** Das Modell, sein Ordner und der Hinweis „gespeichert“ oder „nicht gespeichert“ sind immer zu sehen, auf der Seite Tasten und auf der Seite Modell: neben dem Namen in der oberen Leiste oder, auf dem Smartphone und in einem schmalen Fenster, in einer Zeile direkt darunter. Tippen Sie auf diese Zeile, um etwas anderes zu öffnen.
 
 Später steht alles in den zwei Menüs der oberen Leiste, **Öffnen · Importieren** und **Speichern · Exportieren**, gleich auf der Seite Tasten und auf der Seite Modell. Sie können auch eine `.txt`-Datei oder eine vollständige Sicherung auf die Seite ziehen. Beim ersten Start stellt eine kurze Führung den Bildschirm vor; sie lässt sich in den Einstellungen des Werkzeugs erneut zeigen.
 
 Um an die SD-Karte zu kommen, schließen Sie die Fernsteuerung per USB an und wählen Sie dort den Modus **USB Storage**: Die Karte erscheint wie ein USB-Stick.
 
-**Der Arbeitsort.** Das ist der Ordner, aus dem der Editor alles liest und in den **Speichern** alles schreibt: die Struktur von EdgeTX Companion auf dem Computer oder die SD-Karte der Fernsteuerung selbst (ein Laufwerk wie `E:`). Wählen Sie ihn mit **Meinen Arbeitsort öffnen**, im Menü **Öffnen · Importieren** oder in den Einstellungen des Werkzeugs (⚙️ > 🔧). Der Editor prüft, ob der gewählte Ordner das Stammverzeichnis einer EdgeTX-Karte ist (Datei `edgetx.sdcard.version`, Ordner `MODELS`, `SCRIPTS` …); wenn nicht, sagt er es, und **Trotzdem benutzen** nimmt ihn so, wie er ist. Siehe [Der Arbeitsort und der Satz](#der-arbeitsort-und-der-satz).
+**Der Arbeitsort.** Das ist der Ordner, aus dem der Editor alles liest und in den **Speichern** alles schreibt: die Struktur von EdgeTX Companion auf dem Computer oder die SD-Karte der Fernsteuerung selbst (ein Laufwerk wie `E:`). Wählen Sie ihn auf der Startseite, im Menü **Öffnen · Importieren** oder in den Einstellungen des Werkzeugs (⚙️ > 🔧). Der Editor prüft, ob der gewählte Ordner das Stammverzeichnis einer EdgeTX-Karte ist (Datei `edgetx.sdcard.version`, Ordner `MODELS`, `SCRIPTS` …); wenn nicht, sagt er es, und **Trotzdem benutzen** nimmt ihn so, wie er ist. Siehe [Der Arbeitsort und der Satz](#der-arbeitsort-und-der-satz).
 
 **Der Arbeitsbildschirm** liest sich von links nach rechts:
 
@@ -731,7 +738,7 @@ Die Häkchen werden für dieses Modell auf diesem Gerät aufbewahrt. **Ändert s
 
 ## Ein ganzes EdgeTX-Modell lesen
 
-Die Schaltfläche **Modell** in der oberen Leiste oder **Ein EdgeTX-Modell lesen** auf dem Startbildschirm öffnet die Seite **Modell**: alle Einstellungen eines EdgeTX-Modells in einfachen Worten und die Einstellungen der Fernsteuerung. Auf dieser Seite heißt dieselbe Schaltfläche **Tasten**: Sie bringt die Tastenkonfiguration zurück, wie sie war (Esc ebenso); das geöffnete Modell und seine wartenden Änderungen bleiben dort.
+Die Schaltfläche **Modell** in der oberen Leiste öffnet die Seite **Modell**: alle Einstellungen eines EdgeTX-Modells in einfachen Worten und die Einstellungen der Fernsteuerung. Auf dieser Seite heißt dieselbe Schaltfläche **Tasten**: Sie bringt die Tastenkonfiguration zurück, wie sie war (Esc ebenso); das geöffnete Modell und seine wartenden Änderungen bleiben dort.
 
 ![Seite Modell: Kanal CH5 und was ihn steuert](../EN/img/editor_model.jpg)
 
@@ -982,7 +989,7 @@ Die Einstellungen sind nach Themen eingeklappt. Tippen Sie auf eine Zeile, um si
 
 ### Vereinfachte Anzeige
 
-Die Anzeige **Vereinfacht** zeigt die gängigen Einstellungen und klappt die anderen ein. Sie wird auf dem Startbildschirm oder in den Einstellungen des Werkzeugs gewählt und bleibt auf diesem Gerät gewählt.
+Die Anzeige **Vereinfacht** zeigt die gängigen Einstellungen und klappt die anderen ein. Sie wird in den Einstellungen des Werkzeugs gewählt und bleibt auf diesem Gerät gewählt.
 
 - **Seite Tasten**: In jedem Rahmen stehen die selteneren Einstellungen unter einer einzigen Zeile, **Erweiterte Optionen**. Die Zeile nennt die, die Ihre Datei benutzt; ein Klick öffnet sie.
 - **Seite Modell**: Neun Teile werden gezeigt. **Mehr Teile** öffnet die anderen (logische Schalter, Eingaben, Mischer, Ausgänge, Flugphasen, Variablen, Spezialfunktionen, ganze Datei). Ein Teil mit einer wartenden Änderung bleibt sichtbar.

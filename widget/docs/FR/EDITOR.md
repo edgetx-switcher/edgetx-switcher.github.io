@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.22.3
+Version 0.23.0
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config ouvre l'ensemble d'un modèle (fichier des boutons, modèle EdgeTX, réglages de la radio) depuis votre copie de la carte ou depuis la radio, vous le modifiez d'un clic, et il sauvegarde tout ensemble. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -58,7 +58,7 @@ L'éditeur est facultatif : le fichier de paramétrage reste un simple texte, mo
 > 🔒 **Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.**
 > L'éditeur s'installe une fois, puis il fonctionne sans connexion, même en mode avion.
 
-L'écran d'accueil de l'éditeur montre aussi ces étapes, celles de votre appareil en premier, tant que l'éditeur n'est pas installé.
+Quand le navigateur le propose, la page d'accueil montre aussi le bouton **Installer l’application**.
 
 Deux façons de l'installer, au choix :
 
@@ -102,10 +102,10 @@ Sur téléphone, les fichiers enregistrés arrivent dans le dossier **Téléchar
 **Plus de place pour l'écran de la radio :**
 - le bouton **⛶ Plein écran**, dans la barre du haut, cache la barre d'adresse du navigateur et celle du téléphone ; le même bouton (ou le geste Retour) en sort ;
 - les onglets **Global · Footer · État · Barre** ne s'affichent que lorsque la page est tout en haut : ils s'effacent dès que vous la faites défiler de quelques points vers le bas, et reviennent quand vous remontez jusqu'en haut ; la barre du haut reste toujours visible ;
-- la barre ne garde que les boutons d'action, qui se partagent sa largeur, même en grands caractères : le nom du fichier se lit dans l'aperçu de l'écran, la langue, la documentation, le journal et les réglages de l'outil sont derrière l'engrenage ⚙️ ; un point orange sur **Sauvegarder · Exporter** signale des modifications non sauvegardées ;
+- la barre ne garde que les boutons d'action, qui se partagent sa largeur, même en grands caractères : le modèle, son dossier et son état (sauvegardé ou non) sont sur une ligne juste sous la barre, la langue, la documentation, le journal et les réglages de l'outil sont derrière l'engrenage ⚙️ ; un point orange sur **Sauvegarder · Exporter** signale des modifications non sauvegardées ;
 - les longues aides se résument à quelques mots suivis d'un **?** : touchez-le pour lire l'aide complète.
 
-**Accès à la carte SD sur Android.** Chrome sur Android redemande l'accès au dossier de la carte SD à chaque ouverture de l'éditeur : c'est une règle de sécurité du navigateur, que l'éditeur ne peut pas lever. À l'ouverture, l'écran d'accueil propose donc **Tout reprendre** : une seule touche autorise le dossier, puis rouvre votre dernier fichier avec le fond d'écran de la carte.
+**Accès à la carte SD sur Android.** Chrome sur Android redemande l'accès au dossier de la carte SD à chaque ouverture de l'éditeur : c'est une règle de sécurité du navigateur, que l'éditeur ne peut pas lever. Sur la page d'accueil, une seule touche sur **Reprendre** autorise donc le dossier, puis rouvre votre travail : le modèle, son fond d'écran et les modifications pas encore sauvegardées.
 
 Un doigt posé sur les touches SW1 à SW6 fait défiler la page, comme ailleurs. Un appui long sur une touche sert toujours à la copier.
 
@@ -176,23 +176,30 @@ Sur un ordinateur, un double-clic sur `index.html` ouvre l'éditeur dans le navi
 
 ## Premiers pas
 
-À l'ouverture, l'éditeur propose ces points de départ.
+À l'ouverture, l'éditeur pose une seule question : où sont les fichiers de votre radio ?
 
 | Choix | Pour |
 | --- | --- |
-| 📂 **Ouvrir mon lieu de travail** | Choisir la structure de Companion ou la radio branchée en USB : boutons, modèle et réglages sont lus ensemble. La liste montre les modèles de la carte avec leur fichier, et ceux qui n'en ont pas encore ; s'il n'y en a qu'un, il s'ouvre tout seul. |
-| 📄 **Ouvrir mon fichier** | Un autre modèle du lieu de travail, ou, sans lieu de travail, un fichier de boutons `.txt` seul. |
-| ⭐ **Partir de l'exemple** | Démarrer avec l'exemple commenté : cinq pages, un menu Footer et un tableau d'état. |
-| 🧩 **Partir d'un profil** | Choisir un profil prêt à l'emploi : quad, tinywhoop, avion, planeur, hélicoptère, voiture… |
-| ➕ **Nouveau fichier** | Partir d'une page de six boutons seuls. |
+| **Dans ma radio** | Trois étapes : brancher la radio, choisir son lecteur, choisir où ranger la copie. Les fichiers sont copiés, puis relus et comparés. Les journaux, les captures d'écran, les firmwares et les voix des autres langues sont laissés de côté. Une copie déjà présente n'est jamais remplacée. **Travailler directement dans la radio, sans copie** ouvre la carte elle-même. |
+| **Déjà sur cet appareil** | Choisir le dossier : une copie de la carte SD ou la structure de Companion. Boutons, modèle et réglages sont lus ensemble. S'il n'y a qu'un modèle, il s'ouvre tout seul ; sinon, la liste les montre. |
+| **Essayer sans radio** | La démo : un modèle complet pour tout essayer. Rien n'est enregistré, et vos fichiers comme vos réglages sont mis de côté. **Quitter la démo** vous les rend tels quels. |
+| **Ouvrir autrement** | Une sauvegarde complète, une sauvegarde de Companion (`.etx`), un modèle (`.yml`), un fichier de boutons seul (`.txt`), un profil prêt à l'emploi (quad, tinywhoop, avion, planeur, hélicoptère, voiture…), un nouveau fichier, ou un fichier déjà gardé sur cet appareil. |
 
 ![L'accueil de l'éditeur](img/editor_home.jpg)
+
+![Copier les fichiers de la radio](img/editor_steps.jpg)
+
+**Les fois suivantes.** Tout en haut de la page, un grand bouton **Reprendre** montre le modèle, son dossier et la date : il rouvre tout, y compris les modifications pas encore sauvegardées. **Choisir un autre modèle** montre les autres modèles du même dossier. Si des modifications attendent, l'éditeur demande quoi en faire avant d'ouvrir autre chose.
+
+![Reprendre](img/editor_resume.jpg)
+
+**Sur quoi vous travaillez.** Le modèle, son dossier et la mention « sauvegardé » ou « non sauvegardé » restent toujours visibles, sur la page Boutons comme sur la page Modèle : à côté du nom dans la barre du haut, ou sur une ligne juste en dessous sur un téléphone et dans une fenêtre étroite. Touchez cette ligne pour ouvrir autre chose.
 
 Plus tard, tout se trouve dans les deux menus de la barre du haut, **Ouvrir · Importer** et **Sauvegarder · Exporter**, les mêmes sur la page Boutons et sur la page Modèle. Vous pouvez aussi déposer sur la page un fichier `.txt` ou une sauvegarde complète. Au premier lancement, une courte visite guidée présente l'écran ; elle peut être revue depuis les réglages de l'outil.
 
 Pour atteindre la carte SD, branchez la radio en USB et choisissez le mode **Stockage USB** sur la radio : la carte apparaît comme une clé USB.
 
-**Le lieu de travail.** C'est le dossier d'où l'éditeur lit tout, et où **Sauvegarder** écrit tout : la structure d'EdgeTX Companion sur l'ordinateur, ou la carte SD de la radio elle-même (un lecteur comme `E:`). Choisissez-le avec **Ouvrir mon lieu de travail**, le menu **Ouvrir · Importer** ou les réglages de l'outil (⚙️ > 🔧). L'éditeur vérifie que le dossier choisi est bien la racine d'une carte EdgeTX (fichier `edgetx.sdcard.version`, dossiers `MODELS`, `SCRIPTS`…) ; sinon, il le signale, et **Utiliser quand même** le prend tel quel. Voir [Le lieu de travail et l'ensemble](#le-lieu-de-travail-et-lensemble).
+**Le lieu de travail.** C'est le dossier d'où l'éditeur lit tout, et où **Sauvegarder** écrit tout : la structure d'EdgeTX Companion sur l'ordinateur, ou la carte SD de la radio elle-même (un lecteur comme `E:`). Choisissez-le depuis la page d'accueil, le menu **Ouvrir · Importer** ou les réglages de l'outil (⚙️ > 🔧). L'éditeur vérifie que le dossier choisi est bien la racine d'une carte EdgeTX (fichier `edgetx.sdcard.version`, dossiers `MODELS`, `SCRIPTS`…) ; sinon, il le signale, et **Utiliser quand même** le prend tel quel. Voir [Le lieu de travail et l'ensemble](#le-lieu-de-travail-et-lensemble).
 
 **L'écran de travail** se lit de gauche à droite :
 
@@ -729,7 +736,7 @@ Les coches sont gardées pour ce modèle, sur cet appareil. **Quand un réglage 
 
 ## Lire tout un modèle EdgeTX
 
-Le bouton **Modèle** de la barre du haut, ou **Lire un modèle EdgeTX** sur l'écran d'accueil, ouvre la page **Modèle** : tout le paramétrage d'un modèle EdgeTX, en clair, et les réglages de la radio. Sur cette page, le même bouton s'appelle **Boutons** : il ramène à la configuration des boutons, telle qu'elle était (Échap aussi) ; le modèle ouvert et ses modifications en attente restent là.
+Le bouton **Modèle** de la barre du haut ouvre la page **Modèle** : tout le paramétrage d'un modèle EdgeTX, en clair, et les réglages de la radio. Sur cette page, le même bouton s'appelle **Boutons** : il ramène à la configuration des boutons, telle qu'elle était (Échap aussi) ; le modèle ouvert et ses modifications en attente restent là.
 
 ![Page Modèle : la voie CH5 et ce qui la commande](img/editor_model.jpg)
 
@@ -980,7 +987,7 @@ Les réglages sont repliés par thème. Touchez une ligne pour l'ouvrir ; ce qui
 
 ### L'affichage simplifié
 
-L'affichage **Simplifié** montre les réglages courants et replie les autres. Il se choisit sur l'écran d'accueil ou dans les réglages de l'outil, et reste choisi sur cet appareil.
+L'affichage **Simplifié** montre les réglages courants et replie les autres. Il se choisit dans les réglages de l'outil, et reste choisi sur cet appareil.
 
 - **Page Boutons** : dans chaque cadre, les réglages les moins courants sont sous une seule ligne, **Options avancées**. La ligne nomme ceux que votre fichier utilise ; un clic les ouvre.
 - **Page Modèle** : neuf parties sont affichées. **Plus de parties** ouvre les autres (inters logiques, entrées, mixages, sorties, phases de vol, variables, fonctions spéciales, tout le fichier). Une partie qui contient une modification en attente reste affichée.
@@ -1055,6 +1062,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.23.0 | **Page d'accueil refaite** : une question, deux réponses, **Dans ma radio** ou **Déjà sur cet appareil**. **Copie de la radio** guidée en trois étapes : fichiers copiés, relus et comparés ; une copie existante n'est jamais remplacée. **Reprendre**, tout en haut, rouvre tout en une touche, y compris les modifications pas encore sauvegardées ; ouvrir autre chose demande d'abord ce qu'il faut en faire. **Démo isolée** : rien n'est enregistré, vos fichiers et vos réglages reviennent tels quels en la quittant. **Sur quoi vous travaillez** : le modèle, son dossier et « sauvegardé » ou « non sauvegardé » toujours visibles, aussi sur téléphone. |
 | 0.22.3 | **Réglages de l'outil et documentation** : les deux s'ouvrent sur toute la page. Une flèche, à la place exacte de la clé ou du livre, revient à la page précédente ; la croix, à droite, ramène directement à la page de départ (Boutons ou Modèle). **Groupes** : quand un groupe est un choix (un profil de réglages), un bouton se règle par le nom du choix (PIDMIN, PIDMID, PIDMAX) et non par une valeur en µs ; deux boutons échangent leurs choix, le nom peut être changé, la valeur exacte est sous les réglages avancés. Sur les petits téléphones, les valeurs ne se touchent plus. **EdgeTX 2.12.6** : format des fichiers vérifié sur les sources (inchangé pour les radios déjà connues), RadioMaster GX10 ajoutée, nouvel arrêt des trims étendus dans le TEST. |
 | 0.22.2 | **Lumières** : la lumière d'une touche est toujours celle de ce que l'écran dessine ; une touche à impulsion reprend sa couleur dès qu'elle est relâchée, même si autre chose bouge à l'écran. **Réglages de l'outil** (clé) : ils s'ouvrent sur toute la page, et leur croix prend exactement la place de la clé ; les fermer ramène au panneau de l'engrenage. **Groupes** : sous un bouton, le nom de sa ligne dans le modèle (PIDMIN, PIDMID, PIDMAX…) au lieu d'une impulsion en µs, en caractères plus petits ; l'impulsion reste dans le curseur et dans la bulle d'aide. **Grands écrans** : la page Modèle utilise toute la largeur : cartes côte à côte, radio plus grande dans **Relier**, tout le TEST d'un seul coup d'œil. |
 | 0.22.1 | **Adresse d'essai** (`#demo`) : l'exemple s'ouvre avec un vrai modèle de drone ; les valeurs des boutons, **Relier**, les manches et toute la page Modèle s'essaient sans radio. Sans réglages de radio, le modèle est lu pour la radio choisie dans l'éditeur. |

@@ -124,6 +124,12 @@ ui49:names      15  python3 test/ui49.py names
 ui49:choice     40  python3 test/ui49.py choice
 ui49:narrow     30  python3 test/ui49.py narrow
 ui49:wide       60  python3 test/ui49.py wide
+ui50:first        45  python3 test/ui50.py first
+ui50:resume       20  python3 test/ui50.py resume
+ui50:draft        20  python3 test/ui50.py draft
+ui50:copy         62  python3 test/ui50.py copy
+ui50:demo         50  python3 test/ui50.py demo
+ui50:where        90  python3 test/ui50.py where
 render         124  python3 test/render.py
 uiinstall       17  python3 test/uiinstall.py
 app_pwa          6  python3 test/app_pwa.py

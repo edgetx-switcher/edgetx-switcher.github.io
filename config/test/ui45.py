@@ -79,7 +79,7 @@ async def f_langs(b, url, errs):
         pack = json.load(open(paths.ROOT / 'src' / 'lang' / (l + '.json'), encoding='utf-8')) if l not in ('en', 'fr') else None
         for o in (dict(viewport={'width':1280, 'height':860}), dict(viewport={'width':390, 'height':844}, has_touch=True, is_mobile=True)):
             tag = l + (' phone' if o.get('is_mobile') else ''); ctx, pg = await page(b, errs, l, **o); await start(pg, url); check(await ev(pg, 'document.documentElement.lang') == l and await ev(pg, 'document.documentElement.dir') == ('rtl' if l == 'ar' else 'ltr'), 'language and direction, ' + tag)
-            if pack: check(txt(pack['ui']['wPlace']) in txt(await pg.inner_text('#welcome')) and keys['ui']['wPlace'] not in await pg.inner_text('#welcome'), 'the welcome page speaks ' + l)
+            if pack: check(txt(pack['ui']['wHere']) in txt(await pg.inner_text('#welcome')) and keys['ui']['wHere'] not in await pg.inner_text('#welcome'), 'the welcome page speaks ' + l)
             r = await ev(pg, LOOK); check(not r, 'welcome, %s %r' % (tag, r)); await place_with(pg, 'SD', his()); await settle(pg, 500); r = await ev(pg, LOOK); check(not r, 'buttons, %s %r' % (tag, r))
             for i in range(4):
                 if await pg.locator('#menus button').count() > i: await ev(pg, "i => document.querySelectorAll('#menus button')[i].click()", i); await settle(pg, 150); r = await ev(pg, LOOK); check(not r, 'menu %d, %s %r' % (i, tag, r))

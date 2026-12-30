@@ -40,7 +40,7 @@ async def main():
             inp = pg.locator('#insp input.in').first; await inp.fill(v); await pg.wait_for_timeout(250)
 
         # ---- 1. a lone file opened from the computer: Save ----
-        await pg.click('text=Ouvrir mon fichier'); await pg.wait_for_timeout(800)
+        await pg.click('#wMore'); await pg.click('#wOpen'); await pg.wait_for_timeout(800)
         await pg.click('#bSave'); await pg.wait_for_timeout(300)
         m = await modal()
         check('Sauvegarder' in m and 'Exporter une copie sous' in m and 'Sauvegarde complète' in m, 'export menu: three choices')

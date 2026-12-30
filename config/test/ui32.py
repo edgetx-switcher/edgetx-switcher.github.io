@@ -48,7 +48,7 @@ async def dlg(pg):
 async def btn(pg, label):
     await pg.locator('#modal footer button', has_text=label).click(); await pg.wait_for_timeout(500)
 async def open_place(pg, name):
-    await pick(pg, name); await pg.click('#wPlace'); await pg.wait_for_timeout(300); await pg.click('#wsPickDir'); await pg.wait_for_timeout(1200)
+    await pick(pg, name); await pg.click('#wPlace'); await pg.wait_for_timeout(1500)
 async def sec(pg, k): await pg.click('.mvtab[data-sec=%s]' % k); await pg.wait_for_timeout(200)
 async def ok_form(pg): await pg.click('#mvFormOk'); await pg.wait_for_timeout(300)
 async def body(pg): return await pg.locator('#mvBody').inner_text()

@@ -28,7 +28,7 @@ async def main():
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(300)
         await pg.evaluate('(t) => { __fs.text = t; }', tiny)
-        await pg.click('text=Ouvrir mon fichier'); await pg.wait_for_timeout(900)
+        await pg.click('#wMore'); await pg.click('#wOpen'); await pg.wait_for_timeout(900)
         check(await pg.locator('.mchip[data-view=topbar]').count() == 1, 'top bar chip there before touch mode too (since 0.8.2)')
         await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         await pg.click('.mchip[data-view=general]'); await pg.wait_for_timeout(300)
@@ -101,7 +101,7 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(300)
         t2 = tiny.replace('[GENERAL]\n', '[GENERAL]\nTOUCH = ON\nTRIMS = ON\n', 1) + '\n[TOPBAR]\nZONE = RADIO, 1\nZONE = VALUE, 1, tx-voltage, BAT\nZONE = SWITCH, 2, !SC-, AUDIO ON, 64D264, AUDIO OFF, FF6464\nZONE = PAGE, 1\nZONE = TIME, 1\n'
         await pg.evaluate('(t) => { __fs.text = t; }', t2)
-        await pg.click('text=Ouvrir mon fichier'); await pg.wait_for_timeout(900)
+        await pg.click('#wMore'); await pg.click('#wOpen'); await pg.wait_for_timeout(900)
         check(await pg.locator('#bCheck').get_attribute('aria-label') == 'Prêt pour la radio', 'phone: file with touch mode ready')
         await pg.click('.mchip >> nth=3'); await pg.wait_for_timeout(400)
         check(await pg.locator('#insp .tbrow').count() == 5, 'phone: top bar view')

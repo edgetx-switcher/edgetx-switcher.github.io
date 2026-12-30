@@ -12,7 +12,7 @@ async def main():
     pg=await ctx.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     await pg.goto(URL); await pg.wait_for_timeout(300)
     async with pg.expect_file_chooser() as fc:
-      await pg.click('text=Ouvrir mon fichier')
+      await pg.click('#wMore'); await pg.click('#wOpen')
     await (await fc.value).set_files(TINY); await pg.wait_for_timeout(800)
     await pg.screenshot(path=f'{SHOTS}/50_wide.png')
     # 4 buttons
@@ -30,7 +30,7 @@ async def main():
     # close -> welcome
     await pg.click('#bClose'); await pg.wait_for_timeout(400)
     if await pg.locator('#modal.open').count(): await pg.click('#modal button.pri'); await pg.wait_for_timeout(300)
-    print('welcome resume:', await pg.locator('.card.resume').inner_text())
+    print('welcome resume:', await pg.locator('#wResume').inner_text())
     await pg.reload(); await pg.wait_for_timeout(600)
     print('after reload welcome:', await pg.locator('#welcome').is_visible())
     await pg.click('#bTool'); await pg.select_option('#uiLang', 'en'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200); await pg.reload(); await pg.wait_for_timeout(500)
@@ -40,7 +40,7 @@ async def main():
     for attempt in range(3):
         if await pg.locator('#app').is_visible(): break
         try:
-            await pg.wait_for_selector('.card.resume button.pri', timeout=8000); await pg.click('.card.resume button.pri', timeout=8000); break
+            await pg.wait_for_selector('#wResume', timeout=8000); await pg.click('#wResume', timeout=8000); break
         except Exception:
             if attempt == 2: raise
             await pg.reload(); await pg.wait_for_timeout(1000); await pg.click('#bTool'); await pg.select_option('#uiLang', 'fr'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(800)

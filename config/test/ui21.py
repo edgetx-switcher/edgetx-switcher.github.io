@@ -62,9 +62,9 @@ async def main():
         check(await pg.locator('#welcome').is_visible(), 'start without the card allowed: the welcome screen is shown')
         check(not await pg.locator('#stage').is_visible(), 'no model opened half-way (no black screen without its background)')
         check(await pg.evaluate('__asks') == 0, 'nothing is asked before a touch')
-        check(await pg.locator('.card.resume button:text-is("Tout reprendre")').count() == 1, '"Tout reprendre" offered')
+        check(await pg.locator('#wResume').count() == 1, 'one button takes everything up again')
         await pg.screenshot(path=f'{SHOTS}/210_start_pending.png')
-        await pg.tap('.card.resume button:text-is("Tout reprendre")'); await pg.wait_for_timeout(1500)
+        await pg.tap('#wResume'); await pg.wait_for_timeout(1500)
         check(await pg.evaluate('__asks') == 1, 'one touch: the folder is asked once')
         check(await pg.locator('#stage').is_visible() and await pg.locator('#strip .key', has_text='PWR1').count() == 1, 'the last file is opened from the card')
         red_share = await pg.evaluate('''() => { const c = document.querySelector('#scr'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0;
@@ -192,7 +192,7 @@ async def main():
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(300)
         async with pg.expect_file_chooser() as fc:
-            await pg.click('text=Ouvrir mon fichier')
+            await pg.click('#wMore'); await pg.click('#wOpen')
         await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
         check(await pg.locator('#bQuit').is_visible(), 'computer: Quit button shown')
         # quit (0.7.9): changes not saved → one question, Stay by default; confirmed → changes given up, page closes
@@ -214,8 +214,8 @@ async def main():
         # a narrow window on a computer, large text: the whole top bar fits, Quit included
         await pg.evaluate("() => { const p = JSON.parse(localStorage.getItem('etxm.prefs') || '{}'); p.big = true; localStorage.setItem('etxm.prefs', JSON.stringify(p)); }")
         await pg.set_viewport_size({'width': 412, 'height': 860}); await pg.reload(); await pg.wait_for_timeout(900)
-        if await pg.locator('.card.resume button.pri').count():
-            await pg.click('.card.resume button.pri'); await pg.wait_for_timeout(900)
+        if await pg.locator('#wResume').count():
+            await pg.click('#wResume'); await pg.wait_for_timeout(900)
         for sel in ('#bOpen', '#bUndo', '#bRedo', '#bCheck', '#bSave', '#bClose', '#bTool', '#bQuit'):
             bb = await pg.locator(sel).bounding_box()
             check(bb and bb['x'] >= 0 and bb['x'] + bb['width'] <= 412.5 and bb['width'] >= 28, 'narrow computer window, large text: %s inside (%r)' % (sel, bb and round(bb['x'] + bb['width'])))

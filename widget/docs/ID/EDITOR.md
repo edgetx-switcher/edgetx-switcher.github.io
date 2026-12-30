@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Panduan editor
 
-Versi 0.22.3
+Versi 0.23.0
 
 > Panduan ini diterjemahkan dengan bantuan AI dan belum diperiksa oleh penutur asli. Bila ragu, panduan dalam bahasa [Inggris](../EN/EDITOR.md) dan [Prancis](../FR/EDITOR.md) menjadi rujukan. Nama menu EdgeTX tetap dalam bahasa Inggris. Gambar-gambar menampilkan editor dalam bahasa Inggris.
 
@@ -60,7 +60,7 @@ Editor bersifat opsional: berkas pengaturan tetap berupa teks biasa yang dapat d
 > 🔒 **Berkas dan pengaturan Anda tidak pernah meninggalkan perangkat Anda. Tidak ada yang dikirim lewat Internet.**
 > Editor dipasang sekali, lalu berjalan tanpa sambungan, bahkan dalam mode pesawat.
 
-Layar sambutan editor juga menampilkan langkah-langkah ini, dengan yang untuk perangkat Anda lebih dulu, sampai editor terpasang.
+Jika peramban menawarkannya, halaman awal juga menampilkan tombol **Pasang aplikasi**.
 
 Ada dua cara memasangnya, sesuai pilihan Anda:
 
@@ -104,10 +104,10 @@ Di ponsel, berkas yang disimpan masuk ke folder **Downloads**. Lalu salin ke fol
 **Lebih banyak ruang untuk layar transmitter:**
 - tombol **⛶ Full screen** di bilah atas menyembunyikan bilah alamat peramban dan bilah ponsel; tombol yang sama (atau gerakan Kembali) mengakhirinya;
 - tab **Global · Footer · Status** hanya tampil saat halaman berada di paling atas: tab menghilang begitu Anda menggulir turun beberapa piksel, dan kembali saat Anda menggulir ke paling atas; bilah atas selalu terlihat;
-- bilah hanya menyisakan tombol tindakan yang berbagi lebarnya, bahkan dengan teks besar: nama berkas tampil di pratinjau, sedangkan bahasa, dokumentasi, log, dan pengaturan alat ada di balik roda gigi ⚙️; titik oranye pada **Simpan · Ekspor** menandakan perubahan yang belum disimpan;
+- bilah hanya menyisakan tombol tindakan yang berbagi lebarnya, bahkan dengan teks besar: model, foldernya, dan keadaannya (tersimpan atau belum) ada di satu baris tepat di bawah bilah, sedangkan bahasa, dokumentasi, log, dan pengaturan alat ada di balik roda gigi ⚙️; titik oranye pada **Simpan · Ekspor** menandakan perubahan yang belum disimpan;
 - teks bantuan yang panjang diringkas menjadi beberapa kata diikuti **?**: sentuh untuk membaca seluruh bantuan.
 
-**Akses kartu SD di Android.** Chrome di Android meminta lagi akses ke folder kartu SD setiap kali editor dibuka: itu aturan keamanan peramban yang tidak dapat dihapus editor. Karena itu, saat dibuka layar sambutan menawarkan **Lanjutkan semua**: satu sentuhan mengizinkan folder, lalu membuka kembali berkas terakhir Anda dengan gambar latar kartu.
+**Akses kartu SD di Android.** Chrome di Android meminta lagi akses ke folder kartu SD setiap kali editor dibuka: itu aturan keamanan peramban yang tidak dapat dihapus editor. Karena itu, di halaman awal, satu sentuhan pada **Lanjutkan** mengizinkan folder lalu membuka kembali pekerjaan Anda: model, gambar latarnya, dan perubahan yang belum disimpan.
 
 Jari pada tombol SW1 sampai SW6 menggulir halaman, seperti di tempat lain. Tekanan lama pada sebuah tombol tetap menyalinnya.
 
@@ -178,23 +178,30 @@ Di komputer, klik ganda `index.html` membuka editor di peramban. Ini praktis unt
 
 ## Langkah pertama
 
-Saat dibuka, editor menawarkan titik awal berikut.
+Saat dibuka, editor mengajukan satu pertanyaan saja: di mana berkas transmitter Anda?
 
 | Pilihan | Untuk |
 | --- | --- |
-| 📂 **Buka tempat kerja saya** | Memilih struktur Companion atau transmitter yang tersambung lewat USB: tombol, model, dan pengaturan dibaca bersama. Daftar menampilkan model di kartu beserta berkasnya, dan yang belum punya berkas; jika hanya ada satu, ia terbuka sendiri. |
-| 📄 **Buka file saya** | Model lain di tempat kerja atau, tanpa tempat kerja, berkas tombol `.txt` tersendiri. |
-| ⭐ **Mulai dari contoh** | Mulai dari contoh berkomentar: lima halaman, menu Footer, dan tabel status. |
-| 🧩 **Mulai dari profil** | Memilih profil siap pakai: quad, tinywhoop, pesawat, glider, helikopter, mobil… |
-| ➕ **File baru** | Mulai dari satu halaman berisi enam tombol tunggal. |
+| **Di radio saya** | Tiga langkah: hubungkan transmitter, pilih drive-nya, pilih tempat menyimpan salinan. Berkas disalin, lalu dibaca ulang dan dibandingkan. Log, tangkapan layar, firmware, dan suara bahasa lain tidak ikut disalin. Salinan yang sudah ada tidak pernah diganti. **Bekerja langsung di radio, tanpa salinan** membuka kartunya langsung. |
+| **Sudah ada di perangkat ini** | Pilih foldernya: salinan kartu SD atau struktur Companion. Tombol, model, dan pengaturan dibaca bersama. Jika hanya ada satu model, model itu terbuka sendiri; jika tidak, daftar menampilkannya. |
+| **Coba tanpa radio** | Demo: satu model lengkap untuk mencoba semuanya. Tidak ada yang disimpan, dan berkas serta pengaturan Anda disisihkan. **Keluar dari demo** mengembalikannya seperti semula. |
+| **Buka dengan cara lain** | Cadangan lengkap, cadangan Companion (`.etx`), model (`.yml`), satu berkas tombol saja (`.txt`), profil siap pakai (quad, tinywhoop, pesawat, glider, helikopter, mobil…), berkas baru, atau berkas yang sudah disimpan di perangkat ini. |
 
 ![Layar awal editor](../EN/img/editor_home.jpg)
+
+![Menyalin file radio](../EN/img/editor_steps.jpg)
+
+**Berikutnya.** Di bagian paling atas, tombol besar **Lanjutkan** menampilkan model, foldernya, dan tanggalnya: tombol ini membuka kembali semuanya, termasuk perubahan yang belum disimpan. **Pilih model lain** menampilkan model lain di folder yang sama. Jika ada perubahan yang menunggu, editor bertanya dulu sebelum membuka yang lain.
+
+![Lanjutkan](../EN/img/editor_resume.jpg)
+
+**Apa yang sedang Anda kerjakan.** Model, foldernya, dan tulisan “tersimpan” atau “belum disimpan” selalu terlihat, di halaman Tombol dan di halaman Model: di samping nama pada bilah atas, atau di satu baris tepat di bawahnya pada ponsel dan jendela sempit. Sentuh baris itu untuk membuka yang lain.
 
 Setelah itu, semuanya ada di dua menu bilah atas, **Buka · Impor** dan **Simpan · Ekspor**, sama di halaman Tombol dan halaman Model. Anda juga dapat menjatuhkan berkas `.txt` atau cadangan lengkap ke halaman. Saat pertama kali dijalankan, tur singkat memperkenalkan layar; tur dapat ditampilkan lagi dari pengaturan alat.
 
 Untuk mengakses kartu SD, sambungkan transmitter lewat USB dan pilih mode **USB Storage** di transmitter: kartu muncul seperti flashdisk USB.
 
-**Tempat kerja.** Inilah folder tempat editor membaca semuanya dan tempat **Simpan** menulis semuanya: struktur EdgeTX Companion di komputer, atau kartu SD transmitter itu sendiri (drive seperti `E:`). Pilih dengan **Buka tempat kerja saya**, menu **Buka · Impor**, atau pengaturan alat (⚙️ > 🔧). Editor memeriksa apakah folder yang dipilih adalah direktori utama kartu EdgeTX (berkas `edgetx.sdcard.version`, folder `MODELS`, `SCRIPTS`…); jika bukan, ia memberi tahu, dan **Tetap gunakan** memakainya apa adanya. Lihat [Tempat kerja dan set](#tempat-kerja-dan-set).
+**Tempat kerja.** Inilah folder tempat editor membaca semuanya dan tempat **Simpan** menulis semuanya: struktur EdgeTX Companion di komputer, atau kartu SD transmitter itu sendiri (drive seperti `E:`). Pilih di halaman awal, menu **Buka · Impor**, atau pengaturan alat (⚙️ > 🔧). Editor memeriksa apakah folder yang dipilih adalah direktori utama kartu EdgeTX (berkas `edgetx.sdcard.version`, folder `MODELS`, `SCRIPTS`…); jika bukan, ia memberi tahu, dan **Tetap gunakan** memakainya apa adanya. Lihat [Tempat kerja dan set](#tempat-kerja-dan-set).
 
 **Layar kerja** dibaca dari kiri ke kanan:
 
@@ -731,7 +738,7 @@ Centangnya disimpan untuk model ini, di perangkat ini. **Bila sebuah pengaturan 
 
 ## Membaca model EdgeTX secara utuh
 
-Tombol **Model** pada bilah atas, atau **Baca model EdgeTX** di layar awal, membuka halaman **Model**: semua pengaturan model EdgeTX dengan kata-kata sederhana, dan pengaturan transmitter. Di halaman ini, tombol yang sama bernama **Tombol**: ia mengembalikan konfigurasi tombol seperti semula (Esc juga); model yang terbuka dan perubahannya yang menunggu tetap di sana.
+Tombol **Model** pada bilah atas membuka halaman **Model**: semua pengaturan model EdgeTX dengan kata-kata sederhana, dan pengaturan transmitter. Di halaman ini, tombol yang sama bernama **Tombol**: ia mengembalikan konfigurasi tombol seperti semula (Esc juga); model yang terbuka dan perubahannya yang menunggu tetap di sana.
 
 ![Halaman Model: kanal CH5 dan yang mengendalikannya](../EN/img/editor_model.jpg)
 
@@ -982,7 +989,7 @@ Pengaturan dilipat menurut tema. Sentuh sebuah baris untuk membukanya; yang dipi
 
 ### Tampilan sederhana
 
-Tampilan **Sederhana** menampilkan pengaturan yang umum dan melipat yang lain. Ia dipilih di layar awal atau di pengaturan alat, dan tetap terpilih di perangkat ini.
+Tampilan **Sederhana** menampilkan pengaturan yang umum dan melipat yang lain. Ia dipilih di pengaturan alat, dan tetap terpilih di perangkat ini.
 
 - **Halaman Tombol**: di tiap bingkai, pengaturan yang lebih jarang berada di bawah satu baris, **Opsi lanjutan**. Baris itu menyebutkan yang dipakai berkas Anda; klik membukanya.
 - **Halaman Model**: sembilan bagian ditampilkan. **Bagian lainnya** membuka yang lain (logical switch, input, mix, output, mode terbang, variabel, special function, seluruh berkas). Bagian dengan perubahan yang menunggu tetap tampil.

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Instrukcja edytora
 
-Wersja 0.22.3
+Wersja 0.23.0
 
 > Ta instrukcja została przetłumaczona z pomocą AI i nie była sprawdzona przez native speakera. W razie wątpliwości wiążące są instrukcje po [angielsku](../EN/EDITOR.md) i [francusku](../FR/EDITOR.md). Nazwy menu EdgeTX pozostają po angielsku. Obrazy pokazują edytor po angielsku.
 
@@ -60,7 +60,7 @@ Edytor jest opcjonalny: plik ustawień pozostaje zwykłym tekstem, który może 
 > 🔒 **Twoje pliki i ustawienia nigdy nie opuszczają twojego urządzenia. Nic nie jest wysyłane przez internet.**
 > Edytor instaluje się raz, a potem działa bez połączenia, nawet w trybie samolotowym.
 
-Ekran powitalny edytora też pokazuje te kroki, najpierw te dla twojego urządzenia, dopóki edytor nie zostanie zainstalowany.
+Gdy przeglądarka to proponuje, strona startowa pokazuje także przycisk **Zainstaluj aplikację**.
 
 Są dwa sposoby instalacji, do wyboru:
 
@@ -104,10 +104,10 @@ Na telefonie zapisane pliki trafiają do folderu **Downloads**. Skopiuj je potem
 **Więcej miejsca na ekran aparatury:**
 - przycisk **⛶ Full screen** na górnym pasku ukrywa pasek adresu przeglądarki i pasek telefonu; ten sam przycisk (lub gest Wstecz) kończy ten tryb;
 - karty **Ogólne · Footer · Stan** widać tylko na samej górze strony: znikają po przewinięciu o kilka pikseli w dół i wracają po przewinięciu na samą górę; górny pasek jest zawsze widoczny;
-- na pasku są tylko przyciski działań, dzielące jego szerokość, nawet przy dużym tekście: nazwa pliku jest w podglądzie, a język, dokumentacja, dziennik i ustawienia narzędzia są pod kołem zębatym ⚙️; pomarańczowa kropka na **Zapisz · Eksportuj** oznacza niezapisane zmiany;
+- na pasku są tylko przyciski działań, dzielące jego szerokość, nawet przy dużym tekście: model, jego folder i stan (zapisany lub nie) są w wierszu tuż pod paskiem, a język, dokumentacja, dziennik i ustawienia narzędzia są pod kołem zębatym ⚙️; pomarańczowa kropka na **Zapisz · Eksportuj** oznacza niezapisane zmiany;
 - długie teksty pomocy są streszczone w kilku słowach, po których jest **?**: dotknij go, aby przeczytać całą pomoc.
 
-**Dostęp do karty SD na Androidzie.** Chrome na Androidzie przy każdym otwarciu edytora na nowo pyta o dostęp do folderu karty SD: to zasada bezpieczeństwa przeglądarki, której edytor nie może wyłączyć. Dlatego przy otwarciu ekran powitalny proponuje **Wznów wszystko**: jedno dotknięcie zezwala na folder i ponownie otwiera ostatni plik z obrazem tła z karty.
+**Dostęp do karty SD na Androidzie.** Chrome na Androidzie przy każdym otwarciu edytora na nowo pyta o dostęp do folderu karty SD: to zasada bezpieczeństwa przeglądarki, której edytor nie może wyłączyć. Dlatego na stronie startowej jedno dotknięcie **Wznów** zezwala na folder i ponownie otwiera Twoją pracę: model, jego obraz tła i jeszcze niezapisane zmiany.
 
 Palec na klawiszach SW1–SW6 przewija stronę, jak wszędzie. Długie naciśnięcie klawisza nadal go kopiuje.
 
@@ -178,23 +178,30 @@ Na komputerze dwukrotne kliknięcie `index.html` otwiera edytor w przeglądarce.
 
 ## Pierwsze kroki
 
-Po otwarciu edytor proponuje te punkty wyjścia.
+Po otwarciu edytor zadaje jedno pytanie: gdzie są pliki Twojej aparatury?
 
 | Wybór | Do czego |
 | --- | --- |
-| 📂 **Otwórz moje miejsce pracy** | Wybór struktury Companion lub aparatury podłączonej przez USB: przyciski, model i ustawienia są czytane razem. Lista pokazuje modele z karty z ich plikami oraz te, które jeszcze go nie mają; jeśli jest tylko jeden, otwiera się sam. |
-| 📄 **Otwórz mój plik** | Inny model z miejsca pracy albo, bez miejsca pracy, pojedynczy plik przycisków `.txt`. |
-| ⭐ **Zacznij od przykładu** | Start od przykładu z komentarzami: pięć stron, menu Footer i tabela stanu. |
-| 🧩 **Zacznij od profilu** | Wybór gotowego profilu: quad, tinywhoop, samolot, szybowiec, śmigłowiec, samochód… |
-| ➕ **Nowy plik** | Start od strony z sześcioma pojedynczymi przyciskami. |
+| **W mojej aparaturze** | Trzy kroki: podłączyć aparaturę, wybrać jej dysk, wybrać miejsce na kopię. Pliki są kopiowane, potem ponownie czytane i porównywane. Dzienniki, zrzuty ekranu, firmware i głosy innych języków są pomijane. Istniejąca kopia nigdy nie jest zastępowana. **Pracuj bezpośrednio w aparaturze, bez kopii** otwiera samą kartę. |
+| **Już na tym urządzeniu** | Wybór folderu: kopia karty SD albo struktura Companion. Przyciski, model i ustawienia są czytane razem. Jeśli jest tylko jeden model, otwiera się sam; w przeciwnym razie pokazuje je lista. |
+| **Wypróbuj bez aparatury** | Demo: kompletny model, na którym można wypróbować wszystko. Nic nie jest zapisywane, a Twoje pliki i ustawienia są odłożone na bok. **Wyjdź z demo** przywraca je bez zmian. |
+| **Otwórz inaczej** | Pełna kopia zapasowa, kopia z Companion (`.etx`), model (`.yml`), sam plik przycisków (`.txt`), gotowy profil (quad, tinywhoop, samolot, szybowiec, śmigłowiec, samochód…), nowy plik albo plik już przechowywany na tym urządzeniu. |
 
 ![Ekran startowy edytora](../EN/img/editor_home.jpg)
+
+![Kopiowanie plików aparatury](../EN/img/editor_steps.jpg)
+
+**Następnym razem.** Na samej górze strony duży przycisk **Wznów** pokazuje model, jego folder i datę: otwiera wszystko ponownie, także jeszcze niezapisane zmiany. **Wybierz inny model** pokazuje inne modele z tego samego folderu. Gdy czekają zmiany, edytor pyta, co z nimi zrobić, zanim otworzy coś innego.
+
+![Wznów](../EN/img/editor_resume.jpg)
+
+**Nad czym pracujesz.** Model, jego folder i napis „zapisane” lub „niezapisane” są zawsze widoczne, na stronie Przyciski i na stronie Model: obok nazwy na górnym pasku albo w wierszu tuż pod nim na telefonie i w wąskim oknie. Dotknij tego wiersza, aby otworzyć coś innego.
 
 Później wszystko jest w dwóch menu na górnym pasku, **Otwórz · Importuj** i **Zapisz · Eksportuj**, takich samych na stronie Przyciski i na stronie Model. Możesz też upuścić na stronę plik `.txt` lub pełną kopię zapasową. Przy pierwszym uruchomieniu krótki przewodnik przedstawia ekran; można go pokazać ponownie z ustawień narzędzia.
 
 Aby dostać się do karty SD, podłącz aparaturę przez USB i wybierz na niej tryb **USB Storage**: karta pojawia się jak pendrive.
 
-**Miejsce pracy.** To folder, z którego edytor wszystko czyta i do którego **Zapisz** wszystko zapisuje: struktura EdgeTX Companion na komputerze albo sama karta SD aparatury (dysk taki jak `E:`). Wybierz je przez **Otwórz moje miejsce pracy**, menu **Otwórz · Importuj** lub ustawienia narzędzia (⚙️ > 🔧). Edytor sprawdza, czy wybrany folder jest katalogiem głównym karty EdgeTX (plik `edgetx.sdcard.version`, foldery `MODELS`, `SCRIPTS`…); jeśli nie, mówi o tym, a **Użyj mimo to** przyjmuje go takim, jaki jest. Zob. [Miejsce pracy i zestaw](#miejsce-pracy-i-zestaw).
+**Miejsce pracy.** To folder, z którego edytor wszystko czyta i do którego **Zapisz** wszystko zapisuje: struktura EdgeTX Companion na komputerze albo sama karta SD aparatury (dysk taki jak `E:`). Wybierz je na stronie startowej, przez menu **Otwórz · Importuj** lub ustawienia narzędzia (⚙️ > 🔧). Edytor sprawdza, czy wybrany folder jest katalogiem głównym karty EdgeTX (plik `edgetx.sdcard.version`, foldery `MODELS`, `SCRIPTS`…); jeśli nie, mówi o tym, a **Użyj mimo to** przyjmuje go takim, jaki jest. Zob. [Miejsce pracy i zestaw](#miejsce-pracy-i-zestaw).
 
 **Ekran roboczy** czyta się od lewej do prawej:
 
@@ -731,7 +738,7 @@ Odhaczenia są przechowywane dla tego modelu, na tym urządzeniu. **Gdy zmienia 
 
 ## Odczyt całego modelu EdgeTX
 
-Przycisk **Model** na górnym pasku albo **Odczyt modelu EdgeTX** na ekranie powitalnym otwiera stronę **Model**: wszystkie ustawienia modelu EdgeTX zwykłymi słowami oraz ustawienia aparatury. Na tej stronie ten sam przycisk nazywa się **Przyciski**: przywraca konfigurację przycisków taką, jaka była (Esc także); otwarty model i jego oczekujące zmiany tam zostają.
+Przycisk **Model** na górnym pasku otwiera stronę **Model**: wszystkie ustawienia modelu EdgeTX zwykłymi słowami oraz ustawienia aparatury. Na tej stronie ten sam przycisk nazywa się **Przyciski**: przywraca konfigurację przycisków taką, jaka była (Esc także); otwarty model i jego oczekujące zmiany tam zostają.
 
 ![Strona Model: kanał CH5 i to, co nim steruje](../EN/img/editor_model.jpg)
 
@@ -982,7 +989,7 @@ Ustawienia są zwinięte według tematów. Dotknij wiersza, aby go otworzyć; to
 
 ### Widok uproszczony
 
-Widok **Uproszczone** pokazuje najczęstsze ustawienia i zwija pozostałe. Wybiera się go na ekranie powitalnym lub w ustawieniach narzędzia i pozostaje wybrany na tym urządzeniu.
+Widok **Uproszczone** pokazuje najczęstsze ustawienia i zwija pozostałe. Wybiera się go w ustawieniach narzędzia i pozostaje wybrany na tym urządzeniu.
 
 - **Strona Przyciski**: w każdej ramce rzadsze ustawienia są pod jednym wierszem, **Opcje zaawansowane**. Wiersz wymienia te, których używa twój plik; kliknięcie je otwiera.
 - **Strona Model**: pokazanych jest dziewięć części. **Więcej części** otwiera pozostałe (przełączniki logiczne, wejścia, miksery, wyjścia, fazy lotu, zmienne, funkcje specjalne, cały plik). Część z oczekującą zmianą pozostaje widoczna.

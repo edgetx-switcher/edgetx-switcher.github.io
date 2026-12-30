@@ -64,8 +64,7 @@ async def msg(pg):
 async def place_with(pg, name, files, wait=1200):
     """a fake EdgeTX card made the working place from the welcome page; its only set opens at once"""
     await pg.evaluate('([n, f]) => { const t = __tree(n, f); window["__" + n.toLowerCase().replace(/[^a-z0-9]/g, "")] = t; window.__pick = t; }', [name, files])
-    await pg.click('#wPlace'); await pg.wait_for_timeout(300)
-    await pg.click('#wsPickDir'); await pg.wait_for_timeout(wait)
+    await pg.click('#wPlace'); await pg.wait_for_timeout(wait + 300)
 
 
 async def model_place(pg, files, txt=None, name='SD'):

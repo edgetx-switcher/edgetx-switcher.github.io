@@ -29,7 +29,7 @@ async def iphone(b, lang):
     fr = lang.startswith('fr')
     check(await pg.locator('#welcomePrivacy').is_visible(), '%s iPhone: privacy promise on the home screen' % lang)
     async with pg.expect_file_chooser() as fc:
-        await pg.click('text=' + ('Ouvrir mon fichier' if fr else 'Open my file'))
+        await pg.click('#wMore'); await pg.click('#wOpen')
     await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
     check(await pg.locator('#bFull').is_hidden(), '%s iPhone: no full-screen button where Safari has none' % lang)
     check(await pg.locator('#bInstall').is_hidden(), '%s iPhone: no install button (Safari: Share > Add to Home Screen)' % lang)

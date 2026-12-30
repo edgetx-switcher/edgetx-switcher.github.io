@@ -45,8 +45,8 @@ async def open_sd(pg, url, files, radio=None):
 
 async def import_yml(pg, path):
     """0.10.0: a lone model file imported (Open · Import > Import a complete backup…)"""
-    await pg.click('#bOpen'); await pg.wait_for_timeout(250)
-    async with pg.expect_file_chooser() as fc: await pg.click('#iArch')
+    home = await pg.locator('#wMore').is_visible(); await pg.click('#wMore' if home else '#bOpen'); await pg.wait_for_timeout(250)
+    async with pg.expect_file_chooser() as fc: await pg.click('#wArch' if home else '#iArch')
     await (await fc.value).set_files(path); await pg.wait_for_timeout(1200)
     if await pg.locator('#wsPick').count(): await pg.click('#wsPick .omodel >> nth=0'); await pg.wait_for_timeout(1200)
     await pg.click('#modal footer button.pri'); await pg.wait_for_timeout(600)

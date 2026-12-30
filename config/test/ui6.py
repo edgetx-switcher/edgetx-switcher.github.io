@@ -37,7 +37,7 @@ async def main():
         check(await pg.title() == 'EdgeTX Switcher Config', 'page title')
         check((await pg.locator('#brandName').inner_text()).strip() == 'EdgeTX Switcher Config', 'brand name')
         await pg.evaluate('(t) => { __fs.text = t; }', tiny)
-        await pg.click('text=Ouvrir mon fichier'); await pg.wait_for_timeout(1200)
+        await pg.click('#wMore'); await pg.click('#wOpen'); await pg.wait_for_timeout(1200)
         check(await pg.locator('.tour').count() == 1, 'tour shown on first visit')
         check('Étape 1 sur 3' in await pg.locator('.tbub').inner_text(), 'tour step 1')
         await pg.screenshot(path=f'{SHOTS}/60_tour1.png')
@@ -52,7 +52,7 @@ async def main():
         check(await pg.locator('.tour').count() == 0, 'tour not shown again')
         if not await pg.locator('#app').is_visible():
             await pg.evaluate('(t) => { __fs.text = t; }', tiny)
-            await pg.click('text=Ouvrir mon fichier'); await pg.wait_for_timeout(800)
+            await pg.click('#wMore'); await pg.click('#wOpen'); await pg.wait_for_timeout(800)
         check(await pg.locator('#bCheck').get_attribute('aria-label') == 'Prêt pour la radio', 'status: ready (aria-label)')
         check((await pg.locator('#bCheck').inner_text()).strip() == '', 'status: compact, no long label')
         check((await pg.locator('#bSave .lbl').inner_text()).strip() == 'Sauvegarder · Exporter', 'Save · Export button')
@@ -137,7 +137,7 @@ async def main():
         await ctx.add_init_script(NO_TOUR); await ctx.add_init_script(FAKE_FS); await ctx.add_init_script(BUSY_AUTO)
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(300)
-        await pg.click('text=Nouveau fichier'); await pg.wait_for_timeout(300)
+        await pg.click('#wMore'); await pg.click('#wNew'); await pg.wait_for_timeout(300)
         await pg.click('#modal button.pri'); await pg.wait_for_timeout(600)
         async def spans():
             return await pg.evaluate("[...document.querySelectorAll('#strip .bub.grp')].map(e => e.style.gridColumn.replace(/\\s/g, ''))")
@@ -206,7 +206,7 @@ async def main():
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(300)
         await pg.evaluate('(t) => { __fs.text = t; }', tiny)
-        await pg.click('text=Ouvrir mon fichier'); await pg.wait_for_timeout(900)
+        await pg.click('#wMore'); await pg.click('#wOpen'); await pg.wait_for_timeout(900)
         await pg.click('#bEdit'); await pg.wait_for_timeout(300)
         check('narrow' in (await pg.get_attribute('#strip', 'class')).split(), 'phone: narrow layout')
         g = pg.locator('#strip .bub.grp').first

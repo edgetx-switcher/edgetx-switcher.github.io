@@ -21,7 +21,7 @@ NO_PICK = 'delete window.showSaveFilePicker; delete window.showOpenFilePicker; d
 async def open_tiny(pg, URL):
     await pg.goto(URL); await pg.wait_for_timeout(300)
     async with pg.expect_file_chooser() as fc:
-        await pg.click('text=Ouvrir mon fichier')
+        await pg.click('#wMore'); await pg.click('#wOpen')
     await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
 
 TOP_OK = '''() => { const top = document.querySelector('.top'), R = e => e.getBoundingClientRect(), out = [];
@@ -107,8 +107,8 @@ async def main():
             await pg.evaluate("(b) => { const p = JSON.parse(localStorage.getItem('etxm.prefs') || '{}'); p.big = b; localStorage.setItem('etxm.prefs', JSON.stringify(p)); }", big)
             for w in (1024, 1100, 1280, 1440, 1600):
                 await pg.set_viewport_size({'width': w, 'height': 900}); await pg.reload(); await pg.wait_for_timeout(700)
-                if await pg.locator('.card.resume button.pri').count():
-                    await pg.click('.card.resume button.pri'); await pg.wait_for_timeout(800)
+                if await pg.locator('#wResume').count():
+                    await pg.click('#wResume'); await pg.wait_for_timeout(800)
                 r = await pg.evaluate(TOP_OK)
                 vis = await pg.evaluate("() => ['#bOpen', '#bSave', '#bTool', '#bQuit', '#bCheck', '#bClose'].every(s => document.querySelector(s).offsetParent)")
                 check(not r and vis, '%d px%s: top bar fits, nothing overlaps %s' % (w, ', large text' if big else '', r or ''))
@@ -122,8 +122,8 @@ async def main():
             await pg.evaluate("(b) => { const p = JSON.parse(localStorage.getItem('etxm.prefs') || '{}'); p.big = b; localStorage.setItem('etxm.prefs', JSON.stringify(p)); }", big)
             for w in (1024, 1400):
                 await pg.set_viewport_size({'width': w, 'height': 900}); await pg.reload(); await pg.wait_for_timeout(700)
-                if await pg.locator('.card.resume button.pri').count():
-                    await pg.click('.card.resume button.pri'); await pg.wait_for_timeout(800)
+                if await pg.locator('#wResume').count():
+                    await pg.click('#wResume'); await pg.wait_for_timeout(800)
                 for shape in ('round', 'square'):
                     await pg.evaluate("document.dispatchEvent(new KeyboardEvent('keydown', {key:',', ctrlKey:true, bubbles:true}))"); await pg.wait_for_timeout(300); await pg.evaluate(paths.UNFOLD)
                     await pg.locator('.shapepick [data-shape=%s]' % shape).click(); await pg.wait_for_timeout(150)

@@ -19,8 +19,8 @@ async def set_bg(pg):
     await (await fc.value).set_files(BG); await pg.wait_for_timeout(700)
     await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
 
-T = {'fr': {'open': 'Ouvrir mon fichier', 'edit': 'EDITION', 'sim': 'TEST', 'gen': 'Réglages généraux', 'dir': 'Choisir le répertoire…'},
-     'en': {'open': 'Open my file', 'edit': 'EDIT', 'sim': 'TEST', 'gen': 'General settings', 'dir': 'Choose the folder…'}}
+T = {'fr': {'my': 'Ma radio', 'edit': 'EDITION', 'sim': 'TEST', 'gen': 'Réglages généraux', 'dir': 'Choisir le répertoire…'},
+     'en': {'my': 'My radio', 'edit': 'EDIT', 'sim': 'TEST', 'gen': 'General settings', 'dir': 'Choose the folder…'}}
 
 
 async def shoot(pg, path, clip=None):
@@ -48,10 +48,16 @@ async def run(docs, lang):
             await pg.click('#bTool'); await pg.select_option('#uiLang', lang); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(500)
         sd = {'/edgetx.sdcard.version': '2.12', '/MODELS/model1.yml': yml, '/RADIO/radio.yml': rad, '/SCRIPTS/SWPAGE/TinyWhoop.txt': tiny, '/SOUNDS/fr': None}
         radio = {'/edgetx.sdcard.version': '2.12', '/MODELS/model1.yml': yml, '/RADIO/radio.yml': rad, '/SCRIPTS/SWPAGE/TinyWhoop.txt': tiny.replace('\n', '\n# radio\n', 1), '/SCRIPTS/SWPAGE/swlib.lua': 'M.VERSION = "0.6.9"\n'}
-        await pg.evaluate('([a, r]) => { window.__sd = __tree("SD", a); window.__radio = __tree("TX15", r); __pick = __sd; }', [sd, radio])
+        await pg.evaluate('([a, r, n]) => { window.__sd = __tree(n, a); window.__radio = __tree("TX15", r); __pick = __sd; }', [sd, radio, t['my']])
         await shoot(pg, os.path.join(out, 'editor_home.jpg'), {'x': 0, 'y': 0, 'width': 1440, 'height': 900})
         # the working place: its only set opens at once
-        await pg.click('#wPlace'); await pg.wait_for_timeout(300); await pg.click('#wsPickDir'); await pg.wait_for_timeout(1500)
+        # the copy from the radio: the three steps, the radio recognised
+        await pg.click('#wUsb'); await pg.wait_for_timeout(300); await pg.evaluate('() => { __pick = __radio; }'); await pg.click('#rcSrc'); await pg.wait_for_selector('.rstep.done'); await pg.wait_for_timeout(500)
+        box = await pg.locator('#modal .dlg').bounding_box(); await shoot(pg, os.path.join(out, 'editor_steps.jpg'), {'x': box['x'] - 4, 'y': box['y'] - 4, 'width': box['width'] + 8, 'height': box['height'] + 8})
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200); await pg.evaluate('() => { __pick = __sd; }')
+        await pg.click('#wPlace'); await pg.wait_for_timeout(1800)
+        await pg.click('#bClose'); await pg.wait_for_timeout(300); await pg.click('#modal footer .pri'); await pg.wait_for_timeout(600)
+        await shoot(pg, os.path.join(out, 'editor_resume.jpg'), {'x': 0, 'y': 0, 'width': 1440, 'height': 700}); await pg.click('#wResume'); await pg.wait_for_timeout(1500)
         await set_bg(pg)
         await shoot(pg, os.path.join(out, 'editor_simulation.jpg'))
         await pg.click('#bEdit'); await pg.wait_for_timeout(200)
@@ -92,14 +98,12 @@ async def run(docs, lang):
         await ctx.close()
         # phone
         m = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='fr-FR' if lang == 'fr' else 'en-US')
-        await m.add_init_script(NO_TOUR); await m.add_init_script('delete window.showOpenFilePicker; delete window.showDirectoryPicker;')
+        await m.add_init_script(NO_TOUR); await m.add_init_script(FAKE_TREES)
         await m.add_init_script("localStorage.setItem('etxm.lang', JSON.stringify('%s'))" % lang)
         pm = await m.new_page(); await pm.goto(URL); await pm.wait_for_timeout(400)
         if await pm.locator('#uiLang').input_value() != lang:
             await pm.click('#bTool'); await pm.select_option('#uiLang', lang); await pm.keyboard.press('Escape'); await pm.wait_for_timeout(500)
-        async with pm.expect_file_chooser() as fc:
-            await pm.click('text=' + t['open'])
-        await (await fc.value).set_files(TINY); await pm.wait_for_timeout(1200)
+        await pm.evaluate('([a, n]) => { __pick = __tree(n, a); }', [sd, t['my']]); await pm.click('#wPlace'); await pm.wait_for_timeout(1800)
         await set_bg(pm)
         tmp = os.path.join(out, 'editor_phone.png'); await pm.screenshot(path=tmp)
         im = Image.open(tmp).convert('RGB'); im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS); im.save(os.path.join(out, 'editor_phone.jpg'), quality=86); os.remove(tmp)

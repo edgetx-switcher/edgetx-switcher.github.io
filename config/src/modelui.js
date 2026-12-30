@@ -2365,12 +2365,12 @@ function MODELUI(env){
     const kids = [];
     /* the changes wait in the editor: saved with the whole set (menu Save · Export of the top bar) */
     if (pend()) kids.push(h('div', {class:'mvpending', id:'mvPending'}, h('b', {}, t('mvPendN', {n:pend()}), h('span', {class:'mvpend2', text:t('mvPend2')})),
-      h('button', {class:'btn pri', id:'mvSaveSet', on:{click:() => { if (!guard() && env.save) env.save(); }}}, t('mvSaveSet')),
+      env.demo && env.demo() ? null : h('button', {class:'btn pri', id:'mvSaveSet', on:{click:() => { if (!guard() && env.save) env.save(); }}}, t('mvSaveSet')),
       h('button', {class:'btn', id:'mvSeeAll', on:{click:() => { if (!guard()) seeChanges(); }}}, t('mvSeeChanges')),
       h('button', {class:'btn', id:'mvDropAll', on:{click:() => { if (guard()) return; record(t('mvDropAll')); clearEdits(); rebuild(); render(); toast(t('mvDropped')); }}}, t('mvDropAll'))));
     if (V.err) kids.push(h('p', {class:'mvwarn', id:'mvErr', text:V.err}));
     const o = V.o;
-    if (!o){ kids.push(h('div', {class:'mvempty', id:'mvEmpty'}, h('p', {text:env.hasSet && env.hasSet() ? t('mvNoneSet', {place:(env.placeName && env.placeName()) || '—'}) : t('mvNoneOpen')}),
+    if (!o){ kids.push(h('div', {class:'mvempty', id:'mvEmpty'}, h('p', {text:env.hasSet && env.hasSet() && env.placeName && env.placeName() ? t('mvNoneSet', {place:env.placeName()}) : t('mvNoneOpen')}),
       h('button', {class:'btn pri', id:'mvOpenMenu', on:{click:() => env.openMenu && env.openMenu()}}, t('mvOpenMenu')))); root.replaceChildren(h('div', {class:'mvwrap'}, kids)); return; }
     const tab = (k) => h('button', {class:'mvtab' + (V.sec === k ? ' on' : ''), role:'tab', 'aria-selected':String(V.sec === k), 'data-sec':k, title:t(SECKEY[k]) + (t('mvT_' + k) !== 'mvT_' + k ? CL() + t('mvT_' + k) : ''), 'aria-label':t(SECKEY[k]), 'aria-disabled':isBusy() && V.sec !== k ? 'true' : null,
       on:{click:() => { if (V.sec === k || guard()) return; V.sec = k; V.focus = null; render(); }}}, h('span', {class:'mvti', svg:ICON[k]}), h('span', {class:'mvtl', text:t(SECKEY[k])}));

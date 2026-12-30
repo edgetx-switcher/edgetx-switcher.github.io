@@ -15,7 +15,7 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(800)
         await pg.screenshot(path=f'{SHOTS}/01_welcome.png')
         async with pg.expect_file_chooser() as fc:
-            await pg.click('text=Ouvrir mon fichier')
+            await pg.click('#wMore'); await pg.click('#wOpen')
         await (await fc.value).set_files(TINY); await pg.wait_for_timeout(800)
         await pg.screenshot(path=f'{SHOTS}/02_sample.png')
         assert await pg.locator('#bMode button.on').get_attribute('aria-label') == 'TEST', 'must start in try mode'
@@ -61,18 +61,18 @@ async def main():
         await pg.keyboard.press('Escape')
         # mobile
         m = await b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='fr-FR')
-        await m.add_init_script(NO_TOUR)
+        await m.add_init_script(NO_TOUR); await m.add_init_script('window.__etxTest = {};')
         mp = await m.new_page(); mp.on('pageerror', lambda e: errs.append('M PAGEERR '+str(e)))
         await mp.goto(URL); await mp.wait_for_timeout(500)
         await mp.screenshot(path=f'{SHOTS}/12_m_welcome.png')
-        await mp.click('text=Partir de l’exemple'); await mp.wait_for_timeout(600)
+        await mp.evaluate('__etxTest.example()'); await mp.wait_for_timeout(600)
         await mp.screenshot(path=f'{SHOTS}/13_m_sample.png')
         await mp.screenshot(path=f'{SHOTS}/14_m_full.png', full_page=True)
         # 4K
         k = await b.new_context(viewport={'width':3840,'height':2160}, locale='fr-FR')
-        await k.add_init_script(NO_TOUR)
+        await k.add_init_script(NO_TOUR); await k.add_init_script('window.__etxTest = {};')
         kp = await k.new_page(); kp.on('pageerror', lambda e: errs.append('K PAGEERR '+str(e)))
-        await kp.goto(URL); await kp.wait_for_timeout(300); await kp.click('text=Partir de l’exemple'); await kp.wait_for_timeout(600)
+        await kp.goto(URL); await kp.wait_for_timeout(300); await kp.evaluate('__etxTest.example()'); await kp.wait_for_timeout(600)
         await kp.screenshot(path=f'{SHOTS}/15_4k.png')
         print('\n'.join(errs) or 'no errors')
         real = [e for e in errs if 'net::' not in e and 'Failed to load resource' not in e]

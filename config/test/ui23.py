@@ -25,7 +25,7 @@ DOT = "() => { const a = getComputedStyle(document.querySelector('#bSave'), '::a
 async def open_tiny(pg, URL):
     await pg.goto(URL); await pg.wait_for_timeout(300)
     async with pg.expect_file_chooser() as fc:
-        await pg.click('text=Ouvrir mon fichier')
+        await pg.click('#wMore'); await pg.click('#wOpen')
     await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
 
 async def blinks(pg, what, secs=3.2):

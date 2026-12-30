@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.22.3
+Version 0.23.0
 
 **Set up EdgeTX Switcher while seeing your radio screen.** EdgeTX Switcher Config opens the set of a model (buttons file, EdgeTX model, radio settings) from your copy of the card or from the radio, you change it with a click, and it saves it all together. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -58,7 +58,7 @@ The editor is optional: the settings file stays plain text, which any text edito
 > 🔒 **Your files and settings never leave your device. Nothing is sent over the Internet.**
 > The editor is installed once, then it works without a connection, even in airplane mode.
 
-The welcome screen of the editor also shows these steps, with the ones for your device first, until the editor is installed.
+When the browser offers it, the start page also shows the **Install the app** button.
 
 Two ways to install it, as you prefer:
 
@@ -102,10 +102,10 @@ On a phone, saved files go to the **Downloads** folder. Then copy them to the `/
 **More room for the radio screen:**
 - the **⛶ Full screen** button, in the top bar, hides the address bar of the browser and the phone's bar; the same button (or the Back gesture) leaves it;
 - the **Global · Footer · Status · Bar** tabs show only when the page is right at the top: they slide away as soon as you scroll a few pixels down, and come back when you scroll up to the top; the top bar always stays in sight;
-- the bar keeps only the action buttons, which share its width, even in large text: the file name shows in the screen preview, the language, the documentation, the log and the tool settings are behind the gear ⚙️; an orange dot on **Save · Export** shows unsaved changes;
+- the bar keeps only the action buttons, which share its width, even in large text: the model, its folder and its state (saved or not) are on a line just under the bar, the language, the documentation, the log and the tool settings are behind the gear ⚙️; an orange dot on **Save · Export** shows unsaved changes;
 - long help texts are summed up in a few words followed by a **?**: touch it to read the whole help.
 
-**SD card access on Android.** Chrome on Android asks again for access to the SD card folder each time the editor is opened: this is a security rule of the browser, which the editor cannot lift. So at opening, the welcome screen offers **Continue all**: one touch allows the folder, then reopens your last file with the background picture of the card.
+**SD card access on Android.** Chrome on Android asks again for access to the SD card folder each time the editor is opened: this is a security rule of the browser, which the editor cannot lift. So on the start page, one touch on **Resume** allows the folder, then reopens your work: the model, its background picture and the changes not yet saved.
 
 A finger on the keys SW1 to SW6 scrolls the page, as anywhere else. A long press on a key still copies it.
 
@@ -176,23 +176,30 @@ On a computer, double-clicking `index.html` opens the editor in the browser. It 
 
 ## First steps
 
-At opening, the editor offers these starting points.
+At opening, the editor asks a single question: where are your radio's files?
 
 | Choice | For |
 | --- | --- |
-| 📂 **Open my working place** | Choose the structure of Companion or the radio plugged in by USB: buttons, model and settings are read together. The list shows the models of the card with their file, and those that have none yet; if there is only one, it opens by itself. |
-| 📄 **Open my file** | Another model of the working place, or, without a working place, a lone `.txt` buttons file. |
-| ⭐ **Start from the example** | Start with the commented example: five pages, a Footer menu and a status table. |
-| 🧩 **Start from a profile** | Choose a ready-made profile: quad, tinywhoop, plane, glider, helicopter, car… |
-| ➕ **New file** | Start from a page of six single buttons. |
+| **In my radio** | Three steps: plug the radio in, choose its drive, choose where to keep the copy. The files are copied, then read again and compared. Logs, screenshots, firmwares and the voices of the other languages are left out. A copy that is already there is never replaced. **Work directly in the radio, without a copy** opens the card itself. |
+| **Already on this device** | Choose the folder: a copy of the SD card or the structure of Companion. Buttons, model and settings are read together. If there is only one model, it opens by itself; otherwise the list shows them. |
+| **Try without a radio** | The demo: a complete model to try everything. Nothing is saved, and your files and settings are put aside. **Leave the demo** gives them back as they were. |
+| **Open another way** | A complete backup, a Companion backup (`.etx`), a model (`.yml`), a lone buttons file (`.txt`), a ready-made profile (quad, tinywhoop, plane, glider, helicopter, car…), a new file, or a file already kept on this device. |
 
 ![The home screen of the editor](img/editor_home.jpg)
+
+![Copy the files of the radio](img/editor_steps.jpg)
+
+**The next times.** At the very top of the page, a large **Resume** button shows the model, its folder and the date: it reopens everything, the changes not yet saved included. **Choose another model** shows the other models of the same folder. When changes are waiting, the editor asks what to do with them before opening anything else.
+
+![Resume](img/editor_resume.jpg)
+
+**What you are working on.** The model, its folder and the words “saved” or “not saved” are always in sight, on the Buttons page and on the Model page: beside the name in the top bar, or on a line just under it on a phone and in a narrow window. Touch this line to open something else.
 
 Later, everything is in the two menus of the top bar, **Open · Import** and **Save · Export**, the same on the Buttons page and on the Model page. You can also drop a `.txt` file or a complete backup on the page. At the first start, a short guided tour presents the screen; it can be shown again from the tool settings.
 
 To reach the SD card, plug the radio in by USB and choose **USB Storage** mode on the radio: the card appears as a USB stick.
 
-**The working place.** It is the folder the editor reads everything from, and where **Save** writes everything: the structure of EdgeTX Companion on the computer, or the SD card of the radio itself (a drive such as `E:`). Choose it with **Open my working place**, the **Open · Import** menu or the tool settings (⚙️ > 🔧). The editor checks that the chosen folder is the root of an EdgeTX card (file `edgetx.sdcard.version`, folders `MODELS`, `SCRIPTS`…); if not, it says so, and **Use anyway** takes it as it is. See [The working place and the set](#the-working-place-and-the-set).
+**The working place.** It is the folder the editor reads everything from, and where **Save** writes everything: the structure of EdgeTX Companion on the computer, or the SD card of the radio itself (a drive such as `E:`). Choose it on the start page, or with the **Open · Import** menu or the tool settings (⚙️ > 🔧). The editor checks that the chosen folder is the root of an EdgeTX card (file `edgetx.sdcard.version`, folders `MODELS`, `SCRIPTS`…); if not, it says so, and **Use anyway** takes it as it is. See [The working place and the set](#the-working-place-and-the-set).
 
 **The working screen** reads from left to right:
 
@@ -729,7 +736,7 @@ The ticks are kept for this model, on this device. **When a setting changes, onl
 
 ## Reading a whole EdgeTX model
 
-The **Model** button of the top bar, or **Read an EdgeTX model** on the welcome screen, opens the **Model** page: all the settings of an EdgeTX model, in plain words, and the radio settings. On this page, the same button is called **Buttons**: it brings back the button configuration, as it was (Escape too); the open model and its waiting changes stay there.
+The **Model** button of the top bar opens the **Model** page: all the settings of an EdgeTX model, in plain words, and the radio settings. On this page, the same button is called **Buttons**: it brings back the button configuration, as it was (Escape too); the open model and its waiting changes stay there.
 
 ![Model page: channel CH5 and what drives it](img/editor_model.jpg)
 
@@ -980,7 +987,7 @@ The settings are folded by theme. Touch a line to open it; what is chosen is wri
 
 ### Simplified display
 
-The **Simplified** display shows the common settings and folds the others. It is chosen on the welcome screen or in the tool settings, and stays chosen on this device.
+The **Simplified** display shows the common settings and folds the others. It is chosen in the tool settings, and stays chosen on this device.
 
 - **Buttons page**: in each frame, the less common settings are under a single line, **Advanced options**. The line names those your file uses; a click opens them.
 - **Model page**: nine parts are shown. **More parts** opens the others (logical switches, inputs, mixes, outputs, flight modes, variables, special functions, whole file). A part with a change waiting stays shown.
@@ -1055,6 +1062,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.23.0 | **New start page**: one question, two answers, **In my radio** or **Already on this device**. **Copy of the radio** guided in three steps: files copied, read again and compared; an existing copy is never replaced. **Resume**, at the very top, reopens everything in one touch, the changes not yet saved included; opening something else first asks what to do with them. **Demo kept apart**: nothing is saved, your files and settings come back as they were when you leave it. **What you are working on**: the model, its folder and “saved” or “not saved” always in sight, on a phone too. |
 | 0.22.3 | **Tool settings and documentation**: both open over the whole page. An arrow, exactly where the wrench or the book was, goes back to the previous page; the cross, on the right, leads straight to the page where you started (Buttons or Model). **Groups**: when a group is a choice (a tuning profile), a button is set by the name of the choice (PIDMIN, PIDMID, PIDMAX), not by a value in µs; two buttons exchange their choices, the name can be changed, the exact value is under the advanced settings. On small phones, the values no longer touch. **EdgeTX 2.12.6**: file format checked against the sources (unchanged for the radios already known), RadioMaster GX10 added, new stop of the extended trims in TEST. |
 | 0.22.2 | **Lights**: the light of a key is always the one of what the screen draws; a key held for a moment gives its colour back as soon as it is released, whatever moves on the screen. **Settings of the tool** (wrench): they open over the whole page, and their cross comes exactly where the wrench was; closing them comes back to the panel of the gear. **Groups**: under a button, the name of its line in the model (PIDMIN, PIDMID, PIDMAX…) instead of a pulse in µs, in smaller characters; the pulse stays in the slider and in the bubble of help. **Large screens**: the Model page uses the whole width: cards side by side, a larger radio in **Connect**, the whole TEST in one view. |
 | 0.22.1 | **Trial address** (`#demo`): the example opens with a real drone model; the values of the buttons, **Connect**, the sticks and the whole Model page can be tried without a radio. Without the settings of a radio, the model is read for the radio chosen in the editor. |

@@ -29,8 +29,8 @@ def backup():
 
 async def open_test(pg, url):
     """0.10.0: the example open (no buttons file of this model: SW1-SW6 are free switches), the model and radio.yml imported"""
-    await pg.goto(url); await pg.wait_for_timeout(400)
-    await pg.locator('.choice', has_text='exemple').or_(pg.locator('.choice', has_text='example')).first.click(); await pg.wait_for_timeout(500)
+    await pg.add_init_script('window.__etxTest = {soft:true};'); await pg.goto(url); await pg.wait_for_timeout(400)
+    await pg.evaluate('__etxTest.example()'); await pg.wait_for_timeout(500)
     await pg.click('#bOpen'); await pg.wait_for_timeout(250)
     async with pg.expect_file_chooser() as fc: await pg.click('#iArch')
     await (await fc.value).set_files(backup()); await pg.wait_for_timeout(1200)

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handleiding van de editor
 
-Versie 0.22.3
+Versie 0.23.0
 
 > Deze handleiding is met hulp van AI vertaald en niet door een moedertaalspreker nagelezen. Bij twijfel gelden de handleidingen in het [Engels](../EN/EDITOR.md) en het [Frans](../FR/EDITOR.md). De namen van de EdgeTX-menu’s blijven in het Engels. De afbeeldingen tonen de editor in het Engels.
 
@@ -60,7 +60,7 @@ De editor is niet verplicht: het instellingenbestand blijft gewone tekst, die el
 > 🔒 **Uw bestanden en instellingen verlaten uw apparaat nooit. Er wordt niets via internet verstuurd.**
 > De editor wordt één keer geïnstalleerd en werkt daarna zonder verbinding, zelfs in de vliegtuigmodus.
 
-Ook het welkomstscherm van de editor toont deze stappen, die voor uw apparaat eerst, totdat de editor geïnstalleerd is.
+Als de browser het aanbiedt, toont de startpagina ook de knop **App installeren**.
 
 Er zijn twee manieren, naar keuze:
 
@@ -104,10 +104,10 @@ Op een telefoon komen opgeslagen bestanden in de map **Downloads**. Kopieer ze d
 **Meer ruimte voor het scherm van de zender:**
 - de knop **⛶ Full screen** in de bovenbalk verbergt de adresbalk van de browser en de balk van de telefoon; met dezelfde knop (of het gebaar Terug) sluit u dat af;
 - de tabbladen **Globaal · Footer · Status** zijn alleen helemaal bovenaan de pagina te zien: ze verdwijnen zodra u een paar pixels omlaag scrolt en komen terug als u weer naar boven scrolt; de bovenbalk blijft altijd zichtbaar;
-- in de balk blijven alleen de actieknoppen, die de breedte delen, ook bij grote tekst: de bestandsnaam staat in het voorbeeld, taal, documentatie, logboek en instellingen van het programma zitten achter het tandwiel ⚙️; een oranje punt op **Opslaan · Exporteren** wijst op niet-opgeslagen wijzigingen;
+- in de balk blijven alleen de actieknoppen, die de breedte delen, ook bij grote tekst: het model, zijn map en zijn toestand (opgeslagen of niet) staan op een regel vlak onder de balk, taal, documentatie, logboek en instellingen van het programma zitten achter het tandwiel ⚙️; een oranje punt op **Opslaan · Exporteren** wijst op niet-opgeslagen wijzigingen;
 - lange hulpteksten zijn samengevat in enkele woorden gevolgd door een **?**: raak dat aan om de hele hulp te lezen.
 
-**Toegang tot de SD-kaart op Android.** Chrome op Android vraagt bij elke opening van de editor opnieuw toegang tot de map van de SD-kaart: dat is een veiligheidsregel van de browser die de editor niet kan opheffen. Daarom biedt het welkomstscherm bij het openen **Alles hervatten** aan: één tik geeft toegang tot de map en opent uw laatste bestand weer, met de achtergrondfoto van de kaart.
+**Toegang tot de SD-kaart op Android.** Chrome op Android vraagt bij elke opening van de editor opnieuw toegang tot de map van de SD-kaart: dat is een veiligheidsregel van de browser die de editor niet kan opheffen. Daarom geeft op de startpagina één tik op **Hervatten** toegang tot de map en opent die uw werk weer: het model, zijn achtergrondfoto en de nog niet opgeslagen wijzigingen.
 
 Een vinger op de toetsen SW1 tot SW6 laat de pagina scrollen, zoals overal. Een toets lang indrukken kopieert hem nog steeds.
 
@@ -178,23 +178,30 @@ Op een computer opent een dubbelklik op `index.html` de editor in de browser. Da
 
 ## Eerste stappen
 
-Bij het openen biedt de editor deze vertrekpunten.
+Bij het openen stelt de editor één vraag: waar staan de bestanden van uw zender?
 
 | Keuze | Voor |
 | --- | --- |
-| 📂 **Mijn werkplek openen** | De structuur van Companion of de via USB aangesloten zender kiezen: knoppen, model en instellingen worden samen gelezen. De lijst toont de modellen van de kaart met hun bestand, en de modellen die er nog geen hebben; is er maar één, dan opent het vanzelf. |
-| 📄 **Mijn bestand openen** | Een ander model van de werkplek of, zonder werkplek, een los `.txt`-knoppenbestand. |
-| ⭐ **Beginnen met het voorbeeld** | Beginnen met het voorbeeld met uitleg: vijf pagina's, een Footer-menu en een statustabel. |
-| 🧩 **Beginnen met een profiel** | Een kant-en-klaar profiel kiezen: quad, tinywhoop, vliegtuig, zweefvliegtuig, helikopter, auto… |
-| ➕ **Nieuw bestand** | Beginnen met een pagina van zes losse knoppen. |
+| **In mijn zender** | Drie stappen: de zender aansluiten, zijn station kiezen, kiezen waar de kopie komt. De bestanden worden gekopieerd, daarna opnieuw gelezen en vergeleken. Logboeken, schermafbeeldingen, firmware en de stemmen van de andere talen blijven weg. Een kopie die er al is, wordt nooit vervangen. **Rechtstreeks in de zender werken, zonder kopie** opent de kaart zelf. |
+| **Al op dit apparaat** | De map kiezen: een kopie van de SD-kaart of de structuur van Companion. Knoppen, model en instellingen worden samen gelezen. Is er maar één model, dan opent het vanzelf; anders toont de lijst ze. |
+| **Proberen zonder zender** | De demo: een volledig model om alles te proberen. Er wordt niets opgeslagen, en uw bestanden en instellingen blijven opzij. **Demo verlaten** geeft ze ongewijzigd terug. |
+| **Op een andere manier openen** | Een volledige reservekopie, een kopie van Companion (`.etx`), een model (`.yml`), alleen een knoppenbestand (`.txt`), een kant-en-klaar profiel (quad, tinywhoop, vliegtuig, zweefvliegtuig, helikopter, auto…), een nieuw bestand of een bestand dat al op dit apparaat bewaard is. |
 
 ![Het beginscherm van de editor](../EN/img/editor_home.jpg)
+
+![De bestanden van de zender kopiëren](../EN/img/editor_steps.jpg)
+
+**De volgende keren.** Helemaal bovenaan toont een grote knop **Hervatten** het model, zijn map en de datum: hij opent alles weer, ook de nog niet opgeslagen wijzigingen. **Een ander model kiezen** toont de andere modellen van dezelfde map. Als er wijzigingen wachten, vraagt de editor wat ermee moet gebeuren voordat iets anders wordt geopend.
+
+![Hervatten](../EN/img/editor_resume.jpg)
+
+**Waar u aan werkt.** Het model, zijn map en de vermelding “opgeslagen” of “niet opgeslagen” zijn altijd zichtbaar, op de pagina Knoppen en op de pagina Model: naast de naam in de bovenbalk, of op een regel vlak eronder op een telefoon en in een smal venster. Raak die regel aan om iets anders te openen.
 
 Later staat alles in de twee menu's van de bovenbalk, **Openen · Importeren** en **Opslaan · Exporteren**, gelijk op de pagina Knoppen en op de pagina Model. U kunt ook een `.txt`-bestand of een volledige back-up op de pagina laten vallen. Bij de eerste start stelt een korte rondleiding het scherm voor; u kunt hem opnieuw tonen vanuit de instellingen van het hulpmiddel.
 
 Om bij de SD-kaart te komen, sluit u de zender via USB aan en kiest u op de zender de modus **USB Storage**: de kaart verschijnt als een USB-stick.
 
-**De werkplek.** Dat is de map waaruit de editor alles leest en waarin **Opslaan** alles schrijft: de structuur van EdgeTX Companion op de computer, of de SD-kaart van de zender zelf (een station zoals `E:`). Kies haar met **Mijn werkplek openen**, in het menu **Openen · Importeren** of in de instellingen van het hulpmiddel (⚙️ > 🔧). De editor controleert of de gekozen map de hoofdmap van een EdgeTX-kaart is (bestand `edgetx.sdcard.version`, mappen `MODELS`, `SCRIPTS`…); zo niet, dan zegt hij dat, en **Toch gebruiken** neemt haar zoals ze is. Zie [De werkplek en de set](#de-werkplek-en-de-set).
+**De werkplek.** Dat is de map waaruit de editor alles leest en waarin **Opslaan** alles schrijft: de structuur van EdgeTX Companion op de computer, of de SD-kaart van de zender zelf (een station zoals `E:`). Kies haar op de startpagina, in het menu **Openen · Importeren** of in de instellingen van het hulpmiddel (⚙️ > 🔧). De editor controleert of de gekozen map de hoofdmap van een EdgeTX-kaart is (bestand `edgetx.sdcard.version`, mappen `MODELS`, `SCRIPTS`…); zo niet, dan zegt hij dat, en **Toch gebruiken** neemt haar zoals ze is. Zie [De werkplek en de set](#de-werkplek-en-de-set).
 
 **Het werkscherm** leest u van links naar rechts:
 
@@ -731,7 +738,7 @@ De vinkjes worden voor dit model bewaard, op dit apparaat. **Als een instelling 
 
 ## Een heel EdgeTX-model lezen
 
-De knop **Model** van de bovenbalk, of **Een EdgeTX-model lezen** op het beginscherm, opent de pagina **Model**: alle instellingen van een EdgeTX-model, in gewone woorden, en de instellingen van de zender. Op deze pagina heet dezelfde knop **Knoppen**: die brengt de knoppenconfiguratie terug zoals ze was (Esc ook); het geopende model en zijn wachtende wijzigingen blijven daar.
+De knop **Model** van de bovenbalk opent de pagina **Model**: alle instellingen van een EdgeTX-model, in gewone woorden, en de instellingen van de zender. Op deze pagina heet dezelfde knop **Knoppen**: die brengt de knoppenconfiguratie terug zoals ze was (Esc ook); het geopende model en zijn wachtende wijzigingen blijven daar.
 
 ![Pagina Model: kanaal CH5 en wat het aanstuurt](../EN/img/editor_model.jpg)
 
@@ -982,7 +989,7 @@ De instellingen zijn per thema ingeklapt. Tik op een regel om hem te openen; wat
 
 ### Vereenvoudigde weergave
 
-De weergave **Vereenvoudigd** toont de gangbare instellingen en vouwt de andere in. U kiest haar op het beginscherm of in de instellingen van het gereedschap, en ze blijft op dit apparaat gekozen.
+De weergave **Vereenvoudigd** toont de gangbare instellingen en vouwt de andere in. U kiest haar in de instellingen van het gereedschap, en ze blijft op dit apparaat gekozen.
 
 - **Pagina Knoppen**: in elk kader staan de minder gangbare instellingen onder één regel, **Geavanceerde opties**. De regel noemt de instellingen die uw bestand gebruikt; een klik opent ze.
 - **Pagina Model**: er worden negen delen getoond. **Meer delen** opent de andere (logische schakelaars, ingangen, mixers, uitgangen, vliegfasen, variabelen, speciale functies, hele bestand). Een deel met een wachtende wijziging blijft zichtbaar.

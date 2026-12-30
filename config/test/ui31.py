@@ -69,10 +69,8 @@ async def no_error(pg, errs, where):
 
 async def open_place(pg, name, first=False):
     await pick(pg, name)
-    if first: await pg.click('#wPlace')
-    else:
-        await pg.click('#bOpen'); await pg.wait_for_timeout(200); await pg.click('#oPlace')
-    await pg.wait_for_timeout(300)
+    if first: await pg.click('#wPlace'); await pg.wait_for_timeout(1500); return
+    await pg.click('#bOpen'); await pg.wait_for_timeout(200); await pg.click('#oPlace'); await pg.wait_for_timeout(300)
     await pg.click('#wsPickDir'); await pg.wait_for_timeout(1200)
 
 async def copy_to(pg, name, recent=False):

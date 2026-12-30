@@ -113,7 +113,7 @@ async def f_keep(b, url, errs):
     ctx, pg = await opened(b, url, errs, 'fr', 1366, 850, False); await edit(pg); await pull(pg, 1, 'r', 'ArrowLeft'); await settle(pg, 900)
     x = await ev(pg, "() => [JSON.stringify(JSON.parse(localStorage.getItem('etxm.was'))), JSON.parse(localStorage.getItem('etxm.draft')).text]"); check('GV1=100' in x[0] and not re.search(r'^SW3\b.*GV1', x[1], re.M) and 'GV1=100' not in x[1], 'on this device, not in the file')
     await ev(pg, "window.onbeforeunload = null"); pg.on('dialog', lambda d: asyncio.ensure_future(d.accept())); await pg.reload(); await settle(pg, 1200)
-    if await pg.locator('#welcome .card .btn.pri').count(): await pg.locator('#welcome .card .btn.pri').last.click(); await settle(pg, 1200)
+    if await pg.locator('#wResume').count(): await pg.click('#wResume'); await settle(pg, 1200)
     check(await ev(pg, '!!__etxTest.S.cfg'), 'opened again'); await edit(pg); check((await ev(pg, "__etxTest.S.cfg.pages[0].btn[3].outs.length")) == 0, 'still out')
     await ev(pg, "document.querySelector('#strip .bub.bs1 .hd.r').focus()"); await pg.keyboard.press('ArrowRight'); await settle(pg, 900); check(await ev(pg, "__etxTest.S.cfg.pages[0].btn[3].outs.join()") == 'GV1=100,GV2=0', 'back in the group after closing: its value'); await ctx.close()
 
@@ -124,16 +124,7 @@ async def f_demo(b, url, errs):
         check(await ev(pg, "() => [...document.querySelectorAll('#strip .grole')].filter(e => !e.hidden).length") == 2 and v1 in await pg.inner_text('.gval[data-gv="1"]') and await ev(pg, "document.querySelector('#bCheck').innerText.trim()") == '' and not await ev(pg, '__etxTest.S.dirty'), loc + ': with its model: the settings of the groups, their values, nothing to put right, nothing to save')
         await ev(pg, "() => { __etxTest.MV.section('wire'); __etxTest.MV.open(); }"); await settle(pg, 1500); t = await pg.inner_text('#modelview'); check(await pg.locator('#modelview [data-n]').count() >= 10 and 'S1' in t and 'P1' not in t and 'annonc' not in await ev(pg, '__etxTest.MV.getSet().text') and 'GX15' not in await pg.inner_text('.top'), loc + ': the radio with its links, under the names of the TX15')
         await ctx.close()
-    # a pilot who has a card: it is not open during the example, and an export there never replaces his model
-    rd = lambda n: open(FIXT / n, encoding='latin1', newline='').read()
-    files = {'edgetx.sdcard.version':'v2.12\n', 'MODELS/model1.yml':rd('tinywhoop_20261213.yml'), 'RADIO/radio.yml':rd('radio_20261213.yml'), 'SCRIPTS/SWPAGE/TinyWhoop.txt':open(TINY, encoding='utf-8').read()}
-    ctx = await b.new_context(locale='fr-FR', viewport={'width':1366, 'height':850}); pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
-    for q in (NO_TOUR, FAKE_TREES, BUSY_AUTO, 'window.__etxTest = {};'): await ctx.add_init_script(q)
-    await pg.goto(url + '#demo'); await settle(pg, 2000); await ev(pg, "f => { window.__sd = __tree('SD', f); window.__pick = window.__sd; }", files)
-    await pg.click('#bSave'); await settle(pg, 400); await pg.click('#xCopy'); await settle(pg, 500); await pg.click('#wsPickDir'); await settle(pg, 1500); d = await pg.inner_text('#modal'); check('/MODELS/model1.yml' in d and 'autre modèle' in d and 'Rien n’est écrit' in d, 'export on a card where model1.yml is another model: refused, and why')
-    await pg.click('#modal footer .pri'); await settle(pg, 2500); a = await ev(pg, "() => [__txt(__sd, 'MODELS/model1.yml'), __txt(__sd, 'RADIO/radio.yml'), __ls(__sd, 'MODELS'), __ls(__sd, 'SCRIPTS/SWPAGE'), __txt(__sd, 'SCRIPTS/SWPAGE/TinyWhoop.txt')]")
-    check(a[0] == await ev(pg, 's => new TextDecoder().decode(new TextEncoder().encode(s))', files['MODELS/model1.yml']) and a[1] == files['RADIO/radio.yml'] and a[4] == files['SCRIPTS/SWPAGE/TinyWhoop.txt'], 'his model, his buttons and his radio are as they were'); check(a[2] == ['model1.yml'] and a[3] == ['TinyWhoop.txt'] and not await ev(pg, 'window.__writes.length'), 'nothing at all is written'); await ctx.close()
-    ctx = await b.new_context(locale='fr-FR'); pg = await ctx.new_page(); await ctx.add_init_script('window.__etxTest = {}; if (!localStorage.getItem("etxm.draft")) localStorage.setItem("etxm.draft", JSON.stringify({file:"Moi.txt", text:"[PAGE1]\\nNAME = A\\n", ts:Date.now()}));'); await pg.goto(url + '#demo'); await settle(pg, 1500); check(await ev(pg, "!__etxTest.S.cfg && JSON.parse(localStorage.getItem('etxm.draft')).file === 'Moi.txt'"), 'work in progress: proposed first, not lost'); await ctx.close()
+    # what the demo leaves alone (card, work in progress, settings): ui50 demo
 
 async def main():
     url, srv = serve_dist(); errs = []; only = sys.argv[1:]

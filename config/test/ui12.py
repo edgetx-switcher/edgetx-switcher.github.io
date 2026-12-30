@@ -20,7 +20,7 @@ async def main():
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(300)
         async with pg.expect_file_chooser() as fc:
-            await pg.click('text=Ouvrir mon fichier')
+            await pg.click('#wMore'); await pg.click('#wOpen')
         await (await fc.value).set_files(str(FIXT / 'link_sim.txt')); await pg.wait_for_timeout(900)
         await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         texts = lambda: pg.locator('#strip .key .kt').all_inner_texts()
@@ -99,7 +99,7 @@ async def main():
         pg = await ctx2.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(300)
         async with pg.expect_file_chooser() as fc:
-            await pg.click('text=Ouvrir mon fichier')
+            await pg.click('#wMore'); await pg.click('#wOpen')
         await (await fc.value).set_files(str(TINY)); await pg.wait_for_timeout(900)
         await pg.click('#stagebar .m-edit:visible, #bEdit:visible'); await pg.wait_for_timeout(200)
         await pg.click('.mchip[data-view=footer]'); await pg.wait_for_timeout(300)

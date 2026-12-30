@@ -8,8 +8,8 @@ from paths import URL, TINY, launch_args, NO_TOUR
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/edshots'
 LANG = (sys.argv[2] if len(sys.argv) > 2 else 'FR').upper()
-UI = {'FR': {'open': 'Ouvrir mon fichier', 'general': 'Réglages généraux', 'edit': 'EDITION', 'locale': 'fr-FR'},
-      'EN': {'open': 'Open my file', 'general': 'General settings', 'edit': 'EDIT', 'locale': 'en-US'}}[LANG]
+UI = {'FR': {'general': 'Réglages généraux', 'edit': 'EDITION', 'locale': 'fr-FR'},
+      'EN': {'general': 'General settings', 'edit': 'EDIT', 'locale': 'en-US'}}[LANG]
 SUBST = {'EN': {'LANGUAGE     = FR': 'LANGUAGE     = EN', 'LOCK_TEXT    = VERROUILLE': 'LOCK_TEXT    = LOCKED',
                 'EMPTY_TEXT   = VIDE': 'EMPTY_TEXT   = EMPTY', 'SOUND_DIR     = /SOUNDS/fr/': 'SOUND_DIR     = /SOUNDS/en/'}}.get(LANG, {})
 MODEL = TINY
@@ -28,7 +28,7 @@ os.makedirs(OUT, exist_ok=True)
 
 async def open_file(pg):
     async with pg.expect_file_chooser() as fc:
-        await pg.click('text=' + UI['open'])
+        await pg.click('#wMore'); await pg.click('#wOpen')
     await (await fc.value).set_files(MODEL); await pg.wait_for_timeout(900)
 
 

@@ -10,7 +10,7 @@ async def main():
     await ctx.add_init_script('delete window.showSaveFilePicker; delete window.showOpenFilePicker;')
     pg=await ctx.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
     await pg.goto(URL); await pg.wait_for_timeout(300)
-    async with pg.expect_file_chooser() as fc: await pg.click('text=Ouvrir mon fichier')
+    async with pg.expect_file_chooser() as fc: await pg.click('#wMore'); await pg.click('#wOpen')
     await (await fc.value).set_files(TINY); await pg.wait_for_timeout(600)
     await pg.click('#bTest')
     await pg.keyboard.press('2'); await pg.keyboard.press('5'); await pg.wait_for_timeout(150)
