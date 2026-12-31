@@ -7,6 +7,8 @@
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.dirname(os.path.abspath(__file__))
 exec(compile(open(os.path.join(HERE, 'ui50.py'), encoding='utf-8').read().split('\nasync def f_first')[0], 'ui50.py', 'exec'))
+import json
+exec('def read_pdf' + open(os.path.join(HERE, 'ui43.py'), encoding='utf-8').read().split('\ndef read_pdf')[1].split('\nasync def saved_pdf')[0])   # the PDF read here, no program needed
 TEL = lambda w=393, h=850: dict({k: v for k, v in PHONE.items() if k != 'viewport'}, viewport={'width':w, 'height':h})
 DATA = "() => { const E = __etxTest.MV; return E.fcData(); }"
 async def openfc(pg, files, name='P', w=900):
@@ -84,7 +86,7 @@ async def f_paper(b, url, errs):
     ctx, pg = await page(b, errs, 'fr', **PC); await start(pg, url); await openfc(pg, his()); await ev(pg, "() => { window.print = () => { window.__asked2 = 1; }; }"); await pg.click('#fcPrint'); await settle(pg, 900); check(await pg.inner_text('#fpName') == 'Betaflight' and not re.search('INAV|ArduPilot|tous', await modal(pg)), 'one flight controller, its name first; no other one offered'); check(await pg.locator('#modal .wpsheet').count() == 1 and await pg.inner_text('#fpN') == '1 planche(s)', 'one page, seen before printing')
     async with pg.expect_download() as dl: await pg.click('#fpSave')
     f = Path(tempfile.mkdtemp()) / 'a.pdf'; await (await dl.value).save_as(str(f)); check('TinyWhoop' in (await dl.value).suggested_filename and 'Betaflight' in (await dl.value).suggested_filename, 'the name of the file says both')
-    import subprocess; t = subprocess.run(['pdftotext', '-layout', str(f), '-'], capture_output=True, text=True).stdout; d = await ev(pg, DATA); w = lambda s: all(q in t for q in s.split()); check(all('CH%d' % (r['ch'] + 1) in t and p['rg'] in t for r in rows(d, 'adj') for p in r['pos']), 'the ranges of each profile too'); check(all(w(r['a']) and '%d – %d' % (r['lo'], r['hi']) in t for r in rows(d, 'modes')) and all(w(r['a']) for r in rows(d, 'adj')) and all(r['b'] in t for r in rows(d, 'names') + rows(d, 'rx')), 'every line is on paper')
+    t = '\n'.join('\n'.join(q) for q in read_pdf(f.read_bytes())['pages']); d = await ev(pg, DATA); w = lambda s: all(q in t for q in s.split()); check(all('CH%d' % (r['ch'] + 1) in t and p['rg'] in t for r in rows(d, 'adj') for p in r['pos']), 'the ranges of each profile too'); check(all(w(r['a']) and '%d – %d' % (r['lo'], r['hi']) in t for r in rows(d, 'modes')) and all(w(r['a']) for r in rows(d, 'adj')) and all(r['b'] in t for r in rows(d, 'names') + rows(d, 'rx')), 'every line is on paper')
     px = lambda: ev(pg, "() => { const c = document.querySelector('#modal .wpsheet'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.max(d[i], d[i+1], d[i+2]) - Math.min(d[i], d[i+1], d[i+2]) > 40) n++; return n; }"); c0 = await px(); await pg.click('#fpGrey'); await settle(pg, 300); check(c0 > 500 and await px() == 0, 'in shades of grey: no colour left'); await pg.click('#fpColor')
     await pg.click('[data-fp=adj]'); await settle(pg, 200); await pg.click('[data-fp=names]'); await settle(pg, 200); check(await pg.locator('#modal .wpsheet').count() == 1, 'parts left out'); 
     for k in ('rx', 'modes', 'warn', 'radio'): await pg.click('[data-fp=%s]' % k)
