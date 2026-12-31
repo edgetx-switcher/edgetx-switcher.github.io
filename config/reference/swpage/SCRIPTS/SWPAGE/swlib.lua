@@ -13,7 +13,7 @@
 
 local M = {}
 
-M.VERSION   = "0.7.4"
+M.VERSION   = "0.7.5"
 M.DIR       = "/SCRIPTS/SWPAGE/"
 M.ERRFILE   = "/SCRIPTS/SWPAGE/error.log"
 M.LANGDIR   = "/SCRIPTS/SWPAGE/LANG/"   -- un dossier par langue : LANG/<code>/messages.txt

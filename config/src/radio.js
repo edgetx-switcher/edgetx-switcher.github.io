@@ -1,4 +1,4 @@
-/* ===== RADIO: faithful JavaScript port of SwPage 0.7.4 (swlib.lua + widget SwPage/main.lua)
+/* ===== RADIO: faithful JavaScript port of SwPage 0.7.5 (swlib.lua + widget SwPage/main.lua)
    Same reading, same checks, same layout, same drawing, with the EdgeTX 2.12.5 fonts. ===== */
 const RADIO = (() => {
 'use strict';
@@ -1095,7 +1095,7 @@ function render(ctx, R, o){
   /* information window of a button (POPUP=, widget main.lua popup): on top of everything */
   if (o.popup){
     const bw = floor(W * 0.86); let fi = 7, lines = [];
-    const wrap = (txt, f, maxw) => { const out = []; let cur = ''; for (const word of txt.split(/\s+/).filter(Boolean)){ const tr = cur === '' ? word : cur + ' ' + word; if (cur !== '' && fx.sizeText(tr, f)[0] > maxw){ out.push(cur); cur = word; } else cur = tr; } if (cur !== '') out.push(cur); return out; };
+    const wrap = (txt, f, maxw) => { const out = []; let cur = ''; for (const word of txt.split(/\s+/).filter(Boolean)){ const tr = cur === '' ? word : cur + ' ' + word; if (fx.sizeText(tr, f)[0] <= maxw){ cur = tr; continue; } if (cur !== '') out.push(cur); let w = word; while (fx.sizeText(w, f)[0] > maxw && w.length > 1){ let n = w.length - 1; while (n > 1 && fx.sizeText(w.slice(0, n), f)[0] > maxw) n--; out.push(w.slice(0, n)); w = w.slice(n); } cur = w; } if (cur !== '') out.push(cur); return out; };
     for (const f of [4, 5, 7]){ fi = f; lines = wrap(o.popup, f, bw - 20); if (lines.length <= 3) break; }
     const lh = fx.sizeText('Ag', fi)[1], ver = 'EdgeTX Switcher ' + (typeof SWPKG !== 'undefined' ? SWPKG.version : ''), [vw, vh] = fx.sizeText(ver, 7);
     let bh = lines.length * lh + vh + 22; if (bh > H - 4) bh = H - 4;
@@ -1168,7 +1168,15 @@ function renderApp(ctx, R, o){
 /* error screen of the widget: black, small white text */
 function message(ctx, scr, txt){
   const fx = fontsFor(scr), [W, H] = screen(scr), lcd = Lcd(ctx, fx);
-  lcd.fillRect(0, 0, W, H, BLACK); lcd.textLines(4, 2, W - 8, H - 4, txt, 7, WHITE);
+  lcd.fillRect(0, 0, W, H, 'rgb(24,28,36)'); lcd.fillRect(0, 0, 5, H, 'rgb(255,191,0)');
+  const m = /^([^\n]+)\n([^]*)$/.exec(txt), room = W - 22; let y = 6, bf = 7, lines = [], lh = 0;
+  const wide = (s, f) => fx.sizeText(s, f)[0], high = (f) => fx.sizeText('Ag', f)[1];
+  const wrap = (s, f) => s.split('\n').flatMap(p => { const out = []; let cur = ''; for (let w of p.split(' ').filter(Boolean)){ const q = cur ? cur + ' ' + w : w; if (wide(q, f) <= room){ cur = q; continue; } if (cur) out.push(cur);
+    while (wide(w, f) > room && w.length > 1){ let n = w.length - 1; while (n > 1 && wide(w.slice(0, n), f) > room) n--; out.push(w.slice(0, n)); w = w.slice(n); } cur = w; } out.push(cur); return out; });
+  const head = m ? m[1] : 'EdgeTX Switcher', hf = [4, 5].find(f => wide(head, f) <= room) || 7;
+  for (const l of wrap(head, hf)){ lcd.drawText(14, y, l, hf, WHITE); y += high(hf); }
+  y += 4; for (const f of [6, 7]){ bf = f; lines = wrap(m ? m[2] : txt, f); lh = high(f) + (f === 6 ? 1 : 0); if (y + lines.length * lh <= H) break; }
+  for (const l of lines){ if (y + lh > H + 3) break; lcd.drawText(14, y, l, bf, 'rgb(225,230,238)'); y += lh; }
 }
 function T2(lang, key, ...a){ const old = LANG; setLanguage(lang); const s = T(key, ...a); LANG = old; return s; }
 return {load, render, renderApp, timerText, appGeom, topbarUnits, ZEX, message, screen, fontsFor, TOPBAR, T:T2, setLanguage, LANGUAGES, Lcd, sizeText:(scr, txt, fi) => fontsFor(scr).sizeText(txt, fi)};

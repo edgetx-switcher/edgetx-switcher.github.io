@@ -24,7 +24,7 @@ Step-by-step installation for each device: [editor manual, “Installing the edi
 
 1. Download **`EdgeTX-Switcher_v….zip`** from the [download page](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
 2. Copy its `SCRIPTS` and `WIDGETS` folders to the root of the radio SD card.
-3. Follow the [user manual, “Installing on the radio”](widget/docs/EN/MANUAL.md#installing-on-the-radio) — or let the editor install the script and complete the model for you.
+3. Follow the [user manual, “Installing on the radio”](widget/docs/EN/MANUAL.md#installing-on-the-radio) — or let the editor do the whole installation for you.
 
 | | |
 | --- | --- |

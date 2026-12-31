@@ -124,9 +124,9 @@ async def main():
         await pg.fill('#mvB', '-80'); await pg.press('#mvB', 'Tab'); await pg.click('#mvFormOk'); await pg.wait_for_timeout(200)
         sd_before = await pg.evaluate("() => __txt(__sd, 'MODELS/model1.yml')")
         wb = await pg.evaluate('window.__writes.length')
-        await pg.click('#bSave'); await pg.wait_for_timeout(250); await pg.click('#xCopy'); await pg.wait_for_timeout(300); await pick_dir(pg); await pg.wait_for_selector('#wsStop, #wsList', timeout=20000); await pg.wait_for_timeout(200)
-        check(await pg.locator('#wsStop').count() == 1 and 'autre modèle' in await text(pg, '#wsStop') and 'TinyWhoop R' in await text(pg, '#wsStop') and await pg.evaluate('window.__writes.length') == wb,
-              'the file of that name on the radio is another model: said, nothing written')
+        await pg.click('#bSave'); await pg.wait_for_timeout(250); await pg.click('#xCopy'); await pg.wait_for_timeout(300); await pick_dir(pg); await pg.wait_for_selector('#xnAsk', timeout=20000); await pg.wait_for_timeout(200)
+        check(await pg.locator('#xnAdd').count() == 1 and await pg.locator('#xnRepl').count() == 1 and 'TinyWhoop' in await text(pg, '#xnAsk') and await pg.evaluate('window.__writes.length') == wb,
+              'the file of that number on the radio is another model: asked, nothing written')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
         # the radio holds an older version of this model (same name, L16 -95, another screen layout): replaced whole
         RADIO_OLD = TW.replace('LayoutId: Layout1x1AM', 'LayoutId: Layout2x1', 1)

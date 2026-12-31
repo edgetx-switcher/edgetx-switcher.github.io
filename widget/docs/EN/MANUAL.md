@@ -1,6 +1,6 @@
 # EdgeTX Switcher — User manual
 
-Version 0.7.4
+Version 0.7.5
 
 ![The six buttons of the radio and their page on the screen](../img/radio.png)
 
@@ -263,9 +263,9 @@ With `TRIMS = ON`, the four trims are drawn at their usual place, from the value
 
 Instead of step ⑤ of the installation:
 
-1. Open the quick menu, then **Screens**, and choose a screen.
-2. Choose the **App mode** layout.
-3. Place the **SwPage** widget in the single zone. The SwPgNum widget is not needed: the `PAGE` zone replaces it.
+1. Touch the EdgeTX logo, then **UI Setup**, the **+** tab and **Add Screen**.
+2. **Layout**: choose **App mode**.
+3. Place the **SwPage** widget in the single zone. The SwPgNum and SwAudio widgets are not needed: the `PAGE` and `SWITCH` zones replace them.
 4. In the file, set `TOUCH = ON`, and `TRIMS = ON` to see the trims, then restart the radio.
 
 ## Radios with a 6-position selector
@@ -289,11 +289,32 @@ The RadioMaster TX16S MK II and MK I, Jumper T16 and T18 have no buttons SW1 to 
 
 ## Installing on the radio
 
-Installation is done once per model. The settings below exist in the radio menus as well as in EdgeTX Companion.
+Installation is done once per model. Two ways to do it:
+
+| | |
+| --- | --- |
+| ✏️ **[With the editor](#with-the-editor)** (recommended) | The editor does the whole installation itself: there is nothing to set on the radio. |
+| 🎛️ **[Without the editor, by hand](#without-the-editor-by-hand)** | Six steps in the menus of the radio, with the pictures of these menus. |
 
 > ⚠️ **Before you start**: back up your model, remove the propellers for every test and check that the radio runs EdgeTX 2.12 or newer.
 
-> 💡 **With the editor EdgeTX Switcher Config**, the radio plugged in by USB: “Save · Export > Export a copy to…” installs the script and completes the model (steps ①, ②, ③, ④ and ⑥), after confirmation. What is left: placing the widgets (step ⑤) and unticking SW1 to SW6 in the switch warnings.
+### With the editor
+
+The editor copies the files, sets the buttons SW1 to SW6 and the logical switches, starts the engine, adds the screen of the buttons and the indicators, and frees the trims you use. **Steps ① to ⑥ below are not needed.**
+
+1. Open your project in EdgeTX Switcher Config, prepare your buttons, then choose **Save · Export > Save**.
+2. The first time, choose where to put EdgeTX Switcher **on the radio** (see the picture), then confirm.
+3. Plug the radio in by USB (**USB Storage** mode), then **Save · Export > Export a copy to…** and choose the radio. The editor reads its settings first: if something prevents the installation, it says what to change and writes nothing.
+4. At the end of the copy, the editor says which screen of the radio has your buttons. Eject the radio, unplug it, swipe to that screen, then go on with [Check](#-check).
+
+![The “On the radio” part of the window: the screen of the buttons and the top bar](img/install_editor.png)
+
+- **Screen of the buttons**: touch the number you want. It is added after your screens, unless you choose another number. Your screens keep their content; those that follow move one number up.
+- **Top bar**: the page indicator and the AUDIO ON / OFF indicator take one place each. If there is not enough room, the window says how many places are needed and how many are free: touch an item of the bar to remove it, or untick an indicator.
+
+### Without the editor, by hand
+
+The pictures come from a 480 x 320 radio. On a radio without a touch screen, use the scroll wheel and the ENTER key instead of touching.
 
 ### ① Copy the files to the SD card
 
@@ -306,6 +327,7 @@ Download `EdgeTX-Switcher_v<version>.zip` from the [download page](https://githu
 | your settings file | `/SCRIPTS/SWPAGE/` |
 | **SwPage** widget (the buttons and the table) | `/WIDGETS/SwPage/` |
 | **SwPgNum** widget (the page indicator) | `/WIDGETS/SwPgNum/` |
+| **SwAudio** widget (the AUDIO ON / OFF indicator) | `/WIDGETS/SwAudio/` |
 
 **The settings file has the exact name of the model.** For the model “TinyWhoop”, it is called `TinyWhoop.txt`. A commented example is provided in each language: `LANG/EN/MODEL_EXAMPLE.txt`, `LANG/FR/MODEL_EXAMPLE.txt`…
 
@@ -313,42 +335,66 @@ The sound files of the announcements (`.wav`) go in the sound folder of your lan
 
 ### ② Prepare the buttons SW1 to SW6
 
-In **Customizable Switches**, set the six buttons as follows:
+Touch the EdgeTX logo, then **Model Settings**, and scroll down to **Customizable Switches**. Set the six buttons as follows:
 
 | Setting | Value |
 | --- | --- |
 | Type | **2POS** |
 | Group | **---** (none) |
-| Off color: Allow Lua override | **ticked** |
-| On color: Allow Lua override | **ticked** |
+| Allow Lua override, under the OFF colour | **on** |
+| Allow Lua override, under the ON colour | **on** |
 
-In the **Switch positions** warnings, untick SW1 to SW6.
+In **Pre-start Checks**, part **Switches**, touch SW1 to SW6 until they are white. Otherwise the radio stops on a warning at each start: it is EdgeTX Switcher that puts back the state of the buttons.
 
 On a radio with a 6-position selector, this step does not apply.
 
 ### ③ Prepare the logical switches
 
-Each logical switch driven by a button is set as follows: function **Sticky**, V1 and V2 at **----**, **Persistent ticked**. Global variables need no setting.
+Each logical switch driven by a button is set as follows: function **Sticky**, V1 and V2 at **---**, **Persistent on**. Global variables need no setting.
 
 For the in-flight lock, add:
 
-- logical switch **L60**: Sticky, V1 and V2 at **----**, **Persistent unticked**;
+- logical switch **L60**: Sticky, V1 and V2 at **---**, **Persistent off**;
 - a special function: switch **L60**, action **No Touch**, enabled.
 
 ### ④ Start the engine
 
-In **Special Functions**, fill in a free line:
+In **Model Settings**, **Special Functions** tab, touch **+**, choose a free line and fill it in:
 
-| Switch | Action | Parameter | Repeat | Enabled |
+| Trigger | Function | Value | Repeat | Enable |
 | --- | --- | --- | --- | --- |
-| **ON** | **Lua Script** | **swpage** | **On** | **ticked** |
+| **ON** | **Lua Script** | **swpage** | **On** | **on** |
 
-### ⑤ Place the two widgets
+![On the left, the special function; on the right, the six buttons of step ②](img/install_model.png)
 
-1. Open the quick menu, then **Screens**, and choose a screen.
-2. Set the **layout to 1 x 1**, keep the **top bar** shown and turn off **Sliders** and **Trims**.
-3. Place the **SwPage** widget in the single zone.
-4. In the top bar settings, place the **SwPgNum** widget in a free zone.
+### ⑤ Place the widgets
+
+Give the buttons a screen of their own: your other screens do not change.
+
+![The UI Setup menu, then the + tab and the Add Screen button](img/install_screen1.png)
+
+- **1** and **2**: touch the EdgeTX logo, top left, then **UI Setup**.
+- **3** and **4**: touch the **+** tab, then **Add Screen**. The settings of the new screen open.
+
+![The Full screen layout, then the three settings to turn off](img/install_screen2.png)
+
+- **5**: touch the drawing next to **Layout** and choose **Full screen**.
+- **6**: turn off **Flight mode**, **Sliders** and **Trims**. Keep **Top bar** on.
+- **7**: touch **Setup widgets**, then the frame.
+
+![The SwPage widget, then the tab of the top bar](img/install_screen3.png)
+
+- **8**: choose **SwPage**. Touch the EdgeTX logo to go back to the settings.
+- **9** and **10**: touch the first tab, **Top Bar**, then **Setup widgets**.
+
+![A free slot of the bar, then the SwPgNum widget](img/install_bar.png)
+
+- **11**: touch a free slot. If the radio offers “Remove widget”, the slot is taken, even if it looks empty: try the next one.
+- **12**: choose **SwPgNum**, the page indicator. Do the same with **SwAudio** in another slot if your file has a `MUTE` line: it shows when the announcements are cut.
+
+Go back to the main screen, then swipe to the new screen (or PAGE key).
+
+![The buttons, with the two indicators in the top bar](img/install_done.png)
 
 ### ⑥ Free the trims you use
 
@@ -363,7 +409,20 @@ A trim that turns pages or shows the Footer menu must no longer offset its stick
 3. Press each button: its cell and LED change, and the outputs follow.
 4. Turn the radio off and on again: the buttons take back their state.
 
-If a message appears instead of the table, see **Messages and troubleshooting**.
+### If a message shows in place of the buttons
+
+Nothing is broken: the message says what is left to do. It appears when a step is missing in an installation by hand, when a setting was changed later on the radio, or when the copy was interrupted. With the editor, export to the radio again: it puts back what is missing. Without the editor, follow this table.
+
+![Two messages: the screen to set, and the engine not started](img/install_check.png)
+
+| You see | Why | Do |
+| --- | --- | --- |
+| “This screen needs a setting” | The flight mode, the sliders or the trims are still shown, or the layout has several frames. | Step ⑤, points **5** and **6**. |
+| “EdgeTX Switcher is not started”, “-/-” or “AUDIO -” in the bar | The special function is missing or not enabled. This is normal before step ④. | Step ④. If it is already done, restart the radio. |
+| “EdgeTX Switcher is stopped: to be fixed” and “File missing” | The model has no file yet, or the file does not have the name of the model. | Step ①. |
+| “EdgeTX Switcher is stopped: to be fixed” and a line number, “ERR” in the bar | A line of the file is wrong. | Fix that line, or open the file in the editor: it shows the line. |
+| A warning that names SW1 to SW6 at start-up | The radio still checks the position of the buttons. | Step ②, **Pre-start Checks**. |
+| No button at all | You are on another screen. | Swipe to the screen of the buttons (or PAGE key). |
 
 ## Setting up
 
@@ -634,20 +693,20 @@ EdgeTX Switcher never stays silent: every problem produces a message.
 
 | Place | What you read there |
 | --- | --- |
-| Widget screen | The full message. It starts with “SwPage”, the technical name of the widget. An error in the file gives the number of the line concerned. |
-| Top bar | “-/-”: the engine is not running. “ERR”: the file contains an error. |
+| Screen of the buttons | The full message: a title, then what to do. An error in the file gives the number of the line concerned. |
+| Top bar | “-/-”: the engine is not running. “ERR”: the file contains an error. “AUDIO -”: one or the other. |
 | SD card | `/SCRIPTS/SWPAGE/error.log` contains the last error message. |
 
 ### Most common messages
 
 | Message | What to do |
 | --- | --- |
-| “engine stopped” | Create or turn back on the special function **Lua Script > swpage**. |
+| “EdgeTX Switcher is not started” | Create or turn back on the special function **Lua Script > swpage** (step ④), then restart the radio. |
 | “File missing” | Give the file the exact name of the model, in `/SCRIPTS/SWPAGE/`. |
 | “library missing or unreadable” | Copy `swlib.lua` to the SD card again. |
 | “EdgeTX 2.12 or newer is required” | Update the radio. |
-| “screen in 1 x 1 layout required” | Set the screen to 1 x 1, with the top bar, without sliders or trims. In touch mode: App mode layout. |
-| “configuration changed: restart the radio” | Restart the radio. |
+| “This screen needs a setting” | In UI Setup, tab of that screen: Layout = Full screen, Top bar on, Flight mode, Sliders and Trims off (step ⑤). In touch mode: App mode layout. |
+| “The buttons have changed” | Restart the radio. |
 | “the file is not plain text” | Save the file as UTF-8 or ANSI. |
 | “[TOPBAR]: n units at most on this screen” | Reduce the width or the number of the `[TOPBAR]` zones. |
 | “SIXPOS: … unknown on this radio” | Write the name of the selector source as the radio shows it, or remove `SIXPOS` on a radio with buttons SW1 to SW6. |
@@ -665,7 +724,7 @@ EdgeTX Switcher never stays silent: every problem produces a message.
 | A red “E” fills an indicator. | Two groups start on the same row: review the layout of the page. |
 | The state is not taken back at power-on. | The button has no output, or the logical switch is not “Persistent”. |
 | A button is not announced. | The sound file is missing, or the `MUTE` switch is in position. |
-| The page indicator does not appear. | Place the SwPgNum widget in the top bar. |
+| The page or AUDIO indicator does not appear. | Place the SwPgNum or SwAudio widget in the top bar (step ⑤, points **9** to **12**). |
 | A change has no effect. | Restart the radio. |
 | A red cross although the drone is armed. | Telemetry is off or too slow (ELRS Telem Ratio setting, never **Race**), or the delay is too short. |
 | Neither tick nor cross. | The `FM` sensor is missing from the model, telemetry is off on the drone, or this state has no check in `[TELEMETRY]`. |
@@ -760,7 +819,7 @@ Touch mode needs a radio with a touch screen (TX15, TX16S, T18…). On a 320 px 
 | Special function | Line of the model that triggers an action. One of them starts the engine. |
 | Status table | The cells at the bottom of the screen, showing the state of the channels. |
 | Sticky | Logical switch type that keeps its state. It is the only one a script can drive. |
-| SwPage, SwPgNum | Technical names of the two widgets: the button table and the page indicator. |
+| SwPage, SwPgNum, SwAudio | Technical names of the widgets: the button table, the page indicator and the AUDIO ON / OFF indicator. |
 | Telemetry | Information sent by the drone to the radio. |
 | Toggle | Button type that is on only while pressed. |
 | Widget | Small display program placed in a zone of the screen. |
@@ -777,6 +836,7 @@ Reports are public: leave out anything personal.
 
 | Version | Changes |
 | --- | --- |
+| 0.7.5 | **Simpler installation**: if the screen is not set right or the engine is not started, the message says what to do, with the words of the menus of the radio. New **SwAudio** widget for the top bar: AUDIO ON or AUDIO OFF, following the `MUTE` switch. The settings and the files stay the same. |
 | 0.7.4 | **Lighter display**, with the same look: the radio keeps on the screen what does not change, instead of drawing everything again twenty times a second. The settings and the files stay the same. |
 | 0.7.3 | **Confirmation by telemetry** (optional `[TELEMETRY]` section): a small green tick in the cell of the status table when the drone confirms the requested state, a small red cross and an announcement when it does not. Delay and announcement common or own to each channel. Without this section, nothing changes. |
 | 0.7.2 | Safer lock in flight: if the arming channel cannot be read for a moment, the radio stays locked; if the script meets an error, disarming always gives the touch screen back. |

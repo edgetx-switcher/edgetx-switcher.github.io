@@ -5,7 +5,7 @@ jeu de polices, la presence des 6 boutons de fonction SW1..SW6 (obligatoires), l
 globales, le nom des trims (langue), le mode de pilotage."""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from harness import Sim, PROFILES, FONTS, CHAR_UP, CHAR_DOWN, FONT_L, FONT_BOLD, FONT_XS, FONT_STD, flag2rgb, plain
+from harness import Sim, PROFILES, FONTS, CHAR_UP, CHAR_DOWN, FONT_L, FONT_BOLD, FONT_XS, FONT_STD, flag2rgb, plain, message_of
 import test_swpage as T
 from test_swpage import sd_with, check, load_widget, in_zone, texts, lvgl_pixels
 import radios
@@ -327,7 +327,7 @@ def test_display_on_every_radio():
                 _, c2 = W.count(m.refresh, w, None, None)
                 worst_all = max(worst_all, c1, c2)
                 check(max(c1, c2) < 20000, '%s page %d : %d instructions' % (prof, page, max(c1, c2)))
-                check(not any(d[0] == 'lines' for d in W.draw), '%s page %d : message inattendu %r' % (prof, page, [d[5] for d in W.draw if d[0] == 'lines']))
+                check(not message_of(W.draw), '%s page %d : message inattendu %r' % (prof, page, message_of(W.draw)))
                 for d in W.draw:
                     check(in_zone(d, zw, zh), '%s page %d : trace hors zone %r' % (prof, page, d))
                 L = w.L
@@ -397,7 +397,7 @@ def test_font_recognition():
         m.refresh(w, None, None)
         W.draw.clear()
         m.refresh(w, None, None)
-        check(not any(d[0] == 'lines' for d in W.draw), '%s : police inconnue, pas de message' % prof)
+        check(not message_of(W.draw), '%s : police inconnue, pas de message' % prof)
         L = w.L
         for d in W.draw:
             check(in_zone(d, zw, zh), '%s : police inconnue, trace hors zone' % prof)

@@ -116,7 +116,7 @@ async def main():
 
         # ---- 6. a tree without this model: said; cancel writes nothing ----
         await pg.evaluate('() => { window.__other = __tree("OTHER", {"/MODELS/model2.yml": "semver: 2.12.5\\nheader: \\n   name: \\"Plane\\"\\n", "/RADIO/radio.yml": "x"}); __pick = __other; }')
-        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300); await pick_dir(pg); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(300)
+        await pg.keyboard.press('Control+Shift+s'); await pg.wait_for_timeout(300); await pick_dir(pg); await pg.wait_for_selector('#xnAsk'); check(await pg.locator('#xnAdd').count() == 1 and await pg.locator('#xnRepl').count() == 1, 'copy: the radio has not this model: added, or in the place of another one: asked'); await pg.click('#xnAdd'); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(300)
         m = await modal()
         check('installé en version ' + VER in await pg.locator('#wsList [data-ws=pkg]').inner_text() and 'Version d’EdgeTX inconnue' in m, 'copy: install said, unknown EdgeTX version said')
         await pg.click('#modal >> text=Annuler'); await pg.wait_for_timeout(300)
@@ -137,7 +137,7 @@ async def main():
         check('sous-dossier « MODELS »' in await modal(), 'project: a subfolder is refused too')
         await pg.evaluate('() => { __pick = __struct; }')
         await pg.click('#modal >> text=Choisir un autre dossier'); await pg.wait_for_timeout(1200)
-        check(await pg.locator('#fname').input_value() == 'TinyWhoop.txt' and not await pg.locator('#dirty').is_visible(), 'project chosen, its only set opened, nothing to save')
+        check(await pg.locator('#fname').input_value() == 'TinyWhoop' and not await pg.locator('#dirty').is_visible(), 'project chosen, its only set opened, nothing to save')
         await edit_label('ARMS')
         await pg.click('#bSave'); await pg.wait_for_timeout(300)
         check('SD-PC' in await pg.locator('#wsPlaceNow').inner_text(), 'Save: the project shown')
@@ -256,12 +256,17 @@ async def main():
         check('/MODELS/model3.yml' in m and 'à compléter' in m and 'other.yml' not in m, 'model: only the model using this file is listed')
         check('SW1, SW2, SW3, SW4, SW5, SW6 : créé(s) en 2POS' in m and 'L11 : créé (Bistable, persistant)' in m and 'L60 : créé (Bistable, non persistant)' in m, 'model: switches and logical switches listed')
         check('lancer le script swpage' in m and 'couper l’écran tactile quand L60' in m and 'Trim des ailerons : désactivé' in m, 'model: special functions and page trim listed')
-        check('L10 est réglé à la main (AND)' in m, 'model: hand-made L10 reported, left alone')
+        # a logical switch set by hand cannot be driven by a button: said first, and the copy waits
+        check('L10 est réglé à la main (AND)' in m and await pg.locator('#wsFix li').count() == 1 and await pg.locator('#modal button.pri').is_disabled(), 'model: hand-made L10 reported, left alone, nothing can be written')
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200); check(await pg.evaluate('__txt(__m, "/MODELS/model3.yml")') == bare, 'model: nothing written')
+        bare = bare.replace('   9:\n', '   19:\n'); await pg.evaluate('(b) => __set(__m, "/MODELS/model3.yml", b)', bare)
+        await pg.click('#bSave'); await pg.wait_for_timeout(300); await pg.click('#xCopy'); await pg.wait_for_timeout(300); await pg.click('.xdest >> text=TX15B'); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(300)
+        check('réglé à la main' not in await modal() and not await pg.locator('#wsFix').count(), 'model: L20 is no business of the buttons')
         await pg.locator('.dlg').screenshot(path=f'{SHOTS}/86_model_plan.png')
         if await pg.locator('#wsRadKeep').count(): await pg.click('#wsRadKeep')   # 0.11.0: radio settings that differ: keep those of the destination
         await pg.click('#modal button.pri'); await pg.wait_for_timeout(1200)
         y = await pg.evaluate('__txt(__m, "/MODELS/model3.yml")')
-        check('func: FUNC_AND' in y and 'def: "SA0,SB0"' in y, 'model: hand-made L10 unchanged')
+        check('func: FUNC_AND' in y and 'def: "SA0,SB0"' in y, 'model: hand-made L20 unchanged')
         check(re.search(r'   10:\n      func: FUNC_STICKY\n      def: "NONE,NONE"', y) and re.search(r'   59:\n      func: FUNC_STICKY', y), 'model: L11 and L60 written')
         check('func: PLAY_SCRIPT' in y and 'def: "swpage,1,On"' in y and 'func: DISABLE_TOUCH' in y, 'model: special functions written')
         check(re.search(r'         3:\n            value: 0\n            mode: 31', y) and 'customSwitches:' in y, 'model: aileron trim off, switches set')
@@ -282,7 +287,7 @@ async def main():
         async def cont(): 
             await pg.wait_for_timeout(300)
             if await pg.locator('#modal footer button', has_text='Continuer').count(): await pg.click('#modal footer button >> text=Continuer'); await pg.wait_for_timeout(300)
-        await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#oPlace'); await cont(); await pg.click('#pjPick') if await pg.locator('#pjPick').count() else None; await pg.wait_for_timeout(1500); check(await pg.locator('#fname').input_value() == 'TinyWhoop.txt', 'the model chosen on the radio is open')
+        await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#oPlace'); await cont(); await pg.click('#pjPick') if await pg.locator('#pjPick').count() else None; await pg.wait_for_timeout(1500); check(await pg.locator('#fname').input_value() == 'TinyWhoop', 'the model chosen on the radio is open')
         async def open_dialog():
             await pg.keyboard.press('Control+o'); await pg.wait_for_selector('#modal.open'); await pg.wait_for_timeout(250); await pg.click('#oModel'); await cont(); await pg.wait_for_selector('#pjModels'); await pg.wait_for_timeout(250)
         await open_dialog(); m = await modal()
@@ -305,7 +310,7 @@ async def main():
         await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(300)
         await open_dialog()
         await pg.click('#modal .omodel >> text=Plane'); await pg.wait_for_selector('#pjNoTxt'); await pg.click('#modal footer .btn >> nth=1'); await pg.wait_for_timeout(1300)
-        check('Plane.txt' in await pg.locator('#fname').input_value(), 'new configuration for the model Plane')
+        check('Plane' in await pg.locator('#fname').input_value(), 'new configuration for the model Plane')
         check(await pg.evaluate('!!__get(__s2, "/SCRIPTS/SWPAGE/Plane.txt")'), 'its settings file is made at once')
         await pg.keyboard.press('Control+s'); await pg.wait_for_selector('#wsList'); await pg.wait_for_timeout(300)
         m = await modal()
@@ -317,8 +322,8 @@ async def main():
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await pg.click('#bCheck'); await pg.wait_for_timeout(500)
         dr = await pg.locator('#drawer').inner_text()
-        check('« Plane » (/MODELS/model2.yml) vérifié' in dr and 'n’affiche le widget SwPage' in dr and 'à compléter' not in dr,
-              'check panel: model completed; 0.9.9: its screens do not show the SwPage widget, said (no screen is changed for it)')
+        check('« Plane » (/MODELS/model2.yml) : prêt pour ce paramétrage' in dr.replace('\u00a0', ' ') and 'n’affiche les boutons' not in dr and 'à compléter' not in dr,
+              'check panel: model completed; 0.25.0: the screen of the buttons was added with the rest, nothing more is said')
 
         # ---- 13. journal: dated, read only, opened from a discreet button ----
         await pg.click('#bTool'); await pg.wait_for_timeout(300)

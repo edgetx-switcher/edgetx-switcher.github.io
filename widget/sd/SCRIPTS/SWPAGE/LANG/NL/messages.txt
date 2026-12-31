@@ -93,12 +93,12 @@ MOM_NO_DEFAULT = DEFAULT heeft geen zin voor een MOMENTARY-knop (in rust altijd 
 MOM_NO_BLINK = BLINK niet toegestaan voor een MOMENTARY-knop
 SOUND_PATH = pad van de aankondiging te lang voor de zender (maximaal %1 tekens): %2
 LS_USED = L%1 wordt al door een andere knop gebruikt
-LINK_RULE = %1 is already used by another button: to share it, the buttons must be outside any group and have exactly the same outputs
-LINK_MOM = linked buttons (same outputs): all MOMENTARY, or none
-POPUP_TOO_LONG = POPUP: %1 characters at most
-POPUP_TIME_RANGE = POPUP_TIME: 0.5 to 10 seconds
-W_NO_NAV = Several pages, but nothing to turn them: add the arrows of the Footer menu, or PAGE_PREV and PAGE_NEXT
-GLOBAL_NAME = GLOBAL cannot be an announcement name: define the button in its page
+LINK_RULE = %1 wordt al door een andere knop gebruikt: om het te delen moeten de knoppen buiten elke groep vallen en precies dezelfde uitgangen hebben
+LINK_MOM = gekoppelde knoppen (dezelfde uitgangen): allemaal MOMENTARY, of geen enkele
+POPUP_TOO_LONG = POPUP: maximaal %1 tekens
+POPUP_TIME_RANGE = POPUP_TIME: 0.5 tot 10 seconden
+W_NO_NAV = Meerdere pagina's, maar niets om ze om te slaan: voeg de pijlen van het Footer-menu toe, of PAGE_PREV en PAGE_NEXT
+GLOBAL_NAME = GLOBAL kan geen naam van een aankondiging zijn: definieer de knop op zijn pagina
 GV_USED = GV%1 wordt al door een andere knop of groep gebruikt
 GV_TWO_VALUES = GV%1 moet twee waarden ON/OFF hebben (bijv. GV%1=100/0)
 GV_SAME_OFF = GV%1: de OFF-waarde moet voor de hele groep gelijk zijn
@@ -139,16 +139,17 @@ NO_BUTTON = %1: geen knop
 COLS_ROWS = MAX_COLUMNS = %1 geeft %2 rijen knoppen, maximaal 2: MAX_COLUMNS = %3 minimaal bij %4 knoppen
 ROWS_NO_FIT = %1: de rijen knoppen passen niet op dit scherm
 PAGE_NO_FIT = %1: %2 (MAX_COLUMNS = %3): kortere tekst of kleinere MAX_COLUMNS
-FILE_MISSING = Bestand ontbreekt: %1
+FILE_MISSING = Bestand ontbreekt: %1\nDit model heeft nog geen knoppen: maak dit bestand met EdgeTX Switcher Config en kopieer het naar de SD-kaart.
 FILE_TOO_BIG = bestand groter dan %1 KB: inkorten (commentaar verwijderen)
 FILE_NOT_TEXT = het bestand is geen platte tekst: opslaan als UTF-8 of ANSI
 NO_PAGE = geen sectie [PAGE]
 COLOR_SCREEN = kleurenscherm vereist
 FTR_OVERLAP = [FOOTER_MENU]: zijn %1 rijen zouden de knoppen van %2 op dit scherm bedekken: grotere MAX_COLUMNS in [FOOTER_MENU] (één rij)
-W_ENGINE_STOPPED = motor (script) gestopt.\nSpeciale functies van het model: ON > Lua-script > swpage > AAN
-W_ENGINE_ERROR = fout van de motor (script):
-W_CONFIG_CHANGED = instellingen gewijzigd: zender opnieuw starten
-W_LAYOUT_1X1 = scherm met indeling 1 x 1 vereist, met titelbalk, zonder sliders en trims (zone %1 x %2, verwacht %3 x %4)
+W_ENGINE_STOPPED = EdgeTX Switcher is niet gestart\nModel Settings > Speciale-Funkties, één regel:\n- Trigger: ON\n- Funktie (Function): Lua Script\n- Waarde (Value): swpage\n- Repeat: On\n- Enable: aan\nStaat deze regel er al, start de zender dan opnieuw.
+W_ENGINE_ERROR = EdgeTX Switcher is gestopt: te corrigeren
+W_CONFIG_CHANGED = De knoppen zijn gewijzigd\nStart de zender opnieuw om ze te gebruiken.
+W_LAYOUT_1X1 = Dit scherm moet worden ingesteld\nMenu UI Setup, tabblad van dit scherm:\n- Layout: Full screen\n- Info (Top bar): aan\n- Flight mode: uit\n- Sliders: uit\n- Trims: uit\nPlaats gevonden: %1 x %2, verwacht: %3 x %4
+W_LAYOUT_APP = Dit scherm moet worden ingesteld (aanraakmodus)\nMenu UI Setup, tabblad van dit scherm:\n- Layout: App mode\nPlaats gevonden: %1 x %2, verwacht: %3 x %4
 TOPBAR_TYPE = ZONE = PAGE, TIME, RADIO, VALUE, TIMER, TEXT of SWITCH (gelezen: %1)
 TOPBAR_FORMAT = ZONE = %1: velden niet begrepen, bijvoorbeeld ZONE = %2
 TOPBAR_WIDTH = ZONE: breedte van 1 tot %1 eenheden (gelezen: %2)
@@ -157,11 +158,11 @@ TOPBAR_TEXT = ZONE = %1: tekst van hoogstens %2 tekens
 W_TOUCH_ON = Aanraken aan
 W_TOUCH_OFF = Aanraken uit
 W_TOUCH_HINT = Lang drukken: aanraken
-SIXPOS_SYNTAX = SIXPOS = source of the 6-position selector, no space (e.g. SIXPOS = 6POS)
-SIXPOS_UNKNOWN = SIXPOS: "%1" unknown on this radio (neither a source nor positions %11 to %16)
-SIX_APPLY_NEEDS = SIXPOS_APPLY needs SIXPOS
-SIX_FOOTER = SIXPOS: no [FOOTER_MENU] (the 6 positions are the buttons)
-SIX_BUTTONS = SIXPOS: BUTTONS not needed (the 6 positions are the buttons)
-SIX_LOCK = SIXPOS: no lock (LOCK_ARMED needs a padlock, impossible with 6 positions)
-SIX_RADIO = SIXPOS: every button belongs to the RADIO group of the page
-SIX_ONE_GROUP = SIXPOS: only one RADIO group per page
+SIXPOS_SYNTAX = SIXPOS = bron van de 6-standenschakelaar, zonder spatie (bv. SIXPOS = 6POS)
+SIXPOS_UNKNOWN = SIXPOS: "%1" onbekend op deze zender (geen bron, en geen standen %11 tot %16)
+SIX_APPLY_NEEDS = SIXPOS_APPLY vereist SIXPOS
+SIX_FOOTER = SIXPOS: geen [FOOTER_MENU] (de 6 standen zijn de knoppen)
+SIX_BUTTONS = SIXPOS: BUTTONS niet nodig (de 6 standen zijn de knoppen)
+SIX_LOCK = SIXPOS: geen vergrendeling (LOCK_ARMED vereist een slot, onmogelijk met 6 standen)
+SIX_RADIO = SIXPOS: elke knop hoort bij de RADIO-groep van de pagina
+SIX_ONE_GROUP = SIXPOS: maar één RADIO-groep per pagina

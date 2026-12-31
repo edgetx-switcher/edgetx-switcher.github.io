@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handbuch des Editors
 
-Version 0.24.0
+Version 0.25.0
 
 > Dieses Handbuch wurde mit KI-Unterstützung übersetzt und nicht von Muttersprachlern geprüft. Im Zweifel gelten die Handbücher auf [Englisch](../EN/EDITOR.md) und [Französisch](../FR/EDITOR.md). Die Namen der EdgeTX-Menüs bleiben englisch. Die Bilder zeigen den Editor auf Englisch.
 
@@ -46,7 +46,7 @@ Version 0.24.0
 | 🎮 **Sie probieren vor dem Flug** | Im TEST-Modus reagieren Tasten, Seiten, Footer-Menü, Sperre und Touch-Modus wie auf der Fernsteuerung, Sprachansagen inbegriffen. |
 | ✅ **Sie speichern ohne Fehler** | Die Datei wird genau wie auf der Fernsteuerung geprüft, mit denselben Meldungen. Auch das EdgeTX-Modell wird geprüft. |
 | 💾 **Alles gehört zusammen** | Der Editor arbeitet an einem Projekt, einer Kopie der Dateien der Fernsteuerung: EdgeTX Switcher, seine Konfiguration, das EdgeTX-Modell, die Einstellungen der Fernsteuerung und die benutzten Dateien werden zusammen gelesen, gespeichert und kopiert, nie halb. |
-| 🧩 **Das Modell wird ergänzt** | Tasten SW1 bis SW6, logische Schalter und Spezialfunktionen werden für Sie eingestellt, ohne anzurühren, was Sie von Hand eingestellt haben. |
+| 🧩 **Die Installation wird für Sie gemacht** | Tasten SW1 bis SW6, logische Schalter, Spezialfunktionen, der Bildschirm der Tasten und die obere Leiste werden vom Editor eingestellt, ohne zu berühren, was Sie von Hand eingestellt haben. |
 | 🔌 **Ein Bedienelement, ein Zweck** | Sie verbinden einen Schalter mit einem Kabel mit „Arm“, „Flugmodus“ oder „Klappen“; der Editor schreibt die logischen Schalter und die Kanäle. |
 | 🔗 **Die Tasten sind mit den Kanälen verbunden** | Der Editor sagt, was jede Taste sendet, schreibt die Mischer für Sie und nennt die Bereiche, die im Flugregler einzutragen sind. |
 | 🛬 **Sie prüfen am Boden mit einem Blatt** | Alles, was das Modell tut, Zeile für Zeile, mit den erwarteten Werten und Kästchen zum Abhaken. |
@@ -184,17 +184,17 @@ Beim ersten Mal tippen Sie auf **Neues Projekt**:
 
 | Schritt | |
 | --- | --- |
-| **1. Ausgangsstruktur** | Die per USB angeschlossene Fernsteuerung, ein Ordner des Geräts (die Struktur von Companion, eine Kopie der SD-Karte) oder eine Sicherung. Der Editor prüft, ob es wirklich die Struktur einer Fernsteuerung ist. Darin wird nichts geändert. |
-| **2. Modell und Konfiguration** | Das EdgeTX-Modell: Das auf der Fernsteuerung gewählte wird vorgeschlagen. Seine Konfiguration: **Die der Struktur behalten**, **Mit einem Profil beginnen** (Quad, Tinywhoop, Flugzeug, Segler, Hubschrauber, Auto …) oder **Neu, leer**. |
-| **3. Projektordner** | Der Ort des Projekts auf diesem Gerät. Eine schon vorhandene Struktur wird nie ersetzt. |
+| **1. Ausgangsstruktur** | Die per USB angeschlossene Fernsteuerung, ein Ordner des Geräts (die Struktur von Companion, eine Kopie der SD-Karte) oder eine vollständige Sicherung. Der Editor prüft, dass es wirklich die Struktur einer Fernsteuerung ist. Darin wird nichts geändert. |
+| **2. Modell und Konfiguration** | Das EdgeTX-Modell: Das auf der Fernsteuerung gewählte wird vorgeschlagen; **Neues Modell…** legt eines an. Seine Konfiguration: Behalten Sie die der Struktur, oder ersetzen Sie sie durch ein Profil (Quad, Tinywhoop, Flugzeug, Segler, Hubschrauber, Auto …) oder durch leere Einstellungen. |
+| **3. Projektordner** | Ein leerer Ordner dieses Geräts: Sie können im Fenster, das sich öffnet, einen anlegen. Ein Ordner, der schon Dateien enthält, oder das Stammverzeichnis eines Laufwerks oder einer Karte wird abgelehnt. |
 
-**Projekt anlegen** kopiert die Dateien, liest sie erneut und vergleicht sie. Protokolle, Bildschirmfotos, Firmware und die Stimmen der anderen Sprachen bleiben weg.
+Die Schritte folgen nacheinander; **Ändern** führt zu einem erledigten Schritt zurück. **Projekt anlegen** kopiert dann die Dateien, liest sie erneut und vergleicht sie. Protokolle, Bildschirmfotos, Firmware und die Stimmen der anderen Sprachen bleiben weg.
 
 Sie haben die Struktur einer Fernsteuerung schon in einem Ordner dieses Geräts, zum Beispiel die von Companion? **Projekt öffnen** öffnet sie unverändert.
 
 ![Der Startbildschirm des Editors](../EN/img/editor_home.jpg)
 
-![Dateien der Fernsteuerung kopieren](../EN/img/editor_steps.jpg)
+![Neues Projekt](../EN/img/editor_steps.jpg)
 
 **Die nächsten Male.** Eine große Schaltfläche **Fortsetzen** zeigt das Modell und das Datum: Sie öffnet alles wieder, auch die noch nicht gespeicherten Änderungen. Darunter zeigt **Projektordner**, wo das Projekt liegt, und **Wechseln** öffnet ein anderes.
 
@@ -504,7 +504,7 @@ Der Editor arbeitet immer an **einem Projekt**, mit allem, was für ein Modell z
 
 | Teil | Datei auf der Karte |
 | --- | --- |
-| EdgeTX Switcher (Skript und Widget) | `/SCRIPTS/SWPAGE/`, `/SCRIPTS/FUNCTIONS/swpage.lua`, `/WIDGETS/SwPage/`, `/WIDGETS/SwPgNum/` |
+| EdgeTX Switcher (Skript und Widget) | `/SCRIPTS/SWPAGE/`, `/SCRIPTS/FUNCTIONS/swpage.lua`, `/WIDGETS/SwPage/`, `/WIDGETS/SwPgNum/`, `/WIDGETS/SwAudio/` |
 | Die EdgeTX-Switcher-Konfiguration | `/SCRIPTS/SWPAGE/<Modell>.txt` |
 | Das EdgeTX-Modell | `/MODELS/<file>.yml`, das mit dem Namen des Modells |
 | Die Einstellungen der Fernsteuerung | `/RADIO/radio.yml` |
@@ -520,9 +520,9 @@ Drei einfache Regeln:
 
 So wird nie etwas halb kopiert: Nach einer Kopie hat die Fernsteuerung genau das, was der Editor zeigt.
 
-**Wenn ein Teil fehlt.** Ein Projekt wird nie halb geöffnet. Hat das Modell noch keine Konfiguration oder die Struktur kein EdgeTX-Modell, schlägt der Editor vor, das Fehlende anzulegen oder zu verlassen. Das angelegte Modell ist das Grundmodell von EdgeTX: vier Knüppel auf vier Kanälen, ohne Funkmodul. Stellen Sie es vor dem Fliegen ein.
+**Wenn ein Teil fehlt.** Ein Projekt wird nie halb geöffnet. Hat das Modell noch keine Konfiguration oder die Struktur kein EdgeTX-Modell, schlägt der Editor vor, das Fehlende anzulegen (siehe [Neues Modell](#neues-modell)) oder zu verlassen.
 
-**Mehrere Modelle.** Das auf der Fernsteuerung gewählte Modell öffnet sich. **Modell wechseln** im Menü **Projekt** öffnet ein anderes desselben Projekts.
+**Mehrere Modelle.** Das auf der Fernsteuerung gewählte Modell öffnet sich. Im Menü **Projekt** öffnet **Modell wechseln** ein anderes desselben Projekts, und **Neues Modell** fügt eines hinzu.
 
 **Beim Lesen oder Schreiben** bleibt ein Fenster vorn:
 - beim Lesen sagt es, dass nichts geschrieben wird;
@@ -546,6 +546,7 @@ Die Schaltfläche **Projekt** der oberen Leiste:
 | Auswahl | Wirkung |
 | --- | --- |
 | **Modell wechseln** | Öffnet ein anderes Modell des Projekts. Diese Auswahl erscheint nur, wenn das Projekt mehrere EdgeTX-Modelle hat. |
+| **Neues Modell** | Fügt dem Projekt ein Modell mit seiner Konfiguration hinzu (siehe [unten](#neues-modell)). |
 | **Projekt wechseln** | Öffnet ein Projekt, das der Editor schon kennt, oder einen anderen Ordner. |
 | **Neues Projekt** | Legt ein Projekt aus der Fernsteuerung, einem Ordner oder einer Sicherung an (siehe [Erste Schritte](#erste-schritte)). |
 | **Von der Fernsteuerung aktualisieren** | Übernimmt den Satz erneut, wie er in der per USB angeschlossenen Fernsteuerung ist. |
@@ -555,9 +556,23 @@ Gibt es nicht gespeicherte Änderungen, fragt der Editor zuerst, was damit gesch
 
 **Vor einer Aktualisierung von der Fernsteuerung** zeigt der Editor Zeile für Zeile, was sich ändert: Konfiguration, Modell (mit den Teilen, die sich ändern), Einstellungen der Fernsteuerung (jede geänderte Einstellung in Worten: aktueller Wert → neuer Wert), benutzte Dateien. Ein auf der Fernsteuerung fehlender Teil bleibt erhalten. Danach wird der Satz sofort in das Projekt geschrieben, wie mit **Speichern**: Kopie des Ersetzten, erneutes Lesen, und die vorige Version bleibt im Verlauf. Hat die Fernsteuerung kein Modell dieses Namens, wird nichts vermischt: Der Editor schlägt ein neues Projekt vor.
 
+### Neues Modell
+
+Geben Sie dem Modell einen Namen und wählen Sie dann den Ausgangspunkt:
+
+| Ausgangspunkt | Ergebnis |
+| --- | --- |
+| **Ein Modell kopieren** | Dasselbe EdgeTX-Modell und dieselbe Konfiguration unter einem anderen Namen: zum Beispiel eine zweite Drohne mit denselben Einstellungen. Das Original ändert sich nicht. |
+| Ein Profil | Tastenseiten, bereit zum Verbinden mit den Kanälen. Die Mischer eines Nurflüglers, eines Flugzeugs oder eines VTOL sind noch anzulegen. |
+| **Leer** | Vier Knüppelachsen auf vier Kanälen, Tasten noch festzulegen. |
+
+Das HF-Modul eines Modells des Projekts wird übernommen. Die Empfängernummer wird an der Fernsteuerung eingestellt: Mit „Model Match“ von ELRS geben Sie jedem Modell eine eigene.
+
+**Ein Modell umbenennen.** Tippen Sie auf den Stift neben seinem Namen. Das EdgeTX-Modell und seine Konfiguration wechseln den Namen gemeinsam; Ihre Änderungen werden zuerst gespeichert.
+
 ## Speichern oder exportieren
 
-Die Schaltfläche **Speichern · Exportieren** bietet vier Möglichkeiten. Ein orangefarbener Punkt darauf bedeutet noch nicht gespeicherte Änderungen, bei den Tasten wie im Modell.
+Die Schaltfläche **Speichern · Exportieren** bietet drei Möglichkeiten. Ein orangefarbener Punkt darauf bedeutet noch nicht gespeicherte Änderungen, bei den Tasten wie im Modell.
 
 ![Das Menü Speichern · Exportieren](../EN/img/editor_export.jpg)
 
@@ -565,21 +580,21 @@ Die Schaltfläche **Speichern · Exportieren** bietet vier Möglichkeiten. Ein o
 | --- | --- |
 | **Speichern** (Strg+S) | Schreibt den ganzen Satz in das Projekt. |
 | **Eine Kopie exportieren nach…** (Strg+Umschalt+S) | Schreibt den ganzen Satz in die per USB angeschlossene Fernsteuerung oder in einen anderen Ordner. Die letzten Orte werden vorgeschlagen; der Stift benennt sie um, das Kreuz vergisst sie. Das Projekt ändert sich nicht. |
-| **Vollständige Sicherung (.tar.gz)** | Erstellt eine einzige Datei mit der ganzen Struktur des Projekts: alle Modelle, Töne, Bilder und Skripte. Zum Wiederherstellen: **Projekt > Neues Projekt > Sicherung…**. Eine Sicherung einer älteren Version oder eine Sicherung von Companion (`.etx`) enthält nicht die ganze Struktur: Der Editor fragt dann nach der Fernsteuerung oder dem Ordner, der sie ergänzt. |
-| **Für ein anderes Modell duplizieren…** | Kopiert das Modell und seine Konfiguration unter einem anderen Namen im Projekt: eine zweite Drohne mit denselben Einstellungen. Das Original ändert sich nicht. Die Fernsteuerung nimmt das neue Modell beim nächsten Start in ihre Liste auf. Die Empfängernummer wird mitkopiert: Ändern Sie sie beim „Model Match“ von ELRS auf der Fernsteuerung, wenn jedes Gerät seine eigene hat. |
+| **Vollständige Sicherung (.tar.gz)** | Erstellt eine einzige Datei mit der ganzen Struktur des Projekts: alle Modelle, Töne, Bilder und Skripte. Zum Wiederherstellen: **Projekt > Neues Projekt > Vollständige Sicherung…**. Eine Sicherung einer älteren Version oder eine Sicherung von Companion (`.etx`) enthält nicht die ganze Struktur: Der Editor fragt dann nach der Fernsteuerung oder dem Ordner, der sie ergänzt. |
 
 **Vor dem Schreiben** tut der Editor Folgendes:
 
 1. **Er prüft im Internet, ob er aktuell ist.** Gibt es eine neuere Version, bietet er an, sich zuerst zu aktualisieren: Die Seite lädt neu, und Ihre Arbeit ist wieder da wie zuvor, Änderungen inbegriffen. Ohne Verbindung schreibt er trotzdem und sagt es („version not checked“);
 2. **Er vergleicht jeden Teil** mit dem Ziel und zeigt eine Zeile je Teil: EdgeTX Switcher (schon aktuell, installiert oder von einer Version auf die andere aktualisiert), Konfiguration, Modell (mit den Teilen, die sich ändern, und dem, was EdgeTX Switcher dort ergänzt), Einstellungen der Fernsteuerung, benutzte Dateien (neu, ersetzt, gleich). Ist schon alles gleich, wird nichts geschrieben, und das wird gesagt.
+3. **Er liest die Einstellungen der gewählten Fernsteuerung** und prüft, dass EdgeTX Switcher dort laufen wird (siehe [EdgeTX Switcher auf der Fernsteuerung installieren](#edgetx-switcher-auf-der-fernsteuerung-installieren)).
 
 **Regeln beim Schreiben:**
 
-- das Modell am Ziel ist das mit demselben Namen; ist seine Datei dort schon von einem anderen Modell belegt, wird nichts geschrieben;
+- das Modell am Ziel ist das mit demselben Namen. Ist es dort nicht vorhanden, fragt der Editor, ob es **hinzugefügt** werden soll (die vorhandenen Modelle ändern sich nicht) oder ein von Ihnen gewähltes Modell **ersetzen** soll: Das alte Modell und seine Konfiguration bleiben in der automatischen Kopie erhalten;
 - die Einstellungen der Fernsteuerung werden nie auf eine Fernsteuerung anderen Typs kopiert (zum Beispiel die einer TX15 auf eine TX16S): Das wird gesagt, und die des Ziels bleiben;
 - **was zu einer Fernsteuerung gehört, bleibt immer dort**: Knüppelkalibrierung, Akkuspannung, internes Modul und gewähltes Modell werden nie durch die einer anderen ersetzt. Hat das Ziel noch keine `radio.yml`, wird die Kalibrierung des Editors geschrieben: Das wird gesagt, und sie ist auf der Fernsteuerung zu prüfen;
 - **auf die Einstellungen, von denen der Flug abhängt, wird hingewiesen**, wenn sie sich ändern: Schärfen (und alles, was es steuert), Gas, Knüppel, Trimmungen, Funkmodul, auf die Kanäle wirkende Spezialfunktionen, Startwarnungen. Prüfen Sie sie am Boden, ohne Propeller;
-- läuft am Ziel ein älteres EdgeTX als das des Modells, ist vor dem Schreiben ein Kästchen anzuhaken: Jene Version ignoriert Einstellungen, die sie nicht kennt;
+- EdgeTX Switcher braucht EdgeTX 2.12 oder neuer: Auf eine ältere Fernsteuerung wird nichts geschrieben, und das wird gesagt;
 - eine benutzte, aber nicht gefundene Datei (Ton, Bild, Skript, Design) wird vor dem Schreiben genannt;
 - die Einstellungen der Fernsteuerung werden einzeln verglichen. Sind sie gleich und ist nur die Datei anders geschrieben (zum Beispiel von Companion), wird nichts geschrieben. Hat das Ziel Einstellungen, die der Editor nicht kennt (ein Hintergrund, eine auf der Fernsteuerung geänderte Startansage), wird jede in Worten gezeigt, und Sie wählen: **Durch die Einstellungen des Editors ersetzen** oder **Einstellungen von „…“ behalten**. Nichts ist vorausgewählt: Das Schreiben wartet auf Ihre Wahl. Im Editor selbst gemachte Änderungen (Teil Einstellungen der Fernsteuerung) werden ohne Frage geschrieben;
 - vor dem Schreiben kommen die ersetzten Dateien in ein `.zip`-Archiv in `/SCRIPTS/SWPAGE/BACKUP/` am Ziel (die letzten 5 werden aufbewahrt);
@@ -590,6 +605,27 @@ Die Schaltfläche **Speichern · Exportieren** bietet vier Möglichkeiten. Ein o
 ![Die Bestätigung einer Kopie auf die Fernsteuerung](../EN/img/editor_copy.jpg)
 
 Werfen Sie danach die Karte aus und **starten Sie die Fernsteuerung neu** oder wählen Sie das Modell erneut.
+
+### EdgeTX Switcher auf der Fernsteuerung installieren
+
+Der Editor macht die ganze Installation: An der Fernsteuerung ist nichts einzustellen. Beim ersten Mal hat das Bestätigungsfenster einen Teil **Auf der Fernsteuerung**:
+
+![Der Teil „Auf der Fernsteuerung“: der Bildschirm der Tasten und die obere Leiste](img/install_editor.png)
+
+- **Bildschirm der Tasten**: Für die Tasten wird nach Ihren Bildschirmen einer hinzugefügt. Tippen Sie auf eine andere Nummer, um ihn anderswo einzufügen: Ihre Bildschirme behalten ihren Inhalt, die folgenden rücken um eine Nummer weiter.
+- **Obere Leiste**: Die Seitenanzeige und die Anzeige AUDIO ON / OFF sind schon angehakt und brauchen je einen Platz. Reicht der Platz nicht, sagt das Fenster, wie viele Plätze nötig und wie viele frei sind: Tippen Sie in der Leiste auf ein Element, um es zu entfernen, oder wählen Sie eine Anzeige ab. Das entfernte Element steht unter der Leiste; tippen Sie darauf, um es zurückzusetzen.
+
+**Was der Editor selbst berichtigt** und auch sagt: einen falsch eingestellten Bildschirm der Tasten, eine deaktivierte Spezialfunktion, an der Fernsteuerung ausgeschaltete Spezialfunktionen, die Startwarnungen für SW1 bis SW6.
+
+**Was die Installation verhindert**, steht unter **Vor der Installation zu korrigieren**, und auf die Fernsteuerung wird nichts geschrieben:
+
+- die Fernsteuerung ist älter als EdgeTX 2.12 oder EdgeTX Switcher unbekannt;
+- das Modell hat schon 10 Bildschirme oder keine freie Spezialfunktion mehr;
+- ein logischer Schalter, den eine Taste braucht, ist von Hand anders eingestellt.
+
+In diesen Fällen können Sie weiterhin im Projekt speichern.
+
+**Am Ende der Kopie** sagt der Editor, welches Modell an der Fernsteuerung zu wählen ist und auf welchem Bildschirm Ihre Tasten sind.
 
 ### Wenn ein Schreibvorgang unterbrochen wird
 
@@ -608,9 +644,12 @@ Die Modelldatei (`/MODELS/*.yml`) enthält Einstellungen, die EdgeTX Switcher br
 | Tasten SW1 bis SW6 | 2POS, keine Gruppe, Farben vom Skript gesteuert (Allow Lua override). |
 | Logische Schalter der Ausgänge | Angelegt, falls sie fehlen: Sticky, Persistent. |
 | Logischer Schalter der Sperre (`LOCK_TOUCH`) | Angelegt, falls er fehlt: Sticky, nicht persistent. |
-| Spezialfunktionen | „Run the script swpage“ und „No Touch“ während der Sperre, falls sie fehlen. |
+| Spezialfunktionen | „Run the script swpage“ und „No Touch“ während der Sperre, falls sie fehlen; wieder eingeschaltet, falls sie deaktiviert sind. |
 | Sensor `FM` (Flugmodus) | Hinzugefügt, falls er fehlt, wenn die Bestätigung per Telemetrie ihn liest und das Modul ELRS oder Crossfire ist. |
 | In der Datei genannte Trimmungen (`PAGE_PREV`, `PAGE_NEXT`, `SWITCH` des Footer-Menüs) | In den Flugphasen abgeschaltet, damit sie den Knüppel nicht mehr bei jedem Druck verstellen. Die Bestätigung weist orange darauf hin, mit dem Namen der Trimmung. Wählen Sie bei Flugzeug, Segler oder Hubschrauber lieber die Pfeile des Footer-Menüs. **Eine Trimmung, die keine Zeile nennt, wird nie angerührt**: Sie bleibt fürs Fliegen. |
+| Bildschirm der Tasten | Hinzugefügt, falls er fehlt, dann eingestellt: Full screen nur mit der oberen Leiste, oder App mode im Touch-Modus. |
+| Obere Leiste | Die Anzeigen, die Sie bei der Installation angehakt haben. |
+| Startwarnungen | Für SW1 bis SW6 wird keine Stellung mehr erwartet: EdgeTX Switcher stellt den Zustand der Tasten wieder her. |
 
 **Regeln:**
 
@@ -717,7 +756,17 @@ Widgets und Werkzeuge (Menü **SYS**) steuern im Modell nichts: Sie werden hier 
 
 ![Ein Blatt in Farbe: die Bedienelemente in der Mitte, was sie tun darüber und darunter](../EN/img/editor_wire_print.jpg)
 
-Wählen Sie die Seiten, dann **In Farbe** oder **In Graustufen**. In Grau unterscheiden sich die Verbindungen durch Ton, Dicke, Strichelung und eine hohle Linie. **Drucken** öffnet das Drucken des Geräts; **Als PDF speichern** legt alle Blätter in eine einzige Vektor-PDF: scharf in jeder Größe, mit durchsuchbaren und kopierbaren Texten.
+Wählen Sie die Seiten, dann **Farbe** oder **Graustufen**. In Grau unterscheiden sich die Verbindungen durch Ton, Dicke, Strichelung und eine hohle Linie. **Drucken** öffnet das Drucken des Geräts; **Als PDF speichern** legt alle Blätter in eine einzige Vektor-PDF: scharf in jeder Größe, mit durchsuchbaren und kopierbaren Texten.
+
+### Den Flugcontroller einstellen
+
+Der Teil **Flugcontroller** der Seite Modell nennt die Einstellungen für Betaflight, INAV, ArduPilot oder Rotorflight: den Empfänger und die Reihenfolge der Kanäle, jeden Modus mit seinem Kanal (CH und AUX) und seinem Bereich, die Profile und schließlich, was nur in der Fernsteuerung eingestellt wird. Alles wird aus dem Modell gelesen.
+
+![Flugcontroller: die Modi von Betaflight, ihre Kanäle und ihre Bereiche](../EN/img/editor_fc.jpg)
+
+Auf jedem Balken ist die farbige Zone der einzutragende Bereich und der schwarze Strich der Wert, den die Fernsteuerung sendet. **Zu prüfen** weist auf mögliche Probleme hin: zwei zu nahe Werte, einen von zwei Kanälen gesteuerten Modus, eine Stellung, die zu keinem bekannten Modus passt.
+
+Diese Seite dient nur zum Lesen: Sie ändert nichts. **Ändern** wählt die Modellart und den Flugcontroller; **Blätter zum Drucken…** bringt diese Einstellungen auf A4-Blätter.
 
 ## Die Tasten mit den Kanälen verbinden
 
@@ -869,9 +918,9 @@ In **Schreiben** können Sie im Teil **Physische Schalter** für jeden nicht tas
 
 ### Bildschirme: der Platz des Widgets EdgeTX Switcher
 
-Das Widget EdgeTX Switcher braucht den ganzen Bildschirm: die Aufteilung **1 x 1** nur mit der oberen Leiste oder den **App mode** (Touch-Modus). Zeigt sein Bildschirm die Flugphase, die Schieber S1 / S2 oder die Trimmungen, ist die Zone kleiner, und die Fernsteuerung meldet „1x1 layout required“. Das kam bei einem anderswo gespeicherten Modell vor (Companion, alte Kopie), dessen Bildschirm die Schieber zeigte.
+Das Widget EdgeTX Switcher braucht den ganzen Bildschirm: das Layout **Full screen** (`1 x 1`) nur mit der oberen Leiste oder den **App mode** (Touch-Modus). Zeigt sein Bildschirm die Flugphase, die Schieber S1 / S2 oder die Trimmungen, ist die Zone kleiner, und die Fernsteuerung meldet „Dieser Bildschirm ist einzustellen“.
 
-- Bei jedem Speichern oder Kopieren von der Seite Tasten aus berichtigt EdgeTX Switcher seinen Bildschirm: App mode, wenn der Touch-Modus eingestellt ist (`TOUCH = ON`), sonst 1 x 1 nur mit der oberen Leiste; ein Bildschirm, der schon im App mode ist, bleibt so. Die Firmware schreibt dieses Ergebnis identisch zurück.
+- Bei jedem Speichern und jeder Kopie berichtigt der Editor diesen Bildschirm: App mode, wenn der Touch-Modus eingestellt ist (`TOUCH = ON`), sonst Full screen nur mit der oberen Leiste; ein Bildschirm, der schon im App mode ist, bleibt so. Hat das Modell keinen Bildschirm für die Tasten, wird er hinzugefügt (siehe [EdgeTX Switcher auf der Fernsteuerung installieren](#edgetx-switcher-auf-der-fernsteuerung-installieren)). Die Firmware schreibt dieses Ergebnis identisch zurück.
 - Im Teil **Bildschirme** zeigt jeder Bildschirm seine Einstellungen. Der Bildschirm des Widgets erscheint dort, wie das Speichern ihn schreiben wird; im Modus **Schreiben** ändern **Touch-Modus einschalten (App mode)** und **Touch-Modus verlassen (1 x 1)** zugleich den Bildschirm des Modells und die Einstellung `TOUCH` der Tasten. Bei den anderen Bildschirmen haken Sie obere Leiste, Flugphase, Schieber S1 / S2, Trimmungen und Spiegelung an oder ab: Sie werden je Bildschirm eingestellt, wie in Companion.
 
 ### Timer, Modelleinstellungen, Module und Sensoren ändern
@@ -917,7 +966,7 @@ Bei einer anderen EdgeTX-Version wird der Inhalt ohne Formatprüfung gezeigt, un
 
 ## Fertige Profile
 
-**Mit einem Profil beginnen** (beim Anlegen eines Projekts oder wenn ein Modell noch keine Konfiguration hat) bietet 15 Profile: Betaflight-Quad, Tinywhoop, Cinewhoop, GPS-Langstrecke, INAV-Flugzeug und Nurflügler, ArduPilot-Drohne (6 Flugmodi), klassisches RC-Flugzeug, Segler, Hubschrauber, Auto, Boot, Crawler, Kameradrohne und ein leeres Profil.
+Die Profile gibt es in **Neues Projekt**, in **Neues Modell** und wenn ein Modell noch keine Konfiguration hat. Es sind 15: Betaflight-Quad, Tinywhoop, Cinewhoop, GPS-Langstrecke, INAV-Flugzeug und Nurflügler, ArduPilot-Drohne (6 Flugmodi), klassisches RC-Flugzeug, Segler, Hubschrauber, Auto, Boot, Crawler, Kameradrohne und ein leeres Profil.
 
 ![Die Profile](../EN/img/editor_profiles.jpg)
 
@@ -999,7 +1048,7 @@ Die Einstellungen sind nach Themen eingeklappt. Tippen Sie auf eine Zeile, um si
 | 🔘 **Form der Tasten unter dem Bildschirm** | Jede Form wird durch ihre Zeichnung gezeigt: rund, quadratisch, Rechtecke, senkrechte Rechtecke, Pfeile oder Gabeln. Die Option **Abstand in der Mitte** lässt bei jeder Form einen kleinen Abstand zwischen den beiden Hälften der Reihe (3 und 3 Tasten oder 2 und 2 bei einer Fernsteuerung mit 4 Tasten). Das Beispiel zeigt das Ergebnis. Die Wahl einer Fernsteuerung stellt Form und Abstand wie bei ihren Tasten ein, wenn sie bekannt sind; Sie können sie danach ändern. |
 | 💾 **Projektordner** | Wo das geöffnete Projekt liegt, und **Wechseln**, um ein anderes zu öffnen. Er dient auch für die Ansagen und die Hintergrundbilder. |
 | 🔊 **Sprachansagen** | Schaltet die Ansagen in TEST ein und stellt ihre Lautstärke ein. |
-| 🖼️ **Hintergrund der Vorschau** | Zuerst der Hintergrund des in der Fernsteuerung gewählten Designs (`RADIO/radio.yml`), im geöffneten Satz gefunden und aktuell gehalten. Sie können ein anderes Bild oder keines wählen, um die Lesbarkeit der Texte zu beurteilen. Die Bilder der SD-Karte werden nach dem Öffnen der Einstellungen gelesen und dann behalten: Auf einem Smartphone kann das Füllen der Liste beim ersten Mal einige Sekunden dauern. |
+| 🖼️ **Hintergrund der Vorschau** | Zuerst der Hintergrund des in der Fernsteuerung gewählten Designs (`RADIO/radio.yml`), gelesen im Ordner `THEMES` des Projekts; fehlt dieses Design dort, das Bild von EdgeTX, wie auf der Fernsteuerung. Eine Zeile sagt, welches gezeigt wird. Sie können ein anderes Bild oder keines wählen, um die Lesbarkeit der Texte zu beurteilen. Die Bilder der SD-Karte werden nach dem Öffnen der Einstellungen gelesen und dann behalten: Auf einem Smartphone kann das Füllen der Liste beim ersten Mal einige Sekunden dauern. |
 | 📐 **Fernsteuerung und Bildschirmgrößen** | Die Fernsteuerung der Vorschau: 20 Fernsteuerungen, eine je Zeile, nach Marke geordnet. Beim Öffnen eines Projekts wird sie an ihren Einstellungen erkannt (`radio.yml`); eine TX15 und eine TX15 MAX sind dort gleich, Ihre Wahl bleibt erhalten. Sie können eine andere als die der geöffneten Dateien wählen, um zu sehen, wie die Seite darauf aussieht: Sie wird sofort gezeichnet, auch auf der Seite Modell, bleibt beim nächsten Mal gewählt, und eine Zeile führt zurück. Schalter, die die geöffneten Dateien nicht haben, werden grau gezeichnet und benannt. **Vorschau auf allen Bildschirmgrößen ansehen** zeigt die Seite in den vier Bildschirmgrößen von EdgeTX (erst beim Öffnen gezeichnet). |
 | 📤 **Diese Einstellungen sichern** | Exportiert oder importiert die Einstellungen des Werkzeugs, für ein anderes Gerät. |
 | 🔄 **Version des Programms** | **Nach einem Update suchen**: Nur wenn Sie diese Schaltfläche drücken, fragt der Editor seine offizielle Seite nach der Nummer der neuesten Version; sonst wird nichts gesendet. Gibt es eine neuere, installiert **Jetzt aktualisieren** sie und startet den Editor neu (Ihre laufende Arbeit bleibt erhalten). Eine Offline-Kopie (Zip) verweist auf die Download-Seite. |
@@ -1009,7 +1058,7 @@ Die Einstellungen sind nach Themen eingeklappt. Tippen Sie auf eine Zeile, um si
 Die Anzeige **Vereinfacht** zeigt die gängigen Einstellungen und klappt die anderen ein. Sie wird in den Einstellungen des Werkzeugs gewählt und bleibt auf diesem Gerät gewählt.
 
 - **Seite Tasten**: In jedem Rahmen stehen die selteneren Einstellungen unter einer einzigen Zeile, **Erweiterte Optionen**. Die Zeile nennt die, die Ihre Datei benutzt; ein Klick öffnet sie.
-- **Seite Modell**: Neun Teile werden gezeigt. **Mehr Teile** öffnet die anderen (logische Schalter, Eingaben, Mischer, Ausgänge, Flugphasen, Variablen, Spezialfunktionen, ganze Datei). Ein Teil mit einer wartenden Änderung bleibt sichtbar.
+- **Seite Modell**: Zehn Teile werden gezeigt. **Mehr Teile** öffnet die anderen (logische Schalter, Eingaben, Mischer, Ausgänge, Flugphasen, Variablen, Spezialfunktionen, ganze Datei). Ein Teil mit einer wartenden Änderung bleibt sichtbar.
 
 An Ihren Dateien wird nichts entfernt oder geändert, und ein zu prüfender Punkt in einer eingeklappten Einstellung öffnet sie.
 

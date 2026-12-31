@@ -341,42 +341,6 @@ local function rText(x, y, txt, f)
   s[4], s[5], s[6], s[8] = x, y, txt, f
 end
 
--- Lignes d'un message (petite police), coupees comme lcd.drawTextLines
-local function rTextLines(x, y, w, h, txt, f)
-  local x0, y1 = x, y + h
-  local _, line = sizeText("A", f)
-  line = line - 2                                       -- EdgeTX resserre d'autant les lignes de cette police
-  local space = sizeText(" ", f)
-  local p, n = 1, #txt
-  while true do
-    local e = string.find(txt, "[%-/:%({%[ \n]", p) or n + 1
-    local c = (e <= n) and byte(txt, e) or 0
-    local sign = c ~= 32 and c ~= 10 and c ~= 0         -- signe garde a la fin du mot
-    local word = sub(txt, p, sign and e or e - 1)
-    local ww = (word ~= "") and sizeText(word, f) or 0
-    if x + ww > x0 + w and x > x0 then
-      x = x0
-      y = y + line
-    end
-    if y + line > y1 then return end
-    rText(x, y, word, f)
-    x = x + ww
-    if sign then
-      c = (e < n) and byte(txt, e + 1) or 0
-      if c == 32 or c == 10 then e = e + 1 end
-    end
-    if c == 0 then return end
-    if c == 10 then
-      x = x0
-      y = y + line
-    elseif c == 32 then
-      x = x + space
-    end
-    p = e + 1
-  end
-end
-
-local textLines = lcd.drawTextLines
 do
   local ok = lvgl and lvgl.box and lvgl.rectangle and lvgl.arc and lvgl.triangle and lvgl.label and lvgl.hline
              and lvgl.vline and lvgl.clear
@@ -387,7 +351,6 @@ do
   if LV then
     dFill, dRect, dText, dAnn, dTri, dCirc = rFill, rRect, rText, rAnnulus, rTriangle, rCircle
     fillRect, drawRect, drawText, annulus, fillTri, fillCircle = dFill, dRect, dText, dAnn, dTri, dCirc
-    textLines = rTextLines
   end
 end
 
@@ -806,6 +769,74 @@ local function resize(Y, zw, zh)
   for i = 1, #Y.all do Y.all[i].box:set({ x = 0, y = 0, w = zw, h = zh }) end
 end
 
+-- Lignes d'un texte dans une largeur : coupe aux espaces ; un mot plus large que la place (chemin de fichier,
+-- ecriture sans espaces) est coupe entre deux caracteres
+local function wrap(txt, wmax, f)
+  local out = {}
+  for para in string.gmatch(txt .. "\n", "([^\n]*)\n") do
+    local cur = ""
+    for word in string.gmatch(para, "[^ ]+") do
+      local try = (cur == "") and word or (cur .. " " .. word)
+      if sizeText(try, f) <= wmax then
+        cur = try
+      else
+        if cur ~= "" then out[#out + 1] = cur end
+        local ww = sizeText(word, f)
+        while ww > wmax and #word > 1 do
+          local n = floor(#word * wmax / ww) + 2
+          if n >= #word then n = #word - 1 end
+          while n > 1 do
+            local c = byte(word, n + 1)
+            if (c < 128 or c > 191) and sizeText(sub(word, 1, n), f) <= wmax then break end
+            n = n - 1
+          end
+          out[#out + 1] = sub(word, 1, n)
+          word = sub(word, n + 1)
+          ww = sizeText(word, f)
+        end
+        cur = word
+      end
+    end
+    out[#out + 1] = cur
+  end
+  return out
+end
+
+-- Message a la place des boutons : la premiere ligne est le titre, la suite dit quoi faire
+local MSG_BG, MSG_BAR, MSG_TXT = lcd.RGB(24, 28, 36), lcd.RGB(255, 191, 0), lcd.RGB(225, 230, 238)
+local function compose(txt, zw, zh)
+  local M = { txt = txt, zw = zw, zh = zh }
+  local head, body = string.match(txt, "^([^\n]+)\n(.*)$")
+  if not head then head, body = "EdgeTX Switcher", (string.gsub(txt, "^SwPage %- ", "")) end
+  local x, y, room = 14, 6, zw - 22
+  local hf = SMLSIZE
+  for _, f in ipairs({ MIDSIZE, BOLD }) do
+    if sizeText(head, f) <= room then
+      hf = f
+      break
+    end
+  end
+  local _, th = sizeText("Ag", hf)
+  for _, l in ipairs(wrap(head, room, hf)) do
+    M[#M + 1] = { x, y, l, hf + WHITE }
+    y = y + th
+  end
+  y = y + 4
+  local bf, lines, lh
+  for _, f in ipairs({ 0, SMLSIZE }) do
+    bf, lines = f, wrap(body, room, f)
+    _, lh = sizeText("Ag", f)
+    if f == 0 then lh = lh + 1 end
+    if y + #lines * lh <= zh then break end
+  end
+  for i = 1, #lines do
+    if y + lh > zh + 3 then break end
+    M[#M + 1] = { x, y, lines[i], bf + MSG_TXT }
+    y = y + lh
+  end
+  return M
+end
+
 local function message(w, txt)
   origin(0, 0)
   local z = w.zone
@@ -818,8 +849,16 @@ local function message(w, txt)
     resize(Y, zw, zh)
     use(Y.msg)
   end
-  fillRect(0, 0, zw, zh, BLACK)
-  if zw > 16 and zh > 8 then textLines(4, 2, zw - 8, zh - 4, txt, SMLSIZE + WHITE) end
+  fillRect(0, 0, zw, zh, MSG_BG)
+  if zw > 40 and zh > 24 then
+    local M = w.msgL
+    if not M or M.txt ~= txt or M.zw ~= zw or M.zh ~= zh then
+      M = compose(txt, zw, zh)
+      w.msgL = M
+    end
+    fillRect(0, 0, 5, zh, MSG_BAR)
+    for i = 1, #M do drawText(M[i][1], M[i][2], M[i][3], M[i][4]) end
+  end
   if LV then
     use(nil)
     if not HOLD then w.msgOn = txt end                  -- (sinon : la suite au prochain appel)
@@ -1734,20 +1773,6 @@ end
 -- partagee SHM_POP), affichee au-dessus de tout pendant POPUP_TIME (3 s par defaut), avec en petit le
 -- numero de version d'EdgeTX Switcher. Le texte est coupe en lignes une seule fois, pas a chaque affichage.
 local POP_BG, POP_DIM = lcd.RGB(24, 28, 36), lcd.RGB(150, 160, 175)
-local function popWrap(txt, f, maxw)
-  local lines, cur = {}, ""
-  for word in gmatch(txt, "%S+") do
-    local try = (cur == "") and word or (cur .. " " .. word)
-    if cur ~= "" and sizeText(try, f) > maxw then
-      lines[#lines + 1] = cur
-      cur = word
-    else
-      cur = try
-    end
-  end
-  if cur ~= "" then lines[#lines + 1] = cur end
-  return lines
-end
 local function popup(w, z, page, t)
   local v = getShmVar(SHM_POP)
   if type(v) ~= "number" or v < 0 then v = 0 end
@@ -1786,7 +1811,7 @@ local function popup(w, z, page, t)
       fi = nil
       for k = 1, NFONTS do if FONTS[k] == f then fi = k end end
       if fi then
-        lines = popWrap(p.txt, f, bw - 20)
+        lines = wrap(p.txt, bw - 20, f)             -- un texte sans espace (japonais, chinois) se coupe aussi
         if #lines <= 3 then break end
       end
     end
@@ -1993,6 +2018,23 @@ local function warm(w)
   w.lay.warm = not STOP
 end
 
+-- Zone du widget : ecran a une seule zone avec la barre de titre, ou ecran entier. Sinon, le message qui dit quoi
+-- regler (le mode de vol, les curseurs et les trims d'un ecran d'EdgeTX prennent de la place au widget)
+local function badZone(w)
+  local z = w.zone
+  if w.bw ~= z.w or w.bh ~= z.h then
+    w.bw, w.bh, w.bad = z.w, z.h, nil
+    local W, H1 = lib.screen()
+    if not W then
+      w.bad = "SwPage - " .. H1
+    elseif z.w ~= W or (z.h ~= H1 and z.h ~= LCD_H) then
+      local app = w.cfg.touch
+      w.bad = lib.T(app and "W_LAYOUT_APP" or "W_LAYOUT_1X1", z.w, z.h, W, app and LCD_H or H1)
+    end
+  end
+  return w.bad
+end
+
 local function draw(w)
   local cfg = w.cfg
 
@@ -2003,8 +2045,14 @@ local function draw(w)
     w.beat = bt
     w.tBeat = t
   end
+  -- l'ecran d'abord : il se regle avant tout le reste, moteur lance ou non
+  local bad = badZone(w)
+  if bad then
+    message(w, bad)
+    return
+  end
   if (t - w.tBeat) > 150 then
-    w.mStop = w.mStop or ("SwPage - " .. lib.T("W_ENGINE_STOPPED"))
+    w.mStop = w.mStop or lib.T("W_ENGINE_STOPPED")
     message(w, w.mStop)
     return
   end
@@ -2033,7 +2081,7 @@ local function draw(w)
   if w.status ~= 0 then
     -- le message est lu sur la carte SD et compose au plus une fois toutes les 2 s, pas a chaque affichage
     if not w.emsg or (t - w.emsgT) > 200 then
-      w.emsg = "SwPage - " .. lib.T("W_ENGINE_ERROR") .. "\n" .. string.sub(lib.readFile(lib.ERRFILE) or "", 1, 300)
+      w.emsg = lib.T("W_ENGINE_ERROR") .. "\n" .. string.sub(lib.readFile(lib.ERRFILE) or "", 1, 300)
       w.emsgT = t
     end
     message(w, w.emsg)
@@ -2044,21 +2092,16 @@ local function draw(w)
     return
   end
   if page > #cfg.pages then
-    w.mChanged = w.mChanged or ("SwPage - " .. lib.T("W_CONFIG_CHANGED"))
+    w.mChanged = w.mChanged or lib.T("W_CONFIG_CHANGED")
     message(w, w.mChanged)
     return
   end
 
-  -- zone : ecran 1 x 1 avec barre de titre, ou plein ecran
+  -- zone (deja verifiee) : sous la barre de titre, ou ecran entier
   if w.zw ~= z.w or w.zh ~= z.h then
     w.zw, w.zh = z.w, z.h
-    w.L, w.S, w.FTL, w.lk, w.zerr, w.G, w.Z = nil, nil, nil, nil, nil, nil, z
-    local W, H1 = lib.screen()
-    if not W then
-      w.zerr = "SwPage - " .. H1
-    elseif z.w ~= W or (z.h ~= H1 and z.h ~= LCD_H) then
-      w.zerr = "SwPage - " .. lib.T("W_LAYOUT_1X1", z.w, z.h, W, H1)
-    elseif cfg.touch and z.h == LCD_H then
+    w.L, w.S, w.FTL, w.lk, w.G, w.Z = nil, nil, nil, nil, nil, z
+    if cfg.touch and z.h == LCD_H then
       -- mode tactile : le widget occupe toute la vue (disposition "App mode") ; il dessine la barre du
       -- haut et les trims, et le contenu va dans la zone qu'EdgeTX donnerait aux widgets
       local G = lib.appGeom(cfg, LCD_W, LCD_H)
@@ -2069,10 +2112,6 @@ local function draw(w)
     end
   end
   z = w.Z
-  if w.zerr then
-    message(w, w.zerr)
-    return
-  end
   if not w.S then
     -- tableau d'etat (police : tous les textes parametres sont mesures) : calcule seul dans son
     -- appel, pour ne jamais s'ajouter au cout du premier affichage d'une page
@@ -2197,7 +2236,7 @@ end
 local function create(zone, options)
   local w = { zone = zone, options = options, beat = -1, tBeat = getTime(), FL = {}, ED = {}, DK = {}, HI = {}, ON = {}, INK = {} }
   local ok, e = pcall(function()
-    if not (getShmVar and getValue and MIXSRC_CH1 and fillRect and drawRect and sizeText and lcd.drawTextLines and lcd.RGB
+    if not (getShmVar and getValue and MIXSRC_CH1 and fillRect and drawRect and sizeText and lcd.RGB
             and fillTri and fillCircle) then
       error("EdgeTX 2.12 or newer is required", 0)       -- avant la bibliotheque : pas encore de langue
     end
@@ -2230,11 +2269,11 @@ local function refresh(w, event, touchState)
     local ok, done = pcall(lib.step, st, LINES)
     if not ok then
       w.st = nil
-      w.err = "SwPage - " .. tostring(done)
+      w.err = lib.T("W_ENGINE_ERROR") .. "\n" .. tostring(done)
     elseif done then
       w.st = nil
       w.cfg = st.cfg
-      if st.err then w.err = "SwPage - " .. st.err end
+      if st.err then w.err = lib.T("W_ENGINE_ERROR") .. "\n" .. st.err end
       lib.freeTexts()                -- textes relus seulement si un message est a afficher
     end
     if not w.st then

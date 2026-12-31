@@ -149,8 +149,9 @@ async def main():
         check(await pg.locator('#wsRadDiff').count() == 0, 'a radio that differs only by its calibration: no question'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         # 2. older EdgeTX
         await copy_to(pg, card(radio=RADIO.replace('semver: 2.12.5', 'semver: 2.11.3')), 'OLD')
-        check('2.11.3' in await pg.inner_text('#wsOldEtx') and await pg.locator('#modal footer .pri').is_disabled(), 'older EdgeTX there: nothing can be written before the box is ticked')
-        await pg.check('#wsOldEtxOk'); check(await pg.locator('#modal footer .pri').is_disabled() == (await pg.locator('#wsRadDiff').count() > 0), 'ticked: only a choice on the radio settings may remain'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
+        # (EdgeTX Switcher needs EdgeTX 2.12: no box to tick since 0.25.0)
+        if await pg.locator('#wsRadReplace').count(): await pg.check('#wsRadReplace')
+        check('2.11.3' in await pg.inner_text('#wsFix') and await pg.locator('#modal footer .pri').is_disabled() and not await pg.locator('#wsOldEtx').count(), 'older EdgeTX there: nothing can be written, it is said why'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         # 3. a flight setting changes: pointed out
         await edit_ls(pg, 16, -90); await save(pg)
         check(await pg.locator('[data-crit=arm]').count() == 1 and await pg.locator('[data-crit]').count() == 1, 'L16 drives the arming: "Arming" is pointed out, and nothing else')

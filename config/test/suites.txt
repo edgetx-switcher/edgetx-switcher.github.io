@@ -10,6 +10,7 @@ loader           1  node test/loader.js
 regroup          1  node test/regroup.js
 global           1  node test/global_removed.js
 model            1  node test/model.js
+screens          1  node test/screens.js
 modelread        1  node test/modelread.js
 modelsim        26  node test/modelsim.js
 modeledit       19  node test/modeledit.js
@@ -137,6 +138,24 @@ ui50:inside     35  python3 test/ui50.py inside
 ui50:menu       75  python3 test/ui50.py menu
 ui50:demo       60  python3 test/ui50.py demo
 ui50:where     110  python3 test/ui50.py where
+ui51:steps      60  python3 test/ui51.py steps
+ui51:model      50  python3 test/ui51.py model
+ui51:rename     40  python3 test/ui51.py rename
+ui51:into       30  python3 test/ui51.py into
+ui52:mine       10  python3 test/ui52.py mine
+ui52:every      90  python3 test/ui52.py every
+ui52:paper      15  python3 test/ui52.py paper
+ui52:look      140  python3 test/ui52.py look
+ui53:finger     60  python3 test/ui53.py finger
+ui53:mouse      12  python3 test/ui53.py mouse
+ui54:install     30  python3 test/ui54.py install
+ui54:room        30  python3 test/ui54.py room
+ui54:drop       25  python3 test/ui54.py drop
+ui54:stop       40  python3 test/ui54.py stop
+ui54:after      20  python3 test/ui54.py after
+ui54:place      30  python3 test/ui54.py place
+ui54:later       25  python3 test/ui54.py later
+ui54:look        50  python3 test/ui54.py look
 render         124  python3 test/render.py
 uiinstall       17  python3 test/uiinstall.py
 app_pwa          6  python3 test/app_pwa.py

@@ -2,7 +2,8 @@
 import pathlib
 ROOT = pathlib.Path(__file__).resolve().parent
 src = ROOT / 'src'
-import base64, json, re
+import base64, json, os, re
+trial = os.environ.get('TRIAL') == '1'
 def font_css():
     fd = src/'fonts'
     rng = json.loads((fd/'ranges.json').read_text())
@@ -16,7 +17,7 @@ def font_css():
     return '\n'.join(out)
 shell = (src/'shell.html').read_text(encoding='utf-8')
 css = font_css() + '\n' + (src/'style.css').read_text(encoding='utf-8')
-js = '\n'.join((src/f).read_text(encoding='utf-8') for f in ['core.js','sample.js','demo.js','etxdata.js','radio.js','tele.js','draw.js','i18n.js','pkg.js','model.js','etxschema.js','etxyaml.js','modelread.js','modelsim.js','modeledit.js','links.js','wires.js','tester.js','follow.js','beep.js','leddata.js','luamdl.js','luafn.js','led.js','ring.js','radioart.js','pdffont.js','pdf.js','wireprint.js','wireui.js','modelui.js','profiles.js','newmodel.js','appfs.js','app.js'])
+js = '\n'.join((src/f).read_text(encoding='utf-8') for f in ['core.js','sample.js','demo.js','etxdata.js','radio.js','tele.js','draw.js','i18n.js','pkg.js','model.js','etxschema.js','etxyaml.js','modelread.js','modelsim.js','modeledit.js','links.js','wires.js','tester.js','follow.js','beep.js','leddata.js','luamdl.js','luafn.js','led.js','ring.js','radioart.js','pdffont.js','pdf.js','wireprint.js','wireui.js','fcsheet.js','modelui.js','profiles.js','newmodel.js','appfs.js','app.js'])
 ver = (ROOT/'VERSION').read_text(encoding='utf-8').strip().lstrip('v')
 # the languages of the interface other than French and English (src/lang/, one file each): every text of keys.json, with the same {marks} as in English
 def packs():
@@ -26,8 +27,9 @@ def packs():
         d = json.loads(f.read_text(encoding='utf-8')); vals = []
         for g, k in order:
             v = d.get(g, {}).get(k, ''); vals.append('' if v == keys[g][k] else v)   # the same as in English: not said twice
+            if not v and trial: continue   # TRIAL=1: a page to try, never to publish: what is not translated yet is in English
             if not v and keys[g][k]: bad.append('%s: %s %s is missing' % (f.stem, g, k))
-            elif marks(v) != marks(keys[g][k]): bad.append('%s: %s %s has not the marks of the English text: %s' % (f.stem, g, k, v))
+            elif marks(v) != marks(keys[g][k]) and not trial: bad.append('%s: %s %s has not the marks of the English text: %s' % (f.stem, g, k, v))
         out[f.stem] = json.dumps(vals, ensure_ascii=False, separators=(',', ':'))
     if bad: raise SystemExit('src/lang: %d text(s) to correct\n%s' % (len(bad), '\n'.join(bad[:30])))
     names = {g: [k if g != 'ph' else '\u0001'.join(reversed(k.split(' | ', 1))) for k in keys[g]] for g in keys}

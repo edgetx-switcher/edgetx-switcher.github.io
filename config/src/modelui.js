@@ -222,7 +222,7 @@ function MODELUI(env){
   const chip = (x) => h('span', {class:'mvref' + (x && x.ref ? ' link' : ''), text:x ? x.t : '—', on:x && x.ref ? {click:() => go(x.ref)} : null});
   const secTitle = (k) => t('s' + k[0].toUpperCase() + k.slice(1));
   /* the tabs, by theme; each has its pictogram (alone on a small screen, with the name of the one shown) */
-  const GROUPS = [['mvG_try', ['test', 'ground']], ['mvG_ctl', ['wire', 'link', 'sw', 'ls']], ['mvG_mix', ['inputs', 'channels', 'out']], ['mvG_fly', ['fm', 'gv', 'sf']], ['mvG_set', ['scr', 'more', 'radio']], ['mvG_file', ['all', 'check']]];
+  const GROUPS = [['mvG_try', ['test', 'ground']], ['mvG_ctl', ['wire', 'link', 'fc', 'sw', 'ls']], ['mvG_mix', ['inputs', 'channels', 'out']], ['mvG_fly', ['fm', 'gv', 'sf']], ['mvG_set', ['scr', 'more', 'radio']], ['mvG_file', ['all', 'check']]];
   const P1 = (d, x) => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="' + d + '"/>' + (x || '') + '</svg>';
   const dot = (x, y, q) => '<circle cx="' + x + '" cy="' + y + '" r="' + (q || 2) + '" fill="currentColor"/>';
   const ICON = {
@@ -230,6 +230,7 @@ function MODELUI(env){
     ground:P1('M9 4H6v17h12V4h-3M9 3h6v3H9zM9 13l2 2 4-4.500'),
     wire:P1('M6 8.500v3c0 3 2 4 5 4h2c3 0 5 1 5 4', '<g fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="5.500" r="2.800"/></g>' + dot(18, 20, 2.6)),
     link:P1('M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500'),
+    fc:P1('M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4'),
     sw:P1('M5 20h14M8 20v-4h8v4M12 16L16 5', dot(16.6, 4.6, 2.4)),
     ls:P1('M7 5h4a7 7 0 0 1 0 14H7zM3 9h4M3 15h4M18 12h3'),
     inputs:P1('M3 12h10M9 8l4 4-4 4M14 4h6v16h-6'),
@@ -245,10 +246,10 @@ function MODELUI(env){
     check:P1('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 11l2 2 4-4')
   };
   const SECS = GROUPS.flatMap(g => g[1]);
-  const BASIC = ['test', 'ground', 'wire', 'link', 'sw', 'scr', 'more', 'radio', 'check'];
+  const BASIC = ['test', 'ground', 'wire', 'link', 'fc', 'sw', 'scr', 'more', 'radio', 'check'];
   const TOUCH = {ls:() => V.edits.size, inputs:() => V.g.inp.size, channels:() => V.g.mix.size, out:() => V.g.out.size, fm:() => V.g.fm.size, gv:() => V.g.gv.size, sf:() => V.g.sf.size};
   const touched = (k) => !!(TOUCH[k] && TOUCH[k]());
-  const SECKEY = {wire:'sWire', channels:'sChannels', link:'sLink', ground:'sGround', test:'sTest', ls:'sLs', inputs:'sInputs', gv:'sGv', fm:'sFm', sf:'sSf', sw:'sSw', out:'sOut', scr:'sScr', more:'sMore', radio:'sRadio', all:'sAll', check:'sCheck'};
+  const SECKEY = {wire:'sWire', fc:'sFc', channels:'sChannels', link:'sLink', ground:'sGround', test:'sTest', ls:'sLs', inputs:'sInputs', gv:'sGv', fm:'sFm', sf:'sSf', sw:'sSw', out:'sOut', scr:'sScr', more:'sMore', radio:'sRadio', all:'sAll', check:'sCheck'};
 
   /* ---------- entering / leaving ---------- */
   async function open(){
@@ -461,13 +462,14 @@ function MODELUI(env){
   const card = (key, title, ...kids) => h('div', {class:'mvcard' + (V.focus === key ? ' focus' : ''), 'data-key':key}, title ? h('div', {class:'mvct'}, title) : null, kids);
   const S = {
     wire:(o) => WU.section(o),
+    fc:(o) => { env.test.load(); const C = WU.load(o); return C && C.veh ? FCSHEET.section(WE, WU) : WU.section(o).map((e, i) => i ? e : h('p', {class:'help', text:t('fcAsk')})); },
     channels(o){
       const E = V.edit && canSections(), F = V.gform && V.gform.kind === 'mix' ? V.gform : null, top = [];
       if (V.edit && !canSections()) top.push(h('p', {class:'mvwarn', text:t('mvSecVer')}));
       if (E){ top.push(h('div', {class:'mvbtns'}, h('button', {class:'btn', id:'mvAddMixTop', 'data-wait':isBusy(), on:{click:() => { const used = new Set(o.channels.map(c => c.ch)); let ch = 0; while (used.has(ch) && ch < 31) ch++; V.gform = {kind:'mix', key:ch, idx:-1, obj:MIX0(ch)}; render(); }}}, t('mvAddMix'))));
         if (F && F.idx < 0 && !o.channels.some(c => c.ch === F.key)) top.push(lineForm(o, 'mix', F.key, -1)); }
       if (!o.channels.length && !top.length) return [h('p', {class:'help', text:t('mvNoMix')})];
-      return [h('p', {class:'help', text:t('mvChHelp')}), top, o.channels.map(c => card('ch:' + c.ch, [h('b', {text:'CH' + c.n}), c.name ? ' ' + c.name : '', gState('mix', c.ch) ? [' ', h('span', {class:'mvst mod', text:t('mvStMod')})] : null],
+      return [h('p', {class:'help', text:t('mvChHelp')}), top, o.channels.map(c => card('ch:' + c.ch, [h('b', {text:'CH' + c.n}), auxOf(o, c.ch), c.name ? ' ' + c.name : '', gState('mix', c.ch) ? [' ', h('span', {class:'mvst mod', text:t('mvStMod')})] : null],
         c.lines.map((x, i) => F && F.key === c.ch && F.idx === i ? lineForm(o, 'mix', c.ch, i) : h('div', {class:'mvmix'}, lineRow(x, o, 'mix'), chain(o, x.refs.filter(r => r.k !== 'ch')), E ? lineActs('mix', c.ch, i, c.lines.length) : null)),
         F && F.key === c.ch && F.idx < 0 ? lineForm(o, 'mix', c.ch, -1) : null,
         h('div', {class:'mvout', text:t('mvOut', {min:c.out.min, max:c.out.max, ofs:c.out.offset, rev:c.out.revert ? t('mvRev') : ''})}), E ? groupActs('mix', c.ch) : null))];
@@ -565,7 +567,7 @@ function MODELUI(env){
       const E = V.edit && canSections(), Er = E && radioEditable(), busy = isBusy(), ww = V.g.sww.has(0) ? V.g.sww.get(0) : grp.sww(V.base || {});
       const warnSel = (s) => h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:t('mvSwwL')}), h('select', {class:'mvsel', 'data-sww':s.name, 'data-wait':busy, on:{change:(e) => { const v = Object.assign({}, ww); if (e.target.value === 'none') delete v[s.name]; else v[s.name] = e.target.value; const w = {}; for (const k of Object.keys(v).sort()) w[k] = v[k]; setGroup('sww', 0, w); render(); }}},
         ED.SWARN.filter(p => p !== 'mid' || s.type === '3POS').map(p => h('option', {value:p, text:swwTxt(p), selected:p === (ww[s.name] || 'none')}))));
-      return [h('p', {class:'help', text:t('mvSwHelp')}), autoNote('sw'), o.radio ? null : h('p', {class:'help', text:t('mvSwNoRadio')}), E ? h('p', {class:'help', text:t('mvSwEdit')}) : null, o.switches.map(s => card('sw:' + s.name, [h('b', {text:s.name}), s.label ? ' ' + s.label : ''],
+      return [h('p', {class:'help', text:t('mvSwHelp')}), autoNote('sw', 'swWarn'), o.radio ? null : h('p', {class:'help', text:t('mvSwNoRadio')}), E ? h('p', {class:'help', text:t('mvSwEdit')}) : null, o.switches.map(s => card('sw:' + s.name, [h('b', {text:s.name}), s.label ? ' ' + s.label : ''],
         h('div', {}, pick(t('mvSwTypes'), s.type)), E && /^S[A-Z]$/.test(s.name) && (s.type === '2POS' || s.type === '3POS') ? warnSel(s) : s.warn && s.warn !== 'none' ? h('div', {class:'mvbits', text:t('mvSwStart', {p:pick(t('mvSwPos'), s.warn)})}) : null,
         Er && /^S[A-Z]$/.test(s.name) ? nameLine(s.name) : null, usedSw(o, s.name))), potsAndTrims(o)];
     },
@@ -575,7 +577,7 @@ function MODELUI(env){
       const OPTS = SCR_OPTS, pots = potPair();
       const keys = Object.keys(sd).map(Number).sort((a, b) => a - b);
       if (!keys.length) return [h('p', {class:'help', text:t('mvNoneShort')})];
-      return [h('p', {class:'help', text:t('mvScrHelp')}), autoNote('screen'), V.edit && !canSections() ? h('p', {class:'mvwarn', text:t('mvSecVer')}) : null,
+      return [h('p', {class:'help', text:t('mvScrHelp')}), autoNote('screen', 'screenAdd', 'bar'), V.edit && !canSections() ? h('p', {class:'mvwarn', text:t('mvSecVer')}) : null,
         keys.map(i => {
           const cur = grp.scr(fullB(), i), now = V.g.scr.has(i) ? V.g.scr.get(i) : cur, x = sd[i] || {};
           const zones = Object.values((x.layoutData && x.layoutData.zones) || {}).map(z => z && z.widgetName).filter(Boolean);
@@ -585,7 +587,7 @@ function MODELUI(env){
           const set = (v) => { setGroup('scr', i, v); render(); };
           /* the touch mode belongs to the file of the buttons: set there, the screen follows; left, the screen goes back under the top bar */
           const toTouch = (on) => { if (V.g.scr.has(i)) setGroup('scr', i, undefined); env.touch(on); syncO(); if (!on && grp.scr(fullB(), i).layout === 'Layout1x1AM') setGroup('scr', i, {layout:'Layout1x1', opts:['1', '0', '0', '0', '0']}); render(); };
-          const box = (k) => h('label', {class:'mvinv'}, h('input', {type:'checkbox', 'data-scro':i + ':' + k, checked:now.opts[k] === '1', disabled:!E || am || (!!BS && k < 4), 'data-wait':E && busy,
+          const box = (k) => h('label', {class:'mvinv'}, h('input', {type:'checkbox', 'data-scro':i + ':' + k, checked:now.opts[k] === '1', disabled:!E || am || (!!BS && k < 4) || !((V.base || {}).screenData || {})[i], 'data-wait':E && busy,
             on:{change:(e) => { const v = {layout:now.layout, opts:now.opts.slice()}; v.opts[k] = e.target.checked ? '1' : '0'; set(v); }}}), t(OPTS[k], {pots}));
           return card('scr:' + i, [h('b', {text:t('mvGScr', {n:i + 1})}), ' · ', LN[now.layout] || now.layout, gState('scr', i) ? [' ', h('span', {class:'mvst mod', text:t('mvStMod')})] : null],
             h('div', {}, zones.length ? zones.join(', ') : t('mvScrEmpty')),
@@ -594,7 +596,7 @@ function MODELUI(env){
             isSw && E ? h('div', {class:'mvbtns'},
               !fit ? h('button', {class:'btn pri', 'data-scrfix':i, 'data-wait':busy, on:{click:() => set({layout:'Layout1x1', opts:['1', '0', '0', '0', now.opts[4]]})}}, t('mvScrFix')) : null,
               BS ? h('button', {class:'btn', 'data-scrtouch':i, 'data-wait':busy, on:{click:() => toTouch(!touch)}}, t(touch ? 'mvScrTouchOff' : 'mvScrTouchOn')) : null,
-              BS && (touch || !am) ? null : h('button', {class:'btn', 'data-scrapp':i, 'data-wait':busy, on:{click:() => set(am ? {layout:'Layout1x1', opts:['1', '0', '0', '0', '0']} : {layout:'Layout1x1AM', opts:now.opts})}}, am ? t('mvScrTo1x1') : t('mvScrToApp'))) : null,
+              (BS && (touch || !am)) || !((V.base || {}).screenData || {})[i] ? null : h('button', {class:'btn', 'data-scrapp':i, 'data-wait':busy, on:{click:() => set(am ? {layout:'Layout1x1', opts:['1', '0', '0', '0', '0']} : {layout:'Layout1x1AM', opts:now.opts})}}, am ? t('mvScrTo1x1') : t('mvScrToApp'))) : null,
             E && V.g.scr.has(i) ? h('div', {class:'mvbtns'}, h('button', {class:'btn', 'data-scrundo':i, 'data-wait':busy, on:{click:() => set(undefined)}}, t('mvUndoBtn'))) : null);
         })];
     },
@@ -608,7 +610,7 @@ function MODELUI(env){
         F ? outForm(o, F.key) : null,
         E ? h('div', {class:'mvbtns'}, h('select', {class:'mvsel', id:'mvOutPick', 'data-wait':busy, on:{change:(e) => { if (e.target.value !== '') edit(+e.target.value); }}}, h('option', {value:'', text:t('mvOutOther')}), [...Array(32).keys()].map(c => h('option', {value:String(c), text:'CH' + (c + 1) + (o.ctx.chNames[c] ? ' ' + o.ctx.chNames[c] : '')})))) : null,
         h('div', {class:'mvtable'}, h('table', {}, h('thead', {}, h('tr', {}, ['', 'min', 'max', 'subtrim', 'PPM', 'inv.', ''].map(x => h('th', {text:x})))),
-        h('tbody', {}, rows.map(x => h('tr', {'data-key':'out:' + x.n}, h('td', {}, h('b', {text:'CH' + x.n}), x.name ? ' ' + x.name : '', gState('out', x.n - 1) ? [' ', h('span', {class:'mvst mod', text:t('mvStMod')})] : null), h('td', {text:x.min}), h('td', {text:x.max}), h('td', {text:x.offset}), h('td', {text:String(x.ppmCenter)}), h('td', {text:x.revert ? '✓' : ''}),
+        h('tbody', {}, rows.map(x => h('tr', {'data-key':'out:' + x.n}, h('td', {}, h('b', {text:'CH' + x.n}), auxOf(o, x.n - 1), x.name ? ' ' + x.name : '', gState('out', x.n - 1) ? [' ', h('span', {class:'mvst mod', text:t('mvStMod')})] : null), h('td', {text:x.min}), h('td', {text:x.max}), h('td', {text:x.offset}), h('td', {text:String(x.ppmCenter)}), h('td', {text:x.revert ? '✓' : ''}),
           E ? h('td', {}, h('button', {class:'btn', 'data-oedit':x.n - 1, 'data-wait':busy, on:{click:() => edit(x.n - 1)}}, t('mvEditBtn')), V.g.out.has(x.n - 1) ? h('button', {class:'btn', 'data-oundo':x.n - 1, 'data-wait':busy, on:{click:() => { setGroup('out', x.n - 1, undefined); render(); }}}, t('mvUndoBtn')) : null) : h('td', {class:'mvbits', text:x.set ? '' : t('mvDefault')}))))))];
     },
     more(o){
@@ -744,6 +746,8 @@ function MODELUI(env){
   }
   const chName = (o, c) => o.ctx.chNames[c] || ((o.channels.find(x => x.ch === c) || {lines:[]}).lines.map(l => l.name).find(Boolean)) || '';
   /* the name of the output, else the one name all its mix lines bear */
+  /* not for ArduPilot, whose AUX are outputs, nor without a flight controller */
+  const auxOf = (o, c) => { if (c < 4) return null; let fc = ''; try { const q = WU.ctx || WU.load(o); fc = q ? q.fc : ''; } catch (e) {} return fc === 'ap' || fc === 'none' ? null : h('small', {class:'auxt', text:'AUX ' + (c - 3)}); };
   const chTag = (o, c) => { const l = o.ctx.chNames[c] ? [o.ctx.chNames[c]] : [...new Set((o.channels.find(x => x.ch === c) || {lines:[]}).lines.map(x => x.name || ''))]; return 'CH' + (c + 1) + (l.length === 1 && l[0] ? ' ' + l[0] : ''); }, CL = () => t('colon');
   const ppmOf = (o, c) => (o.outputs[c] && o.outputs[c].ppmCenter) || 1500;
   /* a level at the three positions of the sticks: one value, or from … to … */
@@ -763,7 +767,7 @@ function MODELUI(env){
     }
     return out;
   }
-  const levelLine = (o, x) => h('div', {class:'lkl', 'data-lch':x.ch}, h('b', {text:chTag(o, x.ch)}), h('span', {class:'lkst'}, x.st.map(s => h('span', {class:'lks'}, h('small', {text:s.l}), ' ', h('b', {text:s.v}))), h('small', {class:'mvbits', text:'µs' + (x.dep ? ' · ' + t('lkStick') : '')})));
+  const levelLine = (o, x) => h('div', {class:'lkl', 'data-lch':x.ch}, h('b', {text:chTag(o, x.ch)}), auxOf(o, x.ch), h('span', {class:'lkst'}, x.st.map(s => h('span', {class:'lks'}, h('small', {text:s.l}), ' ', h('b', {text:s.v}))), h('small', {class:'mvbits', text:'µs' + (x.dep ? ' · ' + t('lkStick') : '')})));
   function unitCard(o, K, u){
     const L = effLines(o, K, u), used = u.users, seen = new Set(L.map(x => x.ch)), rest = used.ch.filter(c => !seen.has(c)), kind = LK.kindOf(u), none = LK.unused(used);
     return h('div', {class:'mvcard lkcard' + (none ? ' lknone' : ''), 'data-unit':u.id}, h('div', {class:'mvct'}, h('b', {text:unitName(u)}), ' ', h('small', {class:'mvbits', text:unitKeys(u) + (u.also.length ? ' · ' + t('lkAlso', {list:u.also.map(a => pageName(K, a.page)).join(', ')}) : '')})),
@@ -803,7 +807,7 @@ function MODELUI(env){
     return h('div', {class:'mvcard', id:'lkRanges'}, h('div', {class:'mvct'}, h('b', {text:t('lkRangeT')})), h('p', {class:'help', text:t('lkRangeHelp')}),
       h('div', {class:'mvtable'}, h('table', {}, h('thead', {}, h('tr', {}, [t('lkCol1'), t('lkCol2'), 'µs', t('lkCol4')].map(x => h('th', {text:x})))),
         h('tbody', {}, rows.map(r => { const lv = new Map(); for (const x of r.l){ if (!lv.has(x.us)) lv.set(x.us, []); if (!lv.get(x.us).includes(x.l)) lv.get(x.us).push(x.l); }
-          return [...lv].sort((a, b) => a[0] - b[0]).map(([v, ls], i) => h('tr', {'data-rg':r.ch + ':' + v}, i ? null : h('td', {rowspan:lv.size}, h('b', {text:'AUX' + (r.ch - 3)}), h('br'), h('small', {text:chTag(o, r.ch)})), h('td', {class:'wrap', text:ls.join(', ')}), h('td', {text:v}), h('td', {}, h('b', {text:r.r.of(v).join(' – ')})))); })))),
+          return [...lv].sort((a, b) => a[0] - b[0]).map(([v, ls], i) => h('tr', {'data-rg':r.ch + ':' + v}, i ? null : h('td', {rowspan:lv.size}, h('b', {text:'AUX ' + (r.ch - 3)}), h('br'), h('small', {text:chTag(o, r.ch)})), h('td', {class:'wrap', text:ls.join(', ')}), h('td', {text:v}), h('td', {}, h('b', {text:r.r.of(v).join(' – ')})))); })))),
       rows.filter(r => r.r.close).map(r => h('p', {class:'mvwarn', text:t('lkClose', {ch:'CH' + (r.ch + 1)})})),
       e ? h('p', {class:'help', text:t('lkElrs')}) : null, e && rows.some(r => r.ch === 4 && r.r.n > 2) ? h('p', {class:'mvwarn', id:'lkElrs5', text:t('lkElrs5')}) : null, e && rows.some(r => r.ch > 4 && r.ch < 11 && r.r.n > 6) ? h('p', {class:'mvwarn', text:t('lkElrs6')}) : null);
   }
@@ -816,7 +820,7 @@ function MODELUI(env){
     if (kind === 'gv' && !cur) F.v = LK.defaults(u);
     const box = h('div', {class:'lkform'}), two = u.states.length === 1;
     const paint = () => {
-      const opt = K.chans.all.filter(c => c >= 4).map(c => { const mine = cur && cur.ch === c, busy = K.chans.used.has(c) && !mine, five = c === 4 && K.chans.elrs && !two; return h('option', {value:c, disabled:busy || five, selected:F.ch === c, text:'CH' + (c + 1) + ' (AUX' + (c - 3) + ')' + (mine ? ' · ' + t('lkNow') : busy ? ' · ' + t('lkTaken', {name:chName(o, c) || '—'}) : five ? ' · ' + t('lkTwoOnly') : c === 4 ? ' · ' + t('lkArmCh') : ' · ' + t('lkFree'))}); });
+      const opt = K.chans.all.filter(c => c >= 4).map(c => { const mine = cur && cur.ch === c, busy = K.chans.used.has(c) && !mine, five = c === 4 && K.chans.elrs && !two; return h('option', {value:c, disabled:busy || five, selected:F.ch === c, text:'CH' + (c + 1) + ' (AUX ' + (c - 3) + ')' + (mine ? ' · ' + t('lkNow') : busy ? ' · ' + t('lkTaken', {name:chName(o, c) || '—'}) : five ? ' · ' + t('lkTwoOnly') : c === 4 ? ' · ' + t('lkArmCh') : ' · ' + t('lkFree'))}); });
       const row = (label, get, set) => { const v = get(), us = h('b', {class:'lkus', text:LK.us(v * 10.24, F.ch === undefined ? 1500 : ppmOf(o, F.ch)) + ' µs'});
         return h('div', {class:'mvfline'}, h('span', {class:'mvflab', text:label}), kind === 'gv' ? h('span', {text:v + ' %'}) : [h('input', {type:'number', class:'mvnum', min:-100, max:100, step:1, value:v, 'data-lkv':label, on:{change:(e) => { set(Math.max(-100, Math.min(100, Math.round(+e.target.value || 0)))); paint(); }}}), h('span', {class:'mvbits', text:'%'})], us); };
       putIn(box, h('p', {class:'help', text:t(kind === 'gv' ? 'lkDlgGv' : 'lkDlg', {name:unitName(u)})}),
@@ -844,7 +848,7 @@ function MODELUI(env){
     const pick = LK.propose(list, K.obj), free = K.chans.free.filter(c => c >= 5), box = h('div', {id:'lkAutoList'});
     const paint = () => { const taken = new Map(); for (const [k, c] of pick) taken.set(c, (taken.get(c) || 0) + 1);
       putIn(box, h('p', {class:'help', text:t('lkAutoHelp')}), list.map(u => { const v = LK.defaults(u), c = pick.get(u.id), rows = u.states.map((s, i) => (u.states.length === 1 ? t('lkOn') : s.label) + ' ' + LK.us(v.values[i] * 10.24)); if (v.none !== null) rows.unshift(t('lkOff') + ' ' + LK.us(v.none * 10.24));
-        return h('div', {class:'mvpc', 'data-auto':u.id}, h('b', {text:unitName(u)}), h('small', {class:'mvbits', text:pageName(K, u.page) + ' · ' + unitKeys(u)}), h('div', {class:'mvfline'}, h('select', {class:'mvsel', on:{change:(e) => { if (e.target.value === '') pick.delete(u.id); else pick.set(u.id, +e.target.value); paint(); }}}, h('option', {value:'', text:t('lkSkip'), selected:c === undefined}), free.map(x => h('option', {value:x, selected:x === c, disabled:x !== c && taken.has(x), text:'CH' + (x + 1) + ' (AUX' + (x - 3) + ')'}))), h('span', {class:'mvbits', text:rows.join(' · ') + ' µs'}))); }),
+        return h('div', {class:'mvpc', 'data-auto':u.id}, h('b', {text:unitName(u)}), h('small', {class:'mvbits', text:pageName(K, u.page) + ' · ' + unitKeys(u)}), h('div', {class:'mvfline'}, h('select', {class:'mvsel', on:{change:(e) => { if (e.target.value === '') pick.delete(u.id); else pick.set(u.id, +e.target.value); paint(); }}}, h('option', {value:'', text:t('lkSkip'), selected:c === undefined}), free.map(x => h('option', {value:x, selected:x === c, disabled:x !== c && taken.has(x), text:'CH' + (x + 1) + ' (AUX ' + (x - 3) + ')'}))), h('span', {class:'mvbits', text:rows.join(' · ') + ' µs'}))); }),
         list.length > free.length ? h('p', {class:'mvwarn', text:t('lkFew', {n:free.length})}) : null, h('p', {class:'help', text:t('lkAfter')}));
       const b = document.querySelector('#modal footer .btn.pri'); if (b) b.disabled = !pick.size; };
     paint(); setTimeout(paint, 0);
@@ -1820,7 +1824,7 @@ function MODELUI(env){
       h('div', {class:'mvbtns'}, h('button', {class:'btn pri', id:'mvFormOk', disabled:!!probs.length, on:{click:done}}, t('mvOk')), h('button', {class:'btn', id:'mvFormCancel', on:{click:() => { V.gform = null; render(); }}}, t('mvCancel'))));
   }
   /* screens: names of the layouts, the 5 common options, the labels of the two pots of the board */
-  const SCR_LN = () => ({Layout1x1:'1 x 1', Layout1x1AM:t('mvScrApp'), Layout1x2:'1 x 2', Layout1x3:'1 x 3', Layout1x4:'1 x 4', Layout2x1:'2 x 1', Layout2P1:'2 + 1', Layout1P2:'1 + 2', Layout1P3:'1 + 3', Layout2x2:'2 x 2', Layout2x3:'2 x 3', Layout4P2:'4 + 2', Layout1x6:'1 x 6'});
+  const SCR_LN = () => ({Layout1x1:'Full screen (1 x 1)', Layout1x1AM:t('mvScrApp'), Layout1x2:'1 x 2', Layout1x3:'1 x 3', Layout1x4:'1 x 4', Layout2x1:'2 x 1', Layout2P1:'2 + 1', Layout1P2:'1 + 2', Layout1P3:'1 + 3', Layout2x2:'2 x 2', Layout2x3:'2 x 3', Layout4P2:'4 + 2', Layout1x6:'1 x 6'});
   const scrLayoutName = (l) => SCR_LN()[l] || l;
   const SCR_OPTS = ['mvScrTop', 'mvScrFm', 'mvScrSl', 'mvScrTr', 'mvScrMir'];
   const potPair = () => V.o && V.o.ctx.potLabel ? ['P1', 'P2'].map(V.o.ctx.potLabel).join(' / ') : 'S1 / S2';
@@ -2103,7 +2107,7 @@ function MODELUI(env){
     (async () => {
       const x = (await themesLoad()).find(q => q.name === name), col = (k, d) => '#' + ((x && x.colors[k]) || d);
       g.fillStyle = name === DEF_THEME || !x ? '#E4EEFF' : col('SECONDARY3', 'E4EEFF'); g.fillRect(0, 0, 240, 160);
-      if (x){ const [w, hh] = lcdSize(); let b = null; for (const f of ['background_' + w + 'x' + hh + '.png', 'background.png']){ b = await env.themes.file('/THEMES/' + x.folder + '/' + f); if (b) break; }
+      if (x || name === DEF_THEME){ const [w, hh] = lcdSize(), dir = '/THEMES/' + (x ? x.folder : 'EdgeTX') + '/'; let b = null; for (const f of [dir + 'background_' + w + 'x' + hh + '.png', dir + 'background.png', '/THEMES/EdgeTX/background.png']){ b = await env.themes.file(f); if (b) break; }
         if (b){ try { const im = await createImageBitmap(new Blob([b])); const r = Math.max(240 / im.width, 160 / im.height); g.drawImage(im, (240 - im.width * r) / 2, (160 - im.height * r) / 2, im.width * r, im.height * r); } catch (e) {} } }
       g.fillStyle = col('SECONDARY1', '125E99'); g.fillRect(0, 0, 240, 22);
       ['FOCUS', 'EDIT', 'ACTIVE', 'WARNING'].forEach((k, i) => { g.fillStyle = col(k, ['14A1E5', '009909', 'FFDE00', 'E00000'][i]); g.fillRect(150 + i * 21, 5, 17, 12); });
@@ -2405,8 +2409,8 @@ function MODELUI(env){
   { const root = $('#modelview'), stop = (e) => { const w = e.target.closest && e.target.closest('[data-wait]'); if (!w || (e.type === 'keydown' && !['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key))) return; e.preventDefault(); e.stopPropagation(); if (e.type === 'click' || e.type === 'keydown' || (e.type === 'pointerdown' && w.tagName === 'SELECT')) guard(); };
     if (root) for (const ev of ['pointerdown', 'mousedown', 'click', 'keydown']) root.addEventListener(ev, stop, true); }
 
-  const WU = WIREUI({h, t, T, V, env, LK, ED, MR, Y, toast, render, go, guard, setMode, canSections, setMany, lkBase, lkMeasure, radioObj, ppmOf, lsText, lineRow, slider, momentary, swApi, CL, stickMode, trimPlace, trimCount, trimUse, crit:env.crit, group:(at, then) => group(at, then)});
+  const WE = {h, t, T, V, env, LK, ED, MR, Y, toast, render, go, guard, setMode, canSections, setMany, lkBase, lkMeasure, radioObj, ppmOf, lsText, lineRow, slider, momentary, swApi, CL, stickMode, trimPlace, trimCount, trimUse, crit:env.crit, group:(at, then) => group(at, then)}, WU = WIREUI(WE);
 
-  return {open, close, render, reread:() => { if (V.text) try { buildO(); } catch (e) {} }, setMany, wire:WU, shares, regroup, group, linkRow, linkDialog, autoLink, unlinked, section:(k) => { V.sec = k; V.focus = null; }, setEdit:setMode, guard, restore, snap, paintLive, status, points, sync:syncO, panel, themesChanged:() => { themeList = null; themeDrawn.clear(); }, board, setText, loadSet, clearSet, setRadio, getSet, afterSave, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, changeRows, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
+  return {open, close, render, reread:() => { if (V.text) try { buildO(); } catch (e) {} }, setMany, wire:WU, shares, regroup, group, linkRow, linkDialog, autoLink, unlinked, section:(k) => { V.sec = k; V.focus = null; }, setEdit:setMode, guard, restore, snap, paintLive, status, points, sync:syncO, panel, fcData:() => { env.test.load(); WU.load(V.o); return FCSHEET.build(WE, WU); }, themesChanged:() => { themeList = null; themeDrawn.clear(); }, board, setText, loadSet, clearSet, setRadio, getSet, afterSave, history, dirtyMark, get on(){ return V.on; }, get dirty(){ return pend() > 0; }, state:V, diffNames, changeRows, current:() => V.o ? {text:V.text, name:V.o.name, file:fileBase(), pending:pend()} : null};
 }
 if (typeof module !== 'undefined') module.exports = {MODELUI_TEXT, MODELUI_SF};

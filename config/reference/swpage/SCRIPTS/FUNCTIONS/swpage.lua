@@ -621,8 +621,10 @@ local function publish()
   setShmVar(SHM_STATE, p + n * 16 + mask * 256 + fmask * 16384 + status * 1048576 + (ftrOn and 4194304 or 0)
             + (locked and 8388608 or 0))
   setShmVar(SHM_FOOT, ftrOn and (maskF + fmaskF * 64) or 0)
+  -- battement : change a chaque tour ; il porte aussi l'etat de MUTE pour l'indicateur SwAudio (0 : le fichier n'a pas de
+  -- MUTE, 1 : annonces, 2 : annonces coupees). Les autres widgets regardent seulement s'il change
   beat = (beat + 1) % 30000
-  setShmVar(SHM_BEAT, beat)
+  setShmVar(SHM_BEAT, beat + ((cfg and cfg.muteIdx) and (muted and 65536 or 32768) or 0))
 end
 
 ---------------------------------------------------------------------------------------------------

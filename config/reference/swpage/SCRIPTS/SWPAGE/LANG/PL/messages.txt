@@ -93,12 +93,12 @@ MOM_NO_DEFAULT = DEFAULT nie ma sensu dla przycisku MOMENTARY (w spoczynku zawsz
 MOM_NO_BLINK = BLINK niedozwolony dla przycisku MOMENTARY
 SOUND_PATH = ścieżka komunikatu za długa dla aparatury (maksymalnie %1 znaków): %2
 LS_USED = L%1 jest już używany przez inny przycisk
-LINK_RULE = %1 is already used by another button: to share it, the buttons must be outside any group and have exactly the same outputs
-LINK_MOM = linked buttons (same outputs): all MOMENTARY, or none
-POPUP_TOO_LONG = POPUP: %1 characters at most
-POPUP_TIME_RANGE = POPUP_TIME: 0.5 to 10 seconds
-W_NO_NAV = Several pages, but nothing to turn them: add the arrows of the Footer menu, or PAGE_PREV and PAGE_NEXT
-GLOBAL_NAME = GLOBAL cannot be an announcement name: define the button in its page
+LINK_RULE = %1 jest już używane przez inny przycisk: aby je współdzielić, przyciski muszą być poza grupami i mieć dokładnie te same wyjścia
+LINK_MOM = przyciski powiązane (te same wyjścia): wszystkie MOMENTARY albo żaden
+POPUP_TOO_LONG = POPUP: maksymalnie %1 znaków
+POPUP_TIME_RANGE = POPUP_TIME: od 0.5 do 10 sekund
+W_NO_NAV = Kilka stron, ale nic do ich zmiany: dodaj strzałki menu Footer albo PAGE_PREV i PAGE_NEXT
+GLOBAL_NAME = GLOBAL nie może być nazwą komunikatu: zdefiniuj przycisk na jego stronie
 GV_USED = GV%1 jest już używana przez inny przycisk lub grupę
 GV_TWO_VALUES = GV%1 musi mieć dwie wartości ON/OFF (np. GV%1=100/0)
 GV_SAME_OFF = GV%1: wartość OFF musi być taka sama dla całej grupy
@@ -139,16 +139,17 @@ NO_BUTTON = %1: brak przycisków
 COLS_ROWS = MAX_COLUMNS = %1 daje %2 rzędy przycisków, maksymalnie 2: MAX_COLUMNS = %3 co najmniej przy %4 przyciskach
 ROWS_NO_FIT = %1: rzędy przycisków nie mieszczą się na tym ekranie
 PAGE_NO_FIT = %1: %2 (MAX_COLUMNS = %3): krótszy tekst lub mniejsze MAX_COLUMNS
-FILE_MISSING = Brak pliku: %1
+FILE_MISSING = Brak pliku: %1\nTen model nie ma jeszcze przycisków: utwórz ten plik w EdgeTX Switcher Config i skopiuj go na kartę SD.
 FILE_TOO_BIG = plik większy niż %1 KB: skróć go (usuń komentarze)
 FILE_NOT_TEXT = plik nie jest zwykłym tekstem: zapisz go jako UTF-8 lub ANSI
 NO_PAGE = brak sekcji [PAGE]
 COLOR_SCREEN = wymagany kolorowy ekran
 FTR_OVERLAP = [FOOTER_MENU]: jego %1 rzędy zasłoniłyby przyciski %2 na tym ekranie: większe MAX_COLUMNS w [FOOTER_MENU] (jeden rząd)
-W_ENGINE_STOPPED = silnik (skrypt) zatrzymany.\nFunkcje specjalne modelu: ON > Skrypt Lua > swpage > ON
-W_ENGINE_ERROR = błąd silnika (skryptu):
-W_CONFIG_CHANGED = ustawienia zmienione: uruchom ponownie aparaturę
-W_LAYOUT_1X1 = wymagany ekran w układzie 1 x 1, z paskiem tytułu, bez suwaków i trymów (obszar %1 x %2, oczekiwano %3 x %4)
+W_ENGINE_STOPPED = EdgeTX Switcher nie jest uruchomiony\nModel Settings > Funkcje specjalne, jeden wiersz:\n- Trigger: ON\n- Funkcja (Function): SkryptyLua (Lua Script)\n- Wartość (Value): swpage\n- Powtórz (Repeat): On\n- Włącz (Enable): włączone\nJeśli ten wiersz już jest, uruchom aparaturę ponownie.
+W_ENGINE_ERROR = EdgeTX Switcher jest zatrzymany: do poprawienia
+W_CONFIG_CHANGED = Przyciski się zmieniły\nUruchom aparaturę ponownie, aby ich użyć.
+W_LAYOUT_1X1 = Ten ekran trzeba ustawić\nMenu UI Setup, karta tego ekranu:\n- Układ (Layout): Full screen\n- GórnPas (Top bar): włączony\n- Flight mode: wyłączony\n- Sliders: wyłączone\n- Trymy (Trims): wyłączone\nMiejsce dostępne: %1 x %2, oczekiwane: %3 x %4
+W_LAYOUT_APP = Ten ekran trzeba ustawić (tryb dotykowy)\nMenu UI Setup, karta tego ekranu:\n- Układ (Layout): App mode\nMiejsce dostępne: %1 x %2, oczekiwane: %3 x %4
 TOPBAR_TYPE = ZONE = PAGE, TIME, RADIO, VALUE, TIMER, TEXT lub SWITCH (odczytano: %1)
 TOPBAR_FORMAT = ZONE = %1: niezrozumiałe pola, na przykład ZONE = %2
 TOPBAR_WIDTH = ZONE: szerokość od 1 do %1 jednostek (odczytano: %2)
@@ -157,11 +158,11 @@ TOPBAR_TEXT = ZONE = %1: tekst najwyżej %2 znaków
 W_TOUCH_ON = Dotyk włączony
 W_TOUCH_OFF = Dotyk wyłączony
 W_TOUCH_HINT = Długie naciśnięcie: dotyk
-SIXPOS_SYNTAX = SIXPOS = source of the 6-position selector, no space (e.g. SIXPOS = 6POS)
-SIXPOS_UNKNOWN = SIXPOS: "%1" unknown on this radio (neither a source nor positions %11 to %16)
-SIX_APPLY_NEEDS = SIXPOS_APPLY needs SIXPOS
-SIX_FOOTER = SIXPOS: no [FOOTER_MENU] (the 6 positions are the buttons)
-SIX_BUTTONS = SIXPOS: BUTTONS not needed (the 6 positions are the buttons)
-SIX_LOCK = SIXPOS: no lock (LOCK_ARMED needs a padlock, impossible with 6 positions)
-SIX_RADIO = SIXPOS: every button belongs to the RADIO group of the page
-SIX_ONE_GROUP = SIXPOS: only one RADIO group per page
+SIXPOS_SYNTAX = SIXPOS = źródło przełącznika 6-pozycyjnego, bez spacji (np. SIXPOS = 6POS)
+SIXPOS_UNKNOWN = SIXPOS: "%1" nieznane w tej aparaturze (ani źródło, ani pozycje %11 do %16)
+SIX_APPLY_NEEDS = SIXPOS_APPLY wymaga SIXPOS
+SIX_FOOTER = SIXPOS: bez [FOOTER_MENU] (6 pozycji to przyciski)
+SIX_BUTTONS = SIXPOS: BUTTONS niepotrzebne (6 pozycji to przyciski)
+SIX_LOCK = SIXPOS: bez blokady (LOCK_ARMED wymaga kłódki, niemożliwe przy 6 pozycjach)
+SIX_RADIO = SIXPOS: każdy przycisk należy do grupy RADIO strony
+SIX_ONE_GROUP = SIXPOS: tylko jedna grupa RADIO na stronę

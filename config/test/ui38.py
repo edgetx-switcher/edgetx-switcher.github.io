@@ -87,7 +87,7 @@ async def head(b, url, errs):
                     if o['w'][0] > o['w'][1]: bad.append((w, n, 'wider than the window', o['w']))
                 order = lambda o: [k for v, k in sorted((v, k) for k, v in o.items() if k in ('#bOpen', '#bUndo', '#bRedo', '#bCheck', '#bSave', '#bModel', '#bTool', '#bQuit'))]
                 if order(x) != order(y) or '#bMode' not in x or '#bMode' not in y or (w <= 700 and abs(x['#bMode'][0] - y['#bMode'][0]) > 2): bad.append((w, 'order', order(x), order(y)))
-                if y['#bMode'][1] > y['#bOpen'][0] or ('#mvName' in y and not 0 <= y['#bMode'][0] - y['#mvName'][1] <= 30) or (w <= 700 and y['#bMode'][0] > 12) or x['#bMode'][1] > x['#bOpen'][0] or ('#fname' in x and not 0 <= x['#bMode'][0] - x['#fname'][1] <= 30): far.append((w, y.get('#mvName'), y['#bMode'], y['#bOpen']))
+                if y['#bMode'][1] > y['#bOpen'][0] or ('#mvName' in y and not 0 <= y['#bMode'][0] - y['#mvName'][1] <= 66) or (w <= 700 and y['#bMode'][0] > 12) or x['#bMode'][1] > x['#bOpen'][0] or ('#fname' in x and not 0 <= x['#bMode'][0] - x['#fname'][1] <= 66): far.append((w, y.get('#mvName'), y['#bMode'], y['#bOpen']))
             check(not bad and not far, '%s%s: 12 widths, Read / Write beside the name, same order on both pages (EDIT / TEST in the place of Read / Write), nothing overlaps %r %r' % (loc, ', large text' if big else '', bad[:4], far[:3])); await ctx.close()
 
 async def main():

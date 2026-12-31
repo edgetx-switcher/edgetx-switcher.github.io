@@ -38,8 +38,23 @@ async def main():
         await place_with(pg, 'SD', card(**two)); check(await bg(pg) == '100', 'the folder of the radio is opened: its picture is behind the cells, nothing to choose')
         # another card, another theme: the size of the screen of the radio first
         await ctx.close(); ctx, pg = await page(b, errs); await pg.goto(url); await pg.wait_for_timeout(300); await place_with(pg, 'SD2', card(radio=RADIO.replace('selectedTheme: "Air75V2"', 'selectedTheme: "Ciel"'), **two)); check(await bg(pg) == '010', 'another card: its own theme, the picture made for this screen first')
-        await ctx.close(); ctx, pg = await page(b, errs); await pg.goto(url); await pg.wait_for_timeout(300); await place_with(pg, 'SD3', card(radio=RADIO.replace('selectedTheme: "Air75V2"', 'selectedTheme: "EdgeTX Default"'), **two)); check(await bg(pg) is None, 'the default theme of EdgeTX: no picture')
+        await ctx.close(); ctx, pg = await page(b, errs); await pg.goto(url); await pg.wait_for_timeout(300); await place_with(pg, 'SD3', card(radio=RADIO.replace('selectedTheme: "Air75V2"', 'selectedTheme: "EdgeTX Default"'), **two)); check(await bg(pg) is None, 'the default theme of EdgeTX, whose folder is not there: no picture')
         await ctx.close(); ctx, pg = await page(b, errs); await pg.goto(url); await pg.wait_for_timeout(300); await place_with(pg, 'SD4', card(**{k:v for k, v in two.items() if 'Air75' not in k})); check(await bg(pg) is None, 'a theme without a picture: none')
+        # 0.25.0: found as the firmware does (theme_manager.cpp, mainwindow.cpp): the default theme has its folder; no theme of that name, or without a picture: the same one
+        ETX = {'THEMES/EdgeTX/background.png':BLUE}; sel = lambda n: RADIO.replace('selectedTheme: "Air75V2"', n); LONG = 'Un nom de theme vraiment tres long'
+        async def one(name, c, want, say, what):
+            nonlocal ctx, pg
+            await ctx.close(); ctx, pg = await page(b, errs); await pg.goto(url); await pg.wait_for_timeout(300); await place_with(pg, 'SD', c); r = await bg(pg); w = await pg.evaluate("(() => { document.querySelector('#bTool').click(); document.querySelector('#bSet').click(); return new Promise(ok => setTimeout(() => { const e = document.querySelector('#bgWhat'); ok(e ? e.textContent : null); }, 400)); })()"); check(r == want and w is not None and say in w, '%s: %r %r' % (what, r, w))
+        await one('def', card(radio=sel('selectedTheme: "EdgeTX Default"'), **ETX), '001', 'THEMES/EdgeTX/background.png', 'the default theme: its own folder')
+        await one('gone', card(radio=sel('selectedTheme: "Parti"'), **two, **ETX), '001', 'Parti', 'a theme that is not on the card: the default one, as on the radio, and it is said')
+        await one('bare', card(**{k:v for k, v in two.items() if 'Air75' not in k}, **ETX), '001', 'Air75V2', 'a theme without a picture: the one of EdgeTX')
+        await one('long', card(radio=sel('selectedTheme: "%s"' % LONG[:26]), **{'THEMES/Long/theme.yml':THEME.replace('"Air75V2"', '"%s"' % LONG), 'THEMES/Long/background.png':RED}, **ETX), '100', LONG[:26], 'the radio keeps 26 characters of the name')
+        await one('old', card(radio=sel(''), **{'THEMES/selectedtheme.txt':'/THEMES/Ciel/theme.yml'}, **two, **ETX), '010', 'Ciel', 'no name in radio.yml: the file of the older versions')
+        await one('none', card(radio=sel('selectedTheme: "Parti"')), None, 'Aucune image', 'nothing at all: it is said, and what is missing')
+        # a card that does not answer at once: read again; a picture chosen by hand in another project: not kept
+        await ctx.close(); ctx, pg = await page(b, errs); await pg.goto(url); await pg.wait_for_timeout(300); await pg.evaluate("f => { window.__sd = __tree('SD', f); const g = __get(__sd, 'THEMES'), e = g.entries; let n = 0; g.entries = function (){ if (n++ < 3) throw new DOMException('busy', 'NotReadableError'); return e.call(g); }; }", card(**two))
+        await pg.evaluate("() => { window.__pick = __sd; }"); await pg.click('#wChange' if await pg.locator('#wChange').count() else '#wOpen'); await pg.wait_for_timeout(6500); check(await bg(pg) == '100', 'the folder did not answer at first: read again by itself')
+        await pg.evaluate("() => { __etxTest.prefs.bgMode = 'struct'; __etxTest.prefs.bgPath = '/themes/ciel/background.png'; }"); await pg.evaluate("f => { window.__autre = __tree('Autre', f); window.__pick = __autre; }", card(**two)); await pg.click('#bOpen'); await pg.wait_for_timeout(300); await pg.click('#oPlace'); await pg.wait_for_timeout(400); await pg.click('#pjPick') if await pg.locator('#pjPick').count() else None; await pg.wait_for_timeout(1800); check(await pg.evaluate("[__etxTest.Struct.name, __etxTest.prefs.bgMode]") == ['Autre', 'radio'] and await bg(pg) == '100', 'another project: the background of its own radio')
         # the theme changed in the Model page: the preview follows
         await ctx.close(); ctx, pg = await page(b, errs); await pg.goto(url); await pg.wait_for_timeout(300); await place_with(pg, 'SD', card(**two)); check(await bg(pg) == '100', 'back to the first one'); await pg.click('#bModel'); await pg.wait_for_timeout(300); await pg.click('#bWrite'); await pg.wait_for_timeout(200)
         await pg.click('.mvtab[data-sec=radio]'); await pg.wait_for_timeout(200); await pg.click('[data-edit="rad:2"], [data-gedit="rad:2"], #mvThNow >> xpath=ancestor::*[contains(@class,"mvcard")]//button'); await pg.wait_for_timeout(600)
@@ -51,7 +66,7 @@ async def main():
         # who had chosen nothing before: the radio's own; who had chosen a picture: untouched
         for was, now in (({'bgMode':'none', 'bgPath':''}, 'radio'), ({'bgMode':'struct', 'bgPath':'/images/x.png'}, 'struct'), ({'bgMode':'file'}, 'file')):
             import json; ctx, pg = await page(b, errs); await ctx.add_init_script("if (!localStorage.getItem('etxm.prefs')) localStorage.setItem('etxm.prefs', '%s');" % json.dumps(was)); await pg.goto(url); await pg.wait_for_timeout(400); await place_with(pg, 'SD', card(**two)); await pg.wait_for_timeout(300)
-            r = await bg(pg); check((r == '100') == (now == 'radio'), 'from an older version, %s: %s' % (was['bgMode'], r)); await ctx.close()
+            r = await bg(pg); check(r == '100', 'from an older version, %s, whose picture is not there: the one of the radio, never a dark screen: %s' % (was['bgMode'], r)); await ctx.close()
         await b.close()
     srv.shutdown() if hasattr(srv, 'shutdown') else None
     if errs: raise SystemExit('page errors: %s' % errs)

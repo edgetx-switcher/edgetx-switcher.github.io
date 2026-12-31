@@ -57,10 +57,10 @@ LOCK_ARMED_SYNTAX = LOCK_ARMED = チャンネル, > または <, -100 から 100
 LOCK_TOUCH_SYNTAX = LOCK_TOUCH = L1 から L64 の論理スイッチ (e.g. LOCK_TOUCH = L60)
 LOCK_TEXT_LEN = LOCK_TEXT: 1 から %1 chars
 DELAY_RANGE = %1 は 0 から 5 秒 (ドット: 0.6)
-TELE_SENSOR = [TELEMETRY] %1: give the sensor first (ex. %1 = FM)
-TELE_TEST = [TELEMETRY]: test not understood: %1 (ARMED, DISARMED, IS ANGL, NOT ANGL, > 5, < 5)
-TELE_DELAY = [TELEMETRY] %1: delay from 0.5 to 20 seconds
-TELE_MAX = [TELEMETRY]: %1 channels at most
+TELE_SENSOR = [TELEMETRY] %1: センサーを設定 (%1 = FM)
+TELE_TEST = [TELEMETRY]: 不明な値: %1 (ARMED, DISARMED, IS ANGL, NOT ANGL, > 5, < 5)
+TELE_DELAY = [TELEMETRY] %1: ディレイは 0.5 から 20 秒
+TELE_MAX = [TELEMETRY]: 最大 %1 チャンネル
 UNKNOWN_PARAM = 不明なパラメータ: %1
 CELL_RANGE = S1 から S%1: %2
 CH_RANGE = 範囲外のチャンネル: %1
@@ -93,12 +93,12 @@ MOM_NO_DEFAULT = MOMENTARY ボタンに DEFAULT は不要
 MOM_NO_BLINK = MOMENTARY ボタンに BLINK は無効
 SOUND_PATH = サウンドパスが長すぎます (最大 %1 chars): %2
 LS_USED = L%1 は他のボタンで使用中
-LINK_RULE = %1 is already used by another button: to share it, the buttons must be outside any group and have exactly the same outputs
-LINK_MOM = linked buttons (same outputs): all MOMENTARY, or none
-POPUP_TOO_LONG = POPUP: %1 characters at most
-POPUP_TIME_RANGE = POPUP_TIME: 0.5 to 10 seconds
-W_NO_NAV = Several pages, but nothing to turn them: add the arrows of the Footer menu, or PAGE_PREV and PAGE_NEXT
-GLOBAL_NAME = GLOBAL cannot be an announcement name: define the button in its page
+LINK_RULE = %1 は他のボタンで使用中: グループなしで、出力がすべて同じボタンだけが使用できます
+LINK_MOM = 同じ出力のボタン: すべて MOMENTARY、またはすべてなし
+POPUP_TOO_LONG = POPUP: 最大 %1 chars
+POPUP_TIME_RANGE = POPUP_TIME: 0.5 から 10 秒
+W_NO_NAV = 複数のページがありますが、ページのスイッチがありません: Footer メニュー、または PAGE_PREV と PAGE_NEXT を設定
+GLOBAL_NAME = GLOBAL はサウンドに使用できません: ボタンはページに設定
 GV_USED = GV%1 は他のボタンまたはグループで使用中
 GV_TWO_VALUES = GV%1 には ON/OFF の 2 つの値が必要 (e.g. GV%1=100/0)
 GV_SAME_OFF = GV%1: OFF の値はグループ内で同じに
@@ -139,29 +139,30 @@ NO_BUTTON = %1: ボタンがありません
 COLS_ROWS = MAX_COLUMNS = %1 で %2 行, 最大 2: %4 ボタンで MAX_COLUMNS = %3 から
 ROWS_NO_FIT = %1: ボタンが画面に入りません
 PAGE_NO_FIT = %1: %2 (MAX_COLUMNS = %3): テキスト / MAX_COLUMNS を小さく
-FILE_MISSING = ファイルがありません: %1
+FILE_MISSING = ファイルがありません: %1\nEdgeTX Switcher Config でこのファイルを作成し、SD カードにコピーしてください。
 FILE_TOO_BIG = ファイルが %1 KB を超えています
 FILE_NOT_TEXT = テキストファイルではありません: UTF-8 で保存
 NO_PAGE = [PAGE] セクションがありません
 COLOR_SCREEN = カラー画面が必要
 FTR_OVERLAP = [FOOTER_MENU]: %1 行が %2 のボタンに上に: [FOOTER_MENU] の MAX_COLUMNS を大きく
-W_ENGINE_STOPPED = スクリプト停止.\nスペシャルファンクション: ON > Lua スクリプト > swpage > ON
-W_ENGINE_ERROR = スクリプト エラー:
-W_CONFIG_CHANGED = 設定が変更されました: 再起動してください
-W_LAYOUT_1X1 = レイアウト 1 x 1 が必要 (%1 x %2, 必要 %3 x %4)
+W_ENGINE_STOPPED = EdgeTX Switcher が起動していません\nModel Settings > スペシャルファンクション:\n- トリガー (Trigger): ON\n- ファンクション (Function): LUAスクリプト (Lua Script)\n- 値 (Value): swpage\n- リピート (Repeat): On\n- 有効 (Enable): オン\nこの行がある時はプロポを再起動してください。
+W_ENGINE_ERROR = EdgeTX Switcher が停止しました
+W_CONFIG_CHANGED = ボタンの設定が変更されました\nプロポを再起動してください。
+W_LAYOUT_1X1 = この画面の設定が必要です\nUI Setup, この画面のタブ:\n- レイアウト (Layout): Full screen\n- 上部バー (Top bar): オン\n- 飛行モード (Flight mode): オフ\n- スライダー (Sliders): オフ\n- トリム (Trims): オフ\nサイズ: %1 x %2, 必要: %3 x %4
+W_LAYOUT_APP = この画面の設定が必要です\nUI Setup, この画面のタブ:\n- レイアウト (Layout): App mode\nサイズ: %1 x %2, 必要: %3 x %4
 TOPBAR_TYPE = ZONE = PAGE, TIME, RADIO, VALUE, TIMER, TEXT または SWITCH (%1)
-TOPBAR_FORMAT = ZONE = %1: fields not understood, for example ZONE = %2
+TOPBAR_FORMAT = ZONE = %1: 不明な値 (ZONE = %2)
 TOPBAR_WIDTH = ZONE: 1 - %1 (%2)
 TOPBAR_FULL = [TOPBAR]: 最大 %1 (%2)
 TOPBAR_TEXT = ZONE = %1: 最大 %2
 W_TOUCH_ON = タッチ ON
 W_TOUCH_OFF = タッチ OFF
 W_TOUCH_HINT = 長押し: タッチ
-SIXPOS_SYNTAX = SIXPOS = source of the 6-position selector, no space (e.g. SIXPOS = 6POS)
-SIXPOS_UNKNOWN = SIXPOS: "%1" unknown on this radio (neither a source nor positions %11 to %16)
-SIX_APPLY_NEEDS = SIXPOS_APPLY needs SIXPOS
-SIX_FOOTER = SIXPOS: no [FOOTER_MENU] (the 6 positions are the buttons)
-SIX_BUTTONS = SIXPOS: BUTTONS not needed (the 6 positions are the buttons)
-SIX_LOCK = SIXPOS: no lock (LOCK_ARMED needs a padlock, impossible with 6 positions)
-SIX_RADIO = SIXPOS: every button belongs to the RADIO group of the page
-SIX_ONE_GROUP = SIXPOS: only one RADIO group per page
+SIXPOS_SYNTAX = SIXPOS = 6POS スイッチのソース、スペースなし (SIXPOS = 6POS)
+SIXPOS_UNKNOWN = SIXPOS: "%1" は不明 (ソース、または %11 - %16)
+SIX_APPLY_NEEDS = SIXPOS_APPLY には SIXPOS が必要
+SIX_FOOTER = SIXPOS: [FOOTER_MENU] は無効 (6 ポジションがボタン)
+SIX_BUTTONS = SIXPOS: BUTTONS は無効 (6 ポジションがボタン)
+SIX_LOCK = SIXPOS: ロックは無効 (LOCK_ARMED は 6 ポジションでは使用できません)
+SIX_RADIO = SIXPOS: すべてのボタンはページの RADIO グループ
+SIX_ONE_GROUP = SIXPOS: RADIO グループは 1 ページに 1

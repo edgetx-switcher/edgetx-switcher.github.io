@@ -71,6 +71,18 @@ def plain(s):
     return ''.join(c for c in unicodedata.normalize('NFD', u) if unicodedata.category(c) != 'Mn')
 
 
+
+def message_of(draw):
+    """Le message affiche a la place des boutons (main.lua, compose) : un fond, une barre a gauche, un titre et ses lignes.
+    Texte sans accents, ses lignes separees par une espace ; '' si les dessins ne sont pas ceux d'un message."""
+    d = [x for x in draw if not (x[0] == 'fill' and (x[3] < 1 or x[4] < 1))]
+    if len(d) < 2 or d[0][0] != 'fill' or d[0][1:3] != (0, 0) or d[1][0] != 'fill' or d[1][1:4] != (0, 0, 5) or d[1][4] != d[0][4]:
+        return ''
+    if any(x[0] != 'text' for x in d[2:]):
+        return ''
+    return ' '.join(plain(x[3]) for x in d[2:]) or '(vide)'
+
+
 def rgbflag(r, g, b):
     return (((r >> 3) << 11 | (g >> 2) << 5 | (b >> 3)) << 16) | 0x8000
 

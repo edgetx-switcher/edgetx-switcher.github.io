@@ -51,8 +51,8 @@ async def run(docs, lang):
         await pg.evaluate('([a, r, n]) => { window.__sd = __tree(n, a); window.__radio = __tree("TX15", r); window.__root = __tree("E:\\\\", r); __pick = __sd; }', [sd, radio, t['my']])
         await shoot(pg, os.path.join(out, 'editor_home.jpg'), {'x': 0, 'y': 0, 'width': 1440, 'height': 900})
         # a new project: the three steps, from the radio
-        await pg.click('#wNew'); await pg.wait_for_selector('#npSteps'); await pg.evaluate('() => { window.__docs = __tree("Documents", {"/a.txt":"a"}); __pick = [__root, __docs]; }'); await pg.click('#npTree'); await pg.wait_for_selector('.rstep.done'); await pg.wait_for_timeout(500)
-        await pg.click('#npWhere'); await pg.wait_for_selector('#npName'); await pg.fill('#npName', t['my']); await pg.wait_for_timeout(300); await pg.evaluate('document.activeElement.blur()')
+        await pg.click('#wNew'); await pg.wait_for_selector('#npSteps'); await pg.evaluate('() => { window.__docs = __tree("TX15MAX", {}); __pick = [__root, __docs]; }'); await pg.click('#npTree'); await pg.wait_for_selector('.rstep.done'); await pg.wait_for_timeout(500)
+        await pg.click('#npNext2'); await pg.wait_for_timeout(300); await pg.evaluate('document.activeElement.blur()')
         box = await pg.locator('#modal .dlg').bounding_box(); await shoot(pg, os.path.join(out, 'editor_steps.jpg'), {'x': box['x'] - 4, 'y': box['y'] - 4, 'width': box['width'] + 8, 'height': box['height'] + 8})
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200); await pg.evaluate('() => { __pick = __sd; }')
         # the project: its only set opens at once; then its complete path, given once

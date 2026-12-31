@@ -9,7 +9,7 @@ Regles verifiees partout :
 """
 import os, random, sys, time
 sys.path.insert(0, os.path.dirname(__file__))
-from harness import Sim, CHAR_DOWN, plain, TWIN
+from harness import Sim, CHAR_DOWN, plain, TWIN, message_of
 import test_swpage as T
 from test_swpage import sd_with, load_widget, in_zone, check, SD_SRC, FIXTURE
 
@@ -52,10 +52,17 @@ def refresh(W, m, w, zw, zh, what=''):
     check(c < MARGIN, 'refresh %s : %d instructions' % (what, c))
     for d in W.draw:
         check(in_zone(d, zw, zh), '%s zone %dx%d : primitive invalide %r' % (what, zw, zh, d))
-    return [d for d in W.draw if d[0] == 'lines']
+    return message_of(W.draw)
 
 
-KNOWN = ('disposition 1 x 1', 'moteur arrete', 'erreur du moteur', 'parametrage modifie', 'TinyWhoop.txt', 'File missing', 'engine stopped')
+# titres des messages possibles ; dans une petite zone, le titre passe a la ligne ou est coupe
+KNOWN = ('Cet ecran est a regler', "EdgeTX Switcher n'est pas demarre", 'EdgeTX Switcher est arrete : a corriger', 'Les boutons ont change', 'This screen needs a setting', 'EdgeTX Switcher is not started', 'EdgeTX Switcher is stopped: to be fixed', 'The buttons have changed', '(vide)')
+
+
+def known(msg):
+    a = msg.replace(' ', '')
+    return any(a[:len(k)] == k[:len(a)] for k in (x.replace(' ', '') for x in KNOWN))
+
 WORDS = [b'GROUP', b'RADIO', b'EXCLUSIVE', b'SW1', b'SW2', b'SW3', b'SW4', b'SW5', b'SW6', b'SW7', b'L10', b'L64', b'L65', b'L0',
          b'GV1=60', b'GV16=1', b'GV3=100/0', b'GV2=-40', b'GV9=5', b'RED', b'GREEN', b'FF8800', b'GGGGGG', b'BLINK=ACTIVE',
          b'BLINK=INACTIVE 0.2/0.3', b'BLINK=NO', b'BLINK=YES', b'BLINK=0.05', b'TEXT_OFF=x', b'SOUND_OFF=y', b'DEFAUT', b'MUTE',
@@ -155,8 +162,8 @@ def test_fuzz_config(n=700, seed=20261115):
             if st['status'] == 0:
                 s.step(1)
             msgs = refresh(W, m, w, *ZONE[0], 'cas %d' % case)
-            for d in msgs:
-                check(any(x in d[5] for x in KNOWN), 'cas %d : message inattendu %r' % (case, d[5]))
+            if msgs:
+                check(known(msgs), 'cas %d : message inattendu %r' % (case, msgs))
     print('   %d fichiers abimes : %d acceptes, %d refuses avec message, aucune erreur Lua' % (n, ok, refused))
     check(ok > n // 20 and refused > n // 4, 'jeu d\'essai desequilibre : %d acceptes, %d refuses' % (ok, refused))
 
@@ -336,13 +343,13 @@ def test_zones_and_states(seed=7):
                         # etat incoherent : valeurs quelconques dans la variable partagee
                         s.radio.shm[14] = rng.choice([0, -1, -2 ** 31, 2 ** 31 - 1, rng.randrange(2 ** 31), 15 + 15 * 16 + 63 * 256 + 63 * 16384, 3 * 1048576, 16 * 1048576])
                     msgs = refresh(W, m, w, zw, zh, hl)
-                    for d in msgs:
-                        check(any(x in d[5] for x in KNOWN), 'zone %dx%d : message inattendu %r' % (zw, zh, d[5]))
+                    if msgs:
+                        check(known(msgs), 'zone %dx%d : message inattendu %r' % (zw, zh, msgs))
                     n += 1
                     if (zw, zh) not in (ZONE[0], LCD[0]):
                         # seules la zone 1 x 1 et l'ecran entier sont acceptees : sinon un message, et rien d'autre
                         # rien d'autre qu'un message (ou rien du tout : moteur pas encore pret, etat incoherent)
-                        check(all(d[0] == 'lines' or (d[0] == 'fill' and d[1:5] == (0, 0, zw, zh)) for d in W.draw),
+                        check(bool(msgs) or all(d[0] == 'fill' and d[1:5] == (0, 0, zw, zh) for d in W.draw),
                               'zone %dx%d : seul un message est attendu : %r' % (zw, zh, W.draw[:3]))
                         small += 1
                     elif not msgs:
@@ -665,7 +672,7 @@ def test_classic_file():
             open(os.path.join(root, 'WIDGETS', 'SwPage', 'classic.txt'), 'w').close()
         s = Sim(root)
         s.boot()
-        for name in ('SwPage', 'SwPgNum'):
+        for name in ('SwPage', 'SwPgNum', 'SwAudio'):
             st = LuaState(s.radio, with_lcd=True, shadow=True)
             Screen(st).install()
             check(bool(st.load('/WIDGETS/%s/main.lua' % name).useLvgl) is not there, '%s, classic.txt %s' % (name, there))

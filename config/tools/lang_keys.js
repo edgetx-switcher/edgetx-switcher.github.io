@@ -3,7 +3,7 @@
 //   node tools/lang_keys.js          writes src/lang/keys.json, the list that build.py follows; to run again after any change of a text
 //   node tools/lang_keys.js <code>   lists the texts that src/lang/<code>.json lacks, and those it has for nothing
 const fs = require('fs'), path = require('path'), vm = require('vm'), SRC = path.join(__dirname, '..', 'src');
-const FILES = ['core', 'etxdata', 'radio', 'draw', 'i18n', 'model', 'etxschema', 'etxyaml', 'modelread', 'modelsim', 'modeledit', 'links', 'wires', 'leddata', 'luamdl', 'luafn', 'led', 'radioart', 'pdffont', 'pdf', 'wireprint', 'wireui', 'modelui', 'profiles'];
+const FILES = ['core', 'etxdata', 'radio', 'draw', 'i18n', 'model', 'etxschema', 'etxyaml', 'modelread', 'modelsim', 'modeledit', 'links', 'wires', 'leddata', 'luamdl', 'luafn', 'led', 'radioart', 'pdffont', 'pdf', 'wireprint', 'wireui', 'fcsheet', 'modelui', 'profiles'];
 const read = (f) => fs.readFileSync(path.join(SRC, f + '.js'), 'utf8');
 const ctx = {console, navigator:{language:'en'}, Math, Date}; ctx.window = ctx; vm.createContext(ctx);
 vm.runInContext(FILES.map(read).join('\n') + ';globalThis.OUT = {UI_TEXT, COLOR_NAMES, MSG:SWP.MSG, WIRES, PROFILES};', ctx);

@@ -1,5 +1,5 @@
 """Screenshots of the Model view for the editor's manual, in French and English:
-    python3 tools/docshots_model.py <docs folder>     (writes editor_model*.jpg, editor_links.jpg, editor_ground.jpg, editor_open.jpg, editor_theme.jpg, editor_leds.jpg, editor_usb.jpg, editor_wire.jpg, editor_wire_print.jpg in <docs>/FR/img and EN/img)"""
+    python3 tools/docshots_model.py <docs folder>     (writes editor_model*.jpg, editor_links.jpg, editor_ground.jpg, editor_open.jpg, editor_theme.jpg, editor_leds.jpg, editor_usb.jpg, editor_wire.jpg, editor_fc.jpg, editor_wire_print.jpg in <docs>/FR/img and EN/img)"""
 import asyncio, base64, os, re, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'test'))
 from playwright.async_api import async_playwright
@@ -49,7 +49,9 @@ async def run(docs, lang, url, b):
     await pg.click('#bModel'); await pg.click('.mvtab[data-sec=wire]'); await pg.click('[data-veh=quad]'); await pg.click('#bWrite'); await pg.wait_for_timeout(400)
     for n, c in (('mode', 'SA'), ('turtle', 'SB'), ('beep', 'SC'), ('rth', 'SD'), ('pit', 'P1'), ('light', 'TrimRudRight'), ('arm', 'SE')):
         await pg.click('#wrMore'); await pg.click('.wrall [data-need="%s"]' % n); await pg.wait_for_timeout(200); await pg.click('#wr g[data-c="%s"] .hit' % c); await pg.wait_for_timeout(300)
-    await pg.check('#wrC_hold'); await pg.wait_for_timeout(200); await pg.evaluate("document.querySelector('#modelview').scrollTop = 0"); await pg.mouse.move(5, 5); await pg.wait_for_timeout(4500); await shoot(pg, P('editor_wire.jpg')); await pg.click('#wrPrint'); await pg.wait_for_timeout(900)
+    await pg.check('#wrC_hold'); await pg.wait_for_timeout(200); await pg.evaluate("document.querySelector('#modelview').scrollTop = 0"); await pg.mouse.move(5, 5); await pg.wait_for_timeout(4500); await shoot(pg, P('editor_wire.jpg'))
+    await pg.click('.mvtab[data-sec=fc]'); await pg.wait_for_timeout(900); await pg.mouse.move(5, 5); await pg.evaluate("document.querySelector('#modelview').scrollTop = 0"); await shoot(pg, P('editor_fc.jpg')); await pg.click('.mvtab[data-sec=wire]'); await pg.wait_for_timeout(900)
+    cdp = await ctx.new_cdp_session(pg); await cdp.send('Emulation.setDeviceMetricsOverride', {'width':1280, 'height':1240, 'deviceScaleFactor':1.4, 'mobile':False}); await pg.wait_for_timeout(300); await pg.click('#wrPrint'); await pg.wait_for_timeout(900)
     import io; from PIL import Image; d = await pg.evaluate("document.querySelector('.wpsheet').toDataURL('image/png')"); Image.open(io.BytesIO(base64.b64decode(d.split(',')[1]))).convert('RGB').save(P('editor_wire_print.jpg'), quality=86); await ctx.close()
     # the sticks and their LEDs, under the screen of the Buttons page: a rainbow
     ctx = await b.new_context(viewport={'width':1280, 'height':1000})

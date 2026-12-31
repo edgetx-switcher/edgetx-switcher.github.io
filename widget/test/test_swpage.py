@@ -2,7 +2,7 @@ import re
 """Tests de la logique SwPage sur banc simule (EdgeTX 2.12 / Lua 5.3)."""
 import atexit, os, shutil, sys, tempfile
 sys.path.insert(0, os.path.dirname(__file__))
-from harness import Sim, Radio, LuaState, CHAR_DOWN
+from harness import Sim, Radio, LuaState, CHAR_DOWN, message_of
 
 SD_SRC = os.path.join(os.path.dirname(__file__), '..', 'sd')
 FIXTURE = os.path.join(os.path.dirname(__file__), 'fixtures', 'TinyWhoop_ref.txt')
@@ -648,7 +648,7 @@ def test_widgets():
     s.radio.t += 200
     W.draw.clear()
     main.refresh(w, None, None)
-    check(any(d[0] == 'lines' and 'moteur arrete' in d[5] for d in W.draw), 'message moteur arrete')
+    check(message_of(W.draw).startswith("EdgeTX Switcher n'est pas demarre") and 'swpage' in message_of(W.draw), 'message moteur arrete')
     W.draw.clear()
     top.refresh(tw, None, None)
     check(texts(W) == ['-/-'], 'barre de titre moteur arrete')
@@ -672,7 +672,7 @@ def test_widgets():
     m2 = W2.load('/WIDGETS/SwPage/main.lua')
     w2, _, _ = load_widget(W2, m2, 480, 275)
     m2.refresh(w2, None, None)
-    check(any(d[0] == 'lines' and 'plus de 8 caracteres' in d[5] for d in W2.draw), 'erreur de parametrage affichee')
+    check('plus de 8 caracteres' in message_of(W2.draw), 'erreur de parametrage affichee : %r' % message_of(W2.draw))
 
     # bibliotheque absente : message, pas de plantage
     d = sd_with(open(os.path.join(SD_LS, 'SCRIPTS/SWPAGE/TinyWhoop.txt'), encoding='utf-8').read())
@@ -684,7 +684,7 @@ def test_widgets():
     m4 = W4.load('/WIDGETS/SwPage/main.lua')
     w4, _, _ = load_widget(W4, m4, 480, 275)
     m4.refresh(w4, None, None)
-    check(any(d[0] == 'lines' and 'library missing' in d[5] for d in W4.draw), 'widget sans bibliotheque')
+    check('library missing' in message_of(W4.draw), 'widget sans bibliotheque')
 
     # zones de tailles variees et les 3 modes de surbrillance : seuls l'ecran 1 x 1 avec barre de titre
     # (480 x 275) et le plein ecran (480 x 320) affichent le tableau ; toute autre zone affiche un
@@ -707,10 +707,10 @@ def test_widgets():
                     W3.draw.clear()
                     m3.refresh(w3, None, None)
                     if not full:
-                        check([d_[0] for d_ in W3.draw] == ['fill', 'lines'] and 'disposition 1 x 1' in W3.draw[1][5],
+                        check(message_of(W3.draw).startswith('Cet ecran est a regler'),
                               'zone %dx%d : message "1 x 1" attendu : %r' % (zw, zh, W3.draw[:3]))
                     else:
-                        check(not any(d_[0] == 'lines' for d_ in W3.draw), 'zone %dx%d %s : message inattendu %r' % (zw, zh, hl, W3.draw[-1:]))
+                        check(not message_of(W3.draw), 'zone %dx%d %s : message inattendu %r' % (zw, zh, hl, W3.draw[-1:]))
                         check(len(texts(W3)) >= 7, 'zone %dx%d : textes affiches' % (zw, zh))
                     for d_ in W3.draw:
                         check(in_zone(d_, zw, zh), 'zone %dx%d : trace hors zone %r' % (zw, zh, d_))
@@ -1048,7 +1048,7 @@ def lvgl_pixels(profile='tx15', zones=((480, 275), (480, 320)), general='', btn=
         m.refresh(w, None, None)
         W.draw.clear()
         m.refresh(w, None, None)
-        check(not any(d[0] == 'lines' for d in W.draw), 'message inattendu : %r' % [d for d in W.draw if d[0] == 'lines'])
+        check(not message_of(W.draw), 'message inattendu : %r' % message_of(W.draw))
         return s, W, w, list(W.draw)
 
     def dark(p):
@@ -1380,6 +1380,59 @@ def test_engine_cost():
         s.radio.t += 5
         eng.run()
     check(s.radio.led_calls - calls <= 12, 'LEDs reecrites une fois par seconde seulement : %d' % (s.radio.led_calls - calls))
+
+
+def test_audio_widget():
+    """SwAudio : AUDIO ON / OFF selon l'option MUTE du fichier, gris si le moteur ne tourne pas ou signale une erreur ;
+    meme taille de texte dans les deux etats ; ne touche pas aux autres widgets (le battement change toujours)."""
+    base = open(os.path.join(SD_LS, 'SCRIPTS/SWPAGE/TinyWhoop.txt'), encoding='utf-8').read()
+    import re
+    seen = {}
+    for name, cfg in (('mute', re.sub(r'(?m)^MUTE *=.*$', 'MUTE = SC-', base) if re.search(r'(?m)^MUTE *=', base) else base.replace('[GENERAL]', '[GENERAL]\nMUTE = SC-', 1)), ('sans', re.sub(r'(?m)^MUTE *=.*\n', '', base))):
+        for zw, zh in ((70, 39), (142, 39), (106, 58)):
+            s = Sim(sd_with(cfg))
+            s.boot()
+            s.step(4)
+            W = s.wid_state
+            au = W.load('/WIDGETS/SwAudio/main.lua')
+            check(au.name == 'SwAudio', 'nom du widget')
+            w = au.create(W.lua.table(x=0, y=0, w=zw, h=zh), W.lua.table())
+
+            def look():
+                W.draw.clear()
+                _, c = W.count(au.refresh, w, None, None)
+                check(c < 700, 'cout de SwAudio : %d' % c)
+                for d in W.draw:
+                    check(in_zone(d, zw, zh), 'SwAudio %dx%d hors zone : %r' % (zw, zh, d))
+                return ' '.join(texts(W)), [d[5] for d in W.draw if d[0] == 'fill'][:1], {d[4] & 0xF00 for d in W.draw if d[0] == 'text'}
+
+            on = look()
+            s.radio.set_sw('SC-', True)
+            s.step(1)
+            off = look()
+            s.radio.set_sw('SC-', False)
+            s.step(1)
+            check(look() == on, 'retour aux annonces')
+            if name == 'mute':
+                check(on[0] == 'AUDIO ON' and off[0] == 'AUDIO OFF' and on[1] != off[1] and on[2] == off[2], 'etat des annonces, meme taille : %r %r' % (on, off))
+            else:
+                check(on == off and on[0] == 'AUDIO ON', 'sans MUTE, rien ne coupe les annonces : %r' % (off,))
+            s.radio.t += 200
+            gone = look()
+            check(gone[0] == 'AUDIO -' and gone[1] not in (on[1], off[1]), 'moteur arrete : %r' % (gone,))
+            s.step(1)
+            check(look() == on, 'reprise')
+            v = s.radio.shm[14]
+            s.radio.shm[14] = v + 1048576
+            check(look()[0] == 'AUDIO -', 'erreur du moteur')
+            s.radio.shm[14] = v
+            b = [s.radio.shm[15]]
+            for _ in range(6):
+                s.step(1)
+                b.append(s.radio.shm[15])
+            check(all(x != y for x, y in zip(b, b[1:])) and max(b) < 2 ** 24, 'le battement change a chaque tour : %r' % b)
+            seen[name, zw] = on
+    check(len(seen) == 6, 'tous les cas')
 
 
 if __name__ == '__main__':

@@ -1,8 +1,8 @@
 # EdgeTX Switcher — Manuale d'uso
 
-Versione 0.7.4
+Versione 0.7.5
 
-> Questo manuale è stato tradotto con l’aiuto dell’IA e non è stato rivisto da un madrelingua. In caso di dubbio fanno fede i manuali in [inglese](../EN/MANUAL.md) e in [francese](../FR/MANUAL.md). I nomi dei menu di EdgeTX restano in inglese.
+> Questo manuale è stato tradotto con l’aiuto dell’IA e non è stato rivisto da un madrelingua. In caso di dubbio fanno fede i manuali in [inglese](../EN/MANUAL.md) e in [francese](../FR/MANUAL.md). I nomi dei menu di EdgeTX restano in inglese; nel capitolo sull'installazione sono nella lingua della radio, con l'inglese tra parentesi.
 
 ![I sei pulsanti della radio e la loro pagina sullo schermo](../img/radio.png)
 
@@ -265,9 +265,9 @@ Con `TRIMS = ON`, i quattro trim vengono disegnati al loro posto abituale, secon
 
 Al posto del passo ⑤ dell'installazione:
 
-1. Aprite il menu rapido, poi **Schermi**, e scegliete una schermata.
-2. Scegliete la disposizione **App mode**.
-3. Mettete il widget **SwPage** nell'unica zona. Il widget SwPgNum non serve: lo sostituisce la zona `PAGE`.
+1. Toccate il logo EdgeTX, poi **Settaggi Schermo** (UI Setup), la scheda **+** e **Agg. Schermo** (Add Screen).
+2. **Layout**: scegliete **App mode**.
+3. Mettete il widget **SwPage** nell'unica zona. I widget SwPgNum e SwAudio non servono: li sostituiscono le zone `PAGE` e `SWITCH`.
 4. Nel file impostate `TOUCH = ON`, e `TRIMS = ON` per vedere i trim, poi riavviate la radio.
 
 ## Radio con selettore a 6 posizioni
@@ -291,11 +291,32 @@ RadioMaster TX16S MK II e MK I, Jumper T16 e T18 non hanno i pulsanti SW1–SW6 
 
 ## Installazione sulla radio
 
-L'installazione si fa una volta per modello. Le impostazioni seguenti esistono sia nei menu della radio sia in EdgeTX Companion.
+L'installazione si fa una volta per modello. Ci sono due modi:
+
+| | |
+| --- | --- |
+| ✏️ **[Con l'editor](#con-leditor)** (consigliato) | L'editor fa tutta l'installazione: sulla radio non c'è nulla da impostare. |
+| 🎛️ **[Senza l'editor, a mano](#senza-leditor-a-mano)** | Sei passi nei menu della radio, con le immagini di quei menu. |
 
 > ⚠️ **Prima di iniziare**: fate una copia di sicurezza del modello, togliete le eliche per ogni prova e verificate che la radio abbia EdgeTX 2.12 o successivo.
 
-> 💡 **Con l'editor EdgeTX Switcher Config** e la radio collegata via USB: «Salva · Esporta > Esporta una copia in…» installa lo script e completa il modello (passi ①, ②, ③, ④ e ⑥), dopo conferma. Resta da fare: mettere i widget (passo ⑤) e deselezionare SW1–SW6 negli avvisi degli interruttori.
+### Con l'editor
+
+L'editor copia i file, imposta i pulsanti SW1–SW6 e gli interruttori logici, avvia il motore, aggiunge lo schermo dei pulsanti e gli indicatori, e libera i trim usati. **I passi da ① a ⑥ più sotto non servono.**
+
+1. Aprite il vostro progetto in EdgeTX Switcher Config, preparate i pulsanti, poi scegliete **Salva · Esporta > Salva**.
+2. La prima volta, scegliete dove mettere EdgeTX Switcher **sulla radio** (vedere l'immagine), poi confermate.
+3. Collegate la radio via USB (modo **Storage USB (SD)**), poi **Salva · Esporta > Esporta una copia in…** e scegliete la radio. L'editor legge prima le sue impostazioni: se qualcosa impedisce l'installazione, dice che cosa cambiare e non scrive nulla.
+4. Alla fine della copia, l'editor dice su quale schermo della radio sono i vostri pulsanti. Espellete la radio, scollegatela, scorrete fino a quello schermo, poi passate a [Verificare](#-verificare).
+
+![La parte «Sulla radio» della finestra: lo schermo dei pulsanti e la barra superiore](img/install_editor.png)
+
+- **Schermo dei pulsanti**: toccate il numero che volete. Viene aggiunto dopo i vostri schermi, a meno che ne scegliate un altro. I vostri schermi mantengono il loro contenuto; quelli che seguono avanzano di un numero.
+- **Barra superiore**: l'indicatore di pagina e l'indicatore AUDIO ON / OFF occupano un posto ciascuno. Se il posto non basta, la finestra dice quanti ne servono e quanti sono liberi: toccate nella barra un elemento per toglierlo, o deselezionate un indicatore.
+
+### Senza l'editor, a mano
+
+Le immagini vengono da una radio 480 x 320. Le parole tra parentesi sono quelle di una radio in inglese. Su una radio senza schermo tattile, la rotella e il tasto ENTER sostituiscono il tocco.
 
 ### ① Copiare i file sulla scheda SD
 
@@ -308,49 +329,74 @@ Scaricate `EdgeTX-Switcher_v<version>.zip` dalla [pagina di download](https://gi
 | il vostro file di impostazioni | `/SCRIPTS/SWPAGE/` |
 | widget **SwPage** (i pulsanti e la tabella) | `/WIDGETS/SwPage/` |
 | widget **SwPgNum** (l'indicatore di pagina) | `/WIDGETS/SwPgNum/` |
+| widget **SwAudio** (l'indicatore AUDIO ON / OFF) | `/WIDGETS/SwAudio/` |
 
 **Il file di impostazioni ha esattamente il nome del modello.** Per il modello «TinyWhoop» si chiama `TinyWhoop.txt`. Un esempio commentato è fornito in ogni lingua: `LANG/EN/MODEL_EXAMPLE.txt`, `LANG/FR/MODEL_EXAMPLE.txt`…
 
 I file audio degli annunci (`.wav`) vanno nella cartella dei suoni della vostra lingua, per esempio `/SOUNDS/en/`.
 
-### ② Preparare i pulsanti SW1–SW6
+### ② Preparare i pulsanti da SW1 a SW6
 
-In **Customizable Switches**, impostate i sei pulsanti così:
+Toccate il logo EdgeTX, poi **Settaggi Modello** (Model Settings), e scendete fino a **Switch personalizzabili** (Customizable Switches). Impostate i sei pulsanti così:
 
 | Impostazione | Valore |
 | --- | --- |
-| Type | **2POS** |
-| Group | **---** (nessuno) |
-| Off color: Allow Lua override | **selezionato** |
-| On color: Allow Lua override | **selezionato** |
+| Tipo (Type) | **2POS** |
+| Gruppo (Group) | **---** (nessuno) |
+| Consenti sovrascrittura Lua (Allow Lua override), sotto il colore OFF | **attivo** |
+| Consenti sovrascrittura Lua (Allow Lua override), sotto il colore ON | **attivo** |
 
-Negli avvisi **Switch positions**, deselezionate SW1–SW6.
+In **Controlli Prevolo** (Pre-start Checks), parte **Switch** (Switches), toccate SW1–SW6 finché diventano bianchi. Altrimenti la radio si ferma su un avviso a ogni avvio: è EdgeTX Switcher a ripristinare lo stato dei pulsanti.
 
-Su una radio con selettore a 6 posizioni questo passo non serve.
+Su una radio con selettore a 6 posizioni, questo passo non serve.
 
 ### ③ Preparare gli interruttori logici
 
-Ogni interruttore logico comandato da un pulsante si imposta così: funzione **Sticky**, V1 e V2 su **----**, **Persistent selezionato**. Le variabili globali non richiedono impostazioni.
+Ogni interruttore logico comandato da un pulsante si imposta così: funzione **Stcky** (Sticky), V1 e V2 su **---**, **Persistente** (Persistent) **attivo**. Le variabili globali non richiedono impostazioni.
 
 Per il blocco in volo, aggiungete:
 
-- l'interruttore logico **L60**: Sticky, V1 e V2 su **----**, **Persistent non selezionato**;
-- una funzione speciale: interruttore **L60**, azione **No Touch**, attivata.
+- l'interruttore logico **L60**: Stcky, V1 e V2 su **---**, **Persistente disattivato**;
+- una funzione speciale: interruttore **L60**, azione **Disab. touch** (No Touch), attivata.
 
 ### ④ Avviare il motore
 
-In **Special Functions**, compilate una riga libera:
+In **Settaggi Modello** (Model Settings), scheda **Funzioni speciali** (Special Functions), toccate **+**, scegliete una riga libera e compilatela:
 
-| Interruttore | Azione | Parametro | Ripetizione | Attivata |
+| Trigger | Funzione (Function) | Valore (Value) | Ripeti (Repeat) | Abilita (Enable) |
 | --- | --- | --- | --- | --- |
-| **ON** | **Lua Script** | **swpage** | **Acceso** | **selezionato** |
+| **ON** | **Script Lua** (Lua Script) | **swpage** | **On** | **attivo** |
 
-### ⑤ Mettere i due widget
+![A sinistra, la funzione speciale; a destra, i sei pulsanti del passo ②](img/install_model.png)
 
-1. Aprite il menu rapido, poi **Schermi**, e scegliete una schermata.
-2. Impostate la **disposizione su 1 x 1**, lasciate visibile la **barra superiore** e disattivate **Sliders** e **Trim**.
-3. Mettete il widget **SwPage** nell'unica zona.
-4. Nelle impostazioni della barra superiore, mettete il widget **SwPgNum** in una zona libera.
+### ⑤ Mettere i widget
+
+Riservate uno schermo ai pulsanti: gli altri vostri schermi non cambiano.
+
+![Il menu Settaggi Schermo, poi la scheda + e il pulsante Agg. Schermo](img/install_screen1.png)
+
+- **1** e **2**: toccate il logo EdgeTX, in alto a sinistra, poi **Settaggi Schermo** (UI Setup).
+- **3** e **4**: toccate la scheda **+**, poi **Agg. Schermo** (Add Screen). Si aprono le impostazioni del nuovo schermo.
+
+![La disposizione Full screen, poi le tre impostazioni da spegnere](img/install_screen2.png)
+
+- **5**: toccate il disegno accanto a **Layout** e scegliete **Full screen**.
+- **6**: spegnete **Modo di volo** (Flight mode), **Sliders** e **Trims**. Lasciate **Barra sup.** (Top bar) attiva.
+- **7**: toccate **Configura widget** (Setup widgets), poi il riquadro.
+
+![Il widget SwPage, poi la scheda della barra superiore](img/install_screen3.png)
+
+- **8**: scegliete **SwPage**. Toccate il logo EdgeTX per tornare alle impostazioni.
+- **9** e **10**: toccate la prima scheda, **Interfaccia utente** (Top Bar), poi **Configura widget**.
+
+![Una casella libera della barra, poi il widget SwPgNum](img/install_bar.png)
+
+- **11**: toccate una casella libera. Se la radio propone «Rimuovi widget» (Remove widget), la casella è occupata, anche se sembra vuota: provate la successiva.
+- **12**: scegliete **SwPgNum**, l'indicatore di pagina. Fate lo stesso con **SwAudio** in un'altra casella se il vostro file ha una riga `MUTE`: mostra quando gli annunci sono silenziati.
+
+Tornate allo schermo principale e scorrete fino al nuovo schermo (o tasto PAGE).
+
+![I pulsanti, con i due indicatori nella barra superiore](img/install_done.png)
 
 ### ⑥ Liberare i trim usati
 
@@ -365,7 +411,20 @@ Un trim che cambia pagina o mostra il menu Footer non deve più spostare il suo 
 3. Premete ogni pulsante: la sua casella e il suo LED cambiano, e le uscite seguono.
 4. Spegnete e riaccendete la radio: i pulsanti ritrovano il loro stato.
 
-Se compare un messaggio al posto della tabella, vedere **Messaggi e risoluzione dei problemi**.
+### Se compare un messaggio al posto dei pulsanti
+
+Non c'è nulla di rotto: il messaggio dice che cosa resta da fare. Compare quando manca un passo in un'installazione a mano, quando in seguito è stata cambiata un'impostazione sulla radio, o quando la copia è stata interrotta. Con l'editor, esportate di nuovo sulla radio: rimette ciò che manca. Senza l'editor, seguite questa tabella.
+
+![Due messaggi: lo schermo da impostare e il motore non avviato](img/install_check.png)
+
+| Vedete | Perché | Fate |
+| --- | --- | --- |
+| «Questo schermo va impostato» | Il modo di volo, gli slider o i trim sono ancora visibili, o la disposizione ha più riquadri. | Passo ⑤, punti **5** e **6**. |
+| «EdgeTX Switcher non è avviato», «-/-» o «AUDIO -» nella barra | La funzione speciale manca o non è attivata. È normale prima del passo ④. | Passo ④. Se è già fatto, riavviate la radio. |
+| «EdgeTX Switcher è fermo» e «File mancante» | Il modello non ha ancora il suo file, o il file non porta il nome del modello. | Passo ①. |
+| «EdgeTX Switcher è fermo» e un numero di riga, «ERR» nella barra | Una riga del file è sbagliata. | Correggete quella riga, o aprite il file nell'editor: la mostra. |
+| Un avviso che cita SW1–SW6 all'avvio | La radio controlla ancora la posizione dei pulsanti. | Passo ②, **Controlli Prevolo**. |
+| Nessun pulsante | Siete su un altro schermo. | Scorrete fino allo schermo dei pulsanti (o tasto PAGE). |
 
 ## Configurazione
 
@@ -636,20 +695,20 @@ EdgeTX Switcher non resta mai in silenzio: ogni problema produce un messaggio.
 
 | Posto | Che cosa si legge |
 | --- | --- |
-| Schermata del widget | Il messaggio completo. Comincia con «SwPage», il nome tecnico del widget. Un errore nel file indica il numero della riga interessata. |
-| Barra superiore | «-/-»: il motore non è in funzione. «ERR»: il file contiene un errore. |
+| Schermo dei pulsanti | Il messaggio completo: un titolo, poi che cosa fare. Un errore nel file indica il numero della riga interessata. |
+| Barra superiore | «-/-»: il motore non è in funzione. «ERR»: il file contiene un errore. «AUDIO -»: l'uno o l'altro. |
 | Scheda SD | `/SCRIPTS/SWPAGE/error.log` contiene l'ultimo messaggio di errore. |
 
 ### Messaggi più comuni
 
 | Messaggio | Che cosa fare |
 | --- | --- |
-| «motore fermo» | Create o riattivate la funzione speciale **Lua Script > swpage**. |
+| «EdgeTX Switcher non è avviato» | Create o riattivate la funzione speciale **Script Lua > swpage** (passo ④), poi riavviate la radio. |
 | «File mancante» | Date al file il nome esatto del modello, in `/SCRIPTS/SWPAGE/`. |
 | «library missing or unreadable» (libreria mancante o illeggibile) | Copiate di nuovo `swlib.lua` sulla scheda SD. |
 | «EdgeTX 2.12 or newer is required» (serve EdgeTX 2.12 o successivo) | Aggiornate la radio. |
-| «serve uno schermo con layout 1 x 1» | Impostate la schermata su 1 x 1, con la barra superiore, senza slider né trim. In modo tattile: disposizione App mode. |
-| «configurazione modificata: riavviare la radio» | Riavviate la radio. |
+| «Questo schermo va impostato» | In Settaggi Schermo, scheda di quello schermo: Layout = Full screen, Barra sup. attiva, Modo di volo, Sliders e Trims disattivati (passo ⑤). In modo tattile: disposizione App mode. |
+| «I pulsanti sono cambiati» | Riavviate la radio. |
 | «il file non è testo semplice» | Salvate il file in UTF-8 o ANSI. |
 | «[TOPBAR]: al massimo n unità su questo schermo» | Riducete la larghezza o il numero delle zone `[TOPBAR]`. |
 | «SIXPOS: … unknown on this radio» (sconosciuto su questa radio) | Scrivete il nome della sorgente del selettore come lo mostra la radio, o togliete `SIXPOS` su una radio con pulsanti SW1–SW6. |
@@ -667,7 +726,7 @@ EdgeTX Switcher non resta mai in silenzio: ogni problema produce un messaggio.
 | Una «E» rossa riempie un indicatore. | Due gruppi iniziano sulla stessa riga: rivedete la disposizione della pagina. |
 | Lo stato non viene ripreso all'accensione. | Il pulsante non ha uscite, o l'interruttore logico non è «Persistent». |
 | Un pulsante non viene annunciato. | Manca il file audio, o l'interruttore `MUTE` è in posizione. |
-| L'indicatore di pagina non compare. | Mettete il widget SwPgNum nella barra superiore. |
+| L'indicatore di pagina o AUDIO non compare. | Mettete il widget SwPgNum o SwAudio nella barra superiore (passo ⑤, punti da **9** a **12**). |
 | Una modifica non ha effetto. | Riavviate la radio. |
 | Una croce rossa anche se il drone è armato. | La telemetria è spenta o troppo lenta (impostazione ELRS Telem Ratio, mai **Race**), o il tempo è troppo breve. |
 | Né spunta né croce. | Nel modello manca il sensore `FM`, la telemetria è spenta sul drone, o questo stato non ha un controllo in `[TELEMETRY]`. |
@@ -762,7 +821,7 @@ Il modo tattile richiede una radio con schermo tattile (TX15, TX16S, T18…). Su
 | Funzione speciale | Riga del modello che attiva un'azione. Una di esse avvia il motore. |
 | Tabella di stato | Le caselle in fondo allo schermo, che mostrano lo stato dei canali. |
 | Sticky | Tipo di interruttore logico che conserva il suo stato. È l'unico che uno script può comandare. |
-| SwPage, SwPgNum | Nomi tecnici dei due widget: la tabella dei pulsanti e l'indicatore di pagina. |
+| SwPage, SwPgNum, SwAudio | Nomi tecnici dei widget: la tabella dei pulsanti, l'indicatore di pagina e l'indicatore AUDIO ON / OFF. |
 | Telemetria | Informazioni inviate dal drone alla radio. |
 | Toggle | Tipo di pulsante acceso solo mentre è premuto. |
 | Widget | Piccolo programma di visualizzazione posto in una zona dello schermo. |

@@ -17,4 +17,11 @@ const tiny = U.parse(fs.readFileSync(REF + 'SCRIPTS/SWPAGE/TinyWhoop.txt', 'utf8
 const p = M.plan(tiny, U, mine, {radioYml:radio}), out = M.apply(mine, p.changes); ok(p.changes.length > 8 && !p.issues.some(i => i.sev === 'error') && M.verify(mine, out, p.changes), 'EdgeTX Switcher puts in it what it needs (' + p.changes.length + ' changes)');
 ok(!/moduleData/.test(mine) && !/disableThrottleWarning: 1/.test(mine), 'no RF module; the throttle warning at start stays on');
 ok(N.okName('Racer 5') && N.okName('A_b+c.#-') && !N.okName('') && !N.okName('Modèle') && !N.okName('a"b') && !N.okName('x'.repeat(16)), 'names the radio takes');
+/* 0.25.0: what it takes from a model of the project: the RF module, the screen of the buttons, the top bar; never what belongs to the other craft */
+for (const f of ['model1.yml', 'user_20261215/companion_model1.yml', 'tinywhoop_struct_20261214.yml']){
+  let d = fs.readFileSync(FIXT + f, 'utf8').replace(/^(\s+failsafeMode:).*$/gm, '$1 HOLD').replace(/^(\s+crsfArmingMode:).*$/gm, '$1 1').replace(/^(\s+crsfArmingTrigger:).*$/gm, '$1 "SE2"'); const x = N.text('Neuf', '2.12.5', d), q = Y.read(x, {kind:'model'}), L = N.lend(d), ty = (s) => (/^moduleData:[\s\S]*?\btype: (TYPE_\w+)/m.exec(s) || [])[1], page = (s) => /["\s]SwPage\b/.test(s);
+  ok(q.known && !Y.serious(q.issues).length && M.read(x).name === 'Neuf', f + ': a model without a remark'); ok(/failsafeMode: HOLD/.test(d) && !/failsafeMode: HOLD|"SE2"|crsfArmingMode: 1/.test(x), f + ': neither the failsafe nor the arming switch of the other craft');
+  ok(L.module.length > 1 && ty(d) && ty(x) === ty(d), f + ': the same RF module: ' + ty(x)); ok(page(x) === page(d), f + ': the screen of the buttons ' + (page(d) ? 'comes too' : 'is not invented'));
+  ok(!/destCh: ([4-9]|\d\d)/.test(x) && !/^(logicalSw|customFn|limitData|flightModeData|gvars|timers):/m.test(x), f + ': none of its channels, switches nor functions');
+}
 if (bad) process.exit(1); console.log('OK newmodel');

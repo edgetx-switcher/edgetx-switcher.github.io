@@ -1,4 +1,4 @@
-# Atelier de développement EdgeTX Switcher (script de la radio, nom technique SwPage) — v0.7.4
+# Atelier de développement EdgeTX Switcher (script de la radio, nom technique SwPage) — v0.7.5
 
 *English summary: this folder holds the radio script (`sd/`), its documentation (`docs/`), its test bench (`test/`), generators (`tools/`) and packaging (`make_package.sh`). Quick start: `sh tools/get_edgetx.sh` then `sh run_tests.sh`. See also [../DEVELOPMENT.md](../DEVELOPMENT.md).*
 
@@ -55,6 +55,14 @@ Les deux widgets déclarent `useLvgl = true` : la radio garde à l'écran des ob
 Ce qui est propre à EdgeTX 2.12.5 : `set` ne change ni l'épaisseur, ni le remplissage, ni les arrondis (l'objet est refait) ; un triangle modifié passe devant (il a sa propre boîte) ; un rectangle ou une boîte posés en plein écran deviennent sensibles au toucher (traits épais à la place) ; un seul appui peut être compté deux ou trois fois (`w.tapped`) ; un appel est limité à 20 000 instructions.
 
 Dans le banc, `test/lvfake.py` remplace chaque widget par deux exemplaires du même code, l'un classique, l'autre retenu : à chaque affichage de chaque suite, les deux images doivent être les mêmes, dans le même ordre, sans objet de trop, et chaque appel doit rester sous 18 000 instructions. Le firmware entier a servi d'arbitre (`config/tools/oracle/zz_screen.cpp`) : mêmes images avec l'ancien et le nouveau script, au pixel près sauf les bords obliques des triangles.
+
+## Messages et indicateurs (0.7.5)
+
+Un message qui remplace les boutons a un titre, puis des lignes (`compose` et `wrap` dans `WIDGETS/SwPage/main.lua`) : la première ligne du texte est le titre, le corps passe à la police inférieure s'il ne tient pas. La place donnée au widget est contrôlée avant l'état du moteur : `W_LAYOUT_1X1`, ou `W_LAYOUT_APP` en mode tactile. Les mots des menus sont ceux d'une radio dans la langue du message, l'anglais entre parenthèses ; ils viennent de `translations/i18n/*.h` et ont été vérifiés sur le firmware EdgeTX 2.12.5 compilé pour ordinateur.
+
+`WIDGETS/SwAudio/main.lua` : indicateur AUDIO ON / OFF de la barre du haut. Le moteur ajoute l'état de l'inter `MUTE` à son battement (`SHM_BEAT` : +32768 audible, +65536 muet) ; sans moteur, le widget affiche « AUDIO - ».
+
+Les images `docs/<LANG>/img/install_*.png` (sauf `install_editor.png`) sont des captures de ce firmware, dans chaque langue de radio (AR et ID utilisent les images anglaises), avec les repères ajoutés ensuite.
 
 ## Banc d'essai
 

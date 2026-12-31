@@ -139,16 +139,17 @@ NO_BUTTON = %1: no button
 COLS_ROWS = MAX_COLUMNS = %1 gives %2 rows of buttons, 2 at most: MAX_COLUMNS = %3 at least with %4 buttons
 ROWS_NO_FIT = %1: the rows of buttons do not fit on this screen
 PAGE_NO_FIT = %1: %2 (MAX_COLUMNS = %3): shorter text or smaller MAX_COLUMNS
-FILE_MISSING = File missing: %1
+FILE_MISSING = File missing: %1\nThis model has no buttons yet: create this file with EdgeTX Switcher Config, then copy it to the SD card.
 FILE_TOO_BIG = file larger than %1 KB: shorten it (remove comments)
 FILE_NOT_TEXT = the file is not plain text: save it as UTF-8 or ANSI
 NO_PAGE = no [PAGE] section
 COLOR_SCREEN = colour screen required
 FTR_OVERLAP = [FOOTER_MENU]: its %1 rows would cover the buttons of %2 on this screen: larger MAX_COLUMNS in [FOOTER_MENU] (a single row)
-W_ENGINE_STOPPED = engine stopped.\nModel special functions: ON > Lua Script > swpage > On
-W_ENGINE_ERROR = engine error:
-W_CONFIG_CHANGED = configuration changed: restart the radio
-W_LAYOUT_1X1 = screen in 1 x 1 layout required, with the top bar, without sliders or trims (zone %1 x %2, expected %3 x %4)
+W_ENGINE_STOPPED = EdgeTX Switcher is not started\nModel Settings > Special Functions, one line:\n- Trigger: ON\n- Function: Lua Script\n- Value: swpage\n- Repeat: On\n- Enable: on\nIf this line is already there, restart the radio.
+W_ENGINE_ERROR = EdgeTX Switcher is stopped: to be fixed
+W_CONFIG_CHANGED = The buttons have changed\nRestart the radio to use them.
+W_LAYOUT_1X1 = This screen needs a setting\nUI Setup menu, tab of this screen:\n- Layout: Full screen\n- Top bar: on\n- Flight mode: off\n- Sliders: off\n- Trims: off\nRoom found: %1 x %2, expected: %3 x %4
+W_LAYOUT_APP = This screen needs a setting (touch mode)\nUI Setup menu, tab of this screen:\n- Layout: App mode\nRoom found: %1 x %2, expected: %3 x %4
 TOPBAR_TYPE = ZONE = PAGE, TIME, RADIO, VALUE, TIMER, TEXT or SWITCH (read: %1)
 TOPBAR_FORMAT = ZONE = %1: fields not understood, for example ZONE = %2
 TOPBAR_WIDTH = ZONE: width from 1 to %1 units (read: %2)

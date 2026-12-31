@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.24.0
+Version 0.25.0
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config travaille sur un projet : une copie des fichiers de votre radio, gardée sur votre appareil. Vous modifiez le paramétrage, le modèle EdgeTX et les réglages de la radio d'un clic ; il sauvegarde tout ensemble, puis l'écrit dans la radio. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -44,7 +44,7 @@ Version 0.24.0
 | 🎮 **Vous l'essayez avant de voler** | En mode TEST, les boutons, les pages, le menu Footer, le verrouillage et le mode tactile réagissent comme sur la radio, annonces vocales comprises. |
 | ✅ **Vous enregistrez sans erreur** | Le fichier est contrôlé exactement comme sur la radio, avec les mêmes messages. Le modèle EdgeTX est contrôlé aussi. |
 | 💾 **Tout va ensemble** | L'éditeur travaille sur un projet, une copie des fichiers de la radio : EdgeTX Switcher, son paramétrage, le modèle EdgeTX, les réglages de la radio et les fichiers utilisés sont lus, sauvegardés et copiés ensemble, jamais à moitié. |
-| 🧩 **Le modèle est complété** | Boutons SW1 à SW6, inters logiques et fonctions spéciales sont réglés pour vous, sans toucher à ce que vous avez réglé à la main. |
+| 🧩 **L'installation est faite pour vous** | Boutons SW1 à SW6, inters logiques, fonctions spéciales, écran des boutons et barre du haut sont réglés par l'éditeur, sans toucher à ce que vous avez réglé à la main. |
 | 🔌 **Un bouton, un besoin** | Vous reliez un interrupteur à « Armer », « Mode de vol » ou « Volets » par un câble ; l'éditeur écrit les interrupteurs logiques et les voies. |
 | 🔗 **Les boutons sont reliés aux voies** | L'éditeur dit ce que chaque bouton envoie, écrit les mixages à votre place et donne les plages à saisir dans le contrôleur de vol. |
 | 🛬 **Vous contrôlez au sol avec une fiche** | Tout ce que fait le modèle, ligne par ligne, avec les valeurs attendues et des cases à cocher. |
@@ -182,17 +182,17 @@ Sur un ordinateur, un double-clic sur `index.html` ouvre l'éditeur dans le navi
 
 | Étape | |
 | --- | --- |
-| **1. Structure de départ** | La radio branchée en USB, un dossier de l'appareil (la structure de Companion, une copie de la carte SD) ou une sauvegarde. L'éditeur vérifie qu'il s'agit bien de la structure d'une radio. Rien n'y est modifié. |
-| **2. Modèle et paramétrage** | Le modèle EdgeTX : celui choisi sur la radio est proposé. Son paramétrage : **Garder celui de la structure**, **Partir d’un profil** (quad, tinywhoop, avion, planeur, hélicoptère, voiture…) ou **Nouveau, vide**. |
-| **3. Dossier du projet** | L'endroit où ranger le projet sur cet appareil. Une structure déjà présente n'est jamais remplacée. |
+| **1. Structure de départ** | La radio branchée en USB, un dossier de l'appareil (la structure de Companion, une copie de la carte SD) ou une sauvegarde complète. L'éditeur vérifie qu'il s'agit bien de la structure d'une radio. Rien n'y est modifié. |
+| **2. Modèle et paramétrage** | Le modèle EdgeTX : celui choisi sur la radio est proposé ; **Nouveau modèle…** en crée un. Son paramétrage : gardez celui de la structure, remplacez-le par un profil (quad, tinywhoop, avion, planeur, hélicoptère, voiture…) ou par un paramétrage vide. |
+| **3. Dossier du projet** | Un dossier vide de cet appareil : vous pouvez en créer un dans la fenêtre de choix. Un dossier déjà occupé, ou la racine d'un disque ou d'une carte, est refusé. |
 
-**Créer le projet** copie les fichiers, les relit et les compare. Les journaux, les captures d'écran, les firmwares et les voix des autres langues sont laissés de côté.
+Les étapes se font l'une après l'autre ; **Modifier** revient sur une étape déjà faite. **Créer le projet** copie ensuite les fichiers, les relit et les compare. Les journaux, les captures d'écran, les firmwares et les voix des autres langues sont laissés de côté.
 
 Vous avez déjà la structure d'une radio dans un dossier de cet appareil, par exemple celle de Companion ? **Ouvrir un projet** l'ouvre telle quelle.
 
 ![L'accueil de l'éditeur](img/editor_home.jpg)
 
-![Copier les fichiers de la radio](img/editor_steps.jpg)
+![Nouveau projet](img/editor_steps.jpg)
 
 **Les fois suivantes.** Un grand bouton **Reprendre** montre le modèle et la date : il rouvre tout, y compris les modifications pas encore sauvegardées. Dessous, **Dossier du projet** montre où est le projet, et **Changer** en ouvre un autre.
 
@@ -502,7 +502,7 @@ L'éditeur travaille toujours sur **un projet**, avec tout ce qui va ensemble po
 
 | Partie | Fichier sur la carte |
 | --- | --- |
-| EdgeTX Switcher (script et widget) | `/SCRIPTS/SWPAGE/`, `/SCRIPTS/FUNCTIONS/swpage.lua`, `/WIDGETS/SwPage/`, `/WIDGETS/SwPgNum/` |
+| EdgeTX Switcher (script et widget) | `/SCRIPTS/SWPAGE/`, `/SCRIPTS/FUNCTIONS/swpage.lua`, `/WIDGETS/SwPage/`, `/WIDGETS/SwPgNum/`, `/WIDGETS/SwAudio/` |
 | Le paramétrage EdgeTX Switcher | `/SCRIPTS/SWPAGE/<modèle>.txt` |
 | Le modèle EdgeTX | `/MODELS/<fichier>.yml`, celui qui porte le nom du modèle |
 | Les réglages de la radio | `/RADIO/radio.yml` |
@@ -518,9 +518,9 @@ Trois règles simples :
 
 Ainsi, rien n'est jamais copié à moitié : après une copie, la radio a exactement ce que montre l'éditeur.
 
-**S'il manque une partie.** Un projet ne s'ouvre jamais à moitié. Si le modèle n'a pas encore de paramétrage, ou si la structure n'a pas de modèle EdgeTX, l'éditeur propose de créer ce qui manque, ou de sortir. Le modèle qu'il crée est le modèle de base d'EdgeTX : quatre manches sur quatre voies, sans module radio. Réglez-le avant de voler.
+**S'il manque une partie.** Un projet ne s'ouvre jamais à moitié. Si le modèle n'a pas encore de paramétrage, ou si la structure n'a pas de modèle EdgeTX, l'éditeur propose de créer ce qui manque (voir [Nouveau modèle](#nouveau-modèle)), ou de sortir.
 
-**Plusieurs modèles.** Le modèle choisi sur la radio s'ouvre. **Changer de modèle**, dans le menu **Projet**, en ouvre un autre du même projet.
+**Plusieurs modèles.** Le modèle choisi sur la radio s'ouvre. Dans le menu **Projet**, **Changer de modèle** en ouvre un autre du même projet, et **Nouveau modèle** en ajoute un.
 
 **Pendant une lecture ou une écriture**, une fenêtre reste au premier plan :
 - en lecture, elle indique que rien n'est écrit ;
@@ -544,6 +544,7 @@ Le bouton **Projet** de la barre du haut :
 | Choix | Effet |
 | --- | --- |
 | **Changer de modèle** | Ouvre un autre modèle du projet. Ce choix n'apparaît que si le projet a plusieurs modèles EdgeTX. |
+| **Nouveau modèle** | Ajoute un modèle au projet, avec son paramétrage (voir [ci-dessous](#nouveau-modèle)). |
 | **Changer de projet** | Ouvre un projet déjà connu de l'éditeur, ou un autre dossier. |
 | **Nouveau projet** | Crée un projet à partir de la radio, d'un dossier ou d'une sauvegarde (voir [Premiers pas](#premiers-pas)). |
 | **Mettre à jour depuis la radio** | Reprend l'ensemble tel qu'il est dans la radio branchée en USB. |
@@ -553,9 +554,23 @@ Si des modifications ne sont pas sauvegardées, l'éditeur demande d'abord quoi 
 
 **Avant une mise à jour depuis la radio**, l'éditeur montre ce qui change, ligne par ligne : paramétrage, modèle (avec les parties qui changent), réglages de la radio (chaque réglage qui change, en clair : valeur actuelle → nouvelle valeur), fichiers utilisés. Une partie absente de la radio est gardée. L'ensemble est ensuite écrit aussitôt dans le projet, comme avec **Sauvegarder** : copie de ce qui est remplacé, relecture, et la version précédente reste dans l'historique. Si la radio n'a pas de modèle de ce nom, rien n'est mélangé : l'éditeur propose de créer un nouveau projet.
 
+### Nouveau modèle
+
+Donnez un nom au modèle, puis choisissez son point de départ :
+
+| Point de départ | Résultat |
+| --- | --- |
+| **Copier un modèle** | Le même modèle EdgeTX et le même paramétrage, sous un autre nom : un deuxième drone avec les mêmes réglages, par exemple. L'original ne change pas. |
+| Un profil | Des pages de boutons prêtes à relier aux voies. Les mixages d'une aile, d'un avion ou d'un VTOL restent à faire. |
+| **Vide** | Quatre manches sur quatre voies, boutons à définir. |
+
+Le module radio d'un modèle du projet est repris. Le numéro de récepteur se règle sur la radio : avec « Model Match » d'ELRS, donnez-en un différent à chaque appareil.
+
+**Renommer un modèle.** Touchez le crayon à côté de son nom. Le modèle EdgeTX et son paramétrage changent de nom ensemble ; vos modifications sont sauvegardées d'abord.
+
 ## Sauvegarder ou exporter
 
-Le bouton **Sauvegarder · Exporter** propose quatre choix. Un point orange sur ce bouton signale des modifications pas encore sauvegardées, dans les boutons comme dans le modèle.
+Le bouton **Sauvegarder · Exporter** propose trois choix. Un point orange sur ce bouton signale des modifications pas encore sauvegardées, dans les boutons comme dans le modèle.
 
 ![Le menu Sauvegarder · Exporter](img/editor_export.jpg)
 
@@ -563,21 +578,21 @@ Le bouton **Sauvegarder · Exporter** propose quatre choix. Un point orange sur 
 | --- | --- |
 | **Sauvegarder** (Ctrl+S) | Écrit tout l'ensemble dans le projet. |
 | **Exporter une copie sous…** (Ctrl+Maj+S) | Écrit tout l'ensemble dans la radio branchée en USB, ou dans un autre dossier. Les endroits récents sont proposés ; le crayon les renomme, la croix les oublie. Le projet ne change pas. |
-| **Sauvegarde complète (.tar.gz)** | Crée un seul fichier avec toute la structure du projet : tous les modèles, sons, images et scripts. Pour la restaurer : **Projet > Nouveau projet > Sauvegarde…**. Une sauvegarde d'une version plus ancienne, ou une sauvegarde `.etx` de Companion, ne contient pas toute la structure : l'éditeur demande alors la radio ou le dossier qui la complète. |
-| **Dupliquer pour un autre appareil…** | Copie le modèle et son paramétrage sous un autre nom, dans le projet : un deuxième drone avec les mêmes réglages. L'original ne change pas. La radio ajoute le nouveau modèle à sa liste au démarrage suivant. Le numéro de récepteur est copié : avec « Model Match » d'ELRS, changez-le sur la radio si chaque appareil a le sien. |
+| **Sauvegarde complète (.tar.gz)** | Crée un seul fichier avec toute la structure du projet : tous les modèles, sons, images et scripts. Pour la restaurer : **Projet > Nouveau projet > Sauvegarde complète…**. Une sauvegarde d'une version plus ancienne, ou une sauvegarde `.etx` de Companion, ne contient pas toute la structure : l'éditeur demande alors la radio ou le dossier qui la complète. |
 
 **Avant d'écrire**, l'éditeur :
 
 1. **vérifie sur Internet qu'il est à jour.** Si une version plus récente existe, il propose de la mettre à jour d'abord : la page se recharge et votre travail revient tel quel, modifications comprises. Sans connexion, il écrit quand même et le dit (« version non vérifiée ») ;
 2. **compare chaque partie** avec la destination et montre une ligne par partie : EdgeTX Switcher (déjà à jour, installé, ou mis à jour d'une version à l'autre), paramétrage, modèle (avec les parties qui changent et ce qu'EdgeTX Switcher y complète), réglages de la radio, fichiers utilisés (nouveaux, remplacés, identiques). Si tout est déjà identique, rien n'est écrit, et c'est dit.
+3. **lit les réglages de la radio** choisie et vérifie qu'EdgeTX Switcher pourra y fonctionner (voir [Installer EdgeTX Switcher sur la radio](#installer-edgetx-switcher-sur-la-radio)).
 
 **Règles d'écriture :**
 
-- le modèle de la destination est celui qui porte le même nom ; si son fichier y est déjà pris par un autre modèle, rien n'est écrit ;
+- le modèle de la destination est celui qui porte le même nom. S'il n'y est pas, l'éditeur demande s'il faut l'**ajouter** (les modèles déjà présents ne changent pas) ou **remplacer** un modèle que vous choisissez : l'ancien modèle et son paramétrage sont gardés dans la copie automatique ;
 - les réglages de la radio ne sont jamais copiés sur une radio d'un autre type (par exemple ceux d'une TX15 sur une TX16S) : c'est dit, et ceux de la destination restent ;
 - **ce qui est propre à une radio y reste toujours** : étalonnage des manches, tension de la batterie, module interne et modèle sélectionné ne sont jamais remplacés par ceux d'une autre radio. Si la destination n'a pas encore de `radio.yml`, l'étalonnage écrit est celui de l'éditeur : c'est dit, et il est à vérifier sur la radio ;
 - **les réglages dont dépend le vol sont signalés** quand ils changent : armement (et tout ce qui le commande), gaz, manches, trims, module radio, fonctions spéciales qui agissent sur les voies, alertes au démarrage. Contrôlez-les au sol, hélices retirées ;
-- si la destination est dans une version d'EdgeTX plus ancienne que le modèle, l'écriture demande une case à cocher : cette version ignore les réglages qu'elle ne connaît pas ;
+- EdgeTX Switcher demande EdgeTX 2.12 ou plus récent : sur une radio plus ancienne, rien n'est écrit et c'est dit ;
 - un fichier utilisé mais introuvable (son, image, script, thème) est nommé avant l'écriture ;
 - les réglages de la radio sont comparés réglage par réglage. S'ils sont les mêmes et que seul le fichier est écrit autrement (par exemple par Companion), rien n'est écrit. Si la destination a des réglages que l'éditeur ne connaît pas (un fond d'écran, une annonce de démarrage changés sur la radio), chacun est montré en clair, et vous choisissez : **Remplacer par les réglages de l'éditeur** ou **Garder les réglages de la destination**. Rien n'est choisi d'avance : l'écriture attend votre choix. Les changements faits dans l'éditeur lui-même (partie Réglages de la radio) sont écrits sans question ;
 - avant d'écrire, les fichiers remplacés sont rangés dans une archive `.zip` de `/SCRIPTS/SWPAGE/BACKUP/` de la destination (les 5 dernières sont gardées) ;
@@ -588,6 +603,27 @@ Le bouton **Sauvegarder · Exporter** propose quatre choix. Un point orange sur 
 ![La confirmation d'une copie sur la radio](img/editor_copy.jpg)
 
 Ensuite, éjectez la carte et **redémarrez la radio** ou sélectionnez de nouveau le modèle.
+
+### Installer EdgeTX Switcher sur la radio
+
+L'éditeur fait toute l'installation : il n'y a rien à régler sur la radio. La première fois, la fenêtre de confirmation a une partie **Sur la radio** :
+
+![La partie « Sur la radio » : l'écran des boutons et la barre du haut](img/install_editor.png)
+
+- **Écran des boutons** : un écran est ajouté pour les boutons, après les vôtres. Touchez un autre numéro pour le placer ailleurs : vos écrans gardent leur contenu, et ceux qui suivent avancent d'un numéro.
+- **Barre du haut** : l'indicateur de page et l'indicateur AUDIO ON / OFF, cochés d'avance, prennent chacun une place. S'il en manque, la fenêtre dit combien il en faut et combien sont libres : touchez dans la barre un élément à retirer, ou décochez un indicateur. L'élément retiré est noté sous la barre ; touchez-le pour le remettre.
+
+**Ce que l'éditeur corrige seul**, en le disant : un écran des boutons mal réglé, une fonction spéciale désactivée, des fonctions spéciales coupées sur la radio, les alertes de démarrage sur SW1 à SW6.
+
+**Ce qui bloque l'installation** s'affiche sous **À corriger avant l'installation**, et rien n'est écrit dans la radio :
+
+- la radio est plus ancienne qu'EdgeTX 2.12, ou inconnue d'EdgeTX Switcher ;
+- le modèle a déjà 10 écrans, ou plus aucune fonction spéciale libre ;
+- un inter logique demandé par un bouton est réglé autrement à la main.
+
+Dans ces cas, vous pouvez toujours sauvegarder dans le projet.
+
+**À la fin de la copie**, l'éditeur dit quel modèle choisir sur la radio et sur quel écran sont vos boutons.
 
 ### Si une écriture est interrompue
 
@@ -606,9 +642,12 @@ Le fichier du modèle (`/MODELS/*.yml`) contient des réglages dont EdgeTX Switc
 | Boutons SW1 à SW6 | 2POS, sans groupe, couleurs pilotées par le script (Allow Lua override). |
 | Inters logiques des sorties | Créés s'ils manquent : Bistable, Persistant. |
 | Inter logique du verrouillage (`LOCK_TOUCH`) | Créé s'il manque : Bistable, non persistant. |
-| Fonctions spéciales | « Lancer le script swpage » et « Non tactile » pendant le verrouillage, si elles manquent. |
+| Fonctions spéciales | « Lancer le script swpage » et « Non tactile » pendant le verrouillage, si elles manquent ; remises en marche si elles sont désactivées. |
 | Capteur `FM` (mode de vol) | Ajouté s'il manque, quand la confirmation par la télémétrie le lit et que le module est ELRS ou Crossfire. |
 | Trims nommés dans le fichier (`PAGE_PREV`, `PAGE_NEXT`, `SWITCH` du menu Footer) | Désactivés dans les phases de vol, pour ne plus décaler le manche à chaque appui. La confirmation le signale en orange, avec le nom du trim. Sur un avion, un planeur ou un hélicoptère, choisissez plutôt les flèches du menu Footer. **Un trim qu'aucune ligne ne nomme n'est jamais touché** : il reste au pilotage. |
+| Écran des boutons | Ajouté s'il manque, puis réglé : Full screen avec la barre du haut seule, ou App mode en mode tactile. |
+| Barre du haut | Les indicateurs que vous avez cochés à l'installation. |
+| Alertes au démarrage | SW1 à SW6 n'y sont plus attendus dans une position : c'est EdgeTX Switcher qui remet l'état des boutons. |
 
 **Règles :**
 
@@ -715,7 +754,17 @@ Les widgets et les outils (menu **SYS**) ne commandent rien dans le modèle : il
 
 ![Une planche en couleurs : les commandes au milieu, ce qu'elles font au-dessus et au-dessous](img/editor_wire_print.jpg)
 
-Choisissez les pages, puis **En couleurs** ou **En niveaux de gris**. En gris, les liens se distinguent par leur teinte, leur épaisseur, leurs pointillés et un trait creux. **Imprimer** ouvre l'impression de l'appareil ; **Enregistrer en PDF** met toutes les planches dans un seul fichier PDF vectoriel : nettes à toutes les tailles, avec des textes que l'on peut chercher et copier.
+Choisissez les pages, puis **Couleurs** ou **Niveaux de gris**. En gris, les liens se distinguent par leur teinte, leur épaisseur, leurs pointillés et un trait creux. **Imprimer** ouvre l'impression de l'appareil ; **Enregistrer en PDF** met toutes les planches dans un seul fichier PDF vectoriel : nettes à toutes les tailles, avec des textes que l'on peut chercher et copier.
+
+### Régler le contrôleur de vol
+
+La partie **Contrôleur de vol** de la page Modèle donne les réglages à saisir dans Betaflight, INAV, ArduPilot ou Rotorflight : la réception et l'ordre des voies, chaque mode avec sa voie (CH et AUX) et sa plage, les profils, puis ce qui se règle seulement dans la radio. Tout est lu dans le modèle.
+
+![Contrôleur de vol : les modes de Betaflight, leurs voies et leurs plages](img/editor_fc.jpg)
+
+Sur chaque barre, la zone colorée est la plage à saisir et le trait noir la valeur envoyée par la radio. **À vérifier** signale ce qui poserait problème : deux valeurs trop proches, un mode commandé par deux voies, une position qui ne correspond à aucun mode connu.
+
+Cette page se lit : elle ne modifie rien. **Changer** choisit l'appareil et le contrôleur de vol ; **Planches à imprimer…** met ces réglages sur des feuilles A4.
 
 ## Relier les boutons aux voies
 
@@ -867,9 +916,9 @@ En **Écriture**, la partie **Inters physiques** permet de choisir, pour chaque 
 
 ### Écrans : la place du widget EdgeTX Switcher
 
-Le widget EdgeTX Switcher exige tout l'écran : la disposition **1 x 1** avec la barre du haut seule, ou **App mode** (mode tactile). Si le mode de vol, les curseurs S1 / S2 ou les trims sont affichés sur son écran, la zone est plus petite et la radio affiche « écran en disposition 1x1 exigé ». C'est arrivé avec un modèle sauvegardé ailleurs (Companion, une ancienne copie) dont l'écran affichait les curseurs.
+Le widget EdgeTX Switcher exige tout l'écran : la disposition **Full screen** (`1 x 1`) avec la barre du haut seule, ou **App mode** (mode tactile). Si le mode de vol, les curseurs S1 / S2 ou les trims sont affichés sur son écran, la zone est plus petite et la radio affiche « Cet écran est à régler ».
 
-- À chaque enregistrement ou copie depuis la page Boutons, EdgeTX Switcher remet son écran comme il faut : App mode si le mode tactile est réglé (`TOUCH = ON`), sinon 1 x 1 avec la barre du haut seule ; un écran déjà en App mode est gardé. Ce résultat a été réécrit à l’identique par le firmware.
+- À chaque sauvegarde et à chaque copie, l'éditeur remet cet écran comme il faut : App mode si le mode tactile est réglé (`TOUCH = ON`), sinon Full screen avec la barre du haut seule ; un écran déjà en App mode est gardé. Si le modèle n'a pas d'écran pour les boutons, il est ajouté (voir [Installer EdgeTX Switcher sur la radio](#installer-edgetx-switcher-sur-la-radio)). Ce résultat a été réécrit à l'identique par le firmware.
 - Dans la partie **Écrans**, chaque écran montre ses réglages. L'écran du widget y apparaît comme la sauvegarde l'écrira ; en **Écriture**, **Activer le mode tactile (App mode)** et **Quitter le mode tactile (1 x 1)** changent à la fois l'écran du modèle et le réglage `TOUCH` des boutons. Pour les autres écrans, cochez ou décochez la barre du haut, le mode de vol, les curseurs S1 / S2, les trims et le miroir : ils se règlent écran par écran, comme dans Companion.
 
 ### Modifier les minuteurs, les réglages du modèle, les modules et les capteurs
@@ -915,7 +964,7 @@ Pour une autre version d'EdgeTX, le contenu est affiché sans contrôle du forma
 
 ## Les profils prêts à l'emploi
 
-**Partir d’un profil** (à la création d'un projet, ou quand un modèle n'a pas encore de paramétrage) propose 15 profils : quad Betaflight, tinywhoop, cinewhoop, longue portée GPS, avion et aile volante INAV, drone ArduPilot (6 modes de vol), avion RC classique, planeur, hélicoptère, voiture, bateau, crawler, drone de prise de vues, et un profil vide.
+Les profils sont proposés dans **Nouveau projet**, dans **Nouveau modèle**, et quand un modèle n'a pas encore de paramétrage. Il y en a 15 : quad Betaflight, tinywhoop, cinewhoop, longue portée GPS, avion et aile volante INAV, drone ArduPilot (6 modes de vol), avion RC classique, planeur, hélicoptère, voiture, bateau, crawler, drone de prise de vues, et un profil vide.
 
 ![Les profils](img/editor_profiles.jpg)
 
@@ -997,7 +1046,7 @@ Les réglages sont repliés par thème. Touchez une ligne pour l'ouvrir ; ce qui
 | 🔘 **Forme des boutons sous l'écran** | Chaque forme est montrée par son dessin : ronds, carrés, rectangles, rectangles verticaux, flèches ou fourches. L'option **Espace au centre** laisse un petit espace entre les deux moitiés de la rangée (3 et 3 boutons, ou 2 et 2 sur une radio à 4 boutons), pour toutes les formes. L'exemple montre le résultat. Choisir une radio règle la forme et l'espace comme sur ses boutons, quand ils sont connus ; vous pouvez les changer ensuite. |
 | 💾 **Dossier du projet** | Où est le projet ouvert, et **Changer** pour en ouvrir un autre. Il sert aussi aux annonces et aux fonds d'écran. |
 | 🔊 **Annonces vocales** | Active les annonces en TEST et règle leur volume. |
-| 🖼️ **Fond d'écran de l'aperçu** | Au départ, l'image de fond du thème choisi dans la radio (`RADIO/radio.yml`), trouvée dans l'ensemble ouvert et tenue à jour. Vous pouvez choisir une autre image, ou aucune, pour juger la lisibilité des textes. Les images de la carte SD sont lues après l'ouverture des réglages, puis gardées : sur un téléphone, la liste peut mettre quelques secondes à se remplir la première fois. |
+| 🖼️ **Fond d'écran de l'aperçu** | Au départ, l'image de fond du thème choisi dans la radio (`RADIO/radio.yml`), lue dans le dossier `THEMES` du projet ; si ce thème n'y est pas, l'image d'EdgeTX, comme sur la radio. Une ligne dit laquelle est affichée. Vous pouvez choisir une autre image, ou aucune, pour juger la lisibilité des textes. Les images de la carte SD sont lues après l'ouverture des réglages, puis gardées : sur un téléphone, la liste peut mettre quelques secondes à se remplir la première fois. |
 | 📐 **Radio et tailles d'écran** | La radio de l'aperçu : 20 radios, une par ligne, rangées par marque. À l'ouverture d'un projet, elle est reconnue par ses réglages (`radio.yml`) ; une TX15 et une TX15 MAX y sont identiques, votre choix est gardé. Vous pouvez choisir une autre radio que celle des fichiers ouverts, pour voir la page dessus : elle est dessinée tout de suite, sur la page Modèle aussi, elle reste choisie à la prochaine ouverture, et une ligne permet d'en revenir. Les interrupteurs que les fichiers ouverts n'ont pas sont dessinés et nommés, en gris. **Voir l'aperçu sur toutes les tailles d'écran** montre la page sur les quatre tailles d'écran d'EdgeTX (dessinées seulement quand vous l'ouvrez). |
 | 📤 **Sauvegarder ces réglages** | Exporte ou importe les réglages de l'outil, pour un autre appareil. |
 | 🔄 **Version de l'outil** | **Rechercher une mise à jour** : seulement quand vous appuyez sur ce bouton, l'éditeur demande à sa page officielle le numéro de la dernière version ; rien d'autre n'est envoyé. Si une version plus récente existe, **Mettre à jour maintenant** l'installe et redémarre l'éditeur (votre travail en cours est gardé). Une copie hors ligne (zip) renvoie à la page de téléchargement. |
@@ -1007,7 +1056,7 @@ Les réglages sont repliés par thème. Touchez une ligne pour l'ouvrir ; ce qui
 L'affichage **Simplifié** montre les réglages courants et replie les autres. Il se choisit dans les réglages de l'outil, et reste choisi sur cet appareil.
 
 - **Page Boutons** : dans chaque cadre, les réglages les moins courants sont sous une seule ligne, **Options avancées**. La ligne nomme ceux que votre fichier utilise ; un clic les ouvre.
-- **Page Modèle** : neuf parties sont affichées. **Plus de parties** ouvre les autres (inters logiques, entrées, mixages, sorties, phases de vol, variables, fonctions spéciales, tout le fichier). Une partie qui contient une modification en attente reste affichée.
+- **Page Modèle** : dix parties sont affichées. **Plus de parties** ouvre les autres (inters logiques, entrées, mixages, sorties, phases de vol, variables, fonctions spéciales, tout le fichier). Une partie qui contient une modification en attente reste affichée.
 
 Rien n'est retiré ni changé dans vos fichiers, et un point à vérifier dans un réglage replié l'ouvre.
 
@@ -1078,6 +1127,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.25.0 | **Installation faite par l'éditeur** : l'écran des boutons est ajouté à la place que vous choisissez, avec l'indicateur de page et l'indicateur AUDIO ON / OFF dans la barre du haut ; s'il manque de la place, un élément de la barre se retire d'un toucher. Avant d'écrire, l'éditeur lit la radio : il corrige ce qui empêcherait EdgeTX Switcher de démarrer, ou dit quoi changer et n'écrit rien. À la fin, il dit sur quel écran sont les boutons. **Nouveau modèle**, **Renommer** et choix **ajouter ou remplacer** à l'export. **Nouveau projet** étape par étape, dans un dossier vide. Nouvelle partie **Contrôleur de vol** : les réglages à saisir dans Betaflight, INAV, ArduPilot ou Rotorflight, avec leurs planches à imprimer. **Fond d'écran** de l'aperçu trouvé comme le fait la radio. |
 | 0.24.0 | **Projets** : l'éditeur travaille toujours sur une copie locale des fichiers de la radio, jamais directement dedans. **Nouveau projet** en crée un en trois étapes, à partir de la radio, d'un dossier ou d'une sauvegarde : structure de départ, modèle et paramétrage, dossier du projet. Un projet réunit toujours la structure, le modèle EdgeTX et le paramétrage ; s'il en manque un, l'éditeur propose de le créer. Page d'accueil réduite à **Reprendre**, au dossier du projet et à **Nouveau projet**. **Chemin complet** du projet, donné une fois et affiché partout. Menu **Projet** : changer de projet ou de modèle, nouveau projet, mise à jour depuis la radio, historique. **Sauvegarde complète** : toujours toute la structure, et elle redevient un projet. **iPhone, iPad, Firefox** : projets gardés dans l'application. **Boutons** : les valeurs et les titres des groupes prennent toute la place disponible, sans être coupés. **Betaflight** : le choix PID1 à PID3 s'appelle **Profil de taux (rates)**. |
 | 0.23.0 | **Page d'accueil refaite** : une question, deux réponses, **Dans ma radio** ou **Déjà sur cet appareil**. **Copie de la radio** guidée en trois étapes : fichiers copiés, relus et comparés ; une copie existante n'est jamais remplacée. **Reprendre**, tout en haut, rouvre tout en une touche, y compris les modifications pas encore sauvegardées ; ouvrir autre chose demande d'abord ce qu'il faut en faire. **Démo isolée** : rien n'est enregistré, vos fichiers et vos réglages reviennent tels quels en la quittant. **Sur quoi vous travaillez** : le modèle, son dossier et « sauvegardé » ou « non sauvegardé » toujours visibles, aussi sur téléphone. |
 | 0.22.3 | **Réglages de l'outil et documentation** : les deux s'ouvrent sur toute la page. Une flèche, à la place exacte de la clé ou du livre, revient à la page précédente ; la croix, à droite, ramène directement à la page de départ (Boutons ou Modèle). **Groupes** : quand un groupe est un choix (un profil de réglages), un bouton se règle par le nom du choix (PIDMIN, PIDMID, PIDMAX) et non par une valeur en µs ; deux boutons échangent leurs choix, le nom peut être changé, la valeur exacte est sous les réglages avancés. Sur les petits téléphones, les valeurs ne se touchent plus. **EdgeTX 2.12.6** : format des fichiers vérifié sur les sources (inchangé pour les radios déjà connues), RadioMaster GX10 ajoutée, nouvel arrêt des trims étendus dans le TEST. |

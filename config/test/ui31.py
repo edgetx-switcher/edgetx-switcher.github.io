@@ -95,7 +95,7 @@ async def main():
 
         # ---------- open the working place: everything read together ----------
         await open_place(pg, 'STRUCT', first=True)
-        check(await pg.locator('#fname').input_value() == 'TinyWhoop.txt' and not await pg.locator('#dirty').is_visible(), 'Open: the structure becomes the project, its only set opens at once (TinyWhoop.txt), nothing to save')
+        check(await pg.locator('#fname').input_value() == 'TinyWhoop' and not await pg.locator('#dirty').is_visible(), 'Open: the structure becomes the project, its only set opens at once (TinyWhoop.txt), nothing to save')
         await pg.click('#bOpen'); await pg.wait_for_timeout(250)
         pl = await pg.locator('#wsPlaceNow').inner_text()
         check('STRUCT' in pl and 'model1.yml' not in pl and 'TinyWhoop.txt' not in pl and 'tout est sauvegardé' in pl, 'the menu shows the project, without the names of its files, and that everything is saved: ' + pl.replace('\n', ' | '))
@@ -210,15 +210,15 @@ async def main():
             check(not any(n.startswith('LOGS/') for n in names), 'no logs in a backup of the set')
 
         # ---------- Companion .etx: a new project from it, completed by a structure ----------
-        await mk(pg, 'BASE', radio_files()); await mk(pg, 'Documents', {'a.txt': 'x'})
+        await mk(pg, 'BASE', radio_files()); await mk(pg, 'ETX', {})
         await pg.click('#bOpen'); await pg.wait_for_timeout(200); await pg.click('#oNew'); await pg.wait_for_selector('#npSteps')
         async with pg.expect_file_chooser() as fc: await pg.click('#npArch')
         await (await fc.value).set_files(ETX); await pg.wait_for_timeout(1500)
         check(await pg.locator('#npPart').count() == 1, 'Companion .etx: not a whole structure, one is asked for')
-        await pg.evaluate("() => { window.__pick = [__trees.BASE, __trees.Documents]; }"); await pg.click('#npTree'); await pg.wait_for_timeout(900); await pg.click('#npWhere'); await pg.wait_for_timeout(500)
-        await pg.fill('#npName', 'ETX'); await pg.wait_for_timeout(100); base = await T(pg, 'BASE', 'SCRIPTS/SWPAGE/TinyWhoop.txt')
+        await pg.evaluate("() => { window.__pick = [__trees.BASE, __trees.ETX]; }"); await pg.click('#npTree'); await pg.wait_for_timeout(900); await pg.click('#npNext2'); await pg.wait_for_timeout(200); await pg.click('#npWhere'); await pg.wait_for_timeout(500)
+        base = await T(pg, 'BASE', 'SCRIPTS/SWPAGE/TinyWhoop.txt')
         await btn(pg, 'Créer le projet'); await pg.wait_for_timeout(2500); await msg(pg); await pg.wait_for_timeout(300)
-        check(await pg.evaluate('__etxTest.Struct.name') == 'ETX' and '-95' in await T(pg, 'Documents', 'ETX/MODELS/model1.yml') and await T(pg, 'Documents', 'ETX/SCRIPTS/SWPAGE/TinyWhoop.txt') == base and await T(pg, 'Documents', 'ETX/WIDGETS/SwPage/main.lua') is not None, 'the model of the .etx (L16 at -95), the settings file and the rest of the structure; the project is open')
+        check(await pg.evaluate('__etxTest.Struct.name') == 'ETX' and '-95' in await T(pg, 'ETX', 'MODELS/model1.yml') and await T(pg, 'ETX', 'SCRIPTS/SWPAGE/TinyWhoop.txt') == base and await T(pg, 'ETX', 'WIDGETS/SwPage/main.lua') is not None, 'the model of the .etx (L16 at -95), the settings file and the rest of the structure; the project is open')
         check(await T(pg, 'BASE', 'MODELS/model1.yml') == R_MODEL and not await pg.locator('#dirty').is_visible(), 'the structure that completed it is untouched; nothing left to save')
         await open_place(pg, 'STRUCT')
 

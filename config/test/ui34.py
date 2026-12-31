@@ -109,7 +109,7 @@ async def main():
         check(re.search(r'destCh: 4\r', y) and trims(y) == trims(MODEL), 'arming and trims untouched')
         # ================= the Model page =================
         await sec(pg, 'link'); t = await pg.inner_text('#mvBody')
-        check('ANGLE' in t and 'AUX2' in t and '900 – 1250' in t and '1250 – 1750' in t and '1750 – 2100' in t, 'Buttons and channels: ranges for the flight controller')
+        check('ANGLE' in t and 'AUX 2' in t and '900 – 1250' in t and '1250 – 1750' in t and '1750 – 2100' in t, 'Buttons and channels: ranges for the flight controller')
         check(await pg.locator('[data-lkedit]').count() == 0, 'Read: nothing to change there')
         await pg.click('#bWrite'); await pg.wait_for_timeout(300); check(await pg.locator('[data-lkedit]').count() == 6, 'Edit: each link can be changed')
         await pg.locator('[data-unit="p0:4-5-6"] [data-lkedit]').click(); await pg.wait_for_timeout(200); await pg.locator('#modal footer button', has_text='Délier').click(); await pg.wait_for_timeout(500)
@@ -156,10 +156,10 @@ async def main():
         sz = await pg.evaluate("(async () => { const w = async (d, n) => { for await (const [k, x] of d.entries()) if (k.toLowerCase() === n) return x; }; const f = await (await w(await w(__trees.SD, 'images'), 'whoop_1.png')).getFile(); const b = await createImageBitmap(f); return b.width + 'x' + b.height; })()"); check(sz == '192x114', 'the picture is on the card, 192 x 114')
         check('Start-up warnings' in t or 'start-up' in t.lower(), 'the start-up warnings are among the flight settings to check')
         # another craft
-        await pg.evaluate("document.querySelector('#bSave').click()"); await pg.wait_for_selector('#xDup'); await pg.click('#xDup'); await pg.wait_for_selector('#dupName'); await pg.wait_for_timeout(200)
+        await pg.click('#bOpen'); await pg.wait_for_selector('#oNewModel'); await pg.click('#oNewModel'); await pg.wait_for_selector('#nmName'); await pg.wait_for_timeout(200)
         b0 = lambda: pg.evaluate("document.querySelector('#modal footer .btn.pri').disabled")
-        check(await b0(), 'a name is needed'); await pg.fill('#dupName', 'Other'); check(await b0() and 'already' in await pg.inner_text('#dupWhy'), 'a name already used is refused'); await pg.fill('#dupName', 'Whoop 2'); check(not await b0() and 'model3.yml' in await modal(pg), 'free name, next file number'); await pri(pg, 1500)
-        check('Whoop 2' in await modal(pg), 'open it now?'); await pri(pg, 1500)
+        await pg.click('#nm_copy'); await pg.wait_for_timeout(200); await pg.fill('#nmName', ''); check(await b0(), 'a name is needed'); await pg.fill('#nmName', 'Other'); check(await b0() and 'already' in await pg.inner_text('#nmWhy'), 'a name already used is refused'); await pg.fill('#nmName', 'Whoop 2'); await pg.wait_for_timeout(100); check(not await b0(), 'free name'); await pri(pg, 2500)
+        if await pg.locator('#modal .dlg').count() and await pg.locator('#modal').is_visible(): await pri(pg, 1200)
         y3 = await T(pg, 'MODELS/model3.yml'); check(y3 == y.replace('name: "TinyWhoop"', 'name: "Whoop 2"', 1) and await T(pg, 'SCRIPTS/SWPAGE/Whoop_2.txt') == await T(pg, 'SCRIPTS/SWPAGE/TinyWhoop.txt') and await T(pg, 'MODELS/model1.yml') == y, 'the copy: same model under another name, its buttons file, the first one untouched')
         check(await pg.evaluate("__etxTest.S.file") == 'Whoop_2.txt' and await pg.evaluate("__etxTest.MV.getSet().path") == '/MODELS/model3.yml', 'and opened')
         # links on a phone

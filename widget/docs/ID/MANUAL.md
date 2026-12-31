@@ -1,6 +1,6 @@
 # EdgeTX Switcher — Panduan pengguna
 
-Versi 0.7.4
+Versi 0.7.5
 
 > Panduan ini diterjemahkan dengan bantuan AI dan belum diperiksa oleh penutur asli. Bila ragu, panduan dalam bahasa [Inggris](../EN/MANUAL.md) dan [Prancis](../FR/MANUAL.md) menjadi rujukan. Nama menu EdgeTX tetap dalam bahasa Inggris.
 
@@ -265,9 +265,9 @@ Dengan `TRIMS = ON`, keempat trim digambar di tempat biasanya, sesuai nilai mode
 
 Sebagai pengganti langkah ⑤ pemasangan:
 
-1. Buka menu cepat, lalu **Layar**, dan pilih layar.
-2. Pilih tata letak **App mode**.
-3. Pasang widget **SwPage** di satu-satunya zona. Widget SwPgNum tidak diperlukan: zona `PAGE` menggantikannya.
+1. Sentuh logo EdgeTX, lalu **UI Setup**, tab **+**, dan **Add Screen**.
+2. **Layout**: pilih **App mode**.
+3. Pasang widget **SwPage** di satu-satunya zona. Widget SwPgNum dan SwAudio tidak diperlukan: zona `PAGE` dan `SWITCH` menggantikannya.
 4. Di berkas, atur `TOUCH = ON`, dan `TRIMS = ON` untuk melihat trim, lalu nyalakan ulang transmitter.
 
 ## Transmitter dengan pemilih 6 posisi
@@ -291,11 +291,32 @@ RadioMaster TX16S MK II dan MK I, Jumper T16 dan T18 tidak punya tombol SW1 samp
 
 ## Pemasangan di transmitter
 
-Pemasangan dilakukan sekali per model. Pengaturan di bawah ini ada di menu transmitter maupun di EdgeTX Companion.
+Pemasangan dilakukan sekali per model. Ada dua cara:
+
+| | |
+| --- | --- |
+| ✏️ **[Dengan editor](#dengan-editor)** (disarankan) | Editor mengerjakan sendiri seluruh pemasangan: tidak ada yang perlu diatur di transmitter. |
+| 🎛️ **[Tanpa editor, secara manual](#tanpa-editor-secara-manual)** | Enam langkah di menu transmitter, dengan gambar menunya. |
 
 > ⚠️ **Sebelum mulai**: cadangkan model Anda, lepas baling-baling pada setiap uji, dan pastikan transmitter menjalankan EdgeTX 2.12 atau lebih baru.
 
-> 💡 **Dengan editor EdgeTX Switcher Config** dan transmitter tersambung lewat USB: “Simpan · Ekspor > Ekspor salinan ke…” memasang skrip dan melengkapi model (langkah ①, ②, ③, ④ dan ⑥), setelah konfirmasi. Yang tersisa: memasang widget (langkah ⑤) dan menghapus centang SW1 sampai SW6 di peringatan switch.
+### Dengan editor
+
+Editor menyalin berkas, mengatur tombol SW1 sampai SW6 dan logical switch, menjalankan mesin, menambahkan layar tombol dan penunjuknya, serta membebaskan trim yang dipakai. **Langkah ① sampai ⑥ di bawah tidak diperlukan.**
+
+1. Buka proyek Anda di EdgeTX Switcher Config, siapkan tombolnya, lalu pilih **Simpan · Ekspor > Simpan**.
+2. Pertama kali, pilih tempat EdgeTX Switcher **di transmitter** (lihat gambar), lalu konfirmasi.
+3. Sambungkan transmitter lewat USB (mode **USB Storage (SD)**), lalu **Simpan · Ekspor > Ekspor salinan ke…** dan pilih transmitter. Editor lebih dulu membaca pengaturannya: bila ada yang menghalangi pemasangan, editor menyebutkan yang harus diubah dan tidak menulis apa pun.
+4. Di akhir penyalinan, editor menyebutkan di layar mana di transmitter tombol Anda berada. Keluarkan transmitter, cabut, geser ke layar itu, lalu lanjut ke [Periksa](#-memeriksa).
+
+![Bagian “Di radio” di jendela: layar tombol dan bilah atas](img/install_editor.png)
+
+- **Layar tombol**: sentuh nomor yang Anda inginkan. Layar ini ditambahkan sesudah layar Anda, kecuali Anda memilih nomor lain. Isi layar Anda tetap; layar sesudahnya maju satu nomor.
+- **Bilah atas**: penunjuk halaman dan penunjuk AUDIO ON / OFF masing-masing memakai satu tempat. Bila tempatnya kurang, jendela menyebutkan berapa yang dibutuhkan dan berapa yang kosong: sentuh satu unsur di bilah untuk menghapusnya, atau hapus centang satu penunjuk.
+
+### Tanpa editor, secara manual
+
+Gambar berasal dari transmitter 480 x 320 dalam bahasa Inggris. Di transmitter tanpa layar sentuh, roda gulir dan tombol ENTER menggantikan sentuhan.
 
 ### ① Menyalin berkas ke kartu SD
 
@@ -308,6 +329,7 @@ Unduh `EdgeTX-Switcher_v<version>.zip` dari [halaman unduhan](https://github.com
 | berkas pengaturan Anda | `/SCRIPTS/SWPAGE/` |
 | widget **SwPage** (tombol dan tabel) | `/WIDGETS/SwPage/` |
 | widget **SwPgNum** (penunjuk halaman) | `/WIDGETS/SwPgNum/` |
+| widget **SwAudio** (penunjuk AUDIO ON / OFF) | `/WIDGETS/SwAudio/` |
 
 **Berkas pengaturan bernama persis sama dengan model.** Untuk model “TinyWhoop”, namanya `TinyWhoop.txt`. Contoh berkomentar tersedia dalam setiap bahasa: `LANG/EN/MODEL_EXAMPLE.txt`, `LANG/FR/MODEL_EXAMPLE.txt`…
 
@@ -315,42 +337,66 @@ Berkas suara pengumuman (`.wav`) ditaruh di folder suara bahasa Anda, misalnya `
 
 ### ② Menyiapkan tombol SW1 sampai SW6
 
-Di **Customizable Switches**, atur keenam tombol sebagai berikut:
+Sentuh logo EdgeTX, lalu **Model Settings**, dan gulir ke bawah sampai **Customizable Switches**. Atur keenam tombol seperti ini:
 
 | Pengaturan | Nilai |
 | --- | --- |
 | Type | **2POS** |
 | Group | **---** (tidak ada) |
-| Off color: Allow Lua override | **dicentang** |
-| On color: Allow Lua override | **dicentang** |
+| Allow Lua override, di bawah warna OFF | **aktif** |
+| Allow Lua override, di bawah warna ON | **aktif** |
 
-Pada peringatan **Switch positions**, hapus centang SW1 sampai SW6.
+Di **Pre-start Checks**, bagian **Switches**, sentuh SW1 sampai SW6 hingga berwarna putih. Jika tidak, transmitter berhenti pada peringatan setiap kali dinyalakan: EdgeTX Switcher yang memulihkan keadaan tombol.
 
-Pada transmitter dengan pemilih 6 posisi, langkah ini tidak berlaku.
+Di transmitter dengan pemilih 6 posisi, langkah ini tidak diperlukan.
 
 ### ③ Menyiapkan logical switch
 
-Setiap logical switch yang dikendalikan tombol diatur sebagai berikut: fungsi **Sticky**, V1 dan V2 di **----**, **Persistent dicentang**. Global variable tidak perlu diatur.
+Setiap logical switch yang dikendalikan tombol diatur seperti ini: fungsi **Sticky**, V1 dan V2 di **---**, **Persistent aktif**. Variabel global tidak memerlukan pengaturan.
 
 Untuk kunci saat terbang, tambahkan:
 
-- logical switch **L60**: Sticky, V1 dan V2 di **----**, **Persistent tidak dicentang**;
-- sebuah special function: switch **L60**, tindakan **No Touch**, aktif.
+- logical switch **L60**: Sticky, V1 dan V2 di **---**, **Persistent mati**;
+- sebuah special function: switch **L60**, aksi **No Touch**, aktif.
 
 ### ④ Menjalankan mesin
 
-Di **Special Functions**, isi baris kosong:
+Di **Model Settings**, tab **Special Functions**, sentuh **+**, pilih baris kosong, lalu isi:
 
-| Switch | Tindakan | Parameter | Ulangi | Aktif |
+| Trigger | Function | Value | Repeat | Enable |
 | --- | --- | --- | --- | --- |
-| **ON** | **Lua Script** | **swpage** | **Hidup** | **dicentang** |
+| **ON** | **Lua Script** | **swpage** | **On** | **aktif** |
 
-### ⑤ Memasang kedua widget
+![Di kiri, special function; di kanan, keenam tombol dari langkah ②](../EN/img/install_model.png)
 
-1. Buka menu cepat, lalu **Layar**, dan pilih layar.
-2. Atur **tata letak ke 1 x 1**, biarkan **bilah atas** tampil dan matikan **Sliders** serta **Trim**.
-3. Pasang widget **SwPage** di satu-satunya zona.
-4. Di pengaturan bilah atas, pasang widget **SwPgNum** di zona kosong.
+### ⑤ Memasang widget
+
+Sediakan satu layar untuk tombol: layar Anda yang lain tidak berubah.
+
+![Menu UI Setup, lalu tab + dan tombol Add Screen](../EN/img/install_screen1.png)
+
+- **1** dan **2**: sentuh logo EdgeTX di kiri atas, lalu **UI Setup**.
+- **3** dan **4**: sentuh tab **+**, lalu **Add Screen**. Pengaturan layar baru terbuka.
+
+![Tata letak Full screen, lalu tiga pengaturan yang harus dimatikan](../EN/img/install_screen2.png)
+
+- **5**: sentuh gambar di samping **Layout** dan pilih **Full screen**.
+- **6**: matikan **Flight mode**, **Sliders**, dan **Trims**. Biarkan **Top bar** aktif.
+- **7**: sentuh **Setup widgets**, lalu bingkainya.
+
+![Widget SwPage, lalu tab bilah atas](../EN/img/install_screen3.png)
+
+- **8**: pilih **SwPage**. Sentuh logo EdgeTX untuk kembali ke pengaturan.
+- **9** dan **10**: sentuh tab pertama, **Top Bar**, lalu **Setup widgets**.
+
+![Kotak kosong di bilah, lalu widget SwPgNum](../EN/img/install_bar.png)
+
+- **11**: sentuh kotak kosong. Bila transmitter menawarkan “Remove widget”, kotak itu terisi meskipun tampak kosong: coba yang berikutnya.
+- **12**: pilih **SwPgNum**, penunjuk halaman. Lakukan hal yang sama dengan **SwAudio** di kotak lain bila berkas Anda punya baris `MUTE`: widget ini menunjukkan saat pengumuman dibisukan.
+
+Kembali ke layar utama, lalu geser ke layar baru (atau tombol PAGE).
+
+![Tombol, dengan dua penunjuk di bilah atas](../EN/img/install_done.png)
 
 ### ⑥ Membebaskan trim yang dipakai
 
@@ -365,7 +411,20 @@ Trim yang mengganti halaman atau menampilkan menu Footer tidak boleh lagi mengge
 3. Tekan setiap tombol: sel dan LED-nya berubah, dan keluaran mengikuti.
 4. Matikan lalu nyalakan transmitter: tombol kembali ke keadaannya.
 
-Jika muncul pesan alih-alih tabel, lihat **Pesan dan pemecahan masalah**.
+### Bila muncul pesan alih-alih tombol
+
+Tidak ada yang rusak: pesan itu menyebutkan apa yang masih harus dilakukan. Pesan muncul bila ada langkah yang terlewat pada pemasangan manual, bila sesudahnya ada pengaturan yang diubah di transmitter, atau bila penyalinan terputus. Dengan editor, ekspor lagi ke transmitter: editor melengkapi yang kurang. Tanpa editor, ikuti tabel ini.
+
+![Dua pesan: layar yang perlu diatur dan mesin yang belum berjalan](../EN/img/install_check.png)
+
+| Anda melihat | Sebabnya | Lakukan |
+| --- | --- | --- |
+| “Layar ini perlu diatur” | Mode terbang, slider, atau trim masih ditampilkan, atau tata letaknya punya beberapa bingkai. | Langkah ⑤, butir **5** dan **6**. |
+| “EdgeTX Switcher belum berjalan”, “-/-” atau “AUDIO -” di bilah | Special function tidak ada atau nonaktif. Ini wajar sebelum langkah ④. | Langkah ④. Bila sudah dilakukan, nyalakan ulang transmitter. |
+| “EdgeTX Switcher berhenti” dan “File tidak ada” | Model belum punya berkasnya, atau nama berkas tidak sama dengan nama model. | Langkah ①. |
+| “EdgeTX Switcher berhenti” dan nomor baris, “ERR” di bilah | Ada baris yang salah di berkas. | Perbaiki baris itu, atau buka berkasnya di editor: editor menunjukkannya. |
+| Peringatan yang menyebut SW1 sampai SW6 saat dinyalakan | Transmitter masih memeriksa posisi tombol. | Langkah ②, **Pre-start Checks**. |
+| Tidak ada tombol sama sekali | Anda berada di layar lain. | Geser ke layar tombol (atau tombol PAGE). |
 
 ## Pengaturan
 
@@ -636,20 +695,20 @@ EdgeTX Switcher tidak pernah diam: setiap masalah menghasilkan pesan.
 
 | Tempat | Yang dibaca di sana |
 | --- | --- |
-| Layar widget | Pesan lengkap. Diawali “SwPage”, nama teknis widget. Kesalahan dalam berkas menyebutkan nomor baris terkait. |
-| Bilah atas | “-/-”: mesin tidak berjalan. “ERR”: berkas mengandung kesalahan. |
+| Layar tombol | Pesan lengkap: judul, lalu apa yang harus dilakukan. Kesalahan dalam berkas menyebutkan nomor baris terkait. |
+| Bilah atas | “-/-”: mesin tidak berjalan. “ERR”: berkas mengandung kesalahan. “AUDIO -”: salah satunya. |
 | Kartu SD | `/SCRIPTS/SWPAGE/error.log` berisi pesan kesalahan terakhir. |
 
 ### Pesan paling umum
 
 | Pesan | Yang harus dilakukan |
 | --- | --- |
-| “mesin (script) berhenti” | Buat atau aktifkan lagi special function **Lua Script > swpage**. |
+| “EdgeTX Switcher belum berjalan” | Buat atau aktifkan lagi special function **Lua Script > swpage** (langkah ④), lalu nyalakan ulang transmitter. |
 | “File tidak ada” | Beri berkas nama yang persis sama dengan model, di `/SCRIPTS/SWPAGE/`. |
 | “library missing or unreadable” (pustaka hilang atau tidak terbaca) | Salin lagi `swlib.lua` ke kartu SD. |
 | “EdgeTX 2.12 or newer is required” (perlu EdgeTX 2.12 atau lebih baru) | Perbarui transmitter. |
-| “perlu layar dengan tata letak 1 x 1” | Atur layar ke 1 x 1, dengan bilah atas, tanpa slider dan trim. Dalam mode sentuh: tata letak App mode. |
-| “pengaturan berubah: nyalakan ulang transmitter” | Nyalakan ulang transmitter. |
+| “Layar ini perlu diatur” | Di UI Setup, tab layar itu: Layout = Full screen, Top bar aktif, Flight mode, Sliders, dan Trims mati (langkah ⑤). Dalam mode sentuh: tata letak App mode. |
+| “Tombol sudah berubah” | Nyalakan ulang transmitter. |
 | “file bukan teks biasa” | Simpan berkas sebagai UTF-8 atau ANSI. |
 | “[TOPBAR]: paling banyak n unit di layar ini” | Kurangi lebar atau jumlah zona `[TOPBAR]`. |
 | “SIXPOS: … unknown on this transmitter” (tidak dikenal di transmitter ini) | Tulis nama sumber pemilih seperti ditampilkan transmitter, atau hapus `SIXPOS` pada transmitter dengan tombol SW1 sampai SW6. |
@@ -667,7 +726,7 @@ EdgeTX Switcher tidak pernah diam: setiap masalah menghasilkan pesan.
 | Huruf “E” merah mengisi penunjuk. | Dua grup dimulai di baris yang sama: tinjau tata letak halaman. |
 | Keadaan tidak kembali saat dinyalakan. | Tombol tidak punya keluaran, atau logical switch tidak “Persistent”. |
 | Sebuah tombol tidak diumumkan. | Berkas suara hilang, atau switch `MUTE` sedang pada posisinya. |
-| Penunjuk halaman tidak muncul. | Pasang widget SwPgNum di bilah atas. |
+| Penunjuk halaman atau AUDIO tidak muncul. | Pasang widget SwPgNum atau SwAudio di bilah atas (langkah ⑤, butir **9** sampai **12**). |
 | Perubahan tidak berpengaruh. | Nyalakan ulang transmitter. |
 | Silang merah padahal drone armed. | Telemetri mati atau terlalu lambat (pengaturan ELRS Telem Ratio, jangan pernah **Race**), atau batas waktu terlalu pendek. |
 | Tidak ada centang maupun silang. | Sensor `FM` tidak ada di model, telemetri mati di drone, atau keadaan ini tidak punya pemeriksaan di `[TELEMETRY]`. |
@@ -762,7 +821,7 @@ Mode sentuh memerlukan transmitter dengan layar sentuh (TX15, TX16S, T18…). Pa
 | Special function | Baris model yang memicu tindakan. Salah satunya menjalankan mesin. |
 | Tabel status | Sel di bagian bawah layar yang menunjukkan keadaan kanal. |
 | Sticky | Jenis logical switch yang mempertahankan keadaannya. Hanya jenis ini yang dapat dikendalikan skrip. |
-| SwPage, SwPgNum | Nama teknis kedua widget: tabel tombol dan penunjuk halaman. |
+| SwPage, SwPgNum, SwAudio | Nama teknis widget: tabel tombol, penunjuk halaman, dan penunjuk AUDIO ON / OFF. |
 | Telemetri | Informasi yang dikirim drone ke transmitter. |
 | Toggle | Jenis tombol yang hanya menyala selama ditekan. |
 | Widget | Program tampilan kecil yang dipasang di zona layar. |

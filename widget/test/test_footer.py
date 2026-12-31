@@ -3,7 +3,7 @@ maintenu comme une touche Shift), boutons MOMENTARY a impulsion, pictogrammes.
 """
 import os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from harness import Sim, PROFILES, CHAR_DOWN, CHAR_UP
+from harness import Sim, PROFILES, CHAR_DOWN, CHAR_UP, message_of
 import test_swpage as T
 from test_swpage import sd_with, check, load_widget, in_zone, texts
 from radios import USER
@@ -551,7 +551,7 @@ def test_widget_random_states_with_footer():
         _, c = W.count(m.refresh, w, None, None)
         worst = max(worst, c)
         check(w.err is None and all(in_zone(x, 480, 275) for x in W.draw), 'etat %d' % k)
-        check(not any(x[0] == 'lines' for x in W.draw), 'aucun message d\'erreur : %r' % [x for x in W.draw if x[0] == 'lines'][:1])
+        check(not message_of(W.draw), 'aucun message d\'erreur : %r' % message_of(W.draw))
     check(worst < 20000, 'cout %d' % worst)
     print('   5000 etats au hasard avec et sans Footer : %d instructions au pire' % worst)
 

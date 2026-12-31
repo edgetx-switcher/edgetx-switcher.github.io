@@ -86,7 +86,7 @@ ok(tr(U.serialize(U.newCfg())) === '', 'new file: no trim');
   const am = st.replace('LayoutId: Layout1x1\r\n', 'LayoutId: Layout1x1AM\r\n');
   ok(am !== st && M.plan(U.parse(tiny), U, am, {radioYml:rad}).changes.filter(c => c.id === 'screen').length === 0, 'screen already in App mode, TOUCH not set: kept (the widget accepts the whole screen too)');
   const none = st.replace(/widgetName: "SwPage"/g, 'widgetName: "Other"');
-  ok(M.plan(U.parse(tiny), U, none, {radioYml:rad}).issues.some(x => x.id === 'noScreen'), 'no screen shows the widget: said (noScreen)');
+  { const q = M.plan(U.parse(tiny), U, none, {radioYml:rad}); ok(!q.issues.length && q.changes.map(c => c.id).join() === 'screenAdd' && !q.bar, 'no screen shows the widget: one is added (test/screens.js), and nothing in the bar when its places are not known'); }
 }
 console.log(bad ? bad + ' PROBLEM(S)' : 'model OK');
 process.exit(bad ? 1 : 0);

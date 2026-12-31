@@ -90,6 +90,28 @@ def test_widget():
     s.step(2)
 
 
+def test_long_word():
+    # un texte sans espace (japonais, chinois) se coupe : il ne depasse jamais de la fenetre
+    long = 'W' * 60
+    s = boot(CFG.replace('POPUP=' + TXT, 'POPUP=' + long))
+    check(state(s)['status'] == 0, 'texte de 60 lettres sans espace accepte : ' + err(s))
+    W, m, w, _ = F.widget(s, 480, 275)
+    F.frame(W, m, w)
+    s.radio.set_sw(SF, True)
+    s.step(2)
+    tap(s, 4, 4)
+    for _ in range(10):
+        d, c = F.frame(W, m, w)
+        if any(x[0] == 'text' and x[3].startswith('WWW') for x in d):
+            break
+    lines = [x for x in d if x[0] == 'text' and x[3].startswith('W') and set(x[3]) == {'W'}]
+    check(''.join(x[3] for x in lines) == long, 'aucune lettre perdue : %r' % [x[3] for x in lines])
+    check(lines and all(x[1] >= 34 + 8 for x in lines), 'texte dans la fenetre : %r' % [x[1] for x in lines])
+    check(c < 20000, 'cout de la coupure : %d instructions' % c)
+    s.radio.set_sw(SF, False)
+    s.step(2)
+
+
 def test_global_name():
     # un nom d'annonce GLOBAL (reste d'un ancien format) est refuse avec un message clair
     s = boot(USER.replace('SW1 = tst1, TST_1, -,  WHITE,  -', 'SW1 = GLOBAL'))
@@ -97,7 +119,7 @@ def test_global_name():
 
 
 if __name__ == '__main__':
-    tests = [test_parse, test_engine, test_widget, test_global_name]
+    tests = [test_parse, test_engine, test_widget, test_long_word, test_global_name]
     for t in tests:
         t()
     print('POPUP OK')

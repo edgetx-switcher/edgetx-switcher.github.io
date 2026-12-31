@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Instrukcja edytora
 
-Wersja 0.24.0
+Wersja 0.25.0
 
 > Ta instrukcja została przetłumaczona z pomocą AI i nie była sprawdzona przez native speakera. W razie wątpliwości wiążące są instrukcje po [angielsku](../EN/EDITOR.md) i [francusku](../FR/EDITOR.md). Nazwy menu EdgeTX pozostają po angielsku. Obrazy pokazują edytor po angielsku.
 
@@ -46,7 +46,7 @@ Wersja 0.24.0
 | 🎮 **Próba przed lotem** | W trybie TEST przyciski, strony, menu Footer, blokada i tryb dotykowy reagują jak na aparaturze, razem z komunikatami głosowymi. |
 | ✅ **Zapis bez błędów** | Plik jest sprawdzany dokładnie jak na aparaturze, z tymi samymi komunikatami. Sprawdzany jest też model EdgeTX. |
 | 💾 **Wszystko idzie razem** | Edytor pracuje na projekcie, czyli kopii plików aparatury: EdgeTX Switcher, jego konfiguracja, model EdgeTX, ustawienia aparatury i używane pliki są czytane, zapisywane i kopiowane razem, nigdy połowicznie. |
-| 🧩 **Model zostaje uzupełniony** | Przyciski SW1–SW6, przełączniki logiczne i funkcje specjalne są ustawiane za ciebie, bez ruszania tego, co ustawiono ręcznie. |
+| 🧩 **Instalację robi za Ciebie edytor** | Przyciski SW1–SW6, przełączniki logiczne, funkcje specjalne, ekran przycisków i górny pasek ustawia edytor, nie ruszając tego, co ustawiono ręcznie. |
 | 🔌 **Jeden element, jedna potrzeba** | Łączysz przełącznik kablem z „Arm”, „Tryb lotu” lub „Klapy”; edytor zapisuje przełączniki logiczne i kanały. |
 | 🔗 **Przyciski są powiązane z kanałami** | Edytor mówi, co wysyła każdy przycisk, zapisuje miksy za ciebie i podaje zakresy do wpisania w kontrolerze lotu. |
 | 🛬 **Sprawdzanie na ziemi z arkuszem** | Wszystko, co robi model, wiersz po wierszu, z oczekiwanymi wartościami i polami do odhaczenia. |
@@ -184,17 +184,17 @@ Za pierwszym razem dotknij **Nowy projekt**:
 
 | Krok | |
 | --- | --- |
-| **1. Struktura wyjściowa** | Aparatura podłączona przez USB, folder urządzenia (struktura Companion, kopia karty SD) albo kopia zapasowa. Edytor sprawdza, czy to naprawdę struktura aparatury. Nic nie jest w niej zmieniane. |
-| **2. Model i konfiguracja** | Model EdgeTX: proponowany jest ten wybrany w aparaturze. Jego konfiguracja: **Zachowaj tę ze struktury**, **Zacznij od profilu** (quad, tinywhoop, samolot, szybowiec, śmigłowiec, samochód…) albo **Nowa, pusta**. |
-| **3. Folder projektu** | Miejsce projektu na tym urządzeniu. Istniejąca struktura nigdy nie jest zastępowana. |
+| **1. Struktura wyjściowa** | Aparatura podłączona przez USB, folder na urządzeniu (struktura Companion, kopia karty SD) lub pełna kopia zapasowa. Edytor sprawdza, czy to naprawdę struktura aparatury. Nic nie jest w niej zmieniane. |
+| **2. Model i konfiguracja** | Model EdgeTX: proponowany jest ten wybrany w aparaturze; **Nowy model…** tworzy nowy. Jego konfiguracja: zachowaj tę ze struktury albo zastąp ją profilem (quad, tinywhoop, samolot, szybowiec, helikopter, samochód…) lub pustymi ustawieniami. |
+| **3. Folder projektu** | Pusty folder na tym urządzeniu: możesz go utworzyć w oknie, które się otworzy. Folder, w którym są już pliki, albo katalog główny dysku lub karty zostaje odrzucony. |
 
-**Utwórz projekt** kopiuje pliki, czyta je ponownie i porównuje. Dzienniki, zrzuty ekranu, firmware i głosy innych języków są pomijane.
+Kroki wykonuje się jeden po drugim; **Zmień** wraca do kroku już wykonanego. **Utwórz projekt** kopiuje potem pliki, odczytuje je ponownie i porównuje. Dzienniki, zrzuty ekranu, firmware i głosy innych języków są pomijane.
 
 Masz już strukturę aparatury w folderze tego urządzenia, na przykład z Companion? **Otwórz projekt** otwiera ją bez zmian.
 
 ![Ekran startowy edytora](../EN/img/editor_home.jpg)
 
-![Kopiowanie plików aparatury](../EN/img/editor_steps.jpg)
+![Nowy projekt](../EN/img/editor_steps.jpg)
 
 **Następnym razem.** Duży przycisk **Wznów** pokazuje model i datę: otwiera ponownie wszystko, także zmiany jeszcze niezapisane. Pod nim **Folder projektu** pokazuje, gdzie jest projekt, a **Zmień** otwiera inny.
 
@@ -504,7 +504,7 @@ Edytor zawsze pracuje na **jednym projekcie**, ze wszystkim, co należy do model
 
 | Część | Plik na karcie |
 | --- | --- |
-| EdgeTX Switcher (skrypt i widżet) | `/SCRIPTS/SWPAGE/`, `/SCRIPTS/FUNCTIONS/swpage.lua`, `/WIDGETS/SwPage/`, `/WIDGETS/SwPgNum/` |
+| EdgeTX Switcher (skrypt i widżet) | `/SCRIPTS/SWPAGE/`, `/SCRIPTS/FUNCTIONS/swpage.lua`, `/WIDGETS/SwPage/`, `/WIDGETS/SwPgNum/`, `/WIDGETS/SwAudio/` |
 | Konfiguracja EdgeTX Switcher | `/SCRIPTS/SWPAGE/<model>.txt` |
 | Model EdgeTX | `/MODELS/<file>.yml`, ten z nazwą modelu |
 | Ustawienia aparatury | `/RADIO/radio.yml` |
@@ -520,9 +520,9 @@ Trzy proste zasady:
 
 Dzięki temu nic nigdy nie jest skopiowane połowicznie: po kopii aparatura ma dokładnie to, co pokazuje edytor.
 
-**Gdy brakuje części.** Projekt nigdy nie otwiera się połowicznie. Jeśli model nie ma jeszcze konfiguracji albo struktura nie ma modelu EdgeTX, edytor proponuje utworzenie brakującej części albo wyjście. Tworzony model to podstawowy model EdgeTX: cztery drążki na czterech kanałach, bez modułu radiowego. Ustaw go przed lotem.
+**Gdy czegoś brakuje.** Projekt nigdy nie otwiera się w połowie. Jeśli model nie ma jeszcze konfiguracji albo struktura nie ma modelu EdgeTX, edytor proponuje utworzyć to, czego brakuje (zob. [Nowy model](#nowy-model)), albo wyjść.
 
-**Kilka modeli.** Otwiera się model wybrany w aparaturze. **Zmień model** w menu **Projekt** otwiera inny z tego samego projektu.
+**Kilka modeli.** Otwiera się model wybrany w aparaturze. W menu **Projekt** pozycja **Zmień model** otwiera inny model tego samego projektu, a **Nowy model** dodaje kolejny.
 
 **Podczas odczytu lub zapisu** okno pozostaje na wierzchu:
 - przy odczycie mówi, że nic nie jest zapisywane;
@@ -546,6 +546,7 @@ Przycisk **Projekt** na górnym pasku:
 | Wybór | Działanie |
 | --- | --- |
 | **Zmień model** | Otwiera inny model projektu. Ten wybór pojawia się tylko wtedy, gdy projekt ma kilka modeli EdgeTX. |
+| **Nowy model** | Dodaje do projektu model z jego konfiguracją (zob. [poniżej](#nowy-model)). |
 | **Zmień projekt** | Otwiera projekt już znany edytorowi albo inny folder. |
 | **Nowy projekt** | Tworzy projekt z aparatury, folderu albo kopii zapasowej (zob. [Pierwsze kroki](#pierwsze-kroki)). |
 | **Aktualizuj z aparatury** | Ponownie bierze zestaw w takiej postaci, w jakiej jest w aparaturze podłączonej przez USB. |
@@ -555,9 +556,23 @@ Jeśli są niezapisane zmiany, edytor najpierw pyta, co z nimi zrobić.
 
 **Przed aktualizacją z aparatury** edytor pokazuje wiersz po wierszu, co się zmienia: konfiguracja, model (z częściami, które się zmieniają), ustawienia aparatury (każde zmieniane ustawienie słowami: obecna wartość → nowa wartość), używane pliki. Część, której brakuje w aparaturze, zostaje zachowana. Potem zestaw jest od razu zapisywany w projekcie, jak przez **Zapisz**: kopia tego, co jest zastępowane, ponowny odczyt, a poprzednia wersja zostaje w historii. Jeśli aparatura nie ma modelu o tej nazwie, nic nie jest mieszane: edytor proponuje utworzenie nowego projektu.
 
+### Nowy model
+
+Nadaj modelowi nazwę, a potem wybierz punkt wyjścia:
+
+| Punkt wyjścia | Wynik |
+| --- | --- |
+| **Skopiuj model** | Ten sam model EdgeTX i ta sama konfiguracja pod inną nazwą: na przykład drugi dron z tymi samymi ustawieniami. Oryginał się nie zmienia. |
+| Profil | Strony przycisków gotowe do połączenia z kanałami. Miksy skrzydła, samolotu lub VTOL trzeba jeszcze zrobić. |
+| **Pusty** | Cztery osie drążków na czterech kanałach, przyciski do określenia. |
+
+Przejmowany jest moduł RF modelu z projektu. Numer odbiornika ustawia się w aparaturze: przy „Model Match” w ELRS nadaj każdemu modelowi inny.
+
+**Zmiana nazwy modelu.** Dotknij ołówka obok nazwy. Model EdgeTX i jego konfiguracja zmieniają nazwę razem; najpierw zapisywane są Twoje zmiany.
+
 ## Zapis i eksport
 
-Przycisk **Zapisz · Eksportuj** daje cztery możliwości. Pomarańczowa kropka na nim oznacza zmiany jeszcze niezapisane, w przyciskach lub w modelu.
+Przycisk **Zapisz · Eksportuj** daje trzy możliwości. Pomarańczowa kropka na tym przycisku oznacza zmiany jeszcze niezapisane, w przyciskach lub w modelu.
 
 ![Menu Zapisz · Eksportuj](../EN/img/editor_export.jpg)
 
@@ -565,21 +580,21 @@ Przycisk **Zapisz · Eksportuj** daje cztery możliwości. Pomarańczowa kropka 
 | --- | --- |
 | **Zapisz** (Ctrl+S) | Zapisuje cały zestaw w projekcie. |
 | **Eksportuj kopię do…** (Ctrl+Shift+S) | Zapisuje cały zestaw w aparaturze podłączonej przez USB albo w innym folderze. Proponowane są ostatnie miejsca; ołówek zmienia ich nazwę, krzyżyk je usuwa z listy. Projekt się nie zmienia. |
-| **Pełna kopia zapasowa (.tar.gz)** | Tworzy jeden plik z całą strukturą projektu: wszystkie modele, dźwięki, obrazy i skrypty. Aby ją przywrócić: **Projekt > Nowy projekt > Kopia zapasowa…**. Kopia ze starszej wersji albo kopia `.etx` z Companion nie zawiera całej struktury: edytor prosi wtedy o aparaturę lub folder, który ją uzupełni. |
-| **Powiel dla innego sprzętu…** | Kopiuje model i jego konfigurację pod inną nazwą, w projekcie: drugi dron z tymi samymi ustawieniami. Oryginał się nie zmienia. Aparatura doda nowy model do swojej listy przy następnym uruchomieniu. Numer odbiornika jest kopiowany: przy „Model Match” w ELRS zmień go w aparaturze, jeśli każdy model ma własny. |
+| **Pełna kopia zapasowa (.tar.gz)** | Tworzy jeden plik z całą strukturą projektu: wszystkie modele, dźwięki, obrazy i skrypty. Aby ją przywrócić: **Projekt > Nowy projekt > Pełna kopia zapasowa…**. Kopia ze starszej wersji albo kopia `.etx` z Companion nie zawiera całej struktury: edytor prosi wtedy o aparaturę lub folder, który ją uzupełni. |
 
 **Przed zapisem** edytor:
 
 1. **sprawdza w Internecie, czy jest aktualny.** Jeśli istnieje nowsza wersja, proponuje najpierw aktualizację: strona wczytuje się ponownie, a praca wraca taka, jaka była, razem ze zmianami. Bez połączenia i tak zapisuje i informuje o tym („version not checked”);
 2. **porównuje każdą część** z miejscem docelowym i pokazuje jeden wiersz na część: EdgeTX Switcher (już aktualny, zainstalowany albo zaktualizowany z jednej wersji do drugiej), konfiguracja, model (z częściami, które się zmieniają, i tym, co uzupełnia tam EdgeTX Switcher), ustawienia aparatury, używane pliki (nowe, zastąpione, takie same). Jeśli wszystko jest już takie samo, nic nie jest zapisywane i jest to powiedziane.
+3. **odczytuje ustawienia wybranej aparatury** i sprawdza, czy EdgeTX Switcher będzie na niej działał (zob. [Instalacja EdgeTX Switcher w aparaturze](#instalacja-edgetx-switcher-w-aparaturze)).
 
 **Zasady zapisu:**
 
-- modelem docelowym jest ten o tej samej nazwie; jeśli jego plik jest tam już zajęty przez inny model, nic nie jest zapisywane;
+- modelem docelowym jest ten o tej samej nazwie. Jeśli go tam nie ma, edytor pyta, czy go **dodać** (modele, które już tam są, się nie zmieniają), czy **zastąpić** nim wybrany przez Ciebie model: poprzedni model i jego konfiguracja zostają w automatycznej kopii;
 - ustawienia aparatury nigdy nie są kopiowane do aparatury innego typu (na przykład z TX15 do TX16S): jest to powiedziane, a docelowe zostają;
 - **to, co należy do danej aparatury, zawsze w niej zostaje**: kalibracja drążków, napięcie baterii, moduł wewnętrzny i wybrany model nigdy nie są zastępowane danymi innej aparatury. Jeśli miejsce docelowe nie ma jeszcze `radio.yml`, zapisywana jest kalibracja z edytora: jest to powiedziane i trzeba ją sprawdzić w aparaturze;
 - **ustawienia, od których zależy lot, są wskazywane**, gdy się zmieniają: uzbrajanie (i wszystko, co nim steruje), gaz, drążki, trymery, moduł radiowy, funkcje specjalne działające na kanały, ostrzeżenia przy starcie. Sprawdź je na ziemi, bez śmigieł;
-- jeśli miejsce docelowe ma starszy EdgeTX niż model, zapis wymaga zaznaczenia pola: tamta wersja pomija ustawienia, których nie zna;
+- EdgeTX Switcher wymaga EdgeTX 2.12 lub nowszego: na starszej aparaturze nic nie jest zapisywane i jest to powiedziane;
 - plik używany, ale nieznaleziony (dźwięk, obrazek, skrypt, motyw) jest wymieniany przed zapisem;
 - ustawienia aparatury są porównywane jedno po drugim. Gdy są takie same, a tylko plik jest zapisany inaczej (na przykład przez Companion), nic nie jest zapisywane. Gdy miejsce docelowe ma ustawienia, których edytor nie zna (tło, zapowiedź startowa zmieniona w aparaturze), każde jest pokazane słowami i wybierasz: **Zastąp ustawieniami edytora** albo **Zachowaj ustawienia „…”**. Nic nie jest wybrane z góry: zapis czeka na twój wybór. Zmiany zrobione w samym edytorze (część Ustawienia aparatury) są zapisywane bez pytania;
 - przed zapisem zastępowane pliki trafiają do archiwum `.zip` w `/SCRIPTS/SWPAGE/BACKUP/` w miejscu docelowym (przechowywanych jest 5 ostatnich);
@@ -590,6 +605,27 @@ Przycisk **Zapisz · Eksportuj** daje cztery możliwości. Pomarańczowa kropka 
 ![Potwierdzenie kopii do aparatury](../EN/img/editor_copy.jpg)
 
 Potem wysuń kartę i **uruchom aparaturę ponownie** albo wybierz model jeszcze raz.
+
+### Instalacja EdgeTX Switcher w aparaturze
+
+Edytor wykonuje całą instalację: w aparaturze nie trzeba nic ustawiać. Za pierwszym razem okno potwierdzenia ma część **W aparaturze**:
+
+![Część „W aparaturze”: ekran przycisków i górny pasek](img/install_editor.png)
+
+- **Ekran przycisków**: dla przycisków dodawany jest ekran, po Twoich ekranach. Dotknij innego numeru, aby umieścić go gdzie indziej: Twoje ekrany zachowują zawartość, a następne przesuwają się o jeden numer.
+- **Górny pasek**: wskaźnik strony i wskaźnik AUDIO ON / OFF, zaznaczone z góry, zajmują po jednym miejscu. Gdy miejsca brakuje, okno mówi, ile potrzeba i ile jest wolnych: dotknij elementu na pasku, aby go usunąć, albo odznacz wskaźnik. Usunięty element jest zapisany pod paskiem; dotknij go, aby go przywrócić.
+
+**Co edytor poprawia sam** i o czym mówi: źle ustawiony ekran przycisków, wyłączoną funkcję specjalną, funkcje specjalne wyłączone w aparaturze, ostrzeżenia startowe dla SW1–SW6.
+
+**Co uniemożliwia instalację**, pojawia się pod **Do poprawienia przed instalacją**, a w aparaturze nic nie jest zapisywane:
+
+- aparatura jest starsza niż EdgeTX 2.12 albo nieznana EdgeTX Switcher;
+- model ma już 10 ekranów albo żadnej wolnej funkcji specjalnej;
+- przełącznik logiczny potrzebny przyciskowi jest ustawiony ręcznie inaczej.
+
+W tych przypadkach nadal możesz zapisać w projekcie.
+
+**Na końcu kopiowania** edytor mówi, który model wybrać w aparaturze i na którym ekranie są Twoje przyciski.
 
 ### Gdy zapis zostanie przerwany
 
@@ -608,9 +644,12 @@ Plik modelu (`/MODELS/*.yml`) zawiera ustawienia potrzebne EdgeTX Switcher. Edyt
 | Przyciski od SW1 do SW6 | 2POS, bez grupy, kolory sterowane przez skrypt (Allow Lua override). |
 | Przełączniki logiczne wyjść | Tworzone, jeśli ich brak: Sticky, Persistent. |
 | Przełącznik logiczny blokady (`LOCK_TOUCH`) | Tworzony, jeśli go brak: Sticky, nietrwały. |
-| Funkcje specjalne | „Run the script swpage” i „No Touch” podczas blokady, jeśli ich brak. |
+| Funkcje specjalne | „Run the script swpage” i „No Touch” podczas blokady, jeśli ich brakuje; włączane ponownie, jeśli są wyłączone. |
 | Czujnik `FM` (tryb lotu) | Dodawany, jeśli go brak, gdy czyta go potwierdzenie przez telemetrię, a moduł to ELRS lub Crossfire. |
 | Trymery wymienione w pliku (`PAGE_PREV`, `PAGE_NEXT`, `SWITCH` menu Footer) | Wyłączane w fazach lotu, aby nie przesuwały już drążka przy każdym naciśnięciu. Potwierdzenie zaznacza to na pomarańczowo, z nazwą trymera. W samolocie, szybowcu lub śmigłowcu wybierz raczej strzałki menu Footer. **Trymer, którego nie wymienia żaden wiersz, nigdy nie jest ruszany**: zostaje do latania. |
+| Ekran przycisków | Dodawany, jeśli go brakuje, a potem ustawiany: Full screen tylko z górnym paskiem albo App mode w trybie dotykowym. |
+| Górny pasek | Wskaźniki zaznaczone podczas instalacji. |
+| Ostrzeżenia startowe | Dla SW1–SW6 nie jest już oczekiwane żadne położenie: stan przycisków przywraca EdgeTX Switcher. |
 
 **Zasady:**
 
@@ -717,7 +756,17 @@ Widżety i narzędzia (menu **SYS**) niczym w modelu nie sterują: nie są tu po
 
 ![Arkusz w kolorze: elementy pośrodku, to, co robią, u góry i u dołu](../EN/img/editor_wire_print.jpg)
 
-Wybierz strony, potem **W kolorze** albo **W odcieniach szarości**. W szarości połączenia różnią się odcieniem, grubością, kreskowaniem i pustą linią. **Drukuj** otwiera drukowanie urządzenia; **Zapisz jako PDF** umieszcza wszystkie arkusze w jednym wektorowym pliku PDF: ostrym w każdym rozmiarze, z tekstami, które można wyszukiwać i kopiować.
+Wybierz strony, a potem **Kolor** lub **Odcienie szarości**. W szarości połączenia różnią się odcieniem, grubością, kreskowaniem i pustą linią. **Drukuj** otwiera drukowanie urządzenia; **Zapisz jako PDF** umieszcza wszystkie arkusze w jednym wektorowym pliku PDF: ostrym w każdym rozmiarze, z tekstem, który można wyszukiwać i kopiować.
+
+### Ustawianie kontrolera lotu
+
+Część **Kontroler lotu** strony Model podaje ustawienia do wpisania w Betaflight, INAV, ArduPilot lub Rotorflight: odbiornik i kolejność kanałów, każdy tryb z jego kanałem (CH i AUX) i zakresem, profile, a na końcu to, co ustawia się tylko w aparaturze. Wszystko jest odczytywane z modelu.
+
+![Kontroler lotu: tryby Betaflight, ich kanały i zakresy](../EN/img/editor_fc.jpg)
+
+Na każdym pasku kolorowa strefa to zakres do wpisania, a czarna kreska to wartość wysyłana przez aparaturę. **Do sprawdzenia** wskazuje to, co sprawiłoby kłopot: dwie zbyt bliskie wartości, tryb sterowany dwoma kanałami, położenie, które nie odpowiada żadnemu znanemu trybowi.
+
+Ta strona służy tylko do czytania: niczego nie zmienia. **Zmień** wybiera sprzęt i kontroler lotu; **Arkusze do druku…** umieszcza te ustawienia na arkuszach A4.
 
 ## Łączenie przycisków z kanałami
 
@@ -869,9 +918,9 @@ W **Zapis** część **Przełączniki fizyczne** pozwala wybrać dla każdego pr
 
 ### Ekrany: miejsce widżetu EdgeTX Switcher
 
-Widżet EdgeTX Switcher potrzebuje całego ekranu: układu **1 x 1** tylko z górnym paskiem albo **App mode** (tryb dotykowy). Jeśli na jego ekranie widać fazę lotu, suwaki S1 / S2 lub trymery, strefa jest mniejsza, a aparatura pokazuje „1x1 layout required”. Zdarzało się to z modelem zapisanym gdzie indziej (Companion, stara kopia), którego ekran pokazywał suwaki.
+Widżet EdgeTX Switcher potrzebuje całego ekranu: układu **Full screen** (`1 x 1`) tylko z górnym paskiem albo **App mode** (tryb dotykowy). Jeśli na jego ekranie są tryb lotu, suwaki S1 / S2 lub trymy, strefa jest mniejsza, a aparatura pokazuje „Ten ekran trzeba ustawić”.
 
-- Przy każdym zapisie lub kopii ze strony Przyciski EdgeTX Switcher poprawia swój ekran: App mode, gdy ustawiony jest tryb dotykowy (`TOUCH = ON`), w przeciwnym razie 1 x 1 tylko z górnym paskiem; ekran będący już w App mode zostaje. Oprogramowanie zapisuje ten wynik identycznie.
+- Przy każdym zapisie i każdej kopii edytor poprawia ten ekran: App mode, jeśli ustawiono tryb dotykowy (`TOUCH = ON`), w przeciwnym razie Full screen tylko z górnym paskiem; ekran już w App mode pozostaje. Jeśli model nie ma ekranu dla przycisków, jest on dodawany (zob. [Instalacja EdgeTX Switcher w aparaturze](#instalacja-edgetx-switcher-w-aparaturze)). Firmware zapisuje ten wynik identycznie.
 - W części **Ekrany** każdy ekran pokazuje swoje ustawienia. Ekran widżetu jest tam taki, jak zapisze go zapis; w trybie **Zapis** przyciski **Włącz tryb dotykowy (App mode)** i **Wyjdź z trybu dotykowego (1 x 1)** zmieniają jednocześnie ekran modelu i ustawienie `TOUCH` przycisków. Dla innych ekranów zaznacz lub odznacz górny pasek, fazę lotu, suwaki S1 / S2, trymery i odbicie: ustawia się je dla każdego ekranu osobno, jak w Companion.
 
 ### Edycja timerów, ustawień modelu, modułów i czujników
@@ -917,7 +966,7 @@ Dla innej wersji EdgeTX zawartość jest pokazywana bez kontroli formatu i jest 
 
 ## Gotowe profile
 
-**Zacznij od profilu** (przy tworzeniu projektu albo gdy model nie ma jeszcze konfiguracji) oferuje 15 profili: quad Betaflight, tinywhoop, cinewhoop, daleki zasięg GPS, samolot i skrzydło latające INAV, dron ArduPilot (6 trybów lotu), klasyczny samolot RC, szybowiec, śmigłowiec, samochód, łódź, crawler, dron filmowy i pusty profil.
+Profile są dostępne w **Nowy projekt**, w **Nowy model** oraz gdy model nie ma jeszcze konfiguracji. Jest ich 15: quad Betaflight, tinywhoop, cinewhoop, daleki zasięg GPS, samolot i latające skrzydło INAV, dron ArduPilot (6 trybów lotu), klasyczny samolot RC, szybowiec, helikopter, samochód, łódź, crawler, dron filmowy i pusty profil.
 
 ![Profile](../EN/img/editor_profiles.jpg)
 
@@ -999,7 +1048,7 @@ Ustawienia są zwinięte według tematów. Dotknij wiersza, aby go otworzyć; to
 | 🔘 **Kształt klawiszy pod ekranem** | Każdy kształt jest pokazany rysunkiem: okrągły, kwadratowy, prostokąty, pionowe prostokąty, strzałki lub widełki. Opcja **Odstęp pośrodku** zostawia przy każdym kształcie mały odstęp między dwiema połowami rzędu (3 i 3 przyciski albo 2 i 2 w aparaturze z 4 przyciskami). Przykład pokazuje wynik. Wybór aparatury ustawia kształt i odstęp tak jak w jego przyciskach, gdy są znane; potem można je zmienić. |
 | 💾 **Folder projektu** | Gdzie jest otwarty projekt oraz **Zmień**, aby otworzyć inny. Służy też komunikatom i tłom. |
 | 🔊 **Komunikaty głosowe** | Włącza zapowiedzi w TEST i ustawia ich głośność. |
-| 🖼️ **Tło podglądu** | Na początku tło motywu wybranego w aparaturze (`RADIO/radio.yml`), znalezione w otwartym zestawie i aktualizowane. Możesz wybrać inny obrazek albo żaden, aby ocenić czytelność tekstów. Obrazki z karty SD są czytane po otwarciu ustawień, a potem przechowywane: na telefonie lista może za pierwszym razem zapełniać się kilka sekund. |
+| 🖼️ **Tło podglądu** | Na początku tło motywu wybranego w aparaturze (`RADIO/radio.yml`), odczytane z folderu `THEMES` projektu; jeśli tego motywu tam nie ma, obraz EdgeTX, tak jak w aparaturze. Jeden wiersz mówi, który jest pokazany. Możesz wybrać inny obrazek albo żaden, aby ocenić czytelność tekstów. Obrazki z karty SD są czytane po otwarciu ustawień, a potem przechowywane: na telefonie lista może za pierwszym razem zapełniać się kilka sekund. |
 | 📐 **Aparatura i rozmiary ekranu** | Aparatura podglądu: 20 aparatur, po jednej w wierszu, według marek. Przy otwarciu projektu jest rozpoznawana po ustawieniach (`radio.yml`); TX15 i TX15 MAX są tam takie same, a twój wybór zostaje. Możesz wybrać inną aparaturę niż aparatura otwartych plików, aby zobaczyć, jak wygląda na niej strona: jest rysowana od razu, także na stronie Model, pozostaje wybrana następnym razem, a wiersz pozwala wrócić. Przełączniki, których otwarte pliki nie mają, są rysowane i podpisane na szaro. **Zobacz podgląd na wszystkich rozmiarach ekranu** pokazuje stronę w czterech rozmiarach ekranu EdgeTX (rysowane dopiero po otwarciu). |
 | 📤 **Kopia tych ustawień** | Eksportuje lub importuje ustawienia narzędzia, dla innego urządzenia. |
 | 🔄 **Wersja narzędzia** | **Sprawdź aktualizację**: tylko po naciśnięciu tego przycisku edytor pyta swoją oficjalną stronę o numer najnowszej wersji; nic innego nie jest wysyłane. Jeśli jest nowsza wersja, **Aktualizuj teraz** ją instaluje i uruchamia edytor ponownie (bieżąca praca zostaje). Kopia offline (zip) odsyła do strony pobierania. |
@@ -1009,7 +1058,7 @@ Ustawienia są zwinięte według tematów. Dotknij wiersza, aby go otworzyć; to
 Widok **Uproszczone** pokazuje najczęstsze ustawienia i zwija pozostałe. Wybiera się go w ustawieniach narzędzia i pozostaje wybrany na tym urządzeniu.
 
 - **Strona Przyciski**: w każdej ramce rzadsze ustawienia są pod jednym wierszem, **Opcje zaawansowane**. Wiersz wymienia te, których używa twój plik; kliknięcie je otwiera.
-- **Strona Model**: pokazanych jest dziewięć części. **Więcej części** otwiera pozostałe (przełączniki logiczne, wejścia, miksery, wyjścia, fazy lotu, zmienne, funkcje specjalne, cały plik). Część z oczekującą zmianą pozostaje widoczna.
+- **Strona Model**: pokazanych jest dziesięć części. **Więcej części** otwiera pozostałe (przełączniki logiczne, wejścia, miksery, wyjścia, fazy lotu, zmienne, funkcje specjalne, cały plik). Część z oczekującą zmianą pozostaje widoczna.
 
 Nic nie jest usuwane ani zmieniane w twoich plikach, a punkt do sprawdzenia w zwiniętym ustawieniu je otwiera.
 

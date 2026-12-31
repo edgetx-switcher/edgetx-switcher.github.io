@@ -1,4 +1,4 @@
-# Atelier de développement — EdgeTX Switcher Config, éditeur de paramétrage (v0.24.0)
+# Atelier de développement — EdgeTX Switcher Config, éditeur de paramétrage (v0.25.0)
 
 *English summary: this folder holds the editor (`src/`), its test bench (`test/`), its tools and the reference copy of the radio script (`reference/`). Quick start: `sh install.sh` then `sh run_tests.sh`. See also [../DEVELOPMENT.md](../DEVELOPMENT.md).*
 
@@ -10,7 +10,7 @@ L'éditeur est un seul fichier `index.html`. Il est publié sous trois formes à
 
 ```
 sh config/install.sh          # depuis la racine du dépôt : vérifie Node et Python, installe ce qui manque, fabrique dist/
-sh config/run_tests.sh        # tous les essais, ceux de test/suites.txt (140) ; run_tests.sh 3/12 : la troisième part de douze ; code de sortie 0 seulement si tout réussit
+sh config/run_tests.sh        # tous les essais, ceux de test/suites.txt (159) ; run_tests.sh 3/12 : la troisième part de douze ; code de sortie 0 seulement si tout réussit
 ```
 
 `install.sh` vérifie Node (18 ou plus) et Python 3, installe au besoin les modules Python `lupa` (Lua dans Python, pour le vrai `swlib.lua`), `pillow` (icônes), `lz4` (polices) et `playwright` (essais d'interface) — versions fixées dans `requirements-dev.txt` à la racine. Il utilise le Chrome de la machine s'il existe, sinon le Chromium de Playwright, puis fabrique une première fois `dist/`. Sur un poste, un module impossible à installer ne bloque rien : les essais qui en dépendent sont signalés « ignoré ». Sur GitHub (variable `CI`), une suite ignorée compte comme un échec.
@@ -91,6 +91,11 @@ sh config/run_tests.sh        # tous les essais, ceux de test/suites.txt (140) ;
 | ui44 | `test/ui44.py` | 0.20.0 : la partie Relier dit exactement ce que fait le modèle : valeurs du mixeur, textes, annonces, rôle de chaque position, carte Couper les annonces ; scripts Lua lus, essayés, gardés, relus quand ils ou leur modèle changent, absents ou faux ; essai ; nom qui convient à plusieurs fonctions ; copie des scripts et de leurs sons ; téléphone, français et anglais. |
 | ui45 | `test/ui45.py` | 0.21.0 : ce qui coupe un réglage est relié et essayé avec lui, une annonce ne s'entend qu'une fois ; la croix ferme l'ensemble sur les deux pages, fermer et quitter demandent toujours ; réglages de l'outil repliés par thème, ordinateur et téléphone ; liens vers les manuels en ligne dans chaque langue, titres visés présents ; les 14 langues parcourues sur ordinateur et téléphone (aucune marque oubliée, rien hors de la page, aucune erreur) ; arabe de droite à gauche, radio, touches et manches de gauche à droite. |
 | ui50 | `test/ui50.py` | 0.24.0 : les projets. `first` : premier lancement, deux boutons, peu de mots, tout visible sur chaque écran et dans les 14 langues ; `resume` : reprendre en une touche, dossier refusé ou introuvable, modifications non sauvegardées jamais perdues sans question ; `path` : chemin donné une fois, vérifié, attaché à son dossier ; `change` : une autre structure, jamais la radio elle-même ni la racine d'un disque ; `whole` : paramétrage ou modèle manquant, plusieurs modèles ; `make` : nouveau projet copié lettre pour lettre, rien d'écrit avant le dernier bouton, rien ne reste d'une copie arrêtée ; `backup` : toute la structure dans un fichier, et retour ; anciennes sauvegardes complétées ; `inside` : navigateur sans accès aux dossiers ; `menu` : le menu Projet, sans aucun mot d'avant dans les 14 langues ; `demo` ; `where` : modèle, projet et « non sauvegardé » toujours visibles. |
+| ui51 | `test/ui51.py` | 0.25.0 : `steps` : nouveau projet étape par étape, dossier vide seulement, copie automatique refusée ; `model` : nouveau modèle à partir d'un modèle, d'un profil ou de rien ; `rename` : modèle et paramétrage renommés ensemble, remis comme avant si l'écriture s'arrête ; `into` : export vers une radio qui n'a pas le modèle, ajouter ou remplacer. |
+| ui52 | `test/ui52.py` | 0.25.0 : partie Contrôleur de vol. `mine` : modèle réel, ligne par ligne ; `every` : chaque contrôleur et chaque type d'appareil, plages recalculées avec les règles de chaque firmware ; `paper` : planches ; `look` : tous les écrans. |
+| ui53 | `test/ui53.py` | 0.25.0 : toucher une commande du dessin dans Relier, au doigt et à la souris. |
+| ui54 | `test/ui54.py` | 0.25.0 : installation sur la radio. `install`, `room`, `drop` : écran des boutons, indicateurs, place dans la barre, élément retiré ou remis ; `stop` : ce qui empêcherait le script de marcher est corrigé, ou l'export attend et dit quoi changer ; `after` : modèle et écran indiqués à la fin ; `place`, `later`, `look`. |
+| screens | `test/screens.js` | 0.25.0 : écran des boutons, barre du haut, alertes de démarrage, fonctions spéciales remises en marche, comparés à ce qu'EdgeTX 2.12.5 a relu et réécrit (`fixtures/screens_reference.json`). |
 | uiinstall | `test/uiinstall.py` | Bouton d'installation montré seulement quand le navigateur le propose ; aucune consigne sur l'accueil. |
 | lang | `test/lang.js` | 0.21.0 : les textes des 12 langues autres que le français et l'anglais (`src/lang/`) : liste à jour, aucun texte manquant, mêmes marques, espaces et clés, alphabet de la langue ; relus dans la page construite. |
 
@@ -106,7 +111,7 @@ Les copies d'écran des essais sont écrites dans `shots/`. Limite : la phase 4 
 | `src/pkg.js` | Données générées : le script EdgeTX Switcher (sans `annonc.lua` ni fichiers de modèle), compressé, pour l'installer sur une carte SD. |
 | `src/model.js` | Le fichier du modèle EdgeTX (`/MODELS/*.yml`) : lecture, réglages demandés par le paramétrage (SW1–SW6, inters logiques de sortie et de verrouillage, fonctions spéciales, trims des pages), modifications ligne par ligne (le reste du fichier ne bouge pas), contrôle après modification. Ne modifie jamais un réglage fait à la main ; versions d'EdgeTX acceptées : `MODEL.SUPPORTED`. |
 | `src/appfs.js` | Projets gardés dans l'application (IndexedDB) quand le navigateur ne donne pas accès aux dossiers : mêmes fonctions qu'un dossier du système. |
-| `src/newmodel.js` | Modèle EdgeTX de base d'un projet dont la structure n'a aucun modèle. |
+| `src/newmodel.js` | Modèle EdgeTX de base, pour une structure sans modèle et pour « Nouveau modèle ». |
 | `src/profiles.js` | Profils prêts à l'emploi (15) : pages de boutons par type d'appareil, bâties sur l'exemple de la langue ; groupes de choix -> une variable globale (une valeur par bouton), boutons seuls -> un inter logique ; numéros qui évitent ceux du modèle ; verrouillage selon la voie d'armement. Jamais d'armement ni de coupure moteur sur un bouton. |
 | `src/tele.js` | Confirmation par la télémétrie : portage de la partie télémétrie du moteur de la radio (`swpage.lua`), pour l'essai. Un changement dans `swpage.lua` demande `python3 widget/test/record_tele.py`, puis `node test/tele.js`. |
 | `src/tester.js` | Essai commun aux pages Boutons et Modèle : le seul simulateur, voies imposées, recherche des commandes qui donnent une valeur à une voie, cadenas, sons des fonctions spéciales. Sans écran : `app.js` y joue le cycle du script et prévient les deux pages. |
@@ -119,11 +124,12 @@ Les copies d'écran des essais sont écrites dans `shots/`. Limite : la phase 4 
 | `src/luafn.js`, `src/luamdl.js` | Scripts Lua du modèle (fonctions spéciales et mixages) : moteur avec les fonctions de la radio, exécution dans l'essai, analyse commande par commande ; puis le modèle et la radio tels que ces scripts les voient (numéros et noms des sources et des positions, `model.get…`). Sans écran : `app.js` (`LUAUI`) les relie à l'essai et à Relier. |
 | `src/radioart.js` | Dessin des 20 radios vues de face : place de chaque commande (`LAY`), boîtier peint une fois, pièces mobiles en SVG. Ni nom de marque ni logo. |
 | `src/wireprint.js` | Planches à imprimer : tous les liens sur des feuilles A4, en couleurs ou en niveaux de gris. |
+| `src/fcsheet.js` | Partie Contrôleur de vol : réglages à saisir dans Betaflight, INAV, ArduPilot ou Rotorflight, tirés du modèle, et leurs planches à imprimer. |
 | `src/pdf.js`, `src/pdffont.js` | PDF vectoriel écrit par les mêmes appels de dessin qu'un canevas ; police de l'éditeur incorporée (`python3 tools/make_pdffont.py` après un changement de police). |
 | `src/sample.js` | Données générées : exemples FR et EN du widget (bouton « Nouveau »). |
 | `src/app.js`, `src/i18n.js`, `src/style.css`, `src/shell.html`, `src/draw.js` | Interface, textes FR / EN, styles, squelette de page, icônes. |
 | `build.py` | Assemble `dist/index.html`. |
-| `reference/swpage/` | Widget de référence (EdgeTX Switcher 0.7.4) : `SCRIPTS/` et `WIDGETS/` du paquet de la carte SD. |
+| `reference/swpage/` | Widget de référence (EdgeTX Switcher 0.7.5) : `SCRIPTS/` et `WIDGETS/` du paquet de la carte SD. |
 | `tools/data.py` | Régénère `src/etxdata.js` à partir de `reference/swpage/` et de `tools/fonts.json`. |
 | `tools/make_samples.py` | Régénère `src/sample.js`. |
 | `tools/make_pkg.py` | Régénère `src/pkg.js` à partir de `reference/swpage/` (appelé par `tools/sync_widget.sh`). |
@@ -135,6 +141,7 @@ Les copies d'écran des essais sont écrites dans `shots/`. Limite : la phase 4 
 | `tools/sync_widget.sh` | Prend une nouvelle version du widget comme référence. |
 | `tools/shots.py` | Copies d'écran de démonstration. |
 | `tools/docshots.py` | Captures de l'éditeur pour les manuels : `python3 tools/docshots.py <dossier docs>` écrit `FR/img/editor_*.jpg` et `EN/img/editor_*.jpg` (accueil, simulation, édition, export, copie, historique, journal, profils, téléphone). `tools/doc_shots.py` est l'ancienne version (une langue à la fois). |
+| `tools/docshots_install.py` | Fenêtre d'installation (écran des boutons, barre du haut) dans les 14 langues : `python3 tools/docshots_install.py <dossier docs> [langues]` écrit `<LANG>/img/install_editor.png`. |
 | `tools/install_figs.py` | Dessins des pages « Installer » du manuel (sans marque ni logo : téléphone Android, iPhone, navigateur d'ordinateur, avertissement Windows), étapes entourées et numérotées : `python3 tools/install_figs.py <dossier docs>` écrit `FR/img/install_*.jpg` et `EN/img/install_*.jpg`. |
 | `test/` | Banc d'essai, `paths.js` / `paths.py` (chemins de l'atelier), `fixtures/` (fichiers d'essai, fausse carte SD). |
 
@@ -154,7 +161,7 @@ Les copies d'écran des essais sont écrites dans `shots/`. Limite : la phase 4 
 - **Fichier de l'utilisateur** : un fichier non modifié est réécrit octet pour octet ; une modification ne touche que sa ligne ; une section inconnue reste à sa place. Avant chaque écriture, le texte produit est relu et comparé ; sinon rien n'est écrit.
 - **Démarrage** : toujours en mode SIMULATION. Seuls « Nouveau » et un clic sur une erreur à corriger passent en édition.
 - **Textes** : en français et en anglais dans `src/i18n.js`, ton factuel et neutre, pour tout public (aucune référence à une installation personnelle). Une clé de texte ne doit pas en écraser une autre (vérifier qu'elle n'existe pas déjà). Après tout changement de texte : `node tools/lang_keys.js` met à jour `src/lang/keys.json`, et `node tools/lang_keys.js <code>` donne les textes à traduire dans `src/lang/<code>.json` ; `build.py` refuse une langue incomplète. Les pages des manuels en ligne sont faites par `tools/make_docs.py`.
-- **Versions** : numéro de l'éditeur dans `VERSION` (v0.24.0) et dans la fiche du projet ; numérotation : le dernier chiffre pour une évolution moyenne, celui du milieu pour une très grosse évolution ou quand le dernier est à 9 ; nom de l'outil livré : toujours `index.html`.
+- **Versions** : numéro de l'éditeur dans `VERSION` (v0.25.0) et dans la fiche du projet ; numérotation : le dernier chiffre pour une évolution moyenne, celui du milieu pour une très grosse évolution ou quand le dernier est à 9 ; nom de l'outil livré : toujours `index.html`.
 
 ## Essais d'interface et visite guidée
 

@@ -139,16 +139,17 @@ NO_BUTTON = %1 : aucun bouton
 COLS_ROWS = MAX_COLUMNS = %1 donne %2 lignes de boutons, 2 au plus : MAX_COLUMNS = %3 au moins avec %4 boutons
 ROWS_NO_FIT = %1 : les lignes de boutons ne tiennent pas sur cet écran
 PAGE_NO_FIT = %1 : %2 (MAX_COLUMNS = %3) : texte plus court ou MAX_COLUMNS plus petit
-FILE_MISSING = Fichier absent : %1
+FILE_MISSING = Fichier absent : %1\nCe modèle n'a pas encore ses boutons : créez ce fichier avec EdgeTX Switcher Config, puis copiez-le sur la carte SD.
 FILE_TOO_BIG = fichier de plus de %1 Ko : le raccourcir (retirer des commentaires)
 FILE_NOT_TEXT = le fichier n'est pas un texte simple : l'enregistrer en UTF-8 ou ANSI
 NO_PAGE = aucune section [PAGE]
 COLOR_SCREEN = écran couleur nécessaire
 FTR_OVERLAP = [FOOTER_MENU] : ses %1 lignes recouvriraient les boutons de la %2 sur cet écran : MAX_COLUMNS plus grand dans [FOOTER_MENU] (une seule ligne)
-W_ENGINE_STOPPED = moteur arrêté.\nFonctions spéciales du modèle : ON > Script Lua > swpage > Actif
-W_ENGINE_ERROR = erreur du moteur :
-W_CONFIG_CHANGED = paramétrage modifié : redémarrer la radio
-W_LAYOUT_1X1 = écran en disposition 1 x 1 exigé, avec la barre de titre, sans curseurs ni trims (zone %1 x %2, attendue %3 x %4)
+W_ENGINE_STOPPED = EdgeTX Switcher n'est pas démarré\nModel Settings > Special Functions, une ligne :\n- Interrupteur (Trigger) : ON\n- Fonction (Function) : Script Lua (Lua Script)\n- Valeur (Value) : swpage\n- Répéter (Repeat) : On\n- Activer (Enable) : activé\nSi cette ligne existe déjà, redémarrez la radio.
+W_ENGINE_ERROR = EdgeTX Switcher est arrêté : à corriger
+W_CONFIG_CHANGED = Les boutons ont changé\nRedémarrez la radio pour les utiliser.
+W_LAYOUT_1X1 = Cet écran est à régler\nMenu UI Setup, onglet de cet écran :\n- Disposition (Layout) : Full screen\n- Barre titre (Top bar) : activée\n- Mode de vol (Flight mode) : désactivé\n- Curseurs (Sliders) : désactivés\n- Trims : désactivés\nPlace trouvée : %1 x %2, attendue : %3 x %4
+W_LAYOUT_APP = Cet écran est à régler (mode tactile)\nMenu UI Setup, onglet de cet écran :\n- Disposition (Layout) : App mode\nPlace trouvée : %1 x %2, attendue : %3 x %4
 TOPBAR_TYPE = ZONE = PAGE, TIME, RADIO, VALUE, TIMER, TEXT ou SWITCH (lu : %1)
 TOPBAR_FORMAT = ZONE = %1 : champs non compris, par exemple ZONE = %2
 TOPBAR_WIDTH = ZONE : largeur de 1 à %1 unités (lu : %2)

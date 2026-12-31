@@ -173,7 +173,7 @@ const Struct = {
   async reconnect(){ const h = this.pending; if (!h) return false; this.asked = true; try { const perm = await h.requestPermission({mode:'readwrite'}); if (perm === 'granted'){ await this.useHandle(h, false); return true; } } catch (e) {} return false; },
   async entries(dirHandle){
     let m = this.dirs.get(dirHandle); if (m) return m;
-    m = new Map(); try { for await (const [n, hd] of dirHandle.entries()) m.set(n.toLowerCase(), hd); } catch (e) {}
+    m = new Map(); try { for await (const [n, hd] of dirHandle.entries()) m.set(n.toLowerCase(), hd); } catch (e) { return m; }
     this.dirs.set(dirHandle, m); return m;
   },
   async handleOf(path){            /* FAT is case-insensitive: so is this lookup */
@@ -773,7 +773,7 @@ function buttonsFor(modelName, mtext){
   if (!S.cfg || !S.file || !modelName || S.file.toLowerCase() !== U.modelFile(modelName).toLowerCase()) return null;
   const text = U.serialize(S.cfg);
   if (btnMem && btnMem.text === text && btnMem.src === mtext && btnMem.rad === W.radio) return btnMem;
-  let model = mtext, changes = []; try { const p = MODEL.plan(S.cfg, U, mtext, {radioYml:W.radio || ''}); if (p.changes.length){ const o = MODEL.apply(mtext, p.changes); if (MODEL.verify(mtext, o, p.changes)){ model = o; changes = p.changes; } } } catch (e) {}
+  let model = mtext, changes = []; try { const p = MODEL.plan(S.cfg, U, mtext, {radioYml:W.radio || '', units:barUnits(), auto:true}); if (p.changes.length){ const o = MODEL.apply(mtext, p.changes); if (MODEL.verify(mtext, o, p.changes)){ model = o; changes = p.changes; } } } catch (e) {}
   btnMem = {text, changes, src:mtext, rad:W.radio, model, cfg:JSON.parse(JSON.stringify(S.cfg)), U, plain:(v) => plainTxt(v) || (U.picto(v) ? U.picto(v).name : '')};
   return btnMem;
 }
@@ -1412,9 +1412,16 @@ function toast(m, withUndo){
    the cross, exactly on the one of the panel, and Close lead straight to the page where the gear is */
 function panelPage(title, box, from){
   dialog(title, box, [{l:t('close'), v:'all', pri:true}], {nolog:true, full:true}).then(v => { if (v === 'all') Hub.close(); });
+  placePage(box, [['.dlgx', '#hubX'], ['.dlgb', from]]);
+}
+function placePage(box, l){
   const put = () => { const d = $('#modal > .dlg.full'); if (!d || !d.contains(box)){ window.removeEventListener('resize', put); return; } const hd = d.querySelector('header'); let s;
-    for (const [q, id] of [['.dlgx', '#hubX'], ['.dlgb', from]]){ s = Hub.slot(id); Object.assign(d.querySelector(q).style, {top:s.top + 'px', width:s.width + 'px', height:s.height + 'px', insetInlineEnd:s.side + 'px'}); } hd.style.height = s.bar + 'px'; hd.style.paddingInlineEnd = s.side + s.width + 8 + 'px'; };
+    for (const [q, id] of l){ s = Hub.slot(id); Object.assign(d.querySelector(q).style, {top:s.top + 'px', width:s.width + 'px', height:s.height + 'px', insetInlineEnd:s.side + 'px'}); } hd.style.height = s.bar + 'px'; hd.style.paddingInlineEnd = s.side + s.width + 8 + 'px'; };
   put(); window.addEventListener('resize', put);
+}
+/* the sheets to print: the same page as those of the gear, its cross exactly where the gear is; foot: its buttons, always in sight */
+function coverPage(title, box, foot){
+  const done = dialog(title, box, [], {nolog:true, full:true, noinput:true}), d = $('#modal > .dlg.full'); d.querySelector('.dlgb').remove(); d.querySelector(':scope > footer').replaceChildren(...foot); placePage(box, [['.dlgx', '#hubX']]); return done;
 }
 /* the documentation: the two manuals, in the language chosen here; each opens in its own page, to be read beside the editor */
 let docL = '';
@@ -1802,7 +1809,7 @@ async function planOn(dh, files, key){
 /* write: the replaced files first go to a zip in BACKUP (5 kept); each file is read back; on a failure, the files
    already written are put back as they were */
 /* order of writing: what the others need first (script, files used, buttons), then the model, the radio settings last */
-const WRITE_ORDER = {used:0, pkg:1, txt:2, model:3, radio:4};
+const WRITE_ORDER = {used:0, pkg:1, txt:2, model:3, radio:4, gone:5};
 const WRITE_MARK = 'INTERRUPTED.json';   /* in BACKUP while files are being written: found again, it means the writing did not end */
 async function applyPlan(dh, rows, base, bdir, noZip){
   bdir = bdir || BACKUP_DIR;
@@ -1829,7 +1836,7 @@ async function applyPlan(dh, rows, base, bdir, noZip){
   try { await Fsx.write(dh, mark, enc8(JSON.stringify({ts:Date.now(), zip, base, files:todo.map(r => r.path), added:todo.filter(r => !r.old).map(r => r.path)}, null, 1))); }
   catch (e){ throw Object.assign(e, {untouched:true}); }
   const done = [];
-  try { for (const r of todo){ done.push(r); Busy.step(r.path); await Fsx.write(dh, r.path, r.data); } }
+  try { for (const r of todo){ done.push(r); Busy.step(r.path); if (r.gone) await Fsx.remove(dh, r.path); else await Fsx.write(dh, r.path, r.data); } }
   catch (e){
     const lost = [];
     Busy.total(done.length);
@@ -1945,13 +1952,15 @@ async function modelRows(dh, text, treeKey){
     const ytxt = dec8(b), info = MODEL.read(ytxt);
     if (!info.ok || U.modelFile(info.name).toLowerCase() !== S.file.toLowerCase()) continue;
     const path = '/MODELS/' + x.name, okey = treeKey + '|' + path.toLowerCase();
-    const p = MODEL.plan(cfg, U, ytxt, {radioYml, owned:own[okey] || {ls:[], cf:[]}});
+    const p = MODEL.plan(cfg, U, ytxt, {radioYml, owned:own[okey] || {ls:[], cf:[]}, units:barUnits(), auto:true});
     let out = ytxt;
     if (p.changes.length){ out = MODEL.apply(ytxt, p.changes); if (!MODEL.verify(ytxt, out, p.changes)){ p.issues.push({sev:'error', id:'verifyFail'}); p.changes = []; out = ytxt; } }
     rows.push({path, data:p.changes.length ? enc8(out) : b, text:true, old:b, st:p.changes.length ? 'changed' : 'same', n:p.changes.length, elsewhere:false, model:{changes:p.changes, issues:p.issues, okey, name:info.name}});
   }
   return rows;
 }
+/* places in the top bar of EdgeTX on this screen */
+const barUnits = () => RADIO.topbarUnits(+scr().split('x')[0]);
 /* what the editor created in a model: the only things it may change again later */
 function ownRecord(rows){
   const own = ls.get('etxm.own', {});
@@ -1982,6 +1991,13 @@ function modelChangeText(c){
   if (c.id === 'trim') return t('mcTrim', {s:STICK_N()[c.stick], fm:c.fm});
   if (c.id === 'senFM') return t('mcSenFM', {i:c.sen + 1});
   if (c.id === 'screen') return t(c.touch ? 'mcScreenApp' : 'mcScreen1x1', {n:c.n});
+  if (c.id === 'swWarn') return t('mcSwWarn', {sw:c.list.length === 6 ? 'SW1 – SW6' : c.list.join(', ')});
+  if (c.id === 'screenAdd') return [t('mcScreenAdd', {n:c.n}), c.opens ? t('mcScreenOpen') : '', c.total > 1 ? t(c.shift != null ? 'mcScreenShift' : 'mcScreenKeep') : ''].filter(Boolean).join(' ');
+  if (c.id === 'sfScreen') return t('mcSfScreen', {i:c.cf + 1, a:c.a, b:c.b});
+  if (c.id === 'cfScriptOn') return t('mcScriptOn', {i:c.cf + 1});
+  if (c.id === 'cfTouchOn') return t('mcTouchOn', {i:c.cf + 1});
+  if (c.id === 'sfOn') return t('mcSfOn');
+  if (c.id === 'bar') return (c.gone.length ? t('mcBarGone', {list:c.gone.join(', ')}) + ' ' : '') + t('mcBar', {list:[c.page ? t('mcBarPage') : '', c.audio ? t('mcBarAudio') : ''].filter(Boolean).join(', ')});
   return c.id;
 }
 function modelIssueText(i){
@@ -2104,7 +2120,7 @@ function usedPaths(cfg, ytxt, rtxt){
     for (const sc of Object.values(o.screenData || {})) zones(sc && sc.layoutData);
     zones(o.topbarData);
   }
-  return {files:[...files], widgets:[...widgets].filter(n => !/^(SwPage|SwPgNum)$/i.test(n))};
+  return {files:[...files], widgets:[...widgets].filter(n => !/^(SwPage|SwPgNum|SwAudio)$/i.test(n))};
 }
 /* ---------- themes (/THEMES/<folder>/theme.yml): the radio looks its theme up by the NAME written in theme.yml ---------- */
 const themeName = (rtxt) => (/^selectedTheme:[ \t]*"?([^"\r\n]*)"?[ \t]*\r?$/m.exec(rtxt || '') || [])[1] || '';
@@ -2115,7 +2131,8 @@ function themeRead(text){
 }
 async function srcThemes(src){
   const out = [];
-  for (const p of await src.list('/THEMES', true)){
+  let l = []; try { l = await src.list('/THEMES', true); } catch (e) {}   /* a folder that does not answer stops nothing: the theme is said to be missing */
+  for (const p of l){
     const m = /^\/THEMES\/([^/]+)\/theme\.yml$/i.exec(p); if (!m) continue;
     const b = await src.read(p); if (!b || b.length > 20000) continue;
     const x = themeRead(dec8(b)); if (x.name) out.push(Object.assign(x, {folder:m[1]}));
@@ -2142,7 +2159,7 @@ async function readUsed(src, cfg, ytxt, rtxt){
   try { await scriptFiles(src, m, rtxt, add); } catch (e) {}
   /* the theme of the radio: its folder */
   const th = themeName(rtxt);
-  if (th && th !== 'EdgeTX Default'){ const f = (await srcThemes(src)).find(x => x.name === th && !x.fresh); if (!f) m.missing.push('/THEMES (' + th + ')'); else { for (const p of await src.list('/THEMES/' + f.folder)) await add(p); } }
+  if (th && th !== 'EdgeTX Default'){ const f = (await srcThemes(src)).find(x => sameTheme(x.name, th) && !x.fresh); if (!f) m.missing.push('/THEMES (' + th + ')'); else { for (const p of await src.list('/THEMES/' + f.folder)) await add(p); } }
   for (const w of u.widgets) for (const p of await src.list('/WIDGETS/' + w, true)) if (!/\.luac$/i.test(p)) await add(p);
   return m;
 }
@@ -2217,7 +2234,7 @@ async function choosePlace(title, intro){
 }
 
 /* ---------- Import: the set of another place or of a backup replaces the one of the editor ---------- */
-const stText = (st) => t(st === 'same' ? 'wsStSame' : st === 'new' ? 'wsStNew' : st === 'absent' ? 'wsStAbsent' : st === 'keep' ? 'wsStKeep' : 'wsStRepl');
+const stText = (st) => t(st === 'gone' ? 'wsStGone' : st === 'same' ? 'wsStSame' : st === 'new' ? 'wsStNew' : st === 'absent' ? 'wsStAbsent' : st === 'keep' ? 'wsStKeep' : 'wsStRepl');
 function setLine(id, label, path, st, extra){
   return h('li', {class:'xrow st-' + (st === 'absent' || st === 'keep' ? 'same' : st), 'data-ws':id}, h('b', {class:'wslab', text:label}), h('code', {text:path || ''}), h('span', {class:'xst', text:stText(st)}),
     extra && extra.length ? h('ul', {class:'xsub'}, extra.filter(Boolean).map(x => typeof x === 'string' ? h('li', {text:x}) : x)) : null);
@@ -2337,18 +2354,22 @@ async function unstashWork(key, draft){
 
 /* ---------- Save / Export a copy: the whole set, written and read back ---------- */
 /* the set to write, from what the editor holds; withUsed: the files used, read in the working place */
-async function outSet(withUsed){
+/* the model to write: the one held, and what EdgeTX Switcher needs in it. o: {bar:{page, audio}} the indicators chosen, or {auto:true} */
+function modelOut(m, o){
+  const own = ls.get('etxm.own', {}), okey = Struct.key() + '|' + m.path.toLowerCase(), p = MODEL.plan(S.cfg, U, m.text, Object.assign({radioYml:W.radio || '', owned:own[okey] || {ls:[], cf:[]}, units:barUnits()}, o));
+  let out = m.text;
+  if (p.changes.length){ const x = MODEL.apply(m.text, p.changes); if (MODEL.verify(m.text, x, p.changes)) out = x; else { p.issues.push({sev:'error', id:'verifyFail'}); p.changes = []; } }
+  let R = null; try { R = ETXYAML.read(out, {kind:'model'}); } catch (e) {}
+  return {p, out, ok:!!R && R.known && !ETXYAML.serious(R.issues).length};
+}
+async function outSet(withUsed, opt){
   const text = await readyText(); if (text === null) return null;
   const files = []; let mplan = null, mout = null;
   files.push({path:SWDIR + S.file, data:enc8(text), text:true, kind:'txt'});
   const m = MV.getSet();
   if (m){
-    const own = ls.get('etxm.own', {}), okey = Struct.key() + '|' + m.path.toLowerCase();
-    mplan = MODEL.plan(S.cfg, U, m.text, {radioYml:W.radio || '', owned:own[okey] || {ls:[], cf:[]}});
-    mout = m.text;
-    if (mplan.changes.length){ const o = MODEL.apply(m.text, mplan.changes); if (MODEL.verify(m.text, o, mplan.changes)) mout = o; else { mplan.issues.push({sev:'error', id:'verifyFail'}); mplan.changes = []; } }
-    let R = null; try { R = ETXYAML.read(mout, {kind:'model'}); } catch (e) {}
-    if (!R || !R.known || ETXYAML.serious(R.issues).length) return {stop:t('wsBadModel', {path:m.path})};
+    const mo = modelOut(m, opt || {auto:true}); mplan = mo.p; mout = mo.out;
+    if (!mo.ok) return {stop:t('wsBadModel', {path:m.path})};
     files.push({path:m.path, data:enc8(mout), text:true, kind:'model', mname:m.name, model:{changes:mplan.changes, issues:mplan.issues, name:m.path.split('/').pop(), whole:true}});
   }
   const rad = radioOut();
@@ -2373,33 +2394,72 @@ function setRows(rows, o){
   if (mo){
     if (mo.st === 'changed' && mo.old && MV.diffNames){ const d = MV.diffNames(dec8(mo.data), dec8(mo.old)); const s = [d.groups.join(', '), d.parts.join(', ')].filter(Boolean).join(' ; '); if (s) mExtra.push(t('wsModelParts', {list:s})); }
     for (const c of mergeSw(mo.model.changes)) mExtra.push(modelChangeText(c));
-    for (const i of mo.model.issues) mExtra.push(h('li', {class:'mi ' + i.sev, text:modelIssueText(i)}));
+    for (const i of mo.model.issues) if (o.auto || i.sev !== 'error') mExtra.push(h('li', {class:'mi ' + i.sev, text:modelIssueText(i)}));
     const tr = trimsOff(mo.model); if (tr.length) mExtra.push(h('li', {class:'mi warn trimwarn', text:t('trimWarn', {s:tr.join(', ')})}));
   }
   const ust = !us.length ? 'absent' : us.every(r => r.st === 'same') ? 'same' : us.some(r => r.st === 'changed') ? 'changed' : 'new', un = st => us.filter(r => r.st === st).length;
   return h('ul', {class:'xplan', id:'wsList'},
     setLine('pkg', t('wsPkg'), SWDIR, pst, pst === 'same' ? [t('wsPkgSame', {v:SWPKG.version})] : pst === 'changed' ? [t('wsPkgUpd', {a:o.inst, v:SWPKG.version, n:pk.filter(r => r.st !== 'same').length})] : pst === 'new' ? [t('wsPkgNew', {v:SWPKG.version})] : [t('inNone')]),
     tx ? setLine('txt', t('wsTxt'), tx.path, tx.st, tx.st === 'changed' && tx.n ? [t('stChanged', {n:tx.n})] : []) : null,
+    by('gone').map(r => setLine('gone', t('wsGone'), r.path, 'gone')),
     mo ? setLine('model', t('wsModel'), mo.path, mo.st, mExtra) : lone.length ? lone.map(rowLine) : setLine('model', t('wsModel'), '', 'absent', [t('wsNoModelSet')]),
     ra ? setLine('radio', t('wsRadio'), ra.path, ra.st, []) : o.radioSame ? setLine('radio', t('wsRadio'), '/RADIO/radio.yml', 'same', [t('wsRadSameSet')]) : setLine('radio', t('wsRadio'), '/RADIO/radio.yml', o.radioNote ? 'keep' : 'absent', o.radioNote ? [o.radioNote] : []),
     setLine('used', t('wsUsed'), '', ust, us.length ? [t('wsUsedCount', {a:un('new'), b:un('changed'), c:un('same')}), ...us.filter(r => r.st !== 'same').slice(0, 15).map(r => r.path)] : []));
 }
+/* where EdgeTX Switcher goes on the radio: the number of its screen among those of the pilot, and the two indicators of the top bar, drawn as they will be */
+const barAsks = (p) => !!p && !p.issues.some(i => i.id === 'noScreen') && ((p.place && p.place.total > 1) || (p.bar && (p.bar.page.can || p.bar.audio.can)));
+function barBox(p, pick){
+  const b = p.bar && (p.bar.page.can || p.bar.audio.can) ? p.bar : null, q = p.place && p.place.total > 1 ? p.place : null, bad = !!b && !b.ok;
+  const sel = (o) => pick(Object.assign({at:p.place ? p.place.at : 0}, p.bar ? {bar:{page:p.bar.page.on, audio:p.bar.audio.on}, drop:p.bar.gone.map(z => z.i)} : {}, o));
+  const one = (k) => b[k].can ? h('label', {class:'wsopt'}, h('input', {type:'checkbox', id:'bar_' + k, checked:b[k].on, on:{change:(e) => sel({bar:Object.assign({page:b.page.on, audio:b.audio.on}, {[k]:e.target.checked})})}}), h('span', {text:t(k === 'page' ? 'barPage' : 'barAudio')})) : null;
+  let k = 0; const nums = q ? [...Array(q.total).keys()].map(i => i + 1) : [], drop = b ? b.gone.map(z => z.i) : [], cut = !!b && b.short;
+  const cell = (z) => { const free = !z.put && z.name && !z.own && cut, c = z.put ? 'put' : z.name ? '' : 'free', x = z.name === 'SwPgNum' && z.put ? '1/' + S.cfg.pages.length : z.name === 'SwAudio' && z.put ? 'AUDIO ON' : z.name, st = 'flex:' + z.w + ' 1 0';
+    return free ? h('button', {type:'button', class:'take', style:st, 'data-drop':String(z.i), title:t('barTake', {name:z.name}), 'aria-label':t('barTake', {name:z.name}), on:{click:() => sel({drop:drop.concat(z.i)})}}, h('span', {text:x}), h('i', {text:'✕'})) : h('span', {class:c, style:st, text:x}); };
+  return h('fieldset', {class:'wsbar' + (bad ? ' bad' : ''), id:'wsBar'}, h('legend', {text:t('barOn')}),
+    q ? h('span', {class:'lab', id:'scrLab', text:t('scrWhere')}) : null,
+    q ? h('div', {class:'scrrow', role:'group', 'aria-labelledby':'scrLab'}, nums.map(i => { const mine = i === q.at, w = mine ? t('scrBtns') : q.others[k++].join(', ') || t('scrEmpty'); return h('button', {type:'button', id:'scrAt' + i, class:mine ? 'put' : '', 'aria-pressed':String(mine), title:mine ? '' : t('scrPut', {n:i}), on:{click:() => { if (!mine) sel({at:i}); }}}, h('b', {text:String(i)}), h('small', {text:w})); })) : null,
+    b ? h('span', {class:'lab', text:t('barT')}) : null,
+    b ? h('div', {class:'barrow' + (cut ? ' cut' : ''), role:'group', 'aria-label':t('barRoom', {need:b.need(), free:b.free, units:b.units})}, h('i', {class:'barlogo'}), (b.out || b.zones).map(cell)) : null,
+    b && b.gone.length ? h('div', {class:'bargone', id:'barGone'}, h('span', {text:t('barGone')}), b.gone.map(z => h('button', {type:'button', class:'btn small', 'data-back':String(z.i), title:t('barBack', {name:z.name}), text:z.name + ' ↩', on:{click:() => sel({drop:drop.filter(i => i !== z.i)})}}))) : null,
+    b ? h('div', {class:'baropt'}, one('page'), one('audio')) : null,
+    !b ? null : bad ? h('p', {class:'warn', id:'barFull', role:'alert', text:t('barFull', {need:b.need(), free:b.free, units:b.units})}) : h('p', {class:'barroom', id:'barFree', text:t('barRoom', {need:b.need(), free:b.free, units:b.units})}));
+}
+/* the radio there is of another kind: the buttons are read as it would read them (its screen, its keys) */
+function otherRadio(y){
+  const b = boardOf(y || ''), mine = setBoard() || radioDef().board; if (!b || b === mine || b === radioDef().board) return [];
+  const d = U.RADIOS.find(x => x.board === b); if (!d) return [t('fixRadioNo', {name:b})];
+  let e = null; try { e = RADIO.load(S.text, d, d.scr).err; } catch (x) { e = {msg:String(x && x.message || x)}; }
+  return e ? [t('fixRadio', {name:d.brand + ' ' + d.model, why:e.msg})] : [];
+}
+/* after the copy to a radio: which model to choose there, and which screen has the buttons (EdgeTX opens on another one) */
+function whereButtons(l, y){
+  const cur = y ? '/models/' + currentModel(y).toLowerCase() : '', row = l.find(r => r.path.toLowerCase() === cur) || l[0]; if (!row || !y) return [];
+  const m = MODEL.read(dec8(row.data)), k = Object.keys(m.scr).sort((a, b) => a - b).findIndex(i => Object.values((((m.scr[i] || {}).layoutData || {}).zones) || {}).some(z => z.widgetName === 'SwPage'));
+  return k < 0 ? [] : [currentModel(y) && row.path.toLowerCase() !== cur ? t('wsNextModel', {m:m.name || S.file.replace(/\.txt$/i, '')}) : '', k ? t('wsNextAt', {n:k + 1}) : t('wsNextFirst')];
+}
+/* what the editor cannot put right by itself: said first; the copy to the radio waits, the project can be saved */
+const stopBox = (list, place) => list.length ? h('div', {class:'wsstop', id:'wsFix', role:'alert'}, h('b', {text:t(place ? 'fixPlace' : 'fixT')}), h('ul', null, list.map(x => h('li', {text:x})))) : null;
 async function writeSetTo(hd, chk, dname, dkey, asPlace, opts){
   opts = opts || {};   /* auto: after an import, already confirmed: no second question */
   const gate = await editorGate(); if (!gate) return false;
-  const set = await outSet(!asPlace); if (!set) return false;
+  const set = await outSet(!asPlace, opts.auto ? {auto:true} : {}); if (!set) return false;
   const title = t(asPlace ? 'wsSaveT' : 'wsCopyT', {name:dname});
   if (set.stop){ await dialog(title, h('p', {class:'warn', id:'wsStop', text:set.stop})); return; }
   if (!(await grant(hd))){ await dialog(title, h('p', {text:t('exPerm', {name:dname})})); return; }
   Busy.open(t('bzRead', {name:dname}), 'read');
   let rows = [], stop = null, radioNote = '', inst = null, radioSame = false, radioDiff = null, radioDest = null, radioOwn = false, newRadio = false, oldEtx = null; const sv = await structVer();
+  let there = '', tooOld = '';
   try {
+    /* the radio there: its own switch of the special functions, and its EdgeTX (the widget needs 2.12) */
+    if (!asPlace){ const rt = await Fsx.read(hd, '/RADIO/radio.yml').catch(() => null); if (rt){ there = dec8(rt); const v = semverOf(there); if (v && verCmp(v.split('.').slice(0, 2).join('.'), '2.12') < 0) tooOld = v; } }
     let files = set.files;
     const mf = files.find(f => f.kind === 'model');
+    if (mf && there){ const mo = modelOut(set.model, Object.assign({radioThere:there}, opts.auto ? {auto:true} : {})); if (mo.ok){ set.mplan = mo.p; set.mout = mo.out; mf.data = enc8(mo.out); mf.model.changes = mo.p.changes; mf.model.issues = mo.p.issues; } }
     if (mf && !asPlace){
       /* the model of this name there, else the same file name, unless another model has it */
       const dl = await treeModels(hd) || [], same = modelFor(dl, S.file);
-      if (same) mf.path = same.path;
+      if (opts.into && opts.into.path) mf.path = opts.into.path;
+      else if (same) mf.path = same.path;
       else { const other = dl.find(x => x.path.toLowerCase() === mf.path.toLowerCase()); if (other) stop = t('cpTaken', {path:mf.path, name:dname, other:other.name || '—', file:S.file}); }
     }
     const rf = files.find(f => f.kind === 'radio');
@@ -2425,16 +2485,18 @@ async function writeSetTo(hd, chk, dname, dkey, asPlace, opts){
         else { radioDiff = cmp.list; radioDest = dec8(ob); }
       } }
     inst = await swInstalled(hd);
-    rows = await planOn(hd, files, dkey);
+    rows = await planOn(hd, files, dkey); if (opts.into && opts.into.gone) rows.push(await goneRow(hd, opts.into.gone));
     if (!mf) rows = rows.concat(await modelRows(hd, set.text, asPlace ? Struct.key() : 'dest:' + dkey));
     for (const r of rows) if (r.kind === 'model') r.model.okey = (asPlace ? Struct.key() : 'dest:' + dkey) + '|' + r.path.toLowerCase();
   } catch (e){ await Busy.close(); await dialog(title, h('p', {text:t('impReadErr', {e:e.message || e})})); return; }
   await Busy.close();
   if (stop){ await dialog(title, h('p', {class:'warn', id:'wsStop', text:stop})); return; }
-  const list = setRows(rows, {inst, radioNote, radioSame});
+  /* what stops EdgeTX Switcher on the radio and cannot be put right here */
+  const fixes = opts.auto ? [] : [...new Set((tooOld ? [t('fixOld', {v:tooOld})] : []).concat(otherRadio(there)).concat(rows.flatMap(r => r.model ? r.model.issues.filter(i => i.sev === 'error').map(modelIssueText) : [])))], fixBad = !asPlace && fixes.length > 0; if (tooOld) oldEtx = null;
+  let list = setRows(rows, {inst, radioNote, radioSame, auto:opts.auto});
   const todo = rows.filter(r => r.st !== 'same');
   if (!todo.length){
-    if (!opts.auto) await dialog(title, [h('p', {id:'wsAllSame', text:t('wsAllSame', {name:dname})}), list, h('div', {class:'hint wsnotes'}, gateLine(gate))]);
+    if (!opts.auto) await dialog(title, [h('p', {id:'wsAllSame', text:t('wsAllSame', {name:dname})}), stopBox(fixes, asPlace), list, h('div', {class:'hint wsnotes'}, gateLine(gate))]);
     if (asPlace){ await afterPlaceSave(set, rows); refresh('all'); }
     return true;
   }
@@ -2455,7 +2517,16 @@ async function writeSetTo(hd, chk, dname, dkey, asPlace, opts){
   /* the radio settings differ: shown one by one, and the user chooses (nothing preselected) */
   let radioPick = null, etxOk = !oldEtx;
   const goBtn = () => document.querySelector('#modal footer .btn.pri');
-  const ready = () => { const b = goBtn(); if (b) b.disabled = !(etxOk && (!radioDiff || radioPick)); };
+  const ready = () => { const b = goBtn(); if (b) b.disabled = !(etxOk && (!radioDiff || radioPick) && !barBad() && !fixBad); };
+  /* the indicators of the top bar: asked here, with the room there is; the model to write follows the answer at once */
+  const mrw = rows.find(r => r.kind === 'model'), barBad = () => !!mrw && !opts.auto && !!set.mplan && !!set.mplan.bar && !set.mplan.bar.ok;
+  const barPick = (sel) => {
+    const mo = modelOut(set.model, Object.assign({radioThere:there}, sel)); if (!mo.ok) return; set.mplan = mo.p; set.mout = mo.out; mrw.data = enc8(mo.out); mrw.model.changes = mo.p.changes; mrw.model.issues = mo.p.issues;
+    if (mrw.old){ const same = sameBytes(mrw.old, mrw.data); mrw.st = same ? 'same' : 'changed'; mrw.n = same ? 0 : diffLines(dec8(mrw.old), mo.out); }
+    const l2 = setRows(rows, {inst, radioNote, radioSame, auto:opts.auto}), b2 = barBox(mo.p, barPick), had = document.activeElement && document.activeElement.id; list.replaceWith(l2); list = l2; const b0 = document.getElementById('wsBar'); if (b0) b0.replaceWith(b2); const f = had && document.getElementById(had); if (f) f.focus(); ready();
+  };
+  if (mrw && !opts.auto && barAsks(set.mplan)){ body.splice(1, 0, barBox(set.mplan, barPick)); setTimeout(ready, 0); }
+  if (fixes.length){ body.splice(1, 0, stopBox(fixes, asPlace)); setTimeout(ready, 0); }
   if (oldEtx){
     body.splice(2, 0, h('div', {class:'wsradio', id:'wsOldEtx'}, h('p', {class:'warn', text:t('wsOldEtx', {name:dname, a:oldEtx.there, b:oldEtx.model})}),
       h('label', {class:'wsopt'}, h('input', {type:'checkbox', id:'wsOldEtxOk', on:{change:(e) => { etxOk = e.target.checked; ready(); }}}), t('wsOldEtxOk'))));
@@ -2472,7 +2543,7 @@ async function writeSetTo(hd, chk, dname, dkey, asPlace, opts){
   if (opts.auto && !oldEtx) radioPick = radioDiff ? 'replace' : null;
   else {
     if (!(await dialog(title, body, [{l:t('cancel'), v:null}, {l:t('wsWriteGo', {name:dname}), v:true, pri:true}]))) return false;
-    if ((radioDiff && !radioPick) || !etxOk) return false;
+    if ((radioDiff && !radioPick) || !etxOk || barBad() || fixBad) return false;
   }
   if (radioPick === 'keep'){ rows = rows.filter(r => r.kind !== 'radio'); if (asPlace) set.keptRadio = radioDest; }
   logAdd('info', radioDiff ? t('wsRadLog', {c:radioPick, n:radioDiff.length}) : t('wsRadLogNone'));
@@ -2486,7 +2557,7 @@ async function writeSetTo(hd, chk, dname, dkey, asPlace, opts){
   if (asPlace) await afterPlaceSave(set, rows);
   else { try { if (Struct.root && await Struct.root.isSameEntry(hd)){ Struct.dirs = new Map(); chSrc.key = ''; } } catch (e) {} }
   logAdd('info', t('exDone', {name:dname, n:res.n}));
-  await Busy.done([t(opts.auto ? 'wsImpWritten' : asPlace ? 'wsSaved' : 'wsCopied', {name:dname, n:res.n, place:Struct.say() || '—'}), res.zip ? t('exBackupDone', {dir:res.zip.replace(/\/[^/]+$/, '')}) : '', t('mvGround')]);
+  await Busy.done([t(opts.auto ? 'wsImpWritten' : asPlace ? 'wsSaved' : 'wsCopied', {name:dname, n:res.n, place:Struct.say() || '—'})].concat(asPlace || opts.auto ? [] : whereButtons(rows.filter(r => r.model), there), [res.zip ? t('exBackupDone', {dir:res.zip.replace(/\/[^/]+$/, '')}) : '', t('mvGround')]));
   refresh('all'); if (MV.on) MV.render();
   return true;
 }
@@ -2516,7 +2587,8 @@ async function saveCopy(){
   if (!Struct.canPick()){ await dialog(t('exCopy'), [h('p', {text:t('wsNoFsa')})]); return; }
   const p = await choosePlace(t('wsCopyChoose'), t('wsCopyChooseIntro')); if (!p) return;
   if (p.same){ const r = await dialog(t('exCopy'), h('p', {id:'wsSamePlace', text:t('wsCopyIsPlace', {name:p.name})}), [{l:t('cancel'), v:null}, {l:t('exSave'), v:'save', pri:true}]); if (r === 'save') return saveHere(); return; }
-  return writeSetTo(p.hd, p.chk, p.name, p.d.id, false);
+  const into = await copyInto(p.hd, p.name); if (!into) return;
+  return writeSetTo(p.hd, p.chk, p.name, p.d.id, false, {into});
 }
 
 /* ---------- complete backup: one .tar.gz file with the whole set, in the layout of the SD card ---------- */
@@ -2637,19 +2709,19 @@ async function readArchive(file){
 /* ---------- the two menus of the top bar, the same on every page ---------- */
 const xopt = (close, id, ic, title, sub, v, dis, kbd) => h('button', {class:'xopt', id, disabled:!!dis, on:{click:() => close(v)}}, h('span', {class:'xic', svg:ic}),
   h('span', {class:'xtx'}, h('b', {text:title}), h('small', {text:sub})), kbd ? h('kbd', {text:kbd}) : null);
-function placeBar(){
+function placeBar(pen){
   const m = MV.getSet();
-  return h('div', {class:'wsplace', id:'wsPlaceNow'}, h('b', {text:m ? m.name || baseName(S.file) : baseName(S.file)}), Struct.ok() ? h('span', {class:'wpath'}, rootSign(false), pathEl(Struct.rec || {name:Struct.name, hd:Struct.root})) : null,
+  return h('div', {class:'wsplace', id:'wsPlaceNow'}, h('span', {class:'wpname'}, h('b', {text:m ? m.name || baseName(S.file) : baseName(S.file)}), pen ? h('button', {type:'button', class:'xforget', id:'oRename', title:t('rnT'), 'aria-label':t('rnT'), svg:SVG.edit, on:{click:pen}}) : null), Struct.ok() ? h('span', {class:'wpath'}, rootSign(false), pathEl(Struct.rec || {name:Struct.name, hd:Struct.root})) : null,
     S.cfg ? h('small', {text:anyDirty() ? t('wsUnsaved') : t('wsAllSaved')}) : null);
 }
 async function openMenu(){
   if (demoStop()) return;
   await needSD(); let many = false; try { many = !!S.cfg && placeOk() && (await srcStruct().list('/MODELS')).filter(p => /\.ya?ml$/i.test(p) && !/\/labels\.ya?ml$/i.test(p)).length > 1; } catch (e) {}
   const go = (close, id, ic, l, v) => h('button', {class:'xopt', id, on:{click:() => close(v)}}, h('span', {class:'xic', svg:ic}), h('span', {class:'xtx'}, h('b', {text:l}))), here = !!S.cfg && placeOk();
-  const r = await dialog(t('pjMenu'), (close) => h('div', {class:'xmenu', id:'wsOpenMenu'}, S.cfg ? placeBar() : null,
-    many ? go(close, 'oModel', SVG.model, t('pjModelT'), changeModel) : null,
+  const r = await dialog(t('pjMenu'), (close) => h('div', {class:'xmenu', id:'wsOpenMenu'}, S.cfg ? placeBar(here && MV.getSet() ? () => close(renameModel) : null) : null,
+    many ? go(close, 'oModel', SVG.model, t('pjModelT'), changeModel) : null, here ? go(close, 'oNewModel', SVG.plus, t('nmT'), newModel) : null, here ? h('hr', {class:'xsep'}) : null,
     go(close, 'oPlace', SVG.open, t('pjChangeT'), changeProject), go(close, 'oNew', SVG.plus, t('pjNew'), newProject),
-    here ? go(close, 'iFrom', SVG.mport, t('pjUpdate'), importPlace) : null, S.cfg ? go(close, 'oHist', SVG.hist, t('hsH'), openHist) : null), [{l:t('cancel'), v:null}], {nolog:true, noinput:true});
+    here ? go(close, 'iFrom', SVG.radio, t('pjUpdate'), importPlace) : null, S.cfg ? go(close, 'oHist', SVG.hist, t('hsH'), openHist) : null), [{l:t('cancel'), v:null}], {nolog:true, noinput:true});
   if (r) return r();
 }
 /* the three histories: the settings file, the model, the copies made before each writing */
@@ -2659,38 +2731,94 @@ async function openHist(){
     placeOk() ? go(close, 'hAuto', SVG.undo, t('hsAuto'), restoreBackup) : null), [{l:t('cancel'), v:null}], {nolog:true, noinput:true});
   if (r) return r();
 }
-/* another drone with the same settings: a second EdgeTX model and its buttons file, under a new name, in the working
-   place. Nothing that exists is changed; the radio adds the model to its list by itself (modelslist.cpp) */
-async function duplicateSet(){
-  if (demoStop()) return;
-  if (anyDirty()){ if (!(await dialog(t('dupT'), h('p', {id:'dupDirty', text:t('dupDirty')}), [{l:t('cancel'), v:false}, {l:t('exSave'), v:true, pri:true}]))) return; await saveHere(); if (anyDirty()) return; }
-  const set = await outSet(false); if (!set) return;
-  if (set.stop || !set.model){ await dialog(t('dupT'), h('p', {class:'warn', text:set.stop || t('dupNoModel')})); return; }
-  if (!(await grant(Struct.root))){ await dialog(t('dupT'), h('p', {text:t('exPerm', {name:Struct.say()})})); return; }
-  Busy.open(t('bzRead', {name:Struct.say()}), 'read'); let models = [], names = [], txts = [];
-  try { models = await treeModels(Struct.root) || []; const d = await Fsx.get(Struct.root, 'MODELS'); names = [...(await Fsx.kids(d)).keys()]; txts = (await srcStruct().list(SWDIR)).map(p => p.split('/').pop().toLowerCase()); }
-  finally { await Busy.close(); }
-  const pad = names.some(n => /^model0\d\.yml$/.test(n)) ? 2 : 1; let k = 1; while (names.some(n => { const m = /^model(\d+)\.yml$/.exec(n); return m && +m[1] === k; })) k++;
-  const path = '/MODELS/model' + String(k).padStart(pad, '0') + '.yml';
-  const inp = h('input', {class:'in', id:'dupName', maxlength:15, value:'', 'aria-label':t('dupName'), on:{input:() => ready()}}), why = h('p', {class:'hint warn', id:'dupWhy'});
-  const bad = () => { const n = inp.value.trim(); return !n ? ' ' : !/^[A-Za-z0-9 _.+#-]{1,15}$/.test(n) ? t('dupBad') : txts.includes(U.modelFile(n).toLowerCase()) || models.some(m => U.modelFile(m.name).toLowerCase() === U.modelFile(n).toLowerCase()) ? t('dupTaken') : ''; };
-  const ready = () => { const w = bad(); why.textContent = w.trim(); const b = $('#modal footer .btn.pri'); if (b) b.disabled = !!w; }; setTimeout(ready, 0);
-  const name = await dialog(t('dupT'), [h('p', {text:t('dupLead', {name:set.model.name || S.file, place:Struct.say(), file:path.split('/').pop()})}), h('div', {class:'f'}, h('label', {text:t('dupName')}), inp, why), h('p', {class:'hint', text:t('dupHint')})],
-    [{l:t('cancel'), v:null}, {l:t('dupGo'), v:() => bad() ? null : inp.value.trim(), pri:true}]);
-  if (!name) return;
-  const y = MODEL.apply(set.mout, [{set:[{path:['header', 'name'], v:'"' + name + '"'}]}]), file = U.modelFile(name); let R = null; try { R = ETXYAML.read(y, {kind:'model'}); } catch (e) {}
-  if (!R || !R.known || ETXYAML.serious(R.issues).length || MODEL.read(y).name !== name){ await dialog(t('dupT'), h('p', {class:'warn', text:t('wsBadModel', {path})})); return; }
-  Busy.open(t('bzWrite', {name:Struct.say()}), 'write'); let res;
-  try {
-    const rows = await planOn(Struct.root, [{path, data:enc8(y), text:true, kind:'model'}, {path:SWDIR + file, data:enc8(set.text), text:true, kind:'txt'}], Struct.key());
-    if (rows.some(r => r.old)) throw Object.assign(new Error(t('exMoved', {file:rows.find(r => r.old).path})), {untouched:true});
-    res = await applyPlan(Struct.root, rows, name, SWDIR + 'BACKUP');
-  } catch (e){ await Busy.fail([failText(e)]); return; }
-  { const own = ls.get('etxm.own', {}), a = own[Struct.key() + '|' + set.model.path.toLowerCase()]; if (a){ own[Struct.key() + '|' + path.toLowerCase()] = JSON.parse(JSON.stringify(a)); ls.set('etxm.own', own); } }
-  Struct.dirs = new Map(); logAdd('info', t('dupDone', {name, file:path.split('/').pop(), txt:file}));
-  await Busy.done([t('dupDone', {name, file:path.split('/').pop(), txt:file})]);
-  if (!(await dialog(t('dupT'), h('p', {id:'dupOpenQ', text:t('dupOpenQ', {name})}), [{l:t('dupStay'), v:false}, {l:t('dupOpen', {name}), v:true, pri:true}]))) return;
-  await openAgain(file);
+/* ---------- a new model in the project: from a model of the project, from a profile, or empty. The same window for the menu and
+   for a new project; the EdgeTX model and its settings are always made together, under one name ---------- */
+/* what is written of a name: the settings file it gives must be free; but: the model that bears it now */
+function nameBad(n, T, but){
+  if (!n) return ' '; if (!NEWMODEL.okName(n)) return t('dupBad');
+  const f = U.modelFile(n).toLowerCase(), own = but ? fileOfModel(but).toLowerCase() : ''; return f !== own && (T.txts.has(f) || T.models.some(m => m !== but && fileOfModel(m).toLowerCase() === f)) ? t('dupTaken') : '';
+}
+const specSay = (s) => s.how === 'copy' ? t('npSumCopy', {m:s.m.name || s.m.file}) : s.how === 'profile' ? t('npSumProfile', {p:s.q.name}) : t('npSumEmpty');
+/* → {name, how: 'copy' | 'profile' | 'new', m, q} or null */
+async function askModel(T, was, now){
+  const s = Object.assign({name:'', how:'', m:now || T.models[0] || null, q:null}, was || {}), lender = now || T.models[0];
+  for (;;){
+    const v = await dialog(t('nmT'), (close) => {
+      const why = h('p', {class:'hint warn', id:'nmWhy'}), go = () => { const n = inp.value.trim(), w = nameBad(n, T); s.name = n; why.textContent = w.trim(); const b = $('#modal footer .btn.pri'); if (b) b.disabled = !!w || !s.how || (s.how === 'profile' && !s.q) || (s.how === 'copy' && !s.m); };
+      const inp = h('input', {class:'in', id:'nmName', maxlength:15, value:s.name, autocomplete:'off', on:{input:go}}); setTimeout(go, 0);
+      const opt = (how, l, sub, x) => h('div', {class:'nmopt'}, h('label', {class:'wsopt'}, h('input', {type:'radio', name:'nmhow', value:how, id:'nm_' + how, checked:s.how === how, on:{change:() => { s.how = how; if (how === 'profile'){ close('profile'); return; } if (sel) sel.disabled = how !== 'copy'; go(); }}}), h('span', null, h('b', {text:l}), h('small', {text:sub}))), x || null);
+      const sel = T.models.length ? h('select', {class:'sel', id:'nmSel', 'aria-label':t('nmCopy'), disabled:s.how !== 'copy', on:{change:(e) => { s.m = T.models[+e.target.value]; }}}, T.models.map((m, i) => h('option', {value:i, selected:m === s.m, text:m.name || m.file}))) : null;
+      return h('div', {class:'nmbox', id:'nmBox'}, h('div', {class:'f'}, h('label', {for:'nmName', text:t('pjModelName')}), inp, why),
+        h('div', {role:'radiogroup', 'aria-label':t('nmFrom'), class:'npconf'}, h('span', {class:'lab', text:t('nmFrom')}), sel ? opt('copy', t('nmCopy'), t('nmCopySub'), sel) : null, opt('profile', t('pjProfile') + (s.q ? ' : ' + s.q.name : ''), t('nmProfileSub')), opt('new', t('nmEmpty'), t('nmEmptySub'))),
+        lender && NEWMODEL.lend(lender.text).module.length ? h('p', {class:'hint', id:'nmModule', text:t('nmModule', {name:lender.name || lender.file})}) : null);
+    }, [{l:t('cancel'), v:null}, {l:t(was !== undefined ? 'npNext' : 'nmGo'), v:() => nameBad(s.name, T) ? 'again' : 'ok', pri:true}], {nolog:true, noinput:!!s.name});
+    if (!v) return null; if (v === 'ok') return s;
+    if (v === 'profile'){ const q = await askProfile(T.radio); if (q) s.q = q; else if (!s.q) s.how = ''; }
+  }
+}
+/* its two files, checked. lender: the model whose RF module and button screen serve the new one */
+async function buildModel(src, T, s, lender){
+  const nums = T.files.map(n => /^model(\d+)\.yml$/i.exec(n)).filter(Boolean), pad = nums.some(x => /^0\d$/.test(x[1])) || (!nums.length && /model00/.test(newModelPath(T))) ? 2 : 1;
+  let k = pad === 2 && !nums.length ? 0 : 1; while (nums.some(x => +x[1] === k)) k++; const path = '/MODELS/model' + String(k).padStart(pad, '0') + '.yml', file = U.modelFile(s.name); lender = lender || T.models[0];
+  let y, text, out = null;
+  if (s.how === 'copy'){ y = MODEL.apply(s.m.text, [{set:[{path:['header', 'name'], v:'"' + s.name + '"'}]}]); const b = T.txt(s.m) ? await src.read(T.txt(s.m)) : null; text = b ? decode(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)) : blankTxt(); }
+  else { y = NEWMODEL.text(s.name, semverOf(lender ? lender.text : '') || semverOf(T.radio), lender && lender.text); if (s.how === 'profile'){ out = buildProfile(s.q, s.name, y, T.radio); text = out.text; } else text = blankTxt(); }
+  let R = null; try { R = ETXYAML.read(y, {kind:'model'}); } catch (e) {}
+  if (!R || !R.known || ETXYAML.serious(R.issues).length || MODEL.read(y).name !== s.name){ await dialog(t('nmT'), h('p', {class:'warn', text:t('wsBadModel', {path})})); return null; }
+  return {path, file, out, files:new Map([[path.toLowerCase(), {path, data:enc8(y), text:true, kind:'model'}], [(SWDIR + file).toLowerCase(), {path:SWDIR + file, data:enc8(text), text:true, kind:'txt'}]])};
+}
+async function newModel(){
+  if (demoStop() || !placeOk() || !(await confirmLoseChanges())) return;
+  if (!(await grant(Struct.root))){ await dialog(t('nmT'), h('p', {text:t('exPerm', {name:Struct.say()})})); return; }
+  const src = srcStruct(), T = await readTree(src), now = T.models.find(m => fileOfModel(m).toLowerCase() === S.file.toLowerCase()), s = await askModel(T, undefined, now); if (!s) return;
+  const g = await buildModel(src, T, s, now); if (!g) return; let ok = false;
+  Busy.open(t('bzWrite', {name:Struct.say()}), 'write');
+  try { const rows = await planOn(Struct.root, [...g.files.values()], Struct.key()); if (rows.some(r => r.old)) throw Object.assign(new Error(t('exMoved', {file:rows.find(r => r.old).path})), {untouched:true}); await applyPlan(Struct.root, rows, s.name, SWDIR + 'BACKUP'); ok = true; } catch (e){ await Busy.fail([failText(e)]); }
+  if (!ok) return;
+  if (s.how === 'copy') ownCopy(s.m.path, g.path);
+  Struct.dirs = new Map(); dropDraft(); const say = t('nmDone', {name:s.name, file:g.path.split('/').pop(), txt:g.file}); logAdd('info', say); await Busy.close();
+  MV.clearSet(); await openAgain(g.file); toast(say); if (g.out) await profileSummary(g.out, g.file);
+}
+/* what the editor made in a model, it may still change in its copy */
+function ownCopy(a, b){ const own = ls.get('etxm.own', {}), x = own[Struct.key() + '|' + a.toLowerCase()]; if (x){ own[Struct.key() + '|' + b.toLowerCase()] = JSON.parse(JSON.stringify(x)); ls.set('etxm.own', own); } }
+
+/* ---------- another name for the model: the radio finds the settings by the name of the model, so both change together ---------- */
+async function renameModel(){
+  if (demoStop() || !placeOk() || !MV.getSet() || (MV.on && MV.guard())) return;
+  const src = srcStruct(); let T = await readTree(src), m = T.models.find(x => x.path.toLowerCase() === MV.getSet().path.toLowerCase()); if (!m) return;
+  const dirty = anyDirty(), why = h('p', {class:'hint warn', id:'rnWhy'}), go = () => { const n = inp.value.trim(), w = nameBad(n, T, m); why.textContent = w.trim(); const b = $('#modal footer .btn.pri'); if (b) b.disabled = !!w || n === m.name; }, inp = h('input', {class:'in', id:'rnName', maxlength:15, value:m.name, autocomplete:'off', on:{input:go}}); setTimeout(() => { go(); inp.select(); }, 40);
+  const name = await dialog(t('rnT'), [h('div', {class:'f'}, h('label', {for:'rnName', text:t('pjModelName')}), inp, why), h('p', {class:'hint', text:t('rnWhat')}), dirty ? h('p', {class:'hint', id:'rnDirty', text:t('rnDirty')}) : null], [{l:t('cancel'), v:null}, {l:t(dirty ? 'rnSaveGo' : 'rnGo'), v:() => nameBad(inp.value.trim(), T, m) ? null : inp.value.trim(), pri:true}], {nolog:true});
+  if (!name || name === m.name) return;
+  if (dirty){ await saveHere(); if (anyDirty()) return; T = await readTree(src); m = T.models.find(x => x.path.toLowerCase() === m.path.toLowerCase()); if (!m) return; }
+  if (!(await grant(Struct.root))){ await dialog(t('rnT'), h('p', {text:t('exPerm', {name:Struct.say()})})); return; }
+  const was = m.name, a = T.txt(m), oldFile = S.file, file = U.modelFile(name), y = MODEL.apply(m.text, [{set:[{path:['header', 'name'], v:'"' + name + '"'}]}]), move = a && a.split('/').pop().toLowerCase() !== file.toLowerCase(); let R = null; try { R = ETXYAML.read(y, {kind:'model'}); } catch (e) {}
+  if (!R || !R.known || ETXYAML.serious(R.issues).length || MODEL.read(y).name !== name){ await dialog(t('rnT'), h('p', {class:'warn', text:t('wsBadModel', {path:m.path})})); return; }
+  let ok = false; Busy.open(t('bzWrite', {name:Struct.say()}), 'write');
+  try { const l = [{path:m.path, data:enc8(y), text:true, kind:'model'}]; if (move) l.push({path:SWDIR + file, data:await src.read(a), kind:'txt'}); const rows = await planOn(Struct.root, l, Struct.key()); if (move) rows.push(await goneRow(Struct.root, a)); await applyPlan(Struct.root, rows, baseName(oldFile), SWDIR + 'BACKUP'); ok = true; } catch (e){ await Busy.fail([failText(e)]); }
+  if (!ok) return; await Busy.close();
+  /* what this device keeps under the name of the model or of its file goes with it: versions, ground check, craft, values put aside */
+  if (move){ try { const have = new Set((await Store.list(file)).map(v => v.ts)); for (const v of (await Store.list(oldFile)).reverse()) if (!have.has(v.ts)){ const c = Object.assign({}, v, {file, name:file}); delete c.id; await Store.add(c); } } catch (e) {} const w = ls.get('etxm.was', {}); if (w[oldFile.toLowerCase()]){ w[file.toLowerCase()] = w[oldFile.toLowerCase()]; ls.set('etxm.was', w); } }
+  for (const k of [wireStore, groundStore]){ const v = k.get(was); if (v && Object.keys(v).length) k.set(name, v); }
+  Struct.dirs = new Map(); dropDraft(); const say = t('rnDone', {a:was, b:name}); logAdd('info', say); MV.clearSet(); await openAgain(move ? file : a ? a.split('/').pop() : file); toast(say);
+}
+/* a file that goes away with a writing: kept in the zip like a replaced one */
+const goneRow = async (hd, path) => ({path, gone:true, kind:'gone', st:'changed', old:await Fsx.read(hd, path)});
+
+/* ---------- a copy to a place that has not this model: beside the others, or in the place of one of them. → {path, gone} or null ---------- */
+async function copyInto(hd, name){
+  Busy.open(t('bzRead', {name}), 'read'); let dl = [], names = [], txts = new Map();
+  try { dl = await treeModels(hd) || []; const d = await Fsx.get(hd, 'MODELS'); if (d && d.kind === 'directory') names = [...(await Fsx.kids(d)).keys()]; for (const p of await srcHandle(hd, name).list(SWDIR)) if (/\.txt$/i.test(p)) txts.set(p.split('/').pop().toLowerCase(), p); } catch (e) {} finally { await Busy.close(); }
+  const m = MV.getSet(); if (!m) return {}; const same = modelFor(dl, S.file); if (same) return {path:same.path};
+  const own = m.path.split('/').pop().toLowerCase(); let path = m.path;
+  if (names.includes(own)){ const pad = names.some(n => /^model0\d\.yml$/.test(n)) ? 2 : 1; let k = 1; while (names.some(n => { const x = /^model(\d+)\.yml$/.exec(n); return x && +x[1] === k; })) k++; path = '/MODELS/model' + String(k).padStart(pad, '0') + '.yml'; }
+  if (!dl.length) return {path}; const me = m.name || baseName(S.file);
+  for (;;){
+    const v = await dialog(t('exCopy'), (close) => [h('p', {id:'xnAsk', text:t('xnQ', {m:me, name})}), h('div', {class:'xmenu'}, xopt(close, 'xnAdd', SVG.plus, t('xnAdd', {name}), t('xnAddSub'), 'add'), xopt(close, 'xnRepl', SVG.model, t('xnRepl'), t('xnReplSub'), 'repl'))], [{l:t('cancel'), v:null}], {nolog:true, noinput:true});
+    if (!v) return null; if (v === 'add') return {path};
+    const o = await dialog(t('xnRepl'), (close) => [h('p', {text:t('xnWhich', {m:me})}), h('div', {class:'recent', id:'xnList'}, dl.map(x => h('button', {class:'omodel', on:{click:() => close(x)}}, h('b', {text:x.name || x.path.split('/').pop()}), h('small', {text:x.path.split('/').pop()}))))], [{l:t('goBack'), v:null}], {nolog:true, noinput:true}); if (!o) continue;
+    const on = o.name || o.path.split('/').pop(); if (!(await dialog(t('xnRepl'), [h('p', {class:'warn', id:'xnSure', text:t('xnSure', {old:on, m:me, name})}), h('p', {class:'hint', text:t('wsBackup', {zip:SWDIR + 'BACKUP/', n:BACKUP_KEEP})})], [{l:t('goBack'), v:false}, {l:t('xnGo', {old:on}), v:true, danger:true}], {nolog:true}))) continue;
+    const f = U.modelFile(on).toLowerCase(), gone = f !== S.file.toLowerCase() && dl.filter(x => U.modelFile(x.name).toLowerCase() === f).length === 1 ? txts.get(f) : ''; return {path:o.path, gone};
+  }
 }
 async function exportMenu(){
   if (demoStop()) return;
@@ -2700,8 +2828,7 @@ async function exportMenu(){
   const r = await dialog(t('exMenu'), (close) => h('div', {class:'xmenu', id:'wsSaveMenu'}, placeBar(),
     xopt(close, 'xSave', SVG.save, t('exSave'), t('wsSaveSub'), saveHere, false, 'Ctrl+S'),
     xopt(close, 'xCopy', SVG.radio, t('exCopy'), t(fsa ? 'wsCopySub' : 'wsNoFsa'), saveCopy, !fsa, 'Ctrl+' + shift + '+S'),
-    xopt(close, 'xArch', SVG.copy, t('wsArch'), t('wsArchSub'), writeArchive),
-    xopt(close, 'xDup', SVG.model, t('dupT'), !MV.getSet() ? t('dupNoModel') : t('dupSub', {name:MV.getSet().name || S.file}), duplicateSet, !MV.getSet())),
+    xopt(close, 'xArch', SVG.copy, t('wsArch'), t('wsArchSub'), writeArchive)),
     [{l:t('cancel'), v:null}], {nolog:true});
   if (r) return r();
 }
@@ -2809,30 +2936,39 @@ const keyShape = () => SHAPES.includes(P.shape) ? P.shape : 'round';
 /* "space in the middle": between 3 + 3 keys, or 2 + 2 on a radio with 4 buttons; any shape */
 const keyGap = (n) => P.gapMid !== false && n >= 4 && n % 2 === 0 ? n / 2 : 0;
 /* ---------- background of the preview (tool setting) ---------- */
-/* the picture the radio shows behind its widgets: that of the theme chosen in radio.yml, looked for as EdgeTX does
-   (ThemeFile::applyBackground): background_<width>x<height>.png in the folder of the theme, then background.png */
-const bgNow = {sig:null};
-const bgSig = () => { const r = radioOut() || ''; if (bgNow.rt !== r){ bgNow.rt = r; bgNow.th = themeName(r); } return [bgNow.th, scr(), Struct.ok() ? Struct.kind + Struct.name + Struct.count : '', [...W.extra.keys()].filter(k => k.startsWith('/themes/')).join()].join('|'); };
+/* the picture the radio shows behind its widgets, looked for as EdgeTX does (theme_manager.cpp, mainwindow.cpp): the folder of /THEMES whose
+   theme.yml bears the name written in radio.yml (26 characters count); no name: /THEMES/selectedtheme.txt, left by the older versions; none:
+   the default theme, /THEMES/EdgeTX. In that folder background_<width>x<height>.png, then background.png; nothing that can be read: /THEMES/EdgeTX/background.png */
+const DEF_THEME = 'EdgeTX Default', sameTheme = (a, b) => !!b && String(a).slice(0, 26) === String(b).slice(0, 26);
+const bgNow = {sig:null, root:null, n:0, info:null, tries:0, wait:0};
+const bgSig = () => { const r = radioOut() || ''; if (bgNow.rt !== r){ bgNow.rt = r; bgNow.th = themeName(r); } if (bgNow.root !== Struct.root){ bgNow.root = Struct.root; bgNow.n++; } return [!!r, bgNow.th, scr(), bgNow.n, [...W.extra.keys()].filter(k => k.startsWith('/themes/')).join()].join('|'); };
+const bgImg = (blob) => !blob ? null : new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = URL.createObjectURL(blob); });
+/* → {want: the name in radio.yml, found, path, img} or null when the radio is not known */
 async function radioBg(){
-  const th = themeName(radioOut() || ''); if (!th || th === 'EdgeTX Default') return null;
-  const f = (await srcThemes((Struct.ok() && srcStruct()) || {list:async () => [], read:async () => null})).find(x => x.name === th); if (!f) return null;
-  for (const n of ['background_' + scr() + '.png', 'background.png']){ const p = '/THEMES/' + f.folder + '/' + n, x = W.extra.get(p.toLowerCase()); if (x) return new Blob([x.data], {type:'image/png'}); const b = await Struct.file(p); if (b) return b; }
-  return null;
+  const r = radioOut(); if (!r) return null; let want = themeName(r), x = null; const src = (Struct.ok() && srcStruct()) || {list:async () => [], read:async () => null}, all = await srcThemes(src);
+  const get = async (p) => { const e = W.extra.get(p.toLowerCase()); return e ? new Blob([e.data], {type:'image/png'}) : await Struct.file(p); };
+  if (want) x = want === DEF_THEME ? null : all.find(q => sameTheme(q.name, want));
+  else { const b = await src.read('/THEMES/selectedtheme.txt'), m = b && /\/THEMES\/([^/]+)\/theme\.yml/i.exec(dec8(b)); x = m && all.find(q => q.folder.toLowerCase() === m[1].toLowerCase()); want = x ? x.name : DEF_THEME; }
+  const dir = '/THEMES/' + (x ? x.folder : 'EdgeTX') + '/', out = {want, found:!!x || want === DEF_THEME, path:'', img:null};
+  for (const p of new Set([dir + 'background_' + scr() + '.png', dir + 'background.png', '/THEMES/EdgeTX/background.png'])){ out.img = await bgImg(await get(p)); if (out.img){ out.path = p; break; } }
+  return out;
 }
 /* the set, its theme or the place has changed: the background follows, without waiting for it */
-function bgSync(){ if (P.bgMode === 'radio' && bgNow.sig !== bgSig()) applyBg(); }
+function bgSync(){ if (P.bgMode !== 'none' && bgNow.sig !== bgSig()){ bgNow.tries = 0; applyBg(); } }
 async function applyBg(){
-  let img = null; const run = bgNow.run = {}; if (P.bgMode === 'radio') bgNow.sig = bgSig();
+  let img = null, info = null, lost = false; const run = bgNow.run = {}, sig = bgNow.sig = bgSig(); clearTimeout(bgNow.wait);
   try {
-    let blob = null;
-    if (P.bgMode === 'radio') blob = await radioBg();
-    if (P.bgMode === 'file') blob = await Store.kvGet('bg');
-    else if (P.bgMode === 'struct' && P.bgPath) blob = await Struct.file(P.bgPath);
-    if (blob){ img = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = URL.createObjectURL(blob); }); }
+    if (P.bgMode === 'file') img = await bgImg(await Store.kvGet('bg')); else if (P.bgMode === 'struct' && P.bgPath) img = await bgImg(await Struct.file(P.bgPath));
+    /* a picture chosen here that is not there any more: the one of the radio, never a dark screen */
+    if (!img && P.bgMode !== 'none'){ lost = P.bgMode === 'file' || (P.bgMode === 'struct' && !!P.bgPath); info = await radioBg(); img = info && info.img; if (info) info.lost = lost; }
   } catch (e) {}
   if (bgNow.run !== run) return;   /* another one was asked for meanwhile */
-  const was = S.bg; S.bg = img; if (S.cfg && (was || img)) refresh('all');
+  const was = S.bg; S.bg = img || null; bgNow.info = info; const say = $('#bgWhat'); if (say) say.textContent = bgSay(); if (S.cfg && (was || S.bg)) refresh('all');
+  /* a card or a phone that did not answer: read again, three times at most */
+  if (!img && P.bgMode !== 'none' && Struct.ok() && radioOut() && bgNow.tries < 3) bgNow.wait = setTimeout(() => { if (bgNow.sig === sig && !S.bg){ bgNow.tries++; Struct.dirs = new Map(); applyBg(); } }, [700, 2500, 7000][bgNow.tries]);
 }
+/* where the picture comes from, or why there is none: said in the settings */
+function bgSay(){ const i = bgNow.info; if (P.bgMode === 'none' || !i) return ''; return (i.lost ? t('bgLost') + ' ' : '') + (!i.path ? t('bgMiss', {n:i.want}) : t(i.found ? 'bgIs' : 'bgDef', {n:i.want, f:i.path.replace(/^\//, '')})); }
 
 /* ---------- tool settings dialog ---------- */
 /* pictures of the SD card folder (/THEMES, /IMAGES): reading a card through Android takes seconds, so they are
@@ -2894,7 +3030,8 @@ async function openTool(){
         h('div', {class:'tsrow'}, tog(t('bigText'), P.big, (on) => { P.big = on; savePrefs(); applyComfort(); }, t('bigTextHelp')),
           tog(t('helpAll'), P.helpAll, (on) => { P.helpAll = on; savePrefs(); if (S.cfg) refresh('all'); draw(); }, t('helpAllHelp'))),
         field(t('toolBg'), seg([{v:'radio', l:t('bgRadio')}, {v:'none', l:t('bgNoneL')}, {v:'file', l:t('bgFile')}, {v:'struct', l:t('bgStruct'), disabled:!Struct.ok() && P.bgMode !== 'struct'}], P.bgMode, async (v) => {
-          if (v === 'file'){ imgIn.click(); return; } P.bgMode = v; savePrefs(); await applyBg(); draw(); }, null, 'bgseg'), t('bgHelp')),
+          if (v === 'file'){ imgIn.click(); return; } if (v === 'struct' && bgNow.info && bgNow.info.path && !(P.bgPath && await Struct.file(P.bgPath))) P.bgPath = bgNow.info.path.toLowerCase(); P.bgMode = v; savePrefs(); await applyBg(); draw(); }, null, 'bgseg'), t('bgHelp')),
+        h('p', {class:'help', id:'bgWhat', text:bgSay()}),
         P.bgMode === 'struct' ? bgSel() : null,
         P.bgMode === 'file' ? h('div', {class:'row btns'}, h('button', {class:'btn small', text:t('bgChange'), on:{click:() => imgIn.click()}})) : null),
       grp('radio', SVG.keys, t('toolRadio'), rd.name + ' · ' + rd.scr.replace('x', '×'),
@@ -3063,7 +3200,7 @@ function validateNow(){
   if (chSrc.ytxt && typeof MODEL !== 'undefined' && chSrc.key.startsWith(Struct.name + '|' + Struct.ok() + '|' + S.file + '|')){
     try {
       const own = ls.get('etxm.own', {})[Struct.key() + '|' + chSrc.ypath.toLowerCase()] || {ls:[], cf:[]};
-      const p = MODEL.plan(S.cfg, U, chSrc.ytxt, {radioYml:chSrc.radio, owned:own});
+      const p = MODEL.plan(S.cfg, U, chSrc.ytxt, {radioYml:chSrc.radio, owned:own, units:barUnits(), auto:true});
       S.model = {name:chSrc.yname, path:chSrc.ypath, pending:p.changes.length, changes:p.changes, issues:p.issues.length};
       for (const i of p.issues) list.push({sev:'warn', model:true, code:'model_' + i.id, where:modelWhere(i), msg:modelIssueText(i)});
       /* resources: what the model has plus what this configuration adds */
@@ -3152,7 +3289,7 @@ const placeOff = () => !Struct.ok();
 function renderCtx(){
   const el = $('#ctx'), top = document.querySelector('.top'); if (!el || !top) return;
   const set = MV.getSet(), open = !document.body.classList.contains('home') && !!(S.cfg || set), show = open && (Demo.on || matchMedia('(max-width: 700px)').matches || ['f7', 'f9'].some(c => top.classList.contains(c)));
-  const nm = S.cfg ? S.file.replace(/\.txt$/i, '') : set ? set.name || set.path.split('/').pop() : '', dirty = anyDirty(), sig = [show, Demo.on, nm, placeTxt(), dirty, L, Struct.src].join('|');
+  const nm = S.cfg ? baseName(shownName()) : set ? set.name || set.path.split('/').pop() : '', pen = !!set && placeOk() && !Demo.on, dirty = anyDirty(), sig = [show, Demo.on, nm, placeTxt(), dirty, L, Struct.src, pen].join('|');
   for (const e of [$('#placeName'), $('#mvPlace')]) if (e){ const v = Demo.on ? t('demoTag') : placeTxt(); e.textContent = v; e.title = v; e.classList.toggle('off', !Demo.on && placeOff()); }
   /* saved or not: both words keep the same room, so that nothing moves in the bar when the state changes */
   for (const e of document.querySelectorAll('.svw')){ const [i, a, b] = e.children, hide = Demo.on; e.hidden = hide; i.textContent = b.textContent = t('ctxDirty'); a.textContent = placeOff() ? '' : t('ctxSaved'); a.hidden = dirty; b.hidden = !dirty; }
@@ -3160,10 +3297,12 @@ function renderCtx(){
   if (el._sig === sig) return; el._sig = sig;
   el.hidden = !show; document.documentElement.classList.toggle('ctxon', show); if (!show) return;
   el.replaceChildren(...(Demo.on ? [h('b', {class:'cxtag', text:t('demoTag')}), h('span', {class:'cxsay', text:t('demoSay')}), h('button', {type:'button', class:'btn cxquit', id:'demoQuit', text:t('demoQuit'), on:{click:() => leaveDemo()}})]
-    : [h('button', {type:'button', class:'cxbtn', title:t('pjMenu'), on:{click:() => { if (!(MV.on && MV.guard())) openMenu(); }}}, h('b', {text:nm}), h('span', {class:'cxplace' + (placeOff() ? ' off' : '')}, h('span', {class:'cxic', svg:SVG.open}), h('span', {class:'cxt', text:placeTxt()})), dirty || !placeOff() ? h('span', {class:'cxst' + (dirty ? ' on' : ''), text:t(dirty ? 'ctxDirty' : 'ctxSaved')}) : null)]));
+    : [pen ? h('button', {type:'button', class:'cxpen', id:'cxRename', title:t('rnT'), on:{click:renameModel}}, h('b', {text:nm}), h('span', {class:'cxic', svg:SVG.edit, role:'img', 'aria-label':t('rnT')})) : null, h('button', {type:'button', class:'cxbtn', title:t('pjMenu'), on:{click:() => { if (!(MV.on && MV.guard())) openMenu(); }}}, pen ? null : h('b', {text:nm}), h('span', {class:'cxplace' + (placeOff() ? ' off' : '')}, h('span', {class:'cxic', svg:SVG.open}), h('span', {class:'cxt', text:placeTxt()})), dirty || !placeOff() ? h('span', {class:'cxst' + (dirty ? ' on' : ''), text:t(dirty ? 'ctxDirty' : 'ctxSaved')}) : null)].filter(Boolean)));
 }
+const shownName = () => { const m = MV.getSet(); return m ? m.name || baseName(S.file) : S.file; };
 function renderTop(){
-  const el = $('#fname'); if (document.activeElement !== el) el.value = S.file; el.readOnly = !!MV.getSet();   /* the file bears the name of its model: renamed alone, the radio would not find it any more */
+  const el = $('#fname'); if (document.activeElement !== el) el.value = shownName(); el.readOnly = !!MV.getSet(); el.title = S.file;   /* the file bears the name of its model: renamed together (renameModel), else the radio would not find it any more */
+  for (const id of ['#bRename', '#mvRename']) $(id).hidden = !MV.getSet() || !placeOk() || Demo.on;
   try { const cs = getComputedStyle(el), m = (renderTop.cv = renderTop.cv || document.createElement('canvas')).getContext('2d'); m.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
     el.style.width = Math.ceil(Math.min(420, Math.max(60, m.measureText(el.value || '').width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 6))) + 'px'; } catch (e) {}
   const rn = $('#radioName'); if (rn){ rn.textContent = radioDef().name + ' · ' + scr().replace('x', '×'); rn.title = t('radioPick'); rn.onclick = () => { if (S.gp) return; toolOpen = 'radio'; openTool().then(() => setTimeout(() => { const e = $('#toolRadioSel'); if (e){ e.scrollIntoView({block:'center'}); e.focus(); } }, 80)); }; }
@@ -3425,7 +3564,7 @@ function paint(ctx, scrKey, pageIdx, o){
   ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
   let hits = [];
   if (r.err){
-    RADIO.message(ctx, scrKey, 'SwPage - ' + RADIO.T(U.lang(S.cfg), 'W_ENGINE_ERROR') + '\n/SCRIPTS/SWPAGE/' + S.file + ' - ' + r.err.msg);
+    RADIO.message(ctx, scrKey, RADIO.T(U.lang(S.cfg), 'W_ENGINE_ERROR') + '\n/SCRIPTS/SWPAGE/' + S.file + ' - ' + r.err.msg);
   } else {
     const cfg = r.cfg, page = Math.max(1, Math.min(pageIdx + 1, cfg.pages.length));
     const nb = cfg.nbtn, sec = S.cfg.pages[page - 1];
@@ -4643,6 +4782,7 @@ function mapTopbar(y){
     }
     else if (name === 'Timer') out.push(['TIMER', w, String(Math.min(3, (+opt(0).unsignedValue || 0) + 1))]);
     else if (name === 'Text') out.push(['TEXT', w, String(opt(0).stringValue || 'TEXT').slice(0, 12)]);
+    else if (name === 'SwAudio' && U.gval(S.cfg, 'MUTE')) out.push(['SWITCH', w, U.gval(S.cfg, 'MUTE').startsWith('!') ? U.gval(S.cfg, 'MUTE').slice(1) : '!' + U.gval(S.cfg, 'MUTE'), 'AUDIO ON', '64D264', 'AUDIO OFF', 'FF6464']);
     else if (name === 'AudioSC') out.push(['SWITCH', w, '!SC-', 'AUDIO ON', '64D264', 'AUDIO OFF', 'FF6464']);
     else { out.push(['TEXT', w, name.slice(0, 12)]); notes.push(t('tbImpOther', {name})); }
   }
@@ -5129,7 +5269,7 @@ async function readTree(src){
   try {
     const models = await srcModels(src), txts = new Map(); for (const p of await src.list(SWDIR)) if (/\.txt$/i.test(p)) txts.set(p.split('/').pop().toLowerCase(), p);
     const rb = await src.read('/RADIO/radio.yml'), radio = rb ? dec8(rb) : '';
-    return {models, txts, radio, cur:currentModel(radio), txt:(m) => txts.get(fileOfModel(m).toLowerCase()) || null};
+    return {models, txts, radio, files:(await src.list('/MODELS')).map(p => p.split('/').pop()), cur:currentModel(radio), txt:(m) => txts.get(fileOfModel(m).toLowerCase()) || null};
   } finally { await Busy.close(); }
 }
 /* the model to open: the one asked for, the only one, or the one chosen on the radio */
@@ -5173,6 +5313,7 @@ async function makeModel(src, hd, T){
 async function enterProject(hd, o){
   o = o || {}; const KEEP = ['kind', 'root', 'files', 'name', 'label', 'src', 'rec', 'pending', 'count', 'dirs'], was = Object.fromEntries(KEEP.map(k => [k, Struct[k]])), before = Struct.root || Struct.pending;
   const back = async () => { Object.assign(Struct, was); P.structName = Struct.name; savePrefs(); await Store.kvSet('dir', APPFS.pack(before) || null); };
+  if (P.bgMode === 'struct'){ let same = false; try { same = !!before && await hd.isSameEntry(before); } catch (e) {} if (!same) P.bgMode = 'radio'; }
   await Struct.useHandle(hd, true); let sel = null;
   try { await checkInterrupted(); sel = await wholeSet(srcHandle(hd, dirName(hd)), hd, o.want); } catch (e) { await Busy.close(); await dialog(t('pjNamed', {name:dirName(hd)}), h('p', {class:'warn', text:t('impReadErr', {e:e.message || e})})); }
   if (!sel){ await back(); return false; }
@@ -5275,6 +5416,7 @@ async function askArchive(file){
   let map = null; Busy.open(t('bzRead', {name:file.name}), 'read'); Busy.step(file.name); try { map = await readArchive(file); } catch (e) {} await Busy.close();
   if (!map || !map.size){ await dialog(t('npArch'), h('p', {id:'wsArchBad', text:t('wsArchBad', {file:file.name})})); return null; }
   let mark = null; try { mark = JSON.parse(dec8(map.get(PROJ_MARK).data)); } catch (e) {} map.delete(PROJ_MARK);
+  if (!mark && AUTO_ZIP.test(file.name) && !map.has('/edgetx.sdcard.version')){ await dialog(t('npAutoT'), [h('p', {id:'npAuto', text:t('npAuto', {file:file.name})}), h('p', {text:t('npAutoHow')})], [{l:t('ok'), v:true, pri:true}], {nolog:true}); return null; }
   return {map, file:file.name, name:(mark && mark.name) || '', whole:!!mark || map.has('/edgetx.sdcard.version')};
 }
 /* the files of an old backup (a set alone) put over a structure: its model never takes the place of another one */
@@ -5293,84 +5435,108 @@ const overSrc = (src, over) => ({name:src.name, read:async (p) => { const x = ov
 /* a folder name every system takes */
 const okDir = (s) => !!s && s.length <= 60 && !/[\\/:*?"<>|\u0000-\u001f]/.test(s) && !/[. ]$/.test(s) && !/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(s);
 const cleanDir = (s) => String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').replace(/[. ]+$/, '').trim().slice(0, 60) || 'EdgeTX';
+/* the copy made before each writing (BACKUP): a few files, never a whole structure. Its place is the histories, not a new project */
+const AUTO_ZIP = /_\d{8}-\d{6}(\s*\(\d+\))?\.zip$/i;
 async function newProject(pre, asked){
   if (demoStop()) return false;
   const lone = !Struct.ok() && !Struct.pending ? homeDraft() : null;   /* work kept by an older version, without a project: it can go into this one */
   if (!lone && !asked && !(await confirmLoseChanges())) return false;
-  const p = {src:null, arch:null, over:new Map(), T:null, m:null, mname:'', conf:'', q:null, name:'', typed:false, dst:Struct.canPick() ? null : {app:true}, kids:new Map()}, title = t('pjNew');
-  /* the source is known: what it holds, and the choices that follow from it */
+  /* step: the one that is open (0: none, everything is chosen); ok: the steps the user has settled */
+  const p = {step:1, ok:{}, src:null, arch:null, over:new Map(), T:null, m:null, nm:null, conf:'', q:null, name:'', typed:false, dst:Struct.canPick() ? null : {app:true}}, title = t('pjNew');
+  const next = () => { p.step = [1, 2, 3].find(n => !p.ok[n]) || 0; };
+  /* the source is known: what it holds, and the choices that follow from it. The folder chosen before stays, to be settled again */
   const read = async () => {
-    p.T = p.m = null; p.conf = ''; p.q = null; const base = p.arch && p.arch.whole ? p.arch.root : p.src && p.src.hd; if (!base) return;
+    p.T = p.m = p.nm = null; p.conf = ''; p.q = null; p.ok = {}; p.step = 1; const base = p.arch && p.arch.whole ? p.arch.root : p.src && p.src.hd; if (!base) return;
     p.over = p.arch && !p.arch.whole ? await overlay(base, p.arch.map) : new Map(); p.base = base; p.full = overSrc(srcHandle(base, dirName(base)), p.over); p.T = await readTree(p.full);
     const mine = p.arch && !p.arch.whole ? p.T.models.filter(m => p.over.has(m.path.toLowerCase())) : []; p.m = mine[0] || modelOf(p.T, lone && lone.file); confFor();
-    const say = p.arch ? null : await radioSay({hd:base, chk:p.src.chk}); if (say) p.say = say; if (!p.typed) p.name = await freeName(p.arch ? p.arch.name || p.arch.file.replace(/\.(tar\.gz|tgz|tar|gz|zip|etx|ya?ml)$/i, '') : p.src.root === false ? dirName(base) : say.label);
+    p.say = p.arch ? null : await radioSay({hd:base, chk:p.src.chk}); if (!p.typed) p.name = cleanDir(p.arch ? p.arch.name || p.arch.file.replace(/\.(tar\.gz|tgz|tar|gz|zip|etx|ya?ml)$/i, '') : p.src.root === false ? dirName(base) : p.say.label);
+    p.ok[1] = true; next();
   };
   const confFor = () => { p.q = null; p.conf = lone ? 'draft' : p.m && p.T.txt(p.m) ? 'same' : ''; };
-  const freeName = async (n) => { const b = cleanDir(n); let x = b; for (let i = 2; p.kids.has(x.toLowerCase()); i++) x = b + ' ' + i; return x; };
-  if (pre && pre.hd){ p.src = pre; await read(); } else if (pre && pre.file){ p.arch = await askArchive(pre.file); if (!p.arch) return false; p.arch.root = mapDir(p.arch.map, p.arch.name || p.arch.file); await read(); }
+  const arch = async (x) => { if (!x) return; x.root = mapDir(x.map, x.name || x.file); p.arch = x; p.src = null; await read(); };
+  if (pre && pre.hd){ p.src = pre; await read(); } else if (pre && pre.file){ const x = await askArchive(pre.file); if (!x) return false; await arch(x); }
   for (;;){
-    const v = await npWindow(p, title, lone); if (!v) return false;
+    const v = await npWindow(p, title, lone, next, confFor); if (!v) return false;
     if (v === 'tree'){ const x = await askTree(); if (x){ if (p.arch && p.arch.whole) p.arch = null; p.src = x; await read(); } }
-    else if (v === 'arch'){ const x = await askArchive(); if (x){ x.root = mapDir(x.map, x.name || x.file); p.arch = x; p.src = null; await read(); } }
+    else if (v === 'arch') await arch(await askArchive());
+    else if (v === 'model'){ const s = await askModel(p.T, p.nm, p.m); if (s){ p.nm = s; p.ok[2] = true; next(); } }
     else if (v === 'profile'){ const q = await askProfile(p.T.radio); if (q){ p.q = q; p.conf = 'profile'; } else if (!p.q) confFor(); }
-    else if (v === 'where'){ const d = await npWhere(p); if (d){ p.dst = d; p.kids = d.kids || new Map(); if (d.self){ p.name = d.self.name; p.typed = false; } else if (!p.typed || p.kids.has(p.name.toLowerCase())) p.name = await freeName(p.name || 'EdgeTX'); } }
+    else if (v === 'where'){ const d = await npWhere(p); if (d){ p.dst = d; p.ok[3] = true; next(); } }
     else if (v === 'go'){ const r = await npCreate(p, lone); if (r) return r === 'open'; }
   }
 }
-function npWindow(p, title, lone){
-  const T = p.T, part = p.arch && !p.arch.whole, src = p.arch || p.src, s1 = !!T, go = () => { const b = $('#modal footer .btn.pri'); if (b) b.disabled = !npReady(p); };
-  setTimeout(go, 0);
+/* one window, one step open at a time: a step settled is a line with its answer; a step to come is small, grey, and says what is asked first */
+function npWindow(p, title, lone, next, confFor){
   return dialog(title, (close) => {
-    const step = (n, on, done, b, ...x) => h('li', {class:'rstep' + (on ? ' on' : '') + (done ? ' done' : ''), 'data-n':n}, h('span', {class:'rnum', text:done ? '✓' : n}), h('div', {class:'rtx'}, h('b', {text:b}), on ? x : null));
-    const btn = (id, l, v, pri) => h('button', {type:'button', class:'btn' + (pri ? ' pri' : ''), id, text:l, on:{click:() => close(v)}}), row = (...x) => h('div', {class:'row btns'}, x);
-    const opt = (v, l, sub) => h('label', {class:'wsopt'}, h('input', {type:'radio', name:'npconf', value:v, id:'npc_' + v, checked:p.conf === v, on:{change:() => { if (v === 'profile'){ close('profile'); return; } p.conf = v; p.q = null; go(); }}}), h('span', null, l, sub ? h('small', {text:sub}) : null));
-    const mf = T && !T.models.length ? nameField('npModel', p.mname, (n) => { p.mname = n; go(); }) : null;
-    const why = h('p', {class:'hint warn', id:'npWhy'}), path = h('p', {class:'npath', id:'npPath'}), show = () => { const n = p.name; why.textContent = p.dst && !p.dst.self && n && (!okDir(n) ? t('npBad') : p.kids.has(n.toLowerCase()) ? t('npTaken') : '') || ''; path.replaceChildren(rootSign(false), pathEl({name:n, segs:p.dst.self ? [n] : [dirName(p.dst.parent), n]})); go(); };
-    const nm = h('input', {class:'in', id:'npName', maxlength:60, value:p.name, 'aria-label':t('npName'), on:{input:() => { p.name = nm.value.trim(); p.typed = true; if (!p.dst.app) show(); else { why.textContent = p.name && !okDir(p.name) ? t('npBad') : ''; go(); } }}});
-    if (p.dst && !p.dst.app) show();
-    return h('ol', {class:'rsteps', id:'npSteps'},
-      step(1, true, s1, t('np1'), src ? h('p', {class:'npsrc', id:'npSrc'}, p.arch ? h('span', {class:'cxic', svg:SVG.copy}) : rootSign(p.src.root), h('span', null, h('b', {text:p.arch ? p.arch.file : p.say ? p.src.root === false ? dirName(p.src.hd) : p.say.label : dirName(p.src.hd)}), !p.arch && p.say ? h('small', {text:p.say.say}) : null)) : h('small', {text:t('np1s')}),
-        part ? h('p', {class:'hint warn', id:'npPart', text:t('npPart')}) : null, part && p.src ? h('p', {class:'npsrc', id:'npBase'}, rootSign(p.src.root), h('b', {text:dirName(p.src.hd)})) : null,
-        row(btn('npTree', t('npTree'), 'tree', !src || (part && !p.src)), part ? null : btn('npArch', t('npArch'), 'arch', !src))),
-      step(2, s1, s1 && npConfOk(p), t('np2'), T ? [T.models.length > 1 ? h('div', {class:'f'}, h('label', {for:'npSel', text:t('npModelL')}), h('select', {class:'sel', id:'npSel', on:{change:(e) => { p.m = T.models[+e.target.value] || null; p.conf = lone ? 'draft' : p.m && T.txt(p.m) ? 'same' : ''; p.q = null; close('again'); }}}, p.m ? null : h('option', {value:'', text:'—', selected:true}), T.models.map((m, i) => h('option', {value:i, selected:m === p.m, text:(m.name || m.file) + ' (' + m.file + ')'})))) : p.m ? h('p', {id:'npOne'}, t('npModelL') + ' ', h('b', {text:p.m.name || p.m.file})) : [h('p', {class:'hint', id:'npNoModel', text:t('npNoModel')}), mf.el],
-        h('div', {class:'npconf', role:'radiogroup', 'aria-label':t('npConf')}, h('span', {class:'lab', text:t('npConf')}), lone ? opt('draft', t('npDraft', {file:baseName(lone.file)})) : null, p.m && T.txt(p.m) ? opt('same', t('npSame')) : null, opt('profile', t('pjProfile') + (p.q ? ' : ' : ''), p.q ? p.q.name : ''), opt('new', t('pjEmpty')))] : null),
-      step(3, s1, s1 && !!p.dst && npNameOk(p), t('np3'), p.dst && p.dst.app ? h('small', {id:'npApp', text:t('npApp')}) : p.dst ? path : h('small', {text:t('np3s')}),
-        p.dst && !p.dst.self ? h('div', {class:'f'}, h('label', {for:'npName', text:t('npName')}), nm, why) : null, p.dst && p.dst.app ? null : row(btn('npWhere', t(p.dst ? 'npWhere2' : 'npWhere'), 'where', !p.dst))));
+    const list = h('ol', {class:'rsteps', id:'npSteps'}), NAMES = [0, t('np1'), t('np2'), t('np3')], T = p.T;
+    const btn = (id, l, v, pri, off) => h('button', {type:'button', class:'btn' + (pri ? ' pri' : ''), id, text:l, disabled:!!off, on:{click:typeof v === 'function' ? v : () => close(v)}}), row = (...x) => h('div', {class:'row btns'}, x);
+    const settle = (n) => () => { p.ok[n] = true; next(); draw(true); }, part = p.arch && !p.arch.whole, src = p.arch || p.src;
+    const named = () => p.arch ? p.arch.file : p.src ? (p.say && p.src.root !== false ? p.say.label : dirName(p.src.hd)) : '';
+    const mname = () => p.m ? p.m.name || p.m.file : '';
+    const one = () => [src ? h('p', {class:'npsrc', id:'npSrc'}, p.arch ? h('span', {class:'cxic', svg:SVG.copy}) : rootSign(p.src.root), h('span', null, h('b', {text:named()}), !p.arch && p.say ? h('small', {text:p.say.say}) : null)) : h('small', {text:t('np1s')}),
+      part ? h('p', {class:'hint warn', id:'npPart', text:t('npPart')}) : null,
+      row(T ? btn('npNext1', t('npNext'), settle(1), true) : null, btn('npTree', t('npTree'), 'tree', !T), part && !T ? null : btn('npArch', t('npArch'), 'arch', !src))];
+    const opt = (v, l, sub) => h('label', {class:'wsopt'}, h('input', {type:'radio', name:'npconf', value:v, id:'npc_' + v, checked:p.conf === v, on:{change:() => { if (v === 'profile'){ close('profile'); return; } p.conf = v; p.q = null; draw(); }}}), h('span', null, l, sub ? h('small', {text:sub}) : null));
+    const two = () => {
+      const has = p.m && T.txt(p.m), old = T.models.length && !p.nm;
+      return [!T.models.length ? h('p', {class:'hint', id:'npNoModel', text:t('npNoModel')}) : null,
+        p.nm ? h('p', {id:'npNew'}, t('nmT') + ' ', h('b', {text:p.nm.name}), h('small', {text:specSay(p.nm)})) : null,
+        old ? (T.models.length > 1 ? h('div', {class:'f'}, h('label', {for:'npSel', text:t('npModelL')}), h('select', {class:'sel', id:'npSel', on:{change:(e) => { p.m = T.models[+e.target.value] || null; confFor(); draw(); }}}, p.m ? null : h('option', {value:'', text:'—', selected:true}), T.models.map((m, i) => h('option', {value:i, selected:m === p.m, text:(m.name || m.file) + ' (' + m.file + ')'})))) : h('p', {id:'npOne'}, t('npModelL') + ' ', h('b', {text:mname()}))) : null,
+        old && p.m ? h('div', {class:'npconf', role:'radiogroup', 'aria-label':t('npConf')}, h('span', {class:'lab', text:t('npConf')}), lone ? opt('draft', t('npDraft', {file:baseName(lone.file)})) : null, has ? opt('same', t('npSame', {name:mname()})) : null,
+          opt('profile', t(has ? 'npRepProfile' : 'pjProfile'), p.q ? p.q.name : ''), opt('new', t(has ? 'npRepEmpty' : 'pjEmpty'))) : null,
+        row(btn('npNext2', t('npNext'), settle(2), true, !npConfOk(p)), btn('npModelNew', t(p.nm ? 'npEdit' : 'npNewModel'), 'model', !T.models.length && !p.nm), p.nm && T.models.length ? btn('npModelOld', t('npOldModel'), () => { p.nm = null; p.ok[2] = false; draw(true); }) : null)];
+    };
+    const three = () => { if (p.dst && p.dst.app){ const why = h('p', {class:'hint warn', id:'npWhy'}), nm = h('input', {class:'in', id:'npName', maxlength:60, value:p.name, 'aria-label':t('npName'), on:{input:() => { p.name = nm.value.trim(); p.typed = true; why.textContent = p.name && !okDir(p.name) ? t('npBad') : ''; const b = $('#npNext3'); if (b) b.disabled = !okDir(p.name); }}});
+        return [h('small', {id:'npApp', text:t('npApp')}), h('div', {class:'f'}, h('label', {for:'npName', text:t('npName')}), nm, why), row(btn('npNext3', t('npNext'), settle(3), true, !okDir(p.name)))]; }
+      return [p.dst ? h('p', {class:'npath', id:'npPath'}, rootSign(false), pathEl({name:dirName(p.dst.self), segs:[dirName(p.dst.self)]})) : h('small', {text:t('np3s')}), row(p.dst ? btn('npKeep', t('npKeep'), settle(3), true) : null, btn('npWhere', t(p.dst ? 'npWhere2' : 'npWhere'), 'where', !p.dst))]; };
+    const sum = {1:() => named() + (p.src && p.say && !p.arch ? ' · ' + p.say.say : ''), 2:() => p.nm ? p.nm.name + ' · ' + specSay(p.nm) : mname() + ' · ' + (p.conf === 'profile' ? t('npSumProfile', {p:p.q.name}) : t(p.conf === 'new' ? 'npSumEmpty' : p.conf === 'draft' ? 'npSumDraft' : 'npSumKeep')), 3:() => p.dst.app ? p.name : pathTxt({name:dirName(p.dst.self), segs:[dirName(p.dst.self)]})};
+    const rows = {1:one, 2:two, 3:three};
+    /* a step to come was touched: it says what is asked first, and the open one shows itself */
+    const wait = (n, li) => { const s = p.step || 1; list.querySelectorAll('.rsay').forEach(e => e.remove()); li.append(h('span', {class:'rsay', role:'status', text:t('npFirst', {n:s, s:NAMES[s]})})); const on = list.querySelector('.rstep.on'); if (on){ on.classList.remove('nudge'); void on.offsetWidth; on.classList.add('nudge'); on.scrollIntoView({block:'nearest'}); const b = on.querySelector('.btn.pri:not([disabled])'); if (b) b.focus({preventScroll:true}); } };
+    const draw = (focus) => {
+      let far = 0;
+      list.replaceChildren(...[1, 2, 3].map(n => {
+        if (p.step === n) return h('li', {class:'rstep on', 'data-n':n, 'aria-current':'step'}, h('span', {class:'rnum', text:n}), h('div', {class:'rtx'}, h('b', {text:NAMES[n]}), rows[n]()));
+        if (p.ok[n]) return h('li', {class:'rstep done', 'data-n':n}, h('span', {class:'rnum', text:'✓', 'aria-hidden':'true'}), h('div', {class:'rtx'}, h('small', {text:NAMES[n]}), h('b', {class:'rsum', text:sum[n]()})), h('button', {type:'button', class:'btn small', id:'npEdit' + n, text:t('npEdit'), 'aria-label':t('npEdit') + ' : ' + NAMES[n], on:{click:() => { p.step = n; draw(true); }}}));
+        const li = h('li', {class:'rstep wait', 'data-n':n, style:'--far:' + ++far}, h('button', {type:'button', class:'rwait', on:{click:() => wait(n, li)}}, h('span', {class:'rnum', text:n}), h('span', {text:NAMES[n]}))); return li;
+      }));
+      const b = $('#modal footer .btn.pri'); if (b) b.disabled = !npReady(p); if (!focus) return; const f = p.step ? list.querySelector('.rstep.on .btn.pri:not([disabled])') || list.querySelector('.rstep.on .btn:not([disabled])') : b; if (f) f.focus({preventScroll:true}); const on = list.querySelector('.rstep.on'); if (on) on.scrollIntoView({block:'nearest'});
+    };
+    setTimeout(() => draw(true), 0); draw(); return list;
   }, [{l:t('cancel'), v:null}, {l:t('npGo'), v:() => npReady(p) ? 'go' : 'again', pri:true}], {nolog:true, noinput:true});
 }
-const npNameOk = (p) => !!p.dst && (!!p.dst.self || (okDir(p.name) && !p.kids.has(p.name.toLowerCase()))), npConfOk = (p) => !!p.T && (p.T.models.length ? !!p.m : !!p.mname) && !!p.conf && (p.conf !== 'profile' || !!p.q), npReady = (p) => npConfOk(p) && npNameOk(p);
-/* where the project goes: an empty folder is the project itself; else a new one is made in the folder chosen. Never in the source, nor in another structure */
+const npConfOk = (p) => !!p.T && (!!p.nm || (!!p.m && !!p.conf && (p.conf !== 'profile' || !!p.q))), npReady = (p) => !p.step && !!p.ok[1] && !!p.ok[2] && !!p.ok[3];
+/* where the project goes: an empty folder of this device, always. Never the root of a disk, nor inside the source */
+const dirUsed = async (hd) => { for (const k of (await Fsx.kids(hd)).keys()) if (!JUNK.test(k)) return true; return false; };
 async function npWhere(p){
   for (;;){
     let hd; try { hd = await window.showDirectoryPicker({id:'etxcopy', mode:'readwrite', startIn:'documents'}); } catch (e) { return null; }
-    const no = {l:t('cancel'), v:null}, again = {l:t('trPickAgain'), v:'again', pri:true}, title = t('np3');
-    if (!(await grant(hd))){ await dialog(title, h('p', {text:t('exPerm', {name:dirName(hd)})})); return null; }
+    const title = t('np3'), name = dirName(hd), no = async (id, s) => await dialog(title, h('p', {class:'warn', id, text:s}), [{l:t('cancel'), v:null}, {l:t('trPickAgain'), v:'again', pri:true}], {nolog:true}) === 'again';
+    if (!(await grant(hd))){ await dialog(title, h('p', {text:t('exPerm', {name})})); return null; }
     let inside = false; if (p.src && !p.src.hd.ro) try { inside = await hd.isSameEntry(p.src.hd) || (await p.src.hd.resolve(hd)) !== null; } catch (e) {}
-    if (inside){ if (await dialog(title, h('p', {class:'warn', id:'rcSame', text:t('rcSame')}), [no, again], {nolog:true}) !== 'again') return null; continue; }
-    const kids = await Fsx.kids(hd); for (const k of [...kids.keys()]) if (JUNK.test(k)) kids.delete(k);
-    if (!kids.size && rootOf(hd) !== true) return {self:hd};
-    const chk = await treeCheck(hd); if (chk.ok || (chk.why !== 'not' && chk.why !== 'parent')){ if (await dialog(title, h('p', {class:'warn', id:'rcHas', text:t('rcHas', {name:chk.ok ? dirName(hd) : chk.name || dirName(hd)})}), [no, again], {nolog:true}) !== 'again') return null; continue; }
-    return {parent:hd, kids};
+    const say = inside ? ['rcSame', t('rcSame')] : rootOf(hd) === true ? ['npRoot', t('npNotRoot', {name})] : await dirUsed(hd) ? ['npFull', t('npNotEmpty', {name})] : null;
+    if (!say) return {self:hd}; if (!(await no(...say))) return null;
   }
 }
 /* the project written: the whole structure, then its settings file and its model when they are new. → 'open', 'left' (made, not opened), or false (nothing left behind) */
 async function npCreate(p, lone){
-  const over = new Map(p.over); let m = p.m, out = null, text = null;
-  if (!m){ const path = newModelPath(p.T); m = {path, file:path.split('/').pop(), name:p.mname, text:NEWMODEL.text(p.mname, semverOf(p.T.radio))}; over.set(path.toLowerCase(), {path, data:enc8(m.text)}); }
-  const name = m.name || m.file.replace(/\.ya?ml$/i, ''), file = fileOfModel(m), at = p.T.models.length && p.T.txt(m) || SWDIR + file;
-  if (p.conf === 'new') text = blankTxt(); else if (p.conf === 'profile'){ out = buildProfile(p.q, name, m.text, p.T.radio); text = out.text; }
-  else if (p.conf === 'draft'){ text = lone.text; let s = null; try { s = await Store.kvGet('wsDraft'); } catch (e) {} if (s && s.file === lone.file && s.model && MODEL.read(s.model.text).name === m.name) over.set(m.path.toLowerCase(), {path:m.path, data:enc8(s.model.text)}); }
-  if (text !== null) over.set(at.toLowerCase(), {path:at, data:enc8(text)});
+  const over = new Map(p.over); let m = p.m, out = null, text = null, file = '';
+  if (p.nm){ const g = await buildModel(p.full, p.T, p.nm, p.m); if (!g) return false; for (const [k, x] of g.files) over.set(k, x); out = g.out; file = g.file; }
+  else {
+    const name = m.name || m.file.replace(/\.ya?ml$/i, ''), at = p.T.txt(m) || SWDIR + fileOfModel(m); file = fileOfModel(m);
+    if (p.conf === 'new') text = blankTxt(); else if (p.conf === 'profile'){ out = buildProfile(p.q, name, m.text, p.T.radio); text = out.text; }
+    else if (p.conf === 'draft'){ text = lone.text; let s = null; try { s = await Store.kvGet('wsDraft'); } catch (e) {} if (s && s.file === lone.file && s.model && MODEL.read(s.model.text).name === m.name) over.set(m.path.toLowerCase(), {path:m.path, data:enc8(s.model.text)}); }
+    if (text !== null) over.set(at.toLowerCase(), {path:at, data:enc8(text)});
+  }
   let d;
   try {
-    if (p.dst.self) d = {hd:p.dst.self};
-    else if (p.dst.app){ d = {hd:await APPFS.create(p.name), app:true}; }
-    else { if ((await Fsx.kids(p.dst.parent)).has(p.name.toLowerCase())){ p.kids.set(p.name.toLowerCase(), 1); return false; } d = {hd:await p.dst.parent.getDirectoryHandle(p.name, {create:true}), made:p.dst.parent}; }
+    if (p.dst.app) d = {hd:await APPFS.create(p.name), app:true};
+    else { d = {hd:p.dst.self}; if (await dirUsed(d.hd)){ await dialog(t('np3'), h('p', {class:'warn', id:'npFull', text:t('npNotEmpty', {name:dirName(d.hd)})})); p.dst = null; p.ok[3] = false; p.step = 3; return false; } }
   } catch (e) { await dialog(t('pjNew'), h('p', {class:'warn', id:'npFail', text:t('rcFail', {e:e.message || e})})); return false; }
   const src = {hd:p.base, label:p.arch ? p.arch.file : p.say ? p.say.label : dirName(p.base), yml:p.T.radio, raw:!!(p.arch && p.arch.whole)};
   if (!(await copyRadio(src, d, over, p.src && p.src.root !== false && !p.src.hd.ro))) return false;
   const key = 'struct:' + Math.random().toString(36).slice(2, 10); await ownFrom(p.src && p.src.hd, key);
-  return await enterProject(d.hd, {want:file, out, rec:{key, segs:d.made ? [dirName(d.made), p.name] : [d.hd.name], name:d.hd.name}}) ? 'open' : (showWelcome(), 'left');
+  return await enterProject(d.hd, {want:file, out, rec:{key, segs:[d.hd.name], name:d.hd.name}}) ? 'open' : (showWelcome(), 'left');
 }
 /* what the editor made in the models of the source, it may still change in their copy */
 async function ownFrom(hd, key){
@@ -5425,11 +5591,11 @@ function buildChrome(){
   document.documentElement.lang = L; document.documentElement.dir = I18N.rtl() ? 'rtl' : 'ltr'; I18N.watch();
   $('#brandName').textContent = t('appName'); $('#brandSub').textContent = t('appSub'); $('.brand').title = t('aboutVer', {v:APP_VERSION, w:SWPKG.version}); if (!window.__verLogged){ window.__verLogged = 1; logAdd('info', t('aboutVer', {v:APP_VERSION, w:SWPKG.version})); }
   const set = (id, svg, label) => { const b = $(id); b.innerHTML = svg + '<span class="lbl">' + esc(label) + '</span>'; b.title = label; b.setAttribute('aria-label', label); };
-  set('#bOpen', SVG.open, t('pjMenu')); $('#bOpen').title = t('pjMenu') + ' (Ctrl+O)'; set('#bSave', SVG.xport, t('exportBtn'));
+  set('#bOpen', SVG.mport, t('pjMenu')); $('#bOpen').title = t('pjMenu') + ' (Ctrl+O)'; set('#bSave', SVG.xport, t('exportBtn'));
   /* short labels, used when the window is too narrow for the full ones (fitTop) */
   $('#bOpen').insertAdjacentHTML('beforeend', '<span class="lbs">' + esc(t('pjMenu')) + '</span>'); $('#bSave').insertAdjacentHTML('beforeend', '<span class="lbs">' + esc(t('saveShort')) + '</span>');
   set('#bUndo', SVG.undo, t('undo')); set('#bRedo', SVG.redo, t('redo')); set('#bTool', SVG.gear, [t('logTitle'), t('docs'), t('toolTitle')].join(' · ')); set('#bDocs', SVG.book, t('docs')); set('#bSet', SVG.wrench, t('toolTitle')); set('#hubX', SVG.close, t('close')); modelBtn(); set('#bClose', SVG.fclose, t('closeFile')); set('#bInstall', SVG.plus, t('appInstall')); set('#bQuit', SVG.exit, t('quit'));
-  $('#fname').setAttribute('aria-label', t('fileName'));
+  $('#fname').setAttribute('aria-label', t('fileName')); for (const id of ['#bRename', '#mvRename']){ set(id, SVG.edit, t('rnT')); $(id).onclick = () => renameModel(); }
   $('#drawerTitle').textContent = t('issuesTitle');
   { const e = $('#uiLang'); if (!e.options.length) e.append(...UI_LANGS.map(([k, n]) => h('option', {value:k, lang:k, text:n}))); e.value = L; }
   Hub.texts();
@@ -5597,7 +5763,7 @@ const WIREPG = {
   save:(blob, name) => { const a = h('a', {href:URL.createObjectURL(blob), download:name}); window.__lastDownload = {name, blob}; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
 };
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */
-const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, logAdd, dialog, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, chosenBoard:() => String(radioDef().board || '').toLowerCase(), btnOuts:(u, n, outs, what) => { const put = () => change(() => { (u.isF ? S.cfg.footer : S.cfg.pages[u.page]).btn[n].outs = outs; }); if (!MV.on){ put(); return true; } const k = S.undo.length, m = Object.assign(MV.snap(), {sec:'wire'}); put(); const c = S.undo.splice(k).find(x => typeof x === 'string'); if (c) S.undo.push({m, imp:W.imported, what:what || t('sWire'), on:'model', cfg:c}); renderTop(); MV.render(); return true; }, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, marks:() => TELEUI.marks(), stick:STICKUI.make, stickNote:STICKUI.noteEl, luaNote:() => LUAUI.noteEl(), bip:() => BIP.button(false), usb:() => USB.can ? [USB.button(false), USB.line()] : [null, null], usbSay:(k, i) => USB.say(k, i), usbMute:(n, isF) => USB.mutes(isF ? 'footer' : 'p' + S.page, n), telebar:() => { const b = TELEUI.bar(); if (b) setTimeout(() => { TELEUI.run(); TELEUI.paintBar(); }, 0); return b; }, sync:testToggles,
+const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, logAdd, dialog, coverPage, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, chosenBoard:() => String(radioDef().board || '').toLowerCase(), btnOuts:(u, n, outs, what) => { const put = () => change(() => { (u.isF ? S.cfg.footer : S.cfg.pages[u.page]).btn[n].outs = outs; }); if (!MV.on){ put(); return true; } const k = S.undo.length, m = Object.assign(MV.snap(), {sec:'wire'}); put(); const c = S.undo.splice(k).find(x => typeof x === 'string'); if (c) S.undo.push({m, imp:W.imported, what:what || t('sWire'), on:'model', cfg:c}); renderTop(); MV.render(); return true; }, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, marks:() => TELEUI.marks(), stick:STICKUI.make, stickNote:STICKUI.noteEl, luaNote:() => LUAUI.noteEl(), bip:() => BIP.button(false), usb:() => USB.can ? [USB.button(false), USB.line()] : [null, null], usbSay:(k, i) => USB.say(k, i), usbMute:(n, isF) => USB.mutes(isF ? 'footer' : 'p' + S.page, n), telebar:() => { const b = TELEUI.bar(); if (b) setTimeout(() => { TELEUI.run(); TELEUI.paintBar(); }, 0); return b; }, sync:testToggles,
     state:() => ({arm:!!(S.cfg && armSpec()), footer:!!(S.cfg && S.cfg.footer), mute:S.cfg ? U.gval(S.cfg, 'MUTE') || '' : '', blink:!!S.cfg && needsAnim()})}, ground:groundStore, wires:wireStore, wirepg:WIREPG, linked:() => { if (S.cfg && !MV.on) refresh('all'); }, touch:setTouch, lcd:(b) => { const r = radioOfBoard(b); return r ? r.scr.split('x').map(Number) : null; }, closePanel:() => closeIssues(), btnPoints:btnPts, toButtons:() => { MV.close(); if (!MV.on) openIssues(); }, fmtDate,
   save:() => saveHere(), demo:() => Demo.on, openMenu:() => openMenu(), hasSet:() => !!S.cfg, placeName:() => Struct.ok() ? Struct.label || Struct.name : '', isDirtyTxt:() => !!(S.cfg && S.dirty),
   ensureModel:async () => { if (S.cfg && !MV.getSet() && Struct.ok()){ try { await syncModelFor(S.file); } catch (e) {} } },

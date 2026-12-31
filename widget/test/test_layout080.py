@@ -5,7 +5,7 @@ ecran, refus par le moteur d'une page qui ne tient pas, combinaisons sur toutes 
 import itertools, math, os, random, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import harness
-from harness import Sim, PROFILES, FONTS, FONT_BOLD, FONT_XS
+from harness import Sim, PROFILES, FONTS, FONT_BOLD, FONT_XS, message_of
 import test_swpage as T
 from test_swpage import sd_with, check, load_widget, in_zone, texts, lvgl_pixels
 from radios import USER
@@ -117,7 +117,7 @@ def show(s, zone=None):
         s.radio.shm[15] += 1
         W.draw.clear()
         m.refresh(w, None, None)
-    check(not any(d[0] == 'lines' for d in W.draw), 'message inattendu : %r' % [d[5] for d in W.draw if d[0] == 'lines'])
+    check(not message_of(W.draw), 'message inattendu : %r' % message_of(W.draw))
     return W, m, w
 
 
@@ -405,8 +405,9 @@ def test_screen_1x1_and_fullscreen():
             s.radio.shm[15] += 1
             W2.draw.clear()
             m2.refresh(w2, None, None)
-            msg = [d[5] for d in W2.draw if d[0] == 'lines']
-            check(msg and 'disposition 1 x 1' in msg[0] and ('attendue %d x %d' % (zw, zh)) in msg[0], '%s zone %r : message 1 x 1 : %r' % (prof, z, msg))
+            msg = message_of(W2.draw)
+            # une zone peu haute coupe la fin du message, jamais le titre ni la disposition
+            check(msg.startswith('Cet ecran est a regler') and 'Full screen' in msg and (z[1] < zh // 2 + 1 or z[0] < zw // 2 + 1 or ('Mode de vol (Flight mode) : desactive' in msg and 'attendue : %d x %d' % (zw, zh) in msg)), '%s zone %r : message de l\'ecran : %r' % (prof, z, msg))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -531,7 +532,7 @@ def test_worst_cost():
             W.draw.clear()
             _, c2 = W.count(m.refresh, w, None, None)
             first, after = max(first, c1), max(after, c2)
-            check(not any(d[0] == 'lines' for d in W.draw), '%s page %d : message %r' % (prof, p + 1, [d[5] for d in W.draw if d[0] == 'lines']))
+            check(not message_of(W.draw), '%s page %d : message %r' % (prof, p + 1, message_of(W.draw)))
         check(cload < 12000 and first < 12000 and after < 12000, '%s : couts %d / %d / %d' % (prof, cload, first, after))
         E = s.eng_state
         print('   %-9s pire cas : chargement %5d par appel (%d appels), 1er affichage d\'une page %5d, ensuite %5d (limite 20000)' % (prof, cload, ncalls, first, after))

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manual do editor
 
-Versão 0.24.0
+Versão 0.25.0
 
 > Este manual foi traduzido com ajuda de IA e não foi revisto por um falante nativo. Em caso de dúvida, os manuais em [inglês](../EN/EDITOR.md) e em [francês](../FR/EDITOR.md) são a referência. Os nomes dos menus do EdgeTX ficam em inglês. As imagens mostram o editor em inglês.
 
@@ -46,7 +46,7 @@ Versão 0.24.0
 | 🎮 **Experimenta-se antes de voar** | Em modo TEST, os botões, as páginas, o menu Footer, o bloqueio e o modo tátil reagem como no rádio, com os anúncios de voz. |
 | ✅ **Guarda-se sem erros** | O ficheiro é verificado exatamente como no rádio, com as mesmas mensagens. O modelo EdgeTX também é verificado. |
 | 💾 **Tudo anda junto** | O editor trabalha num projeto, uma cópia dos ficheiros do rádio: o EdgeTX Switcher, a sua configuração, o modelo EdgeTX, as definições do rádio e os ficheiros usados são lidos, guardados e copiados em conjunto, nunca a meias. |
-| 🧩 **O modelo é completado** | Os botões SW1 a SW6, os interruptores lógicos e as funções especiais são definidos por si, sem tocar no que definiu à mão. |
+| 🧩 **A instalação é feita por si** | Botões SW1 a SW6, interruptores lógicos, funções especiais, ecrã dos botões e barra superior são definidos pelo editor, sem tocar no que definiu à mão. |
 | 🔌 **Um comando, uma necessidade** | Liga um interruptor a «Arm», «Modo de voo» ou «Flaps» com um cabo; o editor escreve os interruptores lógicos e os canais. |
 | 🔗 **Os botões ligam-se aos canais** | O editor diz o que cada botão envia, escreve as misturas por si e dá os intervalos a introduzir no controlador de voo. |
 | 🛬 **Verifica-se no chão com uma folha** | Tudo o que o modelo faz, linha a linha, com os valores esperados e casas para assinalar. |
@@ -184,17 +184,17 @@ Da primeira vez, toque em **Novo projeto**:
 
 | Passo | |
 | --- | --- |
-| **1. Estrutura de partida** | O rádio ligado por USB, uma pasta do dispositivo (a estrutura do Companion, uma cópia do cartão SD) ou uma cópia de segurança. O editor verifica que é mesmo a estrutura de um rádio. Nada é alterado nela. |
-| **2. Modelo e configuração** | O modelo EdgeTX: é proposto o escolhido no rádio. A sua configuração: **Manter a da estrutura**, **Partir de um perfil** (quad, tinywhoop, avião, planador, helicóptero, carro…) ou **Nova, vazia**. |
-| **3. Pasta do projeto** | Onde guardar o projeto neste dispositivo. Uma estrutura já existente nunca é substituída. |
+| **1. Estrutura de partida** | O rádio ligado por USB, uma pasta do dispositivo (a estrutura do Companion, uma cópia do cartão SD) ou uma cópia de segurança completa. O editor verifica que se trata mesmo da estrutura de um rádio. Nada é alterado nela. |
+| **2. Modelo e configuração** | O modelo EdgeTX: é proposto o escolhido no rádio; **Novo modelo…** cria um. A sua configuração: mantenha a da estrutura, ou substitua-a por um perfil (quad, tinywhoop, avião, planador, helicóptero, carro…) ou por definições vazias. |
+| **3. Pasta do projeto** | Uma pasta vazia deste dispositivo: pode criar uma na janela que se abre. Uma pasta que já tem ficheiros, ou a raiz de um disco ou de um cartão, é recusada. |
 
-**Criar o projeto** copia os ficheiros, volta a lê-los e compara-os. Os registos, as capturas de ecrã, os firmwares e as vozes das outras línguas ficam de fora.
+Os passos fazem-se um após o outro; **Alterar** volta a um passo já feito. **Criar o projeto** copia depois os ficheiros, relê-os e compara-os. Os registos, as capturas de ecrã, os firmwares e as vozes das outras línguas ficam de fora.
 
 Já tem a estrutura de um rádio numa pasta deste dispositivo, por exemplo a do Companion? **Abrir um projeto** abre-a tal como está.
 
 ![O ecrã inicial do editor](../EN/img/editor_home.jpg)
 
-![Copiar os ficheiros do rádio](../EN/img/editor_steps.jpg)
+![Novo projeto](../EN/img/editor_steps.jpg)
 
 **Das vezes seguintes.** Um grande botão **Retomar** mostra o modelo e a data: reabre tudo, incluindo as alterações ainda não guardadas. Por baixo, **Pasta do projeto** mostra onde está o projeto, e **Mudar** abre outro.
 
@@ -504,7 +504,7 @@ O editor trabalha sempre num **projeto**, com tudo o que anda junto para um mode
 
 | Parte | Ficheiro no cartão |
 | --- | --- |
-| EdgeTX Switcher (script e widget) | `/SCRIPTS/SWPAGE/`, `/SCRIPTS/FUNCTIONS/swpage.lua`, `/WIDGETS/SwPage/`, `/WIDGETS/SwPgNum/` |
+| EdgeTX Switcher (script e widget) | `/SCRIPTS/SWPAGE/`, `/SCRIPTS/FUNCTIONS/swpage.lua`, `/WIDGETS/SwPage/`, `/WIDGETS/SwPgNum/`, `/WIDGETS/SwAudio/` |
 | A configuração EdgeTX Switcher | `/SCRIPTS/SWPAGE/<modelo>.txt` |
 | O modelo EdgeTX | `/MODELS/<file>.yml`, o que tem o nome do modelo |
 | As definições do rádio | `/RADIO/radio.yml` |
@@ -520,9 +520,9 @@ Três regras simples:
 
 Assim, nada é copiado a meias: depois de uma cópia, o rádio tem exatamente o que o editor mostra.
 
-**Se faltar uma parte.** Um projeto nunca é aberto a meias. Se o modelo ainda não tiver configuração, ou se a estrutura não tiver um modelo EdgeTX, o editor propõe criar o que falta, ou sair. O modelo que cria é o modelo básico do EdgeTX: quatro sticks em quatro canais, sem módulo de rádio. Configure-o antes de voar.
+**Se faltar uma parte.** Um projeto nunca se abre a meio. Se o modelo ainda não tiver configuração, ou se a estrutura não tiver nenhum modelo EdgeTX, o editor propõe criar o que falta (ver [Novo modelo](#novo-modelo)), ou sair.
 
-**Vários modelos.** Abre-se o modelo escolhido no rádio. **Mudar de modelo**, no menu **Projeto**, abre outro do mesmo projeto.
+**Vários modelos.** Abre-se o modelo escolhido no rádio. No menu **Projeto**, **Mudar de modelo** abre outro do mesmo projeto e **Novo modelo** adiciona um.
 
 **Durante a leitura ou a escrita**, uma janela fica à frente:
 - na leitura, diz que nada é escrito;
@@ -546,6 +546,7 @@ O botão **Projeto** da barra superior:
 | Opção | Efeito |
 | --- | --- |
 | **Mudar de modelo** | Abre outro modelo do projeto. Esta opção só aparece se o projeto tiver vários modelos EdgeTX. |
+| **Novo modelo** | Adiciona um modelo ao projeto, com a sua configuração (ver [abaixo](#novo-modelo)). |
 | **Mudar de projeto** | Abre um projeto que o editor já conhece, ou outra pasta. |
 | **Novo projeto** | Cria um projeto a partir do rádio, de uma pasta ou de uma cópia de segurança (ver [Primeiros passos](#primeiros-passos)). |
 | **Atualizar a partir do rádio** | Volta a tomar o conjunto tal como está no rádio ligado por USB. |
@@ -555,9 +556,23 @@ Se houver alterações não guardadas, o editor pergunta primeiro o que fazer co
 
 **Antes de uma atualização a partir do rádio**, o editor mostra o que muda, linha a linha: configuração, modelo (com as partes que mudam), definições do rádio (cada definição que muda, por extenso: valor atual → novo valor), ficheiros usados. Uma parte que falte no rádio é mantida. O conjunto é depois escrito logo no projeto, como com **Guardar**: cópia do que é substituído, releitura, e a versão anterior fica no histórico. Se o rádio não tiver um modelo com esse nome, nada é misturado: o editor propõe criar um novo projeto.
 
+### Novo modelo
+
+Dê um nome ao modelo e escolha o ponto de partida:
+
+| Ponto de partida | Resultado |
+| --- | --- |
+| **Copiar um modelo** | O mesmo modelo EdgeTX e a mesma configuração com outro nome: um segundo drone com as mesmas definições, por exemplo. O original não muda. |
+| Um perfil | Páginas de botões prontas a ligar aos canais. As misturas de uma asa, de um avião ou de um VTOL ficam por fazer. |
+| **Vazio** | Quatro manípulos em quatro canais, botões por definir. |
+
+O módulo RF de um modelo do projeto é retomado. O número do recetor define-se no rádio: com o «Model Match» do ELRS, dê um diferente a cada aparelho.
+
+**Mudar o nome de um modelo.** Toque no lápis ao lado do nome. O modelo EdgeTX e a sua configuração mudam de nome em conjunto; as suas alterações são guardadas primeiro.
+
 ## Guardar ou exportar
 
-O botão **Guardar · Exportar** oferece quatro escolhas. Um ponto laranja neste botão indica alterações ainda não guardadas, nos botões ou no modelo.
+O botão **Guardar · Exportar** oferece três opções. Um ponto laranja neste botão indica alterações ainda não guardadas, nos botões ou no modelo.
 
 ![O menu Guardar · Exportar](../EN/img/editor_export.jpg)
 
@@ -565,21 +580,21 @@ O botão **Guardar · Exportar** oferece quatro escolhas. Um ponto laranja neste
 | --- | --- |
 | **Guardar** (Ctrl+S) | Escreve todo o conjunto no projeto. |
 | **Exportar uma cópia para…** (Ctrl+Shift+S) | Escreve todo o conjunto no rádio ligado por USB, ou noutra pasta. Os lugares recentes são propostos; o lápis muda-lhes o nome, a cruz esquece-os. O projeto não muda. |
-| **Cópia de segurança completa (.tar.gz)** | Cria um único ficheiro com toda a estrutura do projeto: todos os modelos, sons, imagens e scripts. Para a repor: **Projeto > Novo projeto > Cópia de segurança…**. Uma cópia de uma versão mais antiga, ou uma cópia `.etx` do Companion, não contém toda a estrutura: o editor pede então o rádio ou a pasta que a completa. |
-| **Duplicar para outro aparelho…** | Copia o modelo e o seu configuração com outro nome, no projeto: um segundo drone com as mesmas definições. O original não muda. O rádio acrescenta o novo modelo à sua lista no arranque seguinte. O número do recetor é copiado: com o «Model Match» do ELRS, mude-o no rádio se cada aparelho tiver o seu. |
+| **Cópia de segurança completa (.tar.gz)** | Cria um único ficheiro com toda a estrutura do projeto: todos os modelos, sons, imagens e scripts. Para a repor: **Projeto > Novo projeto > Cópia de segurança completa…**. Uma cópia de uma versão mais antiga, ou uma cópia `.etx` do Companion, não contém toda a estrutura: o editor pede então o rádio ou a pasta que a completa. |
 
 **Antes de escrever**, o editor:
 
 1. **verifica na Internet se está atualizado.** Se existir uma versão mais recente, propõe atualizar-se primeiro: a página recarrega e o seu trabalho volta como estava, alterações incluídas. Sem ligação, escreve na mesma e di-lo («version not checked»);
 2. **compara cada parte** com o destino e mostra uma linha por parte: EdgeTX Switcher (já atualizado, instalado ou atualizado de uma versão para outra), configuração, modelo (com as partes que mudam e o que o EdgeTX Switcher lá completa), definições do rádio, ficheiros usados (novos, substituídos, iguais). Se já estiver tudo igual, nada é escrito, e isso é dito.
+3. **lê as definições do rádio** escolhido e verifica que o EdgeTX Switcher poderá funcionar nele (ver [Instalar o EdgeTX Switcher no rádio](#instalar-o-edgetx-switcher-no-rádio)).
 
 **Regras de escrita:**
 
-- o modelo do destino é o que tem o mesmo nome; se o ficheiro dele já estiver lá ocupado por outro modelo, nada é escrito;
+- o modelo do destino é o que tem o mesmo nome. Se não estiver lá, o editor pergunta se deve **adicioná-lo** (os modelos que já lá estão não mudam) ou **substituir** um modelo à sua escolha: o modelo anterior e a sua configuração ficam na cópia automática;
 - as definições do rádio nunca são copiadas para um rádio de outro tipo (por exemplo as de um TX15 para um TX16S): isso é dito, e as do destino ficam;
 - **o que pertence a um rádio fica sempre nele**: calibração dos sticks, tensão da bateria, módulo interno e modelo selecionado nunca são substituídos pelos de outro rádio. Se o destino ainda não tiver `radio.yml`, a calibração escrita é a do editor: isso é dito, e tem de ser verificada no rádio;
 - **as definições de que o voo depende são assinaladas** quando mudam: armar (e tudo o que o comanda), acelerador, sticks, trims, módulo de rádio, funções especiais que atuam nos canais, avisos de arranque. Verifique-as no chão, sem hélices;
-- se o destino tiver um EdgeTX mais antigo do que o modelo, a escrita pede que assinale uma caixa: essa versão ignora as definições que não conhece;
+- o EdgeTX Switcher precisa do EdgeTX 2.12 ou mais recente: num rádio mais antigo nada é escrito, e isso é dito;
 - um ficheiro usado mas não encontrado (som, imagem, script, tema) é nomeado antes de escrever;
 - as definições do rádio são comparadas uma a uma. Quando são iguais e só o ficheiro está escrito de outra forma (por exemplo pelo Companion), nada é escrito. Quando o destino tem definições que o editor não conhece (um fundo, um anúncio de arranque mudado no rádio), cada uma é mostrada por palavras, e o utilizador escolhe: **Substituir pelas definições do editor** ou **Manter as definições de “…”**. Nada é escolhido de antemão: a escrita espera pela sua escolha. As alterações feitas no próprio editor (parte Definições do rádio) são escritas sem pergunta;
 - antes de escrever, os ficheiros substituídos são postos num arquivo `.zip` de `/SCRIPTS/SWPAGE/BACKUP/` no destino (os últimos 5 são conservados);
@@ -590,6 +605,27 @@ O botão **Guardar · Exportar** oferece quatro escolhas. Um ponto laranja neste
 ![A confirmação de uma cópia para o rádio](../EN/img/editor_copy.jpg)
 
 Depois ejete o cartão e **reinicie o rádio** ou volte a selecionar o modelo.
+
+### Instalar o EdgeTX Switcher no rádio
+
+O editor faz toda a instalação: não há nada a definir no rádio. Da primeira vez, a janela de confirmação tem uma parte **No rádio**:
+
+![A parte «No rádio»: o ecrã dos botões e a barra superior](img/install_editor.png)
+
+- **Ecrã dos botões**: é adicionado um ecrã para os botões, depois dos seus. Toque noutro número para o pôr noutro lugar: os seus ecrãs mantêm o conteúdo e os seguintes avançam um número.
+- **Barra superior**: o indicador de página e o indicador AUDIO ON / OFF, já assinalados, ocupam um lugar cada um. Se faltar espaço, a janela diz quantos lugares são precisos e quantos estão livres: toque num elemento da barra para o retirar, ou desmarque um indicador. O elemento retirado fica anotado por baixo da barra; toque nele para o voltar a pôr.
+
+**O que o editor corrige sozinho**, dizendo-o: um ecrã dos botões mal definido, uma função especial desativada, funções especiais desligadas no rádio, os avisos de arranque de SW1 a SW6.
+
+**O que impede a instalação** aparece em **A corrigir antes da instalação**, e nada é escrito no rádio:
+
+- o rádio é anterior ao EdgeTX 2.12, ou desconhecido do EdgeTX Switcher;
+- o modelo já tem 10 ecrãs, ou nenhuma função especial livre;
+- um interruptor lógico de que um botão precisa está definido à mão de outra forma.
+
+Nestes casos, pode sempre guardar no projeto.
+
+**No fim da cópia**, o editor diz que modelo escolher no rádio e em que ecrã estão os seus botões.
 
 ### Se uma escrita for interrompida
 
@@ -608,9 +644,12 @@ O ficheiro do modelo (`/MODELS/*.yml`) contém definições de que o EdgeTX Swit
 | Botões SW1 a SW6 | 2POS, sem grupo, cores comandadas pelo script (Allow Lua override). |
 | Interruptores lógicos das saídas | Criados se faltarem: Sticky, Persistent. |
 | Interruptor lógico do bloqueio (`LOCK_TOUCH`) | Criado se faltar: Sticky, não persistente. |
-| Funções especiais | «Run the script swpage» e «No Touch» durante o bloqueio, se faltarem. |
+| Funções especiais | «Run the script swpage» e «No Touch» durante o bloqueio, se faltarem; ativadas de novo se estiverem desativadas. |
 | Sensor `FM` (modo de voo) | Acrescentado se faltar, quando a confirmação por telemetria o lê e o módulo é ELRS ou Crossfire. |
 | Trims nomeados no ficheiro (`PAGE_PREV`, `PAGE_NEXT`, `SWITCH` do menu Footer) | Desativados nos modos de voo, para já não deslocarem o stick a cada pressão. A confirmação assinala-o a laranja, com o nome do trim. Num avião, planador ou helicóptero, escolha antes as setas do menu Footer. **Um trim que nenhuma linha nomeia nunca é tocado**: fica para voar. |
+| Ecrã dos botões | Adicionado se faltar e depois definido: Full screen só com a barra superior, ou App mode em modo tátil. |
+| Barra superior | Os indicadores que assinalou na instalação. |
+| Avisos de arranque | Já não se espera nenhuma posição de SW1 a SW6: é o EdgeTX Switcher que repõe o estado dos botões. |
 
 **Regras:**
 
@@ -717,7 +756,17 @@ Os widgets e as ferramentas (menu **SYS**) não comandam nada no modelo: não s�
 
 ![Uma folha a cores: os comandos ao centro, o que fazem em cima e em baixo](../EN/img/editor_wire_print.jpg)
 
-Escolha as páginas e depois **A cores** ou **Em tons de cinzento**. Em cinzento, as ligações distinguem-se pelo tom, pela espessura, pelo tracejado e por uma linha oca. **Imprimir** abre a impressão do dispositivo; **Guardar em PDF** põe todas as folhas num só PDF vetorial: nítido em qualquer tamanho, com textos que se podem procurar e copiar.
+Escolha as páginas e depois **Cor** ou **Tons de cinzento**. Em cinzento, as ligações distinguem-se pelo tom, pela espessura, pelo tracejado e por uma linha oca. **Imprimir** abre a impressão do dispositivo; **Guardar em PDF** põe todas as folhas num só PDF vetorial: nítido em qualquer tamanho, com textos que se podem procurar e copiar.
+
+### Definir a controladora de voo
+
+A parte **Controladora de voo** da página Modelo dá as definições a introduzir em Betaflight, INAV, ArduPilot ou Rotorflight: o recetor e a ordem dos canais, cada modo com o seu canal (CH e AUX) e o seu intervalo, os perfis e, por fim, o que se define só no rádio. Tudo é lido no modelo.
+
+![Controladora de voo: os modos do Betaflight, os seus canais e os seus intervalos](../EN/img/editor_fc.jpg)
+
+Em cada barra, a zona colorida é o intervalo a introduzir e o traço preto é o valor enviado pelo rádio. **A verificar** assinala o que daria problemas: dois valores demasiado próximos, um modo comandado por dois canais, uma posição que não corresponde a nenhum modo conhecido.
+
+Esta página só se lê: não altera nada. **Alterar** escolhe o aparelho e a controladora de voo; **Folhas para imprimir…** põe estas definições em folhas A4.
 
 ## Ligar os botões aos canais
 
@@ -869,9 +918,9 @@ Em **Escrita**, a parte **Interruptores físicos** permite escolher, para cada i
 
 ### Ecrãs: o espaço do widget EdgeTX Switcher
 
-O widget EdgeTX Switcher precisa do ecrã inteiro: a disposição **1 x 1** só com a barra superior, ou **App mode** (modo tátil). Se o modo de voo, os cursores S1 / S2 ou os trims forem mostrados no seu ecrã, a zona fica mais pequena e o rádio mostra «1x1 layout required». Isto acontecia com um modelo guardado noutro lado (Companion, uma cópia antiga) cujo ecrã mostrava os cursores.
+O widget EdgeTX Switcher precisa do ecrã todo: a disposição **Full screen** (`1 x 1`) só com a barra superior, ou **App mode** (modo tátil). Se no seu ecrã aparecerem o modo de voo, os cursores S1 / S2 ou os trims, a zona é mais pequena e o rádio mostra «É preciso ajustar esta tela».
 
-- Em cada gravação ou cópia a partir da página Botões, o EdgeTX Switcher corrige o seu ecrã: App mode se o modo tátil estiver definido (`TOUCH = ON`), caso contrário 1 x 1 só com a barra superior; um ecrã já em App mode é mantido. O firmware reescreve este resultado idêntico.
+- Em cada gravação e em cada cópia, o editor corrige este ecrã: App mode se o modo tátil estiver ativo (`TOUCH = ON`), senão Full screen só com a barra superior; um ecrã já em App mode é mantido. Se o modelo não tiver um ecrã para os botões, é adicionado (ver [Instalar o EdgeTX Switcher no rádio](#instalar-o-edgetx-switcher-no-rádio)). O firmware volta a escrever este resultado de forma idêntica.
 - Na parte **Ecrãs**, cada ecrã mostra as suas definições. O ecrã do widget aparece lá como a gravação o vai escrever; no modo **Escrita**, **Ligar o modo tátil (App mode)** e **Sair do modo tátil (1 x 1)** mudam ao mesmo tempo o ecrã do modelo e a definição `TOUCH` dos botões. Para os outros ecrãs, assinale ou retire a barra superior, o modo de voo, os cursores S1 / S2, os trims e o espelho: definem-se ecrã a ecrã, como no Companion.
 
 ### Editar os temporizadores, as definições do modelo, os módulos e os sensores
@@ -917,7 +966,7 @@ Para outra versão do EdgeTX, o conteúdo é mostrado sem controlo do formato, e
 
 ## Perfis prontos
 
-**Partir de um perfil** (ao criar um projeto, ou quando um modelo ainda não tem configuração) propõe 15 perfis: quad Betaflight, tinywhoop, cinewhoop, longo alcance GPS, avião e asa voadora INAV, drone ArduPilot (6 modos de voo), avião RC clássico, planador, helicóptero, carro, barco, crawler, drone de filmagem e um perfil vazio.
+Os perfis são propostos em **Novo projeto**, em **Novo modelo** e quando um modelo ainda não tem configuração. São 15: quad Betaflight, tinywhoop, cinewhoop, longo alcance GPS, avião e asa voadora INAV, drone ArduPilot (6 modos de voo), avião RC clássico, planador, helicóptero, carro, barco, crawler, drone de filmagem e um perfil vazio.
 
 ![Os perfis](../EN/img/editor_profiles.jpg)
 
@@ -999,7 +1048,7 @@ As definições estão recolhidas por tema. Toque numa linha para a abrir; o que
 | 🔘 **Forma das teclas por baixo do ecrã** | Cada forma é mostrada pelo seu desenho: redonda, quadrada, retângulos, retângulos verticais, setas ou forquilhas. A opção **Espaço ao centro** deixa um pequeno espaço entre as duas metades da fila (3 e 3 botões, ou 2 e 2 num rádio com 4 botões), para todas as formas. O exemplo mostra o resultado. Escolher um rádio define a forma e o espaço como nos seus botões, quando são conhecidos; pode mudá-los depois. |
 | 💾 **Pasta do projeto** | Onde está o projeto aberto, e **Mudar** para abrir outro. Serve também para os anúncios e as imagens de fundo. |
 | 🔊 **Anúncios de voz** | Liga os anúncios em TEST e regula o seu volume. |
-| 🖼️ **Fundo da pré-visualização** | No início, o fundo do tema escolhido no rádio (`RADIO/radio.yml`), encontrado no conjunto aberto e mantido atualizado. Pode escolher outra imagem, ou nenhuma, para avaliar a legibilidade dos textos. As imagens do cartão SD são lidas depois de as definições abrirem, e depois conservadas: num telemóvel, a lista pode levar alguns segundos a encher da primeira vez. |
+| 🖼️ **Fundo da pré-visualização** | No início, o fundo do tema escolhido no rádio (`RADIO/radio.yml`), lido na pasta `THEMES` do projeto; se esse tema não estiver lá, a imagem do EdgeTX, como no rádio. Uma linha diz qual está a ser mostrada. Pode escolher outra imagem, ou nenhuma, para avaliar a legibilidade dos textos. As imagens do cartão SD são lidas depois de as definições abrirem, e depois conservadas: num telemóvel, a lista pode levar alguns segundos a encher da primeira vez. |
 | 📐 **Rádio e tamanhos de ecrã** | O rádio da pré-visualização: 20 rádios, um por linha, ordenados por marca. Quando um projeto é aberto, é reconhecido pelas suas definições (`radio.yml`); um TX15 e um TX15 MAX são iguais aí, e a sua escolha é mantida. Pode escolher um rádio diferente do dos ficheiros abertos, para ver como fica a página nele: é desenhado logo, também na página Modelo, continua escolhido da próxima vez, e uma linha dá o caminho de volta. Os interruptores que os ficheiros abertos não têm são desenhados e nomeados a cinzento. **Ver a pré-visualização em todos os tamanhos de ecrã** mostra a página nos quatro tamanhos de ecrã do EdgeTX (só desenhados quando a abre). |
 | 📤 **Cópia destas definições** | Exporta ou importa as definições da ferramenta, para outro dispositivo. |
 | 🔄 **Versão da ferramenta** | **Procurar uma atualização**: só quando prime este botão, o editor pede à sua página oficial o número da última versão; nada mais é enviado. Se existir uma versão mais recente, **Atualizar agora** instala-a e reinicia o editor (o trabalho em curso é mantido). Uma cópia offline (zip) remete para a página de transferência. |
@@ -1009,7 +1058,7 @@ As definições estão recolhidas por tema. Toque numa linha para a abrir; o que
 A vista **Simplificado** mostra as definições habituais e recolhe as outras. Escolhe-se nas definições da ferramenta, e fica escolhida neste dispositivo.
 
 - **Página Botões**: em cada quadro, as definições menos habituais estão sob uma só linha, **Opções avançadas**. A linha nomeia as que o seu ficheiro usa; um clique abre-as.
-- **Página Modelo**: são mostradas nove partes. **Mais partes** abre as outras (interruptores lógicos, entradas, misturas, saídas, modos de voo, variáveis, funções especiais, ficheiro completo). Uma parte com uma alteração em espera continua visível.
+- **Página Modelo**: são mostradas dez partes. **Mais partes** abre as outras (interruptores lógicos, entradas, misturas, saídas, modos de voo, variáveis, funções especiais, ficheiro completo). Uma parte com uma alteração em espera continua visível.
 
 Nada é retirado ou mudado nos seus ficheiros, e um ponto a verificar numa definição recolhida abre-a.
 

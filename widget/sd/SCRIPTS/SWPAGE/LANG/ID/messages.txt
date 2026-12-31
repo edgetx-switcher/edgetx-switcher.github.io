@@ -57,10 +57,10 @@ LOCK_ARMED_SYNTAX = LOCK_ARMED = channel, > atau <, ambang dalam % dari -100 sam
 LOCK_TOUCH_SYNTAX = LOCK_TOUCH = logical switch dari L1 sampai L64 (mis. LOCK_TOUCH = L60)
 LOCK_TEXT_LEN = LOCK_TEXT: 1 sampai %1 karakter
 DELAY_RANGE = %1 antara 0 dan 5 detik (pakai titik: 0.6)
-TELE_SENSOR = [TELEMETRY] %1: give the sensor first (ex. %1 = FM)
-TELE_TEST = [TELEMETRY]: test not understood: %1 (ARMED, DISARMED, IS ANGL, NOT ANGL, > 5, < 5)
-TELE_DELAY = [TELEMETRY] %1: delay from 0.5 to 20 seconds
-TELE_MAX = [TELEMETRY]: %1 channels at most
+TELE_SENSOR = [TELEMETRY] %1: sebutkan sensornya dulu (mis. %1 = FM)
+TELE_TEST = [TELEMETRY]: tes tidak dipahami: %1 (ARMED, DISARMED, IS ANGL, NOT ANGL, > 5, < 5)
+TELE_DELAY = [TELEMETRY] %1: jeda dari 0.5 sampai 20 detik
+TELE_MAX = [TELEMETRY]: maksimal %1 kanal
 UNKNOWN_PARAM = parameter tidak dikenal: %1
 CELL_RANGE = sel S1 sampai S%1: %2
 CH_RANGE = channel di luar jangkauan: %1
@@ -93,12 +93,12 @@ MOM_NO_DEFAULT = DEFAULT tidak berarti untuk tombol MOMENTARY (selalu tidak akti
 MOM_NO_BLINK = BLINK tidak diizinkan untuk tombol MOMENTARY
 SOUND_PATH = path pengumuman terlalu panjang untuk radio (maksimal %1 karakter): %2
 LS_USED = L%1 sudah dipakai tombol lain
-LINK_RULE = %1 is already used by another button: to share it, the buttons must be outside any group and have exactly the same outputs
-LINK_MOM = linked buttons (same outputs): all MOMENTARY, or none
-POPUP_TOO_LONG = POPUP: %1 characters at most
-POPUP_TIME_RANGE = POPUP_TIME: 0.5 to 10 seconds
-W_NO_NAV = Several pages, but nothing to turn them: add the arrows of the Footer menu, or PAGE_PREV and PAGE_NEXT
-GLOBAL_NAME = GLOBAL cannot be an announcement name: define the button in its page
+LINK_RULE = %1 sudah dipakai tombol lain: untuk memakainya bersama, semua tombolnya harus di luar grup dan punya output yang persis sama
+LINK_MOM = tombol terhubung (output sama): semua MOMENTARY, atau tidak satu pun
+POPUP_TOO_LONG = POPUP: maksimal %1 karakter
+POPUP_TIME_RANGE = POPUP_TIME: 0.5 sampai 10 detik
+W_NO_NAV = Ada beberapa halaman, tetapi tidak ada cara menggantinya: tambahkan panah menu Footer, atau PAGE_PREV dan PAGE_NEXT
+GLOBAL_NAME = GLOBAL tidak bisa menjadi nama pengumuman: tentukan tombol itu di halamannya
 GV_USED = GV%1 sudah dipakai tombol atau grup lain
 GV_TWO_VALUES = GV%1 harus punya dua nilai ON/OFF (mis. GV%1=100/0)
 GV_SAME_OFF = GV%1: nilai OFF harus sama untuk seluruh grup
@@ -139,16 +139,17 @@ NO_BUTTON = %1: tidak ada tombol
 COLS_ROWS = MAX_COLUMNS = %1 menghasilkan %2 baris tombol, maksimal 2: MAX_COLUMNS = %3 minimal dengan %4 tombol
 ROWS_NO_FIT = %1: baris tombol tidak muat di layar ini
 PAGE_NO_FIT = %1: %2 (MAX_COLUMNS = %3): teks lebih pendek atau MAX_COLUMNS lebih kecil
-FILE_MISSING = File tidak ada: %1
+FILE_MISSING = File tidak ada: %1\nModel ini belum punya tombol: buat file ini dengan EdgeTX Switcher Config, lalu salin ke kartu SD.
 FILE_TOO_BIG = file lebih besar dari %1 KB: perpendek (hapus komentar)
 FILE_NOT_TEXT = file bukan teks biasa: simpan sebagai UTF-8 atau ANSI
 NO_PAGE = tidak ada bagian [PAGE]
 COLOR_SCREEN = perlu layar berwarna
 FTR_OVERLAP = [FOOTER_MENU]: %1 barisnya akan menutupi tombol %2 di layar ini: MAX_COLUMNS lebih besar di [FOOTER_MENU] (satu baris)
-W_ENGINE_STOPPED = mesin (script) berhenti.\nFungsi khusus model: ON > Lua Script > swpage > ON
-W_ENGINE_ERROR = kesalahan mesin (script):
-W_CONFIG_CHANGED = pengaturan berubah: nyalakan ulang radio
-W_LAYOUT_1X1 = perlu layar dengan tata letak 1 x 1, dengan bilah judul, tanpa slider dan trim (area %1 x %2, diharapkan %3 x %4)
+W_ENGINE_STOPPED = EdgeTX Switcher belum berjalan\nModel Settings > Special Functions, satu baris:\n- Trigger: ON\n- Function: Lua Script\n- Value: swpage\n- Repeat: On\n- Enable: aktif\nJika baris ini sudah ada, nyalakan ulang radio.
+W_ENGINE_ERROR = EdgeTX Switcher berhenti: perlu diperbaiki
+W_CONFIG_CHANGED = Tombol sudah berubah\nNyalakan ulang radio untuk memakainya.
+W_LAYOUT_1X1 = Layar ini perlu diatur\nMenu UI Setup, tab layar ini:\n- Layout: Full screen\n- Top bar: aktif\n- Flight mode: mati\n- Sliders: mati\n- Trims: mati\nRuang yang ada: %1 x %2, dibutuhkan: %3 x %4
+W_LAYOUT_APP = Layar ini perlu diatur (mode sentuh)\nMenu UI Setup, tab layar ini:\n- Layout: App mode\nRuang yang ada: %1 x %2, dibutuhkan: %3 x %4
 TOPBAR_TYPE = ZONE = PAGE, TIME, RADIO, VALUE, TIMER, TEXT atau SWITCH (terbaca: %1)
 TOPBAR_FORMAT = ZONE = %1: kolom tidak dipahami, contoh ZONE = %2
 TOPBAR_WIDTH = ZONE: lebar 1 sampai %1 unit (terbaca: %2)
@@ -157,11 +158,11 @@ TOPBAR_TEXT = ZONE = %1: teks paling banyak %2 karakter
 W_TOUCH_ON = Sentuh aktif
 W_TOUCH_OFF = Sentuh nonaktif
 W_TOUCH_HINT = Tekan lama: sentuh
-SIXPOS_SYNTAX = SIXPOS = source of the 6-position selector, no space (e.g. SIXPOS = 6POS)
-SIXPOS_UNKNOWN = SIXPOS: "%1" unknown on this radio (neither a source nor positions %11 to %16)
-SIX_APPLY_NEEDS = SIXPOS_APPLY needs SIXPOS
-SIX_FOOTER = SIXPOS: no [FOOTER_MENU] (the 6 positions are the buttons)
-SIX_BUTTONS = SIXPOS: BUTTONS not needed (the 6 positions are the buttons)
-SIX_LOCK = SIXPOS: no lock (LOCK_ARMED needs a padlock, impossible with 6 positions)
-SIX_RADIO = SIXPOS: every button belongs to the RADIO group of the page
-SIX_ONE_GROUP = SIXPOS: only one RADIO group per page
+SIXPOS_SYNTAX = SIXPOS = sumber selektor 6 posisi, tanpa spasi (mis. SIXPOS = 6POS)
+SIXPOS_UNKNOWN = SIXPOS: "%1" tidak dikenal di radio ini (bukan sumber, bukan pula posisi %11 sampai %16)
+SIX_APPLY_NEEDS = SIXPOS_APPLY memerlukan SIXPOS
+SIX_FOOTER = SIXPOS: tanpa [FOOTER_MENU] (6 posisi itu adalah tombolnya)
+SIX_BUTTONS = SIXPOS: BUTTONS tidak perlu (6 posisi itu adalah tombolnya)
+SIX_LOCK = SIXPOS: tanpa kunci (LOCK_ARMED memerlukan gembok, tidak mungkin dengan 6 posisi)
+SIX_RADIO = SIXPOS: setiap tombol termasuk grup RADIO di halamannya
+SIX_ONE_GROUP = SIXPOS: hanya satu grup RADIO per halaman

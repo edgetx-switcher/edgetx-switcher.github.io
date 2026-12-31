@@ -1,8 +1,8 @@
 # EdgeTX Switcher — Instrukcja użytkownika
 
-Wersja 0.7.4
+Wersja 0.7.5
 
-> Ta instrukcja została przetłumaczona z pomocą AI i nie była sprawdzona przez native speakera. W razie wątpliwości wiążące są instrukcje po [angielsku](../EN/MANUAL.md) i [francusku](../FR/MANUAL.md). Nazwy menu EdgeTX pozostają po angielsku.
+> Ta instrukcja została przetłumaczona z pomocą AI i nie była sprawdzona przez native speakera. W razie wątpliwości wiążące są instrukcje po [angielsku](../EN/MANUAL.md) i [francusku](../FR/MANUAL.md). Nazwy menu EdgeTX pozostają po angielsku; w rozdziale o instalacji są w języku aparatury, z angielskimi w nawiasach.
 
 ![Sześć przycisków aparatury i ich strona na ekranie](../img/radio.png)
 
@@ -265,9 +265,9 @@ Z `TRIMS = ON` cztery trymy są rysowane na swoich zwykłych miejscach, według 
 
 Zamiast kroku ⑤ instalacji:
 
-1. Otwórz szybkie menu, potem **Ekrany**, i wybierz ekran.
-2. Wybierz układ **App mode**.
-3. Umieść widżet **SwPage** w jedynej strefie. Widżet SwPgNum nie jest potrzebny: zastępuje go strefa `PAGE`.
+1. Dotknij logo EdgeTX, potem **UI Setup**, karty **+** i **Add Screen**.
+2. **Układ** (Layout): wybierz **App mode**.
+3. Umieść widżet **SwPage** w jedynej strefie. Widżety SwPgNum i SwAudio nie są potrzebne: zastępują je strefy `PAGE` i `SWITCH`.
 4. W pliku ustaw `TOUCH = ON`, oraz `TRIMS = ON`, aby widzieć trymy, a potem uruchom aparaturę ponownie.
 
 ## Aparatury z przełącznikiem 6-pozycyjnym
@@ -291,11 +291,32 @@ RadioMaster TX16S MK II i MK I oraz Jumper T16 i T18 nie mają przycisków SW1�
 
 ## Instalacja na aparaturze
 
-Instalację wykonuje się raz dla każdego modelu. Poniższe ustawienia są zarówno w menu aparatury, jak i w EdgeTX Companion.
+Instalację wykonuje się raz dla każdego modelu. Są dwa sposoby:
+
+| | |
+| --- | --- |
+| ✏️ **[Z edytorem](#z-edytorem)** (zalecane) | Edytor sam wykonuje całą instalację: w aparaturze nie trzeba nic ustawiać. |
+| 🎛️ **[Bez edytora, ręcznie](#bez-edytora-ręcznie)** | Sześć kroków w menu aparatury, z obrazami tych menu. |
 
 > ⚠️ **Zanim zaczniesz**: zrób kopię zapasową modelu, zdejmuj śmigła przy każdym teście i sprawdź, czy aparatura ma EdgeTX 2.12 lub nowszy.
 
-> 💡 **Z edytorem EdgeTX Switcher Config** i aparaturą podłączoną przez USB: „Zapisz · Eksportuj > Eksportuj kopię do…” po potwierdzeniu instaluje skrypt i uzupełnia model (kroki ①, ②, ③, ④ i ⑥). Pozostaje umieścić widżety (krok ⑤) i odznaczyć SW1–SW6 w ostrzeżeniach o przełącznikach.
+### Z edytorem
+
+Edytor kopiuje pliki, ustawia przyciski SW1–SW6 i przełączniki logiczne, uruchamia silnik, dodaje ekran przycisków i wskaźniki oraz zwalnia używane trymy. **Kroki od ① do ⑥ poniżej nie są potrzebne.**
+
+1. Otwórz swój projekt w EdgeTX Switcher Config, przygotuj przyciski, a potem wybierz **Zapisz · Eksportuj > Zapisz**.
+2. Za pierwszym razem wybierz, gdzie umieścić EdgeTX Switcher **w aparaturze** (zob. obraz), i potwierdź.
+3. Podłącz aparaturę przez USB (tryb **USB Storage (SD)**), potem **Zapisz · Eksportuj > Eksportuj kopię do…** i wybierz aparaturę. Edytor najpierw odczytuje jej ustawienia: jeśli coś uniemożliwia instalację, mówi, co zmienić, i niczego nie zapisuje.
+4. Na końcu kopiowania edytor mówi, na którym ekranie aparatury są Twoje przyciski. Wysuń aparaturę, odłącz ją, przesuń palcem do tego ekranu i przejdź do [Sprawdzenia](#-sprawdź).
+
+![Część „W aparaturze” okna: ekran przycisków i górny pasek](img/install_editor.png)
+
+- **Ekran przycisków**: dotknij wybranego numeru. Jest dodawany po Twoich ekranach, chyba że wybierzesz inny. Twoje ekrany zachowują zawartość; następne przesuwają się o jeden numer.
+- **Górny pasek**: wskaźnik strony i wskaźnik AUDIO ON / OFF zajmują po jednym miejscu. Gdy miejsca brakuje, okno mówi, ile potrzeba i ile jest wolnych: dotknij elementu na pasku, aby go usunąć, albo odznacz wskaźnik.
+
+### Bez edytora, ręcznie
+
+Obrazy pochodzą z aparatury 480 x 320. Słowa w nawiasach to nazwy z aparatury po angielsku. W aparaturze bez ekranu dotykowego dotyk zastępują pokrętło i klawisz ENTER.
 
 ### ① Skopiuj pliki na kartę SD
 
@@ -308,49 +329,74 @@ Pobierz `EdgeTX-Switcher_v<version>.zip` ze [strony pobierania](https://github.c
 | twój plik ustawień | `/SCRIPTS/SWPAGE/` |
 | widżet **SwPage** (przyciski i tabela) | `/WIDGETS/SwPage/` |
 | widżet **SwPgNum** (wskaźnik strony) | `/WIDGETS/SwPgNum/` |
+| widżet **SwAudio** (wskaźnik AUDIO ON / OFF) | `/WIDGETS/SwAudio/` |
 
 **Plik ustawień ma dokładnie nazwę modelu.** Dla modelu „TinyWhoop” nazywa się `TinyWhoop.txt`. W każdym języku jest przykład z komentarzami: `LANG/EN/MODEL_EXAMPLE.txt`, `LANG/FR/MODEL_EXAMPLE.txt`…
 
 Pliki dźwiękowe komunikatów (`.wav`) umieść w folderze dźwięków swojego języka, na przykład `/SOUNDS/en/`.
 
-### ② Przygotuj przyciski SW1–SW6
+### ② Przygotowanie przycisków SW1–SW6
 
-W **Customizable Switches** ustaw sześć przycisków tak:
+Dotknij logo EdgeTX, potem **Model Settings**, i przewiń w dół do **Ustawiane przełączniki** (Customizable Switches). Ustaw sześć przycisków tak:
 
 | Ustawienie | Wartość |
 | --- | --- |
-| Type | **2POS** |
+| Type | **2POZ** (2POS) |
 | Group | **---** (brak) |
-| Off color: Allow Lua override | **zaznaczone** |
-| On color: Allow Lua override | **zaznaczone** |
+| Allow Lua override, pod kolorem Wył. (OFF) | **włączone** |
+| Allow Lua override, pod kolorem ON | **włączone** |
 
-W ostrzeżeniach **Switch positions** odznacz SW1–SW6.
+W **Pre-start Checks**, w części **Przełącz** (Switches), dotykaj SW1–SW6, aż będą białe. W przeciwnym razie aparatura zatrzymuje się na ostrzeżeniu przy każdym uruchomieniu: stan przycisków przywraca EdgeTX Switcher.
 
-W aparaturze z przełącznikiem 6-pozycyjnym ten krok pomiń.
+W aparaturze z przełącznikiem 6-pozycyjnym ten krok nie jest potrzebny.
 
-### ③ Przygotuj przełączniki logiczne
+### ③ Przygotowanie przełączników logicznych
 
-Każdy przełącznik logiczny sterowany przyciskiem ustaw tak: funkcja **Sticky**, V1 i V2 na **----**, **Persistent zaznaczone**. Zmienne globalne nie wymagają ustawień.
+Każdy przełącznik logiczny sterowany przyciskiem ustawia się tak: funkcja **Stały** (Sticky), V1 i V2 na **---**, **Dokładny** (Persistent) **włączone**. Zmienne globalne nie wymagają ustawień.
 
-Dla blokady w locie dodaj:
+Do blokady w locie dodaj:
 
-- przełącznik logiczny **L60**: Sticky, V1 i V2 na **----**, **Persistent odznaczone**;
+- przełącznik logiczny **L60**: Stały, V1 i V2 na **---**, **Dokładny wyłączone**;
 - funkcję specjalną: przełącznik **L60**, akcja **No Touch**, włączona.
 
-### ④ Uruchom silnik
+### ④ Uruchomienie silnika
 
-W **Special Functions** wypełnij wolny wiersz:
+W **Model Settings**, na karcie **Funkcje specjalne** (Special Functions), dotknij **+**, wybierz wolny wiersz i wypełnij go:
 
-| Przełącznik | Akcja | Parametr | Powtarzanie | Włączona |
+| Trigger | Funkcja (Function) | Wartość (Value) | Powtórz (Repeat) | Włącz (Enable) |
 | --- | --- | --- | --- | --- |
-| **ON** | **Lua Script** | **swpage** | **Włączone** | **zaznaczone** |
+| **ON** | **SkryptyLua** (Lua Script) | **swpage** | **On** | **włączone** |
 
-### ⑤ Umieść dwa widżety
+![Po lewej funkcja specjalna, po prawej sześć przycisków z kroku ②](img/install_model.png)
 
-1. Otwórz szybkie menu, potem **Ekrany**, i wybierz ekran.
-2. Ustaw **układ 1 x 1**, zostaw widoczny **górny pasek** i wyłącz **Sliders** oraz **Trymy**.
-3. Umieść widżet **SwPage** w jedynej strefie.
-4. W ustawieniach górnego paska umieść widżet **SwPgNum** w wolnej strefie.
+### ⑤ Umieszczenie widżetów
+
+Przeznacz dla przycisków osobny ekran: pozostałe ekrany się nie zmieniają.
+
+![Menu UI Setup, potem karta + i przycisk Add Screen](img/install_screen1.png)
+
+- **1** i **2**: dotknij logo EdgeTX w lewym górnym rogu, potem **UI Setup**.
+- **3** i **4**: dotknij karty **+**, potem **Add Screen**. Otworzą się ustawienia nowego ekranu.
+
+![Układ Full screen, potem trzy ustawienia do wyłączenia](img/install_screen2.png)
+
+- **5**: dotknij rysunku obok **Układ** (Layout) i wybierz **Full screen**.
+- **6**: wyłącz **Flight mode**, **Sliders** i **Trymy** (Trims). Zostaw włączone **GórnPas** (Top bar).
+- **7**: dotknij **Ustaw widżety** (Setup widgets), potem ramki.
+
+![Widżet SwPage, potem karta górnego paska](img/install_screen3.png)
+
+- **8**: wybierz **SwPage**. Dotknij logo EdgeTX, aby wrócić do ustawień.
+- **9** i **10**: dotknij pierwszej karty, tej z górnym paskiem (Top Bar), potem **Ustaw widżety**.
+
+![Wolne pole na pasku, potem widżet SwPgNum](img/install_bar.png)
+
+- **11**: dotknij wolnego pola. Jeśli aparatura proponuje „Usuń widżet” (Remove widget), pole jest zajęte, nawet jeśli wygląda na puste: spróbuj następnego.
+- **12**: wybierz **SwPgNum**, wskaźnik strony. Zrób to samo z **SwAudio** w innym polu, jeśli Twój plik ma wiersz `MUTE`: pokazuje, kiedy zapowiedzi są wyciszone.
+
+Wróć do głównego ekranu i przesuń palcem do nowego ekranu (albo klawisz PAGE).
+
+![Przyciski z dwoma wskaźnikami na górnym pasku](img/install_done.png)
 
 ### ⑥ Uwolnij używane trymy
 
@@ -365,7 +411,20 @@ Trym, który zmienia strony lub pokazuje menu Footer, nie może już przesuwać 
 3. Naciśnij każdy przycisk: zmienia się jego pole i dioda, a wyjścia reagują.
 4. Wyłącz i włącz aparaturę: przyciski wracają do swojego stanu.
 
-Jeśli zamiast tabeli pojawia się komunikat, zob. **Komunikaty i rozwiązywanie problemów**.
+### Gdy zamiast przycisków pojawia się komunikat
+
+Nic nie jest zepsute: komunikat mówi, co jeszcze trzeba zrobić. Pojawia się, gdy przy instalacji ręcznej brakuje kroku, gdy później zmieniono ustawienie w aparaturze albo gdy kopiowanie zostało przerwane. Z edytorem: wyeksportuj ponownie do aparatury, a edytor uzupełni to, czego brakuje. Bez edytora: skorzystaj z tej tabeli.
+
+![Dwa komunikaty: ekran do ustawienia i nieuruchomiony silnik](img/install_check.png)
+
+| Widzisz | Dlaczego | Zrób |
+| --- | --- | --- |
+| „Ten ekran trzeba ustawić” | Nadal widać tryb lotu, suwaki lub trymy albo układ ma kilka ramek. | Krok ⑤, punkty **5** i **6**. |
+| „EdgeTX Switcher nie jest uruchomiony”, „-/-” lub „AUDIO -” na pasku | Brakuje funkcji specjalnej albo jest wyłączona. Przed krokiem ④ to normalne. | Krok ④. Jeśli jest już zrobiony, uruchom aparaturę ponownie. |
+| „EdgeTX Switcher jest zatrzymany” i „Brak pliku” | Model nie ma jeszcze pliku albo plik nie ma nazwy modelu. | Krok ①. |
+| „EdgeTX Switcher jest zatrzymany” i numer wiersza, „ERR” na pasku | Jeden wiersz pliku jest błędny. | Popraw ten wiersz albo otwórz plik w edytorze: pokaże go. |
+| Ostrzeżenie z SW1–SW6 przy uruchamianiu | Aparatura nadal sprawdza położenie przycisków. | Krok ②, **Pre-start Checks**. |
+| Żadnego przycisku | Jesteś na innym ekranie. | Przesuń palcem do ekranu przycisków (albo klawisz PAGE). |
 
 ## Konfiguracja
 
@@ -636,20 +695,20 @@ EdgeTX Switcher nigdy nie milczy: każdy problem daje komunikat.
 
 | Miejsce | Co tam jest |
 | --- | --- |
-| Ekran widżetu | Pełny komunikat. Zaczyna się od „SwPage”, technicznej nazwy widżetu. Błąd w pliku podaje numer wiersza. |
-| Górny pasek | „-/-”: silnik nie działa. „ERR”: plik zawiera błąd. |
+| Ekran przycisków | Pełny komunikat: tytuł, a potem co zrobić. Błąd w pliku podaje numer wiersza. |
+| Górny pasek | „-/-”: silnik nie działa. „ERR”: plik zawiera błąd. „AUDIO -”: jedno albo drugie. |
 | Karta SD | `/SCRIPTS/SWPAGE/error.log` zawiera ostatni komunikat o błędzie. |
 
 ### Najczęstsze komunikaty
 
 | Komunikat | Co zrobić |
 | --- | --- |
-| „silnik (skrypt) zatrzymany” | Utwórz lub ponownie włącz funkcję specjalną **Lua Script > swpage**. |
+| „EdgeTX Switcher nie jest uruchomiony” | Utwórz lub ponownie włącz funkcję specjalną **SkryptyLua > swpage** (krok ④), a potem uruchom aparaturę ponownie. |
 | „Brak pliku” | Nadaj plikowi dokładną nazwę modelu, w `/SCRIPTS/SWPAGE/`. |
 | „library missing or unreadable” (brak biblioteki lub nie da się jej odczytać) | Skopiuj ponownie `swlib.lua` na kartę SD. |
 | „EdgeTX 2.12 or newer is required” (wymagany EdgeTX 2.12 lub nowszy) | Zaktualizuj aparaturę. |
-| „wymagany ekran w układzie 1 x 1” | Ustaw ekran na 1 x 1, z górnym paskiem, bez suwaków i trymów. W trybie dotykowym: układ App mode. |
-| „ustawienia zmienione: uruchom ponownie aparaturę” | Uruchom aparaturę ponownie. |
+| „Ten ekran trzeba ustawić” | W UI Setup, na karcie tego ekranu: Układ = Full screen, GórnPas włączony, Flight mode, Sliders i Trymy wyłączone (krok ⑤). W trybie dotykowym: układ App mode. |
+| „Przyciski się zmieniły” | Uruchom aparaturę ponownie. |
 | „plik nie jest zwykłym tekstem” | Zapisz plik jako UTF-8 lub ANSI. |
 | „[TOPBAR]: najwyżej n jednostek na tym ekranie” | Zmniejsz szerokość lub liczbę stref `[TOPBAR]`. |
 | „SIXPOS: … unknown on this radio” (nieznane na tej aparaturze) | Wpisz nazwę źródła przełącznika tak, jak pokazuje ją aparatura, albo usuń `SIXPOS` w aparaturze z przyciskami SW1–SW6. |
@@ -667,7 +726,7 @@ EdgeTX Switcher nigdy nie milczy: każdy problem daje komunikat.
 | Czerwone „E” wypełnia wskaźnik. | Dwie grupy zaczynają się w tym samym rzędzie: zmień układ strony. |
 | Stan nie wraca po włączeniu. | Przycisk nie ma wyjścia albo przełącznik logiczny nie jest „Persistent”. |
 | Przycisk nie jest zapowiadany. | Brakuje pliku dźwiękowego albo przełącznik `MUTE` jest w swojej pozycji. |
-| Nie pojawia się wskaźnik strony. | Umieść widżet SwPgNum na górnym pasku. |
+| Nie pojawia się wskaźnik strony lub AUDIO. | Umieść widżet SwPgNum lub SwAudio na górnym pasku (krok ⑤, punkty od **9** do **12**). |
 | Zmiana nie działa. | Uruchom aparaturę ponownie. |
 | Czerwony krzyżyk, choć dron jest uzbrojony. | Telemetria jest wyłączona lub zbyt wolna (ustawienie ELRS Telem Ratio, nigdy **Race**) albo czas jest za krótki. |
 | Ani ptaszka, ani krzyżyka. | W modelu brakuje czujnika `FM`, telemetria w dronie jest wyłączona albo ten stan nie ma sprawdzenia w `[TELEMETRY]`. |
@@ -762,7 +821,7 @@ Tryb dotykowy wymaga aparatury z ekranem dotykowym (TX15, TX16S, T18…). Na ekr
 | Funkcja specjalna | Wiersz modelu, który wywołuje akcję. Jedna z nich uruchamia silnik. |
 | Tabela stanu | Pola u dołu ekranu pokazujące stan kanałów. |
 | Sticky | Typ przełącznika logicznego, który zachowuje swój stan. Tylko takim może sterować skrypt. |
-| SwPage, SwPgNum | Techniczne nazwy dwóch widżetów: tabeli przycisków i wskaźnika strony. |
+| SwPage, SwPgNum, SwAudio | Techniczne nazwy widżetów: tabeli przycisków, wskaźnika strony i wskaźnika AUDIO ON / OFF. |
 | Telemetria | Informacje wysyłane przez drona do aparatury. |
 | Toggle | Typ przycisku włączonego tylko podczas naciskania. |
 | Widżet | Mały program wyświetlający, umieszczony w strefie ekranu. |

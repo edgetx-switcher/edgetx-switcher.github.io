@@ -58,6 +58,10 @@ function read(text){
   o.tel = {}; const te = node(r, ['telemetrySensors']); if (te) for (const [k, c] of te.kids) o.tel[+k] = sub(c);
   o.mod = {}; const md = node(r, ['moduleData']); if (md) for (const [k, c] of md.kids) o.mod[+k] = sub(c);
   o.scr = {}; const sc = node(r, ['screenData']); if (sc) for (const [k, c] of sc.kids) o.scr[+k] = sub(c);
+  o.sww = {}; const ww = node(r, ['switchWarning']); if (ww) for (const [k, c] of ww.kids) o.sww[k] = unq((c.kids.get('pos') || {}).val) || '';
+  o.view = val(r, ['view']); o.sfFlag = val(r, ['modelSFDisabled']) || 'GLOBAL';
+  o.barZ = {}; const bz = node(r, ['topbarData', 'zones']); if (bz) for (const [k, c] of bz.kids) o.barZ[+k] = unq((c.kids.get('widgetName') || {}).val) || '';
+  o.barW = {}; const bw = node(r, ['topbarWidgetWidth']); if (bw) for (const [k, c] of bw.kids) o.barW[+k] = +unq((c.kids.get('val') || {}).val) || 0;
   return o;
 }
 const minor = v => { const m = /^(\d+)\.(\d+)/.exec(String(v || '')); return m ? m[1] + '.' + m[2] : ''; };
@@ -90,7 +94,7 @@ function needs(cfg, U, radioYml){
   }
   /* sensors the telemetry confirmation reads, once per name (a channel without any test asks nothing) */
   const sens = new Set(); if (cfg.tele) for (const w of cfg.tele.rows || []) if (w.src && (w.vals || []).some(v => { const x = U.telTest(v.test); return x && x.op; })) sens.add(w.src);
-  return {sens:[...sens], sws, ls:[...ls].sort((a, b) => a - b), lock:lock && armed ? +lock[1] : 0, trims:[...trims].sort(), trimUnknown, touch:g('TOUCH') === 'ON'};
+  return {sens:[...sens], sws, ls:[...ls].sort((a, b) => a - b), lock:lock && armed ? +lock[1] : 0, trims:[...trims].sort(), trimUnknown, touch:g('TOUCH') === 'ON', mute:!!g('MUTE')};
 }
 
 /* ---------- the plan: changes (each applied separately) and problems (nothing written for them) ---------- */
@@ -113,6 +117,9 @@ function plan(cfg, U, text, o){
     }
     if (set.length) changes.push({id:'sw', sw, add:!c, was:c ? {type:c.type, group:c.group} : null, set:set.map(([k, v]) => ({path:['customSwitches', sw, k], v}))});
   }
+  /* a new model of EdgeTX checks the position of SW1..SW6 at each start (model_init.cpp): the script puts back the state of the
+     buttons, so the radio would stop on this warning */
+  const sww = nd.sws.filter(k => y.sww[k] && y.sww[k] !== 'none'); if (sww.length) changes.push({id:'swWarn', list:sww, set:sww.map(k => ({path:['switchWarning', k, 'pos'], v:'none'}))});
   /* logical switches: outputs (Sticky, persistent) and the lock (Sticky, not persistent) */
   const lsWant = nd.ls.map(n => ({n, persist:'1', role:'out'})).concat(nd.lock ? [{n:nd.lock, persist:'0', role:'lock'}] : []);
   for (const w of lsWant){
@@ -130,17 +137,22 @@ function plan(cfg, U, text, o){
   /* special functions: start the script; cut the touch screen when locked */
   const cfs = Object.entries(y.cf);
   const free = () => { for (let i = 0; i < 64; i++) if (!y.cf[i] && !changes.some(c => c.cf === i)) return i; return -1; };
-  const hasScript = cfs.some(([, c]) => c.func === 'PLAY_SCRIPT' && /^swpage,/i.test(c.def || ''));
-  if (!hasScript){
+  const mine = cfs.filter(([, c]) => c.func === 'PLAY_SCRIPT' && /^swpage(,|$)/i.test(c.def || '')), runs = ([, c]) => c.swtch === 'ON' && !/^swpage,0/i.test(c.def || '');
+  if (!mine.length){
     const i = free(); if (i < 0) issues.push({sev:'error', id:'cfFull'});
     else changes.push({id:'cfScript', cf:i, own:{cf:i}, set:[['swtch', '"ON"'], ['func', 'PLAY_SCRIPT'], ['def', '"swpage,1,On"']].map(([k, v]) => ({path:['customFn', String(i), k], v}))});
-  } else {
-    const off = cfs.find(([, c]) => c.func === 'PLAY_SCRIPT' && /^swpage,/i.test(c.def || '') && (c.swtch !== 'ON' || /,0$|,Off$/i.test(c.def || '')));
-    if (off) issues.push({sev:'warn', id:'cfScriptOff', i:+off[0] + 1});
+  } else if (!mine.some(runs)){
+    /* there, but switched off or tied to a switch: the script would not run ("name,enabled,repeat": edgetx functions, yaml_datastructs_funcs.cpp) */
+    const i = +mine[0][0]; changes.push({id:'cfScriptOn', cf:i, set:[{path:['customFn', String(i), 'swtch'], v:'"ON"'}, {path:['customFn', String(i), 'def'], v:'"swpage,1,On"'}]});
   }
+  /* special functions switched off for this model, or for the whole radio: nothing would start (edgetx.cpp, FEATURE_ENABLED) */
+  const radioOff = [o.radioYml, o.radioThere].some(x => x && /^modelSFDisabled:[ \t]*1/m.test(x));
+  if (y.sfFlag === 'OFF' || (y.sfFlag === 'GLOBAL' && radioOff)) changes.push({id:'sfOn', set:[{path:['modelSFDisabled'], v:'ON'}]});
   if (nd.lock){
     const want = 'L' + nd.lock;
-    if (!cfs.some(([, c]) => c.func === 'DISABLE_TOUCH' && c.swtch === want)){
+    const has = cfs.filter(([, c]) => c.func === 'DISABLE_TOUCH' && c.swtch === want), live = ([, c]) => !/^0/.test(c.def || '1');
+    if (has.length && !has.some(live)) changes.push({id:'cfTouchOn', cf:+has[0][0], n:nd.lock, set:[{path:['customFn', has[0][0], 'def'], v:'"1"'}]});
+    else if (!has.length){
       const i = free(); if (i < 0) issues.push({sev:'error', id:'cfFull'});
       else changes.push({id:'cfTouch', cf:i, n:nd.lock, own:{cf:i}, set:[['swtch', '"' + want + '"'], ['func', 'DISABLE_TOUCH'], ['def', '"1"']].map(([k, v]) => ({path:['customFn', String(i), k], v}))});
     }
@@ -165,7 +177,19 @@ function plan(cfg, U, text, o){
   /* the view showing the widget: the widget needs the whole zone EdgeTX gives under the top bar (layout 1 x 1, top bar
      on, flight mode, sliders and trims off: layout.cpp getMainZone), or the whole screen in touch mode (App mode) */
   const scr = Object.entries(y.scr).find(([, c]) => c && c.layoutData && c.layoutData.zones && c.layoutData.zones['0'] && c.layoutData.zones['0'].widgetName === 'SwPage');
-  if (!scr) issues.push({sev:'warn', id:'noScreen'});
+  const idx = Object.keys(y.scr).map(Number), next = idx.length ? Math.max(...idx) + 1 : 0; let place = null;
+  if (!scr && next >= 10) issues.push({sev:'error', id:'noScreen'});   /* MAX_CUSTOM_SCREENS */
+  else if (!scr){
+    /* no screen has the widget: one more is added, after the others or at the place the pilot gives it (o.at, from 1): those that follow go
+       one further, as they are, and the special functions that show one of them by its number follow. The radio opens on the first
+       screen: that of the pilot, unless the buttons come first (EdgeTX then opens on the last one shown) */
+    const at = Math.min(next, Math.max(0, (o.at || next + 1) - 1)), b = ['screenData', String(at)], set = [{path:b.concat('LayoutId'), v:nd.touch ? 'Layout1x1AM' : 'Layout1x1'}, {path:b.concat('layoutData', 'zones', '0', 'widgetName'), v:'"SwPage"'}];
+    if (!nd.touch) ['1', '0', '0', '0', '0'].forEach((v, k) => { const p = b.concat('layoutData', 'options', String(k)); set.push({path:p.concat('type'), v:'Bool'}, {path:p.concat('value', 'boolValue'), v}); });
+    if (y.view !== '0') set.push({path:['view'], v:'0'});
+    changes.push({id:'screenAdd', n:at + 1, total:next + 1, opens:at === 0, touch:nd.touch, shift:at < next ? at : null, set});
+    place = {at:at + 1, total:next + 1, others:Object.keys(y.scr).map(Number).sort((a, c) => a - c).map(k => Object.values((((y.scr[k] || {}).layoutData || {}).zones) || {}).map(z => z.widgetName).filter(Boolean))};
+    if (at < next) for (const [k, c] of cfs){ const m = c.func === 'SET_SCREEN' ? /^(\d+)(,.*)?$/.exec(c.def || '') : null; if (m && +m[1] > at) changes.push({id:'sfScreen', cf:+k, a:+m[1], b:+m[1] + 1, set:[{path:['customFn', k, 'def'], v:'"' + (+m[1] + 1) + (m[2] || '') + '"'}]}); }
+  }
   else {
     const [i, c] = scr, set = [], opt = (c.layoutData.options || {});
     /* the widget accepts both (main.lua: zone of 1 x 1 under the top bar, or the whole screen): without touch mode,
@@ -181,8 +205,61 @@ function plan(cfg, U, text, o){
     }
     if (set.length) changes.push({id:'screen', n:+i + 1, touch:nd.touch, was:c.LayoutId, set});
   }
-  return {changes, issues, y, nd};
+  /* the indicators of EdgeTX Switcher in the top bar of EdgeTX: the page (SwPgNum) and, when a switch cuts the announcements,
+     AUDIO ON / OFF (SwAudio). Asked for with the screen, unless the pilot says no (o.bar); one place of the bar each.
+     o.auto: nobody to ask, so only what has room */
+  const bar = nd.touch ? null : barOf(y, o.units);
+  if (bar){
+    const has = (re) => bar.zones.some(z => re.test(z.name)), first = changes.some(c => c.id === 'screenAdd'), ask = o.bar || {page:first, audio:first};
+    bar.page = {can:!has(/^SwPgNum$/i)}; bar.audio = {can:nd.mute && !has(/^(Sw)?Audio/i)};
+    for (const k of ['page', 'audio']) bar[k].on = bar[k].can && !!ask[k];
+    bar.gone = []; bar.short = bar.need() > bar.free;
+    if (bar.short && !o.auto) for (const z of bar.zones) if ((o.drop || []).includes(z.i) && z.name && !z.own){ bar.gone.push({i:z.i, name:z.name}); z.name = ''; bar.free += z.w; }
+    if (o.auto && bar.need() > bar.free) bar.audio.on = false;
+    if (o.auto && bar.need() > bar.free) bar.page.on = false;
+    bar.ok = bar.need() <= bar.free;
+    const put = [bar.page.on ? 'SwPgNum' : '', bar.audio.on ? 'SwAudio' : ''].filter(Boolean);
+    if (put.length && bar.ok){ bar.out = barPlace(bar.zones, put); changes.push({id:'bar', page:bar.page.on, audio:bar.audio.on, gone:bar.gone.map(z => z.name), set:[], bar:{zones:bar.out, widths:bar.widths}}); }
+  }
+  return {changes, issues, y, nd, bar, place};
 }
+/* the top bar as EdgeTX shares it: `units` places, each zone takes one or more (topbar.cpp, screen_user_interface.cpp).
+   A model never opened on a radio has no width: EdgeTX then gives one place to each, and fills the last three itself
+   (storage_common.cpp: Internal GPS on some radios, Radio Info, Date Time) */
+function barOf(y, units){
+  if (!units || minor(y.semver) !== '2.12') return null;
+  const zones = [], widths = +y.barW[0] > 0, name = (i) => (y.barZ[i] === '---' ? '' : y.barZ[i] || '');
+  if (widths){ for (let i = 0, n = 0; i < units && y.barW[i] > 0 && n < units; i++){ const w = Math.min(y.barW[i], units - n); zones.push({i, w, name:name(i)}); n += w; }
+    for (let r = units - zones.reduce((n, z) => n + z.w, 0); r > 0; r--) zones.push({i:null, w:1, name:''}); }
+  else for (let i = 0; i < units; i++){ const own = i >= units - 3 && !name(i); zones.push({i, w:1, name:own ? ['Internal GPS', 'Radio Info', 'Date Time'][i - units + 3] : name(i), own}); }
+  const b = {units, zones, widths, free:zones.reduce((n, z) => n + (z.name ? 0 : z.w), 0)}; b.need = () => (b.page.on ? 1 : 0) + (b.audio.on ? 1 : 0); return b;
+}
+/* names: from the right to the left, one place each; a wide free zone gives one of its places */
+function barPlace(zones, names){
+  const z = zones.map(x => Object.assign({}, x));
+  for (const n of names){
+    let k = z.length - 1; while (z[k].name) k--;
+    if (z[k].w > 1){ z[k].w--; z.splice(++k, 0, {i:null, w:1}); }
+    z[k].name = n; z[k].put = true;
+  }
+  return z;
+}
+/* a place made among the screens: from this one on, each takes the next number */
+function shiftScreens(f, at){ const s = node(tree(f.L), ['screenData']); for (const [k, c] of s.kids) if (+k >= at) f.L[c.line] = f.L[c.line].replace(/\d+(?=:)/, String(+k + 1)); }
+/* written as EdgeTX does; the lines of the zones that stay are copied as they are */
+function writeBar(f, b){
+  const I = ' '.repeat(f.ind || IND), old = node(tree(f.L), ['topbarData', 'zones']), z = ['topbarData: ', I + 'zones: '];
+  const block = (key, lines) => { const r = tree(f.L), n = node(r, [key]);
+    if (n){ f.L.splice(n.line, n.end - n.line, ...lines); return; }
+    const k0 = ORDER.indexOf(key), nxt = sibs0(r).find(x => ORDER.indexOf(x.key) > k0); let at = nxt ? nxt.line : f.L.length; while (at > 0 && !f.L[at - 1].trim()) at--; f.L.splice(at, 0, ...lines); };
+  b.zones.forEach((x, k) => {
+    if (x.put){ z.push(I + I + k + ':', I + I + I + 'widgetName: "' + x.name + '"', I + I + I + 'widgetData: '); return; }
+    const s = x.i == null || !old || !x.name ? null : old.kids.get(String(x.i)); if (s && s.end > s.line + 1) z.push(I + I + k + ':', ...f.L.slice(s.line + 1, s.end));
+  });
+  block('topbarData', z);
+  if (b.widths) block('topbarWidgetWidth', ['topbarWidgetWidth: ', ...b.zones.flatMap((x, k) => [I + k + ':', I + I + 'val: ' + x.w])]);
+}
+const linesOf = (text, path) => { const f = split(text), n = node(tree(f.L), path); return n ? f.L.slice(n.line + 1, n.end).join('\n') : ''; };
 
 /* ---------- applying: set one value, creating the missing parents, keeping everything else ----------
    As EdgeTX writes them: "key: " opens a block, "12:" / "SW1:" (an element) has no space after the colon */
@@ -212,7 +289,7 @@ function setPath(f, path, v, before){
 const sibs0 = p => [...p.kids.values()].sort((a, b) => a.line - b.line);
 function apply(text, changes){
   const f = split(text);
-  for (const c of changes) for (const s of c.set) setPath(f, s.path, s.v, s.before);
+  for (const c of changes){ if (c.shift != null) shiftScreens(f, c.shift); for (const s of c.set) setPath(f, s.path, s.v, s.before); if (c.bar) writeBar(f, c.bar); }
   return join(f);
 }
 /* same text once re-read, apart from the changed values: a safety net before writing */
@@ -221,6 +298,11 @@ function verify(before, after, changes){
   if (!a.ok || a.semver !== read(before).semver || a.name !== read(before).name) return false;
   const r = tree(split(after).L);
   for (const c of changes) for (const s of c.set){ const n = node(r, s.path); if (!n || String(n.val) !== s.v) return false; }
+  for (const c of changes) if (c.id === 'screenAdd') for (const k of Object.keys(read(before).scr)) if (linesOf(before, ['screenData', k]) !== linesOf(after, ['screenData', c.shift != null && +k >= c.shift ? +k + 1 : k])) return false;
+  /* the bar: each zone at its place, the widgets of the pilot with their own settings */
+  for (const c of changes) if (c.bar) for (let k = 0; k < c.bar.zones.length; k++){ const x = c.bar.zones[k];
+    if (c.bar.widths && a.barW[k] !== x.w) return false; if (x.own) continue; if ((a.barZ[k] || '').replace(/^---$/, '') !== x.name) return false;
+    if (!x.put && x.name && x.i != null && linesOf(before, ['topbarData', 'zones', x.i]) !== linesOf(after, ['topbarData', 'zones', k])) return false; }
   return true;
 }
 /* one screen (main view): its layout, and the 5 common options as the firmware writes them (layout.h:
@@ -232,7 +314,7 @@ function setScreen(text, i, v){
   for (const x of set) setPath(f, x.path, x.v);
   return {text:join(f), set};
 }
-const api = {read, plan, apply, verify, needs, supported, SUPPORTED, minor, setScreen};
+const api = {barOf, read, plan, apply, verify, needs, supported, SUPPORTED, minor, setScreen};
 if (typeof module !== 'undefined') module.exports = api;
 return api;
 })();

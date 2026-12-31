@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.24.0
+Version 0.25.0
 
 **Set EdgeTX Switcher up while seeing the screen of your radio.** EdgeTX Switcher Config works on a project: a copy of the files of your radio, kept on your device. You change the settings, the EdgeTX model and the radio settings with a click; it saves everything together, then writes it to the radio. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -44,7 +44,7 @@ Version 0.24.0
 | 🎮 **You try it before flying** | In TEST mode, the buttons, pages, Footer menu, lock and touch mode react as on the radio, voice announcements included. |
 | ✅ **You save without errors** | The file is checked exactly as on the radio, with the same messages. The EdgeTX model is checked too. |
 | 💾 **Everything goes together** | The editor works on a project, a copy of the files of the radio: EdgeTX Switcher, its settings, the EdgeTX model, the radio settings and the files used are read, saved and copied together, never by halves. |
-| 🧩 **The model is completed** | Buttons SW1 to SW6, logical switches and special functions are set for you, without touching what you set by hand. |
+| 🧩 **The installation is done for you** | Buttons SW1 to SW6, logical switches, special functions, the screen of the buttons and the top bar are set by the editor, without touching what you set by hand. |
 | 🔌 **One button, one need** | You connect a switch to “Arm”, “Flight mode” or “Flaps” with a cable; the editor writes the logical switches and the channels. |
 | 🔗 **The buttons are linked to the channels** | The editor says what each button sends, writes the mixes for you and gives the ranges to enter in the flight controller. |
 | 🛬 **You check on the ground with a sheet** | Everything the model does, line by line, with the expected values and boxes to tick. |
@@ -182,17 +182,17 @@ The first time, touch **New project**:
 
 | Step | |
 | --- | --- |
-| **1. Starting structure** | The radio plugged in by USB, a folder of the device (the structure of Companion, a copy of the SD card) or a backup. The editor checks that it really is the structure of a radio. Nothing in it is changed. |
-| **2. Model and settings** | The EdgeTX model: the one selected on the radio is proposed. Its settings: **Keep those of the structure**, **Start from a profile** (quad, tinywhoop, plane, glider, helicopter, car…) or **New, empty**. |
-| **3. Project folder** | Where to keep the project on this device. A structure that is already there is never replaced. |
+| **1. Starting structure** | The radio plugged in by USB, a folder of the device (the structure of Companion, a copy of the SD card) or a complete backup. The editor checks that it really is the structure of a radio. Nothing in it is changed. |
+| **2. Model and settings** | The EdgeTX model: the one selected on the radio is proposed; **New model…** makes one. Its settings: keep those of the structure, or replace them with a profile (quad, tinywhoop, plane, glider, helicopter, car…) or with empty settings. |
+| **3. Project folder** | An empty folder of this device: you can create one in the window that opens. A folder that already holds files, or the root of a disk or a card, is refused. |
 
-**Create the project** copies the files, reads them again and compares them. Logs, screenshots, firmwares and the voices of the other languages are left out.
+The steps are done one after the other; **Change** goes back to a step already done. **Create the project** then copies the files, reads them again and compares them. Logs, screenshots, firmwares and the voices of the other languages are left out.
 
 You already have the structure of a radio in a folder of this device, for example the one of Companion? **Open a project** opens it as it is.
 
 ![The home screen of the editor](img/editor_home.jpg)
 
-![Copy the files of the radio](img/editor_steps.jpg)
+![New project](img/editor_steps.jpg)
 
 **The next times.** A large **Resume** button shows the model and the date: it reopens everything, the changes not yet saved included. Below it, **Project folder** shows where the project is, and **Change** opens another one.
 
@@ -502,7 +502,7 @@ The editor always works on **one project**, with everything that goes together f
 
 | Part | File on the card |
 | --- | --- |
-| EdgeTX Switcher (script and widget) | `/SCRIPTS/SWPAGE/`, `/SCRIPTS/FUNCTIONS/swpage.lua`, `/WIDGETS/SwPage/`, `/WIDGETS/SwPgNum/` |
+| EdgeTX Switcher (script and widget) | `/SCRIPTS/SWPAGE/`, `/SCRIPTS/FUNCTIONS/swpage.lua`, `/WIDGETS/SwPage/`, `/WIDGETS/SwPgNum/`, `/WIDGETS/SwAudio/` |
 | The EdgeTX Switcher settings | `/SCRIPTS/SWPAGE/<model>.txt` |
 | The EdgeTX model | `/MODELS/<file>.yml`, the one that has the name of the model |
 | The radio settings | `/RADIO/radio.yml` |
@@ -518,9 +518,9 @@ Three simple rules:
 
 So nothing is ever copied by halves: after a copy, the radio has exactly what the editor shows.
 
-**If a part is missing.** A project is never opened by halves. If the model has no settings yet, or if the structure has no EdgeTX model, the editor offers to make what is missing, or to leave. The model it makes is the basic model of EdgeTX: four sticks on four channels, without a radio module. Set it up before flying.
+**If a part is missing.** A project is never opened by halves. If the model has no settings yet, or if the structure has no EdgeTX model, the editor offers to make what is missing (see [New model](#new-model)), or to leave.
 
-**Several models.** The model selected on the radio opens. **Change model**, in the **Project** menu, opens another one of the same project.
+**Several models.** The model selected on the radio opens. In the **Project** menu, **Change model** opens another one of the same project, and **New model** adds one.
 
 **While reading or writing**, a window stays in front:
 - when reading, it says that nothing is written;
@@ -544,6 +544,7 @@ The **Project** button of the top bar:
 | Choice | Effect |
 | --- | --- |
 | **Change model** | Opens another model of the project. This choice is shown only if the project has several EdgeTX models. |
+| **New model** | Adds a model to the project, with its settings (see [below](#new-model)). |
 | **Change project** | Opens a project the editor already knows, or another folder. |
 | **New project** | Makes a project from the radio, a folder or a backup (see [First steps](#first-steps)). |
 | **Update from the radio** | Takes the set again as it is in the radio plugged in by USB. |
@@ -553,9 +554,23 @@ If changes are not saved, the editor first asks what to do with them.
 
 **Before an update from the radio**, the editor shows what changes, line by line: settings, model (with the parts that change), radio settings (each setting that changes, in words: current value → new value), files used. A part missing from the radio is kept. The set is then written into the project at once, as with **Save**: copy of what is replaced, read again, and the previous version stays in the history. If the radio has no model of this name, nothing is mixed: the editor offers to make a new project.
 
+### New model
+
+Give the model a name, then choose its starting point:
+
+| Starting point | Result |
+| --- | --- |
+| **Copy a model** | The same EdgeTX model and the same settings under another name: a second drone with the same settings, for example. The original does not change. |
+| A profile | Pages of buttons ready to be linked to the channels. The mixes of a wing, a plane or a VTOL are still to be made. |
+| **Empty** | Four sticks on four channels, buttons to define. |
+
+The RF module of a model of the project is taken over. The receiver number is set on the radio: with the ELRS “Model Match”, give each craft its own.
+
+**Rename a model.** Touch the pencil beside its name. The EdgeTX model and its settings change name together; your changes are saved first.
+
 ## Save or export
 
-The **Save · Export** button offers four choices. An orange dot on this button means changes not saved yet, in the buttons as in the model.
+The **Save · Export** button offers three choices. An orange dot on this button means changes not saved yet, in the buttons as in the model.
 
 ![The Save · Export menu](img/editor_export.jpg)
 
@@ -563,21 +578,21 @@ The **Save · Export** button offers four choices. An orange dot on this button 
 | --- | --- |
 | **Save** (Ctrl+S) | Writes the whole set into the project. |
 | **Export a copy to…** (Ctrl+Shift+S) | Writes the whole set to the radio plugged in by USB, or into another folder. The recent places are proposed; the pencil renames them, the cross forgets them. The project does not change. |
-| **Complete backup (.tar.gz)** | Makes a single file with the whole structure of the project: all the models, sounds, pictures and scripts. To restore it: **Project > New project > Backup…**. A backup of an older version, or a Companion backup (`.etx`), does not hold the whole structure: the editor then asks for the radio or the folder that completes it. |
-| **Duplicate for another craft…** | Copies the model and its settings file under another name, in the project: a second drone with the same settings. The original does not change. The radio adds the new model to its list at the next start. The receiver number is copied: with the ELRS “Model Match”, change it on the radio if each craft has its own. |
+| **Complete backup (.tar.gz)** | Makes a single file with the whole structure of the project: all the models, sounds, pictures and scripts. To restore it: **Project > New project > Complete backup…**. A backup of an older version, or a Companion backup (`.etx`), does not hold the whole structure: the editor then asks for the radio or the folder that completes it. |
 
 **Before writing**, the editor:
 
 1. **checks on the Internet that it is up to date.** If a newer version exists, it offers to update first: the page reloads and your work comes back as it was, changes included. Without a connection, it writes anyway and says so (“version not checked”);
 2. **compares each part** with the destination and shows one line per part: EdgeTX Switcher (already up to date, installed, or updated from one version to the other), settings file, model (with the parts that change and what EdgeTX Switcher completes there), radio settings, files used (new, replaced, same). If everything is already the same, nothing is written, and it is said.
+3. **reads the settings of the radio** you chose and checks that EdgeTX Switcher will work on it (see [Installing EdgeTX Switcher on the radio](#installing-edgetx-switcher-on-the-radio)).
 
 **Writing rules:**
 
-- the model of the destination is the one that has the same name; if its file is already taken there by another model, nothing is written;
+- the model of the destination is the one that has the same name. If it is not there, the editor asks whether to **add** it (the models already there do not change) or to **replace** a model you choose: the former model and its settings are kept in the automatic copy;
 - the radio settings are never copied onto a radio of another type (for example those of a TX15 onto a TX16S): it is said, and those of the destination stay;
 - **what belongs to one radio always stays there**: stick calibration, battery voltage, internal module and selected model are never replaced with those of another radio. If the destination has no `radio.yml` yet, the calibration written is that of the editor: this is said, and it must be checked on the radio;
 - **the settings the flight depends on are pointed out** when they change: arming (and everything that drives it), throttle, sticks, trims, radio module, special functions acting on the channels, start-up warnings. Check them on the ground, propellers off;
-- if the destination runs an older EdgeTX than the model, the writing asks for a box to be ticked: that version ignores the settings it does not know;
+- EdgeTX Switcher needs EdgeTX 2.12 or newer: on an older radio, nothing is written, and it is said;
 - a file used but not found (sound, picture, script, theme) is named before writing;
 - the radio settings are compared setting by setting. When they are the same and only the file is written another way (for example by Companion), nothing is written. When the destination has settings the editor does not know (a background, a start-up announcement changed on the radio), each one is shown in words, and you choose: **Replace with the settings of the editor** or **Keep the settings of the destination**. Nothing is chosen in advance: the writing waits for your choice. The changes made in the editor itself (Radio settings part) are written without a question;
 - before writing, the replaced files are put in a `.zip` archive of `/SCRIPTS/SWPAGE/BACKUP/` on the destination (the last 5 are kept);
@@ -588,6 +603,27 @@ The **Save · Export** button offers four choices. An orange dot on this button 
 ![The confirmation of a copy to the radio](img/editor_copy.jpg)
 
 Then eject the card and **restart the radio** or select the model again.
+
+### Installing EdgeTX Switcher on the radio
+
+The editor does the whole installation: there is nothing to set on the radio. The first time, the confirmation window has an **On the radio** part:
+
+![The “On the radio” part: the screen of the buttons and the top bar](img/install_editor.png)
+
+- **Screen of the buttons**: a screen is added for the buttons, after yours. Touch another number to put it elsewhere: your screens keep their content, and those that follow move one number up.
+- **Top bar**: the page indicator and the AUDIO ON / OFF indicator, ticked in advance, take one place each. If there is not enough room, the window says how many places are needed and how many are free: touch an item of the bar to remove it, or untick an indicator. The item removed is noted under the bar; touch it to put it back.
+
+**What the editor puts right by itself**, and says: a screen of the buttons that is not set right, a special function that is disabled, special functions switched off on the radio, the start-up warnings on SW1 to SW6.
+
+**What prevents the installation** is shown under **To put right before the installation**, and nothing is written to the radio:
+
+- the radio is older than EdgeTX 2.12, or unknown to EdgeTX Switcher;
+- the model already has 10 screens, or no free special function left;
+- a logical switch needed by a button is set otherwise by hand.
+
+In these cases, you can still save into the project.
+
+**At the end of the copy**, the editor says which model to choose on the radio and which screen has your buttons.
 
 ### If a writing is interrupted
 
@@ -606,9 +642,12 @@ The model file (`/MODELS/*.yml`) holds settings that EdgeTX Switcher needs. The 
 | Buttons SW1 to SW6 | 2POS, no group, colours driven by the script (Allow Lua override). |
 | Logical switches of the outputs | Created if missing: Sticky, Persistent. |
 | Logical switch of the lock (`LOCK_TOUCH`) | Created if missing: Sticky, not persistent. |
-| Special functions | “Run the script swpage” and “No Touch” during the lock, if missing. |
+| Special functions | “Run the script swpage” and “No Touch” during the lock, if missing; turned back on if they are disabled. |
 | `FM` sensor (flight mode) | Added if missing, when the confirmation by telemetry reads it and the module is ELRS or Crossfire. |
 | Trims named in the file (`PAGE_PREV`, `PAGE_NEXT`, `SWITCH` of the Footer menu) | Disabled in the flight modes, so that they no longer offset the stick at each press. The confirmation flags it in orange, with the name of the trim. On a plane, a glider or a helicopter, choose the arrows of the Footer menu instead. **A trim that no line names is never touched**: it stays for flying. |
+| Screen of the buttons | Added if missing, then set: Full screen with the top bar only, or App mode in touch mode. |
+| Top bar | The indicators you ticked at the installation. |
+| Start-up warnings | SW1 to SW6 are no longer expected in a position: it is EdgeTX Switcher that puts back the state of the buttons. |
 
 **Rules:**
 
@@ -715,7 +754,17 @@ Widgets and tools (**SYS** menu) control nothing in the model: they are not show
 
 ![A sheet in colour: the controls in the middle, what they do above and below](img/editor_wire_print.jpg)
 
-Choose the pages, then **In colour** or **In shades of grey**. In grey, the links differ by their shade, their thickness, their dashes and a hollow line. **Print** opens the printing of the device; **Save as PDF** puts all the sheets in one vector PDF file: sharp at any size, with texts that can be searched and copied.
+Choose the pages, then **Colour** or **Shades of grey**. In grey, the links differ by their shade, their thickness, their dashes and a hollow line. **Print** opens the printing of the device; **Save as PDF** puts all the sheets in one vector PDF file: sharp at any size, with texts that can be searched and copied.
+
+### Setting the flight controller
+
+The **Flight controller** part of the Model page gives the settings to enter in Betaflight, INAV, ArduPilot or Rotorflight: the receiver and the order of the channels, each mode with its channel (CH and AUX) and its range, the profiles, then what is set in the radio only. Everything is read in the model.
+
+![Flight controller: the modes of Betaflight, their channels and their ranges](img/editor_fc.jpg)
+
+On each bar, the coloured zone is the range to enter and the black mark is the value sent by the radio. **To check** points out what would cause trouble: two values too close to each other, a mode driven by two channels, a position that matches no known mode.
+
+This page is only read: it changes nothing. **Change** chooses the craft and the flight controller; **Sheets to print…** puts these settings on A4 sheets.
 
 ## Link the buttons to the channels
 
@@ -867,9 +916,9 @@ In **Write**, the **Physical switches** part lets you choose, for each switch th
 
 ### Screens: the room of the EdgeTX Switcher widget
 
-The EdgeTX Switcher widget needs the whole screen: the **1 x 1** layout with the top bar only, or **App mode** (touch mode). If the flight mode, the S1 / S2 sliders or the trims are shown on its screen, the zone is smaller and the radio shows “1x1 layout required”. This happened with a model saved elsewhere (Companion, an old copy) whose screen showed the sliders.
+The EdgeTX Switcher widget needs the whole screen: the **Full screen** layout (`1 x 1`) with the top bar only, or **App mode** (touch mode). If the flight mode, the S1 / S2 sliders or the trims are shown on its screen, the zone is smaller and the radio shows “This screen needs a setting”.
 
-- At each save or copy from the Buttons page, EdgeTX Switcher puts its screen right: App mode if touch mode is set (`TOUCH = ON`), otherwise 1 x 1 with the top bar only; a screen already in App mode is kept. The firmware writes this result back identical.
+- At each save and each copy, the editor puts this screen right: App mode if touch mode is set (`TOUCH = ON`), otherwise Full screen with the top bar only; a screen already in App mode is kept. If the model has no screen for the buttons, it is added (see [Installing EdgeTX Switcher on the radio](#installing-edgetx-switcher-on-the-radio)). The firmware writes this result back identical.
 - In the **Screens** part, each screen shows its settings. The screen of the widget appears there as the save will write it; in **Write** mode, **Turn on the touch mode (App mode)** and **Leave the touch mode (1 x 1)** change both the screen of the model and the `TOUCH` setting of the buttons. For the other screens, tick or untick the top bar, flight mode, S1 / S2 sliders, trims and mirror: they are set screen by screen, as in Companion.
 
 ### Editing the timers, the model settings, the modules and the sensors
@@ -915,7 +964,7 @@ For another EdgeTX version, the content is shown without format check, and this 
 
 ## Ready-made profiles
 
-**Start from a profile** (when making a project, or when a model has no settings yet) offers 15 profiles: Betaflight quad, tinywhoop, cinewhoop, GPS long range, INAV plane and flying wing, ArduPilot drone (6 flight modes), classic RC plane, glider, helicopter, car, boat, crawler, camera drone, and an empty profile.
+The profiles are offered in **New project**, in **New model**, and when a model has no settings yet. There are 15 of them: Betaflight quad, tinywhoop, cinewhoop, GPS long range, INAV plane and flying wing, ArduPilot drone (6 flight modes), classic RC plane, glider, helicopter, car, boat, crawler, camera drone, and an empty profile.
 
 ![The profiles](img/editor_profiles.jpg)
 
@@ -997,7 +1046,7 @@ The settings are folded by theme. Touch a line to open it; what is chosen is wri
 | 🔘 **Shape of the keys under the screen** | Each shape is shown by its drawing: round, square, rectangles, vertical rectangles, arrows or forks. The **Space in the middle** option leaves a small space between the two halves of the row (3 and 3 buttons, or 2 and 2 on a radio with 4 buttons), for every shape. The example shows the result. Choosing a radio sets the shape and the space as on its buttons, when they are known; you can change them afterwards. |
 | 💾 **Project folder** | Where the open project is, and **Change** to open another one. It is also used for the announcements and the background pictures. |
 | 🔊 **Voice announcements** | Turns the announcements on in TEST and sets their volume. |
-| 🖼️ **Preview background** | At first, the background of the theme chosen in the radio (`RADIO/radio.yml`), found in the set that is open and kept up to date. You can choose another picture, or none, to judge how readable the texts are. The pictures of the SD card are read after the settings open, then kept: on a phone, the list may take a few seconds to fill the first time. |
+| 🖼️ **Preview background** | At first, the background of the theme chosen in the radio (`RADIO/radio.yml`), read in the `THEMES` folder of the project; if this theme is not there, the picture of EdgeTX, as on the radio. A line says which one is shown. You can choose another picture, or none, to judge how readable the texts are. The pictures of the SD card are read after the settings open, then kept: on a phone, the list may take a few seconds to fill the first time. |
 | 📐 **Radio and screen sizes** | The radio of the preview: 20 radios, one per line, sorted by brand. When a project is opened, it is recognised by its settings (`radio.yml`); a TX15 and a TX15 MAX are the same there, your choice is kept. You can choose another radio than the one of the open files, to see how the page looks on it: it is drawn at once, on the Model page too, it stays chosen the next time, and a line gives the way back. The switches that the open files do not have are drawn and named, in grey. **See the preview on every screen size** shows the page on the four EdgeTX screen sizes (drawn only when you open it). |
 | 📤 **Saving these settings** | Exports or imports the tool settings, for another device. |
 | 🔄 **Tool version** | **Check for an update**: only when you press this button, the editor asks its official page for the number of the latest version; nothing else is sent. If a newer version exists, **Update now** installs it and restarts the editor (your work in progress is kept). An offline copy (zip) points to the download page. |
@@ -1007,7 +1056,7 @@ The settings are folded by theme. Touch a line to open it; what is chosen is wri
 The **Simplified** display shows the common settings and folds the others. It is chosen in the tool settings, and stays chosen on this device.
 
 - **Buttons page**: in each frame, the less common settings are under a single line, **Advanced options**. The line names those your file uses; a click opens them.
-- **Model page**: nine parts are shown. **More parts** opens the others (logical switches, inputs, mixes, outputs, flight modes, variables, special functions, whole file). A part with a change waiting stays shown.
+- **Model page**: ten parts are shown. **More parts** opens the others (logical switches, inputs, mixes, outputs, flight modes, variables, special functions, whole file). A part with a change waiting stays shown.
 
 Nothing is removed or changed in your files, and a point to check in a folded setting opens it.
 
@@ -1078,6 +1127,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.25.0 | **The editor does the installation**: the screen of the buttons is added at the place you choose, with the page indicator and the AUDIO ON / OFF indicator in the top bar; if room is short, an item of the bar goes away with one touch. Before writing, the editor reads the radio: it puts right what would keep EdgeTX Switcher from starting, or says what to change and writes nothing. At the end, it says which screen has the buttons. **New model**, **Rename**, and **add or replace** when exporting. **New project** step by step, in an empty folder. New **Flight controller** part: the settings to enter in Betaflight, INAV, ArduPilot or Rotorflight, with their sheets to print. **Background** of the preview found as the radio does. |
 | 0.24.0 | **Projects**: the editor always works on a local copy of the files of the radio, never directly in it. **New project** makes one in three steps, from the radio, a folder or a backup: starting structure, model and settings, project folder. A project always holds the structure, the EdgeTX model and the settings; if one is missing, the editor offers to make it. Start page reduced to **Resume**, the project folder and **New project**. **Complete path** of the project, given once and shown everywhere. **Project** menu: change project or model, new project, update from the radio, history. **Complete backup**: always the whole structure, and it becomes a project again. **iPhone, iPad, Firefox**: projects kept inside the application. **Buttons**: the values and the titles of the groups take all the room there is, and are never cut. **Betaflight**: the choice PID1 to PID3 is called **Rate profile**. |
 | 0.23.0 | **New start page**: one question, two answers, **In my radio** or **Already on this device**. **Copy of the radio** guided in three steps: files copied, read again and compared; an existing copy is never replaced. **Resume**, at the very top, reopens everything in one touch, the changes not yet saved included; opening something else first asks what to do with them. **Demo kept apart**: nothing is saved, your files and settings come back as they were when you leave it. **What you are working on**: the model, its folder and “saved” or “not saved” always in sight, on a phone too. |
 | 0.22.3 | **Tool settings and documentation**: both open over the whole page. An arrow, exactly where the wrench or the book was, goes back to the previous page; the cross, on the right, leads straight to the page where you started (Buttons or Model). **Groups**: when a group is a choice (a tuning profile), a button is set by the name of the choice (PIDMIN, PIDMID, PIDMAX), not by a value in µs; two buttons exchange their choices, the name can be changed, the exact value is under the advanced settings. On small phones, the values no longer touch. **EdgeTX 2.12.6**: file format checked against the sources (unchanged for the radios already known), RadioMaster GX10 added, new stop of the extended trims in TEST. |

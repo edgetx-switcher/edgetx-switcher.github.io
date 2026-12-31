@@ -93,12 +93,12 @@ MOM_NO_DEFAULT = DEFAULT não faz sentido para um botão MOMENTARY (sempre inati
 MOM_NO_BLINK = BLINK não permitido para um botão MOMENTARY
 SOUND_PATH = caminho do anúncio longo demais para o rádio (no máximo %1 caracteres): %2
 LS_USED = L%1 já é usado por outro botão
-LINK_RULE = %1 is already used by another button: to share it, the buttons must be outside any group and have exactly the same outputs
-LINK_MOM = linked buttons (same outputs): all MOMENTARY, or none
-POPUP_TOO_LONG = POPUP: %1 characters at most
-POPUP_TIME_RANGE = POPUP_TIME: 0.5 to 10 seconds
-W_NO_NAV = Several pages, but nothing to turn them: add the arrows of the Footer menu, or PAGE_PREV and PAGE_NEXT
-GLOBAL_NAME = GLOBAL cannot be an announcement name: define the button in its page
+LINK_RULE = %1 já é usado por outro botão: para compartilhá-lo, os botões devem estar fora de qualquer grupo e ter exatamente as mesmas saídas
+LINK_MOM = botões ligados (mesmas saídas): todos MOMENTARY, ou nenhum
+POPUP_TOO_LONG = POPUP: no máximo %1 caracteres
+POPUP_TIME_RANGE = POPUP_TIME: de 0.5 a 10 segundos
+W_NO_NAV = Várias páginas, mas nada para virá-las: adicione as setas do menu Footer, ou PAGE_PREV e PAGE_NEXT
+GLOBAL_NAME = GLOBAL não pode ser o nome de um anúncio: defina o botão na sua página
 GV_USED = GV%1 já é usada por outro botão ou grupo
 GV_TWO_VALUES = GV%1 deve ter dois valores ON/OFF (ex. GV%1=100/0)
 GV_SAME_OFF = GV%1: o valor OFF deve ser o mesmo para todo o grupo
@@ -139,16 +139,17 @@ NO_BUTTON = %1: nenhum botão
 COLS_ROWS = MAX_COLUMNS = %1 dá %2 linhas de botões, no máximo 2: MAX_COLUMNS = %3 no mínimo com %4 botões
 ROWS_NO_FIT = %1: as linhas de botões não cabem nesta tela
 PAGE_NO_FIT = %1: %2 (MAX_COLUMNS = %3): texto mais curto ou MAX_COLUMNS menor
-FILE_MISSING = Arquivo ausente: %1
+FILE_MISSING = Arquivo ausente: %1\nEste modelo ainda não tem botões: crie este arquivo com EdgeTX Switcher Config e copie-o para o cartão SD.
 FILE_TOO_BIG = arquivo maior que %1 KB: encurte-o (retire comentários)
 FILE_NOT_TEXT = o arquivo não é texto simples: salve-o em UTF-8 ou ANSI
 NO_PAGE = nenhuma seção [PAGE]
 COLOR_SCREEN = é preciso uma tela colorida
 FTR_OVERLAP = [FOOTER_MENU]: as suas %1 linhas cobririam os botões da %2 nesta tela: MAX_COLUMNS maior em [FOOTER_MENU] (uma só linha)
-W_ENGINE_STOPPED = motor parado.\nFunções especiais do modelo: ON > Script Lua > swpage > ON
-W_ENGINE_ERROR = erro do motor:
-W_CONFIG_CHANGED = configuração alterada: reinicie o rádio
-W_LAYOUT_1X1 = é preciso uma tela com layout 1 x 1, com barra de título, sem sliders nem trims (zona %1 x %2, esperado %3 x %4)
+W_ENGINE_STOPPED = EdgeTX Switcher não está iniciado\nModel Settings > Função especial, uma linha:\n- Disparo (Trigger): LIG (ON)\n- Função (Function): Script Lua (Lua Script)\n- Value: swpage\n- Repeat: On\n- Enable: ativado\nSe esta linha já existe, reinicie o rádio.
+W_ENGINE_ERROR = EdgeTX Switcher está parado: corrija
+W_CONFIG_CHANGED = Os botões mudaram\nReinicie o rádio para usá-los.
+W_LAYOUT_1X1 = É preciso ajustar esta tela\nMenu Editar Tela (UI Setup), aba desta tela:\n- Layout: Full screen\n- Barra superior (Top bar): ativada\n- Modo de Voo (Flight mode): desativado\n- Sliders: desativados\n- Trims: desativados\nEspaço encontrado: %1 x %2, esperado: %3 x %4
+W_LAYOUT_APP = É preciso ajustar esta tela (modo de toque)\nMenu Editar Tela (UI Setup), aba desta tela:\n- Layout: App mode\nEspaço encontrado: %1 x %2, esperado: %3 x %4
 TOPBAR_TYPE = ZONE = PAGE, TIME, RADIO, VALUE, TIMER, TEXT ou SWITCH (lido: %1)
 TOPBAR_FORMAT = ZONE = %1: campos não compreendidos, por exemplo ZONE = %2
 TOPBAR_WIDTH = ZONE: largura de 1 a %1 unidades (lido: %2)
@@ -157,11 +158,11 @@ TOPBAR_TEXT = ZONE = %1: texto de %2 caracteres no máximo
 W_TOUCH_ON = Toque ativado
 W_TOUCH_OFF = Toque desativado
 W_TOUCH_HINT = Toque longo: tátil
-SIXPOS_SYNTAX = SIXPOS = source of the 6-position selector, no space (e.g. SIXPOS = 6POS)
-SIXPOS_UNKNOWN = SIXPOS: "%1" unknown on this radio (neither a source nor positions %11 to %16)
-SIX_APPLY_NEEDS = SIXPOS_APPLY needs SIXPOS
-SIX_FOOTER = SIXPOS: no [FOOTER_MENU] (the 6 positions are the buttons)
-SIX_BUTTONS = SIXPOS: BUTTONS not needed (the 6 positions are the buttons)
-SIX_LOCK = SIXPOS: no lock (LOCK_ARMED needs a padlock, impossible with 6 positions)
-SIX_RADIO = SIXPOS: every button belongs to the RADIO group of the page
-SIX_ONE_GROUP = SIXPOS: only one RADIO group per page
+SIXPOS_SYNTAX = SIXPOS = fonte do seletor de 6 posições, sem espaços (ex. SIXPOS = 6POS)
+SIXPOS_UNKNOWN = SIXPOS: "%1" desconhecido neste rádio (nem fonte, nem posições %11 a %16)
+SIX_APPLY_NEEDS = SIXPOS_APPLY exige SIXPOS
+SIX_FOOTER = SIXPOS: sem [FOOTER_MENU] (as 6 posições são os botões)
+SIX_BUTTONS = SIXPOS: BUTTONS não é necessário (as 6 posições são os botões)
+SIX_LOCK = SIXPOS: sem bloqueio (LOCK_ARMED exige um cadeado, impossível com 6 posições)
+SIX_RADIO = SIXPOS: cada botão faz parte do grupo RADIO da página
+SIX_ONE_GROUP = SIXPOS: só um grupo RADIO por página
