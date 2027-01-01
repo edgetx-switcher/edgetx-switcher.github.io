@@ -6,25 +6,26 @@
 
 ![The six buttons of the radio and their page on the screen](widget/docs/img/radio.png)
 
-## The editor: EdgeTX Switcher Config
+## Install: the editor does everything
 
-> 🔒 **Your files and settings never leave your device. Nothing is sent over the Internet.**
->
-> The address below is used **only once**, to get the editor, like a download. After that, the editor works with no connection, even in airplane mode. GitHub, which hosts the page, sees that the page was visited; it never sees your files. You can check it yourself: turn off Wi-Fi, then open the editor.
+1. Open **[https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)** in Chrome or Edge, on a computer or an Android phone, and **install** it: that is the editor, EdgeTX Switcher Config ([step by step, for each device](widget/docs/EN/EDITOR.md#installing-the-editor)).
+2. Plug the radio in by USB (**USB Storage** mode), touch **New project** and choose the radio.
+3. Prepare your buttons, then **Save**.
+4. **Export a copy to…** the radio: the editor installs everything on it and says which screen has your buttons.
 
-**Editor: [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)** — then “Install” (computer, Android) or “Add to Home Screen” (iPhone, iPad) to keep it on your device.
+There is nothing to copy or to set by hand on the radio. All the details: [user manual, “Installing on the radio”](widget/docs/EN/MANUAL.md#installing-on-the-radio).
+
+> ⚠️ **Opened from Facebook, Messenger or another app?** The editor cannot be installed from there. Touch **⋮**, then **Open in external browser**.
 
 **Try it at once, nothing to install: [the example, in TEST](https://edgetx-switcher.github.io/#demo).**
 
+> 🔒 **Your files and settings never leave your device. Nothing is sent over the Internet.**
+>
+> The address above is used **only once**, to get the editor, like a download. After that, the editor works with no connection, even in airplane mode. GitHub, which hosts the page, sees that the page was visited; it never sees your files. You can check it yourself: turn off Wi-Fi, then open the editor.
+
 Prefer never to open an Internet address? Download **`EdgeTX-Switcher-Config-App_v….zip`** from the [download page](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest): everything then happens on your computer.
 
-Step-by-step installation for each device: [editor manual, “Installing the editor”](widget/docs/EN/EDITOR.md#installing-the-editor).
-
-## The radio script: EdgeTX Switcher
-
-1. Download **`EdgeTX-Switcher_v….zip`** from the [download page](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
-2. Copy its `SCRIPTS` and `WIDGETS` folders to the root of the radio SD card.
-3. Follow the [user manual, “Installing on the radio”](widget/docs/EN/MANUAL.md#installing-on-the-radio) — or let the editor do the whole installation for you.
+## What it does
 
 | | |
 | --- | --- |

@@ -2,8 +2,8 @@
 
 Pages of buttons for the six customizable switches SW1–SW6 of EdgeTX colour radios.
 
-**Install:** copy the `SCRIPTS` and `WIDGETS` folders to the root of the radio SD card, then follow the manual, part “Installing on the radio”.
-**Installer :** copiez les dossiers `SCRIPTS` et `WIDGETS` à la racine de la carte SD de la radio, puis suivez le manuel, partie « Installer sur la radio ».
+**Install:** you do not need this package. Open the editor, **https://edgetx-switcher.github.io/**: it installs everything on the radio for you. This package is for installing by hand, without the editor: manual, “Annex: installing by hand”.
+**Installer :** vous n'avez pas besoin de ce paquet. Ouvrez l'éditeur, **https://edgetx-switcher.github.io/** : il installe tout sur la radio. Ce paquet sert à installer à la main, sans l'éditeur : manuel, « Annexe : installer à la main ».
 
 - English: [DOCS/EN/MANUAL.md](DOCS/EN/MANUAL.md) · editor [DOCS/EN/EDITOR.md](DOCS/EN/EDITOR.md)
 - Français : [DOCS/FR/MANUAL.md](DOCS/FR/MANUAL.md) · éditeur [DOCS/FR/EDITOR.md](DOCS/FR/EDITOR.md)

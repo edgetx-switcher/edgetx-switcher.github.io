@@ -157,6 +157,6 @@ ui54:place      30  python3 test/ui54.py place
 ui54:later       25  python3 test/ui54.py later
 ui54:look        50  python3 test/ui54.py look
 render         124  python3 test/render.py
-uiinstall       17  python3 test/uiinstall.py
+uiinstall       75  python3 test/uiinstall.py
 app_pwa          6  python3 test/app_pwa.py
 app_clean        1  python3 test/app_clean.py

@@ -6,13 +6,7 @@ Beberapa halaman fungsi untuk enam tombol berlampu SW1 sampai SW6 pada transmitt
 
 🔒 **File dan pengaturan Anda tidak pernah meninggalkan perangkat Anda.** Tidak ada yang dikirim lewat Internet. Alamat editor hanya dipakai sekali untuk mengambilnya; setelah itu editor berjalan tanpa koneksi: https://edgetx-switcher.github.io/
 
-## 1. Memasang di transmitter
-
-1. Unduh `EdgeTX-Switcher_v<versi>.zip` dari [halaman unduhan](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
-2. Ekstrak dan salin isinya ke direktori utama kartu SD transmitter (folder `SCRIPTS` dan `WIDGETS` akan bergabung sendiri).
-3. Ikuti langkah ② sampai ⑥ pada bab [Pemasangan di transmitter](MANUAL.md#pemasangan-di-transmitter) di panduan pengguna, atau biarkan editor melakukannya saat transmitter terhubung lewat USB. Pesan transmitter tersedia dalam bahasa ini (`LANGUAGE = ID`).
-
-## 2. Memasang editor (sekali saja)
+## 1. Memasang editor (sekali saja)
 
 Buka **https://edgetx-switcher.github.io/** dan ikuti langkah untuk perangkat Anda:
 
@@ -21,6 +15,20 @@ Buka **https://edgetx-switcher.github.io/** dan ikuti langkah untuk perangkat An
 - **iPhone dan iPad (Safari)**: Bagikan → «Tambah ke Layar Utama». Batasan Apple: Safari tidak dapat menulis ke kartu SD. Editor lalu mengunduh file; salin ke kartu dengan aplikasi File atau komputer.
 - **Mac (Safari 17 atau lebih baru)**: menu File → «Tambahkan ke Dock».
 - Firefox tidak memasang halaman web: pakai versi offline (`EdgeTX-Switcher-Config-App_v<versi>.zip`) dari [halaman unduhan](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
+
+> ⚠️ **Anda membuka halaman ini dari Facebook, Messenger, atau aplikasi lain?** Editor tidak bisa dipasang dari sana. Sentuh **⋮**, lalu **Buka di browser eksternal**, atau salin alamatnya ke Chrome (Safari di iPhone).
+
+## 2. Memasang di transmitter
+
+Editor mengerjakan sendiri seluruh pemasangan: tidak ada yang perlu diatur di transmitter. ([Pemasangan di transmitter](MANUAL.md#pemasangan-di-transmitter))
+
+1. Sambungkan transmitter lewat USB (mode **USB Storage (SD)**), sentuh **Proyek baru**, lalu pilih transmitter: editor menyalin berkasnya ke perangkat Anda.
+2. Buka proyek Anda di EdgeTX Switcher Config, siapkan tombolnya, lalu pilih **Simpan · Ekspor > Simpan**.
+3. Pertama kali, pilih tempat EdgeTX Switcher **di transmitter** (lihat gambar), lalu konfirmasi.
+4. Sambungkan transmitter lewat USB (mode **USB Storage (SD)**), lalu **Simpan · Ekspor > Ekspor salinan ke…** dan pilih transmitter. Editor lebih dulu membaca pengaturannya: bila ada yang menghalangi pemasangan, editor menyebutkan yang harus diubah dan tidak menulis apa pun.
+5. Di akhir penyalinan, editor menyebutkan di layar mana di transmitter tombol Anda berada. Keluarkan transmitter, cabut, geser ke layar itu, lalu lanjut ke [Periksa](MANUAL.md#-memeriksa).
+
+Tidak ingin memakai editor? Lihat [Lampiran: pemasangan manual](MANUAL.md#lampiran-pemasangan-manual).
 
 ## Sebelum terbang
 

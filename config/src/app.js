@@ -5325,6 +5325,22 @@ async function enterProject(hd, o){
 
 /* ---------- the start page: take the project up again, see where it is, change it, or make a new one ---------- */
 let homeN = 0;
+/* the page can be installed (the official one, or the local copy), and how this browser can do it. Inside another app (Facebook, Messenger, Instagram…)
+   the page is shown by a small browser that installs nothing and, on Android, writes in no folder: the way out is said first */
+const Inst = {can:false, slow:false};
+const standAlone = () => navigator.standalone === true || ['standalone', 'minimal-ui', 'window-controls-overlay', 'fullscreen'].some(m => matchMedia('(display-mode: ' + m + ')').matches);
+const IN_APP = (() => { const u = navigator.userAgent || '';
+  return /FBAN|FBAV|FB_IAB|Instagram|Messenger|\bLine\/|MicroMessenger|Snapchat|musical_ly|BytedanceWebview|TikTok|LinkedInApp|Pinterest|Twitter|Discord|\bReddit/i.test(u) || /Android.*; wv\)/.test(u) || (/iPhone|iPad|iPod/.test(u) && /AppleWebKit/.test(u) && !/Safari\//.test(u)); })();
+const inApp = () => IN_APP && Inst.can && !standAlone();
+function outBox(){
+  const here = location.origin + location.pathname, andr = /Android/i.test(navigator.userAgent);
+  /* asked from a hidden frame: if the app refuses, the page stays as it is */
+  const chrome = () => { const f = h('iframe', {hidden:true, src:'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end'}); document.body.append(f); setTimeout(() => f.remove(), 3000); };
+  const adr = h('input', {class:'in', id:'inAdr', readonly:true, dir:'ltr', value:here, 'aria-label':t('inCopy'), on:{focus:(e) => e.target.select()}});
+  const copy = async () => { try { await navigator.clipboard.writeText(here); toast(t('copied')); } catch (e) { adr.focus(); adr.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} if (ok) toast(t('copied')); } };
+  return h('section', {class:'winapp', id:'wInApp', 'aria-labelledby':'inTitle'}, h('h1', {id:'inTitle', text:t('inT')}), h('p', {text:t('inWhy')}), h('p', {class:'winhow', id:'inHow', text:t(andr ? 'inA' : 'inI')}), adr,
+    h('div', {class:'wbtns'}, andr ? h('button', {type:'button', class:'btn big pri', id:'inChrome', text:t('inChrome'), on:{click:chrome}}) : null, h('button', {type:'button', class:'btn big' + (andr ? '' : ' pri'), id:'inCopy', svg:SVG.copy, on:{click:copy}}, t('inCopy'))));
+}
 async function showWelcome(){
   const n = ++homeN; document.body.classList.add('home'); $('#bMode').hidden = $('#mvName').hidden = true; if (MV.on){ MV.state.on = false; $('#modelview').hidden = true; document.body.classList.remove('inmodel'); modelBtn(); }
   $('#app').hidden = true; $('#welcome').hidden = false; setTimeout(fitTop, 0);
@@ -5332,6 +5348,7 @@ async function showWelcome(){
   const draft = homeDraft(), last = ls.get('etxm.last', null), placed = Struct.ok() || !!Struct.pending, rw = Struct.canPick(), kids = [], rec = Struct.rec || {name:Struct.name, hd:Struct.root || Struct.pending};
   const some = rw || (await destList()).some(d => d.proj && d.hd && d.hd.app); if (n !== homeN || !document.body.classList.contains('home')) return;
   if (!Store.ok) kids.push(h('div', {class:'banner', text:t('storageOff')}));
+  if (inApp()) kids.push(outBox());
   if (placed){
     const file = draft ? draft.file : last && last.file, ts = draft ? draft.ts : last && last.ts;
     kids.push(h('button', {type:'button', class:'wresume', id:'wResume', on:{click:() => resumeWork()}}, h('span', {class:'wic', svg:SVG.play}),
@@ -5340,13 +5357,14 @@ async function showWelcome(){
     kids.push(h('section', {class:'wproj', id:'wProj', 'aria-label':t('pjFolder')}, h('span', {class:'wpl', text:t('pjFolder')}), h('div', {class:'wpath'}, rootSign(false), pathEl(rec, 'wPath'), !rec.id || (rec.hd && rec.hd.app) || isMobile() ? null : h('button', {type:'button', class:'xforget', id:'wPathEdit', title:t('pjPathT'), 'aria-label':t('pjPathT'), svg:SVG.edit, on:{click:async () => { await pathAsk(rec); showWelcome(); }}})),
       some ? h('button', {type:'button', class:'btn', id:'wChange', text:t('pjChange'), on:{click:() => changeProject()}}) : null));
   } else {
-    kids.push(h('h1', {class:'wq', text:t('pjFirst')}), h('p', {class:'wlead', id:'wLead', text:t('pjWhat')}));
+    kids.push(h(inApp() ? 'h2' : 'h1', {class:'wq', text:t('pjFirst')}), h('p', {class:'wlead', id:'wLead', text:t('pjWhat')}));
     if (Struct.legacy) kids.push(h('p', {class:'wro', id:'wLegacy', text:t('pjLegacy')}));
     if (draft) kids.push(h('p', {class:'wro', id:'wLone', text:t('pjLone', {file:baseName(draft.file)})}));
   }
-  kids.push(h('div', {class:'wbtns'}, h('button', {type:'button', class:'btn big' + (placed ? '' : ' pri'), id:'wNew', svg:SVG.plus, on:{click:() => newProject()}}, t('pjNew')), !placed && some ? h('button', {type:'button', class:'btn big', id:'wChange', svg:SVG.open, on:{click:() => changeProject()}}, t('pjOpen')) : null));
+  kids.push(h('div', {class:'wbtns'}, h('button', {type:'button', class:'btn big' + (placed || inApp() ? '' : ' pri'), id:'wNew', svg:SVG.plus, on:{click:() => newProject()}}, t('pjNew')), !placed && some ? h('button', {type:'button', class:'btn big', id:'wChange', svg:SVG.open, on:{click:() => changeProject()}}, t('pjOpen')) : null));
   if (!rw) kids.push(h('p', {class:'wro', id:'wRO', text:t('pjRO')}));
-  if (installEvt) kids.push(h('div', {class:'winst'}, h('button', {type:'button', class:'btn', id:'wInstall', text:t('appInstall'), on:{click:() => $('#bInstall').click()}})));   /* only when the browser offers it */
+  if (installEvt) kids.push(h('div', {class:'winst'}, h('button', {type:'button', class:'btn', id:'wInstall', text:t('appInstall'), on:{click:() => $('#bInstall').click()}})));   /* when the browser offers it */
+  else if (!placed && Inst.can && Inst.slow && !inApp() && !standAlone()) kids.push(h('div', {class:'winst'}, h('a', {id:'wHow', href:docUrl('editor', 'installing-the-editor'), target:'_blank', rel:'noopener', text:t('inHow')})));   /* else the manual, device by device */
   kids.push(h('p', {class:'wsafe', id:'welcomePrivacy', text:t('wSafe')}));
   $('#welcome').replaceChildren(h('div', {class:'welcome' + (placed ? ' known' : '')}, kids)); $('#welcome').scrollTop = 0;
 }
@@ -5729,6 +5747,8 @@ async function appSetup(){
   if (!local){ try { const r = await fetch('manifest.webmanifest', {method:'HEAD', cache:'no-store'}); if (!r.ok) return; } catch (e) { return; } }
   document.head.append(h('link', {rel:'manifest', href:'manifest.webmanifest'}), h('link', {rel:'apple-touch-icon', href:'icon-192.png'}),
     h('meta', {name:'apple-mobile-web-app-capable', content:'yes'}), h('meta', {name:'mobile-web-app-capable', content:'yes'}), h('meta', {name:'apple-mobile-web-app-title', content:'Switcher Config'}));
+  const again = () => { if (document.body.classList.contains('home') && !$('#modal').classList.contains('open')) showWelcome(); };
+  Inst.can = true; if (IN_APP) again(); setTimeout(() => { Inst.slow = true; if (!installEvt && !IN_APP && !Struct.ok() && !Struct.pending) again(); }, 'onbeforeinstallprompt' in window ? 2500 : 0);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; $('#bInstall').hidden = false; if (document.body.classList.contains('home') && !$('#modal').classList.contains('open')) showWelcome(); });
   window.addEventListener('appinstalled', () => { installEvt = null; $('#bInstall').hidden = true; toast(t('appInstalled')); });

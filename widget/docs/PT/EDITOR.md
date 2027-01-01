@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manual do editor
 
-Versão 0.25.0
+Versão 0.25.1
 
 > Este manual foi traduzido com ajuda de IA e não foi revisto por um falante nativo. Em caso de dúvida, os manuais em [inglês](../EN/EDITOR.md) e em [francês](../FR/EDITOR.md) são a referência. Os nomes dos menus do EdgeTX ficam em inglês. As imagens mostram o editor em inglês.
 
@@ -84,6 +84,8 @@ Totalmente sem ligação: `EdgeTX-Switcher-Config-App.zip` na [página de transf
 Navegador recomendado: **Google Chrome** ou **Microsoft Edge**. São os únicos que escrevem diretamente no cartão SD do rádio. Os outros também funcionam, mas não dão acesso às pastas (ver [Sem acesso às pastas](#sem-acesso-às-pastas)).
 
 Os nomes dos menus podem variar ligeiramente com a versão do navegador.
+
+> ⚠️ **Abriu a página a partir do Facebook, do Messenger ou de outra aplicação?** Daí não é possível instalar o editor. Toque em **⋮** e depois em **Abrir num navegador externo**, ou copie o endereço para o Chrome (Safari no iPhone).
 
 ### Telemóvel ou tablet Android
 

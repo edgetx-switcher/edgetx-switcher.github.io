@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.25.0
+Version 0.25.1
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config travaille sur un projet : une copie des fichiers de votre radio, gardée sur votre appareil. Vous modifiez le paramétrage, le modèle EdgeTX et les réglages de la radio d'un clic ; il sauvegarde tout ensemble, puis l'écrit dans la radio. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -82,6 +82,8 @@ Deux façons de l'installer, au choix :
 Navigateur conseillé : **Google Chrome** ou **Microsoft Edge**. Ce sont les seuls qui écrivent directement sur la carte SD de la radio. Les autres fonctionnent aussi, mais ils ne donnent pas accès aux dossiers (voir [Sans accès aux dossiers](#sans-accès-aux-dossiers)).
 
 Les noms des menus peuvent changer un peu selon la version du navigateur.
+
+> ⚠️ **Vous avez ouvert la page depuis Facebook, Messenger ou une autre application ?** L'éditeur ne peut pas s'installer de là. Touchez **⋮**, puis **Ouvrir dans un navigateur externe**, ou copiez l'adresse dans Chrome (Safari sur iPhone).
 
 ### Téléphone ou tablette Android
 
@@ -1127,6 +1129,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.25.1 | **Installer plus facilement** : ouverte depuis Facebook, Messenger ou une autre application, la page d'accueil dit comment passer dans le navigateur, d'où l'éditeur s'installe ; quand le navigateur ne propose pas de bouton, elle mène au manuel. **Manuels** : l'installation se fait avec l'éditeur, du début à la fin ; l'installation à la main est dans une annexe. |
 | 0.25.0 | **Installation faite par l'éditeur** : l'écran des boutons est ajouté à la place que vous choisissez, avec l'indicateur de page et l'indicateur AUDIO ON / OFF dans la barre du haut ; s'il manque de la place, un élément de la barre se retire d'un toucher. Avant d'écrire, l'éditeur lit la radio : il corrige ce qui empêcherait EdgeTX Switcher de démarrer, ou dit quoi changer et n'écrit rien. À la fin, il dit sur quel écran sont les boutons. **Nouveau modèle**, **Renommer** et choix **ajouter ou remplacer** à l'export. **Nouveau projet** étape par étape, dans un dossier vide. Nouvelle partie **Contrôleur de vol** : les réglages à saisir dans Betaflight, INAV, ArduPilot ou Rotorflight, avec leurs planches à imprimer. **Fond d'écran** de l'aperçu trouvé comme le fait la radio. |
 | 0.24.0 | **Projets** : l'éditeur travaille toujours sur une copie locale des fichiers de la radio, jamais directement dedans. **Nouveau projet** en crée un en trois étapes, à partir de la radio, d'un dossier ou d'une sauvegarde : structure de départ, modèle et paramétrage, dossier du projet. Un projet réunit toujours la structure, le modèle EdgeTX et le paramétrage ; s'il en manque un, l'éditeur propose de le créer. Page d'accueil réduite à **Reprendre**, au dossier du projet et à **Nouveau projet**. **Chemin complet** du projet, donné une fois et affiché partout. Menu **Projet** : changer de projet ou de modèle, nouveau projet, mise à jour depuis la radio, historique. **Sauvegarde complète** : toujours toute la structure, et elle redevient un projet. **iPhone, iPad, Firefox** : projets gardés dans l'application. **Boutons** : les valeurs et les titres des groupes prennent toute la place disponible, sans être coupés. **Betaflight** : le choix PID1 à PID3 s'appelle **Profil de taux (rates)**. |
 | 0.23.0 | **Page d'accueil refaite** : une question, deux réponses, **Dans ma radio** ou **Déjà sur cet appareil**. **Copie de la radio** guidée en trois étapes : fichiers copiés, relus et comparés ; une copie existante n'est jamais remplacée. **Reprendre**, tout en haut, rouvre tout en une touche, y compris les modifications pas encore sauvegardées ; ouvrir autre chose demande d'abord ce qu'il faut en faire. **Démo isolée** : rien n'est enregistré, vos fichiers et vos réglages reviennent tels quels en la quittant. **Sur quoi vous travaillez** : le modèle, son dossier et « sauvegardé » ou « non sauvegardé » toujours visibles, aussi sur téléphone. |

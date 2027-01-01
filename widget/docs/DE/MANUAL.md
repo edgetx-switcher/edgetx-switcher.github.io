@@ -11,15 +11,15 @@ Version 0.7.5
 **Inhalt**
 
 1. [Auf einen Blick](#auf-einen-blick)
-2. [Der Bildschirm](#der-bildschirm)
-3. [Die Tasten](#die-tasten)
-4. [Seiten umblättern](#seiten-umblättern)
-5. [Das Footer-Menü](#das-footer-menü)
-6. [Sperre im Flug](#sperre-im-flug)
-7. [Bestätigung per Telemetrie](#bestätigung-per-telemetrie)
-8. [Touch-Modus](#touch-modus)
-9. [Fernsteuerungen mit 6-Stufen-Wahlschalter](#fernsteuerungen-mit-6-stufen-wahlschalter)
-10. [Installation auf der Fernsteuerung](#installation-auf-der-fernsteuerung)
+2. [Installation auf der Fernsteuerung](#installation-auf-der-fernsteuerung)
+3. [Der Bildschirm](#der-bildschirm)
+4. [Die Tasten](#die-tasten)
+5. [Seiten umblättern](#seiten-umblättern)
+6. [Das Footer-Menü](#das-footer-menü)
+7. [Sperre im Flug](#sperre-im-flug)
+8. [Bestätigung per Telemetrie](#bestätigung-per-telemetrie)
+9. [Touch-Modus](#touch-modus)
+10. [Fernsteuerungen mit 6-Stufen-Wahlschalter](#fernsteuerungen-mit-6-stufen-wahlschalter)
 11. [Einrichten](#einrichten)
 12. [Referenz der Einstellungsdatei](#referenz-der-einstellungsdatei)
 13. [Meldungen und Fehlersuche](#meldungen-und-fehlersuche)
@@ -28,6 +28,7 @@ Version 0.7.5
 16. [Glossar](#glossar)
 17. [Ein Problem melden](#ein-problem-melden)
 18. [Versionsverlauf](#versionsverlauf)
+19. [Anhang: Installation von Hand](#anhang-installation-von-hand)
 
 ## Auf einen Blick
 
@@ -46,6 +47,50 @@ Version 0.7.5
 EdgeTX Switcher ist frei und quelloffen. Es läuft auf Fernsteuerungen mit Farbbildschirm ab EdgeTX 2.12, die die Funktionstasten SW1 bis SW6 oder einen 6-Stufen-Wahlschalter haben. Entwickelt wurde es auf der RadioMaster TX15 und TX15 MAX.
 
 > **Was es nicht tut.** EdgeTX Switcher fliegt die Drohne nicht selbst: Es steuert logische Schalter und globale Variablen Ihres Modells. Das Modell verwendet sie dann in seinen Mischern, Flugphasen oder Spezialfunktionen.
+
+## Installation auf der Fernsteuerung
+
+Der Editor macht die ganze Installation selbst: An der Fernsteuerung ist nichts einzustellen. Die Installation erfolgt einmal je Modell.
+
+> ⚠️ **Bevor Sie anfangen**: Sichern Sie Ihr Modell, nehmen Sie für jeden Test die Propeller ab und prüfen Sie, dass auf der Fernsteuerung EdgeTX 2.12 oder neuer läuft.
+
+1. Öffnen Sie **https://edgetx-switcher.github.io/** in Chrome oder Edge, am Computer oder auf einem Android-Smartphone, und [installieren Sie den Editor](EDITOR.md#den-editor-installieren).
+2. Schließen Sie die Fernsteuerung per USB an (Modus **USB Speicher (SD)**), tippen Sie auf **Neues Projekt** und wählen Sie die Fernsteuerung: Der Editor kopiert ihre Dateien auf Ihr Gerät.
+3. Öffnen Sie Ihr Projekt in EdgeTX Switcher Config, bereiten Sie Ihre Tasten vor und wählen Sie dann **Speichern · Exportieren > Speichern**.
+4. Beim ersten Mal wählen Sie, wohin EdgeTX Switcher **auf der Fernsteuerung** kommt (siehe Bild), und bestätigen Sie.
+5. Schließen Sie die Fernsteuerung per USB an (Modus **USB Speicher (SD)**), dann **Speichern · Exportieren > Eine Kopie exportieren nach…**, und wählen Sie die Fernsteuerung. Der Editor liest zuerst ihre Einstellungen: Verhindert etwas die Installation, sagt er, was zu ändern ist, und schreibt nichts.
+6. Am Ende der Kopie sagt der Editor, auf welchem Bildschirm der Fernsteuerung Ihre Tasten sind. Werfen Sie die Fernsteuerung aus, ziehen Sie sie ab, wischen Sie zu diesem Bildschirm und fahren Sie mit [Prüfen](#-prüfen) fort.
+
+Der Editor kopiert die Dateien, stellt die Tasten SW1 bis SW6 und die logischen Schalter ein, startet den Motor, fügt den Bildschirm der Tasten und die Anzeigen hinzu und gibt die benutzten Trimmungen frei.
+
+![Der Teil „Auf der Fernsteuerung“ des Fensters: der Bildschirm der Tasten und die obere Leiste](img/install_editor.png)
+
+- **Bildschirm der Tasten**: Tippen Sie auf die gewünschte Nummer. Er kommt nach Ihren Bildschirmen, wenn Sie keine andere wählen. Ihre Bildschirme behalten ihren Inhalt; die folgenden rücken um eine Nummer weiter.
+- **Obere Leiste**: Die Seitenanzeige und die Anzeige AUDIO ON / OFF brauchen je einen Platz. Reicht der Platz nicht, sagt das Fenster, wie viele Plätze nötig und wie viele frei sind: Tippen Sie in der Leiste auf ein Element, um es zu entfernen, oder wählen Sie eine Anzeige ab.
+
+Sie möchten den Editor nicht verwenden? Siehe [Anhang: Installation von Hand](#anhang-installation-von-hand).
+
+### ✅ Prüfen
+
+1. Starten Sie die Fernsteuerung neu: Die Tabelle erscheint, und die obere Leiste zeigt beim mitgelieferten Beispiel „1/5“.
+2. Halten Sie SF und drücken Sie SW6: Die Seite wechselt mit ihren Texten und LEDs.
+3. Drücken Sie jede Taste: Ihr Feld und ihre LED ändern sich, und die Ausgänge folgen.
+4. Schalten Sie die Fernsteuerung aus und wieder ein: Die Tasten nehmen ihren Zustand wieder an.
+
+### Wenn anstelle der Tasten eine Meldung erscheint
+
+Nichts ist kaputt: Die Meldung sagt, was noch zu tun ist. Sie erscheint, wenn bei einer Installation von Hand ein Schritt fehlt, wenn danach an der Fernsteuerung eine Einstellung geändert wurde oder wenn die Kopie unterbrochen wurde. Mit dem Editor: Exportieren Sie erneut auf die Fernsteuerung, er setzt das Fehlende wieder ein. Ohne den Editor: Folgen Sie dieser Tabelle.
+
+![Zwei Meldungen: der einzustellende Bildschirm und der nicht gestartete Motor](img/install_check.png)
+
+| Sie sehen | Grund | Abhilfe |
+| --- | --- | --- |
+| „Dieser Bildschirm ist einzustellen“ | Flugphase, Schieber oder Trimmungen werden noch angezeigt, oder das Layout hat mehrere Rahmen. | Schritt ⑤, Punkte **5** und **6**. |
+| „EdgeTX Switcher ist nicht gestartet“, „-/-“ oder „AUDIO -“ in der Leiste | Die Spezialfunktion fehlt oder ist nicht eingeschaltet. Vor Schritt ④ ist das normal. | Schritt ④. Ist er schon erledigt, starten Sie die Fernsteuerung neu. |
+| „EdgeTX Switcher ist angehalten“ und „Datei fehlt“ | Das Modell hat noch keine Datei, oder die Datei trägt nicht den Namen des Modells. | Schritt ①. |
+| „EdgeTX Switcher ist angehalten“ und eine Zeilennummer, „ERR“ in der Leiste | Eine Zeile der Datei ist falsch. | Korrigieren Sie diese Zeile, oder öffnen Sie die Datei im Editor: Er zeigt die Zeile. |
+| Eine Warnung, die beim Start SW1 bis SW6 nennt | Die Fernsteuerung prüft noch die Stellung der Tasten. | Schritt ②, **Vorflug-Checkliste**. |
+| Gar keine Taste | Sie sind auf einem anderen Bildschirm. | Wischen Sie zum Bildschirm der Tasten (oder Taste PAGE). |
 
 ## Der Bildschirm
 
@@ -288,143 +333,6 @@ RadioMaster TX16S MK II und MK I sowie Jumper T16 und T18 haben keine Tasten SW1
 - im **Touch-Modus** wählt ein Antippen des Feldes die Taste direkt.
 
 > ⚠️ Probieren Sie vor dem Flug jede Stellung Seite für Seite aus, mit abgenommenen Propellern.
-
-## Installation auf der Fernsteuerung
-
-Die Installation erfolgt einmal je Modell. Es gibt zwei Wege:
-
-| | |
-| --- | --- |
-| ✏️ **[Mit dem Editor](#mit-dem-editor)** (empfohlen) | Der Editor macht die ganze Installation selbst: An der Fernsteuerung ist nichts einzustellen. |
-| 🎛️ **[Ohne den Editor, von Hand](#ohne-den-editor-von-hand)** | Sechs Schritte in den Menüs der Fernsteuerung, mit den Bildern dieser Menüs. |
-
-> ⚠️ **Bevor Sie anfangen**: Sichern Sie Ihr Modell, nehmen Sie für jeden Test die Propeller ab und prüfen Sie, dass auf der Fernsteuerung EdgeTX 2.12 oder neuer läuft.
-
-### Mit dem Editor
-
-Der Editor kopiert die Dateien, stellt die Tasten SW1 bis SW6 und die logischen Schalter ein, startet den Motor, fügt den Bildschirm der Tasten und die Anzeigen hinzu und gibt die benutzten Trimmungen frei. **Die Schritte ① bis ⑥ weiter unten sind nicht nötig.**
-
-1. Öffnen Sie Ihr Projekt in EdgeTX Switcher Config, bereiten Sie Ihre Tasten vor und wählen Sie dann **Speichern · Exportieren > Speichern**.
-2. Beim ersten Mal wählen Sie, wohin EdgeTX Switcher **auf der Fernsteuerung** kommt (siehe Bild), und bestätigen Sie.
-3. Schließen Sie die Fernsteuerung per USB an (Modus **USB Speicher (SD)**), dann **Speichern · Exportieren > Eine Kopie exportieren nach…**, und wählen Sie die Fernsteuerung. Der Editor liest zuerst ihre Einstellungen: Verhindert etwas die Installation, sagt er, was zu ändern ist, und schreibt nichts.
-4. Am Ende der Kopie sagt der Editor, auf welchem Bildschirm der Fernsteuerung Ihre Tasten sind. Werfen Sie die Fernsteuerung aus, ziehen Sie sie ab, wischen Sie zu diesem Bildschirm und fahren Sie mit [Prüfen](#-prüfen) fort.
-
-![Der Teil „Auf der Fernsteuerung“ des Fensters: der Bildschirm der Tasten und die obere Leiste](img/install_editor.png)
-
-- **Bildschirm der Tasten**: Tippen Sie auf die gewünschte Nummer. Er kommt nach Ihren Bildschirmen, wenn Sie keine andere wählen. Ihre Bildschirme behalten ihren Inhalt; die folgenden rücken um eine Nummer weiter.
-- **Obere Leiste**: Die Seitenanzeige und die Anzeige AUDIO ON / OFF brauchen je einen Platz. Reicht der Platz nicht, sagt das Fenster, wie viele Plätze nötig und wie viele frei sind: Tippen Sie in der Leiste auf ein Element, um es zu entfernen, oder wählen Sie eine Anzeige ab.
-
-### Ohne den Editor, von Hand
-
-Die Bilder stammen von einer Fernsteuerung mit 480 x 320. Die Wörter in Klammern sind die einer englischen Fernsteuerung. Ohne Touchscreen ersetzen das Drehrad und die Taste ENTER das Tippen.
-
-### ① Dateien auf die SD-Karte kopieren
-
-Laden Sie `EdgeTX-Switcher_v<version>.zip` von der [Download-Seite](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest) herunter. Entpacken Sie das Paket und kopieren Sie seinen Inhalt in das Stammverzeichnis der SD-Karte: Die Ordner `SCRIPTS` und `WIDGETS` landen von selbst am richtigen Platz. Auf der Karte behalten die Dateien ihre technischen Namen.
-
-| Datei | Ordner der SD-Karte |
-| --- | --- |
-| `swpage.lua` (der Motor) | `/SCRIPTS/FUNCTIONS/` |
-| `swlib.lua` und der Ordner `LANG` | `/SCRIPTS/SWPAGE/` |
-| Ihre Einstellungsdatei | `/SCRIPTS/SWPAGE/` |
-| Widget **SwPage** (die Tasten und die Tabelle) | `/WIDGETS/SwPage/` |
-| Widget **SwPgNum** (die Seitenanzeige) | `/WIDGETS/SwPgNum/` |
-| Widget **SwAudio** (die Anzeige AUDIO ON / OFF) | `/WIDGETS/SwAudio/` |
-
-**Die Einstellungsdatei trägt genau den Namen des Modells.** Beim Modell „TinyWhoop“ heißt sie `TinyWhoop.txt`. Ein kommentiertes Beispiel liegt in jeder Sprache bei: `LANG/EN/MODEL_EXAMPLE.txt`, `LANG/FR/MODEL_EXAMPLE.txt` …
-
-Die Tondateien der Ansagen (`.wav`) gehören in den Tonordner Ihrer Sprache, zum Beispiel `/SOUNDS/en/`.
-
-### ② Tasten SW1 bis SW6 vorbereiten
-
-Tippen Sie auf das EdgeTX-Logo, dann auf **Modell Einst.** (Model Settings), und blättern Sie hinunter zu **Anpassbare Schalter** (Customizable Switches). Stellen Sie die sechs Tasten so ein:
-
-| Einstellung | Wert |
-| --- | --- |
-| Typ (Type) | **2POS** |
-| Gruppe (Group) | **---** (keine) |
-| Lua darf überschr. (Allow Lua override), unter der Farbe AUS (OFF) | **ein** |
-| Lua darf überschr. (Allow Lua override), unter der Farbe ON | **ein** |
-
-Tippen Sie in **Vorflug-Checkliste** (Pre-start Checks), Teil **Schalter** (Switches), auf SW1 bis SW6, bis sie weiß sind. Sonst hält die Fernsteuerung bei jedem Start mit einer Warnung an: EdgeTX Switcher stellt den Zustand der Tasten wieder her.
-
-Bei einer Fernsteuerung mit 6-Stufen-Wahlschalter entfällt dieser Schritt.
-
-### ③ Logische Schalter vorbereiten
-
-Jeder von einer Taste gesteuerte logische Schalter wird so eingestellt: Funktion **SRFF** (Sticky), V1 und V2 auf **---**, **Permanent** (Persistent) **ein**. Globale Variablen brauchen keine Einstellung.
-
-Für die Sperre im Flug fügen Sie hinzu:
-
-- den logischen Schalter **L60**: SRFF, V1 und V2 auf **---**, **Permanent aus**;
-- eine Spezialfunktion: Schalter **L60**, Aktion **Kein Touch** (No Touch), eingeschaltet.
-
-### ④ Motor starten
-
-Tippen Sie in **Modell Einst.** (Model Settings), Reiter **Spezial Funktionen** (Special Functions), auf **+**, wählen Sie eine freie Zeile und füllen Sie sie aus:
-
-| Auslöser (Trigger) | Funktion (Function) | Wert (Value) | Wiederholung (Repeat) | Aktivieren (Enable) |
-| --- | --- | --- | --- | --- |
-| **ON** | **Lua-Skript** (Lua Script) | **swpage** | **On** | **ein** |
-
-![Links die Spezialfunktion, rechts die sechs Tasten von Schritt ②](img/install_model.png)
-
-### ⑤ Die Widgets setzen
-
-Geben Sie den Tasten einen eigenen Bildschirm: Ihre anderen Bildschirme ändern sich nicht.
-
-![Das Menü UI Setup, dann der Reiter + und die Schaltfläche Neue Seite](img/install_screen1.png)
-
-- **1** und **2**: Tippen Sie oben links auf das EdgeTX-Logo, dann auf **UI Setup**.
-- **3** und **4**: Tippen Sie auf den Reiter **+**, dann auf **Neue Seite** (Add Screen). Die Einstellungen des neuen Bildschirms öffnen sich.
-
-![Das Layout Full screen, dann die drei auszuschaltenden Einstellungen](img/install_screen2.png)
-
-- **5**: Tippen Sie auf das Bild neben **Layout** und wählen Sie **Full screen**.
-- **6**: Schalten Sie **Flugphase** (Flight mode), **Schieber** (Sliders) und **Trimmer** (Trims) aus. Lassen Sie **Infozeile** (Top bar) eingeschaltet.
-- **7**: Tippen Sie auf **Widget einrichten** (Setup widgets), dann auf den Rahmen.
-
-![Das Widget SwPage, dann der Reiter der oberen Leiste](img/install_screen3.png)
-
-- **8**: Wählen Sie **SwPage**. Tippen Sie auf das EdgeTX-Logo, um zu den Einstellungen zurückzukehren.
-- **9** und **10**: Tippen Sie auf den ersten Reiter, **Infozeile** (Top Bar), dann auf **Widget einrichten**.
-
-![Ein freies Feld der Leiste, dann das Widget SwPgNum](img/install_bar.png)
-
-- **11**: Tippen Sie auf ein freies Feld. Bietet die Fernsteuerung „Widget löschen“ (Remove widget) an, ist das Feld belegt, auch wenn es leer aussieht: Versuchen Sie das nächste.
-- **12**: Wählen Sie **SwPgNum**, die Seitenanzeige. Machen Sie dasselbe mit **SwAudio** in einem anderen Feld, wenn Ihre Datei eine Zeile `MUTE` hat: Es zeigt, wann die Ansagen stumm sind.
-
-Kehren Sie zum Hauptbildschirm zurück und wischen Sie zum neuen Bildschirm (oder Taste PAGE).
-
-![Die Tasten mit den beiden Anzeigen in der oberen Leiste](img/install_done.png)
-
-### ⑥ Benutzte Trimmungen freigeben
-
-Eine Trimmung, die umblättert oder das Footer-Menü zeigt, darf ihren Knüppel nicht mehr verstellen. Schalten Sie diese Trimmungen in den **Flugphasen** des Modells ab. EdgeTX Switcher kann sie weiter benutzen.
-
-> ⚠️ Die abgeschaltete Trimmung trimmt ihren Knüppel nicht mehr. Bei einer FPV-Drohne (Betaflight, iNav) werden Trimmungen im Flug nicht benutzt: Es macht keinen Unterschied. Bei Flugzeug, Segler oder Hubschrauber benutzen Sie die Knüppeltrimmungen nicht für EdgeTX Switcher.
-
-### ✅ Prüfen
-
-1. Starten Sie die Fernsteuerung neu: Die Tabelle erscheint, und die obere Leiste zeigt beim mitgelieferten Beispiel „1/5“.
-2. Halten Sie SF und drücken Sie SW6: Die Seite wechselt mit ihren Texten und LEDs.
-3. Drücken Sie jede Taste: Ihr Feld und ihre LED ändern sich, und die Ausgänge folgen.
-4. Schalten Sie die Fernsteuerung aus und wieder ein: Die Tasten nehmen ihren Zustand wieder an.
-
-### Wenn anstelle der Tasten eine Meldung erscheint
-
-Nichts ist kaputt: Die Meldung sagt, was noch zu tun ist. Sie erscheint, wenn bei einer Installation von Hand ein Schritt fehlt, wenn danach an der Fernsteuerung eine Einstellung geändert wurde oder wenn die Kopie unterbrochen wurde. Mit dem Editor: Exportieren Sie erneut auf die Fernsteuerung, er setzt das Fehlende wieder ein. Ohne den Editor: Folgen Sie dieser Tabelle.
-
-![Zwei Meldungen: der einzustellende Bildschirm und der nicht gestartete Motor](img/install_check.png)
-
-| Sie sehen | Grund | Abhilfe |
-| --- | --- | --- |
-| „Dieser Bildschirm ist einzustellen“ | Flugphase, Schieber oder Trimmungen werden noch angezeigt, oder das Layout hat mehrere Rahmen. | Schritt ⑤, Punkte **5** und **6**. |
-| „EdgeTX Switcher ist nicht gestartet“, „-/-“ oder „AUDIO -“ in der Leiste | Die Spezialfunktion fehlt oder ist nicht eingeschaltet. Vor Schritt ④ ist das normal. | Schritt ④. Ist er schon erledigt, starten Sie die Fernsteuerung neu. |
-| „EdgeTX Switcher ist angehalten“ und „Datei fehlt“ | Das Modell hat noch keine Datei, oder die Datei trägt nicht den Namen des Modells. | Schritt ①. |
-| „EdgeTX Switcher ist angehalten“ und eine Zeilennummer, „ERR“ in der Leiste | Eine Zeile der Datei ist falsch. | Korrigieren Sie diese Zeile, oder öffnen Sie die Datei im Editor: Er zeigt die Zeile. |
-| Eine Warnung, die beim Start SW1 bis SW6 nennt | Die Fernsteuerung prüft noch die Stellung der Tasten. | Schritt ②, **Vorflug-Checkliste**. |
-| Gar keine Taste | Sie sind auf einem anderen Bildschirm. | Wischen Sie zum Bildschirm der Tasten (oder Taste PAGE). |
 
 ## Einrichten
 
@@ -837,3 +745,95 @@ Meldungen sind öffentlich: Lassen Sie alles Persönliche weg.
 ## Versionsverlauf
 
 Der Verlauf wird auf Englisch geführt: [Version history](../EN/MANUAL.md#version-history).
+
+## Anhang: Installation von Hand
+
+Dieser Anhang ist nur für alle, die den Editor nicht verwenden möchten: Der Editor erledigt alles Folgende selbst.
+
+Die Bilder stammen von einer Fernsteuerung mit 480 x 320. Die Wörter in Klammern sind die einer englischen Fernsteuerung. Ohne Touchscreen ersetzen das Drehrad und die Taste ENTER das Tippen.
+
+### ① Dateien auf die SD-Karte kopieren
+
+Laden Sie `EdgeTX-Switcher_v<version>.zip` von der [Download-Seite](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest) herunter. Entpacken Sie das Paket und kopieren Sie seinen Inhalt in das Stammverzeichnis der SD-Karte: Die Ordner `SCRIPTS` und `WIDGETS` landen von selbst am richtigen Platz. Auf der Karte behalten die Dateien ihre technischen Namen.
+
+| Datei | Ordner der SD-Karte |
+| --- | --- |
+| `swpage.lua` (der Motor) | `/SCRIPTS/FUNCTIONS/` |
+| `swlib.lua` und der Ordner `LANG` | `/SCRIPTS/SWPAGE/` |
+| Ihre Einstellungsdatei | `/SCRIPTS/SWPAGE/` |
+| Widget **SwPage** (die Tasten und die Tabelle) | `/WIDGETS/SwPage/` |
+| Widget **SwPgNum** (die Seitenanzeige) | `/WIDGETS/SwPgNum/` |
+| Widget **SwAudio** (die Anzeige AUDIO ON / OFF) | `/WIDGETS/SwAudio/` |
+
+**Die Einstellungsdatei trägt genau den Namen des Modells.** Beim Modell „TinyWhoop“ heißt sie `TinyWhoop.txt`. Ein kommentiertes Beispiel liegt in jeder Sprache bei: `LANG/EN/MODEL_EXAMPLE.txt`, `LANG/FR/MODEL_EXAMPLE.txt` …
+
+Die Tondateien der Ansagen (`.wav`) gehören in den Tonordner Ihrer Sprache, zum Beispiel `/SOUNDS/en/`.
+
+### ② Tasten SW1 bis SW6 vorbereiten
+
+Tippen Sie auf das EdgeTX-Logo, dann auf **Modell Einst.** (Model Settings), und blättern Sie hinunter zu **Anpassbare Schalter** (Customizable Switches). Stellen Sie die sechs Tasten so ein:
+
+| Einstellung | Wert |
+| --- | --- |
+| Typ (Type) | **2POS** |
+| Gruppe (Group) | **---** (keine) |
+| Lua darf überschr. (Allow Lua override), unter der Farbe AUS (OFF) | **ein** |
+| Lua darf überschr. (Allow Lua override), unter der Farbe ON | **ein** |
+
+Tippen Sie in **Vorflug-Checkliste** (Pre-start Checks), Teil **Schalter** (Switches), auf SW1 bis SW6, bis sie weiß sind. Sonst hält die Fernsteuerung bei jedem Start mit einer Warnung an: EdgeTX Switcher stellt den Zustand der Tasten wieder her.
+
+Bei einer Fernsteuerung mit 6-Stufen-Wahlschalter entfällt dieser Schritt.
+
+### ③ Logische Schalter vorbereiten
+
+Jeder von einer Taste gesteuerte logische Schalter wird so eingestellt: Funktion **SRFF** (Sticky), V1 und V2 auf **---**, **Permanent** (Persistent) **ein**. Globale Variablen brauchen keine Einstellung.
+
+Für die Sperre im Flug fügen Sie hinzu:
+
+- den logischen Schalter **L60**: SRFF, V1 und V2 auf **---**, **Permanent aus**;
+- eine Spezialfunktion: Schalter **L60**, Aktion **Kein Touch** (No Touch), eingeschaltet.
+
+### ④ Motor starten
+
+Tippen Sie in **Modell Einst.** (Model Settings), Reiter **Spezial Funktionen** (Special Functions), auf **+**, wählen Sie eine freie Zeile und füllen Sie sie aus:
+
+| Auslöser (Trigger) | Funktion (Function) | Wert (Value) | Wiederholung (Repeat) | Aktivieren (Enable) |
+| --- | --- | --- | --- | --- |
+| **ON** | **Lua-Skript** (Lua Script) | **swpage** | **On** | **ein** |
+
+![Links die Spezialfunktion, rechts die sechs Tasten von Schritt ②](img/install_model.png)
+
+### ⑤ Die Widgets setzen
+
+Geben Sie den Tasten einen eigenen Bildschirm: Ihre anderen Bildschirme ändern sich nicht.
+
+![Das Menü UI Setup, dann der Reiter + und die Schaltfläche Neue Seite](img/install_screen1.png)
+
+- **1** und **2**: Tippen Sie oben links auf das EdgeTX-Logo, dann auf **UI Setup**.
+- **3** und **4**: Tippen Sie auf den Reiter **+**, dann auf **Neue Seite** (Add Screen). Die Einstellungen des neuen Bildschirms öffnen sich.
+
+![Das Layout Full screen, dann die drei auszuschaltenden Einstellungen](img/install_screen2.png)
+
+- **5**: Tippen Sie auf das Bild neben **Layout** und wählen Sie **Full screen**.
+- **6**: Schalten Sie **Flugphase** (Flight mode), **Schieber** (Sliders) und **Trimmer** (Trims) aus. Lassen Sie **Infozeile** (Top bar) eingeschaltet.
+- **7**: Tippen Sie auf **Widget einrichten** (Setup widgets), dann auf den Rahmen.
+
+![Das Widget SwPage, dann der Reiter der oberen Leiste](img/install_screen3.png)
+
+- **8**: Wählen Sie **SwPage**. Tippen Sie auf das EdgeTX-Logo, um zu den Einstellungen zurückzukehren.
+- **9** und **10**: Tippen Sie auf den ersten Reiter, **Infozeile** (Top Bar), dann auf **Widget einrichten**.
+
+![Ein freies Feld der Leiste, dann das Widget SwPgNum](img/install_bar.png)
+
+- **11**: Tippen Sie auf ein freies Feld. Bietet die Fernsteuerung „Widget löschen“ (Remove widget) an, ist das Feld belegt, auch wenn es leer aussieht: Versuchen Sie das nächste.
+- **12**: Wählen Sie **SwPgNum**, die Seitenanzeige. Machen Sie dasselbe mit **SwAudio** in einem anderen Feld, wenn Ihre Datei eine Zeile `MUTE` hat: Es zeigt, wann die Ansagen stumm sind.
+
+Kehren Sie zum Hauptbildschirm zurück und wischen Sie zum neuen Bildschirm (oder Taste PAGE).
+
+![Die Tasten mit den beiden Anzeigen in der oberen Leiste](img/install_done.png)
+
+### ⑥ Benutzte Trimmungen freigeben
+
+Eine Trimmung, die umblättert oder das Footer-Menü zeigt, darf ihren Knüppel nicht mehr verstellen. Schalten Sie diese Trimmungen in den **Flugphasen** des Modells ab. EdgeTX Switcher kann sie weiter benutzen.
+
+> ⚠️ Die abgeschaltete Trimmung trimmt ihren Knüppel nicht mehr. Bei einer FPV-Drohne (Betaflight, iNav) werden Trimmungen im Flug nicht benutzt: Es macht keinen Unterschied. Bei Flugzeug, Segler oder Hubschrauber benutzen Sie die Knüppeltrimmungen nicht für EdgeTX Switcher.

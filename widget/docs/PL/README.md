@@ -6,13 +6,7 @@ Kilka stron funkcji dla sześciu podświetlanych przycisków SW1–SW6 kolorowej
 
 🔒 **Twoje pliki i ustawienia nigdy nie opuszczają Twojego urządzenia.** Nic nie jest wysyłane przez Internet. Adres edytora służy tylko raz, do jego pobrania; potem działa bez połączenia: https://edgetx-switcher.github.io/
 
-## 1. Instalacja w aparaturze
-
-1. Pobierz `EdgeTX-Switcher_v<wersja>.zip` na [stronie pobierania](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
-2. Rozpakuj go i skopiuj zawartość do głównego katalogu karty SD aparatury (foldery `SCRIPTS` i `WIDGETS` połączą się same).
-3. Wykonaj kroki od ② do ⑥ z rozdziału [Instalacja na aparaturze](MANUAL.md#instalacja-na-aparaturze) instrukcji użytkownika albo pozwól edytorowi zrobić to przy aparaturze podłączonej przez USB. Komunikaty aparatury istnieją w tym języku (`LANGUAGE = PL`).
-
-## 2. Instalacja edytora (jednorazowo)
+## 1. Instalacja edytora (jednorazowo)
 
 Otwórz **https://edgetx-switcher.github.io/** i wykonaj kroki dla swojego urządzenia:
 
@@ -21,6 +15,20 @@ Otwórz **https://edgetx-switcher.github.io/** i wykonaj kroki dla swojego urzą
 - **iPhone i iPad (Safari)**: Udostępnij → „Dodaj do ekranu początkowego”. Ograniczenie Apple: Safari nie może zapisywać na karcie SD. Edytor pobiera wtedy pliki; skopiuj je na kartę aplikacją Pliki lub z komputera.
 - **Mac (Safari 17 lub nowszy)**: menu Plik → „Dodaj do Docka”.
 - Firefox nie instaluje stron internetowych: użyj wersji offline (`EdgeTX-Switcher-Config-App_v<wersja>.zip`) ze [stronie pobierania](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
+
+> ⚠️ **Strona została otwarta z Facebooka, Messengera lub innej aplikacji?** Stamtąd nie można zainstalować edytora. Dotknij **⋮**, a potem **Otwórz w zewnętrznej przeglądarce**, albo skopiuj adres do Chrome (Safari na iPhonie).
+
+## 2. Instalacja w aparaturze
+
+Edytor sam wykonuje całą instalację: w aparaturze nie trzeba nic ustawiać. ([Instalacja na aparaturze](MANUAL.md#instalacja-na-aparaturze))
+
+1. Podłącz aparaturę przez USB (tryb **USB Storage (SD)**), dotknij **Nowy projekt** i wybierz aparaturę: edytor skopiuje jej pliki na Twoje urządzenie.
+2. Otwórz swój projekt w EdgeTX Switcher Config, przygotuj przyciski, a potem wybierz **Zapisz · Eksportuj > Zapisz**.
+3. Za pierwszym razem wybierz, gdzie umieścić EdgeTX Switcher **w aparaturze** (zob. obraz), i potwierdź.
+4. Podłącz aparaturę przez USB (tryb **USB Storage (SD)**), potem **Zapisz · Eksportuj > Eksportuj kopię do…** i wybierz aparaturę. Edytor najpierw odczytuje jej ustawienia: jeśli coś uniemożliwia instalację, mówi, co zmienić, i niczego nie zapisuje.
+5. Na końcu kopiowania edytor mówi, na którym ekranie aparatury są Twoje przyciski. Wysuń aparaturę, odłącz ją, przesuń palcem do tego ekranu i przejdź do [Sprawdzenia](MANUAL.md#-sprawdź).
+
+Nie chcesz używać edytora? Zobacz [Załącznik: instalacja ręczna](MANUAL.md#załącznik-instalacja-ręczna).
 
 ## Przed lotem
 

@@ -9,15 +9,15 @@ Version 0.7.5
 **Sommaire**
 
 1. [En bref](#en-bref)
-2. [L'écran](#lécran)
-3. [Les boutons](#les-boutons)
-4. [Changer de page](#changer-de-page)
-5. [Le menu Footer](#le-menu-footer)
-6. [Le verrouillage en vol](#le-verrouillage-en-vol)
-7. [La confirmation par la télémétrie](#la-confirmation-par-la-télémétrie)
-8. [Le mode tactile](#le-mode-tactile)
-9. [Radios à sélecteur 6 positions](#radios-à-sélecteur-6-positions)
-10. [Installer sur la radio](#installer-sur-la-radio)
+2. [Installer sur la radio](#installer-sur-la-radio)
+3. [L'écran](#lécran)
+4. [Les boutons](#les-boutons)
+5. [Changer de page](#changer-de-page)
+6. [Le menu Footer](#le-menu-footer)
+7. [Le verrouillage en vol](#le-verrouillage-en-vol)
+8. [La confirmation par la télémétrie](#la-confirmation-par-la-télémétrie)
+9. [Le mode tactile](#le-mode-tactile)
+10. [Radios à sélecteur 6 positions](#radios-à-sélecteur-6-positions)
 11. [Paramétrer](#paramétrer)
 12. [Référence du fichier de paramétrage](#référence-du-fichier-de-paramétrage)
 13. [Messages et dépannage](#messages-et-dépannage)
@@ -26,6 +26,7 @@ Version 0.7.5
 16. [Lexique](#lexique)
 17. [Signaler un problème](#signaler-un-problème)
 18. [Historique des versions](#historique-des-versions)
+19. [Annexe : installer à la main](#annexe--installer-à-la-main)
 
 ## En bref
 
@@ -44,6 +45,50 @@ Version 0.7.5
 EdgeTX Switcher est gratuit et libre. Il fonctionne sur les radios à écran couleur sous EdgeTX 2.12 ou plus récent, équipées des boutons de fonction SW1 à SW6 ou d'un sélecteur 6 positions. Il a été conçu sur la RadioMaster TX15 et la TX15 MAX.
 
 > **Ce qu'il ne fait pas.** EdgeTX Switcher ne pilote pas directement le drone : il commande des inters logiques et des variables globales de votre modèle. C'est votre modèle qui les utilise ensuite, dans ses mixages, ses modes de vol ou ses fonctions spéciales.
+
+## Installer sur la radio
+
+L'éditeur fait lui-même toute l'installation : il n'y a rien à régler sur la radio. L'installation se fait une seule fois par modèle.
+
+> ⚠️ **Avant de commencer** : sauvegardez votre modèle, retirez les hélices pour tous les essais et vérifiez que la radio est en EdgeTX 2.12 ou plus récent.
+
+1. Ouvrez **https://edgetx-switcher.github.io/** dans Chrome ou Edge, sur un ordinateur ou un téléphone Android, et [installez l'éditeur](EDITOR.md#installer-léditeur).
+2. Branchez la radio en USB (mode **Stockage USB**), touchez **Nouveau projet** et choisissez la radio : l'éditeur copie ses fichiers sur votre appareil.
+3. Ouvrez votre projet dans EdgeTX Switcher Config, préparez vos boutons, puis choisissez **Sauvegarder · Exporter > Sauvegarder**.
+4. La première fois, choisissez où mettre EdgeTX Switcher **sur la radio** (voir l'image), puis confirmez.
+5. Branchez la radio en USB (mode **Stockage USB**), puis **Sauvegarder · Exporter > Exporter une copie sous…** et choisissez la radio. L'éditeur lit d'abord ses réglages : si quelque chose empêche l'installation, il dit quoi changer et n'écrit rien.
+6. À la fin de la copie, l'éditeur dit sur quel écran de la radio sont vos boutons. Éjectez la radio, débranchez-la, glissez jusqu'à cet écran, puis passez à [Vérifier](#-vérifier).
+
+L'éditeur copie les fichiers, règle les boutons SW1 à SW6 et les inters logiques, lance le moteur, ajoute l'écran des boutons et les indicateurs, et libère les trims utilisés.
+
+![La partie « Sur la radio » de la fenêtre : l'écran des boutons et la barre du haut](img/install_editor.png)
+
+- **Écran des boutons** : touchez le numéro voulu. Il est ajouté après vos écrans, sauf si vous en choisissez un autre. Vos écrans gardent leur contenu ; ceux qui suivent avancent d'un numéro.
+- **Barre du haut** : l'indicateur de page et l'indicateur AUDIO ON / OFF prennent chacun une place. S'il en manque, la fenêtre dit combien il en faut et combien sont libres : touchez dans la barre un élément à retirer, ou décochez un indicateur.
+
+Vous ne voulez pas utiliser l'éditeur ? Voir [Annexe : installer à la main](#annexe--installer-à-la-main).
+
+### ✅ Vérifier
+
+1. Redémarrez la radio : le tableau s'affiche et la barre de titre indique « 1/5 » avec l'exemple fourni.
+2. Maintenez SF et appuyez sur SW6 : la page change, avec ses textes et ses LEDs.
+3. Appuyez sur chaque bouton : sa case et sa LED changent, et les sorties suivent.
+4. Éteignez puis rallumez la radio : les boutons reprennent leur état.
+
+### Si un message s'affiche à la place des boutons
+
+Rien n'est cassé : le message dit ce qu'il reste à faire. Il apparaît quand une étape manque dans une installation à la main, quand un réglage a été changé ensuite sur la radio, ou quand la copie a été interrompue. Avec l'éditeur, exportez à nouveau vers la radio : il remet ce qui manque. Sans l'éditeur, suivez ce tableau.
+
+![Deux messages : l'écran à régler, et le moteur non démarré](img/install_check.png)
+
+| Vous voyez | Pourquoi | Faites |
+| --- | --- | --- |
+| « Cet écran est à régler » | Le mode de vol, les curseurs ou les trims sont encore affichés, ou la disposition a plusieurs cadres. | Étape ⑤, points **5** et **6**. |
+| « EdgeTX Switcher n'est pas démarré », « -/- » ou « AUDIO - » dans la barre | La fonction spéciale manque ou n'est pas activée. C'est normal avant l'étape ④. | Étape ④. Si elle est déjà faite, redémarrez la radio. |
+| « EdgeTX Switcher est arrêté : à corriger » et « Fichier absent » | Le modèle n'a pas encore son fichier, ou le fichier n'a pas le nom du modèle. | Étape ①. |
+| « EdgeTX Switcher est arrêté : à corriger » et un numéro de ligne, « ERR » dans la barre | Une ligne du fichier est fausse. | Corrigez cette ligne, ou ouvrez le fichier dans l'éditeur : il la montre. |
+| Une alerte qui cite SW1 à SW6 au démarrage | La radio vérifie encore la position des boutons. | Étape ②, **Vérifs avant vol**. |
+| Aucun bouton | Vous êtes sur un autre écran. | Glissez jusqu'à l'écran des boutons (ou touche PAGE). |
 
 ## L'écran
 
@@ -286,143 +331,6 @@ Les RadioMaster TX16S MK II et MK I, Jumper T16 et T18 n'ont pas de boutons SW1 
 - en **mode tactile**, toucher la case choisit le bouton directement.
 
 > ⚠️ Avant de voler, essayez chaque position, page par page, hélices retirées.
-
-## Installer sur la radio
-
-L'installation se fait une seule fois par modèle. Deux façons de faire :
-
-| | |
-| --- | --- |
-| ✏️ **[Avec l'éditeur](#avec-léditeur)** (conseillé) | L'éditeur fait lui-même toute l'installation : il n'y a rien à régler sur la radio. |
-| 🎛️ **[Sans l'éditeur, à la main](#sans-léditeur-à-la-main)** | Six étapes dans les menus de la radio, avec les images de ces menus. |
-
-> ⚠️ **Avant de commencer** : sauvegardez votre modèle, retirez les hélices pour tous les essais et vérifiez que la radio est en EdgeTX 2.12 ou plus récent.
-
-### Avec l'éditeur
-
-L'éditeur copie les fichiers, règle les boutons SW1 à SW6 et les inters logiques, lance le moteur, ajoute l'écran des boutons et les indicateurs, et libère les trims utilisés. **Les étapes ① à ⑥ plus bas ne sont pas à faire.**
-
-1. Ouvrez votre projet dans EdgeTX Switcher Config, préparez vos boutons, puis choisissez **Sauvegarder · Exporter > Sauvegarder**.
-2. La première fois, choisissez où mettre EdgeTX Switcher **sur la radio** (voir l'image), puis confirmez.
-3. Branchez la radio en USB (mode **Stockage USB**), puis **Sauvegarder · Exporter > Exporter une copie sous…** et choisissez la radio. L'éditeur lit d'abord ses réglages : si quelque chose empêche l'installation, il dit quoi changer et n'écrit rien.
-4. À la fin de la copie, l'éditeur dit sur quel écran de la radio sont vos boutons. Éjectez la radio, débranchez-la, glissez jusqu'à cet écran, puis passez à [Vérifier](#-vérifier).
-
-![La partie « Sur la radio » de la fenêtre : l'écran des boutons et la barre du haut](img/install_editor.png)
-
-- **Écran des boutons** : touchez le numéro voulu. Il est ajouté après vos écrans, sauf si vous en choisissez un autre. Vos écrans gardent leur contenu ; ceux qui suivent avancent d'un numéro.
-- **Barre du haut** : l'indicateur de page et l'indicateur AUDIO ON / OFF prennent chacun une place. S'il en manque, la fenêtre dit combien il en faut et combien sont libres : touchez dans la barre un élément à retirer, ou décochez un indicateur.
-
-### Sans l'éditeur, à la main
-
-Les images viennent d'une radio en 480 x 320. Les mots entre parenthèses sont ceux d'une radio en anglais ; certains menus restent en anglais même sur une radio en français. Sur une radio sans écran tactile, la molette et la touche ENTER remplacent le toucher.
-
-### ① Copier les fichiers sur la carte SD
-
-Téléchargez `EdgeTX-Switcher_v<version>.zip` sur la [page de téléchargement](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest). Décompressez le paquet et copiez son contenu à la racine de la carte SD : les dossiers `SCRIPTS` et `WIDGETS` se placent d'eux-mêmes. Sur la carte, les fichiers gardent leurs noms techniques.
-
-| Fichier | Dossier de la carte SD |
-| --- | --- |
-| `swpage.lua` (le moteur) | `/SCRIPTS/FUNCTIONS/` |
-| `swlib.lua` et le dossier `LANG` | `/SCRIPTS/SWPAGE/` |
-| votre fichier de paramétrage | `/SCRIPTS/SWPAGE/` |
-| widget **SwPage** (les boutons et le tableau) | `/WIDGETS/SwPage/` |
-| widget **SwPgNum** (l'indicateur de page) | `/WIDGETS/SwPgNum/` |
-| widget **SwAudio** (l'indicateur AUDIO ON / OFF) | `/WIDGETS/SwAudio/` |
-
-**Le fichier de paramétrage porte le nom exact du modèle.** Pour le modèle « TinyWhoop », il s'appelle `TinyWhoop.txt`. Un exemple commenté se trouve dans chaque langue : `LANG/FR/MODEL_EXAMPLE.txt`, `LANG/EN/MODEL_EXAMPLE.txt`…
-
-Les fichiers son des annonces (`.wav`) vont dans le dossier des sons de votre langue, par exemple `/SOUNDS/fr/`.
-
-### ② Préparer les boutons SW1 à SW6
-
-Touchez le logo EdgeTX, puis **Modèles Settings** (Model Settings), et descendez jusqu'à **Inters paramétrables** (Customizable Switches). Réglez les six boutons ainsi :
-
-| Réglage | Valeur |
-| --- | --- |
-| Type | **2-POS** |
-| Group | **---** (aucun) |
-| Allow Lua override, sous la couleur OFF | **activé** |
-| Allow Lua override, sous la couleur ON | **activé** |
-
-Dans **Vérifs avant vol** (Pre-start Checks), partie **Inters** (Switches), touchez SW1 à SW6 jusqu'à ce qu'ils soient blancs. Sinon, la radio s'arrête sur une alerte à chaque démarrage : c'est EdgeTX Switcher qui remet l'état des boutons.
-
-Sur une radio à sélecteur 6 positions, cette étape ne s'applique pas.
-
-### ③ Préparer les inters logiques
-
-Chaque inter logique commandé par un bouton se règle ainsi : fonction **Bistable**, V1 et V2 à **---**, **Persistant activé**. Les variables globales ne demandent aucun réglage.
-
-Pour le verrouillage en vol, ajoutez :
-
-- l'inter logique **L60** : Bistable, V1 et V2 à **---**, **Persistant désactivé** ;
-- une fonction spéciale : inter **L60**, action **Non tactile**, activée.
-
-### ④ Lancer le moteur
-
-Dans **Modèles Settings** (Model Settings), onglet **Fonctions spéciales** (Special Functions), touchez **+**, choisissez une ligne libre et remplissez-la :
-
-| Interrupteur (Trigger) | Fonction (Function) | Valeur (Value) | Répéter (Repeat) | Activer (Enable) |
-| --- | --- | --- | --- | --- |
-| **ON** | **Script Lua** (Lua Script) | **swpage** | **On** | **activé** |
-
-![À gauche, la fonction spéciale ; à droite, les six boutons de l'étape ②](img/install_model.png)
-
-### ⑤ Placer les widgets
-
-Réservez un écran aux boutons : vos autres écrans ne changent pas.
-
-![Le menu UI Setup, puis l'onglet + et le bouton Add Screen](img/install_screen1.png)
-
-- **1** et **2** : touchez le logo EdgeTX, en haut à gauche, puis **UI Setup**.
-- **3** et **4** : touchez l'onglet **+**, puis **Add Screen**. Les réglages du nouvel écran s'ouvrent.
-
-![La disposition Full screen, puis les trois réglages à couper](img/install_screen2.png)
-
-- **5** : touchez le dessin de **Disposition** (Layout) et choisissez **Full screen**.
-- **6** : coupez **Mode de vol** (Flight mode), **Curseurs** (Sliders) et **Trims**. Laissez **Barre titre** (Top bar) activée.
-- **7** : touchez **Configurer widgets** (Setup widgets), puis le cadre.
-
-![Le widget SwPage, puis l'onglet de la barre du haut](img/install_screen3.png)
-
-- **8** : choisissez **SwPage**. Touchez le logo EdgeTX pour revenir aux réglages.
-- **9** et **10** : touchez le premier onglet, **Barre sup.** (Top Bar), puis **Configurer widgets**.
-
-![Une case libre de la barre, puis le widget SwPgNum](img/install_bar.png)
-
-- **11** : touchez une case libre. Si la radio propose « Remove widget », la case est prise, même si elle paraît vide : essayez la suivante.
-- **12** : choisissez **SwPgNum**, l'indicateur de page. Faites de même avec **SwAudio** dans une autre case si votre fichier a une ligne `MUTE` : il montre quand les annonces sont coupées.
-
-Revenez à l'écran principal, puis glissez jusqu'au nouvel écran (ou touche PAGE).
-
-![Les boutons, avec les deux indicateurs dans la barre du haut](img/install_done.png)
-
-### ⑥ Libérer les trims utilisés
-
-Un trim qui tourne les pages ou affiche le menu Footer ne doit plus décaler son manche. Dans les **modes de vol** du modèle, désactivez chacun de ces trims. Il reste utilisable par EdgeTX Switcher.
-
-> ⚠️ Le trim désactivé ne trime plus son manche. Sur un drone FPV (Betaflight, iNav), les trims ne servent pas en vol : c'est sans conséquence. Sur un avion, un planeur ou un hélicoptère, n'utilisez pas les trims des manches pour EdgeTX Switcher.
-
-### ✅ Vérifier
-
-1. Redémarrez la radio : le tableau s'affiche et la barre de titre indique « 1/5 » avec l'exemple fourni.
-2. Maintenez SF et appuyez sur SW6 : la page change, avec ses textes et ses LEDs.
-3. Appuyez sur chaque bouton : sa case et sa LED changent, et les sorties suivent.
-4. Éteignez puis rallumez la radio : les boutons reprennent leur état.
-
-### Si un message s'affiche à la place des boutons
-
-Rien n'est cassé : le message dit ce qu'il reste à faire. Il apparaît quand une étape manque dans une installation à la main, quand un réglage a été changé ensuite sur la radio, ou quand la copie a été interrompue. Avec l'éditeur, exportez à nouveau vers la radio : il remet ce qui manque. Sans l'éditeur, suivez ce tableau.
-
-![Deux messages : l'écran à régler, et le moteur non démarré](img/install_check.png)
-
-| Vous voyez | Pourquoi | Faites |
-| --- | --- | --- |
-| « Cet écran est à régler » | Le mode de vol, les curseurs ou les trims sont encore affichés, ou la disposition a plusieurs cadres. | Étape ⑤, points **5** et **6**. |
-| « EdgeTX Switcher n'est pas démarré », « -/- » ou « AUDIO - » dans la barre | La fonction spéciale manque ou n'est pas activée. C'est normal avant l'étape ④. | Étape ④. Si elle est déjà faite, redémarrez la radio. |
-| « EdgeTX Switcher est arrêté : à corriger » et « Fichier absent » | Le modèle n'a pas encore son fichier, ou le fichier n'a pas le nom du modèle. | Étape ①. |
-| « EdgeTX Switcher est arrêté : à corriger » et un numéro de ligne, « ERR » dans la barre | Une ligne du fichier est fausse. | Corrigez cette ligne, ou ouvrez le fichier dans l'éditeur : il la montre. |
-| Une alerte qui cite SW1 à SW6 au démarrage | La radio vérifie encore la position des boutons. | Étape ②, **Vérifs avant vol**. |
-| Aucun bouton | Vous êtes sur un autre écran. | Glissez jusqu'à l'écran des boutons (ou touche PAGE). |
 
 ## Paramétrer
 
@@ -841,3 +749,95 @@ Les signalements sont publics : n'y mettez rien de personnel.
 | 0.7.3 | **Confirmation par la télémétrie** (section facultative `[TELEMETRY]`) : une petite coche verte dans la case du tableau d'état quand le drone confirme l'état demandé, une petite croix rouge et une annonce quand il ne le confirme pas. Délai et annonce communs ou propres à chaque voie. Sans cette section, rien ne change. |
 | 0.7.2 | Verrouillage en vol plus sûr : si la voie d’armement est un instant illisible, la radio reste verrouillée ; en cas d’erreur du script, désarmer rend toujours l’écran tactile. |
 | 0.7.1 | Première version publiée : EdgeTX Switcher (le script de la radio) et son éditeur EdgeTX Switcher Config. |
+
+## Annexe : installer à la main
+
+Cette annexe ne sert que si vous ne voulez pas utiliser l'éditeur : il fait lui-même tout ce qui suit.
+
+Les images viennent d'une radio en 480 x 320. Les mots entre parenthèses sont ceux d'une radio en anglais ; certains menus restent en anglais même sur une radio en français. Sur une radio sans écran tactile, la molette et la touche ENTER remplacent le toucher.
+
+### ① Copier les fichiers sur la carte SD
+
+Téléchargez `EdgeTX-Switcher_v<version>.zip` sur la [page de téléchargement](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest). Décompressez le paquet et copiez son contenu à la racine de la carte SD : les dossiers `SCRIPTS` et `WIDGETS` se placent d'eux-mêmes. Sur la carte, les fichiers gardent leurs noms techniques.
+
+| Fichier | Dossier de la carte SD |
+| --- | --- |
+| `swpage.lua` (le moteur) | `/SCRIPTS/FUNCTIONS/` |
+| `swlib.lua` et le dossier `LANG` | `/SCRIPTS/SWPAGE/` |
+| votre fichier de paramétrage | `/SCRIPTS/SWPAGE/` |
+| widget **SwPage** (les boutons et le tableau) | `/WIDGETS/SwPage/` |
+| widget **SwPgNum** (l'indicateur de page) | `/WIDGETS/SwPgNum/` |
+| widget **SwAudio** (l'indicateur AUDIO ON / OFF) | `/WIDGETS/SwAudio/` |
+
+**Le fichier de paramétrage porte le nom exact du modèle.** Pour le modèle « TinyWhoop », il s'appelle `TinyWhoop.txt`. Un exemple commenté se trouve dans chaque langue : `LANG/FR/MODEL_EXAMPLE.txt`, `LANG/EN/MODEL_EXAMPLE.txt`…
+
+Les fichiers son des annonces (`.wav`) vont dans le dossier des sons de votre langue, par exemple `/SOUNDS/fr/`.
+
+### ② Préparer les boutons SW1 à SW6
+
+Touchez le logo EdgeTX, puis **Modèles Settings** (Model Settings), et descendez jusqu'à **Inters paramétrables** (Customizable Switches). Réglez les six boutons ainsi :
+
+| Réglage | Valeur |
+| --- | --- |
+| Type | **2-POS** |
+| Group | **---** (aucun) |
+| Allow Lua override, sous la couleur OFF | **activé** |
+| Allow Lua override, sous la couleur ON | **activé** |
+
+Dans **Vérifs avant vol** (Pre-start Checks), partie **Inters** (Switches), touchez SW1 à SW6 jusqu'à ce qu'ils soient blancs. Sinon, la radio s'arrête sur une alerte à chaque démarrage : c'est EdgeTX Switcher qui remet l'état des boutons.
+
+Sur une radio à sélecteur 6 positions, cette étape ne s'applique pas.
+
+### ③ Préparer les inters logiques
+
+Chaque inter logique commandé par un bouton se règle ainsi : fonction **Bistable**, V1 et V2 à **---**, **Persistant activé**. Les variables globales ne demandent aucun réglage.
+
+Pour le verrouillage en vol, ajoutez :
+
+- l'inter logique **L60** : Bistable, V1 et V2 à **---**, **Persistant désactivé** ;
+- une fonction spéciale : inter **L60**, action **Non tactile**, activée.
+
+### ④ Lancer le moteur
+
+Dans **Modèles Settings** (Model Settings), onglet **Fonctions spéciales** (Special Functions), touchez **+**, choisissez une ligne libre et remplissez-la :
+
+| Interrupteur (Trigger) | Fonction (Function) | Valeur (Value) | Répéter (Repeat) | Activer (Enable) |
+| --- | --- | --- | --- | --- |
+| **ON** | **Script Lua** (Lua Script) | **swpage** | **On** | **activé** |
+
+![À gauche, la fonction spéciale ; à droite, les six boutons de l'étape ②](img/install_model.png)
+
+### ⑤ Placer les widgets
+
+Réservez un écran aux boutons : vos autres écrans ne changent pas.
+
+![Le menu UI Setup, puis l'onglet + et le bouton Add Screen](img/install_screen1.png)
+
+- **1** et **2** : touchez le logo EdgeTX, en haut à gauche, puis **UI Setup**.
+- **3** et **4** : touchez l'onglet **+**, puis **Add Screen**. Les réglages du nouvel écran s'ouvrent.
+
+![La disposition Full screen, puis les trois réglages à couper](img/install_screen2.png)
+
+- **5** : touchez le dessin de **Disposition** (Layout) et choisissez **Full screen**.
+- **6** : coupez **Mode de vol** (Flight mode), **Curseurs** (Sliders) et **Trims**. Laissez **Barre titre** (Top bar) activée.
+- **7** : touchez **Configurer widgets** (Setup widgets), puis le cadre.
+
+![Le widget SwPage, puis l'onglet de la barre du haut](img/install_screen3.png)
+
+- **8** : choisissez **SwPage**. Touchez le logo EdgeTX pour revenir aux réglages.
+- **9** et **10** : touchez le premier onglet, **Barre sup.** (Top Bar), puis **Configurer widgets**.
+
+![Une case libre de la barre, puis le widget SwPgNum](img/install_bar.png)
+
+- **11** : touchez une case libre. Si la radio propose « Remove widget », la case est prise, même si elle paraît vide : essayez la suivante.
+- **12** : choisissez **SwPgNum**, l'indicateur de page. Faites de même avec **SwAudio** dans une autre case si votre fichier a une ligne `MUTE` : il montre quand les annonces sont coupées.
+
+Revenez à l'écran principal, puis glissez jusqu'au nouvel écran (ou touche PAGE).
+
+![Les boutons, avec les deux indicateurs dans la barre du haut](img/install_done.png)
+
+### ⑥ Libérer les trims utilisés
+
+Un trim qui tourne les pages ou affiche le menu Footer ne doit plus décaler son manche. Dans les **modes de vol** du modèle, désactivez chacun de ces trims. Il reste utilisable par EdgeTX Switcher.
+
+> ⚠️ Le trim désactivé ne trime plus son manche. Sur un drone FPV (Betaflight, iNav), les trims ne servent pas en vol : c'est sans conséquence. Sur un avion, un planeur ou un hélicoptère, n'utilisez pas les trims des manches pour EdgeTX Switcher.

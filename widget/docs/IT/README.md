@@ -6,13 +6,7 @@ Diverse pagine di funzioni per i sei pulsanti illuminati da SW1 a SW6 della vost
 
 🔒 **I vostri file e le vostre impostazioni non lasciano mai il vostro dispositivo.** Non viene inviato nulla su Internet. L’indirizzo dell’editor serve una sola volta per scaricarlo; poi funziona senza connessione: https://edgetx-switcher.github.io/
 
-## 1. Installare sulla radio
-
-1. Scaricate `EdgeTX-Switcher_v<versione>.zip` dalla [pagina di download](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
-2. Decomprimetelo e copiate il contenuto nella radice della scheda SD della radio (le cartelle `SCRIPTS` e `WIDGETS` si uniscono da sole).
-3. Seguite i passi da ② a ⑥ del capitolo [Installazione sulla radio](MANUAL.md#installazione-sulla-radio) del manuale d’uso, oppure lasciate fare all’editor con la radio collegata via USB. I messaggi della radio esistono in questa lingua (`LANGUAGE = IT`).
-
-## 2. Installare l’editor (una sola volta)
+## 1. Installare l’editor (una sola volta)
 
 Aprite **https://edgetx-switcher.github.io/** e seguite i passi del vostro dispositivo:
 
@@ -21,6 +15,20 @@ Aprite **https://edgetx-switcher.github.io/** e seguite i passi del vostro dispo
 - **iPhone e iPad (Safari)**: Condividi → «Aggiungi alla schermata Home». Limite di Apple: Safari non può scrivere sulla scheda SD. L’editor scarica allora i file; copiateli sulla scheda con l’app File o con un computer.
 - **Mac (Safari 17 o successivo)**: menu File → «Aggiungi al Dock».
 - Firefox non installa le pagine web: usate la versione offline (`EdgeTX-Switcher-Config-App_v<versione>.zip`) dalla [pagina di download](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
+
+> ⚠️ **Avete aperto la pagina da Facebook, Messenger o un'altra app?** Da lì l'editor non può essere installato. Toccate **⋮**, poi **Apri in un browser esterno**, oppure copiate l'indirizzo in Chrome (Safari su iPhone).
+
+## 2. Installare sulla radio
+
+L'editor fa tutta l'installazione: sulla radio non c'è nulla da impostare. ([Installazione sulla radio](MANUAL.md#installazione-sulla-radio))
+
+1. Collegate la radio via USB (modo **Storage USB (SD)**), toccate **Nuovo progetto** e scegliete la radio: l'editor copia i suoi file sul vostro dispositivo.
+2. Aprite il vostro progetto in EdgeTX Switcher Config, preparate i pulsanti, poi scegliete **Salva · Esporta > Salva**.
+3. La prima volta, scegliete dove mettere EdgeTX Switcher **sulla radio** (vedere l'immagine), poi confermate.
+4. Collegate la radio via USB (modo **Storage USB (SD)**), poi **Salva · Esporta > Esporta una copia in…** e scegliete la radio. L'editor legge prima le sue impostazioni: se qualcosa impedisce l'installazione, dice che cosa cambiare e non scrive nulla.
+5. Alla fine della copia, l'editor dice su quale schermo della radio sono i vostri pulsanti. Espellete la radio, scollegatela, scorrete fino a quello schermo, poi passate a [Verificare](MANUAL.md#-verificare).
+
+Non volete usare l'editor? Vedere [Appendice: installazione a mano](MANUAL.md#appendice-installazione-a-mano).
 
 ## Prima di volare
 

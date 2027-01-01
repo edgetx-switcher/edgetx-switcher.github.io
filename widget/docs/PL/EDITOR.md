@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Instrukcja edytora
 
-Wersja 0.25.0
+Wersja 0.25.1
 
 > Ta instrukcja została przetłumaczona z pomocą AI i nie była sprawdzona przez native speakera. W razie wątpliwości wiążące są instrukcje po [angielsku](../EN/EDITOR.md) i [francusku](../FR/EDITOR.md). Nazwy menu EdgeTX pozostają po angielsku. Obrazy pokazują edytor po angielsku.
 
@@ -84,6 +84,8 @@ Całkowicie offline: `EdgeTX-Switcher-Config-App.zip` na [stronie pobierania](ht
 Zalecana przeglądarka: **Google Chrome** lub **Microsoft Edge**. Tylko one zapisują bezpośrednio na karcie SD aparatury. Inne też działają, ale nie dają dostępu do folderów (zob. [Bez dostępu do folderów](#bez-dostępu-do-folderów)).
 
 Nazwy menu mogą się nieco różnić zależnie od wersji przeglądarki.
+
+> ⚠️ **Strona została otwarta z Facebooka, Messengera lub innej aplikacji?** Stamtąd nie można zainstalować edytora. Dotknij **⋮**, a potem **Otwórz w zewnętrznej przeglądarce**, albo skopiuj adres do Chrome (Safari na iPhonie).
 
 ### Telefon lub tablet Android
 

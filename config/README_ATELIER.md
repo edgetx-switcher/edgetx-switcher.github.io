@@ -1,4 +1,4 @@
-# Atelier de développement — EdgeTX Switcher Config, éditeur de paramétrage (v0.25.0)
+# Atelier de développement — EdgeTX Switcher Config, éditeur de paramétrage (v0.25.1)
 
 *English summary: this folder holds the editor (`src/`), its test bench (`test/`), its tools and the reference copy of the radio script (`reference/`). Quick start: `sh install.sh` then `sh run_tests.sh`. See also [../DEVELOPMENT.md](../DEVELOPMENT.md).*
 
@@ -96,7 +96,7 @@ sh config/run_tests.sh        # tous les essais, ceux de test/suites.txt (159) ;
 | ui53 | `test/ui53.py` | 0.25.0 : toucher une commande du dessin dans Relier, au doigt et à la souris. |
 | ui54 | `test/ui54.py` | 0.25.0 : installation sur la radio. `install`, `room`, `drop` : écran des boutons, indicateurs, place dans la barre, élément retiré ou remis ; `stop` : ce qui empêcherait le script de marcher est corrigé, ou l'export attend et dit quoi changer ; `after` : modèle et écran indiqués à la fin ; `place`, `later`, `look`. |
 | screens | `test/screens.js` | 0.25.0 : écran des boutons, barre du haut, alertes de démarrage, fonctions spéciales remises en marche, comparés à ce qu'EdgeTX 2.12.5 a relu et réécrit (`fixtures/screens_reference.json`). |
-| uiinstall | `test/uiinstall.py` | Bouton d'installation montré seulement quand le navigateur le propose ; aucune consigne sur l'accueil. |
+| uiinstall | `test/uiinstall.py` | Bouton d'installation montré seulement quand le navigateur le propose ; sinon un lien vers le manuel. 0.25.1 : page ouverte dans une autre application (Facebook…) : comment en sortir, 14 langues. |
 | lang | `test/lang.js` | 0.21.0 : les textes des 12 langues autres que le français et l'anglais (`src/lang/`) : liste à jour, aucun texte manquant, mêmes marques, espaces et clés, alphabet de la langue ; relus dans la page construite. |
 
 Les copies d'écran des essais sont écrites dans `shots/`. Limite : la phase 4 du chargement (inters et voies de la radio) ne peut pas être exécutée hors de la radio.
@@ -161,7 +161,7 @@ Les copies d'écran des essais sont écrites dans `shots/`. Limite : la phase 4 
 - **Fichier de l'utilisateur** : un fichier non modifié est réécrit octet pour octet ; une modification ne touche que sa ligne ; une section inconnue reste à sa place. Avant chaque écriture, le texte produit est relu et comparé ; sinon rien n'est écrit.
 - **Démarrage** : toujours en mode SIMULATION. Seuls « Nouveau » et un clic sur une erreur à corriger passent en édition.
 - **Textes** : en français et en anglais dans `src/i18n.js`, ton factuel et neutre, pour tout public (aucune référence à une installation personnelle). Une clé de texte ne doit pas en écraser une autre (vérifier qu'elle n'existe pas déjà). Après tout changement de texte : `node tools/lang_keys.js` met à jour `src/lang/keys.json`, et `node tools/lang_keys.js <code>` donne les textes à traduire dans `src/lang/<code>.json` ; `build.py` refuse une langue incomplète. Les pages des manuels en ligne sont faites par `tools/make_docs.py`.
-- **Versions** : numéro de l'éditeur dans `VERSION` (v0.25.0) et dans la fiche du projet ; numérotation : le dernier chiffre pour une évolution moyenne, celui du milieu pour une très grosse évolution ou quand le dernier est à 9 ; nom de l'outil livré : toujours `index.html`.
+- **Versions** : numéro de l'éditeur dans `VERSION` (v0.25.1) et dans la fiche du projet ; numérotation : le dernier chiffre pour une évolution moyenne, celui du milieu pour une très grosse évolution ou quand le dernier est à 9 ; nom de l'outil livré : toujours `index.html`.
 
 ## Essais d'interface et visite guidée
 

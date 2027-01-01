@@ -11,15 +11,15 @@ Versie 0.7.5
 **Inhoud**
 
 1. [In het kort](#in-het-kort)
-2. [Het scherm](#het-scherm)
-3. [De knoppen](#de-knoppen)
-4. [Bladeren](#bladeren)
-5. [Het Footer-menu](#het-footer-menu)
-6. [Vergrendeling tijdens de vlucht](#vergrendeling-tijdens-de-vlucht)
-7. [Bevestiging via telemetrie](#bevestiging-via-telemetrie)
-8. [Aanraakmodus](#aanraakmodus)
-9. [Zenders met een 6-standenschakelaar](#zenders-met-een-6-standenschakelaar)
-10. [Installeren op de zender](#installeren-op-de-zender)
+2. [Installeren op de zender](#installeren-op-de-zender)
+3. [Het scherm](#het-scherm)
+4. [De knoppen](#de-knoppen)
+5. [Bladeren](#bladeren)
+6. [Het Footer-menu](#het-footer-menu)
+7. [Vergrendeling tijdens de vlucht](#vergrendeling-tijdens-de-vlucht)
+8. [Bevestiging via telemetrie](#bevestiging-via-telemetrie)
+9. [Aanraakmodus](#aanraakmodus)
+10. [Zenders met een 6-standenschakelaar](#zenders-met-een-6-standenschakelaar)
 11. [Instellen](#instellen)
 12. [Naslag van het instellingenbestand](#naslag-van-het-instellingenbestand)
 13. [Meldingen en problemen oplossen](#meldingen-en-problemen-oplossen)
@@ -28,6 +28,7 @@ Versie 0.7.5
 16. [Begrippenlijst](#begrippenlijst)
 17. [Een probleem melden](#een-probleem-melden)
 18. [Versiegeschiedenis](#versiegeschiedenis)
+19. [Bijlage: met de hand installeren](#bijlage-met-de-hand-installeren)
 
 ## In het kort
 
@@ -46,6 +47,50 @@ Versie 0.7.5
 EdgeTX Switcher is vrij en open source. Het werkt op zenders met kleurenscherm met EdgeTX 2.12 of nieuwer die de functieknoppen SW1 tot SW6 of een 6-standenschakelaar hebben. Het is ontworpen op de RadioMaster TX15 en TX15 MAX.
 
 > **Wat het niet doet.** EdgeTX Switcher bestuurt de drone niet rechtstreeks: het bedient logische schakelaars en globale variabelen van uw model. Het model gebruikt die vervolgens in zijn mixen, vliegfasen of speciale functies.
+
+## Installeren op de zender
+
+De editor doet de hele installatie zelf: op de zender hoeft u niets in te stellen. De installatie gebeurt één keer per model.
+
+> ⚠️ **Voordat u begint**: maak een reservekopie van uw model, haal bij elke test de propellers eraf en controleer of de zender EdgeTX 2.12 of nieuwer heeft.
+
+1. Open **https://edgetx-switcher.github.io/** in Chrome of Edge, op een computer of een Android-telefoon, en [installeer de editor](EDITOR.md#de-editor-installeren).
+2. Sluit de zender aan via USB (modus **USB Storage (SD)**), raak **Nieuw project** aan en kies de zender: de editor kopieert de bestanden ervan naar uw apparaat.
+3. Open uw project in EdgeTX Switcher Config, bereid uw knoppen voor en kies dan **Opslaan · Exporteren > Opslaan**.
+4. Kies de eerste keer waar EdgeTX Switcher **op de zender** komt (zie de afbeelding) en bevestig.
+5. Sluit de zender aan via USB (modus **USB Storage (SD)**), dan **Opslaan · Exporteren > Een kopie exporteren naar…**, en kies de zender. De editor leest eerst de instellingen ervan: als iets de installatie verhindert, zegt hij wat er moet veranderen en schrijft hij niets.
+6. Aan het einde van de kopie zegt de editor op welk scherm van de zender uw knoppen staan. Werp de zender uit, koppel hem los, veeg naar dat scherm en ga verder met [Controleren](#-controleren).
+
+De editor kopieert de bestanden, stelt de knoppen SW1 tot SW6 en de logische schakelaars in, start de motor, voegt het scherm van de knoppen en de indicatoren toe, en geeft de gebruikte trims vrij.
+
+![Het deel "Op de zender" van het venster: het scherm van de knoppen en de bovenbalk](img/install_editor.png)
+
+- **Scherm van de knoppen**: raak het gewenste nummer aan. Het komt na uw schermen, tenzij u een ander nummer kiest. Uw schermen houden hun inhoud; de volgende schuiven één nummer op.
+- **Bovenbalk**: de pagina-indicator en de indicator AUDIO ON / OFF nemen elk één plaats in. Is er te weinig plaats, dan zegt het venster hoeveel plaatsen nodig zijn en hoeveel er vrij zijn: raak in de balk een onderdeel aan om het te verwijderen, of vink een indicator uit.
+
+Wilt u de editor niet gebruiken? Zie [Bijlage: met de hand installeren](#bijlage-met-de-hand-installeren).
+
+### ✅ Controleren
+
+1. Start de zender opnieuw: de tabel verschijnt en de bovenbalk toont "1/5" bij het meegeleverde voorbeeld.
+2. Houd SF vast en druk op SW6: de pagina wisselt, met haar teksten en leds.
+3. Druk op elke knop: zijn vak en led veranderen, en de uitgangen volgen.
+4. Zet de zender uit en weer aan: de knoppen nemen hun toestand weer aan.
+
+### Als er een melding verschijnt in plaats van de knoppen
+
+Er is niets stuk: de melding zegt wat er nog moet gebeuren. Ze verschijnt als bij een installatie met de hand een stap ontbreekt, als daarna op de zender een instelling is gewijzigd, of als de kopie is onderbroken. Met de editor: exporteer opnieuw naar de zender, hij zet het ontbrekende terug. Zonder de editor: volg deze tabel.
+
+![Twee meldingen: het scherm dat moet worden ingesteld en de motor die niet is gestart](img/install_check.png)
+
+| U ziet | Waarom | Doe dit |
+| --- | --- | --- |
+| "Dit scherm moet worden ingesteld" | De vliegmodus, de sliders of de trims zijn nog zichtbaar, of de indeling heeft meerdere kaders. | Stap ⑤, punten **5** en **6**. |
+| "EdgeTX Switcher is niet gestart", "-/-" of "AUDIO -" in de balk | De speciale functie ontbreekt of staat uit. Vóór stap ④ is dat normaal. | Stap ④. Is die al gedaan, start de zender dan opnieuw. |
+| "EdgeTX Switcher is gestopt" en "Bestand ontbreekt" | Het model heeft nog geen bestand, of het bestand heeft niet de naam van het model. | Stap ①. |
+| "EdgeTX Switcher is gestopt" en een regelnummer, "ERR" in de balk | Een regel van het bestand is fout. | Verbeter die regel, of open het bestand in de editor: die toont de regel. |
+| Een waarschuwing met SW1 tot SW6 bij het opstarten | De zender controleert nog de stand van de knoppen. | Stap ②, **Preflight Checks**. |
+| Geen enkele knop | U bent op een ander scherm. | Veeg naar het scherm van de knoppen (of toets PAGE). |
 
 ## Het scherm
 
@@ -288,143 +333,6 @@ De RadioMaster TX16S MK II en MK I en de Jumper T16 en T18 hebben geen knoppen S
 - in de **aanraakmodus** kiest u de knop rechtstreeks door het vak aan te raken.
 
 > ⚠️ Probeer vóór het vliegen elke stand uit, pagina voor pagina, zonder propellers.
-
-## Installeren op de zender
-
-De installatie gebeurt één keer per model. Er zijn twee manieren:
-
-| | |
-| --- | --- |
-| ✏️ **[Met de editor](#met-de-editor)** (aanbevolen) | De editor doet de hele installatie zelf: op de zender hoeft u niets in te stellen. |
-| 🎛️ **[Zonder de editor, met de hand](#zonder-de-editor-met-de-hand)** | Zes stappen in de menu's van de zender, met de afbeeldingen van die menu's. |
-
-> ⚠️ **Voordat u begint**: maak een reservekopie van uw model, haal bij elke test de propellers eraf en controleer of de zender EdgeTX 2.12 of nieuwer heeft.
-
-### Met de editor
-
-De editor kopieert de bestanden, stelt de knoppen SW1 tot SW6 en de logische schakelaars in, start de motor, voegt het scherm van de knoppen en de indicatoren toe, en geeft de gebruikte trims vrij. **De stappen ① tot ⑥ hieronder zijn niet nodig.**
-
-1. Open uw project in EdgeTX Switcher Config, bereid uw knoppen voor en kies dan **Opslaan · Exporteren > Opslaan**.
-2. Kies de eerste keer waar EdgeTX Switcher **op de zender** komt (zie de afbeelding) en bevestig.
-3. Sluit de zender aan via USB (modus **USB Storage (SD)**), dan **Opslaan · Exporteren > Een kopie exporteren naar…**, en kies de zender. De editor leest eerst de instellingen ervan: als iets de installatie verhindert, zegt hij wat er moet veranderen en schrijft hij niets.
-4. Aan het einde van de kopie zegt de editor op welk scherm van de zender uw knoppen staan. Werp de zender uit, koppel hem los, veeg naar dat scherm en ga verder met [Controleren](#-controleren).
-
-![Het deel "Op de zender" van het venster: het scherm van de knoppen en de bovenbalk](img/install_editor.png)
-
-- **Scherm van de knoppen**: raak het gewenste nummer aan. Het komt na uw schermen, tenzij u een ander nummer kiest. Uw schermen houden hun inhoud; de volgende schuiven één nummer op.
-- **Bovenbalk**: de pagina-indicator en de indicator AUDIO ON / OFF nemen elk één plaats in. Is er te weinig plaats, dan zegt het venster hoeveel plaatsen nodig zijn en hoeveel er vrij zijn: raak in de balk een onderdeel aan om het te verwijderen, of vink een indicator uit.
-
-### Zonder de editor, met de hand
-
-De afbeeldingen komen van een zender van 480 x 320. De woorden tussen haakjes zijn die van een zender in het Engels. Op een zender zonder aanraakscherm vervangen het draaiwiel en de toets ENTER het aanraken.
-
-### ① De bestanden naar de SD-kaart kopiëren
-
-Download `EdgeTX-Switcher_v<version>.zip` van de [downloadpagina](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest). Pak het pakket uit en kopieer de inhoud naar de hoofdmap van de SD-kaart: de mappen `SCRIPTS` en `WIDGETS` komen vanzelf op hun plaats. Op de kaart houden de bestanden hun technische namen.
-
-| Bestand | Map op de SD-kaart |
-| --- | --- |
-| `swpage.lua` (de motor) | `/SCRIPTS/FUNCTIONS/` |
-| `swlib.lua` en de map `LANG` | `/SCRIPTS/SWPAGE/` |
-| uw instellingenbestand | `/SCRIPTS/SWPAGE/` |
-| widget **SwPage** (de knoppen en de tabel) | `/WIDGETS/SwPage/` |
-| widget **SwPgNum** (de pagina-aanduiding) | `/WIDGETS/SwPgNum/` |
-| widget **SwAudio** (de indicator AUDIO ON / OFF) | `/WIDGETS/SwAudio/` |
-
-**Het instellingenbestand heeft precies de naam van het model.** Voor het model "TinyWhoop" heet het `TinyWhoop.txt`. In elke taal zit er een voorbeeld met uitleg bij: `LANG/EN/MODEL_EXAMPLE.txt`, `LANG/FR/MODEL_EXAMPLE.txt`…
-
-De geluidsbestanden van de meldingen (`.wav`) horen in de geluidsmap van uw taal, bijvoorbeeld `/SOUNDS/en/`.
-
-### ② De knoppen SW1 tot SW6 voorbereiden
-
-Raak het EdgeTX-logo aan, dan **Model Settings**, en ga omlaag naar **Customizable switches**. Stel de zes knoppen zo in:
-
-| Instelling | Waarde |
-| --- | --- |
-| Type | **2POS** |
-| Group | **---** (geen) |
-| Allow Lua override, onder de kleur UIT (OFF) | **aan** |
-| Allow Lua override, onder de kleur ON | **aan** |
-
-Raak in **Preflight Checks** (Pre-start Checks), deel **Schakelaars** (Switches), SW1 tot SW6 aan tot ze wit zijn. Anders stopt de zender bij elke start op een waarschuwing: EdgeTX Switcher herstelt de toestand van de knoppen.
-
-Op een zender met een keuzeschakelaar met 6 standen is deze stap niet nodig.
-
-### ③ De logische schakelaars voorbereiden
-
-Elke logische schakelaar die door een knop wordt bediend, stelt u zo in: functie **Stcky** (Sticky), V1 en V2 op **---**, **Vasthouden** (Persistent) **aan**. Globale variabelen hebben geen instelling nodig.
-
-Voeg voor de vergrendeling tijdens de vlucht toe:
-
-- de logische schakelaar **L60**: Stcky, V1 en V2 op **---**, **Vasthouden uit**;
-- een speciale functie: schakelaar **L60**, actie **No Touch**, ingeschakeld.
-
-### ④ De motor starten
-
-Raak in **Model Settings**, tabblad **Speciale-Funkties** (Special Functions), **+** aan, kies een vrije regel en vul die in:
-
-| Trigger | Funktie (Function) | Waarde (Value) | Repeat | Enable |
-| --- | --- | --- | --- | --- |
-| **ON** | **Lua Script** | **swpage** | **On** | **aan** |
-
-![Links de speciale functie, rechts de zes knoppen van stap ②](img/install_model.png)
-
-### ⑤ De widgets plaatsen
-
-Geef de knoppen een eigen scherm: uw andere schermen veranderen niet.
-
-![Het menu UI Setup, dan het tabblad + en de knop Add Screen](img/install_screen1.png)
-
-- **1** en **2**: raak linksboven het EdgeTX-logo aan, dan **UI Setup**.
-- **3** en **4**: raak het tabblad **+** aan, dan **Add Screen**. De instellingen van het nieuwe scherm gaan open.
-
-![De indeling Full screen, dan de drie instellingen die uit moeten](img/install_screen2.png)
-
-- **5**: raak de tekening naast **Layout** aan en kies **Full screen**.
-- **6**: zet **Flight mode**, **Sliders** en **Trims** uit. Laat **Info** (Top bar) aan.
-- **7**: raak **Setup widgets** aan, dan het kader.
-
-![Het widget SwPage, dan het tabblad van de bovenbalk](img/install_screen3.png)
-
-- **8**: kies **SwPage**. Raak het EdgeTX-logo aan om terug te gaan naar de instellingen.
-- **9** en **10**: raak het eerste tabblad aan, dat van de bovenbalk (Top Bar), dan **Setup widgets**.
-
-![Een vrij vak van de balk, dan het widget SwPgNum](img/install_bar.png)
-
-- **11**: raak een vrij vak aan. Biedt de zender "Widget wissen" (Remove widget) aan, dan is het vak bezet, ook als het leeg lijkt: probeer het volgende.
-- **12**: kies **SwPgNum**, de pagina-indicator. Doe hetzelfde met **SwAudio** in een ander vak als uw bestand een regel `MUTE` heeft: het toont wanneer de aankondigingen uit staan.
-
-Ga terug naar het hoofdscherm en veeg naar het nieuwe scherm (of toets PAGE).
-
-![De knoppen, met de twee indicatoren in de bovenbalk](img/install_done.png)
-
-### ⑥ De gebruikte trims vrijmaken
-
-Een trim die bladert of het Footer-menu toont, mag zijn stick niet meer verstellen. Schakel deze trims uit in de **vliegfasen** van het model. EdgeTX Switcher kan ze blijven gebruiken.
-
-> ⚠️ De uitgeschakelde trim trimt zijn stick niet meer. Op een FPV-drone (Betaflight, iNav) worden trims tijdens de vlucht niet gebruikt: het maakt geen verschil. Gebruik op een vliegtuig, zweefvliegtuig of helikopter de sticktrims niet voor EdgeTX Switcher.
-
-### ✅ Controleren
-
-1. Start de zender opnieuw: de tabel verschijnt en de bovenbalk toont "1/5" bij het meegeleverde voorbeeld.
-2. Houd SF vast en druk op SW6: de pagina wisselt, met haar teksten en leds.
-3. Druk op elke knop: zijn vak en led veranderen, en de uitgangen volgen.
-4. Zet de zender uit en weer aan: de knoppen nemen hun toestand weer aan.
-
-### Als er een melding verschijnt in plaats van de knoppen
-
-Er is niets stuk: de melding zegt wat er nog moet gebeuren. Ze verschijnt als bij een installatie met de hand een stap ontbreekt, als daarna op de zender een instelling is gewijzigd, of als de kopie is onderbroken. Met de editor: exporteer opnieuw naar de zender, hij zet het ontbrekende terug. Zonder de editor: volg deze tabel.
-
-![Twee meldingen: het scherm dat moet worden ingesteld en de motor die niet is gestart](img/install_check.png)
-
-| U ziet | Waarom | Doe dit |
-| --- | --- | --- |
-| "Dit scherm moet worden ingesteld" | De vliegmodus, de sliders of de trims zijn nog zichtbaar, of de indeling heeft meerdere kaders. | Stap ⑤, punten **5** en **6**. |
-| "EdgeTX Switcher is niet gestart", "-/-" of "AUDIO -" in de balk | De speciale functie ontbreekt of staat uit. Vóór stap ④ is dat normaal. | Stap ④. Is die al gedaan, start de zender dan opnieuw. |
-| "EdgeTX Switcher is gestopt" en "Bestand ontbreekt" | Het model heeft nog geen bestand, of het bestand heeft niet de naam van het model. | Stap ①. |
-| "EdgeTX Switcher is gestopt" en een regelnummer, "ERR" in de balk | Een regel van het bestand is fout. | Verbeter die regel, of open het bestand in de editor: die toont de regel. |
-| Een waarschuwing met SW1 tot SW6 bij het opstarten | De zender controleert nog de stand van de knoppen. | Stap ②, **Preflight Checks**. |
-| Geen enkele knop | U bent op een ander scherm. | Veeg naar het scherm van de knoppen (of toets PAGE). |
 
 ## Instellen
 
@@ -837,3 +745,95 @@ Meldingen zijn openbaar: laat alles wat persoonlijk is weg.
 ## Versiegeschiedenis
 
 De geschiedenis wordt in het Engels bijgehouden: [Version history](../EN/MANUAL.md#version-history).
+
+## Bijlage: met de hand installeren
+
+Deze bijlage is alleen voor wie de editor niet wil gebruiken: de editor doet alles hieronder zelf.
+
+De afbeeldingen komen van een zender van 480 x 320. De woorden tussen haakjes zijn die van een zender in het Engels. Op een zender zonder aanraakscherm vervangen het draaiwiel en de toets ENTER het aanraken.
+
+### ① De bestanden naar de SD-kaart kopiëren
+
+Download `EdgeTX-Switcher_v<version>.zip` van de [downloadpagina](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest). Pak het pakket uit en kopieer de inhoud naar de hoofdmap van de SD-kaart: de mappen `SCRIPTS` en `WIDGETS` komen vanzelf op hun plaats. Op de kaart houden de bestanden hun technische namen.
+
+| Bestand | Map op de SD-kaart |
+| --- | --- |
+| `swpage.lua` (de motor) | `/SCRIPTS/FUNCTIONS/` |
+| `swlib.lua` en de map `LANG` | `/SCRIPTS/SWPAGE/` |
+| uw instellingenbestand | `/SCRIPTS/SWPAGE/` |
+| widget **SwPage** (de knoppen en de tabel) | `/WIDGETS/SwPage/` |
+| widget **SwPgNum** (de pagina-aanduiding) | `/WIDGETS/SwPgNum/` |
+| widget **SwAudio** (de indicator AUDIO ON / OFF) | `/WIDGETS/SwAudio/` |
+
+**Het instellingenbestand heeft precies de naam van het model.** Voor het model "TinyWhoop" heet het `TinyWhoop.txt`. In elke taal zit er een voorbeeld met uitleg bij: `LANG/EN/MODEL_EXAMPLE.txt`, `LANG/FR/MODEL_EXAMPLE.txt`…
+
+De geluidsbestanden van de meldingen (`.wav`) horen in de geluidsmap van uw taal, bijvoorbeeld `/SOUNDS/en/`.
+
+### ② De knoppen SW1 tot SW6 voorbereiden
+
+Raak het EdgeTX-logo aan, dan **Model Settings**, en ga omlaag naar **Customizable switches**. Stel de zes knoppen zo in:
+
+| Instelling | Waarde |
+| --- | --- |
+| Type | **2POS** |
+| Group | **---** (geen) |
+| Allow Lua override, onder de kleur UIT (OFF) | **aan** |
+| Allow Lua override, onder de kleur ON | **aan** |
+
+Raak in **Preflight Checks** (Pre-start Checks), deel **Schakelaars** (Switches), SW1 tot SW6 aan tot ze wit zijn. Anders stopt de zender bij elke start op een waarschuwing: EdgeTX Switcher herstelt de toestand van de knoppen.
+
+Op een zender met een keuzeschakelaar met 6 standen is deze stap niet nodig.
+
+### ③ De logische schakelaars voorbereiden
+
+Elke logische schakelaar die door een knop wordt bediend, stelt u zo in: functie **Stcky** (Sticky), V1 en V2 op **---**, **Vasthouden** (Persistent) **aan**. Globale variabelen hebben geen instelling nodig.
+
+Voeg voor de vergrendeling tijdens de vlucht toe:
+
+- de logische schakelaar **L60**: Stcky, V1 en V2 op **---**, **Vasthouden uit**;
+- een speciale functie: schakelaar **L60**, actie **No Touch**, ingeschakeld.
+
+### ④ De motor starten
+
+Raak in **Model Settings**, tabblad **Speciale-Funkties** (Special Functions), **+** aan, kies een vrije regel en vul die in:
+
+| Trigger | Funktie (Function) | Waarde (Value) | Repeat | Enable |
+| --- | --- | --- | --- | --- |
+| **ON** | **Lua Script** | **swpage** | **On** | **aan** |
+
+![Links de speciale functie, rechts de zes knoppen van stap ②](img/install_model.png)
+
+### ⑤ De widgets plaatsen
+
+Geef de knoppen een eigen scherm: uw andere schermen veranderen niet.
+
+![Het menu UI Setup, dan het tabblad + en de knop Add Screen](img/install_screen1.png)
+
+- **1** en **2**: raak linksboven het EdgeTX-logo aan, dan **UI Setup**.
+- **3** en **4**: raak het tabblad **+** aan, dan **Add Screen**. De instellingen van het nieuwe scherm gaan open.
+
+![De indeling Full screen, dan de drie instellingen die uit moeten](img/install_screen2.png)
+
+- **5**: raak de tekening naast **Layout** aan en kies **Full screen**.
+- **6**: zet **Flight mode**, **Sliders** en **Trims** uit. Laat **Info** (Top bar) aan.
+- **7**: raak **Setup widgets** aan, dan het kader.
+
+![Het widget SwPage, dan het tabblad van de bovenbalk](img/install_screen3.png)
+
+- **8**: kies **SwPage**. Raak het EdgeTX-logo aan om terug te gaan naar de instellingen.
+- **9** en **10**: raak het eerste tabblad aan, dat van de bovenbalk (Top Bar), dan **Setup widgets**.
+
+![Een vrij vak van de balk, dan het widget SwPgNum](img/install_bar.png)
+
+- **11**: raak een vrij vak aan. Biedt de zender "Widget wissen" (Remove widget) aan, dan is het vak bezet, ook als het leeg lijkt: probeer het volgende.
+- **12**: kies **SwPgNum**, de pagina-indicator. Doe hetzelfde met **SwAudio** in een ander vak als uw bestand een regel `MUTE` heeft: het toont wanneer de aankondigingen uit staan.
+
+Ga terug naar het hoofdscherm en veeg naar het nieuwe scherm (of toets PAGE).
+
+![De knoppen, met de twee indicatoren in de bovenbalk](img/install_done.png)
+
+### ⑥ De gebruikte trims vrijmaken
+
+Een trim die bladert of het Footer-menu toont, mag zijn stick niet meer verstellen. Schakel deze trims uit in de **vliegfasen** van het model. EdgeTX Switcher kan ze blijven gebruiken.
+
+> ⚠️ De uitgeschakelde trim trimt zijn stick niet meer. Op een FPV-drone (Betaflight, iNav) worden trims tijdens de vlucht niet gebruikt: het maakt geen verschil. Gebruik op een vliegtuig, zweefvliegtuig of helikopter de sticktrims niet voor EdgeTX Switcher.

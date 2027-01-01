@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.25.0
+Version 0.25.1
 
 **Set EdgeTX Switcher up while seeing the screen of your radio.** EdgeTX Switcher Config works on a project: a copy of the files of your radio, kept on your device. You change the settings, the EdgeTX model and the radio settings with a click; it saves everything together, then writes it to the radio. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -82,6 +82,8 @@ Fully offline: `EdgeTX-Switcher-Config-App.zip` on the [download page](https://g
 Recommended browser: **Google Chrome** or **Microsoft Edge**. They are the only ones that write directly to the radio's SD card. Other browsers work too, but they give no access to folders (see [Without access to folders](#without-access-to-folders)).
 
 Menu names may differ slightly with the browser version.
+
+> ⚠️ **Did you open the page from Facebook, Messenger or another app?** The editor cannot be installed from there. Touch **⋮**, then **Open in external browser**, or copy the address into Chrome (Safari on an iPhone).
 
 ### Android phone or tablet
 
@@ -1127,6 +1129,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.25.1 | **Easier to install**: opened from Facebook, Messenger or another app, the start page says how to go to the browser, from where the editor can be installed; when the browser offers no button, it leads to the manual. **Manuals**: the installation is done with the editor, from start to finish; the installation by hand is in an annex. |
 | 0.25.0 | **The editor does the installation**: the screen of the buttons is added at the place you choose, with the page indicator and the AUDIO ON / OFF indicator in the top bar; if room is short, an item of the bar goes away with one touch. Before writing, the editor reads the radio: it puts right what would keep EdgeTX Switcher from starting, or says what to change and writes nothing. At the end, it says which screen has the buttons. **New model**, **Rename**, and **add or replace** when exporting. **New project** step by step, in an empty folder. New **Flight controller** part: the settings to enter in Betaflight, INAV, ArduPilot or Rotorflight, with their sheets to print. **Background** of the preview found as the radio does. |
 | 0.24.0 | **Projects**: the editor always works on a local copy of the files of the radio, never directly in it. **New project** makes one in three steps, from the radio, a folder or a backup: starting structure, model and settings, project folder. A project always holds the structure, the EdgeTX model and the settings; if one is missing, the editor offers to make it. Start page reduced to **Resume**, the project folder and **New project**. **Complete path** of the project, given once and shown everywhere. **Project** menu: change project or model, new project, update from the radio, history. **Complete backup**: always the whole structure, and it becomes a project again. **iPhone, iPad, Firefox**: projects kept inside the application. **Buttons**: the values and the titles of the groups take all the room there is, and are never cut. **Betaflight**: the choice PID1 to PID3 is called **Rate profile**. |
 | 0.23.0 | **New start page**: one question, two answers, **In my radio** or **Already on this device**. **Copy of the radio** guided in three steps: files copied, read again and compared; an existing copy is never replaced. **Resume**, at the very top, reopens everything in one touch, the changes not yet saved included; opening something else first asks what to do with them. **Demo kept apart**: nothing is saved, your files and settings come back as they were when you leave it. **What you are working on**: the model, its folder and “saved” or “not saved” always in sight, on a phone too. |

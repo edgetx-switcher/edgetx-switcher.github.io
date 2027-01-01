@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Panduan editor
 
-Versi 0.25.0
+Versi 0.25.1
 
 > Panduan ini diterjemahkan dengan bantuan AI dan belum diperiksa oleh penutur asli. Bila ragu, panduan dalam bahasa [Inggris](../EN/EDITOR.md) dan [Prancis](../FR/EDITOR.md) menjadi rujukan. Nama menu EdgeTX tetap dalam bahasa Inggris. Gambar-gambar menampilkan editor dalam bahasa Inggris.
 
@@ -84,6 +84,8 @@ Sepenuhnya luring: `EdgeTX-Switcher-Config-App.zip` di [halaman unduhan](https:/
 Peramban yang disarankan: **Google Chrome** atau **Microsoft Edge**. Hanya keduanya yang menulis langsung ke kartu SD transmitter. Peramban lain juga berfungsi, tetapi tidak memberi akses ke folder (lihat [Tanpa akses ke folder](#tanpa-akses-ke-folder)).
 
 Nama menu dapat sedikit berbeda menurut versi peramban.
+
+> ⚠️ **Anda membuka halaman ini dari Facebook, Messenger, atau aplikasi lain?** Editor tidak bisa dipasang dari sana. Sentuh **⋮**, lalu **Buka di browser eksternal**, atau salin alamatnya ke Chrome (Safari di iPhone).
 
 ### Ponsel atau tablet Android
 

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handbuch des Editors
 
-Version 0.25.0
+Version 0.25.1
 
 > Dieses Handbuch wurde mit KI-Unterstützung übersetzt und nicht von Muttersprachlern geprüft. Im Zweifel gelten die Handbücher auf [Englisch](../EN/EDITOR.md) und [Französisch](../FR/EDITOR.md). Die Namen der EdgeTX-Menüs bleiben englisch. Die Bilder zeigen den Editor auf Englisch.
 
@@ -84,6 +84,8 @@ Vollständig offline: `EdgeTX-Switcher-Config-App.zip` auf der [Download-Seite](
 Empfohlener Browser: **Google Chrome** oder **Microsoft Edge**. Nur sie schreiben direkt auf die SD-Karte der Fernsteuerung. Andere Browser funktionieren auch, geben aber keinen Zugriff auf Ordner (siehe [Ohne Zugriff auf Ordner](#ohne-zugriff-auf-ordner)).
 
 Die Namen der Menüs können je nach Browserversion leicht abweichen.
+
+> ⚠️ **Haben Sie die Seite aus Facebook, Messenger oder einer anderen App geöffnet?** Von dort lässt sich der Editor nicht installieren. Tippen Sie auf **⋮** und dann auf **In externem Browser öffnen**, oder kopieren Sie die Adresse in Chrome (Safari auf dem iPhone).
 
 ### Android-Smartphone oder -Tablet
 

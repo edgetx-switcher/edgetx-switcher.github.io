@@ -1150,3 +1150,6 @@ p.iss{margin:0}.iss.info{color:var(--mute)}
 @media (min-width:1100px){.wpdlg{grid-template-columns:minmax(8.5rem,min-content) minmax(0,1fr)}.wpside{position:sticky;top:0;display:flex;flex-direction:column}.wpside .seg{flex-direction:column}.wpside .seg button{min-height:2.4rem;padding-inline:.5rem;white-space:nowrap}.wppages{grid-template-columns:minmax(0,1fr)}.wppages .wropt{gap:.35rem;font-size:.92em}.wppages .wropt input{margin-inline-start:0}.wpside .seg button+button{border-inline-start:0;border-top:1px solid var(--line)}.wpside .fcwho.big b{font-size:1.25em;overflow-wrap:anywhere}}
 @media (max-width:700px){.wpdlg{gap:.6rem}.wpview{margin-inline:-.5rem;gap:.6rem}.wpsheet{box-shadow:none;border-block:1px solid var(--line)}.dlg.full>footer:has(.wpn){flex-wrap:nowrap;padding-inline:.5rem}.dlg.full>footer:has(.wpn) .btn{flex:1 1 auto;justify-content:center}.wpn{font-size:.9em}}
 @media (max-width:350px){.wpn{display:none}}
+
+/* the page shown inside another app: how to get out of it */
+.winapp{display:grid;gap:.7rem;background:var(--warn-soft);border:2px solid var(--line);border-radius:16px;padding:1.1rem 1rem;text-align:center}.winapp h1{margin:0;font-size:1.35em}.winapp p{margin:0}.winapp .winhow{font-weight:700}.winapp .in{width:100%;text-align:center}.winapp .wbtns{justify-content:center}

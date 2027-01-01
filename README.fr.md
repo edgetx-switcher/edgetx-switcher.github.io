@@ -6,25 +6,26 @@
 
 ![Les six boutons de la radio et leur page à l'écran](widget/docs/img/radio.png)
 
-## L'éditeur : EdgeTX Switcher Config
+## Installer : l'éditeur fait tout
 
-> 🔒 **Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.**
->
-> L'adresse ci-dessous ne sert **qu'une seule fois**, pour récupérer l'éditeur, comme un téléchargement. Ensuite, l'éditeur fonctionne sans connexion, même en mode avion. GitHub, qui héberge la page, voit que la page a été visitée ; il ne voit jamais vos fichiers. Vous pouvez le vérifier vous-même : coupez le Wi-Fi, puis ouvrez l'éditeur.
+1. Ouvrez **[https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)** dans Chrome ou Edge, sur un ordinateur ou un téléphone Android, et **installez-le** : c'est l'éditeur, EdgeTX Switcher Config ([pas à pas, pour chaque appareil](widget/docs/FR/EDITOR.md#installer-léditeur)).
+2. Branchez la radio en USB (mode **Stockage USB**), touchez **Nouveau projet** et choisissez la radio.
+3. Préparez vos boutons, puis **Sauvegarder**.
+4. **Exporter une copie sous…** vers la radio : l'éditeur y installe tout et dit sur quel écran sont vos boutons.
 
-**Éditeur : [https://edgetx-switcher.github.io/](https://edgetx-switcher.github.io/)** — puis « Installer » (ordinateur, Android) ou « Sur l'écran d'accueil » (iPhone, iPad) pour le garder sur votre appareil.
+Il n'y a rien à copier ni à régler à la main sur la radio. Tous les détails : [manuel d'utilisation, « Installer sur la radio »](widget/docs/FR/MANUAL.md#installer-sur-la-radio).
+
+> ⚠️ **Page ouverte depuis Facebook, Messenger ou une autre application ?** L'éditeur ne peut pas s'installer de là. Touchez **⋮**, puis **Ouvrir dans un navigateur externe**.
 
 **Essayer tout de suite, sans rien installer : [l'exemple, en TEST](https://edgetx-switcher.github.io/#demo).**
 
+> 🔒 **Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.**
+>
+> L'adresse ci-dessus ne sert **qu'une seule fois**, pour récupérer l'éditeur, comme un téléchargement. Ensuite, l'éditeur fonctionne sans connexion, même en mode avion. GitHub, qui héberge la page, voit que la page a été visitée ; il ne voit jamais vos fichiers. Vous pouvez le vérifier vous-même : coupez le Wi-Fi, puis ouvrez l'éditeur.
+
 Vous préférez ne jamais ouvrir d'adresse Internet ? Téléchargez **`EdgeTX-Switcher-Config-App_v….zip`** sur la [page de téléchargement](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest) : tout se passe ensuite sur votre ordinateur.
 
-Installation pas à pas pour chaque appareil : [manuel de l'éditeur, « Installer l'éditeur »](widget/docs/FR/EDITOR.md#installer-léditeur).
-
-## Le script de la radio : EdgeTX Switcher
-
-1. Téléchargez **`EdgeTX-Switcher_v….zip`** sur la [page de téléchargement](https://github.com/edgetx-switcher/edgetx-switcher.github.io/releases/latest).
-2. Copiez ses dossiers `SCRIPTS` et `WIDGETS` à la racine de la carte SD de la radio.
-3. Suivez le [manuel d'utilisation, « Installer sur la radio »](widget/docs/FR/MANUAL.md#installer-sur-la-radio) — ou laissez l'éditeur faire toute l'installation pour vous.
+## Ce qu'il fait
 
 | | |
 | --- | --- |

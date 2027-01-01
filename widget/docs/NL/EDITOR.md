@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handleiding van de editor
 
-Versie 0.25.0
+Versie 0.25.1
 
 > Deze handleiding is met hulp van AI vertaald en niet door een moedertaalspreker nagelezen. Bij twijfel gelden de handleidingen in het [Engels](../EN/EDITOR.md) en het [Frans](../FR/EDITOR.md). De namen van de EdgeTX-menu’s blijven in het Engels. De afbeeldingen tonen de editor in het Engels.
 
@@ -84,6 +84,8 @@ Volledig offline: `EdgeTX-Switcher-Config-App.zip` op de [downloadpagina](https:
 Aanbevolen browser: **Google Chrome** of **Microsoft Edge**. Alleen die schrijven rechtstreeks naar de SD-kaart van de zender. Andere browsers werken ook, maar geven geen toegang tot mappen (zie [Zonder toegang tot mappen](#zonder-toegang-tot-mappen)).
 
 De namen van menu's kunnen per browserversie iets verschillen.
+
+> ⚠️ **Hebt u de pagina geopend vanuit Facebook, Messenger of een andere app?** Daar kan de editor niet worden geïnstalleerd. Raak **⋮** aan en dan **Openen in externe browser**, of kopieer het adres naar Chrome (Safari op een iPhone).
 
 ### Android-telefoon of -tablet
 
