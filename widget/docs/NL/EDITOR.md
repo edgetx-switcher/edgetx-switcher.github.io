@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handleiding van de editor
 
-Versie 0.25.1
+Versie 0.26.1
 
 > Deze handleiding is met hulp van AI vertaald en niet door een moedertaalspreker nagelezen. Bij twijfel gelden de handleidingen in het [Engels](../EN/EDITOR.md) en het [Frans](../FR/EDITOR.md). De namen van de EdgeTX-menu’s blijven in het Engels. De afbeeldingen tonen de editor in het Engels.
 
@@ -165,7 +165,7 @@ Dat is alles. Open de editor voortaan via zijn pictogram: het zwarte venster is 
 
 ### Controleren dat er niets over internet gaat
 
-Zet na de installatie de wifi uit (of de vliegtuigmodus aan) en open de editor via zijn pictogram: hij werkt normaal. De editor gebruikt geen online dienst: geen statistieken, geen reclame, geen account. Het enige wat hij op internet leest is het nummer van zijn nieuwste versie, vóór elke schrijfactie, om bij te blijven. De site met de pagina van de editor ziet alleen dat de pagina is geopend, zoals bij elke pagina; hij ziet uw bestanden nooit.
+Zet na de installatie de wifi uit (of de vliegtuigmodus aan) en open de editor via zijn pictogram: hij werkt normaal. De editor gebruikt geen online dienst: geen statistieken, geen reclame, geen account. Het enige wat hij op internet leest is het nummer van zijn nieuwste versie, vóór elke schrijfactie, om bij te blijven. De site met de pagina van de editor ziet alleen dat de pagina is geopend, zoals bij elke pagina; hij ziet uw bestanden nooit. De pagina Meldingen downloadt ook haar spraakmodule, één keer en op uw verzoek; uw meldingen worden niet verstuurd.
 
 ### Zonder iets te installeren
 
@@ -460,6 +460,26 @@ De zender leest WAV-bestanden in mono, PCM 16 bits op 8, 16 of 32 kHz, of A-law 
 3. **Kopiëren naar /SOUNDS/…** schrijft het bestand in de meldingenmap van de structuur en leest het daarna terug. Een bestaand bestand wordt nooit zonder uw toestemming vervangen.
 
 Kan de browser niet in het project schrijven, dan wordt het geluid gedownload: kopieer het zelf.
+
+### Meldingen maken
+
+De pagina **Meldingen** (pagina Model, groep Instellingen) maakt een melding uit een tekst, met de stem van een map met meldingen.
+
+1. **Map kiezen…**: een map op uw apparaat met de meldingen van één stem, zo mogelijk een tiental. De map moet buiten het project en de zender staan. Hebt u geen eigen stem, gebruik dan **De meegeleverde vrije stem**.
+2. **Stem analyseren**: de eerste keer wordt de spraakmodule van de taal gedownload (86 tot 200 MB); die blijft op uw apparaat. Druk opnieuw wanneer de inhoud van de map verandert.
+3. Schrijf de **Tekst** en druk op **3 opnamen maken**. Beluister ze; **3 nieuwe opnamen** geeft andere. Stel zo nodig pauzes, toonhoogte, snelheid en volume in.
+4. **Opname bewaren** slaat het bestand op in de map. Opnamen die u niet bewaart, worden nergens geschreven.
+
+- “/” of een komma geeft een pauze; een woord in HOOFDLETTERS krijgt nadruk;
+- getallen worden automatisch gelezen. Wordt een woord slecht uitgesproken, schrijf het bij **Uitspraak** zoals het klinkt.
+- **Deel van een melding overnemen** behoudt een deel van een bestaande melding, zodat ‘OSD 2’ en ‘OSD 3’ precies zo beginnen als ‘OSD 1’. Kies de melding in de map, schrijf wat ze zegt als dat nog niet is ingevuld en stel het gekleurde deel in met de twee grepen. Dat deel wordt ongewijzigd overgenomen. Hoort u de overgang, pas dan **Begin van het behouden deel** en **Einde van het behouden deel** aan;
+- de naam van een melding is beperkt tot 8 tekens, zoals in de menu's van EdgeTX.
+
+Voor een knop: **Mijn meldingen…**. Alleen de gekozen melding wordt naar het project gekopieerd.
+
+> ⚠️ Gebruik alleen uw eigen stem, een vrije stem of die van iemand die akkoord gaat, en verspreid geen meldingen zonder dit recht.
+
+Beschikbaar in het Duits, Engels, Frans, Italiaans, Portugees en Spaans. Nodig is de geïnstalleerde toepassing of de officiële pagina. Op iPhone, iPad en in Firefox blijven de meldingen in de toepassing: **Meldingen toevoegen…** en **Exporteren (zip)** vervangen de map.
 
 ## De aanraakmodus en de bovenbalk
 
@@ -1094,7 +1114,7 @@ Op een Mac is Ctrl de toets ⌘.
 
 ## Veelgestelde vragen
 
-**Is een internetverbinding nodig?** Niet om te werken: de editor werkt volledig op uw apparaat, en het script EdgeTX Switcher dat hij installeert, zit er al in. Voor het schrijven leest hij op internet alleen het nummer van zijn nieuwste versie, om zich zo nodig bij te werken; er wordt niets verzonden. Zonder verbinding schrijft hij toch en zegt hij dat.
+**Is een internetverbinding nodig?** Niet om te werken: de editor werkt volledig op uw apparaat, en het script EdgeTX Switcher dat hij installeert, zit er al in. Voor het schrijven leest hij op internet alleen het nummer van zijn nieuwste versie, om zich zo nodig bij te werken; er wordt niets verzonden. Zonder verbinding schrijft hij toch en zegt hij dat. De pagina Meldingen downloadt ook haar spraakmodule, één keer en op uw verzoek; uw meldingen worden niet verstuurd.
 
 
 **Mijn bestand verschijnt niet op de zender.** Controleer of het in `/SCRIPTS/SWPAGE/` staat en precies de naam van het model heeft, en start de zender opnieuw.

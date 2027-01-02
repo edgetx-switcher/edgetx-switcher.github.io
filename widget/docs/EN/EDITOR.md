@@ -1,10 +1,10 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.25.1
+Version 0.26.1
 
 **Set EdgeTX Switcher up while seeing the screen of your radio.** EdgeTX Switcher Config works on a project: a copy of the files of your radio, kept on your device. You change the settings, the EdgeTX model and the radio settings with a click; it saves everything together, then writes it to the radio. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
-**Your files and settings never leave your device. Nothing is sent over the Internet.** The editor works entirely without a connection, even in airplane mode. Before writing, it only reads the number of its latest version, to update itself if needed.
+**Your files and settings never leave your device. Nothing is sent over the Internet.** The editor works entirely without a connection, even in airplane mode. Before writing, it only reads the number of its latest version, to update itself if needed. The Announcements page also downloads its voice engine, once and at your request; your announcements are not sent.
 
 **Contents**
 
@@ -163,7 +163,7 @@ That's it. From now on, open the editor from its icon: it no longer needs the bl
 
 ### Checking that nothing goes over the Internet
 
-After installing, turn off Wi-Fi (or switch to airplane mode), then open the editor from its icon: it works normally. The editor uses no online service: no statistics, no advertising, no account. Its only reading on the Internet is the number of its latest version, before each writing, to stay up to date. The site that hosts the editor page only sees that the page was opened, like any page; it never sees your files.
+After installing, turn off Wi-Fi (or switch to airplane mode), then open the editor from its icon: it works normally. The editor uses no online service: no statistics, no advertising, no account. Its only reading on the Internet is the number of its latest version, before each writing, to stay up to date. The site that hosts the editor page only sees that the page was opened, like any page; it never sees your files. The Announcements page also downloads its voice engine, once and at your request; your announcements are not sent.
 
 ### Without installing anything
 
@@ -458,6 +458,26 @@ The radio reads WAV files in mono, PCM 16 bits at 8, 16 or 32 kHz, or A-law or �
 3. **Copy into /SOUNDS/…** writes the file into the announcement folder of the structure, then reads it back. An existing file is never replaced without your agreement.
 
 If the browser cannot write in the project, the sound is downloaded: copy it yourself.
+
+### Making announcements
+
+The **Announcements** page (Model page, Settings group) makes an announcement from a text, with the voice of a folder of announcements.
+
+1. **Choose the folder…**: a folder of your device with the announcements of one voice only, about ten if possible. It must be outside the project and the radio, so that the trials weigh on neither. Without a voice of your own, take **The free voice supplied**; the folder then only receives what you make.
+2. **Analyse the voice**: the first time, the voice engine of the language is downloaded (86 to 200 MB), then kept on your device. Press this button again when the content of the folder changes.
+3. Write the **Text**, then **Make 3 takes**. Listen to them; **Make 3 new takes** gives others. Set the pauses, the pitch, the speed and the volume if needed.
+4. **Keep take** saves the file in the folder. The takes you do not keep are written nowhere.
+
+- “/” or a comma marks a pause; a word in CAPITALS is stressed;
+- numbers are read automatically. If a word is said badly, write it the way it sounds in **Pronounced**.
+- **Copy part of an announcement** keeps a part of an existing announcement, so that “OSD 2” and “OSD 3” begin exactly like “OSD 1”. Choose the announcement in the folder, write what it says if this is not filled in yet, then set the coloured part with the two handles. That part is taken as it is; the rest is said with your voice. If the join can be heard, adjust **Start of the part kept** and **End of the part kept**;
+- the name of an announcement is limited to 8 characters, as in the menus of EdgeTX.
+
+To give the announcement to a button: **My announcements…**, beside **Choose a sound…**. Only the announcement you choose is copied into the project.
+
+> ⚠️ Use only your own voice, a free voice, or the voice of a person who has agreed, and do not share announcements without this right.
+
+It works in English, French, German, Italian, Portuguese and Spanish. It needs the installed application or the official page. On iPhone, iPad and Firefox, the announcements stay in the application: **Add announcements…** and **Export (zip)** replace the folder. Allow a few seconds per take, more on a phone.
 
 ## Touch mode and the top bar
 
@@ -1092,7 +1112,7 @@ On a Mac, Ctrl is the ⌘ key.
 
 ## Frequently asked questions
 
-**Is an Internet connection needed?** Not to work: the editor works entirely on your device, and the EdgeTX Switcher script it installs is the one it carries. Before writing, it only reads on the Internet the number of its latest version, to update itself if needed; nothing is sent. Without a connection, it writes anyway and says so.
+**Is an Internet connection needed?** Not to work: the editor works entirely on your device, and the EdgeTX Switcher script it installs is the one it carries. Before writing, it only reads on the Internet the number of its latest version, to update itself if needed; nothing is sent. Without a connection, it writes anyway and says so. The Announcements page also downloads its voice engine, once and at your request; your announcements are not sent.
 
 
 **My file does not appear on the radio.** Check that it is in `/SCRIPTS/SWPAGE/`, that it has the exact name of the model, then restart the radio.
@@ -1129,6 +1149,8 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.26.1 | **Announcements**: **Copy part of an announcement** keeps the chosen part of an existing announcement as it is, and says only the rest; its two ends can be adjusted. Names are limited to 8 characters. **Export**: the EdgeTX version shown is the one of the radio's firmware, no longer the one of the files of the SD card. |
+| 0.26.0 | **Announcements**: a page makes announcements from a text, with the voice of a folder of announcements or a free voice supplied; pauses, stress, pitch, speed and volume can be set; three takes each time. Everything is done on the device; the voice engine is downloaded once. **My announcements…** gives one of them to a button. |
 | 0.25.1 | **Easier to install**: opened from Facebook, Messenger or another app, the start page says how to go to the browser, from where the editor can be installed; when the browser offers no button, it leads to the manual. **Manuals**: the installation is done with the editor, from start to finish; the installation by hand is in an annex. |
 | 0.25.0 | **The editor does the installation**: the screen of the buttons is added at the place you choose, with the page indicator and the AUDIO ON / OFF indicator in the top bar; if room is short, an item of the bar goes away with one touch. Before writing, the editor reads the radio: it puts right what would keep EdgeTX Switcher from starting, or says what to change and writes nothing. At the end, it says which screen has the buttons. **New model**, **Rename**, and **add or replace** when exporting. **New project** step by step, in an empty folder. New **Flight controller** part: the settings to enter in Betaflight, INAV, ArduPilot or Rotorflight, with their sheets to print. **Background** of the preview found as the radio does. |
 | 0.24.0 | **Projects**: the editor always works on a local copy of the files of the radio, never directly in it. **New project** makes one in three steps, from the radio, a folder or a backup: starting structure, model and settings, project folder. A project always holds the structure, the EdgeTX model and the settings; if one is missing, the editor offers to make it. Start page reduced to **Resume**, the project folder and **New project**. **Complete path** of the project, given once and shown everywhere. **Project** menu: change project or model, new project, update from the radio, history. **Complete backup**: always the whole structure, and it becomes a project again. **iPhone, iPad, Firefox**: projects kept inside the application. **Buttons**: the values and the titles of the groups take all the room there is, and are never cut. **Betaflight**: the choice PID1 to PID3 is called **Rate profile**. |

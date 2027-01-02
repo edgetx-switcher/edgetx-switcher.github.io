@@ -1,10 +1,10 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.25.1
+Version 0.26.1
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config travaille sur un projet : une copie des fichiers de votre radio, gardée sur votre appareil. Vous modifiez le paramétrage, le modèle EdgeTX et les réglages de la radio d'un clic ; il sauvegarde tout ensemble, puis l'écrit dans la radio. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
-**Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.** L'éditeur fonctionne entièrement sans connexion, même en mode avion. Avant d'écrire, il lit seulement le numéro de sa dernière version, pour se mettre à jour au besoin.
+**Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.** L'éditeur fonctionne entièrement sans connexion, même en mode avion. Avant d'écrire, il lit seulement le numéro de sa dernière version, pour se mettre à jour au besoin. La page Annonces télécharge aussi son moteur vocal, une seule fois et à votre demande ; vos annonces ne sont pas envoyées.
 
 **Sommaire**
 
@@ -163,7 +163,7 @@ C'est fini. Ouvrez désormais l'éditeur depuis son icône : il n'a plus besoin 
 
 ### Vérifier que rien ne passe par Internet
 
-Après l'installation, coupez le Wi-Fi (ou passez en mode avion), puis ouvrez l'éditeur depuis son icône : il fonctionne normalement. L'éditeur n'utilise aucun service en ligne : pas de statistiques, pas de publicité, pas de compte. Sa seule lecture sur Internet est le numéro de sa dernière version, avant chaque écriture, pour rester à jour. Le site qui héberge la page de l'éditeur voit seulement qu'elle a été ouverte, comme n'importe quelle page ; il ne voit jamais vos fichiers.
+Après l'installation, coupez le Wi-Fi (ou passez en mode avion), puis ouvrez l'éditeur depuis son icône : il fonctionne normalement. L'éditeur n'utilise aucun service en ligne : pas de statistiques, pas de publicité, pas de compte. Sa seule lecture sur Internet est le numéro de sa dernière version, avant chaque écriture, pour rester à jour. Le site qui héberge la page de l'éditeur voit seulement qu'elle a été ouverte, comme n'importe quelle page ; il ne voit jamais vos fichiers. La page Annonces télécharge aussi son moteur vocal, une seule fois et à votre demande ; vos annonces ne sont pas envoyées.
 
 ### Sans rien installer
 
@@ -458,6 +458,26 @@ La radio lit les fichiers WAV mono, en PCM 16 bits à 8, 16 ou 32 kHz, ou en A-l
 3. **Copier dans /SOUNDS/…** écrit le fichier dans le dossier des annonces du projet, puis le relit. Un fichier existant n'est jamais remplacé sans votre accord.
 
 Si le navigateur ne peut pas écrire dans le projet, le son est téléchargé : copiez-le vous-même.
+
+### Créer des annonces
+
+La page **Annonces** (page Modèle, groupe Réglages) fabrique une annonce à partir d'un texte, avec la voix d'un dossier d'annonces.
+
+1. **Choisir le dossier…** : un dossier de votre appareil qui contient les annonces d'une seule voix, une dizaine si possible. Il doit être hors du projet et de la radio : les essais n'alourdissent ainsi ni l'un ni l'autre. Sans voix à vous, prenez **La voix libre fournie** ; le dossier reçoit alors seulement vos créations.
+2. **Analyser la voix** : la première fois, le moteur vocal de la langue est téléchargé (86 à 200 Mo), puis gardé sur votre appareil. Appuyez à nouveau sur ce bouton quand le contenu du dossier change.
+3. Écrivez le **Texte**, puis **Créer 3 prises**. Écoutez-les ; **Refaire 3 prises** en donne d'autres. Réglez au besoin les pauses, la hauteur, la vitesse et le volume.
+4. **Garder la prise** enregistre le fichier dans le dossier. Les prises non gardées ne sont écrites nulle part.
+
+- « / » ou une virgule marque une pause ; un mot en MAJUSCULES est dit avec insistance ;
+- les nombres et les noms courants (OSD, GPS, failsafe…) sont lus automatiquement. Si un mot est mal dit, écrivez-le comme il s'entend dans **Se prononce**.
+- **Copier partiellement une annonce** garde une partie d'une annonce existante, pour que « OSD 2 » et « OSD 3 » commencent exactement comme « OSD 1 ». Choisissez l'annonce dans le dossier, écrivez ce qu'elle dit si ce n'est pas déjà rempli, puis réglez le passage en couleur avec les deux poignées. Ce passage est repris tel quel ; le reste est dit avec votre voix. Si le raccord s'entend, affinez **Début du passage gardé** et **Fin du passage gardé** ;
+- le nom d'une annonce se limite à 8 caractères, comme dans les menus d'EdgeTX.
+
+Pour donner l'annonce à un bouton : **Mes annonces…**, à côté de **Choisir un son…**. Seule l'annonce choisie est copiée dans le projet.
+
+> ⚠️ N'utilisez que votre voix, une voix libre, ou celle d'une personne qui vous a donné son accord, et ne diffusez pas d'annonces sans ce droit.
+
+La création existe en allemand, anglais, espagnol, français, italien et portugais. Elle demande l'application installée ou la page officielle. Sur iPhone, iPad et Firefox, les annonces restent dans l'application : **Ajouter des annonces…** et **Exporter (zip)** remplacent le dossier. Comptez quelques secondes par prise, davantage sur un téléphone.
 
 ## Le mode tactile et la barre du haut
 
@@ -1092,7 +1112,7 @@ Sur Mac, Ctrl correspond à la touche ⌘.
 
 ## Questions fréquentes
 
-**Faut-il une connexion Internet ?** Non pour travailler : l'éditeur fonctionne entièrement sur votre appareil, et le script EdgeTX Switcher qu'il installe est celui qu'il contient. Avant d'écrire, il lit seulement sur Internet le numéro de sa dernière version, pour se mettre à jour au besoin ; rien n'est envoyé. Sans connexion, il écrit quand même et le dit.
+**Faut-il une connexion Internet ?** Non pour travailler : l'éditeur fonctionne entièrement sur votre appareil, et le script EdgeTX Switcher qu'il installe est celui qu'il contient. Avant d'écrire, il lit seulement sur Internet le numéro de sa dernière version, pour se mettre à jour au besoin ; rien n'est envoyé. Sans connexion, il écrit quand même et le dit. La page Annonces télécharge aussi son moteur vocal, une seule fois et à votre demande ; vos annonces ne sont pas envoyées.
 
 
 **Mon fichier n'apparaît pas sur la radio.** Vérifiez qu'il est dans `/SCRIPTS/SWPAGE/`, qu'il porte le nom exact du modèle, puis redémarrez la radio.
@@ -1129,6 +1149,8 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.26.1 | **Annonces** : **Copier partiellement une annonce** garde le passage choisi d'une annonce existante, tel quel, et dit seulement le reste ; ses deux limites se règlent. Les noms se limitent à 8 caractères. **Export** : la version d'EdgeTX affichée est celle du firmware de la radio, et non plus celle des fichiers de la carte SD. |
+| 0.26.0 | **Annonces** : une page crée des annonces à partir d'un texte, avec la voix d'un dossier d'annonces ou une voix libre fournie ; pauses, insistance, hauteur, vitesse et volume réglables ; trois prises à chaque fois. Tout se fait sur l'appareil ; le moteur vocal est téléchargé une fois. **Mes annonces…** donne une de ces annonces à un bouton. |
 | 0.25.1 | **Installer plus facilement** : ouverte depuis Facebook, Messenger ou une autre application, la page d'accueil dit comment passer dans le navigateur, d'où l'éditeur s'installe ; quand le navigateur ne propose pas de bouton, elle mène au manuel. **Manuels** : l'installation se fait avec l'éditeur, du début à la fin ; l'installation à la main est dans une annexe. |
 | 0.25.0 | **Installation faite par l'éditeur** : l'écran des boutons est ajouté à la place que vous choisissez, avec l'indicateur de page et l'indicateur AUDIO ON / OFF dans la barre du haut ; s'il manque de la place, un élément de la barre se retire d'un toucher. Avant d'écrire, l'éditeur lit la radio : il corrige ce qui empêcherait EdgeTX Switcher de démarrer, ou dit quoi changer et n'écrit rien. À la fin, il dit sur quel écran sont les boutons. **Nouveau modèle**, **Renommer** et choix **ajouter ou remplacer** à l'export. **Nouveau projet** étape par étape, dans un dossier vide. Nouvelle partie **Contrôleur de vol** : les réglages à saisir dans Betaflight, INAV, ArduPilot ou Rotorflight, avec leurs planches à imprimer. **Fond d'écran** de l'aperçu trouvé comme le fait la radio. |
 | 0.24.0 | **Projets** : l'éditeur travaille toujours sur une copie locale des fichiers de la radio, jamais directement dedans. **Nouveau projet** en crée un en trois étapes, à partir de la radio, d'un dossier ou d'une sauvegarde : structure de départ, modèle et paramétrage, dossier du projet. Un projet réunit toujours la structure, le modèle EdgeTX et le paramétrage ; s'il en manque un, l'éditeur propose de le créer. Page d'accueil réduite à **Reprendre**, au dossier du projet et à **Nouveau projet**. **Chemin complet** du projet, donné une fois et affiché partout. Menu **Projet** : changer de projet ou de modèle, nouveau projet, mise à jour depuis la radio, historique. **Sauvegarde complète** : toujours toute la structure, et elle redevient un projet. **iPhone, iPad, Firefox** : projets gardés dans l'application. **Boutons** : les valeurs et les titres des groupes prennent toute la place disponible, sans être coupés. **Betaflight** : le choix PID1 à PID3 s'appelle **Profil de taux (rates)**. |

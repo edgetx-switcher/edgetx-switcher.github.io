@@ -19,7 +19,7 @@ Il n'y a rien à copier ni à régler à la main sur la radio. Tous les détails
 
 **Essayer tout de suite, sans rien installer : [l'exemple, en TEST](https://edgetx-switcher.github.io/#demo).**
 
-> 🔒 **Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.**
+> 🔒 **Vos fichiers et vos réglages ne quittent jamais votre appareil. Rien n'est envoyé sur Internet.** La page **Annonces** télécharge son moteur vocal une seule fois, seulement si vous le demandez ; vos annonces ne sont pas envoyées.
 >
 > L'adresse ci-dessus ne sert **qu'une seule fois**, pour récupérer l'éditeur, comme un téléchargement. Ensuite, l'éditeur fonctionne sans connexion, même en mode avion. GitHub, qui héberge la page, voit que la page a été visitée ; il ne voit jamais vos fichiers. Vous pouvez le vérifier vous-même : coupez le Wi-Fi, puis ouvrez l'éditeur.
 
@@ -31,7 +31,7 @@ Vous préférez ne jamais ouvrir d'adresse Internet ? Téléchargez **`EdgeTX-Sw
 | --- | --- |
 | 📄 **Jusqu'à 15 pages** | Chaque page donne aux six boutons un nouveau rôle : modes de vol, limiteur de gaz, LEDs, bips… |
 | 💡 **Des LEDs qui parlent** | Chaque bouton s'allume de la couleur de sa fonction, page par page. |
-| 🔊 **Annonces vocales** | La radio annonce le réglage choisi et le numéro de page. |
+| 🔊 **Annonces vocales** | La radio annonce le réglage choisi et le numéro de page. L'éditeur crée de nouvelles annonces à partir d'un texte, avec la voix de votre choix. |
 | 📊 **Tableau d'état** | Le bas de l'écran montre en clair l'état des voies importantes. |
 | ⬅️➡️ **Menu Footer** | Une rangée de boutons en plus, appelée en maintenant un inter ; elle sert entre autres à tourner les pages. |
 | 📡 **Confirmation par la télémétrie** | En option, une coche verte dans le tableau d'état quand le drone confirme l'état demandé ; une croix rouge et une annonce sinon. |

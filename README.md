@@ -19,7 +19,7 @@ There is nothing to copy or to set by hand on the radio. All the details: [user 
 
 **Try it at once, nothing to install: [the example, in TEST](https://edgetx-switcher.github.io/#demo).**
 
-> 🔒 **Your files and settings never leave your device. Nothing is sent over the Internet.**
+> 🔒 **Your files and settings never leave your device. Nothing is sent over the Internet.** The **Announcements** page downloads its voice engine once, only if you ask for it; your announcements are not sent.
 >
 > The address above is used **only once**, to get the editor, like a download. After that, the editor works with no connection, even in airplane mode. GitHub, which hosts the page, sees that the page was visited; it never sees your files. You can check it yourself: turn off Wi-Fi, then open the editor.
 
@@ -31,7 +31,7 @@ Prefer never to open an Internet address? Download **`EdgeTX-Switcher-Config-App
 | --- | --- |
 | 📄 **Up to 15 pages** | Each page gives the six buttons a new role: flight modes, throttle limiter, LEDs, beeps… |
 | 💡 **LEDs that speak** | Each button lights up in the colour of its function, page by page. |
-| 🔊 **Voice announcements** | The radio announces the setting you choose and the page number. |
+| 🔊 **Voice announcements** | The radio announces the setting you choose and the page number. The editor makes new announcements from a text, with the voice of your choice. |
 | 📊 **Status table** | The bottom of the screen shows the state of important channels in plain words. |
 | ⬅️➡️ **Footer menu** | An extra row of buttons, called up by holding a switch; among other things, it turns the pages. |
 | 📡 **Confirmation by telemetry** | As an option, a green tick in the status table when the drone confirms the requested state; a red cross and an announcement if it does not. |

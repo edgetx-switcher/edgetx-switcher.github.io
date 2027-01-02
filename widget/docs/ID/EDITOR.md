@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Panduan editor
 
-Versi 0.25.1
+Versi 0.26.1
 
 > Panduan ini diterjemahkan dengan bantuan AI dan belum diperiksa oleh penutur asli. Bila ragu, panduan dalam bahasa [Inggris](../EN/EDITOR.md) dan [Prancis](../FR/EDITOR.md) menjadi rujukan. Nama menu EdgeTX tetap dalam bahasa Inggris. Gambar-gambar menampilkan editor dalam bahasa Inggris.
 
@@ -165,7 +165,7 @@ Selesai. Mulai sekarang, buka editor dari ikonnya: jendela hitam tidak diperluka
 
 ### Memastikan tidak ada yang lewat Internet
 
-Setelah pemasangan, matikan Wi-Fi (atau aktifkan mode pesawat), lalu buka editor dari ikonnya: ia bekerja normal. Editor tidak memakai layanan daring: tanpa statistik, tanpa iklan, tanpa akun. Satu-satunya yang dibacanya di Internet adalah nomor versi terbarunya, sebelum setiap penulisan, agar tetap mutakhir. Situs yang memuat halaman editor hanya melihat bahwa halaman dibuka, seperti halaman mana pun; ia tidak pernah melihat berkas Anda.
+Setelah pemasangan, matikan Wi-Fi (atau aktifkan mode pesawat), lalu buka editor dari ikonnya: ia bekerja normal. Editor tidak memakai layanan daring: tanpa statistik, tanpa iklan, tanpa akun. Satu-satunya yang dibacanya di Internet adalah nomor versi terbarunya, sebelum setiap penulisan, agar tetap mutakhir. Situs yang memuat halaman editor hanya melihat bahwa halaman dibuka, seperti halaman mana pun; ia tidak pernah melihat berkas Anda. Halaman Pengumuman juga mengunduh mesin suaranya, satu kali dan atas permintaan Anda; pengumuman Anda tidak dikirim.
 
 ### Tanpa memasang apa pun
 
@@ -460,6 +460,26 @@ Transmitter membaca berkas WAV mono, PCM 16 bit pada 8, 16 atau 32 kHz, atau A-l
 3. **Salin ke /SOUNDS/…** menulis berkas ke folder pengumuman pada struktur, lalu membacanya kembali. Berkas yang sudah ada tidak pernah diganti tanpa persetujuan Anda.
 
 Bila peramban tidak dapat menulis di proyek, suara diunduh: salinlah sendiri.
+
+### Membuat pengumuman
+
+Halaman **Pengumuman** (halaman Model, grup Pengaturan) membuat pengumuman dari teks, dengan suara dari folder pengumuman.
+
+1. **Pilih folder…**: folder di perangkat Anda yang berisi pengumuman dari satu suara saja, sekitar sepuluh jika bisa. Folder harus di luar proyek dan transmitter. Tanpa suara sendiri, gunakan **Suara bebas yang disediakan**.
+2. **Analisis suara**: pertama kali, mesin suara untuk bahasa itu diunduh (86 sampai 200 MB) lalu tetap di perangkat Anda. Tekan lagi bila isi folder berubah.
+3. Tulis **Teks**, lalu **Buat 3 rekaman**. Dengarkan; **Buat 3 rekaman baru** memberi yang lain. Atur jeda, nada, kecepatan, dan volume bila perlu.
+4. **Simpan rekaman** menyimpan berkas di folder. Rekaman yang tidak disimpan tidak ditulis di mana pun.
+
+- “/” atau koma menandai jeda; kata dengan HURUF BESAR diucapkan dengan tekanan;
+- angka dibaca otomatis. Jika sebuah kata salah diucapkan, tulis sesuai bunyinya di **Diucapkan**.
+- **Salin sebagian pengumuman** menyimpan sebagian pengumuman yang sudah ada, agar “OSD 2” dan “OSD 3” dimulai persis seperti “OSD 1”. Pilih pengumuman di folder, tulis isinya jika belum terisi, lalu atur bagian berwarna dengan kedua pegangan. Bagian itu diambil apa adanya. Jika sambungannya terdengar, atur **Awal bagian yang disimpan** dan **Akhir bagian yang disimpan**;
+- nama pengumuman dibatasi 8 karakter, seperti di menu EdgeTX.
+
+Untuk sebuah tombol: **Pengumuman saya…**. Hanya pengumuman yang dipilih disalin ke proyek.
+
+> ⚠️ Gunakan hanya suara Anda sendiri, suara bebas, atau suara orang yang sudah setuju, dan jangan sebarkan pengumuman tanpa hak ini.
+
+Tersedia dalam bahasa Inggris, Italia, Jerman, Portugis, Prancis, dan Spanyol. Perlu aplikasi terpasang atau halaman resmi. Di iPhone, iPad, dan Firefox, pengumuman tetap di aplikasi: **Tambah pengumuman…** dan **Ekspor (zip)** menggantikan folder.
 
 ## Mode sentuh dan bilah atas
 
@@ -1094,7 +1114,7 @@ Di Mac, Ctrl adalah tombol ⌘.
 
 ## Pertanyaan yang sering diajukan
 
-**Apakah perlu sambungan Internet?** Tidak untuk bekerja: editor berjalan sepenuhnya di perangkat Anda, dan skrip EdgeTX Switcher yang dipasangnya adalah yang dibawanya. Sebelum menulis, ia hanya membaca nomor versi terbarunya di Internet, untuk memperbarui diri bila perlu; tidak ada yang dikirim. Tanpa sambungan, ia tetap menulis dan memberitahukannya.
+**Apakah perlu sambungan Internet?** Tidak untuk bekerja: editor berjalan sepenuhnya di perangkat Anda, dan skrip EdgeTX Switcher yang dipasangnya adalah yang dibawanya. Sebelum menulis, ia hanya membaca nomor versi terbarunya di Internet, untuk memperbarui diri bila perlu; tidak ada yang dikirim. Tanpa sambungan, ia tetap menulis dan memberitahukannya. Halaman Pengumuman juga mengunduh mesin suaranya, satu kali dan atas permintaan Anda; pengumuman Anda tidak dikirim.
 
 
 **Berkas saya tidak muncul di transmitter.** Periksa apakah ia ada di `/SCRIPTS/SWPAGE/` dan bernama persis sama dengan modelnya, lalu nyalakan ulang transmitter.

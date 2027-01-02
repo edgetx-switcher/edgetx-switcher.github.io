@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handbuch des Editors
 
-Version 0.25.1
+Version 0.26.1
 
 > Dieses Handbuch wurde mit KI-Unterstützung übersetzt und nicht von Muttersprachlern geprüft. Im Zweifel gelten die Handbücher auf [Englisch](../EN/EDITOR.md) und [Französisch](../FR/EDITOR.md). Die Namen der EdgeTX-Menüs bleiben englisch. Die Bilder zeigen den Editor auf Englisch.
 
@@ -165,7 +165,7 @@ Das war es. Ab jetzt öffnen Sie den Editor über sein Symbol: Das schwarze Fens
 
 ### Prüfen, dass nichts über das Internet geht
 
-Schalten Sie nach der Installation das WLAN aus (oder den Flugmodus ein) und öffnen Sie den Editor über sein Symbol: Er arbeitet normal. Der Editor nutzt keinen Online-Dienst: keine Statistik, keine Werbung, kein Konto. Er liest im Internet nur die Nummer seiner neuesten Version, vor jedem Schreiben, um aktuell zu bleiben. Der Server der Editorseite sieht nur, dass die Seite geöffnet wurde, wie bei jeder Seite; Ihre Dateien sieht er nie.
+Schalten Sie nach der Installation das WLAN aus (oder den Flugmodus ein) und öffnen Sie den Editor über sein Symbol: Er arbeitet normal. Der Editor nutzt keinen Online-Dienst: keine Statistik, keine Werbung, kein Konto. Er liest im Internet nur die Nummer seiner neuesten Version, vor jedem Schreiben, um aktuell zu bleiben. Der Server der Editorseite sieht nur, dass die Seite geöffnet wurde, wie bei jeder Seite; Ihre Dateien sieht er nie. Die Seite Ansagen lädt außerdem einmalig und auf Ihren Wunsch ihr Sprachmodul herunter; Ihre Ansagen werden nicht gesendet.
 
 ### Ohne etwas zu installieren
 
@@ -460,6 +460,26 @@ Die Fernsteuerung liest WAV-Dateien in Mono, PCM 16 Bit mit 8, 16 oder 32 kHz, o
 3. **Nach /SOUNDS/… kopieren** schreibt die Datei in den Ansagenordner der Struktur und liest sie dann zurück. Eine vorhandene Datei wird nie ohne Ihre Zustimmung ersetzt.
 
 Kann der Browser im Projekt nicht schreiben, wird der Ton heruntergeladen: Kopieren Sie ihn selbst.
+
+### Ansagen erstellen
+
+Die Seite **Ansagen** (Seite Modell, Gruppe Einstellungen) erstellt eine Ansage aus einem Text, mit der Stimme eines Ansagen-Ordners.
+
+1. **Ordner wählen…**: ein Ordner Ihres Geräts mit den Ansagen einer einzigen Stimme, möglichst etwa zehn. Er muss außerhalb des Projekts und der Fernsteuerung liegen. Ohne eigene Stimme nehmen Sie **Die mitgelieferte freie Stimme**.
+2. **Stimme analysieren**: Beim ersten Mal wird das Sprachmodul der Sprache heruntergeladen (86 bis 200 MB) und bleibt dann auf Ihrem Gerät. Drücken Sie erneut, wenn sich der Inhalt des Ordners ändert.
+3. Schreiben Sie den **Text** und drücken Sie **3 Aufnahmen erstellen**. Hören Sie sie an; **3 neue Aufnahmen** liefert weitere. Stellen Sie bei Bedarf Pausen, Tonhöhe, Tempo und Lautstärke ein.
+4. **Aufnahme behalten** speichert die Datei im Ordner. Nicht behaltene Aufnahmen werden nirgends geschrieben.
+
+- „/“ oder ein Komma setzt eine Pause; ein Wort in GROSSBUCHSTABEN wird betont;
+- Zahlen werden automatisch gelesen. Wird ein Wort schlecht gesprochen, schreiben Sie es unter **Aussprache** so, wie es klingt.
+- **Ansage teilweise übernehmen** behält einen Teil einer vorhandenen Ansage, damit „OSD 2“ und „OSD 3“ genau wie „OSD 1“ beginnen. Wählen Sie die Ansage im Ordner, schreiben Sie, was sie sagt, falls noch nicht ausgefüllt, und stellen Sie den farbigen Teil mit den beiden Griffen ein. Dieser Teil wird unverändert übernommen. Ist der Übergang hörbar, passen Sie **Anfang des behaltenen Teils** und **Ende des behaltenen Teils** an;
+- der Name einer Ansage ist auf 8 Zeichen begrenzt, wie in den Menüs von EdgeTX.
+
+Für eine Taste: **Meine Ansagen…**. Nur die gewählte Ansage wird in das Projekt kopiert.
+
+> ⚠️ Verwenden Sie nur Ihre eigene Stimme, eine freie Stimme oder die einer Person, die zugestimmt hat, und geben Sie Ansagen ohne dieses Recht nicht weiter.
+
+Verfügbar auf Deutsch, Englisch, Französisch, Italienisch, Portugiesisch und Spanisch. Nötig ist die installierte Anwendung oder die offizielle Seite. Auf iPhone, iPad und in Firefox bleiben die Ansagen in der Anwendung: **Ansagen hinzufügen…** und **Exportieren (zip)** ersetzen den Ordner.
 
 ## Touch-Modus und die obere Leiste
 
@@ -1094,7 +1114,7 @@ Auf einem Mac ist Ctrl die Taste ⌘.
 
 ## Häufige Fragen
 
-**Ist eine Internetverbindung nötig?** Zum Arbeiten nicht: Der Editor läuft vollständig auf Ihrem Gerät, und das Skript EdgeTX Switcher, das er installiert, bringt er selbst mit. Vor dem Schreiben liest er im Internet nur die Nummer seiner neuesten Version, um sich bei Bedarf zu aktualisieren; gesendet wird nichts. Ohne Verbindung schreibt er trotzdem und sagt es.
+**Ist eine Internetverbindung nötig?** Zum Arbeiten nicht: Der Editor läuft vollständig auf Ihrem Gerät, und das Skript EdgeTX Switcher, das er installiert, bringt er selbst mit. Vor dem Schreiben liest er im Internet nur die Nummer seiner neuesten Version, um sich bei Bedarf zu aktualisieren; gesendet wird nichts. Ohne Verbindung schreibt er trotzdem und sagt es. Die Seite Ansagen lädt außerdem einmalig und auf Ihren Wunsch ihr Sprachmodul herunter; Ihre Ansagen werden nicht gesendet.
 
 
 **Meine Datei erscheint nicht auf der Fernsteuerung.** Prüfen Sie, ob sie in `/SCRIPTS/SWPAGE/` liegt und genau den Namen des Modells trägt, und starten Sie die Fernsteuerung neu.

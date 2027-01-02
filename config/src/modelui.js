@@ -222,12 +222,13 @@ function MODELUI(env){
   const chip = (x) => h('span', {class:'mvref' + (x && x.ref ? ' link' : ''), text:x ? x.t : '—', on:x && x.ref ? {click:() => go(x.ref)} : null});
   const secTitle = (k) => t('s' + k[0].toUpperCase() + k.slice(1));
   /* the tabs, by theme; each has its pictogram (alone on a small screen, with the name of the one shown) */
-  const GROUPS = [['mvG_try', ['test', 'ground']], ['mvG_ctl', ['wire', 'link', 'fc', 'sw', 'ls']], ['mvG_mix', ['inputs', 'channels', 'out']], ['mvG_fly', ['fm', 'gv', 'sf']], ['mvG_set', ['scr', 'more', 'radio']], ['mvG_file', ['all', 'check']]];
+  const GROUPS = [['mvG_try', ['test', 'ground']], ['mvG_ctl', ['wire', 'link', 'fc', 'sw', 'ls']], ['mvG_mix', ['inputs', 'channels', 'out']], ['mvG_fly', ['fm', 'gv', 'sf']], ['mvG_set', ['scr', 'ann', 'more', 'radio']], ['mvG_file', ['all', 'check']]];
   const P1 = (d, x) => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="' + d + '"/>' + (x || '') + '</svg>';
   const dot = (x, y, q) => '<circle cx="' + x + '" cy="' + y + '" r="' + (q || 2) + '" fill="currentColor"/>';
   const ICON = {
     test:P1('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', '<path fill="currentColor" d="M10 8l6 4-6 4z"/>'),
     ground:P1('M9 4H6v17h12V4h-3M9 3h6v3H9zM9 13l2 2 4-4.500'),
+    ann:P1('M4 10v4h3l5 4V6L7 10zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11'),
     wire:P1('M6 8.500v3c0 3 2 4 5 4h2c3 0 5 1 5 4', '<g fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="5.500" r="2.800"/></g>' + dot(18, 20, 2.6)),
     link:P1('M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500'),
     fc:P1('M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4'),
@@ -246,10 +247,10 @@ function MODELUI(env){
     check:P1('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 11l2 2 4-4')
   };
   const SECS = GROUPS.flatMap(g => g[1]);
-  const BASIC = ['test', 'ground', 'wire', 'link', 'fc', 'sw', 'scr', 'more', 'radio', 'check'];
+  const BASIC = ['test', 'ground', 'wire', 'link', 'fc', 'sw', 'scr', 'ann', 'more', 'radio', 'check'];
   const TOUCH = {ls:() => V.edits.size, inputs:() => V.g.inp.size, channels:() => V.g.mix.size, out:() => V.g.out.size, fm:() => V.g.fm.size, gv:() => V.g.gv.size, sf:() => V.g.sf.size};
   const touched = (k) => !!(TOUCH[k] && TOUCH[k]());
-  const SECKEY = {wire:'sWire', fc:'sFc', channels:'sChannels', link:'sLink', ground:'sGround', test:'sTest', ls:'sLs', inputs:'sInputs', gv:'sGv', fm:'sFm', sf:'sSf', sw:'sSw', out:'sOut', scr:'sScr', more:'sMore', radio:'sRadio', all:'sAll', check:'sCheck'};
+  const SECKEY = {wire:'sWire', fc:'sFc', channels:'sChannels', link:'sLink', ground:'sGround', test:'sTest', ls:'sLs', inputs:'sInputs', gv:'sGv', fm:'sFm', sf:'sSf', sw:'sSw', out:'sOut', scr:'sScr', ann:'sAnn', more:'sMore', radio:'sRadio', all:'sAll', check:'sCheck'};
 
   /* ---------- entering / leaving ---------- */
   async function open(){
@@ -571,6 +572,7 @@ function MODELUI(env){
         h('div', {}, pick(t('mvSwTypes'), s.type)), E && /^S[A-Z]$/.test(s.name) && (s.type === '2POS' || s.type === '3POS') ? warnSel(s) : s.warn && s.warn !== 'none' ? h('div', {class:'mvbits', text:t('mvSwStart', {p:pick(t('mvSwPos'), s.warn)})}) : null,
         Er && /^S[A-Z]$/.test(s.name) ? nameLine(s.name) : null, usedSw(o, s.name))), potsAndTrims(o)];
     },
+    ann:() => env.vox(),
     scr(o){
       const E = V.edit && canSections(), sd = (o.model && o.model.screenData) || {}, busy = isBusy();
       const LN = SCR_LN();

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuale dell'editor
 
-Versione 0.25.1
+Versione 0.26.1
 
 > Questo manuale è stato tradotto con l’aiuto dell’IA e non è stato rivisto da un madrelingua. In caso di dubbio fanno fede i manuali in [inglese](../EN/EDITOR.md) e in [francese](../FR/EDITOR.md). I nomi dei menu di EdgeTX restano in inglese. Le immagini mostrano l’editor in inglese.
 
@@ -165,7 +165,7 @@ Su un Mac può installarlo anche Safari (menu **File** > **Add to Dock**), ma so
 
 ### Controllare che nulla passi su Internet
 
-Dopo l'installazione, spegnete il Wi-Fi (o attivate la modalità aereo), poi aprite l'editor dalla sua icona: funziona normalmente. L'editor non usa alcun servizio online: niente statistiche, pubblicità o account. L'unica cosa che legge su Internet è il numero della sua ultima versione, prima di ogni scrittura, per restare aggiornato. Il sito che ospita la pagina dell'editor vede solo che la pagina è stata aperta, come qualsiasi pagina; non vede mai i vostri file.
+Dopo l'installazione, spegnete il Wi-Fi (o attivate la modalità aereo), poi aprite l'editor dalla sua icona: funziona normalmente. L'editor non usa alcun servizio online: niente statistiche, pubblicità o account. L'unica cosa che legge su Internet è il numero della sua ultima versione, prima di ogni scrittura, per restare aggiornato. Il sito che ospita la pagina dell'editor vede solo che la pagina è stata aperta, come qualsiasi pagina; non vede mai i vostri file. La pagina Annunci scarica anche il suo motore vocale, una sola volta e su vostra richiesta; i vostri annunci non vengono inviati.
 
 ### Senza installare nulla
 
@@ -460,6 +460,26 @@ La radio legge file WAV in mono, PCM a 16 bit a 8, 16 o 32 kHz, oppure A-law o �
 3. **Copia in /SOUNDS/…** scrive il file nella cartella degli annunci della struttura, poi lo rilegge. Un file esistente non viene mai sostituito senza il vostro consenso.
 
 Se il browser non può scrivere nel progetto, il suono viene scaricato: copiatelo voi.
+
+### Creare annunci
+
+La pagina **Annunci** (pagina Modello, gruppo Impostazioni) crea un annuncio da un testo, con la voce di una cartella di annunci.
+
+1. **Scegliere la cartella…**: una cartella del vostro dispositivo con gli annunci di una sola voce, una decina se possibile. Deve essere fuori dal progetto e dalla radio. Senza una voce vostra, usate **La voce libera fornita**.
+2. **Analizzare la voce**: la prima volta viene scaricato il motore vocale della lingua (da 86 a 200 MB), che resta sul vostro dispositivo. Premete di nuovo quando cambia il contenuto della cartella.
+3. Scrivete il **Testo**, poi **Creare 3 prove**. Ascoltatele; **Creare 3 nuove prove** ne dà altre. Regolate se serve pause, tono, velocità e volume.
+4. **Tenere la prova** salva il file nella cartella. Le prove non tenute non vengono scritte da nessuna parte.
+
+- «/» o una virgola segna una pausa; una parola in MAIUSCOLO viene detta con insistenza;
+- i numeri vengono letti automaticamente. Se una parola è detta male, scrivetela come si sente in **Si pronuncia**.
+- **Copiare parte di un annuncio** conserva una parte di un annuncio esistente, perché «OSD 2» e «OSD 3» comincino esattamente come «OSD 1». Scegliete l'annuncio nella cartella, scrivete che cosa dice se non è già compilato, poi regolate la parte colorata con le due maniglie. Quella parte è ripresa tale e quale. Se la giunzione si sente, regolate **Inizio della parte tenuta** e **Fine della parte tenuta**;
+- il nome di un annuncio è limitato a 8 caratteri, come nei menu di EdgeTX.
+
+Per dare l'annuncio a un pulsante: **I miei annunci…**. Solo l'annuncio scelto viene copiato nel progetto.
+
+> ⚠️ Usate solo la vostra voce, una voce libera o quella di una persona che è d'accordo, e non diffondete annunci senza questo diritto.
+
+Disponibile in francese, inglese, italiano, portoghese, spagnolo e tedesco. Serve l'applicazione installata o la pagina ufficiale. Su iPhone, iPad e Firefox gli annunci restano nell'applicazione: **Aggiungere annunci…** e **Esportare (zip)** sostituiscono la cartella.
 
 ## Il modo tattile e la barra superiore
 
@@ -1094,7 +1114,7 @@ Su un Mac, Ctrl è il tasto ⌘.
 
 ## Domande frequenti
 
-**Serve una connessione a Internet?** Non per lavorare: l'editor funziona interamente sul vostro dispositivo, e lo script EdgeTX Switcher che installa è quello che porta con sé. Prima di scrivere, legge su Internet solo il numero della sua ultima versione, per aggiornarsi se serve; non viene inviato nulla. Senza connessione, scrive comunque e lo dice.
+**Serve una connessione a Internet?** Non per lavorare: l'editor funziona interamente sul vostro dispositivo, e lo script EdgeTX Switcher che installa è quello che porta con sé. Prima di scrivere, legge su Internet solo il numero della sua ultima versione, per aggiornarsi se serve; non viene inviato nulla. Senza connessione, scrive comunque e lo dice. La pagina Annunci scarica anche il suo motore vocale, una sola volta e su vostra richiesta; i vostri annunci non vengono inviati.
 
 
 **Il mio file non compare sulla radio.** Controllate che sia in `/SCRIPTS/SWPAGE/`, che abbia esattamente il nome del modello, poi riavviate la radio.

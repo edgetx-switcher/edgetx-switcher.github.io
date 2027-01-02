@@ -4,7 +4,8 @@
 
 Your files and settings never leave your computer. Nothing is sent over the Internet.
 This folder holds the whole tool (index.html) and a small launcher that runs it on
-this computer only. No Internet connection is needed, now or later.
+this computer only. No Internet connection is needed, now or later: only the
+Announcements page downloads its voice engine, once, if you ask for it.
 
 Tip: the easiest way is often the editor page, https://edgetx-switcher.github.io/
 Used once, it installs the same tool on your device in two taps, and it then works
@@ -59,6 +60,7 @@ Vos fichiers et vos réglages ne quittent jamais votre ordinateur. Rien n'est en
 sur Internet. Ce dossier contient tout l'outil (index.html) et un petit lanceur qui le
 fait fonctionner sur cet ordinateur seulement. Aucune connexion Internet n'est
 nécessaire, ni maintenant ni plus tard.
+Seule la page Annonces télécharge son moteur vocal, une fois, si vous le demandez.
 
 Conseil : le plus simple est souvent la page de l'éditeur,
 https://edgetx-switcher.github.io/ . Utilisée une seule fois, elle installe le même

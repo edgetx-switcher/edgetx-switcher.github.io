@@ -10,6 +10,7 @@ loader           1  node test/loader.js
 regroup          1  node test/regroup.js
 global           1  node test/global_removed.js
 model            1  node test/model.js
+vox              6  node test/vox.js
 screens          1  node test/screens.js
 modelread        1  node test/modelread.js
 modelsim        26  node test/modelsim.js
@@ -156,6 +157,14 @@ ui54:after      20  python3 test/ui54.py after
 ui54:place      30  python3 test/ui54.py place
 ui54:later       25  python3 test/ui54.py later
 ui54:look        50  python3 test/ui54.py look
+ui55:folder       8  python3 test/ui55.py folder
+ui55:voice       12  python3 test/ui55.py voice
+ui55:make        14  python3 test/ui55.py make
+ui55:like         22  python3 test/ui55.py like
+ui55:name          8  python3 test/ui55.py name
+ui55:use         10  python3 test/ui55.py use
+ui55:inapp       12  python3 test/ui55.py inapp
+ui55:look        60  python3 test/ui55.py look
 render         124  python3 test/render.py
 uiinstall       75  python3 test/uiinstall.py
 app_pwa          6  python3 test/app_pwa.py

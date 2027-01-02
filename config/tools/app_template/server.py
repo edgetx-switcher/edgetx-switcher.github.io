@@ -15,6 +15,16 @@ FILES = {
     "/icon-192.png": ("icon-192.png", "image/png"),
     "/icon-512.png": ("icon-512.png", "image/png"),
     "/icon-maskable.png": ("icon-maskable.png", "image/png"),
+    "/voice/worker.js": ("voice/worker.js", "text/javascript; charset=utf-8"),
+    "/voice/ort.wasm.min.js": ("voice/ort.wasm.min.js", "text/javascript; charset=utf-8"),
+    "/voice/ort-wasm-simd-threaded.mjs": ("voice/ort-wasm-simd-threaded.mjs", "text/javascript; charset=utf-8"),
+    "/voice/ort-wasm-simd-threaded.wasm": ("voice/ort-wasm-simd-threaded.wasm", "application/wasm"),
+    "/voice/free-fr.wav": ("voice/free-fr.wav", "audio/wav"),
+    "/voice/free-en.wav": ("voice/free-en.wav", "audio/wav"),
+    "/voice/free-de.wav": ("voice/free-de.wav", "audio/wav"),
+    "/voice/free-es.wav": ("voice/free-es.wav", "audio/wav"),
+    "/voice/free-it.wav": ("voice/free-it.wav", "audio/wav"),
+    "/voice/free-pt.wav": ("voice/free-pt.wav", "audio/wav"),
 }
 
 def french():

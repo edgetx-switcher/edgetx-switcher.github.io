@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manual do editor
 
-Versão 0.25.1
+Versão 0.26.1
 
 > Este manual foi traduzido com ajuda de IA e não foi revisto por um falante nativo. Em caso de dúvida, os manuais em [inglês](../EN/EDITOR.md) e em [francês](../FR/EDITOR.md) são a referência. Os nomes dos menus do EdgeTX ficam em inglês. As imagens mostram o editor em inglês.
 
@@ -165,7 +165,7 @@ Num Mac, o Safari também o pode instalar (menu **Ficheiro** > **Add to Dock**),
 
 ### Verificar que nada passa pela Internet
 
-Depois de instalar, desligue o Wi-Fi (ou ative o modo de avião) e abra o editor pelo ícone: funciona normalmente. O editor não usa nenhum serviço em linha: sem estatísticas, sem publicidade, sem conta. A única coisa que lê na Internet é o número da sua última versão, antes de cada escrita, para se manter atualizado. O site que aloja a página do editor só vê que a página foi aberta, como qualquer página; nunca vê os seus ficheiros.
+Depois de instalar, desligue o Wi-Fi (ou ative o modo de avião) e abra o editor pelo ícone: funciona normalmente. O editor não usa nenhum serviço em linha: sem estatísticas, sem publicidade, sem conta. A única coisa que lê na Internet é o número da sua última versão, antes de cada escrita, para se manter atualizado. O site que aloja a página do editor só vê que a página foi aberta, como qualquer página; nunca vê os seus ficheiros. A página Anúncios transfere também o seu motor de voz, uma só vez e a seu pedido; os seus anúncios não são enviados.
 
 ### Sem instalar nada
 
@@ -460,6 +460,26 @@ O rádio lê ficheiros WAV em mono, PCM 16 bits a 8, 16 ou 32 kHz, ou A-law ou �
 3. **Copiar para /SOUNDS/…** escreve o ficheiro na pasta de anúncios da estrutura e volta a lê-lo. Um ficheiro existente nunca é substituído sem o seu acordo.
 
 Se o navegador não puder escrever no projeto, o som é transferido: copie-o você mesmo.
+
+### Criar anúncios
+
+A página **Anúncios** (página Modelo, grupo Definições) cria um anúncio a partir de um texto, com a voz de uma pasta de anúncios.
+
+1. **Escolher a pasta…**: uma pasta do seu dispositivo com os anúncios de uma só voz, uma dezena se possível. Tem de estar fora do projeto e do rádio. Sem voz sua, use **A voz livre fornecida**.
+2. **Analisar a voz**: na primeira vez, o motor de voz do idioma é transferido (86 a 200 MB) e fica no seu dispositivo. Carregue de novo quando o conteúdo da pasta mudar.
+3. Escreva o **Texto** e carregue em **Criar 3 versões**. Ouça-as; **Criar 3 novas versões** dá outras. Ajuste, se necessário, as pausas, o tom, a velocidade e o volume.
+4. **Guardar a versão** grava o ficheiro na pasta. As versões não guardadas não são escritas em lado nenhum.
+
+- «/» ou uma vírgula marca uma pausa; uma palavra em MAIÚSCULAS é dita com insistência;
+- os números são lidos automaticamente. Se uma palavra for mal dita, escreva-a como se ouve em **Pronuncia-se**.
+- **Copiar parte de um anúncio** mantém uma parte de um anúncio existente, para que «OSD 2» e «OSD 3» comecem exatamente como «OSD 1». Escolha o anúncio na pasta, escreva o que diz se ainda não estiver preenchido e ajuste a parte a cores com as duas pegas. Essa parte é retomada tal como está. Se a junção se ouvir, ajuste **Início da parte mantida** e **Fim da parte mantida**;
+- o nome de um anúncio está limitado a 8 caracteres, como nos menus do EdgeTX.
+
+Para dar o anúncio a um botão: **Os meus anúncios…**. Só o anúncio escolhido é copiado para o projeto.
+
+> ⚠️ Use apenas a sua voz, uma voz livre ou a de uma pessoa que deu o seu acordo, e não divulgue anúncios sem este direito.
+
+Disponível em alemão, espanhol, francês, inglês, italiano e português. Requer a aplicação instalada ou a página oficial. No iPhone, no iPad e no Firefox, os anúncios ficam na aplicação: **Adicionar anúncios…** e **Exportar (zip)** substituem a pasta.
 
 ## O modo tátil e a barra superior
 
@@ -1094,7 +1114,7 @@ Num Mac, Ctrl é a tecla ⌘.
 
 ## Perguntas frequentes
 
-**É precisa uma ligação à Internet?** Não para trabalhar: o editor funciona inteiramente no seu dispositivo, e o script EdgeTX Switcher que instala é o que traz consigo. Antes de escrever, só lê na Internet o número da sua última versão, para se atualizar se for preciso; nada é enviado. Sem ligação, escreve na mesma e di-lo.
+**É precisa uma ligação à Internet?** Não para trabalhar: o editor funciona inteiramente no seu dispositivo, e o script EdgeTX Switcher que instala é o que traz consigo. Antes de escrever, só lê na Internet o número da sua última versão, para se atualizar se for preciso; nada é enviado. Sem ligação, escreve na mesma e di-lo. A página Anúncios transfere também o seu motor de voz, uma só vez e a seu pedido; os seus anúncios não são enviados.
 
 
 **O meu ficheiro não aparece no rádio.** Verifique que está em `/SCRIPTS/SWPAGE/`, que tem exatamente o nome do modelo, e depois reinicie o rádio.

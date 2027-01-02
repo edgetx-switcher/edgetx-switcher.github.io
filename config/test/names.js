@@ -3,9 +3,9 @@
 'use strict';
 const fs = require('fs'), path = require('path'), acorn = require('../third_party/acorn/acorn.js');
 /* given by the browser and by JavaScript; a name to add here is a name to check by hand */
-const KNOWN = new Set(('AbortController CSS Array ArrayBuffer BigInt Blob Boolean DataView Date Error Event FileReader Float32Array Function Image Infinity JSON Map Math NaN Number Object Path2D Promise Proxy RangeError Reflect ' +
+const KNOWN = new Set(('AbortController CSS Array ArrayBuffer BigInt Blob Boolean DataView Date Error Event FileReader Float32Array Float64Array Function Image Infinity JSON Map Math NaN Number Object Path2D Promise Proxy RangeError Reflect ' +
   'RegExp ResizeObserver MutationObserver Response Set SpeechSynthesisUtterance String Symbol SyntaxError TextDecoder TextEncoder TypeError URL Uint16Array Uint32Array Uint8Array WeakMap addEventListener arguments atob ' +
-  'DOMException File IDBKeyRange caches cancelAnimationFrame clearInterval clearTimeout createImageBitmap document fetch getComputedStyle indexedDB innerHeight innerWidth isFinite isNaN localStorage location matchMedia navigator ' +
+  'DOMException File IDBKeyRange Worker caches cancelAnimationFrame clearInterval clearTimeout createImageBitmap crypto document fetch getComputedStyle indexedDB innerHeight innerWidth isFinite isNaN localStorage location matchMedia navigator ' +
   'parseFloat parseInt performance queueMicrotask requestAnimationFrame screen self setInterval setTimeout speechSynthesis undefined window CloseWatcher CompressionStream DecompressionStream IntersectionObserver ' +
   'KeyboardEvent ErrorEvent HTMLDocument eval history prompt').split(' '));
 function check(src){

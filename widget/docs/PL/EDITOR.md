@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Instrukcja edytora
 
-Wersja 0.25.1
+Wersja 0.26.1
 
 > Ta instrukcja została przetłumaczona z pomocą AI i nie była sprawdzona przez native speakera. W razie wątpliwości wiążące są instrukcje po [angielsku](../EN/EDITOR.md) i [francusku](../FR/EDITOR.md). Nazwy menu EdgeTX pozostają po angielsku. Obrazy pokazują edytor po angielsku.
 
@@ -165,7 +165,7 @@ To wszystko. Od teraz otwieraj edytor z jego ikony: czarne okno nie jest już po
 
 ### Sprawdzenie, że nic nie idzie przez internet
 
-Po instalacji wyłącz Wi-Fi (lub włącz tryb samolotowy) i otwórz edytor z jego ikony: działa normalnie. Edytor nie używa żadnej usługi internetowej: bez statystyk, reklam i konta. W internecie czyta tylko numer swojej najnowszej wersji, przed każdym zapisem, aby być na bieżąco. Serwis ze stroną edytora widzi tylko, że strona została otwarta, jak każda strona; nigdy nie widzi twoich plików.
+Po instalacji wyłącz Wi-Fi (lub włącz tryb samolotowy) i otwórz edytor z jego ikony: działa normalnie. Edytor nie używa żadnej usługi internetowej: bez statystyk, reklam i konta. W internecie czyta tylko numer swojej najnowszej wersji, przed każdym zapisem, aby być na bieżąco. Serwis ze stroną edytora widzi tylko, że strona została otwarta, jak każda strona; nigdy nie widzi twoich plików. Strona Komunikaty pobiera też swój moduł głosowy, jednorazowo i na Twoje żądanie; komunikaty nie są wysyłane.
 
 ### Bez instalowania czegokolwiek
 
@@ -460,6 +460,26 @@ Aparatura czyta pliki WAV mono, PCM 16 bitów przy 8, 16 lub 32 kHz albo A-law l
 3. **Kopiuj do /SOUNDS/…** zapisuje plik w folderze komunikatów struktury, a potem go odczytuje. Istniejący plik nigdy nie jest zastępowany bez twojej zgody.
 
 Jeśli przeglądarka nie może zapisywać w projekcie, dźwięk jest pobierany: skopiuj go samodzielnie.
+
+### Tworzenie komunikatów
+
+Strona **Komunikaty** (strona Model, grupa Ustawienia) tworzy komunikat z tekstu, głosem z folderu komunikatów.
+
+1. **Wybierz folder…**: folder na Twoim urządzeniu z komunikatami jednego głosu, najlepiej około dziesięciu. Musi być poza projektem i aparaturą. Jeśli nie masz własnego głosu, użyj opcji **Dołączony wolny głos**.
+2. **Przeanalizuj głos**: za pierwszym razem pobierany jest moduł głosowy języka (od 86 do 200 MB), który pozostaje na urządzeniu. Naciśnij ponownie, gdy zmieni się zawartość folderu.
+3. Napisz **Tekst**, potem naciśnij **Utwórz wersje (3)**. Posłuchaj ich; **Utwórz nowe wersje (3)** daje kolejne. W razie potrzeby ustaw pauzy, wysokość, szybkość i głośność.
+4. **Zachowaj wersję** zapisuje plik w folderze. Wersje niezachowane nie są nigdzie zapisywane.
+
+- „/” lub przecinek oznacza pauzę; słowo WIELKIMI LITERAMI jest wymawiane z naciskiem;
+- liczby są czytane automatycznie. Jeśli słowo jest źle wymawiane, napisz je w polu **Wymowa** tak, jak brzmi.
+- **Skopiuj część komunikatu** zachowuje część istniejącego komunikatu, aby „OSD 2” i „OSD 3” zaczynały się dokładnie jak „OSD 1”. Wybierz komunikat w folderze, napisz, co mówi, jeśli pole jest puste, a potem ustaw kolorowy fragment dwoma uchwytami. Ten fragment jest przejmowany bez zmian. Jeśli słychać połączenie, dostosuj **Początek zachowanego fragmentu** i **Koniec zachowanego fragmentu**;
+- nazwa komunikatu może mieć najwyżej 8 znaków, jak w menu EdgeTX.
+
+Dla przycisku: **Moje komunikaty…**. Do projektu kopiowany jest tylko wybrany komunikat.
+
+> ⚠️ Używaj tylko własnego głosu, głosu wolnego lub głosu osoby, która wyraziła zgodę, i nie rozpowszechniaj komunikatów bez tego prawa.
+
+Dostępne po angielsku, francusku, hiszpańsku, niemiecku, portugalsku i włosku. Wymaga zainstalowanej aplikacji lub oficjalnej strony. Na iPhonie, iPadzie i w Firefoksie komunikaty pozostają w aplikacji: **Dodaj komunikaty…** i **Eksportuj (zip)** zastępują folder.
 
 ## Tryb dotykowy i górny pasek
 
@@ -1094,7 +1114,7 @@ Na Macu Ctrl to klawisz ⌘.
 
 ## Częste pytania
 
-**Czy potrzebne jest połączenie z Internetem?** Nie do pracy: edytor działa w całości na twoim urządzeniu, a skrypt EdgeTX Switcher, który instaluje, ma w sobie. Przed zapisem czyta z Internetu tylko numer swojej najnowszej wersji, aby w razie potrzeby się zaktualizować; nic nie jest wysyłane. Bez połączenia i tak zapisuje i o tym informuje.
+**Czy potrzebne jest połączenie z Internetem?** Nie do pracy: edytor działa w całości na twoim urządzeniu, a skrypt EdgeTX Switcher, który instaluje, ma w sobie. Przed zapisem czyta z Internetu tylko numer swojej najnowszej wersji, aby w razie potrzeby się zaktualizować; nic nie jest wysyłane. Bez połączenia i tak zapisuje i o tym informuje. Strona Komunikaty pobiera też swój moduł głosowy, jednorazowo i na Twoje żądanie; komunikaty nie są wysyłane.
 
 
 **Mój plik nie pojawia się w aparaturze.** Sprawdź, czy jest w `/SCRIPTS/SWPAGE/` i ma dokładnie nazwę modelu, potem uruchom aparaturę ponownie.

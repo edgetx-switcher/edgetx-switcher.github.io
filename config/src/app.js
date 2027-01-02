@@ -335,9 +335,9 @@ function soundsUsed(cfg){
   return [...out].filter(Boolean);
 }
 /* choose a sound for a button: check, convert if needed, name, copy into the announcement folder of the structure */
-async function pickSound(setName, current, fromStruct){
+async function pickSound(setName, current, fromStruct, given){
   if (!Struct.ok()){ toast(t('sndPickNoStruct')); return; }
-  let file = fromStruct;
+  let file = fromStruct || given;
   if (!file){ file = await new Promise(res => { const inp = h('input', {type:'file', accept:'audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac', hidden:true, on:{change:() => res(inp.files[0] || null)}}); document.body.append(inp); inp.click(); setTimeout(() => inp.remove(), 60000); }); }
   if (!file) return;
   let ab = await file.arrayBuffer(); const w = wavInfo(ab), conv = !wavOk(w);
@@ -362,7 +362,7 @@ async function pickSound(setName, current, fromStruct){
   const r = await dialog(fromStruct ? t('sndConvTitle') : t('sndTitle'), body, [{l:t('cancel'), v:null}, {l:canWrite ? t('sndCopy', {dir}) : t('sndDownload'), v:() => inp.value.trim(), pri:true}]);
   if (!r) return;
   const p = dir + r + '.wav';
-  if (!U.soundNameOk(r) || /[^A-Za-z0-9_\-.]/.test(r) || p.length > 42){ toast(t('sndNameBad')); return pickSound(setName, current, fromStruct); }
+  if (!U.soundNameOk(r) || /[^A-Za-z0-9_\-.]/.test(r) || p.length > 42){ toast(t('sndNameBad')); return pickSound(setName, current, fromStruct, given); }
   const bytes = new Uint8Array(ab);
   if (!canWrite){ const a = h('a', {href:URL.createObjectURL(new Blob([bytes], {type:'audio/wav'})), download:r + '.wav'}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast(t('sndDl', {file:r + '.wav', dir})); setName(r); return; }
   const old = await Struct.file(p);
@@ -1740,7 +1740,9 @@ async function treeCheck(dh){
   /* a root: the version file of the SD card, or at least two EdgeTX folders among which MODELS, SCRIPTS or RADIO */
   const looksRoot = (k, dir) => (k.get('edgetx.sdcard.version') && k.get('edgetx.sdcard.version').kind === 'file') || (['models', 'scripts', 'radio'].some(n => dir(n)) && ROOT_DIRS.filter(n => dir(n)).length >= 2);
   if (looksRoot(m, isDir)){
-    let ver = ''; try { const b = await Fsx.read(dh, 'edgetx.sdcard.version'); if (b) ver = dec8(b).trim().split(/\s+/)[0] || ''; } catch (e) {}
+    /* its EdgeTX: the one that wrote radio.yml. edgetx.sdcard.version only tells the age of the files of the card, often older than the firmware */
+    let ver = ''; try { const y = await Fsx.read(dh, '/RADIO/radio.yml'); if (y) ver = semverOf(dec8(y)); } catch (e) {}
+    if (!ver) try { const b = await Fsx.read(dh, 'edgetx.sdcard.version'); if (b) ver = dec8(b).trim().split(/\s+/)[0].replace(/^v/i, ''); } catch (e) {}
     return {ok:true, ver, models:isDir('models')};
   }
   const nm = String(dh.name).toLowerCase();
@@ -1749,7 +1751,7 @@ async function treeCheck(dh){
   for (const [, x] of m) if (x.kind === 'directory'){ try { const k = await Fsx.kids(x); if (looksRoot(k, n => !!(k.get(n) && k.get(n).kind === 'directory'))) return {ok:false, why:'parent', name:x.name}; } catch (e) {} }
   return {ok:false, why:'not'};
 }
-async function structVer(){ try { const f = Struct.ok() ? await Struct.file('/edgetx.sdcard.version') : null; return f ? (await f.text()).trim().split(/\s+/)[0] || '' : ''; } catch (e) { return ''; } }
+async function structVer(){ try { const y = Struct.ok() ? await Struct.file('/RADIO/radio.yml') : null, v = y ? semverOf(await y.text()) : ''; if (v) return v; const f = Struct.ok() ? await Struct.file('/edgetx.sdcard.version') : null; return f ? (await f.text()).trim().split(/\s+/)[0].replace(/^v/i, '') : ''; } catch (e) { return ''; } }
 const verCmp = (a, b) => { const x = String(a).split('.').map(n => parseInt(n, 10) || 0), y = String(b).split('.').map(n => parseInt(n, 10) || 0); for (let i = 0; i < 3; i++){ const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
 async function swInstalled(dh){ const b = await Fsx.read(dh, '/SCRIPTS/SWPAGE/swlib.lua'); if (!b) return null; const m = /M\.VERSION\s*=\s*"([^"]+)"/.exec(dec8(b)); return m ? m[1] : '?'; }
 /* the EdgeTX Switcher script carried by this editor (src/pkg.js) */
@@ -2505,7 +2507,7 @@ async function writeSetTo(hd, chk, dname, dkey, asPlace, opts){
     list,
     h('div', {class:'hint wsnotes'},
       chk && chk.forced ? h('p', {class:'warn', text:t('exForced', {name:dname})}) : h('p', {text:chk && chk.ver ? t('exEdgetx', {v:chk.ver}) : t('exEdgetxUnknown')}),
-      !asPlace && sv && chk && chk.ver && sv !== chk.ver ? h('p', {class:'warn', text:t('exVerDiff', {a:sv, b:chk.ver, s:Struct.say(), d:dname})}) : null,
+      !asPlace && sv && chk && chk.ver && sv.split('.').slice(0, 2).join('.') !== chk.ver.split('.').slice(0, 2).join('.') ? h('p', {class:'warn', text:t('exVerDiff', {a:sv, b:chk.ver, s:Struct.say(), d:dname})}) : null,
       !asPlace && anyDirty() ? h('p', {class:'warn', id:'wsCopyDirty', text:t('wsCopyDirty', {place:Struct.say() || '—'})}) : null,
       gateLine(gate),
       radioOwn ? h('p', {id:'wsRadOwn', text:t('wsRadOwn')}) : null,
@@ -4578,7 +4580,7 @@ function buttonCard(sec, n){
   const annHelp = h('div', {class:'help', text:t('annHelp', {path:U.soundDir(c) + (b.ann || '…') + '.wav'})});
   const annSt = h('div', {class:'help'}); sndStatus(annSt, b.ann);
   const annPick = h('button', {class:'btn small', id:'sndPick', disabled:!Struct.ok(), title:Struct.ok() ? t('sndPickTip') : t('sndPickNoStruct'), on:{click:() => pickSound((v) => { change(() => { B().ann = v; }); }, b.ann)}}, t('sndPick'));
-  out.push(h('div', {class:'f'}, h('div', {class:'lab'}, h('label', {text:t('ann')}), playBtn(() => sndPath(B().ann)), h('button', {class:'reset', text:t('fromText'), on:{click:() => { const v = (b.txt && !U.picto(b.txt) ? b.txt : 'sw' + n).toLowerCase().replace(/[\s=\/]/g, '_').replace(/[^\x21-\x7e]/g, ''); change(() => { B().ann = v; }); }}})), annIn, annHelp, annSt, h('div', {class:'row'}, annPick)));
+  out.push(h('div', {class:'f'}, h('div', {class:'lab'}, h('label', {text:t('ann')}), playBtn(() => sndPath(B().ann)), h('button', {class:'reset', text:t('fromText'), on:{click:() => { const v = (b.txt && !U.picto(b.txt) ? b.txt : 'sw' + n).toLowerCase().replace(/[\s=\/]/g, '_').replace(/[^\x21-\x7e]/g, ''); change(() => { B().ann = v; }); }}})), annIn, annHelp, annSt, h('div', {class:'row'}, annPick, VOX.button((v) => { change(() => { B().ann = v; }); }, () => B().ann))));
   /* outputs */
   /* the outputs are what links a button to a channel: folded only when the model is there to say it in clear below */
   { const o = outputsUI(b, role, isF, B), lk = P.simple && !(isF && role === 'MOMENTARY') && MV.getSet() && MV.linkRow({page:S.page, isF, n}); const g = !isF && MV.getSet() && role !== 'SINGLE' && role !== 'MOMENTARY' ? GRP.now(n) : null;
@@ -5080,7 +5082,7 @@ function watchCh(ch, on){
 }
 const delayIn = (v, on) => h('span', {class:'row'}, h('input', {class:'in tiny', type:'number', min:0.5, max:20, step:0.5, value:U.isNum(v) ? +v : 3, 'aria-label':t('teDelay'), on:{change:(e) => { const x = Math.min(20, Math.max(0.5, Math.round((+String(e.target.value).replace(',', '.') || 3) * 10) / 10)); e.target.value = x; on(String(x)); }}}), h('span', {text:t('teSec')}));
 const soundIn = (v, key, set) => { const st = h('div', {class:'help'}); if (v) sndStatus(st, v); const inp = txt(v, {mono:true, aria:t('ann'), ph:'-', onInput:(x) => { set(x.trim(), key); }});
-  return h('div', {class:'f'}, h('div', {class:'row nowrap'}, inp, playBtn(() => inp.value.trim() ? sndPath(inp.value.trim()) : null)), st, h('div', {class:'row'}, h('button', {class:'btn small', disabled:!Struct.ok(), title:Struct.ok() ? t('sndPickTip') : t('sndPickNoStruct'), on:{click:() => pickSound((x) => set(x), v)}}, t('sndPick')))); };
+  return h('div', {class:'f'}, h('div', {class:'row nowrap'}, inp, playBtn(() => inp.value.trim() ? sndPath(inp.value.trim()) : null)), st, h('div', {class:'row'}, h('button', {class:'btn small', disabled:!Struct.ok(), title:Struct.ok() ? t('sndPickTip') : t('sndPickNoStruct'), on:{click:() => pickSound((x) => set(x), v)}}, t('sndPick')), VOX.button((x) => set(x), () => v))); };
 /* everything about one watched channel */
 function form(ch){ const was = HREF; HREF = 'tele'; try { return form0(ch); } finally { HREF = was; } }
 function form0(ch){
@@ -5783,7 +5785,8 @@ const WIREPG = {
   save:(blob, name) => { const a = h('a', {href:URL.createObjectURL(blob), download:name}); window.__lastDownload = {name, blob}; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
 };
 /* ---------- the EdgeTX model view (read only): every setting of a model, in plain words (modelui.js) ---------- */
-const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, logAdd, dialog, coverPage, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, chosenBoard:() => String(radioDef().board || '').toLowerCase(), btnOuts:(u, n, outs, what) => { const put = () => change(() => { (u.isF ? S.cfg.footer : S.cfg.pages[u.page]).btn[n].outs = outs; }); if (!MV.on){ put(); return true; } const k = S.undo.length, m = Object.assign(MV.snap(), {sec:'wire'}); put(); const c = S.undo.splice(k).find(x => typeof x === 'string'); if (c) S.undo.push({m, imp:W.imported, what:what || t('sWire'), on:'model', cfg:c}); renderTop(); MV.render(); return true; }, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, marks:() => TELEUI.marks(), stick:STICKUI.make, stickNote:STICKUI.noteEl, luaNote:() => LUAUI.noteEl(), bip:() => BIP.button(false), usb:() => USB.can ? [USB.button(false), USB.line()] : [null, null], usbSay:(k, i) => USB.say(k, i), usbMute:(n, isF) => USB.mutes(isF ? 'footer' : 'p' + S.page, n), telebar:() => { const b = TELEUI.bar(); if (b) setTimeout(() => { TELEUI.run(); TELEUI.paintBar(); }, 0); return b; }, sync:testToggles,
+const VOX = VOXUI({h, t, toast, dialog, Store, Struct, Demo, Fsx, Snd, rootOf, treeCheck, destList, dirName, grant, askFiles, zipRead, zipMake, voiceLang, decodeWav, encodeWav, playBytes, wavInfo, toRadioWav, sndClean, pickSound, UI_LANGS, U, lang:() => L});
+const MV = MODELUI({h, t, $, toast, vox:() => VOX.view(), simple:() => !!P.simple, Struct, needSD, logAdd, dialog, coverPage, Busy, enc8, dec8, BACKUP_DIR, switcher:switcherApi, buttons:buttonsFor, chosenBoard:() => String(radioDef().board || '').toLowerCase(), btnOuts:(u, n, outs, what) => { const put = () => change(() => { (u.isF ? S.cfg.footer : S.cfg.pages[u.page]).btn[n].outs = outs; }); if (!MV.on){ put(); return true; } const k = S.undo.length, m = Object.assign(MV.snap(), {sec:'wire'}); put(); const c = S.undo.splice(k).find(x => typeof x === 'string'); if (c) S.undo.push({m, imp:W.imported, what:what || t('sWire'), on:'model', cfg:c}); renderTop(); MV.render(); return true; }, test:{T:Test, load:() => { if (tStale) testLoad(); return Test.sim; }, stale:(fresh) => { tStale = true; if (fresh) tFresh = true; }, now:testNow, run:testRun, reset:testReset, foot:testFooter, audio:testAudio, arm:setArmed, screen:testScreen, marks:() => TELEUI.marks(), stick:STICKUI.make, stickNote:STICKUI.noteEl, luaNote:() => LUAUI.noteEl(), bip:() => BIP.button(false), usb:() => USB.can ? [USB.button(false), USB.line()] : [null, null], usbSay:(k, i) => USB.say(k, i), usbMute:(n, isF) => USB.mutes(isF ? 'footer' : 'p' + S.page, n), telebar:() => { const b = TELEUI.bar(); if (b) setTimeout(() => { TELEUI.run(); TELEUI.paintBar(); }, 0); return b; }, sync:testToggles,
     state:() => ({arm:!!(S.cfg && armSpec()), footer:!!(S.cfg && S.cfg.footer), mute:S.cfg ? U.gval(S.cfg, 'MUTE') || '' : '', blink:!!S.cfg && needsAnim()})}, ground:groundStore, wires:wireStore, wirepg:WIREPG, linked:() => { if (S.cfg && !MV.on) refresh('all'); }, touch:setTouch, lcd:(b) => { const r = radioOfBoard(b); return r ? r.scr.split('x').map(Number) : null; }, closePanel:() => closeIssues(), btnPoints:btnPts, toButtons:() => { MV.close(); if (!MV.on) openIssues(); }, fmtDate,
   save:() => saveHere(), demo:() => Demo.on, openMenu:() => openMenu(), hasSet:() => !!S.cfg, placeName:() => Struct.ok() ? Struct.label || Struct.name : '', isDirtyTxt:() => !!(S.cfg && S.dirty),
   ensureModel:async () => { if (S.cfg && !MV.getSet() && Struct.ok()){ try { await syncModelFor(S.file); } catch (e) {} } },
@@ -5798,7 +5801,7 @@ const MV = MODELUI({h, t, $, toast, simple:() => !!P.simple, Struct, needSD, log
   onRender:() => { modeBtn(); renderTop(); if (MV.on) $('#bClose').hidden = !somethingOpen(); if ($('#drawer').classList.contains('open')) renderIssues(); fitTop(); },
   crit:critBox, themes:{list:async () => { const src = srcStruct(); return src ? srcThemes(src) : []; }, file:async (p) => { const x = W.extra.get(p.toLowerCase()); if (x) return x.data; const src = srcStruct(); return src ? src.read(p) : null; }, add:(files) => { for (const f of files) W.extra.set(f.path.toLowerCase(), f); }, drop:(folder) => { for (const k of [...W.extra.keys()]) if (k.startsWith('/themes/' + folder.toLowerCase() + '/')) W.extra.delete(k); }, photos:() => Struct.ok() ? Struct.list('/', /\.(png|jpe?g|bmp|webp)$/i) : [], photo:(p) => Struct.file(p)},
   onLeave:() => { closeIssues(); $('#bMode').hidden = true; $('#mvName').hidden = true; modelBtn(); document.body.classList.toggle('isdirty', anyDirty()); if (S.cfg){ showApp(); refresh('all'); } else showWelcome(); }});
-if (window.__etxTest) Object.assign(window.__etxTest, {Demo, Struct, Store, prefs:P, APPFS, NEWMODEL, example:async () => loadText(await sampleText(), 'Exemple.txt', null, null), demo:openDemo, text:() => U.serialize(S.cfg), newText:async (name) => { await loadText(blankTxt(), U.modelFile(name || 'MonModele'), null, null); S.mode = 'edit'; S.dirty = true; S.cleanText = null; refresh('all'); }, texts:() => Object.fromEntries([...Object.keys(UI_TEXT.en), ...Object.keys(MODELUI_TEXT.en)].map(k => [k, t(k)])), openText:async (text, name, date) => { S.fileDate = date || 0; await loadText(text, name, null, 'opened'); }, MV, W, S, I18N, setUiLang, MAN_PART, T:Test, Tele:TELEUI, Sticks:STICKUI, Bip:BIP, Usb:USB, run:testRun, Snd, Lua:LUAUI, used:() => readUsed(srcStruct(), S.cfg, (MV.getSet() || {}).text, W.radio), change, refresh, zone:testZone, drawn:0, hits:() => ({hits, cv:$("#scr"), w:RADIO.screen(scr())[0]}), redraw:() => { thumbMem = new Map(); refresh('all'); }});   /* the browser tests look inside; never set otherwise */
+if (window.__etxTest) Object.assign(window.__etxTest, {Demo, Struct, Store, prefs:P, APPFS, VOX, NEWMODEL, example:async () => loadText(await sampleText(), 'Exemple.txt', null, null), demo:openDemo, text:() => U.serialize(S.cfg), newText:async (name) => { await loadText(blankTxt(), U.modelFile(name || 'MonModele'), null, null); S.mode = 'edit'; S.dirty = true; S.cleanText = null; refresh('all'); }, texts:() => Object.fromEntries([...Object.keys(UI_TEXT.en), ...Object.keys(MODELUI_TEXT.en)].map(k => [k, t(k)])), openText:async (text, name, date) => { S.fileDate = date || 0; await loadText(text, name, null, 'opened'); }, MV, W, S, I18N, setUiLang, MAN_PART, T:Test, Tele:TELEUI, Sticks:STICKUI, Bip:BIP, Usb:USB, run:testRun, Snd, Lua:LUAUI, used:() => readUsed(srcStruct(), S.cfg, (MV.getSet() || {}).text, W.radio), change, refresh, zone:testZone, drawn:0, hits:() => ({hits, cv:$("#scr"), w:RADIO.screen(scr())[0]}), redraw:() => { thumbMem = new Map(); refresh('all'); }});   /* the browser tests look inside; never set otherwise */
 /* ---------- start ---------- */
 (async () => {
   buildChrome(); wire(); appSetup(); applyComfort();

@@ -58,18 +58,24 @@ for p in (ROOT / '.github').rglob('*'):
         for u in re.findall(r'https://[^\s)"\'>]+', p.read_text(encoding='utf-8')):
             if 'edgetx-switcher' in u and not (u.startswith(REPO) or u.startswith(SITE)): err('%s: unexpected address %s' % (p.relative_to(ROOT), u))
 
-# --- privacy: the editor loads nothing from outside
+# --- privacy: the editor loads nothing from outside, but the voice engine of the page « Announcements », once, when its user asks for it: two addresses, files checked one by one (sha256)
+VOICE = {'Duf-1/pocket-tts-sherpa-onnx', 'haex-space/pocket-tts-sherpa-onnx'}
 allowed = {SITE, REPO, REPO + '/issues/new/choose', 'http://www.w3.org/2000/svg', 'http://www.w3.org/1999/xlink'}
-for p in sorted((ROOT / 'config/src').glob('*.*')):
+for p in sorted((ROOT / 'config/src').glob('*.*')) + sorted((ROOT / 'config/src/voice').glob('*.js')):
     if p.suffix not in ('.js', '.html', '.css'): continue
     t = p.read_text(encoding='utf-8')
     for u in re.findall(r'''https?://[^\s'"`)<>\\]+''', t):
         if u.rstrip('/.,;') + ('/' if u.endswith('/') else '') in allowed or u in allowed or u.startswith('http://www.w3.org/'): continue
         if p.name == 'app.js' and u.startswith(('http://127.0.0.1', 'http://localhost')): continue
+        if p.name == 'voxtext.js' and u == 'https://huggingface.co/': continue
         err('config/src/%s: Internet address in the editor: %s' % (p.name, u))
     for bad in ('<script src=', "<link rel='stylesheet' href='http", '<link rel="stylesheet" href="http', '@import url(http', 'navigator.sendBeacon', 'new WebSocket', 'EventSource('):
         if bad in t: err('config/src/%s: forbidden network use: %s' % (p.name, bad))
 if re.search(r'''fetch\(\s*['"`]https?:''', app): err('config/src/app.js: fetch() of an Internet address')
+
+vox, work = read('config/src/voxtext.js'), read('config/src/voice/worker.js')
+if set(re.findall(r"HF \+ '([^']+)/resolve/main/", vox)) != VOICE or vox.count('HF +') != 2: err('config/src/voxtext.js: the voice engine comes from elsewhere')
+if work.count('fetch(') != 1 or re.search(r'method\s*:|body\s*:|XMLHttpRequest|sendBeacon|WebSocket', work): err('config/src/voice/worker.js: more than one plain download')
 
 # --- local links of the Markdown files
 def anchors(md):
