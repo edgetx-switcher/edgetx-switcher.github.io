@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handleiding van de editor
 
-Versie 0.26.1
+Versie 0.26.2
 
 > Deze handleiding is met hulp van AI vertaald en niet door een moedertaalspreker nagelezen. Bij twijfel gelden de handleidingen in het [Engels](../EN/EDITOR.md) en het [Frans](../FR/EDITOR.md). De namen van de EdgeTX-menu’s blijven in het Engels. De afbeeldingen tonen de editor in het Engels.
 
@@ -467,13 +467,12 @@ De pagina **Meldingen** (pagina Model, groep Instellingen) maakt een melding uit
 
 1. **Map kiezen…**: een map op uw apparaat met de meldingen van één stem, zo mogelijk een tiental. De map moet buiten het project en de zender staan. Hebt u geen eigen stem, gebruik dan **De meegeleverde vrije stem**.
 2. **Stem analyseren**: de eerste keer wordt de spraakmodule van de taal gedownload (86 tot 200 MB); die blijft op uw apparaat. Druk opnieuw wanneer de inhoud van de map verandert.
-3. Schrijf de **Tekst** en druk op **3 opnamen maken**. Beluister ze; **3 nieuwe opnamen** geeft andere. Stel zo nodig pauzes, toonhoogte, snelheid en volume in.
+3. Schrijf **Naam van de melding** (hoogstens 8 tekens) en bij **Uitspraak** wat de melding moet zeggen. Druk op **3 opnamen maken**. Beluister ze; **3 nieuwe opnamen** geeft andere. Stel zo nodig pauzes, toonhoogte, snelheid en volume in.
 4. **Opname bewaren** slaat het bestand op in de map. Opnamen die u niet bewaart, worden nergens geschreven.
 
 - “/” of een komma geeft een pauze; een woord in HOOFDLETTERS krijgt nadruk;
-- getallen worden automatisch gelezen. Wordt een woord slecht uitgesproken, schrijf het bij **Uitspraak** zoals het klinkt.
-- **Deel van een melding overnemen** behoudt een deel van een bestaande melding, zodat ‘OSD 2’ en ‘OSD 3’ precies zo beginnen als ‘OSD 1’. Kies de melding in de map, schrijf wat ze zegt als dat nog niet is ingevuld en stel het gekleurde deel in met de twee grepen. Dat deel wordt ongewijzigd overgenomen. Hoort u de overgang, pas dan **Begin van het behouden deel** en **Einde van het behouden deel** aan;
-- de naam van een melding is beperkt tot 8 tekens, zoals in de menu's van EdgeTX.
+- wat u bij **Uitspraak** schrijft, wordt precies zo gezegd: schrijf getallen en afkortingen zoals ze klinken. **Automatisch** stelt een tekst voor op basis van de naam;
+- **Deel van een melding overnemen** behoudt een deel van een bestaande melding, zodat ‘OSD 2’ en ‘OSD 3’ precies zo beginnen als ‘OSD 1’. Kies de melding in de map: de eerste keer vraagt de editor wat ze zegt. Schrijf alle woorden die u hoort, zo wordt op de juiste plaats geknipt. De tekst verschijnt bij **Uitspraak**, helemaal geselecteerd: verklein de selectie met de twee grepen en wijzig de rest. Het geselecteerde deel wordt ongewijzigd overgenomen. Hoort u de overgang, pas dan **Begin van het behouden deel** en **Einde van het behouden deel** aan, met de stap die u kiest.
 
 Voor een knop: **Mijn meldingen…**. Alleen de gekozen melding wordt naar het project gekopieerd.
 

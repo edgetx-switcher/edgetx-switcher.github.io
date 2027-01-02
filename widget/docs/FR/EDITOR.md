@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.26.1
+Version 0.26.2
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config travaille sur un projet : une copie des fichiers de votre radio, gardée sur votre appareil. Vous modifiez le paramétrage, le modèle EdgeTX et les réglages de la radio d'un clic ; il sauvegarde tout ensemble, puis l'écrit dans la radio. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -465,13 +465,12 @@ La page **Annonces** (page Modèle, groupe Réglages) fabrique une annonce à pa
 
 1. **Choisir le dossier…** : un dossier de votre appareil qui contient les annonces d'une seule voix, une dizaine si possible. Il doit être hors du projet et de la radio : les essais n'alourdissent ainsi ni l'un ni l'autre. Sans voix à vous, prenez **La voix libre fournie** ; le dossier reçoit alors seulement vos créations.
 2. **Analyser la voix** : la première fois, le moteur vocal de la langue est téléchargé (86 à 200 Mo), puis gardé sur votre appareil. Appuyez à nouveau sur ce bouton quand le contenu du dossier change.
-3. Écrivez le **Texte**, puis **Créer 3 prises**. Écoutez-les ; **Refaire 3 prises** en donne d'autres. Réglez au besoin les pauses, la hauteur, la vitesse et le volume.
+3. Écrivez le **Nom de l'annonce** (8 caractères au plus), puis, dans **Se prononce**, ce qu'elle doit dire. Appuyez sur **Créer 3 prises**. Écoutez-les ; **Refaire 3 prises** en donne d'autres. Réglez au besoin les pauses, la hauteur, la vitesse et le volume.
 4. **Garder la prise** enregistre le fichier dans le dossier. Les prises non gardées ne sont écrites nulle part.
 
 - « / » ou une virgule marque une pause ; un mot en MAJUSCULES est dit avec insistance ;
-- les nombres et les noms courants (OSD, GPS, failsafe…) sont lus automatiquement. Si un mot est mal dit, écrivez-le comme il s'entend dans **Se prononce**.
-- **Copier partiellement une annonce** garde une partie d'une annonce existante, pour que « OSD 2 » et « OSD 3 » commencent exactement comme « OSD 1 ». Choisissez l'annonce dans le dossier, écrivez ce qu'elle dit si ce n'est pas déjà rempli, puis réglez le passage en couleur avec les deux poignées. Ce passage est repris tel quel ; le reste est dit avec votre voix. Si le raccord s'entend, affinez **Début du passage gardé** et **Fin du passage gardé** ;
-- le nom d'une annonce se limite à 8 caractères, comme dans les menus d'EdgeTX.
+- ce que vous écrivez dans **Se prononce** est dit tel quel : écrivez les nombres et les sigles comme ils s'entendent (« o esse dé deux »). **Automatique** propose un texte d'après le nom ;
+- **Copier partiellement une annonce** garde une partie d'une annonce existante, pour que « OSD 2 » et « OSD 3 » commencent exactement comme « OSD 1 ». Choisissez l'annonce dans le dossier : la première fois, l'éditeur demande ce qu'elle dit. Écrivez tous les mots entendus, c'est ce qui lui permet de couper au bon endroit. Son texte s'affiche dans **Se prononce**, entièrement sélectionné : réduisez la sélection avec les deux poignées et changez le reste. Le passage sélectionné est repris tel quel. Si le raccord s'entend, affinez **Début du passage gardé** et **Fin du passage gardé**, au pas de votre choix.
 
 Pour donner l'annonce à un bouton : **Mes annonces…**, à côté de **Choisir un son…**. Seule l'annonce choisie est copiée dans le projet.
 
@@ -1149,6 +1148,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.26.2 | **Annonces** : le nom de l'annonce vient en premier ; **Se prononce** est dit tel quel. **Copier partiellement une annonce** demande une seule fois ce que dit l'annonce choisie, puis affiche son texte entièrement sélectionné. Le début et la fin du passage gardé se règlent plus loin, au pas de votre choix. Une prise dont le début manque est refaite toute seule. |
 | 0.26.1 | **Annonces** : **Copier partiellement une annonce** garde le passage choisi d'une annonce existante, tel quel, et dit seulement le reste ; ses deux limites se règlent. Les noms se limitent à 8 caractères. **Export** : la version d'EdgeTX affichée est celle du firmware de la radio, et non plus celle des fichiers de la carte SD. |
 | 0.26.0 | **Annonces** : une page crée des annonces à partir d'un texte, avec la voix d'un dossier d'annonces ou une voix libre fournie ; pauses, insistance, hauteur, vitesse et volume réglables ; trois prises à chaque fois. Tout se fait sur l'appareil ; le moteur vocal est téléchargé une fois. **Mes annonces…** donne une de ces annonces à un bouton. |
 | 0.25.1 | **Installer plus facilement** : ouverte depuis Facebook, Messenger ou une autre application, la page d'accueil dit comment passer dans le navigateur, d'où l'éditeur s'installe ; quand le navigateur ne propose pas de bouton, elle mène au manuel. **Manuels** : l'installation se fait avec l'éditeur, du début à la fin ; l'installation à la main est dans une annexe. |

@@ -162,6 +162,7 @@ ui55:voice       12  python3 test/ui55.py voice
 ui55:make        14  python3 test/ui55.py make
 ui55:like         22  python3 test/ui55.py like
 ui55:name          8  python3 test/ui55.py name
+ui55:ends          10  python3 test/ui55.py ends
 ui55:use         10  python3 test/ui55.py use
 ui55:inapp       12  python3 test/ui55.py inapp
 ui55:look        60  python3 test/ui55.py look

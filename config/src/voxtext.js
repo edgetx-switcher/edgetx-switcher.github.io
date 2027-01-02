@@ -49,6 +49,8 @@ const VOXTEXT = (() => {
     t = t.replace(/[\p{L}][\p{L}'’-]*/gu, (w) => { const q = SAID[l][w.toLowerCase()]; if (q) return q; if (SPELL.has(w) && LETTERS[l]) return [...w].map(x => LETTERS[l][x]).join(' '); return w; });
     return t.replace(/\s*\/\s*/g, ' / ').replace(/\s+/g, ' ').replace(/^[\s\/]+|[\s\/]+$/g, '').replace(/ ([.,!?;:])/g, '$1');
   }
+  /* a name of announcement, as it is said: written in small letters, its initials are still initials (osd_1) */
+  const named = (s, l) => reading(String(s || '').replace(/_+/g, ' ').replace(/\p{L}+/gu, w => SPELL.has(w.toUpperCase()) ? w.toUpperCase() : w), l);
   /* what the engine is given: the word cut off afterwards, then the pieces between the pauses, each ended by a comma (the engine is silent there) */
   function script(read, l){
     const parts = read.split('/').map(x => x.replace(/[;:,.]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(x => /[\p{L}]/u.test(x)); if (!parts.length) return null;
@@ -109,14 +111,21 @@ const VOXTEXT = (() => {
     const top = Math.max(...out.map(v => v.reduce((a, b) => a + b, 0))) / 28 * 1e-4 + 1e-12, f = out.map(v => { const g = v.map(y => Math.log(y + top)); return COS.map(c => c.reduce((a, y, i) => a + y * g[i], 0)); }), mid = COS.map((_, c) => f.reduce((a, v) => a + v[c], 0) / f.length);
     return f.map(v => v.map((y, c) => y - mid[c]));
   }
-  /* the two cuts (seconds) in the sound x, from the same text said by the engine with a silence at each cut: both are laid along each other */
-  function align(groups, x){
-    const A = traits(joined(groups.flat())), S = traits(x), n = A.length, m = S.length, C = [new Float64Array(m + 1).fill(1e9)], K = [new Uint8Array(m + 1)]; C[0][0] = 0;
+  /* two sounds laid along each other: for every 10 ms of a, the first and the last 10 ms of x it goes with */
+  function along(a, x){
+    const A = traits(a), S = traits(x), n = A.length, m = S.length, C = [new Float64Array(m + 1).fill(1e9)], K = [new Uint8Array(m + 1)]; C[0][0] = 0;
     for (let i = 1; i <= n; i++){ const c = C[i] = new Float64Array(m + 1).fill(1e9), p = C[i - 1], k = K[i] = new Uint8Array(m + 1); for (let j = 1; j <= m; j++){ let d = 0; for (let q = 0; q < 13; q++){ const e = A[i - 1][q] - S[j - 1][q]; d += e * e; } d = Math.sqrt(d); const u = p[j - 1] + d, v = p[j] + d * .9, w = c[j - 1] + d * .9; if (u <= v && u <= w) c[j] = u; else if (v <= w){ c[j] = v; k[j] = 1; } else { c[j] = w; k[j] = 2; } } }
-    const at = new Array(n).fill(null); for (let i = n, j = m; i && j;){ const k = K[i][j]; at[i - 1] = at[i - 1] ? [j - 1, at[i - 1][1]] : [j - 1, j - 1]; if (k !== 2) i--; if (k !== 1) j--; }
-    const len = (g) => g.reduce((a, y) => a + y.length, 0) / HOP, edge = (u) => { const k = Math.min(n - 1, Math.max(1, Math.round(u))); return ((at[k - 1] || [0, 0])[1] + (at[k] || at[k - 1] || [0, 0])[0] + 1) / 2 * HOP / SR; };
+    const at = new Array(n).fill(null); for (let i = n, j = m; i && j;){ const k = K[i][j]; at[i - 1] = at[i - 1] ? [j - 1, at[i - 1][1]] : [j - 1, j - 1]; if (k !== 2) i--; if (k !== 1) j--; } return at;
+  }
+  /* the two cuts (seconds) in the sound x, from the same text said by the engine with a silence at each cut */
+  function align(groups, x){
+    const at = along(joined(groups.flat()), x), n = at.length, len = (g) => g.reduce((a, y) => a + y.length, 0) / HOP, edge = (u) => { const k = Math.min(n - 1, Math.max(1, Math.round(u))); return ((at[k - 1] || [0, 0])[1] + (at[k] || at[k - 1] || [0, 0])[0] + 1) / 2 * HOP / SR; };
     return [groups[0].length ? edge(len(groups[0])) : null, groups[2].length ? edge(len(groups[0]) + len(groups[1])) : null];
   }
+  /* how much of the start of x is missing in a (seconds): the first moment of a goes with a long part of x */
+  function lacks(a, x){ const at = along(trim(a, SR, 0), trim(x, SR, 0)); return Math.max((at[0] || [0, 0])[1], (at[1] || [0, 0])[1] - 1, 0) * HOP / SR; }
+  /* of several takes of the same piece, those that lost the start of their first word: all the others begin earlier */
+  const LOST = .025; function lost(l){ return l.length < 3 ? [] : l.map((a, i) => l.every((x, k) => k === i || lacks(a, x) > LOST) ? i : -1).filter(i => i >= 0); }
   const joined = (l) => { const o = new Float32Array(l.reduce((a, y) => a + y.length, 0)); let p = 0; for (const y of l){ o.set(y, p); p += y.length; } return o; };
   /* the cut moved to the quietest moment close to it, when there is a real one */
   function quiet(x, sr, t){ const n = Math.round(sr / 200), at = (s) => rms(x, Math.max(0, Math.round(s * sr) - n), Math.min(x.length, Math.round(s * sr) + n)), here = at(t); let best = t, low = here; for (let d = -.03; d <= .0301; d += .005){ const v = at(t + d); if (t + d > 0 && t + d < x.length / sr && v < low){ low = v; best = t + d; } } return low < here * .4 ? best : t; }
@@ -135,9 +144,8 @@ const VOXTEXT = (() => {
     if (a > .0005) for (let i = 0; i < f; i++) seg[i] *= i / f; if (b < w - .0005) for (let i = 0; i < f; i++) seg[seg.length - 1 - i] *= i / f;
     const gap = (i) => new Float32Array(Math.round(R * (pause[i] ? o.pause / 1000 : Math.min(.4, Math.max(.025, (k.still || [0, 0])[i]))))), pad = new Float32Array(640); return joined([pad, L, L.length ? gap(0) : pad.slice(0, 0), seg, Z.length ? gap(1) : pad.slice(0, 0), Z, pad]);
   }
-  /* the name of a file: 8 characters, as many as a radio reads in its list of announcements; whole when it fits, else the start of each word, numbers whole */
+  /* the name of a file: 8 characters, as many as a radio reads in its list of announcements */
   const NAME = 8;
-  function short(s){ const w = String(s).split(/[_]+/).filter(Boolean), j = w.join('_'); if (j.length <= NAME) return j; if (w.join('').length <= NAME) return w.join(''); const q = w.slice(0, NAME), n = q.map(x => /^\d+$/.test(x) ? x.length : 0); let left = NAME - n.reduce((a, b) => a + b, 0); for (let go = true; left > 0 && go;){ go = false; for (let i = 0; i < q.length && left > 0; i++) if (n[i] < q[i].length){ n[i]++; left--; go = true; } } return q.map((x, i) => x.slice(0, n[i])).join('').slice(0, NAME); }
   /* ---------- the voice: the announcements that are most like one another, about ten seconds, one after the other ---------- */
   const MIN = 4, GOOD = 7, MOST = 9.5;
   function voice(list){   /* [{name, x, sr}] → {audio, secs, used, level} or null */
@@ -147,6 +155,6 @@ const VOXTEXT = (() => {
     const gap = SR / 5, n = use.reduce((a, b) => a + b.y.length, 0) + gap * (use.length - 1) + 1920, x = new Float32Array(n); let p = 0; for (const a of use){ const g = L0 / a.l; for (let i = 0; i < a.y.length; i++) x[p + i] = a.y[i] * g; p += a.y.length + gap; }
     return {audio:x, secs:s, used:use.map(a => a.name), level:L0};
   }
-  return {ENGINES, SAID, num, reading, script, cut, pieces, trim, resample, stretch, pitch, set, loud, voice, words, common, within, around, seek, mix, short, NAME, PLAIN, SR, MIN, GOOD};
+  return {ENGINES, SAID, num, reading, script, cut, pieces, trim, resample, stretch, pitch, set, loud, voice, words, common, within, around, seek, mix, lost, lacks, named, NAME, PLAIN, SR, MIN, GOOD};
 })();
 if (typeof module !== 'undefined') module.exports = VOXTEXT;

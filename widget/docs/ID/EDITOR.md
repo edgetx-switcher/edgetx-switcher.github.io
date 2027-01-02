@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Panduan editor
 
-Versi 0.26.1
+Versi 0.26.2
 
 > Panduan ini diterjemahkan dengan bantuan AI dan belum diperiksa oleh penutur asli. Bila ragu, panduan dalam bahasa [Inggris](../EN/EDITOR.md) dan [Prancis](../FR/EDITOR.md) menjadi rujukan. Nama menu EdgeTX tetap dalam bahasa Inggris. Gambar-gambar menampilkan editor dalam bahasa Inggris.
 
@@ -467,13 +467,12 @@ Halaman **Pengumuman** (halaman Model, grup Pengaturan) membuat pengumuman dari 
 
 1. **Pilih folder…**: folder di perangkat Anda yang berisi pengumuman dari satu suara saja, sekitar sepuluh jika bisa. Folder harus di luar proyek dan transmitter. Tanpa suara sendiri, gunakan **Suara bebas yang disediakan**.
 2. **Analisis suara**: pertama kali, mesin suara untuk bahasa itu diunduh (86 sampai 200 MB) lalu tetap di perangkat Anda. Tekan lagi bila isi folder berubah.
-3. Tulis **Teks**, lalu **Buat 3 rekaman**. Dengarkan; **Buat 3 rekaman baru** memberi yang lain. Atur jeda, nada, kecepatan, dan volume bila perlu.
+3. Tulis **Nama pengumuman** (paling banyak 8 karakter), lalu di **Diucapkan** tulis apa yang harus diucapkan. Tekan **Buat 3 rekaman**. Dengarkan; **Buat 3 rekaman baru** memberi yang lain. Atur jeda, nada, kecepatan, dan volume bila perlu.
 4. **Simpan rekaman** menyimpan berkas di folder. Rekaman yang tidak disimpan tidak ditulis di mana pun.
 
 - “/” atau koma menandai jeda; kata dengan HURUF BESAR diucapkan dengan tekanan;
-- angka dibaca otomatis. Jika sebuah kata salah diucapkan, tulis sesuai bunyinya di **Diucapkan**.
-- **Salin sebagian pengumuman** menyimpan sebagian pengumuman yang sudah ada, agar “OSD 2” dan “OSD 3” dimulai persis seperti “OSD 1”. Pilih pengumuman di folder, tulis isinya jika belum terisi, lalu atur bagian berwarna dengan kedua pegangan. Bagian itu diambil apa adanya. Jika sambungannya terdengar, atur **Awal bagian yang disimpan** dan **Akhir bagian yang disimpan**;
-- nama pengumuman dibatasi 8 karakter, seperti di menu EdgeTX.
+- yang Anda tulis di **Diucapkan** diucapkan apa adanya: tulis angka dan singkatan sesuai bunyinya. **Otomatis** mengusulkan teks dari nama;
+- **Salin sebagian pengumuman** menyimpan sebagian pengumuman yang sudah ada, agar “OSD 2” dan “OSD 3” dimulai persis seperti “OSD 1”. Pilih pengumuman di folder: pertama kali, editor menanyakan isinya. Tulis semua kata yang Anda dengar, dengan begitu potongannya tepat. Teksnya muncul di **Diucapkan**, semuanya dipilih: perkecil pilihan dengan kedua pegangan dan ubah sisanya. Bagian yang dipilih diambil apa adanya. Jika sambungannya terdengar, atur **Awal bagian yang disimpan** dan **Akhir bagian yang disimpan** dengan langkah pilihan Anda.
 
 Untuk sebuah tombol: **Pengumuman saya…**. Hanya pengumuman yang dipilih disalin ke proyek.
 

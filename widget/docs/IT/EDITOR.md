@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuale dell'editor
 
-Versione 0.26.1
+Versione 0.26.2
 
 > Questo manuale è stato tradotto con l’aiuto dell’IA e non è stato rivisto da un madrelingua. In caso di dubbio fanno fede i manuali in [inglese](../EN/EDITOR.md) e in [francese](../FR/EDITOR.md). I nomi dei menu di EdgeTX restano in inglese. Le immagini mostrano l’editor in inglese.
 
@@ -467,13 +467,12 @@ La pagina **Annunci** (pagina Modello, gruppo Impostazioni) crea un annuncio da 
 
 1. **Scegliere la cartella…**: una cartella del vostro dispositivo con gli annunci di una sola voce, una decina se possibile. Deve essere fuori dal progetto e dalla radio. Senza una voce vostra, usate **La voce libera fornita**.
 2. **Analizzare la voce**: la prima volta viene scaricato il motore vocale della lingua (da 86 a 200 MB), che resta sul vostro dispositivo. Premete di nuovo quando cambia il contenuto della cartella.
-3. Scrivete il **Testo**, poi **Creare 3 prove**. Ascoltatele; **Creare 3 nuove prove** ne dà altre. Regolate se serve pause, tono, velocità e volume.
+3. Scrivete **Nome dell’annuncio** (8 caratteri al massimo), poi, in **Si pronuncia**, ciò che deve dire. Premete **Creare 3 prove**. Ascoltatele; **Creare 3 nuove prove** ne dà altre. Regolate se serve pause, tono, velocità e volume.
 4. **Tenere la prova** salva il file nella cartella. Le prove non tenute non vengono scritte da nessuna parte.
 
 - «/» o una virgola segna una pausa; una parola in MAIUSCOLO viene detta con insistenza;
-- i numeri vengono letti automaticamente. Se una parola è detta male, scrivetela come si sente in **Si pronuncia**.
-- **Copiare parte di un annuncio** conserva una parte di un annuncio esistente, perché «OSD 2» e «OSD 3» comincino esattamente come «OSD 1». Scegliete l'annuncio nella cartella, scrivete che cosa dice se non è già compilato, poi regolate la parte colorata con le due maniglie. Quella parte è ripresa tale e quale. Se la giunzione si sente, regolate **Inizio della parte tenuta** e **Fine della parte tenuta**;
-- il nome di un annuncio è limitato a 8 caratteri, come nei menu di EdgeTX.
+- ciò che scrivete in **Si pronuncia** viene detto tale e quale: scrivete i numeri e le sigle come si sentono. **Automatico** propone un testo a partire dal nome;
+- **Copiare parte di un annuncio** conserva una parte di un annuncio esistente, perché «OSD 2» e «OSD 3» comincino esattamente come «OSD 1». Scegliete l'annuncio nella cartella: la prima volta l'editor chiede che cosa dice. Scrivete tutte le parole che sentite, così taglia nel punto giusto. Il testo appare in **Si pronuncia**, tutto selezionato: riducete la selezione con le due maniglie e cambiate il resto. La parte selezionata è ripresa tale e quale. Se la giunzione si sente, regolate **Inizio della parte tenuta** e **Fine della parte tenuta**, con il passo che preferite.
 
 Per dare l'annuncio a un pulsante: **I miei annunci…**. Solo l'annuncio scelto viene copiato nel progetto.
 

@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Instrukcja edytora
 
-Wersja 0.26.1
+Wersja 0.26.2
 
 > Ta instrukcja została przetłumaczona z pomocą AI i nie była sprawdzona przez native speakera. W razie wątpliwości wiążące są instrukcje po [angielsku](../EN/EDITOR.md) i [francusku](../FR/EDITOR.md). Nazwy menu EdgeTX pozostają po angielsku. Obrazy pokazują edytor po angielsku.
 
@@ -467,13 +467,12 @@ Strona **Komunikaty** (strona Model, grupa Ustawienia) tworzy komunikat z tekstu
 
 1. **Wybierz folder…**: folder na Twoim urządzeniu z komunikatami jednego głosu, najlepiej około dziesięciu. Musi być poza projektem i aparaturą. Jeśli nie masz własnego głosu, użyj opcji **Dołączony wolny głos**.
 2. **Przeanalizuj głos**: za pierwszym razem pobierany jest moduł głosowy języka (od 86 do 200 MB), który pozostaje na urządzeniu. Naciśnij ponownie, gdy zmieni się zawartość folderu.
-3. Napisz **Tekst**, potem naciśnij **Utwórz wersje (3)**. Posłuchaj ich; **Utwórz nowe wersje (3)** daje kolejne. W razie potrzeby ustaw pauzy, wysokość, szybkość i głośność.
+3. Wpisz pole **Nazwa komunikatu** (najwyżej 8 znaków), potem w polu **Wymowa** to, co komunikat ma powiedzieć. Naciśnij **Utwórz wersje (3)**. Posłuchaj ich; **Utwórz nowe wersje (3)** daje kolejne. W razie potrzeby ustaw pauzy, wysokość, szybkość i głośność.
 4. **Zachowaj wersję** zapisuje plik w folderze. Wersje niezachowane nie są nigdzie zapisywane.
 
 - „/” lub przecinek oznacza pauzę; słowo WIELKIMI LITERAMI jest wymawiane z naciskiem;
-- liczby są czytane automatycznie. Jeśli słowo jest źle wymawiane, napisz je w polu **Wymowa** tak, jak brzmi.
-- **Skopiuj część komunikatu** zachowuje część istniejącego komunikatu, aby „OSD 2” i „OSD 3” zaczynały się dokładnie jak „OSD 1”. Wybierz komunikat w folderze, napisz, co mówi, jeśli pole jest puste, a potem ustaw kolorowy fragment dwoma uchwytami. Ten fragment jest przejmowany bez zmian. Jeśli słychać połączenie, dostosuj **Początek zachowanego fragmentu** i **Koniec zachowanego fragmentu**;
-- nazwa komunikatu może mieć najwyżej 8 znaków, jak w menu EdgeTX.
+- tekst z pola **Wymowa** jest wymawiany dokładnie tak, jak jest napisany: liczby i skróty pisz tak, jak brzmią. **Automatycznie** proponuje tekst na podstawie nazwy;
+- **Skopiuj część komunikatu** zachowuje część istniejącego komunikatu, aby „OSD 2” i „OSD 3” zaczynały się dokładnie jak „OSD 1”. Wybierz komunikat w folderze: za pierwszym razem edytor pyta, co on mówi. Napisz wszystkie słowa, które słyszysz, dzięki temu cięcie wypada we właściwym miejscu. Tekst pojawia się w polu **Wymowa**, cały zaznaczony: zmniejsz zaznaczenie dwoma uchwytami i zmień resztę. Zaznaczony fragment jest przejmowany bez zmian. Jeśli słychać połączenie, dostosuj **Początek zachowanego fragmentu** i **Koniec zachowanego fragmentu** z wybranym krokiem.
 
 Dla przycisku: **Moje komunikaty…**. Do projektu kopiowany jest tylko wybrany komunikat.
 

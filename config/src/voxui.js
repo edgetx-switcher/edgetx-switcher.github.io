@@ -3,10 +3,10 @@
    into the project, by the same window as any other sound. The engine works in its own thread (src/voice/worker.js). */
 /* created by app.js, which gives it its own tools; lang(): the language of the interface now */
 function VOXUI(env){
-  const {h, t, toast, dialog, Store, Struct, Demo, Fsx, Snd, rootOf, treeCheck, destList, dirName, grant, askFiles, zipRead, zipMake, voiceLang, decodeWav, encodeWav, playBytes, wavInfo, toRadioWav, sndClean, pickSound, UI_LANGS, U, lang} = env;
+  const {h, t, toast, dialog, Store, Struct, Demo, Fsx, Snd, rootOf, treeCheck, destList, dirName, grant, askFiles, zipRead, zipMake, voiceLang, decodeWav, encodeWav, playBytes, wavInfo, toRadioWav, sndClean, pickSound, UI_LANGS, U, PEN, lang} = env;
   const X = VOXTEXT, EX = /\.(wav|mp3|m4a|aac|ogg|flac)$/i, MB = (n) => Math.round(n / 1e6), TAKES = 3;
-  const st = {ready:null, hd:null, lang:'', src:'dir', right:false, made:[], voice:null, files:[], need:'', has:false, job:null, takes:[], text:'', said:'', own:false, set:Object.assign({}, X.PLAIN), name:'', named:false, find:'', bad:'', on:0, note:'', texts:{}, like:null, off:{from:0, to:0}, round:0, last:''};
-  let box = null, W = null, num = 0, calls = new Map(), redo = 0;
+  const st = {ready:null, hd:null, lang:'', src:'dir', right:false, made:[], voice:null, files:[], need:'', has:false, job:null, takes:[], name:'', said:'', own:false, back:null, set:Object.assign({}, X.PLAIN), find:'', bad:'', on:0, note:'', texts:{}, like:null, off:{from:0, to:0}, step:{from:5, to:5}, round:0, last:''};
+  const STEPS = [1, 2, 5, 10, 20, 50]; let box = null, W = null, num = 0, calls = new Map(), redo = 0;
   /* ---------- the thread of the engine ---------- */
   const can = () => location.protocol !== 'file:' && window.self === window.top && typeof Worker === 'function' && typeof WebAssembly === 'object' && !!window.indexedDB && !!(window.crypto && crypto.subtle);
   function ask(op, o, say){
@@ -17,7 +17,7 @@ function VOXUI(env){
   const halt = () => { if (st.job){ st.job.off = true; if (W) W.postMessage({op:'stop'}); } };
   function why(e){ const m = String(e && e.message || e); return m === 'stop' ? '' : m === 'changed' ? t('vxErrChanged') : /quota|storage|space/i.test(m) ? t('vxErrRoom') : /^HTTP|fetch|network|load failed/i.test(m) ? t('vxErrNet', {e:m}) : t('vxErr', {e:m}); }
   /* ---------- the folder ---------- */
-  const save = () => Store.kvSet('vox', {hd:APPFS.pack(st.hd), lang:st.lang, src:st.src, right:st.right, made:st.made.slice(-500), texts:Object.fromEntries(Object.entries(st.texts).slice(-500))}).catch(() => {});
+  const save = () => Store.kvSet('vox', {hd:APPFS.pack(st.hd), lang:st.lang, src:st.src, right:st.right, made:st.made.slice(-500), texts:Object.fromEntries(Object.entries(st.texts).slice(-500)), step:st.step}).catch(() => {});
   /* part of a project or of a radio, or around one: refused (the announcements would be copied with it) */
   async function taken(hd){
     if (rootOf(hd) === true) return true; const c = await treeCheck(hd).catch(() => ({})); if (c && c.ok) return true;
@@ -49,7 +49,7 @@ function VOXUI(env){
   }
   async function exportAll(){ const l = []; for (const f of st.files) l.push({name:f.name, data:new Uint8Array(await (await f.hd.getFile()).arrayBuffer())}); const a = h('a', {href:URL.createObjectURL(new Blob([await zipMake(l)], {type:'application/zip'})), download:t('sAnn') + '.zip'}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
   async function restore(){
-    const s = await Store.kvGet('vox').catch(() => null) || {}; st.lang = X.ENGINES[s.lang] ? s.lang : X.ENGINES[voiceLang()] ? voiceLang() : X.ENGINES[lang()] ? lang() : ''; st.src = s.src === 'free' ? 'free' : 'dir'; st.right = !!s.right; st.made = s.made || []; st.texts = s.texts || {};
+    const s = await Store.kvGet('vox').catch(() => null) || {}; st.lang = X.ENGINES[s.lang] ? s.lang : X.ENGINES[voiceLang()] ? voiceLang() : X.ENGINES[lang()] ? lang() : ''; st.src = s.src === 'free' ? 'free' : 'dir'; st.right = !!s.right; st.made = s.made || []; /* before 0.26.2 a text written by hand (no r, no v) could be the one of the new announcement: asked again */ st.texts = Object.fromEntries(Object.entries(s.texts || {}).filter(([, x]) => x && (x.r || x.v))); for (const k of ['from', 'to']) if (STEPS.includes(s.step && s.step[k])) st.step[k] = s.step[k];
     const hd = await APPFS.unpack(s.hd).catch(() => null); if (hd){ st.hd = hd; let p = 'granted'; try { if (hd.queryPermission) p = await hd.queryPermission({mode:'readwrite'}); } catch (e) { p = 'denied'; } st.need = p === 'granted' ? '' : p; await list(); }
     st.voice = await Store.kvGet('voxVoice').catch(() => null) || null; await engine();
   }
@@ -71,25 +71,31 @@ function VOXUI(env){
       }
       if (!st.has){ await ask('get', Object.assign({engine:E.id}, E), (m) => { j.say = m.step === 'down' ? t('vxDown', {a:MB(Math.min(m.n, m.total)), b:MB(m.total)}) : t('vxOpen'); j.part = m.step === 'down' ? Math.min(1, m.n / m.total) : null; paint(); }); st.has = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {} }
       st.voice = {key:st.lang + ':' + Date.now(), lang:st.lang, src:st.src, audio:v.audio, secs:v.secs, n:v.used.length, level:v.level, used:v.used}; await Store.kvSet('voxVoice', st.voice).catch(() => {}); j.end = true;
-    } catch (e) { st.note = why(e); } finally { st.job = null; draw(); if (j.end){ const e = document.getElementById('vxText'); if (e){ box.scrollIntoView({block:'start'}); e.focus({preventScroll:true}); } } }   /* ready: the page begins with the text to write */
+    } catch (e) { st.note = why(e); } finally { st.job = null; draw(); if (j.end){ const e = document.getElementById('vxName'); if (e){ box.scrollIntoView({block:'start'}); e.focus({preventScroll:true}); } } }   /* ready: the page begins with the text to write */
   }
   const ready = () => !!(st.voice && st.has && st.voice.lang === st.lang && st.voice.src === st.src);
   async function forget(){ if (st.job) return; await ask('drop', {lang:st.lang}).catch(() => {}); st.has = false; draw(); }
   /* ---------- the takes: a text made again gives other takes; a new text keeps the same draws, so that take 2 speaks as take 2 did ---------- */
-  const reading = () => st.own ? st.said : X.reading(st.text, st.lang);
+  /* what is written by itself: the text of the announcement partly copied, else the name */
+  const own0 = () => st.like ? said(st.like.name) : X.named(st.name, st.lang), reading = () => st.own ? st.said : own0();
   const draws = (i, miss) => st.round * 1000 + i * 100 + miss + 1;
   async function say(j, text, seed){ return (await ask('say', {lang:st.lang, key:st.voice.key, audio:st.voice.audio, text, seed}, (m) => { if (m.step === 'open' || m.step === 'voice') st.job.say = t('vxWake'); else st.job.say = j.now; paint(); })).sound; }
   const split = (p, n) => [p.slice(0, n[0]), p.slice(n[0], n[0] + n[1]), p.slice(n[0] + n[1])];
   async function make(){
     if (st.job || !ready() || !fit()) return; const L = st.like, read = reading(), s = L ? X.around(read, L.a, L.b, st.lang) : X.script(read, st.lang); if (!s){ st.note = t('vxNoText'); draw(); return; }
     const what = JSON.stringify([read, L && [L.name, said(L.name), L.a, L.b]]); st.round = what === st.last ? st.round + 1 : st.round; st.last = what;
-    const n = L ? s.total : s.n, j = st.job = {k:'make', say:t('vxMaking', {n:1, m:TAKES})}; st.takes = []; st.kept = null; st.made1 = {t:st.text, r:read}; st.on = 0; st.note = ''; Snd.ready(); draw();
+    const n = L ? s.total : s.n, j = st.job = {k:'make', say:t('vxMaking', {n:1, m:TAKES})}; st.takes = []; st.kept = null; st.made1 = {r:read}; st.on = 0; st.note = ''; Snd.ready(); draw();
     try {
       if (L){ const k = await part0(j, L, read); if (!k) return; st.kept = Object.assign({}, k, {pause:s.pause}); if (s.n[0] + s.n[2] === 0){ st.takes.push([[], [], []]); cards(); return; } }
       for (let miss = 0; st.takes.length < TAKES && miss < (L ? 9 : 6) && !j.off;){
         j.now = j.say = t('vxMaking', {n:st.takes.length + 1, m:TAKES}); paint();
         const x = await say(j, s.text, draws(st.takes.length, miss));
         let p = X.cut(x, n); if (!p && !L && miss >= 3){ const all = X.pieces(x, X.SR).slice(1); p = all.length ? all : null; } if (!p){ miss++; continue; } st.takes.push(L ? split(p, s.n) : p); cards();
+      }
+      /* a take that lost the start of its first word is made again, by itself */
+      const all = (q) => L ? [...q[0], ...q[2]] : q; for (let more = 1, left = 3; left > 0 && !j.off && st.takes.length === TAKES; more++){
+        const bad = new Set(st.takes[0] && all(st.takes[0]).map((_, k) => st.takes.every(q => all(q)[k]) ? X.lost(st.takes.map(q => all(q)[k])) : []).flat()); if (!bad.size) break; const i = [...bad][0]; left--;
+        j.now = j.say = t('vxMaking', {n:i + 1, m:TAKES}); paint(); const p = X.cut(await say(j, s.text, draws(i, 50 + more)), n); if (p && !j.off){ st.takes[i] = L ? split(p, s.n) : p; cards(); }
       }
       if (!st.takes.length && !j.off) st.note = t('vxNone');
     } catch (e) { st.note = why(e); } finally { st.job = null; draw(); }
@@ -106,46 +112,55 @@ function VOXUI(env){
   }
   const wav = (i) => encodeWav(st.kept ? X.mix(st.takes[i][0], st.kept, st.takes[i][2], Object.assign({}, st.set, st.off), st.kept.pause) : X.set(st.takes[i], st.set, st.voice && st.voice.level), 32000);
   /* ---------- as another announcement: a part of it is kept as it is ---------- */
-  const said = (name) => { const x = st.texts[name]; return !x ? '' : x.r || X.reading(x.t, st.lang); };
-  /* the part proposed: the words the two texts share; all of them as long as nothing is known. Moved by hand, it stays where it is */
+  const said = (name) => { const x = st.texts[name]; return !x ? '' : x.r || X.reading(x.t, st.lang); }, heard = (name) => { const x = st.texts[name]; return !x ? '' : x.t || x.r; };
+  /* the part proposed: the words still shared with that announcement, so all of it at first. Set by hand, it follows its words as long as they are there */
   function propose(){
-    const L = st.like; if (!L) return; const w = X.words(reading()), n = w.length; if (!n){ L.a = L.b = -1; L.own = false; return; }
-    if (L.own && L.b < n && L.a >= 0) return; const c = said(L.name) ? X.common(reading(), said(L.name)) : null; L.own = false; L.a = c ? c.a : 0; L.b = c ? c.b : n - 1;
+    const L = st.like; if (!L) return; const r = reading(), w = X.words(r), n = w.length; if (!n){ L.a = L.b = -1; L.own = false; return; }
+    if (L.own){ let best = -1; for (let i = 0; i + L.keys.length <= n; i++) if (L.keys.every((k, q) => w[i + q].k === k) && (best < 0 || Math.abs(i - L.a) < Math.abs(best - L.a))) best = i; if (best >= 0){ L.a = best; L.b = best + L.keys.length - 1; return; } L.own = false; }
+    const c = X.common(r, said(L.name)); L.a = c ? c.a : 0; L.b = c ? c.b : n - 1;
   }
-  const lack = () => { const L = st.like; if (!L) return ''; if (!X.words(said(L.name)).length) return t('vxSaysNo'); return L.a >= 0 && X.within(reading(), L.a, L.b, said(L.name)) < 0 ? t('vxLikeNo') : ''; };
+  const lack = () => { const L = st.like; return L && L.a >= 0 && X.within(reading(), L.a, L.b, said(L.name)) < 0 ? t('vxLikeNo') : ''; };
   const fit = () => !st.like || !lack() && st.like.a >= 0;
+  /* what an announcement says: heard, then written once; true when it is known */
+  async function tell(f){
+    let v = heard(f.name); const ok = () => document.querySelector('#modal footer .pri'), full = (x) => X.words(X.reading(x, st.lang)).length > 0;
+    const go = dialog(t('vxSaysQ'), (close) => [h('div', {class:'row'}, h('button', {class:'btn', type:'button', id:'vxSaysPlay', 'aria-label':t('sndListen') + CLN() + f.name, svg:ICO('PLAY'), on:{click:() => play(f)}}), h('bdi', {class:'mono', text:f.name})),
+      h('input', {class:'in', id:'vxSays', value:v, maxlength:120, autocomplete:'off', 'aria-label':t('vxSaysQ'), on:{input:(e) => { v = e.target.value; ok().disabled = !full(v); }, keydown:(e) => { if (e.key === 'Enter' && full(v)) close(1); }}}), h('p', {class:'help', text:t('vxSaysHelp')})], [{l:t('cancel'), v:null}, {l:t('ok'), v:1, pri:true}], {nolog:true});
+    ok().disabled = !full(v); play(f).catch(() => {}); if (!(await go)) return false; if (v.trim() !== heard(f.name)){ st.texts[f.name] = {t:v.trim(), v:2}; save(); } return true;
+  }
   async function like(){
-    if (st.job) return; if (st.like){ st.like = null; draw(); return; } const f = await from(t('vxLike')); if (f){ st.like = {name:f.name, a:-1, b:-1, own:false}; propose(); } draw();
-    const e = document.getElementById(f ? (said(f.name) ? 'vxFrom' : 'vxSays') : 'vxLike'); if (e) e.focus({preventScroll:true});
+    if (st.job) return; if (st.like){ st.like = null; if (!st.own && st.back) Object.assign(st, st.back); st.back = null; draw(); return; }
+    const f = await from(t('vxLike')); if (f && (said(f.name) || await tell(f))){ st.back = {own:st.own, said:st.said}; st.like = {name:f.name, a:-1, b:-1, own:false, keys:[]}; st.own = false; propose(); } draw();
+    const e = document.getElementById(st.like ? 'vxSaid' : 'vxLike'); if (e) e.focus({preventScroll:true});
   }
   /* an announcement of the folder, nowhere else */
   async function from(title){ st.find = ''; return dialog(title, (close) => { const ul = h('ul', {class:'vxl', id:'vxPickList'}), at = (x) => st.made.indexOf(x.name), l = [...st.files].sort((a, b) => at(b) - at(a)), fill = () => rows(ul, l, (x) => h('button', {class:'btn small pri', type:'button', text:t('vxTakeIt'), on:{click:() => close(x)}})); fill(); return [finder(fill), st.files.length ? ul : h('p', {class:'hint', text:t('vxHas', {n:0})})]; }, [{l:t('cancel'), v:null}], {nolog:true}); }
   /* the box « as it is said » with the part kept in colour and a handle at each end; the handles stop between two words */
   function band(input, after){
-    const back = h('div', {class:'in vxback', 'aria-hidden':'true'}), ends = ['a', 'b'].map((k, i) => h('div', {class:'vxgrip ' + (i ? 'to' : 'from'), id:i ? 'vxTo' : 'vxFrom', role:'slider', tabindex:0, 'aria-label':t(i ? 'vxTo' : 'vxFrom')})), wrap = h('div', {class:'vxband', id:'vxBand', dir:'ltr'}, back, input, ends); let w = [], spans = [];
-    const place = () => { back.scrollLeft = input.scrollLeft; const L = st.like, on = L && L.a >= 0 && !!w.length; for (const e of ends) e.hidden = !on; if (!on || !wrap.isConnected) return; const z = wrap.getBoundingClientRect(), m = back.querySelector('mark').getBoundingClientRect(), x = [m.left - z.left, m.right - z.left]; ends.forEach((e, i) => { e.style.left = Math.min(z.width, Math.max(0, x[i])) + 'px'; e.classList.toggle('away', x[i] < -1 || x[i] > z.width + 1); }); };
+    const layer = (c) => h('div', {class:'in vxback ' + c, 'aria-hidden':'true'}), back = layer('under'), top = layer('over'), ends = ['a', 'b'].map((k, i) => h('div', {class:'vxgrip ' + (i ? 'to' : 'from'), id:i ? 'vxTo' : 'vxFrom', role:'slider', tabindex:0, 'aria-label':t(i ? 'vxTo' : 'vxFrom')})), wrap = h('div', {class:'vxband', id:'vxBand', dir:'ltr'}, back, input, top, ends); let w = [], spans = [];
+    const place = () => { back.scrollLeft = top.scrollLeft = input.scrollLeft; const L = st.like, on = L && L.a >= 0 && !!w.length; for (const e of ends) e.hidden = !on; if (!on || !wrap.isConnected) return; const z = wrap.getBoundingClientRect(), m = back.querySelector('mark').getBoundingClientRect(), x = [m.left - z.left, m.right - z.left]; ends.forEach((e, i) => { e.style.left = Math.min(z.width, Math.max(0, x[i])) + 'px'; e.classList.toggle('away', x[i] < -1 || x[i] > z.width + 1); }); };
     const show = () => {
       propose(); const L = st.like, r = input.value; w = X.words(r); spans = w.map(y => h('span', {text:r.slice(y.i, y.j)})); const kids = []; let at = 0, mark = null;
-      w.forEach((y, i) => { const gap = r.slice(at, y.i); if (i === L.a){ kids.push(gap); mark = h('mark'); kids.push(mark); } else (mark || {append:(...z) => kids.push(...z)}).append(gap); (mark || {append:(z) => kids.push(z)}).append(spans[i]); if (i === L.b) mark = null; at = y.j; }); kids.push(r.slice(at)); back.replaceChildren(h('div', {}, ...kids));
+      w.forEach((y, i) => { const gap = r.slice(at, y.i); if (i === L.a){ kids.push(gap); mark = h('mark'); kids.push(mark); } else (mark || {append:(...z) => kids.push(...z)}).append(gap); (mark || {append:(z) => kids.push(z)}).append(spans[i]); if (i === L.b) mark = null; at = y.j; }); kids.push(r.slice(at)); back.replaceChildren(h('div', {}, ...kids)); top.replaceChildren(back.firstChild.cloneNode(true));
       ends.forEach((e, i) => { const k = i ? L.b : L.a; e.setAttribute('aria-valuemin', 1); e.setAttribute('aria-valuemax', Math.max(1, w.length)); e.setAttribute('aria-valuenow', k + 1); e.setAttribute('aria-valuetext', w[k] ? w[k].w : ''); }); place(); after();
     };
-    const move = (i, k) => { const L = st.like, v = i ? Math.max(L.a, Math.min(w.length - 1, k)) : Math.min(L.b, Math.max(0, k)); if (v === (i ? L.b : L.a)) return; if (i) L.b = v; else L.a = v; L.own = true; show(); };
+    const move = (i, k) => { const L = st.like, v = i ? Math.max(L.a, Math.min(w.length - 1, k)) : Math.min(L.b, Math.max(0, k)); if (v === (i ? L.b : L.a)) return; if (i) L.b = v; else L.a = v; L.own = true; L.keys = w.slice(L.a, L.b + 1).map(y => y.k); show(); };
     ends.forEach((e, i) => {
       let hold = false; const at = (x) => { let best = 0, d = 1e9; spans.forEach((y, k) => { const z = y.getBoundingClientRect(), u = Math.abs(x - (i ? z.right : z.left)); if (u < d){ d = u; best = k; } }); return best; };
       e.addEventListener('pointerdown', (ev) => { if (st.job) return; ev.preventDefault(); hold = true; e.setPointerCapture(ev.pointerId); e.focus({preventScroll:true}); });
-      e.addEventListener('pointermove', (ev) => { if (!hold) return; const z = wrap.getBoundingClientRect(); if (ev.clientX > z.right - 24) input.scrollLeft += 10; else if (ev.clientX < z.left + 24) input.scrollLeft -= 10; back.scrollLeft = input.scrollLeft; move(i, at(ev.clientX)); place(); });
+      e.addEventListener('pointermove', (ev) => { if (!hold) return; const z = wrap.getBoundingClientRect(); if (ev.clientX > z.right - 24) input.scrollLeft += 10; else if (ev.clientX < z.left + 24) input.scrollLeft -= 10; place(); move(i, at(ev.clientX)); place(); });
       for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(n, () => { hold = false; });
       e.addEventListener('keydown', (ev) => { const d = {ArrowLeft:-1, ArrowDown:-1, ArrowRight:1, ArrowUp:1}[ev.key]; if (!d || st.job) return; ev.preventDefault(); move(i, (i ? st.like.b : st.like.a) + d); });
     });
     input.addEventListener('scroll', place); input.addEventListener('input', show); new ResizeObserver(place).observe(wrap); return {wrap, show};
   }
   function hear(i){ st.on = i; playBytes(wav(i)); cards(); }
-  const fileName = () => (st.named ? st.name : X.short(sndClean(st.text.replace(/\//g, ' ').toLowerCase()))).replace(/_+$/, '');
+  const fileName = () => !/[\p{L}\d]/u.test(st.name) ? '' : sndClean(st.name).replace(/_+/g, '_').replace(/^_+|_+$/g, '');
   async function keep(){
-    const n = fileName(), file = n + '.wav'; if (!n || n.length > X.NAME || !U.soundNameOk(n) || /[^A-Za-z0-9_\-.]/.test(n)){ toast(t('sndNameBad')); return; } if (!st.hd || !(await grant(st.hd))){ toast(t('exPerm', {name:st.hd ? dirName(st.hd) : ''})); return; }
+    const n = fileName(), file = n + '.wav'; if (!n || n.length > X.NAME || !U.soundNameOk(n) || /[^A-Za-z0-9_\-.]/.test(n)){ toast(t('sndNameBad')); const e = box.querySelector('#vxName'); if (e) e.focus(); return; } if (!st.hd || !(await grant(st.hd))){ toast(t('exPerm', {name:st.hd ? dirName(st.hd) : ''})); return; }
     if (st.files.some(f => f.top && f.name.toLowerCase() === file.toLowerCase()) && !(await dialog(t('sAnn'), h('p', {id:'vxRepl', text:t('vxRepl', {file})}), [{l:t('cancel'), v:null}, {l:t('sndReplace'), v:1, pri:true}]))) return;
     try { await Fsx.write(st.hd, '/' + file, new Uint8Array(wav(st.on))); } catch (e) { st.note = t('vxErr', {e:e.message || e}); draw(); return; }
-    st.made = st.made.filter(x => x !== file).concat(file); delete st.texts[file]; st.texts[file] = {t:st.made1.t, r:st.made1.r}; if (found.key && JSON.parse(found.key)[0] === file) found = {key:'', k:null}; save(); await list(); draw(); toast(t('vxKept', {file}));
+    st.made = st.made.filter(x => x !== file).concat(file); delete st.texts[file]; st.texts[file] = {r:st.made1.r}; if (found.key && JSON.parse(found.key)[0] === file) found = {key:'', k:null}; save(); await list(); draw(); toast(t('vxKept', {file}));
   }
   async function del(f){ if (!(await dialog(t('sAnn'), h('p', {text:t('vxDelQ', {file:f.name})}), [{l:t('cancel'), v:null}, {l:t('vxDel'), v:1, danger:true}]))) return; try { await st.hd.removeEntry(f.name); } catch (e) { toast(t('vxErr', {e:e.message || e})); return; } st.made = st.made.filter(x => x !== f.name); delete st.texts[f.name]; if (st.like && st.like.name === f.name) st.like = null; save(); await list(); draw(); }
   const play = async (f) => { if (!Snd.ready()) return; const ab = await (await f.hd.getFile()).arrayBuffer(); playBytes(wavInfo(ab) ? ab : await toRadioWav(ab)); };
@@ -172,31 +187,40 @@ function VOXUI(env){
       h('div', {class:'row'}, B('vxLearn', t(ok ? 'vxRelearn' : 'vxLearn'), learn, {class:'btn' + (ok ? '' : ' pri'), disabled:!!st.job || !E || (dir && (!st.right || !st.files.length))}), st.has ? B('vxDrop', t('vxRemove', {mb:MB(E.size)}), forget, {class:'btn small', disabled:!!st.job}) : null), jobRow('learn'),
       ok && !st.job ? h('p', {class:'hint' + (dir && st.voice.secs < X.GOOD ? ' warn' : ''), id:'vxReady', text:!dir ? t('vxReadyFree') : t(st.voice.secs < X.GOOD ? 'vxShort' : 'vxReady', {n:st.voice.n, s:I18N.dec(st.voice.secs.toFixed(1))})}) : null);
   }
-  function stress(){ const i = box.querySelector('#vxText'), v = i.value; let a = i.selectionStart, b = i.selectionEnd; while (a > 0 && /[\p{L}\d'’-]/u.test(v[a - 1])) a--; while (b < v.length && /[\p{L}\d'’-]/u.test(v[b])) b++; if (a === b) return; const w = v.slice(a, b), up = w === w.toLocaleUpperCase(lang()); typed(v.slice(0, a) + (up ? w.toLocaleLowerCase(lang()) : w.toLocaleUpperCase(lang())) + v.slice(b), a, b); }
-  function gap(){ const i = box.querySelector('#vxText'), v = i.value, p = i.selectionEnd, a = v.slice(0, p).replace(/\s+$/, '') + ' / '; typed(a + v.slice(p).replace(/^\s+/, ''), a.length); }
-  function typed(v, a, b){ const i = box.querySelector('#vxText'); i.value = v; i.focus(); i.setSelectionRange(a, b === undefined ? a : b); i.dispatchEvent(new Event('input')); }
+  function stress(){ const i = box.querySelector('#vxSaid'), v = i.value; let a = i.selectionStart, b = i.selectionEnd; while (a > 0 && /[\p{L}\d'’-]/u.test(v[a - 1])) a--; while (b < v.length && /[\p{L}\d'’-]/u.test(v[b])) b++; if (a === b) return; const w = v.slice(a, b), up = w === w.toLocaleUpperCase(lang()); typed(v.slice(0, a) + (up ? w.toLocaleLowerCase(lang()) : w.toLocaleUpperCase(lang())) + v.slice(b), a, b); }
+  function gap(){ const i = box.querySelector('#vxSaid'), v = i.value, p = i.selectionEnd, a = v.slice(0, p).replace(/\s+$/, '') + ' / '; typed(a + v.slice(p).replace(/^\s+/, ''), a.length); }
+  function typed(v, a, b){ const i = box.querySelector('#vxSaid'); i.value = v; i.focus(); i.setSelectionRange(a, b === undefined ? a : b); i.dispatchEvent(new Event('input')); }
   const SET = [['pause', 50, 800, 10, 'vxSPause', (v) => v + ' ms'], ['pitch', -20, 20, 1, 'vxSPitch', (v) => (v > 0 ? '+' : '') + v + ' %'], ['speed', -30, 30, 1, 'vxSSpeed', (v) => (v > 0 ? '+' : '') + v + ' %'], ['gain', -9, 9, 1, 'vxSGain', (v) => (v > 0 ? '+' : '') + v + ' dB']];
-  const OFF = [['from', 'vxFrom'], ['to', 'vxTo']], ms = (v) => (v > 0 ? '+' : '') + v + ' ms';
-  const slide = (o, k, a, b, s, l, f, fine) => { const out = h('output', {text:f(o[k])}), step = (d) => h('button', {class:'btn small', type:'button', 'data-step':k + (d < 0 ? '-' : '+'), 'aria-label':t(l) + ' ' + (d < 0 ? '−' : '+') + s, text:d < 0 ? '−' : '+', on:{click:(e) => { e.preventDefault(); inp.value = o[k] + d * s; inp.dispatchEvent(new Event('input')); inp.dispatchEvent(new Event('change')); }}}), inp = h('input', {type:'range', min:a, max:b, step:s, value:o[k], 'data-k':k, 'aria-label':t(l), on:{input:(e) => { o[k] = +e.target.value; out.textContent = f(o[k]); }, change:() => { clearTimeout(redo); redo = setTimeout(() => { if (st.takes[st.on]) hear(st.on); }, 60); }}}); return fine ? h('div', {class:'vxsl fine'}, h('span', {text:t(l)}), step(-1), inp, step(1), out) : h('label', {class:'vxsl'}, h('span', {text:t(l)}), inp, out); };
+  const OFF = [['from', 'vxFrom'], ['to', 'vxTo']], signed = (v) => (v > 0 ? '+' : '') + v, ms = (v) => signed(v) + ' ms';
+  const again = () => { clearTimeout(redo); redo = setTimeout(() => { if (st.takes[st.on]) hear(st.on); }, 60); };
+  const slide = (o, k, a, b, s, l, f) => { const out = h('output', {text:f(o[k])}); return h('label', {class:'vxsl'}, h('span', {text:t(l)}), h('input', {type:'range', min:a, max:b, step:s, value:o[k], 'data-k':k, 'aria-label':t(l), on:{input:(e) => { o[k] = +e.target.value; out.textContent = f(o[k]); }, change:again}}), out); };
+  /* an end of the part kept: 200 ms each way; at the end of the range, it grows by as much as is asked, and comes back to 200 with the value */
+  const NEAR = 200, FAR = 2000;
+  function edge([k, l]){
+    const o = st.off, out = h('output'), inp = h('input', {type:'range', step:1, 'data-k':k, 'aria-label':t(l), on:{input:(e) => { o[k] = +e.target.value; out.textContent = ms(o[k]); }, change:() => { show(); again(); }}});
+    const show = () => { const v = o[k]; inp.min = Math.max(-FAR, v <= -NEAR ? v - 50 : -NEAR); inp.max = Math.min(FAR, v >= NEAR ? v + 50 : NEAR); inp.value = v; out.textContent = ms(v); }; inp.addEventListener('vxshow', show); show();
+    const by = (d) => h('button', {class:'btn small', type:'button', 'data-step':k + (d < 0 ? '-' : '+'), 'aria-label':t(l) + ' ' + (d < 0 ? '−' : '+'), text:d < 0 ? '−' : '+', on:{click:() => { o[k] = Math.max(-FAR, Math.min(FAR, o[k] + d * st.step[k])); show(); again(); }}});
+    return h('div', {class:'vxsl fine'}, h('span', {text:t(l)}), by(-1), inp, by(1), out, h('label', {class:'vxpas'}, h('span', {text:t('vxStep')}), h('select', {class:'sel', 'data-pas':k, 'aria-label':t('vxStep') + CLN() + t(l), on:{change:(e) => { st.step[k] = +e.target.value; save(); }}}, STEPS.map(v => h('option', {value:v, selected:v === st.step[k], text:v + ' ms'})))));
+  }
   /* 8 characters: the ninth is refused and said, never cut without a word */
-  function nameBox(){
+  function nameBox(on, then){
     const say = h('p', {class:'help', id:'vxNameSay', role:'status', text:t('mvNameMax', {n:X.NAME})}), tell = (no) => { say.textContent = t(no ? 'vxName8' : 'mvNameMax', {n:X.NAME}); say.className = no ? 'help err' : 'help'; inp.classList.toggle('bad', no); };
-    const inp = h('input', {class:'in mono vxname', id:'vxName', value:fileName(), autocomplete:'off', autocapitalize:'off', spellcheck:'false', 'aria-describedby':'vxNameSay', on:{input:(e) => { const v = e.target.value, p = e.target.selectionEnd; if (v.length > X.NAME){ const was = e.target.dataset.was || ''; e.target.value = was; const q = Math.max(0, Math.min(was.length, p - (v.length - was.length))); e.target.setSelectionRange(q, q); tell(true); return; } tell(false); e.target.dataset.was = v; st.named = true; st.name = v.trim(); }}});
-    inp.dataset.was = inp.value; return {inp, box:h('div', {class:'f'}, h('label', {for:'vxName', text:t('sndName')}), inp, say), put:(v) => { inp.value = inp.dataset.was = v; tell(false); }};
+    const inp = h('input', {class:'in mono vxname', id:'vxName', value:st.name, disabled:!on, autocomplete:'off', autocapitalize:'off', spellcheck:'false', 'aria-describedby':'vxNameSay', on:{input:(e) => { const v = e.target.value, p = e.target.selectionEnd; if (v.length > X.NAME){ const was = e.target.dataset.was || ''; e.target.value = was; const q = Math.max(0, Math.min(was.length, p - (v.length - was.length))); e.target.setSelectionRange(q, q); tell(true); return; } tell(false); e.target.dataset.was = v; st.name = v.trim(); then(); }, keydown:(e) => { if (e.key === 'Enter') make(); }}});
+    inp.dataset.was = inp.value; return h('div', {class:'f'}, h('label', {for:'vxName', text:t('sndName')}), inp, say);
   }
   function makePart(){
-    const on = ready() && !st.need, L = on ? st.like : null, auto = h('button', {class:'btn small', type:'button', id:'vxAuto', hidden:!st.own, text:t('vxAuto'), on:{click:() => { st.own = false; spoken.value = reading(); auto.hidden = true; look(); }}});
-    const spoken = h('input', {class:'in', id:'vxSaid', value:reading(), maxlength:160, disabled:!on, autocomplete:'off', on:{input:(e) => { st.own = true; st.said = e.target.value; auto.hidden = false; }}}), name = nameBox(), no = h('p', {class:'hint warn', id:'vxLikeNo', role:'status', hidden:true});
-    const go = B('vxMake', t(st.takes.length ? 'vxMore' : 'vxMake', {n:TAKES}), make, {class:'btn pri'}), check = () => { const s = L ? lack() : ''; no.textContent = s; no.hidden = !s; go.disabled = !on || !!st.job || !st.text.trim() || !fit(); };
-    const b = L ? band(spoken, check) : null, look = () => b ? b.show() : check();
-    const text = h('input', {class:'in', id:'vxText', value:st.text, maxlength:120, disabled:!on, autocomplete:'off', on:{input:(e) => { st.text = e.target.value; if (!st.own) spoken.value = reading(); if (!st.named) name.put(fileName()); look(); }, keydown:(e) => { if (e.key === 'Enter') make(); }}});
-    const file = L && st.files.find(f => f.name === L.name), as = L ? h('div', {class:'f', id:'vxAs'}, h('b', {text:t('vxLikeT')}), h('div', {class:'row'}, h('button', {class:'btn small', type:'button', id:'vxAsPlay', 'aria-label':t('sndListen') + CLN() + L.name, svg:ICO('PLAY'), disabled:!file, on:{click:() => play(file)}}), h('bdi', {class:'mono', text:L.name})),
-      h('label', {for:'vxSays', text:t('vxSays')}), h('input', {class:'in', id:'vxSays', maxlength:120, autocomplete:'off', value:(st.texts[L.name] || {t:''}).t, on:{input:(e) => { const v = e.target.value; if (v.trim()) st.texts[L.name] = {t:v}; else delete st.texts[L.name]; look(); }, change:save}}), no) : null;
+    const on = ready() && !st.need, L = on ? st.like : null, auto = h('button', {class:'btn small', type:'button', id:'vxAuto', hidden:!st.own, text:t('vxAuto'), on:{click:() => { st.own = false; if (st.like) st.like.own = false; spoken.value = reading(); auto.hidden = true; look(); }}});
+    const spoken = h('input', {class:'in', id:'vxSaid', value:reading(), maxlength:160, disabled:!on, autocomplete:'off', on:{input:(e) => { st.own = true; st.said = e.target.value; auto.hidden = false; if (!b) check(); }, keydown:(e) => { if (e.key === 'Enter') make(); }}}), no = h('p', {class:'hint warn', id:'vxLikeNo', role:'status', hidden:true});
+    const go = B('vxMake', t(st.takes.length ? 'vxMore' : 'vxMake', {n:TAKES}), make, {class:'btn pri'}), check = () => { const s = L ? lack() : ''; no.textContent = s; no.hidden = !s; go.disabled = !on || !!st.job || !X.words(reading()).length || !fit(); };
+    const b = L ? band(spoken, check) : null, look = () => b ? b.show() : check(), name = nameBox(on, () => { if (!st.own && !st.like){ spoken.value = reading(); look(); } });
+    const file = L && st.files.find(f => f.name === L.name), as = L ? h('div', {class:'f', id:'vxAs'}, h('b', {text:t('vxLikeT')}), h('div', {class:'row'}, h('button', {class:'btn small', type:'button', id:'vxAsPlay', 'aria-label':t('sndListen') + CLN() + L.name, svg:ICO('PLAY'), disabled:!file, on:{click:() => play(file)}}), h('bdi', {class:'mono', text:L.name}), h('bdi', {id:'vxAsSays', text:lang() === 'fr' ? '« ' + heard(L.name) + ' »' : '“' + heard(L.name) + '”'}),
+      h('button', {class:'btn small', type:'button', id:'vxFix', title:t('vxFix'), 'aria-label':t('vxFix'), svg:PEN, disabled:!file || !!st.job, on:{click:async () => { if (await tell(file)) draw(); }}})), no) : null;
     setTimeout(look, 0);
-    return part('vxNew', t('vxNew'), h('div', {class:'f'}, h('label', {for:'vxText', text:t('vxText')}), text, h('div', {class:'row'}, B('vxGap', t('vxPause'), gap, {class:'btn small', disabled:!on}), B('vxStress', t('vxStress'), stress, {class:'btn small', disabled:!on}), B('vxLike', t('vxLike'), like, {class:'btn small' + (L ? ' on' : ''), 'aria-pressed':String(!!L), disabled:!on || !!st.job || !st.files.length})), h('p', {class:'help', text:t('vxTextHelp')})),
-      h('div', {class:'f'}, h('div', {class:'lab'}, h('label', {for:'vxSaid', text:t('vxSaid')}), auto), b ? b.wrap : spoken, h('p', {class:'help', text:t(L ? 'vxLikeHelp' : 'vxSaidHelp')})), as, h('div', {class:'row'}, go), jobRow('make'), h('div', {id:'vxTakes'}),
-      h('div', {id:'vxAfter', hidden:!st.takes.length}, h('div', {class:'lab'}, h('b', {text:t('vxSet')}), h('button', {class:'btn small', type:'button', id:'vxZero', text:t('vxZero'), on:{click:() => { Object.assign(st.set, X.PLAIN); st.off.from = st.off.to = 0; for (const r of box.querySelectorAll('.vxsl input')){ const k = r.dataset.k; r.value = k in st.off ? st.off[k] : st.set[k]; r.dispatchEvent(new Event('input')); } }}})),
-        st.kept ? OFF.map(([k, l]) => slide(st.off, k, -200, 200, 5, l, ms, true)) : null, SET.map(([k, a, b, s, l, f]) => slide(st.set, k, a, b, s, l, f)), name.box, h('div', {class:'row', id:'vxKeepRow'})));
+    return part('vxNew', t('vxNew'), name,
+      h('div', {class:'f'}, h('div', {class:'lab'}, h('label', {for:'vxSaid', text:t('vxSaid')}), auto), b ? b.wrap : spoken, h('div', {class:'row'}, B('vxGap', t('vxPause'), gap, {class:'btn small', disabled:!on}), B('vxStress', t('vxStress'), stress, {class:'btn small', disabled:!on}), B('vxLike', t('vxLike'), like, {class:'btn small' + (L ? ' on' : ''), 'aria-pressed':String(!!L), disabled:!on || !!st.job || !st.files.length})),
+        h('p', {class:'help', text:t('vxTextHelp')}), h('p', {class:'help', text:t(L ? 'vxLikeHelp' : 'vxSaidHelp')})), as, h('div', {class:'row'}, go), jobRow('make'), h('div', {id:'vxTakes'}),
+      h('div', {id:'vxAfter', hidden:!st.takes.length}, h('div', {class:'lab'}, h('b', {text:t('vxSet')}), h('button', {class:'btn small', type:'button', id:'vxZero', text:t('vxZero'), on:{click:() => { Object.assign(st.set, X.PLAIN); st.off.from = st.off.to = 0; for (const r of box.querySelectorAll('.vxsl input')){ const k = r.dataset.k; if (k in st.off) r.dispatchEvent(new Event('vxshow')); else { r.value = st.set[k]; r.dispatchEvent(new Event('input')); } } }}})),
+        st.kept ? OFF.map(edge) : null, SET.map(([k, a, b, s, l, f]) => slide(st.set, k, a, b, s, l, f)), h('div', {class:'row', id:'vxKeepRow'})));
   }
   function cards(){
     const e = box && box.querySelector('#vxTakes'); if (!e) return; const live = st.job && st.job.k === 'make';

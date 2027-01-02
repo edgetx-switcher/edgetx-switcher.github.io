@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manual do editor
 
-Versão 0.26.1
+Versão 0.26.2
 
 > Este manual foi traduzido com ajuda de IA e não foi revisto por um falante nativo. Em caso de dúvida, os manuais em [inglês](../EN/EDITOR.md) e em [francês](../FR/EDITOR.md) são a referência. Os nomes dos menus do EdgeTX ficam em inglês. As imagens mostram o editor em inglês.
 
@@ -467,13 +467,12 @@ A página **Anúncios** (página Modelo, grupo Definições) cria um anúncio a 
 
 1. **Escolher a pasta…**: uma pasta do seu dispositivo com os anúncios de uma só voz, uma dezena se possível. Tem de estar fora do projeto e do rádio. Sem voz sua, use **A voz livre fornecida**.
 2. **Analisar a voz**: na primeira vez, o motor de voz do idioma é transferido (86 a 200 MB) e fica no seu dispositivo. Carregue de novo quando o conteúdo da pasta mudar.
-3. Escreva o **Texto** e carregue em **Criar 3 versões**. Ouça-as; **Criar 3 novas versões** dá outras. Ajuste, se necessário, as pausas, o tom, a velocidade e o volume.
+3. Escreva **Nome do anúncio** (8 caracteres no máximo) e, em **Pronuncia-se**, o que deve dizer. Carregue em **Criar 3 versões**. Ouça-as; **Criar 3 novas versões** dá outras. Ajuste, se necessário, as pausas, o tom, a velocidade e o volume.
 4. **Guardar a versão** grava o ficheiro na pasta. As versões não guardadas não são escritas em lado nenhum.
 
 - «/» ou uma vírgula marca uma pausa; uma palavra em MAIÚSCULAS é dita com insistência;
-- os números são lidos automaticamente. Se uma palavra for mal dita, escreva-a como se ouve em **Pronuncia-se**.
-- **Copiar parte de um anúncio** mantém uma parte de um anúncio existente, para que «OSD 2» e «OSD 3» comecem exatamente como «OSD 1». Escolha o anúncio na pasta, escreva o que diz se ainda não estiver preenchido e ajuste a parte a cores com as duas pegas. Essa parte é retomada tal como está. Se a junção se ouvir, ajuste **Início da parte mantida** e **Fim da parte mantida**;
-- o nome de um anúncio está limitado a 8 caracteres, como nos menus do EdgeTX.
+- o que escreve em **Pronuncia-se** é dito tal como está: escreva os números e as siglas como se ouvem. **Automático** propõe um texto a partir do nome;
+- **Copiar parte de um anúncio** mantém uma parte de um anúncio existente, para que «OSD 2» e «OSD 3» comecem exatamente como «OSD 1». Escolha o anúncio na pasta: na primeira vez, o editor pergunta o que diz. Escreva todas as palavras que ouvir, é assim que corta no sítio certo. O texto aparece em **Pronuncia-se**, todo selecionado: reduza a seleção com as duas pegas e mude o resto. A parte selecionada é retomada tal como está. Se a junção se ouvir, ajuste **Início da parte mantida** e **Fim da parte mantida**, com o passo que preferir.
 
 Para dar o anúncio a um botão: **Os meus anúncios…**. Só o anúncio escolhido é copiado para o projeto.
 

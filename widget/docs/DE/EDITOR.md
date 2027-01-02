@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Handbuch des Editors
 
-Version 0.26.1
+Version 0.26.2
 
 > Dieses Handbuch wurde mit KI-Unterstützung übersetzt und nicht von Muttersprachlern geprüft. Im Zweifel gelten die Handbücher auf [Englisch](../EN/EDITOR.md) und [Französisch](../FR/EDITOR.md). Die Namen der EdgeTX-Menüs bleiben englisch. Die Bilder zeigen den Editor auf Englisch.
 
@@ -467,13 +467,12 @@ Die Seite **Ansagen** (Seite Modell, Gruppe Einstellungen) erstellt eine Ansage 
 
 1. **Ordner wählen…**: ein Ordner Ihres Geräts mit den Ansagen einer einzigen Stimme, möglichst etwa zehn. Er muss außerhalb des Projekts und der Fernsteuerung liegen. Ohne eigene Stimme nehmen Sie **Die mitgelieferte freie Stimme**.
 2. **Stimme analysieren**: Beim ersten Mal wird das Sprachmodul der Sprache heruntergeladen (86 bis 200 MB) und bleibt dann auf Ihrem Gerät. Drücken Sie erneut, wenn sich der Inhalt des Ordners ändert.
-3. Schreiben Sie den **Text** und drücken Sie **3 Aufnahmen erstellen**. Hören Sie sie an; **3 neue Aufnahmen** liefert weitere. Stellen Sie bei Bedarf Pausen, Tonhöhe, Tempo und Lautstärke ein.
+3. Schreiben Sie **Name der Ansage** (höchstens 8 Zeichen) und unter **Aussprache**, was die Ansage sagen soll. Drücken Sie **3 Aufnahmen erstellen**. Hören Sie sie an; **3 neue Aufnahmen** liefert weitere. Stellen Sie bei Bedarf Pausen, Tonhöhe, Tempo und Lautstärke ein.
 4. **Aufnahme behalten** speichert die Datei im Ordner. Nicht behaltene Aufnahmen werden nirgends geschrieben.
 
 - „/“ oder ein Komma setzt eine Pause; ein Wort in GROSSBUCHSTABEN wird betont;
-- Zahlen werden automatisch gelesen. Wird ein Wort schlecht gesprochen, schreiben Sie es unter **Aussprache** so, wie es klingt.
-- **Ansage teilweise übernehmen** behält einen Teil einer vorhandenen Ansage, damit „OSD 2“ und „OSD 3“ genau wie „OSD 1“ beginnen. Wählen Sie die Ansage im Ordner, schreiben Sie, was sie sagt, falls noch nicht ausgefüllt, und stellen Sie den farbigen Teil mit den beiden Griffen ein. Dieser Teil wird unverändert übernommen. Ist der Übergang hörbar, passen Sie **Anfang des behaltenen Teils** und **Ende des behaltenen Teils** an;
-- der Name einer Ansage ist auf 8 Zeichen begrenzt, wie in den Menüs von EdgeTX.
+- was unter **Aussprache** steht, wird genau so gesprochen: Schreiben Sie Zahlen und Abkürzungen so, wie sie klingen. **Automatisch** schlägt einen Text aus dem Namen vor;
+- **Ansage teilweise übernehmen** behält einen Teil einer vorhandenen Ansage, damit „OSD 2“ und „OSD 3“ genau wie „OSD 1“ beginnen. Wählen Sie die Ansage im Ordner: Beim ersten Mal fragt der Editor, was sie sagt. Schreiben Sie alle Wörter, die Sie hören, damit er an der richtigen Stelle schneidet. Der Text erscheint vollständig ausgewählt unter **Aussprache**: Verkleinern Sie die Auswahl mit den beiden Griffen und ändern Sie den Rest. Der ausgewählte Teil wird unverändert übernommen. Ist der Übergang hörbar, passen Sie **Anfang des behaltenen Teils** und **Ende des behaltenen Teils** an, mit einem Schritt Ihrer Wahl.
 
 Für eine Taste: **Meine Ansagen…**. Nur die gewählte Ansage wird in das Projekt kopiert.
 

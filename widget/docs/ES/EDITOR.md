@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manual del editor
 
-Versión 0.26.1
+Versión 0.26.2
 
 > Este manual se tradujo con ayuda de IA y no lo ha revisado un hablante nativo. En caso de duda, los manuales en [inglés](../EN/EDITOR.md) y en [francés](../FR/EDITOR.md) son la referencia. Los nombres de los menús de EdgeTX se dejan en inglés. Las imágenes muestran el editor en inglés.
 
@@ -467,13 +467,12 @@ La página **Anuncios** (página Modelo, grupo Ajustes) crea un anuncio a partir
 
 1. **Elegir la carpeta…**: una carpeta de su dispositivo con los anuncios de una sola voz, unos diez si es posible. Debe estar fuera del proyecto y de la radio. Si no tiene voz propia, use **La voz libre incluida**.
 2. **Analizar la voz**: la primera vez se descarga el motor de voz del idioma (de 86 a 200 MB) y queda en su dispositivo. Pulse de nuevo cuando cambie el contenido de la carpeta.
-3. Escriba el **Texto** y pulse **Crear 3 tomas**. Escúchelas; **Crear 3 tomas nuevas** da otras. Ajuste si hace falta las pausas, el tono, la velocidad y el volumen.
+3. Escriba **Nombre del anuncio** (8 caracteres como máximo) y, en **Se pronuncia**, lo que debe decir. Pulse **Crear 3 tomas**. Escúchelas; **Crear 3 tomas nuevas** da otras. Ajuste si hace falta las pausas, el tono, la velocidad y el volumen.
 4. **Guardar la toma** graba el archivo en la carpeta. Las tomas no guardadas no se escriben en ninguna parte.
 
 - «/» o una coma marca una pausa; una palabra en MAYÚSCULAS se dice con insistencia;
-- los números se leen automáticamente. Si una palabra se dice mal, escríbala tal como suena en **Se pronuncia**.
-- **Copiar parte de un anuncio** conserva una parte de un anuncio existente, para que «OSD 2» y «OSD 3» empiecen exactamente como «OSD 1». Elija el anuncio en la carpeta, escriba lo que dice si aún no está rellenado y ajuste la parte en color con los dos tiradores. Esa parte se toma tal cual. Si se nota la unión, ajuste **Inicio de la parte conservada** y **Fin de la parte conservada**;
-- el nombre de un anuncio se limita a 8 caracteres, como en los menús de EdgeTX.
+- lo que escribe en **Se pronuncia** se dice tal cual: escriba los números y las siglas como suenan. **Automático** propone un texto a partir del nombre;
+- **Copiar parte de un anuncio** conserva una parte de un anuncio existente, para que «OSD 2» y «OSD 3» empiecen exactamente como «OSD 1». Elija el anuncio en la carpeta: la primera vez, el editor pregunta qué dice. Escriba todas las palabras que oiga, así corta en el lugar correcto. Su texto aparece en **Se pronuncia**, todo seleccionado: reduzca la selección con los dos tiradores y cambie el resto. La parte seleccionada se toma tal cual. Si se nota la unión, ajuste **Inicio de la parte conservada** y **Fin de la parte conservada**, con el paso que prefiera.
 
 Para dar el anuncio a un botón: **Mis anuncios…**. Solo el anuncio elegido se copia en el proyecto.
 

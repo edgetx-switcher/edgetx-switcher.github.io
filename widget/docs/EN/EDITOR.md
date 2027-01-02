@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.26.1
+Version 0.26.2
 
 **Set EdgeTX Switcher up while seeing the screen of your radio.** EdgeTX Switcher Config works on a project: a copy of the files of your radio, kept on your device. You change the settings, the EdgeTX model and the radio settings with a click; it saves everything together, then writes it to the radio. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -465,13 +465,12 @@ The **Announcements** page (Model page, Settings group) makes an announcement fr
 
 1. **Choose the folder…**: a folder of your device with the announcements of one voice only, about ten if possible. It must be outside the project and the radio, so that the trials weigh on neither. Without a voice of your own, take **The free voice supplied**; the folder then only receives what you make.
 2. **Analyse the voice**: the first time, the voice engine of the language is downloaded (86 to 200 MB), then kept on your device. Press this button again when the content of the folder changes.
-3. Write the **Text**, then **Make 3 takes**. Listen to them; **Make 3 new takes** gives others. Set the pauses, the pitch, the speed and the volume if needed.
+3. Write the **Name of the announcement** (8 characters at most), then, in **Pronounced**, what it must say. Press **Make 3 takes**. Listen to them; **Make 3 new takes** gives others. Set the pauses, the pitch, the speed and the volume if needed.
 4. **Keep take** saves the file in the folder. The takes you do not keep are written nowhere.
 
 - “/” or a comma marks a pause; a word in CAPITALS is stressed;
-- numbers are read automatically. If a word is said badly, write it the way it sounds in **Pronounced**.
-- **Copy part of an announcement** keeps a part of an existing announcement, so that “OSD 2” and “OSD 3” begin exactly like “OSD 1”. Choose the announcement in the folder, write what it says if this is not filled in yet, then set the coloured part with the two handles. That part is taken as it is; the rest is said with your voice. If the join can be heard, adjust **Start of the part kept** and **End of the part kept**;
-- the name of an announcement is limited to 8 characters, as in the menus of EdgeTX.
+- what you write in **Pronounced** is said as it is: write numbers and initials the way they sound. **Automatic** proposes a text from the name;
+- **Copy part of an announcement** keeps a part of an existing announcement, so that “OSD 2” and “OSD 3” begin exactly like “OSD 1”. Choose the announcement in the folder: the first time, the editor asks what it says. Write every word you hear, this is how it cuts at the right place. Its text appears in **Pronounced**, all selected: reduce the selection with the two handles and change the rest. The selected part is taken as it is. If the join can be heard, adjust **Start of the part kept** and **End of the part kept**, by the step of your choice.
 
 To give the announcement to a button: **My announcements…**, beside **Choose a sound…**. Only the announcement you choose is copied into the project.
 
@@ -1149,6 +1148,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.26.2 | **Announcements**: the name of the announcement comes first; **Pronounced** is said as it is. **Copy part of an announcement** asks only once what the chosen announcement says, then shows its text, all selected. The start and the end of the part kept can be moved further, by the step of your choice. A take that lost its start is made again by itself. |
 | 0.26.1 | **Announcements**: **Copy part of an announcement** keeps the chosen part of an existing announcement as it is, and says only the rest; its two ends can be adjusted. Names are limited to 8 characters. **Export**: the EdgeTX version shown is the one of the radio's firmware, no longer the one of the files of the SD card. |
 | 0.26.0 | **Announcements**: a page makes announcements from a text, with the voice of a folder of announcements or a free voice supplied; pauses, stress, pitch, speed and volume can be set; three takes each time. Everything is done on the device; the voice engine is downloaded once. **My announcements…** gives one of them to a button. |
 | 0.25.1 | **Easier to install**: opened from Facebook, Messenger or another app, the start page says how to go to the browser, from where the editor can be installed; when the browser offers no button, it leads to the manual. **Manuals**: the installation is done with the editor, from start to finish; the installation by hand is in an annex. |
