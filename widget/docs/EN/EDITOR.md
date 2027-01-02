@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Editor manual
 
-Version 0.26.2
+Version 0.26.3
 
 **Set EdgeTX Switcher up while seeing the screen of your radio.** EdgeTX Switcher Config works on a project: a copy of the files of your radio, kept on your device. You change the settings, the EdgeTX model and the radio settings with a click; it saves everything together, then writes it to the radio. It can also install the script and complete the EdgeTX model. It works on a computer and on a phone, without an Internet connection.
 
@@ -1148,6 +1148,7 @@ Nothing is ever sent by the editor itself: you choose what you publish. Reports 
 
 | Version | Changes |
 | --- | --- |
+| 0.26.3 | **Announcements**: on a small screen with large text, the text of a button goes to the next line instead of overflowing. |
 | 0.26.2 | **Announcements**: the name of the announcement comes first; **Pronounced** is said as it is. **Copy part of an announcement** asks only once what the chosen announcement says, then shows its text, all selected. The start and the end of the part kept can be moved further, by the step of your choice. A take that lost its start is made again by itself. |
 | 0.26.1 | **Announcements**: **Copy part of an announcement** keeps the chosen part of an existing announcement as it is, and says only the rest; its two ends can be adjusted. Names are limited to 8 characters. **Export**: the EdgeTX version shown is the one of the radio's firmware, no longer the one of the files of the SD card. |
 | 0.26.0 | **Announcements**: a page makes announcements from a text, with the voice of a folder of announcements or a free voice supplied; pauses, stress, pitch, speed and volume can be set; three takes each time. Everything is done on the device; the voice engine is downloaded once. **My announcements…** gives one of them to a button. |

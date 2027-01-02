@@ -1167,6 +1167,8 @@ p.iss{margin:0}.iss.info{color:var(--mute)}
 .vxsl{display:grid;grid-template-columns:minmax(5.5rem,11rem) 1fr 5.2rem;gap:.7rem;align-items:center;min-height:2.4rem}.vxsl input{width:100%;min-width:0}.vxsl output{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 .vxl{list-style:none;margin:0;padding:0;max-height:24rem;overflow:auto}.vxl li{display:flex;gap:.6rem;align-items:center;padding:.3rem 0;border-top:1px solid var(--line)}.vxl bdi{flex:1;min-width:0;overflow-wrap:anywhere}
 .vxfind{max-width:22rem}
+/* a long name goes to the line: the letters of the device can be wide, and large */
+.vx .btn{white-space:normal;max-width:100%;min-width:0;text-align:center;overflow-wrap:anywhere;line-height:1.25}.vx .row{max-width:100%}.vxtake{min-width:0;overflow-wrap:anywhere}.vxtake>span:last-child{min-width:0}
 /* the part kept of another announcement: the text in colour behind the box, a handle at each end */
 .vxband{position:relative;padding-bottom:1.9rem}.vxband .in{font:inherit;letter-spacing:normal}.vxband>input.in{position:relative;background:transparent;direction:ltr;text-align:left}
 .vxback{position:absolute;inset:0 0 auto;overflow:hidden;white-space:pre;color:transparent;display:flex;align-items:center;pointer-events:none;border-color:transparent}.vxback>div{white-space:pre;flex:none}.vxback mark{color:transparent;background:none;border-radius:3px;padding:.3rem 0}.vxback.under mark{background:#F59E0B}

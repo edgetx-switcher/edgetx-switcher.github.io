@@ -1,6 +1,6 @@
 # EdgeTX Switcher Config — Manuel de l'éditeur
 
-Version 0.26.2
+Version 0.26.3
 
 **Réglez EdgeTX Switcher en voyant l'écran de votre radio.** EdgeTX Switcher Config travaille sur un projet : une copie des fichiers de votre radio, gardée sur votre appareil. Vous modifiez le paramétrage, le modèle EdgeTX et les réglages de la radio d'un clic ; il sauvegarde tout ensemble, puis l'écrit dans la radio. Il peut aussi installer le script et compléter le modèle EdgeTX. Il fonctionne sur ordinateur et sur téléphone, sans connexion Internet.
 
@@ -1148,6 +1148,7 @@ L'éditeur n'envoie jamais rien lui-même : c'est vous qui choisissez ce que vou
 
 | Version | Apports |
 | --- | --- |
+| 0.26.3 | **Annonces** : sur un petit écran en grands caractères, le texte d'un bouton passe à la ligne au lieu de dépasser. |
 | 0.26.2 | **Annonces** : le nom de l'annonce vient en premier ; **Se prononce** est dit tel quel. **Copier partiellement une annonce** demande une seule fois ce que dit l'annonce choisie, puis affiche son texte entièrement sélectionné. Le début et la fin du passage gardé se règlent plus loin, au pas de votre choix. Une prise dont le début manque est refaite toute seule. |
 | 0.26.1 | **Annonces** : **Copier partiellement une annonce** garde le passage choisi d'une annonce existante, tel quel, et dit seulement le reste ; ses deux limites se règlent. Les noms se limitent à 8 caractères. **Export** : la version d'EdgeTX affichée est celle du firmware de la radio, et non plus celle des fichiers de la carte SD. |
 | 0.26.0 | **Annonces** : une page crée des annonces à partir d'un texte, avec la voix d'un dossier d'annonces ou une voix libre fournie ; pauses, insistance, hauteur, vitesse et volume réglables ; trois prises à chaque fois. Tout se fait sur l'appareil ; le moteur vocal est téléchargé une fois. **Mes annonces…** donne une de ces annonces à un bouton. |

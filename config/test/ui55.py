@@ -156,9 +156,11 @@ async def f_look(b, url, errs):
     for l in LANGS:
         ctx, pg = await openp(b, errs, url, lang=l, **TEL); await ev(pg, "() => { const s = document.querySelector('#vxLang'); s.value = 'en'; s.dispatchEvent(new Event('change')); }"); await settle(pg, 150); check(await pg.locator('#vxLangNo').count() == (0 if l in ('fr', 'en', 'es', 'de', 'it', 'pt') else 1), l + ': a language without engine says so'); await voice(pg); await make(pg, 'Ready / one'); check(await pg.locator('.vxtake').count() == 3, l + ': made')
         await like(pg, 'a1.wav', 'Ready go'); await pg.fill('#vxSaid', 'Ready / one'); check(await ev(pg, LIT) == 'Ready' and await pg.locator('#vxFrom').is_visible(), l + ': a part of another'); at = await ev(pg, UNDER); check(abs(at[0] - at[1]) < 2.5 and abs(at[2]) < 1.5 and at[3] == 'left', l + ': the colour under the letters %r' % at); await pg.click('#vxMake'); await idle(pg); check(await pg.locator('.vxsl').count() == 6, l + ': its two ends'); await pg.press('#vxName', 'End'); await pg.type('#vxName', 'abcdefghi'); await ev(pg, "() => { const r = document.querySelector('input[data-k=to]'); r.value = -200; r.dispatchEvent(new Event('change')); r.dispatchEvent(new Event('input')); }")
-        for big in (False, True):
-            if big: await ev(pg, BIG); await settle(pg, 150)
-            bad = await ev(pg, WIDE); check(not bad, '%s %s: %r' % (l, big, bad)); n = await ev(pg, "() => Math.min(...[...document.querySelectorAll('.vxsl input')].map(e => e.getBoundingClientRect().width))"); check(n > 120, '%s %s: sliders long enough: %d' % (l, big, n))
+        # the letters of another device can be wider (on GitHub, Russian is): the same page with wider ones, and with another font
+        for big, css in ((False, ''), (True, ''), (True, '#vx, #vx *{letter-spacing:.07em!important}'), (True, '#vx, #vx *{font-family:"DejaVu Sans",Verdana,sans-serif!important;letter-spacing:normal!important}')):
+            if big and not css: await ev(pg, BIG); await settle(pg, 150)
+            if css: await pg.add_style_tag(content=css); await settle(pg, 100)
+            bad = await ev(pg, WIDE); check(not bad, '%s %s %s: %r' % (l, big, css[10:30], bad)); n = await ev(pg, "() => Math.min(...[...document.querySelectorAll('.vxsl input')].map(e => e.getBoundingClientRect().width))"); check(n > 120, '%s %s: sliders long enough: %d' % (l, big, n))
         await ctx.close()
     ctx, pg = await page(b, errs, 'fr', **PC); await start(pg, url); await ev(pg, '() => { __etxTest.demo(); }'); await settle(pg, 1500); await tab(pg); check(await pg.locator('#vxDemo').count() == 1, 'the demo: said'); await ctx.close()
 TEL = dict({k: v for k, v in PHONE.items() if k != 'viewport'}, viewport={'width':360, 'height':760})
